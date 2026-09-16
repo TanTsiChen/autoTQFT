@@ -253,6 +253,38 @@ def _integer_kernel_controls():
     def broken(*args, **kwargs):
         raise RuntimeError("synthetic observer failure")
     assert CGL.integer_left_kernel_candidate(matrix, observer=broken) == expected
+    # The last variable has no unit coefficient, but an earlier one does.
+    # Preserve the complete integral lattice, then normalize its basis once.
+    earlier_unit = [[1], [2], [0]]
+    events.clear()
+    from flint import fmpz_mat
+    earlier_expected = _smith_kernel(earlier_unit)
+    with patch("flint.fmpz_mat", wraps=fmpz_mat) as constructor:
+        earlier_actual = CGL.integer_left_kernel_candidate(earlier_unit)
+        assert earlier_actual == earlier_expected
+        assert constructor.call_count == 1
+        assert len(constructor.call_args.args[0][0]) == len(earlier_unit)
+    assert CGL.validate_canonical_saturated_left_kernel(earlier_unit, earlier_actual) == earlier_expected
+    assert CGL.integer_left_kernel_candidate(earlier_unit, observer=observe) == earlier_expected
+    assert [(phase, state) for phase, state, _ in events] == [
+        ("UNIT_PIVOT_KERNEL", "STARTED"), ("UNIT_KERNEL_HNF", "STARTED"),
+        ("UNIT_KERNEL_HNF", "RETURNED"), ("UNIT_PIVOT_KERNEL", "RETURNED")]
+    assert CGL.integer_left_kernel_candidate(earlier_unit, observer=broken) == earlier_expected
+    events.clear()
+    with patch("flint.fmpz_mat", side_effect=RuntimeError("synthetic native failure")):
+        try:
+            CGL.integer_left_kernel_candidate(earlier_unit, observer=observe)
+        except RuntimeError as exc:
+            assert str(exc) == "synthetic native failure"
+        else:
+            raise AssertionError("normalization failure became a kernel")
+    assert [(phase, state) for phase, state, _ in events] == [
+        ("UNIT_PIVOT_KERNEL", "STARTED"), ("UNIT_KERNEL_HNF", "STARTED"),
+        ("UNIT_KERNEL_HNF", "FAILED"), ("UNIT_PIVOT_KERNEL", "FAILED")]
+    # A successful earlier pivot must not hide a later nonunit constraint.
+    residual = [[1, 0], [2, 0], [0, 2], [0, 3]]
+    assert CGL._unit_pivot_kernel(residual) is None
+    assert CGL.canonical_saturated_left_kernel(residual) == _smith_kernel(residual)
     fallback = [[2], [3]]
     events.clear()
     assert CGL.integer_left_kernel_candidate(fallback, observer=observe) == _smith_kernel(fallback)

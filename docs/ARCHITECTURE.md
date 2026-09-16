@@ -496,8 +496,12 @@ not an added live backend, registry or physical-contract extension.
 canonical HNF mathematics. Its untrusted producer first tries exact rightmost
 unit elimination in `M^t u=0`. Dividing a whole equation by its integer content
 and eliminating a unit preserve its complete integer solution set. Free-coordinate
-unit rows give the canonical left-pivot basis. A nonunit residual declines this
-method and the original full system goes through standard FLINT row-HNF of
+unit rows give the canonical left-pivot basis. When the rightmost column has no
+unit but another column does, elimination continues there and the full lifted
+free-coordinate basis is normalized once with standard FLINT row-HNF. No
+denominator clearing or finite-index sublattice is substituted. Only a residual
+without any unit declines this method; the original full system then uses
+standard FLINT row-HNF of
 `[M | I]`; zero-first-block rows supply the canonical integer kernel.
 The earlier bespoke incremental reducer and its
 separate test file are retired; a small independent Smith oracle remains in
@@ -505,8 +509,8 @@ the existing identity tests. The complete checker uses explicit sparse
 Gauss-Jordan rank, Python annihilation and HNF conditions, and exact saturation
 checks, not a repeated native constructor. Independent C7 reconstructs its
 own full matrices and minimizer fibre and checks each new support kernel once
-at its consumer boundary. Progress reports the actual unit-elimination or
-graph-HNF/extraction route and validation
+at its consumer boundary. Progress reports actual unit elimination, its optional
+basis normalization, or graph-HNF/extraction and validation
 with actual dimensions and return costs, not invented native pivot counts.
 Installing python-flint may change SymPy's default dense backend; it must not
 silently change this checker's sparse algorithm. Selected small pointed-phase

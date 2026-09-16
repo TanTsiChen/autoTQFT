@@ -135,3 +135,74 @@ The cut removes **one executable file and 756 net executable lines**.
 Census: **564 files /251,943 lines** = 165 live-core /63,016 +398 claim-scoped
 /188,810 +one historical /117. Deleted source remains in Git. The much larger
 P1-R ceiling and broader P1-A usefulness are not closed by this unit.
+
+## Complete integral unit elimination at the existing identity owner
+
+Development base `0c4e951e`; unchanged-domain candidate `28f1455d`.
+The public cost comparison reuses `e8d65e49`, before the unrelated direct-return
+archive cut; the complete scalar identity, representation constructor and
+finite-symmetry public consumer are unchanged between these two baselines.
+Work: `WORK/theory-unit-kernel-cz2vvN0d`. The unchanged-domain candidate passes
+the complete scalar, original-read and ordinary gates; its worker and watcher
+are closed.
+
+The preceding rank-nine Rep(D12) pilot rejected a language-only cutover:
+the complete public path grew from 35.827 to 54.961 seconds, while identity
+kernel time grew from 12.027 to 31.032 seconds. All 13,493,298 complete spec
+and verification/identity-kernel bytes agreed and actual receiving passed.
+An instrumented follow-up located 28.725 seconds in the two integer-kernel
+constructors. Its first profiling launcher failed because the script name
+shadowed the standard-library `profile` module; no mathematics ran in that
+failed invocation. The corrected profile preserved the complete identity.
+
+The old unit-elimination path declined as soon as the absolute rightmost
+column lacked a coefficient of magnitude one, even when another column had
+one. The original Rep(D12) F and joint matrices have dimensions 1502x99 and
+1601x99; allowing other unit columns eliminates all 91 independent constraints
+in each. The implementation retains rightmost units as its first choice and
+falls back to the original full graph-HNF whenever no unit is available.
+
+Correctness is integral, not a numerical rank heuristic. Dividing a homogeneous
+integer equation by its nonzero content preserves its integer solution set.
+Solving a coefficient of +1 or -1 gives an integral bijection with the remaining
+variables. If all constraints vanish, the lifted free-coordinate unit vectors
+therefore span the entire integer kernel. Rightmost-only elimination already
+gives the canonical basis; other pivot orders require one row-HNF normalization.
+The standard operation is supplied by
+[python-flint](https://python-flint.readthedocs.io/en/latest/fmpz_mat.html#flint.fmpz_mat.hnf).
+The independent sparse Gauss-Jordan rank, complete annihilation, row-HNF and
+saturation checks remain unchanged. No equations, strata or integer solutions
+are omitted, and no partial state is saved.
+
+The first widened candidate `94a13054` preserves the entire Rep(D12) public
+output in 36.979 seconds, with 15.324 seconds in the identity kernel. This is
+better than the previous Python attempt but not the original native kernel;
+**the rational Python rank bound stays at eight**. Its extended F-only test
+initially passed an N/F/R document to the N/F-only endpoint and was correctly
+refused; that fixture failure is not an algorithmic disagreement or a passing
+full qualification. The widened candidate is not adopted.
+
+On the existing supported Rep(D10) rank-eight public path, three interleaved
+baseline/candidate runs preserve all **88 N /991 F /73 R** entries and all
+**5,351,025 spec/kernel bytes** per comparison. Actual category-to-lattice
+reading passes without algebra and all 13 original result files stay unchanged.
+Whole-path times are baseline 14.736, 15.135, 15.067 seconds versus candidate
+12.162, 12.241, 12.277 seconds: median **15.067 to 12.241 seconds**. Identity
+kernel medians are **7.377 to 4.560 seconds**. This is a measured improvement
+on that complete workload, not a general search or LLM advantage.
+
+The retained 1,319 small-matrix Smith-oracle controls pass, together with
+earlier-unit normalization, later nonunit residual, native failure and broken
+observer controls. The full canonical-layout suite also passes. Normalization
+reports STARTED/RETURNED/FAILED with actual matrix sizes; failed observation
+does not change scientific bytes. No new source file, backend or framework is
+introduced. This mathematical unit adds 53 executable lines, not physical
+repository contraction.
+
+Full rational, phase, Eisenstein, native, gauge and domain controls pass in
+485.33 seconds (peak RSS 5,772,869,632 bytes). The full integer-kernel/layout
+suite passes in 13.18 seconds. All 16 bounded projections /1,827,168 bytes and
+266 original low-rank /15,974 original R4 files remain unchanged (29.80 seconds).
+G0/G1 passes in 320.35 seconds, peak RSS 2,684,125,184 bytes, zero swaps.
+These results qualify the existing identity domain, not rank-nine migration,
+new category yield, downstream acceptance or whole P1-R completion.

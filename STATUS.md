@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-16. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -822,21 +822,61 @@ The frozen source passes 175 affected Python tests, sixteen DSH controls and
 G0/G1; fresh base installation and original/new evidence reopening also pass.
 No solver or research-controller increment is introduced. Finite coverage,
 measurement applicability and general-agent reliability limits remain explicit.
-Full-chain receiving/publication of this closure is separate. The first
+Full-chain locally receives this bounded ED closure at `81ab4ad5`; publication
+remains separate. The [selected Hu benchmark receiving](docs/reports/numerical-hu-benchmark-receiving-2026-09-16.md)
+reopens toric/checkerboard evidence and recovers the existing honeycomb 4x4 MES
+and rotation measurements. Checkerboard's momenta, finite S, entropies and
+one-body model identity are checked; a normalization inconsistency in a quoted
+reference overlap remains explicit. Finite MES overlap is now distinguished
+from actual leakage, rank loss and norm/Gram changes without repairing matrices.
+Five selected scientific interpretation decisions pass an actual numerical
+role evaluation using retained observations and genuine same-family history;
+this is informed evidence review, not general-agent reliability or new ED.
+Honeycomb's within-sector and global lowest-index coverage remain open;
+its finite entropy contrast retains a reference discrepancy. The fermion 4x6
+reference is unexecuted and exceeds the current local implementation budget.
+Following the benchmark-size scope correction, it is a deferred literature/scale
+target, not an ED-release or DMRG-entry prerequisite. Fermionic release evidence
+instead uses the independently checked representative instances and their
+actual finite-size interpretation. Five original collections reopen with all
+183 outputs unchanged; current state readers receive 3x2/3x3/4x3/6x2 and 5x3.
+The four smaller cases retain independent full-spectrum comparisons and 1672
+same-state measurement controls. The finite-MES correction passes 88 affected
+tests and G0/G1. This closes the representative ED development/receiving unit;
+its delivery does not claim a complete honeycomb spectrum, a thermodynamic
+phase or 4x6 reproduction. The first
 [finite MPS method integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
 now supplies TeNPy MPO/DMRG, retained MPS warm starts, local/string measurements,
 prefix entanglement and native HDF5 persistence through the shared physical
 compiler. Ten focused MPS groups, 181 affected ED controls, base-only use and
 G0/G1 pass. A stable exact excited-state control prevents treating native sweep
-stability as global ground-state correctness. DMRG research/parameter policy,
-complete resource planning and C/research-tool integration remain the next
-numerical work; the initial MPS stays memory-resident.
+stability as global ground-state correctness. The next numerical development
+unit is DMRG fixed-sector and convergence qualification. Complete resource
+planning and C/research-tool integration follow, without waiting for the
+oversized fermion profile; the initial MPS stays memory-resident.
+
+The default small-ED-to-larger-DMRG research sequence is designed but not yet
+fully connected. The public numerical research tools currently plan and run
+ED; the qualified MPS method is a separate callable module. C exposes total
+configured capacity and immediate availability separately. The pending DMRG
+integration must also implement or explicitly refuse the fixed-charge/filling
+requests used by ED: the current MPS sites have trivial native charges and no
+matched sector-request interface. It must preserve the capacity distinction, carry forward small-system ED
+evidence, and qualify cost-aware continuation/method-change/stopping decisions
+through the ordinary research role. Literal paper-size reproduction is not
+that workflow's benchmark.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative
-numerical follow-up when a candidate warrants it. The prepared numerical
-4x4 all-momentum request remains unrun; its partial original spectrum retains
-unresolved coverage. Larger studies must address a physical question.
+numerical follow-up when a candidate warrants it. Exact rotation accounting
+reduces the honeycomb 4x4 momenta to four distinct spectral orbits. The redundant
+sixteen-sector preparation is stopped before dispatch, preserving its records.
+The missing (1,2) representative completes a fixed two-state request in 592.099
+seconds, sampled peak 6.718 GB, with both returned-pair checks passing. Its
+energies do not change the observed candidate pair or exterior separation;
+within-sector lowest-index coverage remains unresolved. Final C collection is
+pending because the current restricted environment denies process inspection.
+Larger studies must address a physical question.
 Broader two-dimensional scaling and DMRG remain independently owned numerical
 work. Material/DFT and distinct analog or digital simulator outputs remain
 later scope. C has no general solver-state resume, live retuning, reboot

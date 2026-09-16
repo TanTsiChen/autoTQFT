@@ -435,8 +435,13 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     if v.ndim != 2 or not all(v.shape) or changed.shape != v.shape or not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)):
         raise ValueError('Use two finite frames in the same physical product ordering.')
     q = v.shape[1]
-    source_defect = float(np.linalg.norm(v.conj().T @ v-np.eye(q), 'fro'))
-    changed_defect = float(np.linalg.norm(changed.conj().T @ changed-np.eye(q), 'fro'))
+    source_gram = v.conj().T @ v
+    changed_gram = changed.conj().T @ changed
+    source_defect = float(np.linalg.norm(source_gram-np.eye(q), 'fro'))
+    changed_defect = float(np.linalg.norm(changed_gram-np.eye(q), 'fro'))
+    gram_change = float(np.linalg.norm(changed_gram-source_gram, 'fro'))
+    normalization = float(max(np.max(np.abs(np.diag(source_gram)-1)),
+                              np.max(np.abs(np.diag(changed_gram)-1))))
     value = v.conj().T @ changed
     # VV† is a projector only for an orthonormal frame. Measure the actual
     # distance to its span with standard SVD, without changing V or V†AV.
@@ -446,8 +451,20 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     span = span[:, :rank]
     leakage = float(np.linalg.norm(changed-span @ (span.conj().T @ changed), 'fro'))
     unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
-    return {'status': 'computed_conditional' if max(source_defect, changed_defect, leakage, unitary) <= tolerance else 'failed_subspace_checks',
+    # A normalized, independent finite MES frame need not be orthogonal.
+    # V†AV then need not be unitary even for an exactly invariant span and
+    # unitary A. Keep that finite estimate distinct from a leaking action,
+    # rank loss or a norm-changing operation; do not repair the raw overlap.
+    span_preserved = rank == q and max(leakage, gram_change, normalization) <= tolerance
+    status = ('computed_conditional' if span_preserved and
+              max(source_defect, changed_defect, unitary) <= tolerance else
+              'finite_overlap_projection' if span_preserved else 'failed_subspace_checks')
+    return {'status': status,
         'matrix': obs.matrix_record(value), 'leakage_frobenius': leakage, 'unitarity_error': unitary,
+        'source_gram_matrix': obs.matrix_record(source_gram),
+        'transformed_gram_matrix': obs.matrix_record(changed_gram),
+        'gram_preservation_error': gram_change, 'normalization_error': normalization,
+        'gram_condition_number': float((singular[0]/singular[-1])**2) if rank == q else None,
         'span_rank': rank, 'span_singular_values': singular.tolist(),
         'leakage_method': 'distance_to_SVD_span; raw_frame_and_projected_matrix_unchanged',
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
@@ -464,9 +481,10 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
     data. U includes the framing phase; normalized spins are U_aa/U_vv.
     A candidate is conditional even when its floating-point checks pass.
 
-    Nonorthogonal MES frames or a leaking physical action remain failed
-    projections. Their algebraic decompositions are retained as diagnostics;
-    phase fixing never orthogonalizes a frame or replaces the measured R.
+    Nonorthogonal finite MES frames retain finite estimates and their defects;
+    a leaking physical action remains a failed projection. Neither receives
+    exact modular-data acceptance. Phase fixing never orthogonalizes a frame
+    or replaces the measured R.
     """
     if word != 'U*S^-1':
         raise ValueError('The qualified generator word is U*S^-1 in the measured action direction.')
@@ -480,6 +498,11 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
                          'transformed_orthogonality_error')
     valid_projection = (projection.get('status') == 'computed_conditional' and
         all(math.isfinite(projection[k]) and 0 <= projection[k] <= tolerance for k in projection_checks))
+    finite_projection = (projection.get('status') == 'finite_overlap_projection' and
+        projection.get('span_rank') == q and
+        all(math.isfinite(projection.get(k, float('inf'))) and
+            0 <= projection[k] <= tolerance for k in
+            ('leakage_frobenius', 'gram_preservation_error', 'normalization_error')))
     for vacuum in range(q):
         anchor = np.min(np.abs(raw[vacuum]))
         column = np.min(np.abs(raw[:, vacuum]))
@@ -500,15 +523,19 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
             'vacuum_row_imaginary_norm': float(np.linalg.norm(s[vacuum].imag))}
         qualified = valid_projection and max(errors.values()) <= tolerance and np.min(s[vacuum].real) > 0
         candidates.append({'vacuum_column': vacuum,
-            'status': 'computed_conditional' if qualified else 'finite_decomposition_only',
+            'status': ('computed_conditional' if qualified else
+                       'finite_overlap_estimate' if finite_projection else 'finite_decomposition_only'),
             'basis_phases': obs.matrix_record(gauge[:, None]),
             'S': obs.matrix_record(s), 'U': obs.matrix_record(np.diag(u)),
             'relative_twist': obs.matrix_record(np.diag(theta)),
             'errors': errors})
     count = sum(c.get('status') == 'computed_conditional' for c in candidates)
-    return {'status': 'conditional_candidates' if count else 'unresolved_modular_interpretation',
+    finite_count = sum(c.get('status') == 'finite_overlap_estimate' for c in candidates)
+    return {'status': ('conditional_candidates' if count else 'finite_overlap_estimates'
+                       if finite_count else 'unresolved_modular_interpretation'),
         'S': None, 'T': None, 'word': word, 'projection': projection,
         'candidates': candidates, 'conditional_candidate_count': count,
+        'finite_estimate_count': finite_count,
         'tolerance': tolerance,
         'matrix_convention': 'V.adjoint @ physical_action @ V; columns use the same retained MES basis',
         'assumptions': 'physical action realizes the declared word on a complete torus ground span; basis columns are MES flux states; the vacuum row of S is positive and U is diagonal in this basis',

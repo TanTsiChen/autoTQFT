@@ -8,6 +8,7 @@ import copy
 import io
 import tempfile
 from contextlib import redirect_stdout
+from collections import Counter
 from unittest.mock import patch
 
 import sympy
@@ -91,12 +92,57 @@ def negative_cli_controls():
             _assert_raises(FileExistsError, lambda: NEGATIVE.main(["--output", output]))
 
 
+def unit_coherence_controls(spec):
+    """Every unit-sector polynomial, with arbitrary independent nonunit F/R.
+
+    None is zero and () is one. A monomial is a sorted tuple of formal
+    factors; Counter comparison checks polynomials without numeric examples
+    or using the category's actual associator/braiding solutions.
+    """
+    labels, unit, Nc, _ = FC.fusion_data(spec)
+    def F(a, b, c, d, e, f):
+        if not (Nc(a,b,e) and Nc(e,c,d) and Nc(b,c,f) and Nc(a,f,d)):
+            return None
+        return () if unit in (a,b,c) else (("F",a,b,c,d,e,f),)
+    def R(a, b, c, inverse):
+        if not Nc(a,b,c):
+            return None
+        return () if unit in (a,b) else (("Rinv" if inverse else "R",a,b,c),)
+    def mul(*factors):
+        return (None if None in factors else
+                tuple(sorted(itertools.chain.from_iterable(factors))))
+    def polynomial(terms):
+        return Counter(term for term in terms if term is not None)
+    counts = [0, 0]
+    for a,b,c,d in itertools.product(labels, repeat=4):
+        if unit not in (a,b,c,d):
+            continue
+        for e,f,g,k,l in itertools.product(labels, repeat=5):
+            lhs = mul(F(f,c,d,e,g,l), F(a,b,l,e,f,k))
+            rhs = [mul(F(a,b,c,g,f,h), F(a,h,d,e,g,k), F(b,c,d,k,h,l)) for h in labels]
+            assert polynomial([lhs]) == polynomial(rhs), (a,b,c,d,e,f,g,k,l)
+            counts[0] += 1
+    for a,b,c,d,e,g in itertools.product(labels, repeat=6):
+        if unit not in (a,b,c):
+            continue
+        for inverse in (False, True):
+            lhs = mul(R(a,c,e,True), F(a,c,b,d,e,g), R(b,c,g,True)) if inverse else \
+                  mul(R(c,a,e,False), F(a,c,b,d,e,g), R(c,b,g,False))
+            rhs = [mul(F(c,a,b,d,e,f), F(a,b,c,d,f,g),
+                       R(f,c,d,True) if inverse else R(c,f,d,False)) for f in labels]
+            assert polynomial([lhs]) == polynomial(rhs), (a,b,c,d,e,g,inverse)
+            counts[1] += 1
+    n = len(labels)
+    assert counts == [(n**4 - (n-1)**4)*n**5, 2*(n**3 - (n-1)**3)*n**3]
+
+
 def main():
     negative_cli_controls()
     # Canonical exact decoders hand off values, not expression strings to
     # reparse. Both profiles retain their whole legacy outcome and evidence.
     for name in NEGATIVE.GOOD:
         spec = _fixture(name)
+        unit_coherence_controls(spec)
         expected = (FC.check(spec), FC.check_braided(spec))
         for table in ("f_symbols", "r_symbols"):
             spec[table] = {key: FC.exact_value(value) for key, value in spec[table].items()}

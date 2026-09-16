@@ -846,6 +846,12 @@ retain native execution. Rank-nine Rep(D12) Python identity remains unselected
 after a slower measured complete path. Selected complete S3-double SP2 uses
 Python. Shared FLINT arithmetic alone does not establish independent algorithms.
 
+The scalar verifier accounts for unit-external pentagons and hexagons by
+strict-unit reduction after complete based-ring and explicit unit-coordinate
+checks. Each such equation is a formal identity in the remaining arbitrary
+F/R coefficients, not an omitted sample. All nonunit equations, associator
+invertibility and duality-bubble conditions remain in the exact kernel.
+
 Native `Verify`/`ClosedScalar`, scalar/matrix drivers and `SpecIO` retain
 their exact predicate/codec responsibilities. Atlas F/R C6 and independent C7
 remain separate implementations. Runtime observations record the backend

@@ -1231,7 +1231,51 @@ their exact receipts/artifacts and **413 original files unchanged**.
   zero swaps. Compute and watcher are closed.
 
 The unit removes **129 executable lines**, with no file-count or lifecycle
-change: **557 /250,044** (165 live /62,867; 391 claim-scoped /187,060; one
+change: **557 /250,044** (165 live /62,837; 391 claim-scoped /187,090; one
 historical /117). It removes a real duplicate transport, not the remaining
 whole execution/evidence chain. The whole P1-R ceilings and broader P1-A
 scientific usefulness remain open.
+
+## Strict-unit coherence reduction in the complete scalar verifier
+
+Baseline `d7c4a5fc`; frozen source
+`WORK/theory-unit-coherence-g2EvFHMX/after-01`. The existing exact verifier
+checks N, strict-unit F/R coordinates and complete nonunit data before the
+reduction. A unit in any external pentagon position forces the same remaining
+F coefficient on both paths, or structural zero. Each unit-external hexagon
+similarly reduces to the same R/inverse-R coefficient, or one. This uses no
+nonunit coherence assumption. All remaining equations, nondegeneracy,
+associator invertibility and rigidity are unchanged; no domain is widened.
+
+The committed control enumerates every unit-sector polynomial on the four
+existing reference rings using independent formal F/R symbols, not their
+known solution values. Incorrect explicit unit and forbidden coordinates
+remain rejected. Qualification retains all **129 complete input/result
+records**, including F-only, noncommutative, negative, relabelled, dihedral,
+pointed and S3-double cases; all are exactly equal before and after.
+Independent native C6 checks all fourteen F parents and twenty-eight
+positive/zero-R children. Complete semantic, object-executor and batch
+controls pass in 3.47, 51.69 and 100.24 seconds respectively.
+
+Three-repeat complete-kernel medians improve from 1.724 to 1.216 ms for
+Rep(D3), 99.595 to 85.277 ms for Rep(D10), and 1.513 to 1.451 seconds for
+D(S3). Actual proposal/completion/verification/identity/retention/lattice-task
+and worker-read paths preserve complete scientific outputs and receiving
+values. Whole times are 0.227 to 0.229, 11.580 to 11.315 and 109.898 to
+109.659 seconds respectively: **no material whole-path speedup**. All 39
+original result files /72,165,924 bytes remain unchanged.
+
+The first G0/G1 launch stops before scientific tests because the archive
+snapshot lacks Git metadata. Adding only snapshot Git metadata and rerunning
+that gate on unchanged source passes in **439.50 seconds**, peak RSS
+**2,661,924,864 bytes**, zero swaps. Both logs remain in the same work unit;
+completed mathematical comparisons are not rerun. Compute and watcher are
+closed. No R4 calculation, model allocation, DB rewrite or remote action occurs.
+
+The change adds **53 executable lines** and no file: **557 /250,097**
+(165 live /62,844; 391 claim-scoped /187,136; one historical /117).
+The lifecycle subtotals above also correct the prior unit's 30-line
+misallocation; its total was correct. This is a qualified mathematical
+reduction, not whole P1-A/P1-R closure. The measured retained-read cost directs
+the next performance review toward redundant exact-JSON work rather than
+another unsupported scalar domain.

@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,044 lines**: 165 live-core
-/62,867, 391 claim-scoped /187,060 and one historical /117.
+The last qualified source has **557 executable files /250,097 lines**: 165 live-core
+/62,844, 391 claim-scoped /187,136 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -115,6 +115,14 @@ positive, negative and parent-binding outputs agree, with all 413 old child
 files unchanged. Complete batch, persistent, causal, original-cohort and G0/G1
 controls pass. This removes 129 lines. The concurrent whole-native observation
 is 76.49 to 86.39 seconds, not a speedup or a new verifier qualification.
+The scalar verifier discharges unit-external pentagon/hexagon sectors by the
+checked strict-unit identities; nonunit equations, explicit redundant entries,
+invertibility and rigidity remain fully checked. Formal independent-symbol
+controls and all 129 complete before/after results agree, with independent
+C6 and actual public receiving. Kernel medians improve, but the complete
+D(S3) public path is essentially unchanged (109.90 to 109.66 seconds).
+The ordinary gate passes; the worker is closed. This adds 53 lines of proof
+explanation and controls, not physical P1-R contraction.
 The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
 it matches the upper bound proved by full HNF independence and annihilation;
 otherwise complete rational elimination remains. Saturation and all support

@@ -279,11 +279,15 @@ def check(spec):
     # The intermediate path additionally requires N(b,c,h), N(a,h,g),
     # N(h,d,k); omitted summands are exactly zero. Keep label order so even
     # the first-failure coordinates and full symbolic residue are unchanged.
+    # With the checked strict unit convention, a unit among a,b,c,d
+    # collapses both paths to the SAME F coefficient (or structural zero).
+    # Those equations are discharged by N/unit and redundant-F checks above;
+    # no pentagon assumption or nonunit F value is used in this reduction.
     products, right_inputs = _fusion_supports(labels, Nc)
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
+    for a in non:
+        for b in non:
+            for c in non:
+                for d in non:
                     for e in labels:
                         for f in products[a, b]:
                             for g in products[f, c]:
@@ -593,10 +597,13 @@ def check_braiding_after_fusion(spec):
     # commutativity were checked above, so absent factors mean identically
     # zero equations/terms, not a fitted cancellation. Ordered supports keep
     # the first-failure coordinates and complete symbolic residue unchanged.
+    # A unit among a,b,c leaves the identical R (respectively inverse R)
+    # on both sides, or 1 when c is the unit. The checked unit/support
+    # convention discharges both orientations, even for otherwise invalid R.
     products, _ = _fusion_supports(labels, Nc)
-    for a in labels:
-        for b in labels:
-            for c in labels:
+    for a in non:
+        for b in non:
+            for c in non:
                 for d in labels:
                     for e in products[c, a]:
                         if not Nc(e, b, d):

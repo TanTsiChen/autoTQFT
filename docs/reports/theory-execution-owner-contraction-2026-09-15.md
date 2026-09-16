@@ -1344,3 +1344,46 @@ The driver is physically deleted, recoverable from Git. Net reduction is
 This is a complete obsolete-owner retirement, but still small relative to
 the whole P1-R target. The next contraction must address larger duplicated
 scientific consumers, not relax the physical ceilings.
+
+## Complete resource paging without repeated whole-document work
+
+The exact-JSON qualification exposes a different, larger downstream cost:
+the shared role reader decodes and hashes the entire resource on every page.
+The retained D(S3) category is **26,020,442 bytes /6,506 pages**. This is
+transport overhead, not category completion, coherence or identity algebra.
+
+Frozen source `WORK/theory-resource-pages-amUWV6hd/after-01` is `0fdacd53`
+plus the separately qualified exact-JSON changes and this two-file delta.
+The existing reader keeps only the most recent immutable byte-to-text/digest
+view. The standard one-entry cache handles replacement; mutable byte arrays
+are copied before lookup. Every role still authorizes each requested resource;
+JSON selection still parses and rejects duplicate/nonfinite data each time.
+No file, parsed document, result receipt or mathematical verdict is cached.
+Unicode, same-length byte changes, eviction, byte-array mutation, binary refusal
+and all existing selected-value/continuation controls pass.
+
+Every complete D(S3) page dictionary equals the original implementation's
+output; their concatenation exactly reproduces the original bytes. Direct
+complete paging takes **60.644 to 0.027 seconds**. More importantly, the actual
+public proposal/completion/verification/identity/retention/category-input/
+lattice-task/worker-read path takes **103.838 to 42.653 seconds**. The other
+complete Rep(D3)/Rep(D10) paths take 0.188 to 0.197 and 10.160 to 8.844 seconds.
+All scientific outputs and 39 original files /72,165,924 bytes are unchanged.
+These paired observations overlap a separate qualification; they establish
+the eliminated operation and measured full consumer result, not an isolated
+universal benchmark or a mathematical-algorithm speedup.
+
+Full lattice/category-input/check controls pass **25/40/17 tests**; six actual
+numerical/comparison read controls also pass. The first launcher names a
+nonexistent task test and stops after the lattice tests. Its separately saved
+replacement runs the existing receiving tests and G0/G1 on unchanged frozen
+source without repeating the completed science. G0/G1 passes in **502.20
+seconds**, peak RSS **2,731,311,104 bytes**, zero swaps. Compute and watcher
+are closed. The exact-composita retirement is separately qualified and does
+not change production math or this reader.
+
+This adds **45 executable lines**, no file: combined census **556 /250,001**
+(165 live /62,857; 390 claim-scoped /187,027; one historical /117). It is a
+real P1-A consumer performance repair, not P1-R physical contraction. The
+shared-consumer delivery needs the full-chain owner's accepting commit and
+affected checks; this sender-side qualification does not supply that acceptance.

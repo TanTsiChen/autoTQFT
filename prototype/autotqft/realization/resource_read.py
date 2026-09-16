@@ -5,6 +5,7 @@ No filesystem access, category dependency, summary or scientific judgment.
 
 import hashlib
 import json
+from functools import lru_cache
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -14,17 +15,31 @@ JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "max
     "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
 
 
+@lru_cache(maxsize=1)
+def _text_and_digest(raw):
+    """One immutable byte view, not a parsed document or scientific verdict.
+
+    Paging a large supplied resource must not decode/hash the whole file for
+    every page. Authorization remains at each caller; a different byte value
+    replaces this single cached view. No file, parser or proof result is cached.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
+    return text, hashlib.sha256(raw).hexdigest()
+
+
 def text_page(raw, params, *, default_characters, max_characters):
     """Page already authorized bytes or an exact JSON value, without following paths.
 
     Role owners choose the resource and page limits. Selection retains the whole
     resource binding and does not summarize or certify unselected evidence.
     """
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
-    ref = {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
+    if isinstance(raw, bytearray):
+        raw = bytes(raw)
+    text, digest = _text_and_digest(raw)
+    ref = {"sha256": digest, "byte_count": len(raw)}
     offset = params.get("offset", 0)
     count = min(params.get("characters", default_characters), max_characters)
 

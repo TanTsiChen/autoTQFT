@@ -232,7 +232,11 @@ boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
-the helper has no filesystem, category or scientific-policy dependency. The
+the helper has no filesystem, category or scientific-policy dependency. Its
+single-entry immutable byte-to-text/digest view avoids whole-resource decoding
+and hashing on every page. Changed bytes replace the view; mutable byte arrays
+are copied. JSON selection still parses and validates each request, and no
+resource authorization, file, parsed document or scientific verdict is cached. The
 numerical reader shares one page allowance across a batch and preserves each
 selection's original binding and continuation. Detached C includes this small
 utility in its declared numerical source closure, without importing lattice

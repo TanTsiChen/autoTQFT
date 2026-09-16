@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **556 executable files /249,956 lines**: 165 live-core
-/62,842, 390 claim-scoped /186,997 and one historical /117.
+The last qualified source has **556 executable files /250,001 lines**: 165 live-core
+/62,857, 390 claim-scoped /187,027 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -43,6 +43,11 @@ the modest measured full-path improvements do not establish a general speedup.
 The obsolete numerical-tolerance zero-test driver is retired; its complete
 case set now has exact zero/nonzero and field-degree/embedding assertions in
 the existing optional number-field controls. Production algebra is unchanged.
+The shared resource reader retains one immutable text/digest view instead of
+decoding and hashing a full category on each page. D(S3)'s complete public
+category-to-task/worker-read path measures 103.838 to 42.653 seconds; all 6,506
+pages are identical. No parsed proof or scientific verdict is cached. Cross-role
+and ordinary controls pass; receiving-owner integration remains separate.
 
 Current correctness controls reject hash-consistent matrix partitions with
 opposite replay conclusions and preserve complete pair/parent/result joins.

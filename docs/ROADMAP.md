@@ -784,23 +784,59 @@ in `numerical-development-qualification-uwk0kgs5/baseline`; this does not repeat
 the already qualified sparse methods or claim a fresh native installation.
 
 The [finite ED P1 qualification](reports/numerical-ed-p1-release-qualification-2026-09-15.md)
-closes the following developer sequence and is
+closes the listed implementation and bounded judgment controls and is
 [received by the full-chain session](reports/numerical-ed-p1-receiving-2026-09-15.md)
-on the PR #41 baseline. Its actual judgment controls are distinct from an
-obligation to complete a physical model's research program. DMRG is the next
-authorized numerical-method development unit; full-chain lattice-proposer
-research continues independently through the accepted ED interface.
+at `81ab4ad5`, included in main `cc8cf0a6`. Actual judgment controls do not
+require completing a physical model's research program. The
+[selected Hu benchmark audit](reports/numerical-hu-benchmark-closure-audit-2026-09-15.md)
+identified evidence-receiving gaps. Their representative implementation scope
+now closes through the
+[raw-result receiving](reports/numerical-hu-benchmark-receiving-2026-09-16.md):
+toric/checkerboard and honeycomb 4x4 MES/rotation evidence, independent smaller
+fermion checks and five selected actual-role interpretation decisions. Remaining
+honeycomb coverage/reference questions stay unresolved physical evidence;
+the completed missing-orbit job needs collection when process inspection is
+available, without another solve. The fermion 4x6 literature profile is a deferred reproduction/scale target,
+not a release or DMRG-entry prerequisite. Choosing the Hu model set did not require
+every original paper size; the earlier plan overextended that scope. Smaller
+instances keep their actual finite-size conclusions and do not count as 4x6
+reproduction. The [first finite MPS method](reports/numerical-finite-mps-integration-2026-09-15.md)
+remains qualified; the representative ED closure admits further DMRG development.
+
+The basic numerical increment qualifies selected actual research choices:
+affordable ED baseline, useful geometry extension, retained DMRG refinement
+and a bounded nonresult according to method applicability and cost. Full-chain
+receiving of this locally qualified increment remains separate. Use the maximum
+authorized local capacity to assess method feasibility and current occupation
+only for admission. The same role must review cumulative study cost and avoid
+indefinite size growth. Existing C already exposes capacity and availability
+separately. Shared DMRG planning, computation, retained-state refinement and
+measurements and actual C lifecycle are qualified. Scoped retained-data
+judgment, actual refinement/recovery and fresh-case transfer pass their
+separate receiving criteria. Measure end-to-end feedback latency and cumulative effort,
+including agent/tool work, alongside correctness and uncertainty. An affordable
+inconclusive result can close an episode; reliable negative and inconclusive
+controls matter as much as successful identification. The layered observable
+workflow allocates research effort rather than requiring every model to reach
+the most expensive measurements. See the [research workflow](design/first-round-numerical-protocol.md#research-scale-method-choice-and-stopping).
 
 | Priority/order | Development task | Completion boundary |
 | --- | --- | --- |
-| P0 / 1, complete | Close the supported release baseline and environment | Shared SciPy base-dependency correction received. Installed base pins, dense ED with optional native backends excluded, actual float64/complex128 native startup and both standard paths against full references pass. Six completed/unfinished studies reopen without solves and preserve 642 files. The finite supported domain and known limitations below remain. Full-chain receiving and publication have their own owners. |
-| P1 / 2, complete | Audit coverage of research-judgment qualification | Existing evidence covers k/m/q, coverage-limited gaps/geometry, local alternatives, separate entanglement/modular prerequisites, revision, recovery and limited experience. A bounded evaluation selects only deliberately misleading target input and recognition of coexisting components as uncovered decisions. |
-| P1 / 3, complete | Test the uncovered decisions and repair observed causes | The actual misleading-target role preserves magnetic counterevidence. The neutral role resolves ordered and code-like components through full and charge-sector ED, local algebras and loops. A directory-name hint exposed the initial control; its evidence is preserved and a fresh neutral run passes actual-input review. Independent finite references pass all eleven retained runs and twenty measurements. No permanent role instruction or new algorithm was needed; no general or causal improvement is claimed. |
-| P1 / 4, reviewed; no extension required | Extend only a path blocking a selected request | Existing tools suffice for these controls. The three concrete limits below remain explicit; no unneeded gate/transport/fitting extension is introduced. A future selected request must demonstrate the needed operation before adding and independently qualifying the smallest generic extension. |
-| P1 / 5, received locally | Qualify and deliver the actual increment | Fresh base install, real/complex native startup, 175 affected Python tests, sixteen DSH controls and G0/G1 pass at the owner baseline. The full-chain consumer receives five original role records without solves and preserves 547 files, including interrupted/restored research. The report supplies actual scope, evidence and limits; remote publication remains separate. |
-| P2 / 6, next authorized | Introduce DMRG through the ED boundary | Begin with identical Hamiltonians, chain ordering and observables against small ED using a maintained backend. Then qualify bond-dimension/truncation and sweep policy, intermediate convergence review and later parameter changes, finite-size versus finite-bond analysis, MPS storage, general Hamiltonian support and the numerical agent's method-specific judgments. Energy, state and observable convergence remain distinct. Complete torus multiplicity, ED-style MES and one common measurement bundle are not default promises. |
+| P0 / 1, complete locally | Representative ED evidence and version closure | Original toric/checkerboard/honeycomb evidence and fermion 3x2/3x3/4x3/6x2 checks plus 5x3 continuation are received. The finite-MES correction passes affected tests and G0/G1. The [receiving report](reports/numerical-hu-benchmark-receiving-2026-09-16.md) distinguishes implementation correctness from unresolved finite-size physics and reference discrepancies. Full-chain receiving/publication is separate. The finished missing-orbit job is publicly collected from its original C pool without a new solve or changed scientific coverage. Fermion 4x6 remains deferred. |
+| P1 / 2, method checks complete | DMRG physical sectors and convergence comparisons | Explicit additive/parity/joint sectors, exact conservation, MPO/JW semantics, native real/complex local solves, state/measurement comparisons and warm-start persistence pass 51 affected controls. Hu's small fixed-filling cases pass matched ED and independent contractions after bond refinement. Trial comparisons retain stable excited states, finite-bond errors and state-dependent degeneracy. No ground-space certificate, translation-sector MPS or autonomous parameter policy is implied. See the [qualification report](reports/numerical-mps-sectors-convergence-2026-09-16.md); the subsequent [actual receiving](reports/numerical-dmrg-live-receiving-2026-09-16.md) resolves native/process blockers and passes all 161 ED/history/MPS controls and complete G0/G1. |
+| P1 / 3, actual lifecycle qualified | Connect DMRG cost and durable execution through minimal C | Method-side complete MPS/MPO/environment/local-solve and existing-measurement planning is qualified; see the [cost report](reports/numerical-mps-cost-qualification-2026-09-16.md). Explicit DMRG planning, execution, progress, binary persistence/history and C's exact computation source closure pass [public-tool controls](reports/numerical-mps-public-tools-2026-09-16.md). Bound retained-state refinement now passes preparation and compute checks. Actual C submission, initialization/sweep review, fresh-context collection and original ED comparison pass. A job completes independently after model transport loss. A long-history HDF5 serialization defect is corrected and the original completed tensors and all diagnostic records pass new persistence receiving; old native histories also reopen with bounded handle-memo lifetime and unchanged complete data. Method estimates and aggregate driver/history costs remain explicitly scoped. Use per-job library threads and existing prepare/submit/inspect/progress/collect/control operations. Maximum authorized capacity determines feasibility; temporary occupation determines admission. Time estimates request review and never automatically kill a normal solve. No second scheduler or live mutation of a frozen request is needed. |
+| P1 / 4, scoped research qualified locally | Connect the same numerical research role to ED and DMRG | Existing tools share physical definitions, retained history, scoped variational results, warm starts and selected MPS measurements; [public refinement checks](reports/numerical-mps-retained-refinement-2026-09-16.md) include two small Hu models against qualified ED. A [changed-geometry control](reports/numerical-dmrg-research-receiving-2026-09-16.md) preserves a near-degenerate slow-convergence counterexample despite correct same-state measurements and agreement of native local solvers. Public [ED/MPS span comparisons](reports/numerical-mps-ed-overlap-2026-09-16.md) now provide state-accuracy evidence without prescribing a physical manifold; one actual retained-data role passes all five scoped scientific-judgment criteria. A fresh two-job role makes and reviews refinements; after transport interruptions it reuses both completed jobs, measures final state/observable accuracy and predicts and tests finite coherent density shifts. It explicitly retains the original memory underestimate as a failure requiring development review. Fresh spinless-fermion transfer independently chooses two affordable complete ED sectors, compares width and local structure, and stops with a scoped nonresult; all five transfer criteria pass. The completed role analysis and independent developer evaluation remain distinct. Start actual research with affordable ED or compatible evidence, then choose useful larger scales. Carry explicit geometry, boundary, sector, state and observable conventions. Combine comparable finite-size evidence while keeping finite-bond convergence separate. Choose ED, DMRG, another applicable measurement or a bounded stop from the scientific question and complete cost; do not force a method change solely because the host is busy. Developer controls do not qualify autonomous choices. |
+| P1 / 5, complete locally; receiving separate | Qualify the research workflow and deliver the joint supported version | Use Hu models and misleading/inconclusive controls through the ordinary research role, withholding evaluator answers and mandatory paper-size targets. Assess small-size-first behavior, cost-aware escalation, method applicability, calibrated uncertainty and stopping without forcing a phase verdict. Evaluate reuse of prior evidence/lessons on a fresh selected case rather than adding instructions. Record full feedback latency, compute and measurement cost, failures and useful conclusions. Keep developer acceptance tests distinct from the agent's scientific experiment choices. The [actual receiving report](reports/numerical-dmrg-live-receiving-2026-09-16.md) closes this bounded method/research-tool increment, including actual C, three scoped completed research episodes, full affected checks and corrected long-history costs. Deliver it for separate full-chain receiving at the local commit; no universal-agent, causal-learning or advanced-MPS-topology claim. |
+| P2 / 6 | Extend selected DMRG topological measurements and scientific analysis | Qualify TEE, MES and S/T as separate applicable routes, using small ED and reviewed physical cases. TEE needs actual region/width and scale checks; chain-prefix entropy alone is insufficient. MES needs a credible candidate set, overlaps and controlled MPS combinations/compression; S/T needs a justified physical operation/path, leakage, gauge and geometry checks. Add richer finite-size models only for a justified question. None is a mandatory bundle for every model or a universal phase classifier. |
+| P2 / 7, ongoing and demand-driven | Improve demonstrated cost bottlenecks and retain useful research experience | Refine upper estimates and measured solve/measurement costs, address demonstrated whole-loop model/read overhead, reuse qualified reductions and states, and use standard-library storage/cache support when an actual MPS/environment workload needs it. Current HDF5 persistence is not disk-backed sweeping. Validate changed scientific semantics and representative workspace regimes, not every new size. Accumulate scoped successes, failures and lessons through existing history; test useful transfer without target leakage or automatic solver development. No large-memory project solely to force the deferred 4x6 profile. |
 
-Step 4's concrete capability limits are:
+Steps 1--5 close the locally usable basic ED/DMRG research increment. Step 6 expands its
+scientific measurement scope; step 7 follows observed needs and does not delay
+that bounded release. Numerical methods owns the method and research-tool
+qualification; the full-chain session owns receiving, shared-consumer checks
+and publication. A concrete correctness defect takes precedence at any step.
+
+Previously identified ED extension limits remain:
 
 - `observables.compressed_unitary_action` supports physical factor
   permutations, including transformed coordinates outside the source sector.

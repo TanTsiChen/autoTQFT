@@ -994,34 +994,111 @@ G0/G1; fresh base installation and original/new evidence reopening also pass.
 No solver or research-controller increment is introduced. Finite coverage,
 measurement applicability and general-agent reliability limits remain explicit.
 The [full-chain receiving review](docs/reports/numerical-ed-p1-receiving-2026-09-15.md)
-accepts `eb85e947` on the PR #41 baseline; PR #42 publishes that receiving.
-Five original role records
-reopen with solves disabled, preserving 547 files and the interrupted/restored
-research boundary. Lattice proposer research continues through the accepted
-ED interface while the numerical owner selects its further benchmark and
-method work.
+accepts `eb85e947` at `81ab4ad5`, included in the received main `cc8cf0a6`.
+Five original role records reopen without solves, preserving 547 files and
+the interrupted/restored research boundary. Later numerical increments below
+remain separately owned deliveries. The [selected Hu benchmark receiving](docs/reports/numerical-hu-benchmark-receiving-2026-09-16.md)
+reopens toric/checkerboard evidence and recovers the existing honeycomb 4x4 MES
+and rotation measurements. Checkerboard's momenta, finite S, entropies and
+one-body model identity are checked; a normalization inconsistency in a quoted
+reference overlap remains explicit. Finite MES overlap is now distinguished
+from actual leakage, rank loss and norm/Gram changes without repairing matrices.
+Five selected scientific interpretation decisions pass an actual numerical
+role evaluation using retained observations and genuine same-family history;
+this is informed evidence review, not general-agent reliability or new ED.
+Honeycomb's within-sector and global lowest-index coverage remain open;
+its finite entropy contrast retains a reference discrepancy. The fermion 4x6
+reference is unexecuted and exceeds the current local implementation budget.
+Following the benchmark-size scope correction, it is a deferred literature/scale
+target, not an ED-release or DMRG-entry prerequisite. Fermionic release evidence
+instead uses the independently checked representative instances and their
+actual finite-size interpretation. Five original collections reopen with all
+183 outputs unchanged; current state readers receive 3x2/3x3/4x3/6x2 and 5x3.
+The four smaller cases retain independent full-spectrum comparisons and 1672
+same-state measurement controls. The finite-MES correction passes 88 affected
+tests and G0/G1. This closes the representative ED development/receiving unit;
+its delivery does not claim a complete honeycomb spectrum, a thermodynamic
+phase or 4x6 reproduction. The [finite MPS integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
+provides standard TeNPy MPO/DMRG through the shared physical compiler, native
+real/complex double arithmetic, explicit additive/parity/joint sectors,
+retained-state refinement and local/string, prefix-entanglement and trial
+comparisons. [Small ED/Hu controls](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
+qualify operator/JW conventions and measurements while preserving stable
+excited states and finite-bond errors. The MPS remains memory-resident;
+translation-sector MPS and advanced MPS TEE/MES/S/T are not implemented.
 
-Finite MPS delivery `5194f114` now passes
-[full-chain receiving](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md):
-the optional TeNPy method shares physical local-product compilation with ED,
-retains original MPS states and supports ordered products and chain-prefix
-entanglement. Ten MPS groups, 181 affected ED controls, base-only dense
-execution and unchanged historical MPS reopening pass. This is a method API;
-automatic DMRG study planning, full-path memory estimates, C execution and
-observable convergence qualification remain numerical-owner work. Sweep
-stability supplies no ground-space or phase verdict.
+[Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
+share planning, durable C execution, binary history and completed-state
+refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
+expose original-coordinate state accuracy separately from the requested or
+physically selected subspace. The retained 3x2, N=3 near-degenerate example
+still demonstrates slow global variational convergence despite accurate
+same-state contractions, zero discarded weight and agreement between native
+local solvers. A longer continuation reaches energy error 1.54e-10 but
+single-state span distance 5.98e-4; its lowest-pair distance is 3.59e-7.
+No physical twofold degeneracy or bulk phase follows.
 
-Next work is a useful finite physical consequence or a different justified
-construction mechanism, with consequential experience use and independent
-feedback. The latest 3x3 four-state trial requires 1 TiB for one complete
-complex state. Its recorded refusal is under the local test allocation;
-production feasibility requires a complete-path estimate against the production
-job allocation, including solver workspace. This resource limit gives no phase
-verdict and does not require an analytic proof before candidate selection.
-The prepared numerical 4x4 all-momentum request remains unrun; its partial original spectrum retains
-unresolved coverage. Larger studies must address a physical question.
-Broader two-dimensional scaling and DMRG remain independently owned numerical
-work. Material/DFT and distinct analog or digital simulator outputs remain
+The [actual execution and research receiving](docs/reports/numerical-dmrg-live-receiving-2026-09-16.md)
+resolves the former process/native environment blockers. All 161 affected
+ED/history/MPS checks and complete G0/G1 pass. Actual minimal-C MPS submission,
+startup/sweep reviews, fresh-context collection and original-ED comparison
+pass; completed jobs survive model transport loss. Time/memory overruns are
+reported without automatic interruption. Long sweep histories exposed a
+serialization defect: native scalar-by-scalar HDF5 diagnostics raised a job
+peak to 8.604 GB. Complete diagnostics now occupy one JSON dataset alongside
+native MPS tensors. The same completed state and all updates reopen unchanged;
+its archive falls from 353.946 MB to 10.713 MB and isolated persistence
+receiving peaks at 409.158 MB. This is not a new complete-job memory bound.
+Old archives now load each diagnostic entry through the native reader with
+a bounded handle-memo lifetime; the original long archive and full comparison
+peak at 473.334 MB. Complete records, tensors and original bytes are preserved.
+Method estimates and aggregate driver/history costs retain distinct scopes.
+
+One actual numerical-role episode reuses four completed runs and chooses six
+measurements, correctly distinguishing single-state precision, candidate-pair
+membership, complete selected-charge ED, finite local distinguishability and
+fixed-width versus two-dimensional scaling. Its five scoped judgment criteria
+pass without a phase verdict or new solve. A fresh two-run continuation makes
+and monitors actual refinement choices, recovers after model interruptions,
+and completes endpoint analysis without another solve. It predicts opposite
+row-density shifts from doublet coherence, tests them with new contractions,
+and retains nonconvergence, observable errors and the original cost failure.
+Independent receiving reproduces that prediction within 4.16e-9.
+Fresh spinless-fermion transfer passes all five
+scoped criteria: affordable complete-sector ED on 3x2 and 3x3, matched local
+algebra measurements, explicit geometry/coverage limits and a bounded
+nonresult. All 882 energies match the original independently qualified spectra.
+The 788-second role loop is dominated by model/read interaction; its two
+numerical jobs total about 13 seconds.
+These observations do not establish broad autonomous reliability or causal
+learning. C exposes maximum capacity separately from current availability;
+method/scale/stopping choices remain with the numerical research role.
+This closes the bounded basic ED/DMRG method and research-tool qualification
+locally. Full-chain receiving and publication remain separate. Literal
+paper-size reproduction is not a release prerequisite.
+
+Next work is useful microscopic construction and consequential experience
+reuse by the lattice proposer, with independent checks and informative
+numerical follow-up when a candidate warrants it. Exact rotation accounting
+reduces the honeycomb 4x4 momenta to four distinct spectral orbits. The redundant
+sixteen-sector preparation is stopped before dispatch, preserving its records.
+The missing (1,2) representative completes a fixed two-state request in 592.099
+seconds, sampled peak 6.718 GB, with both returned-pair checks passing. Its
+energies do not change the observed candidate pair or exterior separation;
+within-sector lowest-index coverage remains unresolved. Public C collection
+now completes from the original pool, preserving result bytes and releasing
+the reservation without another solve.
+Larger studies must address a physical question.
+The previously accepted [finite MPS method](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md)
+is the baseline for this broader numerical delivery. Full-chain receiving of
+`5d2532e8` is in progress on the current integration branch. It preserves
+method-specific uncertainty and the original completed studies.
+
+The lattice construction research continues independently. Its 3x3 four-state
+trial would need 1 TiB for one complete complex state; that representation cost
+does not prohibit a tensor method or supply a phase verdict. Numerical research
+selects methods against the authorized allocation and the physical question.
+Broader two-dimensional scaling remains independently owned numerical work. Material/DFT and distinct analog or digital simulator outputs remain
 later scope. C has no general solver-state resume, live retuning, reboot
 recovery or cluster adapter.
 

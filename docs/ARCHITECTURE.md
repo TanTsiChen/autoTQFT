@@ -229,6 +229,16 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
+The optional `mps` owner uses the shared local-product compiler and exact
+diagonal-charge proof with TeNPy's native finite MPO/MPS and two-site DMRG.
+It preserves physical chain/JW order, explicit additive/parity sectors,
+retained-state refinement and local/string/prefix-entropy measurements.
+Its trial comparison reports energy, state and measurement differences without
+ground-space certification. The method is independently callable. Complete
+resource planning, public plan/run/measure, retained-state history/refinement
+and C's prepared computation closure are connected and qualified. Actual
+C lifecycle and cost-aware ED/DMRG research decisions remain unqualified;
+method-side tests do not establish those behaviors.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. The

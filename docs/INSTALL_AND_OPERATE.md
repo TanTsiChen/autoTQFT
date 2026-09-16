@@ -1397,17 +1397,38 @@ assumes trusted host code and is not an OS sandbox for arbitrary programs.
 
 Install `requirements-mps.txt` for the finite TeNPy method; ordinary ED does
 not require it. Configure each job's standard numerical thread environment
-before importing its libraries, as for ED. This is currently a method API;
-the numerical research tools do not dispatch DMRG automatically.
+before importing its libraries, as for ED. The numerical research tools select
+finite DMRG explicitly; they do not switch methods automatically.
+
+For C-connected ED/DMRG research, the pool's Python also needs the pinned
+`psutil` dependency from `requirements-numerical.txt`. Iterative ED additionally
+needs its qualified real-double and complex-double PETSc/SLEPc bindings.
+Install these into the selected runtime before creating the pool; the MPS
+requirements alone provide the finite tensor-network method, not that complete
+shared runtime.
+
+For a retained small-system benchmark, the existing `measure` tool accepts
+`kind: "ed_overlap"`, an MPS `plan`, an ED `other_plan`, and prefix counts
+`qs`. It checks matching physical models/geometries and keeps both original
+state bindings and the ED spectral evidence. The result reports normalized
+overlaps and distances to the selected ED spans. This optional comparison
+expands the full physical MPS ket; its separate memory estimate may refuse it
+even when sector ED and tensor-network calculations themselves fit. It does
+not turn an MPS into an ED spectrum or certify the selected manifold.
 
 ```python
 from autotqft.realization import mps
 
+options = {"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
+           "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8}
+cost = mps.storage_estimate(physical_model, options=options, sector=sector,
+                            memory_bytes=512 * 2**20)
+# Review cost against the authorized capacity before admitting this experiment.
 result = mps.solve(
     physical_model,
+    sector=sector,  # None, or ED's explicit {"charges": [...], "label": [...]}.
     memory_bytes=512 * 2**20,
-    options={"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
-             "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8},
+    options=options,
     observer=record_progress,
 )
 result.save("RUN_ROOT/state.h5")  # a new file in an existing run directory
@@ -1415,20 +1436,33 @@ reopened = mps.load_result("RUN_ROOT/state.h5")
 ```
 
 These example parameters are explicit experiment choices, not a universal
-convergence policy. `memory_bytes` is presently the local-product compiler
-allocation; the native RAM estimate in diagnostics is not a qualified DMRG
-upper envelope. A later call may pass `initial=reopened` for a new experiment
-on the same model with a larger bond cap or further sweeps. The earlier MPS
+convergence policy. `storage_estimate` includes compiler/MPO, MPS, environments,
+local solve/decomposition, retained inputs and output workspaces with explicit
+runtime and allocator margins. The caller handles admission; `memory_bytes`
+is a planning allocation, never a running-task kill threshold. The native RAM
+estimate remains a separate approximate diagnostic. A later call may pass
+`initial=reopened` to both planning and solving for a new experiment
+on the same model and sector with a larger bond cap or further sweeps. The earlier MPS
 remains unchanged. Sweep stability alone does not establish ground-state or
 observable convergence.
 
 `result.expectation(operands, memory_bytes=...)` accepts the existing ED
 ordered product format (`factor_index`, `operator`), including string words.
 `result.bond_entanglement()` returns each physical-chain prefix's Schmidt
-probabilities and entropy. No full ket is stored by these calls. The method
+probabilities in descending order and entropy. Native charge order is not a
+global Schmidt-value ordering. `result.overlap(other)` and
+`mps.compare_results([...], observables={...}, energy_tolerance=...,
+observable_tolerance=..., memory_bytes=...)` compare explicit retained starts
+or refinements. They report differences without certifying a global ground
+state or interpreting every state-dependent difference as an error.
+`mps.measurement_estimate(result, memory_bytes=..., operands=...)` plans an
+ordered-word expectation; `other=...` selects an overlap and neither selects
+prefix entropies. Larger topological measurements are separate requests.
+See the [resource qualification](reports/numerical-mps-cost-qualification-2026-09-16.md).
+No full ket is stored by these calls. The method
 currently keeps the complete MPS in memory and supports native two-site
 sweeps on at least three factors; use ED below that boundary. See the
-[integration qualification and remaining scope](reports/numerical-finite-mps-integration-2026-09-15.md).
+[sector/convergence qualification](reports/numerical-mps-sectors-convergence-2026-09-16.md).
 
 ### Bounded low-energy numerical producer
 

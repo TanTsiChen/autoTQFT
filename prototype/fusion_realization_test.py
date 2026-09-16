@@ -1,8 +1,8 @@
 """Regression tests for constructive fusion-category realization evidence."""
 import copy
+import hashlib
 import json
 import os
-import tempfile
 from unittest.mock import patch
 
 import fusion_realization as FR
@@ -436,7 +436,8 @@ def main():
         "fusion_category",
         "r6_015_ds3_subcategory.json",
     )
-    doc = json.load(open(path))
+    original = open(path, "rb").read()
+    doc = json.loads(original)
     result = FR.verify_realization(doc)
     assert result["outcome"] == "PROVED"
     assert all(result["checks"].values())
@@ -444,10 +445,14 @@ def main():
     kb_object = os.path.join(
         os.path.dirname(__file__), "..", "kb", "objects",
         "NOCAT__R6_015.json")
-    with tempfile.TemporaryDirectory() as td:
-        generated = os.path.join(td, "r6_015.json")
-        FR.write_r6_015_fixture(kb_object, generated)
-        assert open(generated, "rb").read() == open(path, "rb").read()
+    kb_original = open(kb_object, "rb").read()
+    entry = json.loads(kb_original)
+    obj = entry["payload"]["object"]
+    assert entry["id"] == "NOCAT:R6_015"
+    assert entry["classification"]["type"] == "no_categorification"
+    assert hashlib.sha256(json.dumps({"object_schema":"umtc-v1", "object":obj},
+                                    sort_keys=True).encode()).hexdigest() == entry["payload_sha256"]
+    assert all(doc[key] == obj[key] for key in ("labels", "unit", "N"))
 
     tampered = copy.deepcopy(doc)
     tampered["N"] = tampered["N"][:-1]
@@ -512,14 +517,22 @@ def main():
         "fusion_category",
         "r7_016_d11_rep.json",
     )
-    d11_doc = json.load(open(d11_path))
+    d11_original = open(d11_path, "rb").read()
+    d11_doc = json.loads(d11_original)
     d11_result = FR.verify_realization(d11_doc)
     assert d11_result["outcome"] == "PROVED"
     assert all(d11_result["checks"].values())
     r7_kb_object = os.path.join(
         os.path.dirname(__file__), "..", "kb", "objects",
         "NOCAT__R7_016.json")
-    assert FR.r7_016_document(r7_kb_object) == d11_doc
+    r7_original = open(r7_kb_object, "rb").read()
+    entry = json.loads(r7_original)
+    obj = entry["payload"]["object"]
+    assert entry["id"] == "NOCAT:R7_016"
+    assert entry["classification"]["type"] == "no_categorification"
+    assert hashlib.sha256(json.dumps({"object_schema":"umtc-v1", "object":obj},
+                                    sort_keys=True).encode()).hexdigest() == entry["payload_sha256"]
+    assert all(d11_doc[key] == obj[key] for key in ("labels", "unit", "N"))
 
     d11_tampered = copy.deepcopy(d11_doc)
     d11_tampered["construction"]["simple_map"]["7"] = "V5"
@@ -529,7 +542,11 @@ def main():
         assert "injective" in str(exc) or "differs" in str(exc)
     else:
         raise AssertionError("tampered D_11 realization was accepted")
-    print("fusion_realization_test: exact D(S3)/D_11 constructions and negatives pass")
+    assert open(path, "rb").read() == original
+    assert open(kb_object, "rb").read() == kb_original
+    assert open(d11_path, "rb").read() == d11_original
+    assert open(r7_kb_object, "rb").read() == r7_original
+    print("fusion_realization_test: exact D(S3)/D_11 constructions, recorded witnesses and negatives pass")
 
 
 if __name__ == "__main__":

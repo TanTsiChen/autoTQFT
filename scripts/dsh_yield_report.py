@@ -3,7 +3,7 @@
 
 Counts what the manifests and worker ledgers say: runs, proposed candidates,
 validation requests, terminal positive verifier outcomes, distinct braided
-identities, and verifier CPU per terminal positive.  It reads; it decides
+identities, and validation CPU per terminal positive. It reads; it decides
 nothing.  A terminal positive is retained evidence owned by the evidence
 owner, not novelty; a distinct identity is distinct among the runs scanned,
 not against any census.
@@ -104,7 +104,8 @@ def report(paths):
             "runs": 0, "completed_runs": 0, "candidates": 0, "deterministic_candidates": 0, "model_candidates": 0,
             "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
-            "verifier_cpu_seconds": 0.0, "wall_seconds": 0.0, "run_records": [],
+            "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+            "wall_seconds": 0.0, "run_records": [],
         })
         group["runs"] += 1
         group["completed_runs"] += 1 if body["terminal"]["state"] == "completed" else 0
@@ -116,6 +117,9 @@ def report(paths):
                 group["validation_denials"] += 1
                 continue
             group["validation_requests"] += 1
+            # Request CPU already includes the Python parent and its children.
+            # Use original requests even when an old terminal lacks the aggregate.
+            group["validation_cpu_seconds"] += float(request.get("cpu_seconds") or 0.0)
             if request["outcome"] == TERMINAL_POSITIVE:
                 group["terminal_positive"] += 1
             elif request["outcome"] == "verifier_rejection":
@@ -134,6 +138,8 @@ def report(paths):
             **{k: v for k, v in group.items() if k != "identity_ids"},
             "distinct_identities": len(group["identity_ids"]),
             "verifier_cpu_seconds": round(group["verifier_cpu_seconds"], 3),
+            "validation_cpu_seconds": round(group["validation_cpu_seconds"], 3),
+            "validation_cpu_per_terminal_positive": round(group["validation_cpu_seconds"] / positives, 3) if positives else None,
             "wall_seconds": round(group["wall_seconds"], 1),
             "verifier_cpu_per_terminal_positive": round(group["verifier_cpu_seconds"] / positives, 3) if positives else None,
         })
@@ -144,12 +150,12 @@ def render(rows):
     columns = ["program", "route", "model", "reasoning_effort", "feedback_round_count", "runs", "completed_runs", "candidates",
                "deterministic_candidates", "model_candidates", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
-               "verifier_cpu_seconds", "verifier_cpu_per_terminal_positive"]
+               "validation_cpu_seconds", "validation_cpu_per_terminal_positive"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
+    lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Validation CPU sums recorded parent and child work, not inference or isolated verifier-kernel cost. Legacy verifier_cpu fields in JSON retain child-only accounting. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     return "\n".join(lines)
 
 

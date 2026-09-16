@@ -831,6 +831,10 @@ print(json_text(result))
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
       expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
       expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+      const requests = run.manifest!.body.validation_requests as { cpu_seconds: number }[]
+      const total = requests.reduce((sum, row) => sum + row.cpu_seconds, 0)
+      expect(total).toBeGreaterThan(0)
+      expect(run.manifest?.body.terminal.validation_cpu_seconds).toBe(total)
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 

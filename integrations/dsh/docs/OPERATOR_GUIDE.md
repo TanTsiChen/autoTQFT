@@ -174,7 +174,11 @@ python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
 The report groups by program, route, model, ruleset, and effort and counts
 runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
-runs, and verifier CPU per terminal positive.
+runs, and validation CPU per terminal positive. Validation CPU includes recorded
+Python parent and child work across completion, verification, identity and
+retention; it excludes model inference. Request-level totals also recover this
+metric from old manifests. The legacy `verifier_cpu_*` JSON fields retain their
+child-only scope and are no longer the allocation cost tie-break.
 
 ## 4. Run root layout
 

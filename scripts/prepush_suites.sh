@@ -95,7 +95,7 @@ for t in fusion_rings_test.py \
          solver_verifier_contract_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
-         solver_verifier_proposal_bundle_v2_test.py \
+         solver_verifier_normal_return_batch_archive_candidate_test.py \
          closed_artifact_closure_test.py \
          theory_boundary_registry_test.py \
          numberfield_test.py \

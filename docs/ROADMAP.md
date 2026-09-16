@@ -156,9 +156,13 @@ Do not repeat them after a refactor. The active order is:
    local/API transport, original record reads, all constructors and complete
    verification preserved. The full actual-host selector passes with an explicit
    test task, not a pinned old scientific prompt. Do not rerun exposed calibration
-   questions. Continue the coupled execution/result ownership review, targeting
-   whole operational responsibility rather than combining distinct mathematical
-   claims or treating further tiny helpers as sufficient physical contraction.
+   questions. Direct-return accounting now retires the generic invocation
+   builder/validator and unused normalization facade into its sole actual
+   archive consumer. Full original wire bytes, native F/R/A1, causal joins,
+   coverage, old results and G0/G1 pass; one file /756 lines are removed.
+   Continue the coupled execution/result and source-consumer ownership review,
+   targeting whole operational responsibility rather than combining distinct
+   mathematical claims or treating tiny helpers as sufficient contraction.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    After the two source-evidence/rank-window units, this is the next scientific

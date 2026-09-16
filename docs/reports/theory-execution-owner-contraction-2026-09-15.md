@@ -95,3 +95,43 @@ Physical reduction: **three executable files /440 lines**. Census:
 retirement. Worker and watcher are closed; no real-model request, new category,
 performance advantage, receiving-owner acceptance or publication is claimed.
 Whole P1-A usefulness and the much larger P1-R target remain open.
+
+## Direct-return accounting owns its recorded wire projection
+
+Baseline `e8d65e49`; qualified source `2d4c9c22`.
+Work: `WORK/theory-direct-return-ADGvWC3R`.
+
+The only actual v2 producer/reader consumer supports one direct normal return.
+Completion no longer owns a general multi-invocation declaration protocol or
+an unused normalized-accounting facade. The archive reconstructs the exact
+recorded v2 document after reconstructing every proposal and origin from the
+producer bytes. Its full comparison checks the request, invocation, counts,
+raw-accounting meaning, ownership and nonclaims. Generic declaration code and
+its exclusive test retire; actual archive controls inherit the relevant
+reminted count/scope/authority negatives and replace that ordinary gate entry.
+Unsupported nested/multiple invocations remain unsupported, not flattened.
+
+The v1, v2, bridge, replay, root and selection wire formats and schemas remain
+unchanged. V1 raw flags are not upgraded to independently proved dispositions.
+Independent category mathematics, F-to-R causality, empty-domain queries and
+completed-result readers remain. There is no new schema, adapter or code lock.
+
+- Three complete F/R/A1 observations preserve **88,266 bytes** exactly.
+- Seven complete publications preserve all 15 archive files /53,938 bytes and
+  11,633 selection bytes per repetition. Median publication time is 0.068035
+  versus 0.066787 seconds; this is not a meaningful solver performance claim.
+- Native complete F, dependent R, full-domain F/R and A1 controls pass in
+  64.76 seconds. Actual causal F-to-R and persistent-producer controls pass
+  in 86.58 and 50.30 seconds. F coverage, R coverage and empty R controls pass
+  in 24.64, 23.60 and 76.65 seconds.
+- All 16 complete bounded projections /1,827,168 bytes and all 266 original
+  low-rank and 15,974 original R4 files remain unchanged. The ten-ring
+  71-N/F /119-N/F/R /55-joint-class join is unchanged. This read takes
+  29.97 seconds and performs no new enumeration.
+- Final G0/G1 passes in **309.47 seconds**, peak RSS 2,811,281,408 bytes,
+  zero swaps. Worker and passive watcher are closed.
+
+The cut removes **one executable file and 756 net executable lines**.
+Census: **564 files /251,943 lines** = 165 live-core /63,016 +398 claim-scoped
+/188,810 +one historical /117. Deleted source remains in Git. The much larger
+P1-R ceiling and broader P1-A usefulness are not closed by this unit.

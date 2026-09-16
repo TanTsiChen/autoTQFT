@@ -1,7 +1,7 @@
-"""Exact completion requests, origins and both retained proposal-accounting formats.
+"""Exact completion requests, complete proposals and materialization origins.
 
-Legacy v1 counts remain opaque. V2 binds declared normal returns separately
-from raw candidates; neither format proves validity, coverage or provenance.
+Raw engine counts do not prove validity, coverage or causal provenance.
+Producer-specific normal-return replay belongs to the archive boundary.
 """
 
 from __future__ import annotations
@@ -40,39 +40,6 @@ EXECUTION_OUTCOMES = {
     "COMPLETED", "RESOURCE_STOPPED", "INTERRUPTED", "UNSUPPORTED",
     "IMPLEMENTATION_FAILURE",
 }
-BUNDLE_V2_SCHEMA = "scientific-solver-proposal-bundle@v2-candidate"
-
-_BUNDLE_V2_AUTHORITY = (
-    "untrusted_solver_proposals_adapter_declared_normal_return_"
-    "pending_return_artifact_replay_no_verdict_no_identity_no_admission_"
-    "no_writer")
-
-NORMAL_RETURN = "NORMAL_RETURN"
-
-NO_NORMAL_RETURN = "NO_NORMAL_RETURN"
-
-BOUNDARY_OUTCOMES = {NORMAL_RETURN, NO_NORMAL_RETURN}
-
-RAW_NOT_EXPOSED = "NOT_EXPOSED"
-
-RAW_NOT_APPLICABLE_CONSTRUCTOR = (
-    "NOT_APPLICABLE_NON_ENUMERATIVE_CONSTRUCTOR")
-
-RAW_DISPOSITION_MANIFEST_BOUND = "DISPOSITION_MANIFEST_BOUND"
-
-RAW_ACCOUNTING_STATES = {
-    RAW_NOT_EXPOSED,
-    RAW_NOT_APPLICABLE_CONSTRUCTOR,
-    RAW_DISPOSITION_MANIFEST_BOUND,
-}
-
-LEGACY_V1_OPAQUE_TRUE = "LEGACY_V1_OPAQUE_TRUE"
-
-LEGACY_V1_OPAQUE_FALSE = "LEGACY_V1_OPAQUE_FALSE"
-
-INVOCATION_DECLARATION_STATE = (
-    "ADAPTER_DECLARED_PENDING_RETURN_ARTIFACT_REPLAY")
-
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _SCHEMA_PATHS = {
     REQUEST_SCHEMA: (
@@ -81,13 +48,10 @@ _SCHEMA_PATHS = {
     BUNDLE_SCHEMA: (
         _PROTOTYPE / "schemas" /
         "scientific_solver_proposal_bundle_v1_candidate.schema.json"),
-    BUNDLE_V2_SCHEMA: (_PROTOTYPE / "schemas" /
-                       "scientific_solver_proposal_bundle_v2_candidate.schema.json"),
 }
 _ID_FIELDS = {
     REQUEST_SCHEMA: ("request_id", "solver-request-sha256-"),
     BUNDLE_SCHEMA: ("bundle_id", "solver-proposal-bundle-sha256-"),
-    BUNDLE_V2_SCHEMA: ("bundle_id", "solver-proposal-bundle-v2-sha256-"),
 }
 
 
@@ -95,19 +59,16 @@ class CompletionContractRejected(ValueError):
     """A request or complete-proposal accounting contract failed."""
 
 
-@functools.lru_cache(maxsize=3)
+@functools.lru_cache(maxsize=2)
 def _validator(schema_name):
     schema = CI.loads_exact_json(
         _SCHEMA_PATHS[schema_name].read_text(encoding="utf-8"))
-    if schema_name == BUNDLE_V2_SCHEMA:
-        jsonschema.Draft202012Validator.check_schema(schema)
     return jsonschema.Draft202012Validator(schema)
 
 
 def _digest(schema_name, body):
-    version = 2 if schema_name == BUNDLE_V2_SCHEMA else 1
     return hashlib.sha256(CI.canonical_bytes([
-        f"autotqft-scientific-execution-contract@v{version}",
+        "autotqft-scientific-execution-contract@v1",
         schema_name,
         body,
     ])).hexdigest()
@@ -301,10 +262,9 @@ def _bundle_context(document, request, schema):
     validate_request(request)
     _validate_shape_and_id(document, schema)
     body = document["body"]
-    authority = _BUNDLE_AUTHORITY if schema == BUNDLE_SCHEMA else _BUNDLE_V2_AUTHORITY
     request_reference = REFERENCE.build(
         request["request_id"], REQUEST_SCHEMA, CI.canonical_bytes(request))
-    if (body["authority"] != authority or
+    if (body["authority"] != _BUNDLE_AUTHORITY or
             body["request_reference"] != request_reference or
             body["query_kind"] != request["body"]["query_kind"] or
             body["source_mode"] != request["body"]["source_mode"] or
@@ -690,430 +650,3 @@ def materialize_batch(
             "proposal bundle and content-bound origin closure differ")
     return MaterializedProposalBatch(
         request_raw, bundle_raw, artifacts, detail)
-
-
-def _invocation_id(body):
-    return "solver-invocation-sha256-" + hashlib.sha256(CI.canonical_bytes([
-        "autotqft-solver-normal-return-boundary@v2", body])).hexdigest()
-
-
-def build_invocation(
-        request, invocation_ordinal, boundary_outcome,
-        observed_presentations, return_batch_artifacts):
-    """Build one exact adapter invocation boundary.
-
-    A normal-return row declares origin-to-presentation assignments and binds
-    the exact returned-batch artifact(s) from which a route-specific replay can
-    authenticate them.  A no-normal-return row is a durable operational
-    boundary only and therefore carries neither assignments nor return bytes.
-    """
-    try:
-        validate_request(request)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise CompletionContractRejected(
-            "invocation requires an exact solver request") from exc
-    exact_observed = sorted(
-        REFERENCE.copy_exact(observed_presentations),
-        key=lambda row: (
-            row["origin_id"], row["proposal_artifact"]["artifact_id"]))
-    exact_return_artifacts = sorted(
-        REFERENCE.copy_exact(return_batch_artifacts),
-        key=lambda reference: reference["artifact_id"])
-    body = {
-        "invocation_ordinal": invocation_ordinal,
-        "request_reference": document_reference(request),
-        "solver_route_profile": request["body"]["solver_route_profile"],
-        "input_artifacts": REFERENCE.copy_exact(request["body"]["input_artifacts"]),
-        "boundary_outcome": boundary_outcome,
-        "return_batch_artifacts": exact_return_artifacts,
-        "observed_presentations": exact_observed,
-        "observation_state": INVOCATION_DECLARATION_STATE,
-        "observation_authentication_authority": False,
-    }
-    row = {"invocation_id": _invocation_id(body), **body}
-    _validate_invocation(row, request)
-    return row
-
-
-def raw_candidates_not_exposed():
-    return {
-        "state": RAW_NOT_EXPOSED,
-        "raw_candidate_disposition_authority": False,
-        "c8_set_claim_authority": False,
-    }
-
-
-def raw_candidates_not_applicable_constructor(
-        request, constructor_parameter_artifacts,
-        construction_ruleset_artifacts):
-    return {
-        "state": RAW_NOT_APPLICABLE_CONSTRUCTOR,
-        "constructor_profile": request["body"]["solver_route_profile"],
-        "constructor_parameter_artifacts": REFERENCE.copy_exact(
-            constructor_parameter_artifacts),
-        "construction_ruleset_artifacts": REFERENCE.copy_exact(
-            construction_ruleset_artifacts),
-        "family_exhaustion_authority": False,
-        "census_authority": False,
-        "constructor_semantics_authentication_authority": False,
-        "raw_candidate_disposition_authority": False,
-        "c8_set_claim_authority": False,
-    }
-
-
-def raw_candidate_disposition_manifest_bound(manifest_reference):
-    return {
-        "state": RAW_DISPOSITION_MANIFEST_BOUND,
-        "disposition_manifest": REFERENCE.copy_exact(manifest_reference),
-        "manifest_validation_authority": False,
-        "raw_candidate_disposition_authority": False,
-        "c8_set_claim_authority": False,
-    }
-
-
-def _validate_invocation(row, request):
-    required = {
-        "invocation_id", "invocation_ordinal", "request_reference",
-        "solver_route_profile", "input_artifacts", "boundary_outcome",
-        "return_batch_artifacts", "observed_presentations",
-        "observation_state", "observation_authentication_authority",
-    }
-    if not isinstance(row, dict) or set(row) != required:
-        raise CompletionContractRejected("invocation fields changed")
-    if (isinstance(row["invocation_ordinal"], bool) or
-            not isinstance(row["invocation_ordinal"], int) or
-            row["invocation_ordinal"] <= 0):
-        raise CompletionContractRejected("invocation ordinal is invalid")
-    if row["request_reference"] != document_reference(request):
-        raise CompletionContractRejected(
-            "invocation does not bind the exact solver request")
-    if row["solver_route_profile"] != request["body"]["solver_route_profile"]:
-        raise CompletionContractRejected("invocation changed the solver route")
-    _artifact_ids(row["input_artifacts"], "invocation inputs")
-    if row["input_artifacts"] != request["body"]["input_artifacts"]:
-        raise CompletionContractRejected(
-            "invocation inputs differ from the exact solver request")
-    if row["boundary_outcome"] not in BOUNDARY_OUTCOMES:
-        raise CompletionContractRejected("unknown invocation boundary outcome")
-    if (
-            row["observation_state"] != INVOCATION_DECLARATION_STATE or
-            row["observation_authentication_authority"] is not False):
-        raise CompletionContractRejected(
-            "invocation observation acquired authentication authority")
-    return_ids = _artifact_ids(
-        row["return_batch_artifacts"], "normal-return batch artifacts")
-    if row["return_batch_artifacts"] != sorted(
-            row["return_batch_artifacts"],
-            key=lambda reference: reference["artifact_id"]):
-        raise CompletionContractRejected(
-            "normal-return batch artifacts are not sorted")
-    observed = row["observed_presentations"]
-    if not isinstance(observed, list) or observed != sorted(
-            observed,
-            key=lambda assignment: (
-                assignment["origin_id"],
-                assignment["proposal_artifact"]["artifact_id"])):
-        raise CompletionContractRejected(
-            "observed presentation assignments are not sorted")
-    origin_ids = []
-    for assignment in observed:
-        if (
-                not isinstance(assignment, dict) or
-                set(assignment) != {"origin_id", "proposal_artifact"} or
-                not isinstance(assignment["origin_id"], str) or
-                not assignment["origin_id"]):
-            raise CompletionContractRejected(
-                "observed presentation assignment is malformed")
-        try:
-            REFERENCE.validate(assignment["proposal_artifact"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise CompletionContractRejected(
-                "observed proposal artifact reference is invalid") from exc
-        origin_ids.append(assignment["origin_id"])
-    if len(origin_ids) != len(set(origin_ids)):
-        raise CompletionContractRejected(
-            "one origin appears twice in an invocation")
-    if row["boundary_outcome"] == NORMAL_RETURN:
-        if not return_ids:
-            raise CompletionContractRejected(
-                "a normal return lacks exact returned-batch evidence")
-    elif observed or return_ids:
-        raise CompletionContractRejected(
-            "a no-normal-return boundary cannot assert rows or return bytes")
-    body = {key: value for key, value in row.items()
-            if key != "invocation_id"}
-    if row["invocation_id"] != _invocation_id(body):
-        raise CompletionContractRejected("invocation identity is stale")
-    return row
-
-
-def _validate_raw_candidate_accounting(accounting, request):
-    if not isinstance(accounting, dict):
-        raise CompletionContractRejected(
-            "raw-candidate accounting is not an object")
-    state = accounting.get("state")
-    if state not in RAW_ACCOUNTING_STATES:
-        raise CompletionContractRejected(
-            "unknown raw-candidate accounting state")
-    if any(accounting.get(field) is not False for field in (
-            "raw_candidate_disposition_authority",
-            "c8_set_claim_authority")):
-        raise CompletionContractRejected(
-            "raw-candidate accounting acquired scientific authority")
-    if state == RAW_NOT_EXPOSED:
-        expected = {
-            "state", "raw_candidate_disposition_authority",
-            "c8_set_claim_authority",
-        }
-    elif state == RAW_DISPOSITION_MANIFEST_BOUND:
-        expected = {
-            "state", "disposition_manifest", "manifest_validation_authority",
-            "raw_candidate_disposition_authority", "c8_set_claim_authority",
-        }
-        if accounting.get("manifest_validation_authority") is not False:
-            raise CompletionContractRejected(
-                "raw disposition manifest acquired validation authority")
-        try:
-            REFERENCE.validate(accounting["disposition_manifest"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise CompletionContractRejected(
-                "raw disposition manifest reference is invalid") from exc
-    else:
-        expected = {
-            "state", "constructor_profile",
-            "constructor_parameter_artifacts",
-            "construction_ruleset_artifacts", "family_exhaustion_authority",
-            "census_authority", "constructor_semantics_authentication_authority",
-            "raw_candidate_disposition_authority",
-            "c8_set_claim_authority",
-        }
-        if (
-                accounting.get("constructor_profile") !=
-                    "a1-wzw-q6j-fr-constructor@v1" or
-                request["body"]["solver_route_profile"] !=
-                    accounting.get("constructor_profile") or
-                request["body"]["query_kind"] !=
-                    "complete_partial_presentation" or
-                accounting.get("family_exhaustion_authority") is not False or
-                accounting.get("census_authority") is not False or
-                accounting.get(
-                    "constructor_semantics_authentication_authority") is not False):
-            raise CompletionContractRejected(
-                "non-enumerative constructor accounting is outside its route")
-        parameter_ids = _artifact_ids(
-            accounting.get("constructor_parameter_artifacts"),
-            "constructor parameter artifacts")
-        ruleset_ids = _artifact_ids(
-            accounting.get("construction_ruleset_artifacts"),
-            "construction ruleset artifacts")
-        if not parameter_ids or not ruleset_ids or set(parameter_ids) & set(ruleset_ids):
-            raise CompletionContractRejected(
-                "constructor parameter/ruleset closure is incomplete")
-        parameters = accounting["constructor_parameter_artifacts"]
-        rulesets = accounting["construction_ruleset_artifacts"]
-        if (
-                parameters != sorted(
-                    parameters, key=lambda reference: reference["artifact_id"]) or
-                rulesets != sorted(
-                    rulesets, key=lambda reference: reference["artifact_id"])):
-            raise CompletionContractRejected(
-                "constructor artifact references are not sorted")
-        if any(reference["artifact_schema"] !=
-               "symmetry-constructor-parameter@v1-candidate"
-               for reference in parameters):
-            raise CompletionContractRejected(
-                "constructor parameter artifact profile changed")
-        if any(reference["artifact_schema"] !=
-               "symmetry-construction-ruleset@v1-candidate"
-               for reference in rulesets):
-            raise CompletionContractRejected(
-                "constructor ruleset artifact profile changed")
-        declared_inputs = sorted(
-            parameters + rulesets,
-            key=lambda reference: CI.canonical_bytes(reference))
-        request_inputs = sorted(
-            request["body"]["input_artifacts"],
-            key=lambda reference: CI.canonical_bytes(reference))
-        if declared_inputs != request_inputs:
-            raise CompletionContractRejected(
-                "constructor accounting differs from the request inputs")
-    if set(accounting) != expected:
-        raise CompletionContractRejected(
-            "raw-candidate accounting fields changed")
-    return accounting
-
-
-def build_bundle_v2(
-        request, execution_outcome, proposals, certificate_candidates,
-        resume_frontiers, invocations, raw_candidate_accounting):
-    """Build an untrusted v2 proposal bundle with explicit batch boundaries."""
-    try:
-        validate_request(request)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise CompletionContractRejected(
-            "v2 bundle requires an exact solver request") from exc
-    origins = [assignment["origin_id"] for row in invocations
-               for assignment in row["observed_presentations"]]
-    distinct = len(proposals)
-    body = {
-        "authority": _BUNDLE_V2_AUTHORITY,
-        "request_reference": document_reference(request),
-        "query_kind": request["body"]["query_kind"],
-        "source_mode": request["body"]["source_mode"],
-        "execution_outcome": execution_outcome,
-        "proposals": proposals,
-        "certificate_candidates": certificate_candidates,
-        "resume_frontiers": resume_frontiers,
-        "proposal_accounting": {
-            "invocations": invocations,
-            "adapter_declared_normal_return_presentations_observed": len(origins),
-            "complete_presentations_retained": len(origins),
-            "distinct_complete_presentations": distinct,
-            "byte_duplicate_materializations": len(origins) - distinct,
-            "emitted_distinct_proposals": distinct,
-            "all_adapter_declared_normal_return_presentations_retained": True,
-            "normal_return_observation_authentication_authority": False,
-            "d5_lossless_accounting_authority": False,
-            "raw_candidate_accounting": raw_candidate_accounting,
-        },
-        "scientific_verdict": "NONE",
-        "search_exhaustion_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    document = _mint(BUNDLE_V2_SCHEMA, body)
-    return validate_bundle_v2(document, request)
-
-
-def validate_bundle_v2(document, request):
-    """Validate v2 structure and every decidable accounting equality."""
-    body = _bundle_context(document, request, BUNDLE_V2_SCHEMA)
-    proposals = body["proposals"]
-    _proposal_ownership(body)
-    signatures, expected_assignments = [], []
-    for proposal in proposals:
-        reference = proposal["proposal_artifact"]
-        if (reference["artifact_schema"] !=
-                request["body"]["presentation_profile"] or
-                reference["media_type"] != "application/json"):
-            raise CompletionContractRejected(
-                "proposal artifact type differs from the exact request")
-        signatures.append(tuple(reference[key] for key in
-                                ("artifact_schema", "media_type", "byte_count", "sha256")))
-        expected_assignments.extend(
-            {"origin_id": origin_id, "proposal_artifact": reference}
-            for origin_id in proposal["origin_ids"])
-    if len(signatures) != len(set(signatures)):
-        raise CompletionContractRejected(
-            "byte-identical complete presentations were not coalesced")
-
-    accounting = body["proposal_accounting"]
-    invocations = accounting["invocations"]
-    if not invocations:
-        raise CompletionContractRejected(
-            "an invoked solver bundle lacks an invocation boundary")
-    invocation_assignments = []
-    no_return_ordinals = []
-    invocation_ids = []
-    for expected_ordinal, row in enumerate(invocations, 1):
-        _validate_invocation(row, request)
-        if row["invocation_ordinal"] != expected_ordinal:
-            raise CompletionContractRejected(
-                "invocation ordinals are not continuous")
-        invocation_ids.append(row["invocation_id"])
-        invocation_assignments.extend(row["observed_presentations"])
-        if row["boundary_outcome"] == NO_NORMAL_RETURN:
-            no_return_ordinals.append(expected_ordinal)
-    if len(invocation_ids) != len(set(invocation_ids)):
-        raise CompletionContractRejected("invocation identity was reused")
-    invocation_origins = [
-        assignment["origin_id"] for assignment in invocation_assignments]
-    if len(invocation_origins) != len(set(invocation_origins)):
-        raise CompletionContractRejected(
-            "one origin appears in more than one invocation")
-    if no_return_ordinals and no_return_ordinals != [len(invocations)]:
-        raise CompletionContractRejected(
-            "a no-normal-return boundary must be unique and final")
-    if body["execution_outcome"] == "COMPLETED" and no_return_ordinals:
-        raise CompletionContractRejected(
-            "a completed solver cannot retain a no-normal-return boundary")
-    assignment_key = lambda assignment: (
-        assignment["origin_id"],
-        CI.canonical_bytes(assignment["proposal_artifact"]))
-    if sorted(invocation_assignments, key=assignment_key) != sorted(
-            expected_assignments, key=assignment_key):
-        raise CompletionContractRejected(
-            "invocation origin-to-proposal assignments differ from proposals")
-
-    observed = len(invocation_origins)
-    distinct = len(proposals)
-    expected_counts = {
-        "adapter_declared_normal_return_presentations_observed": observed,
-        "complete_presentations_retained": observed,
-        "distinct_complete_presentations": distinct,
-        "byte_duplicate_materializations": observed - distinct,
-        "emitted_distinct_proposals": distinct,
-    }
-    for field, expected in expected_counts.items():
-        if accounting[field] != expected:
-            raise CompletionContractRejected(
-                "proposal-accounting count is inconsistent: " + field)
-    if observed < distinct:
-        raise CompletionContractRejected(
-            "distinct proposals exceed observed complete presentations")
-    if accounting[
-            "all_adapter_declared_normal_return_presentations_retained"] is not True:
-        raise CompletionContractRejected(
-            "adapter-declared normal-return proposal retention is not closed")
-    if (
-            accounting["normal_return_observation_authentication_authority"]
-                is not False or
-            accounting["d5_lossless_accounting_authority"] is not False):
-        raise CompletionContractRejected(
-            "generic proposal accounting acquired D5 authority")
-    _validate_raw_candidate_accounting(
-        accounting["raw_candidate_accounting"], request)
-
-    kinds = _certificate_scope(body)
-    if (kinds & {"solution_family_coverage", "empty_locus"} and
-            body["execution_outcome"] != "COMPLETED"):
-        raise CompletionContractRejected(
-            "set-level candidate requires a completed solver execution")
-    return document
-
-
-def normalized_proposal_accounting(document, request):
-    """Read both recorded formats without upgrading legacy opaque counts."""
-    schema = document.get("schema") if isinstance(document, dict) else None
-    if schema == BUNDLE_V2_SCHEMA:
-        validate_bundle_v2(document, request)
-        accounting = document["body"]["proposal_accounting"]
-        boundary = "ADAPTER_DECLARED_V2_PENDING_RETURN_ARTIFACT_REPLAY"
-        raw_state = accounting["raw_candidate_accounting"]["state"]
-        observed = accounting["adapter_declared_normal_return_presentations_observed"]
-        legacy = None
-    elif schema == BUNDLE_SCHEMA:
-        validate_bundle(document, request)
-        accounting = document["body"]["materialization_accounting"]
-        boundary = "NOT_EXPRESSED_IN_V1"
-        raw_state = (LEGACY_V1_OPAQUE_TRUE
-                     if accounting["all_raw_candidate_dispositions_accounted"]
-                     else LEGACY_V1_OPAQUE_FALSE)
-        observed, legacy = None, accounting["complete_presentations_materialized"]
-    else:
-        raise CompletionContractRejected("unsupported proposal-bundle schema")
-    return {
-        "schema": "scientific-proposal-accounting-normalized@v1",
-        "source_bundle_schema": schema,
-        "batch_boundary_state": boundary,
-        "raw_candidate_accounting_state": raw_state,
-        "adapter_declared_normal_return_presentations_observed": observed,
-        "legacy_complete_presentations_materialized": legacy,
-        "distinct_complete_presentations": accounting["distinct_complete_presentations"],
-        "normal_return_observation_authentication_authority": False,
-        "d5_lossless_accounting_authority": False,
-        "raw_candidate_disposition_authority": False,
-        "c8_set_claim_authority": False,
-    }

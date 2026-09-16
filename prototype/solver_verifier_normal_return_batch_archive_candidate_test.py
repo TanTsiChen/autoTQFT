@@ -139,9 +139,9 @@ def proposal_roles(batch):
 
 
 def remint_invocation(invocation):
-    invocation["invocation_id"] = COMPLETION._invocation_id({
-        key: value for key, value in invocation.items()
-        if key != "invocation_id"})
+    body = {key: value for key, value in invocation.items() if key != "invocation_id"}
+    invocation["invocation_id"] = "solver-invocation-sha256-" + REPLAY._sha256(
+        CI.canonical_bytes(["autotqft-solver-normal-return-boundary@v2", body]))
 
 
 def owner_swapped_v2(state):
@@ -163,8 +163,9 @@ def owner_swapped_v2(state):
         key=lambda row: (
             row["origin_id"], row["proposal_artifact"]["artifact_id"]))
     remint_invocation(invocation)
-    bundle["bundle_id"] = COMPLETION._mint(COMPLETION.BUNDLE_V2_SCHEMA, bundle["body"])["bundle_id"]
-    COMPLETION.validate_bundle_v2(bundle, state["request"])
+    bundle["bundle_id"] = REPLAY._document_id(
+        "solver-proposal-bundle-v2-sha256-",
+        "autotqft-scientific-execution-contract@v2", REPLAY.BUNDLE_V2_SCHEMA, bundle["body"])
     return bundle
 
 
@@ -937,7 +938,7 @@ def observed_assignments(proposals):
 
 def make_case(
         request, rows, output, output_reference, output_raw, *, lane,
-        retained_input_bytes, raw_candidate_accounting):
+        retained_input_bytes):
     resolved = COMPLETION.materialize_batch(
         request,
         rows,
@@ -953,13 +954,9 @@ def make_case(
         producer_artifacts=[output_reference],
         retained_producer_bytes=[(output_reference, output_raw)])
     proposals = resolved.bundle["body"]["proposals"]
-    invocation = COMPLETION.build_invocation(
-        request, 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(proposals), [output_reference])
-    bundle = COMPLETION.build_bundle_v2(
-        request,
-        output["execution_outcome"] if output is not None else "COMPLETED",
-        proposals, [], [], [invocation], raw_candidate_accounting)
+    bundle = REPLAY._return_bundle(
+        request, proposals, output_reference,
+        execution_outcome=resolved.bundle["body"]["execution_outcome"])
     artifacts = {
         artifact_id: resolved.artifact_bytes(artifact_id)
         for artifact_id in resolved.artifact_ids
@@ -987,7 +984,9 @@ def current_artifacts(case, request=None, bundle=None):
 
 
 def remint_bundle(bundle):
-    bundle["bundle_id"] = COMPLETION._mint(COMPLETION.BUNDLE_V2_SCHEMA, bundle["body"])["bundle_id"]
+    bundle["bundle_id"] = REPLAY._document_id(
+        "solver-proposal-bundle-v2-sha256-",
+        "autotqft-scientific-execution-contract@v2", REPLAY.BUNDLE_V2_SCHEMA, bundle["body"])
 
 
 
@@ -1024,8 +1023,7 @@ def build_cases():
         fusion_request, fusion_rows, fusion_output,
         fusion_output_reference, fusion_output_raw,
         lane="category_coordinates",
-        retained_input_bytes=[(parent_reference, parent_raw)],
-        raw_candidate_accounting=COMPLETION.raw_candidates_not_exposed())
+        retained_input_bytes=[(parent_reference, parent_raw)])
 
     f_parent = minus
     f_reference, f_raw = reference(
@@ -1061,8 +1059,7 @@ def build_cases():
         retained_input_bytes=[
             (f_reference, f_raw),
             (parent_receipt_reference, parent_receipt_raw),
-        ],
-        raw_candidate_accounting=COMPLETION.raw_candidates_not_exposed())
+        ])
 
     (
         _parameter, parameter_raw, parameter_reference,
@@ -1092,10 +1089,7 @@ def build_cases():
         retained_input_bytes=[
             (parameter_reference, parameter_raw),
             (ruleset_reference, ruleset_raw),
-        ],
-        raw_candidate_accounting=(
-            COMPLETION.raw_candidates_not_applicable_constructor(
-                a1_request, [parameter_reference], [ruleset_reference])))
+        ])
     return fusion, braiding, a1
 
 
@@ -1169,6 +1163,61 @@ def positive_controls(fusion, braiding, a1):
 
 
 
+def direct_accounting_controls(case):
+    # Rehash each changed declaration and update its retained bytes. Rejection
+    # must follow from exact direct-return semantics, not merely a stale hash.
+    body_changes = {
+        "authority": "untrusted-but-different",
+        "query_kind": "complete_partial_presentation",
+        "source_mode": "source_blind_production",
+        "execution_outcome": "RESOURCE_STOPPED",
+        "scientific_verdict": "ACCEPT",
+        "search_exhaustion_authority": True,
+        "category_identity_authority": True,
+        "admission_authority": True, "writer_authority": True,
+        "product_authority": True,
+        "undeclared": False,
+    }
+    accounting_changes = {
+        key: value + 1 for key, value in
+        case["bundle"]["body"]["proposal_accounting"].items()
+        if type(value) is int}
+    accounting_changes.update(
+        all_adapter_declared_normal_return_presentations_retained=False,
+        normal_return_observation_authentication_authority=True,
+        d5_lossless_accounting_authority=True)
+    invocation_changes = {
+        "invocation_ordinal": 2, "boundary_outcome": "NO_NORMAL_RETURN",
+        "observation_state": "AUTHENTICATED",
+        "observation_authentication_authority": True,
+        "solver_route_profile": REPLAY.BRAIDING_ROUTE,
+        "input_artifacts": [],
+    }
+    for group, changes in (("body", body_changes),
+                           ("accounting", accounting_changes),
+                           ("invocation", invocation_changes),
+                           ("raw", {"state": REPLAY.RAW_DISPOSITION_MANIFEST_BOUND,
+                                    "raw_candidate_disposition_authority": True,
+                                    "c8_set_claim_authority": True})):
+        for field, value in changes.items():
+            changed = copy.deepcopy(case["bundle"])
+            body = changed["body"]
+            accounting = body["proposal_accounting"]
+            target = {
+                "body": body, "accounting": accounting,
+                "invocation": accounting["invocations"][0],
+                "raw": accounting["raw_candidate_accounting"],
+            }[group]
+            target[field] = value
+            if group == "invocation":
+                remint_invocation(target)
+            remint_bundle(changed)
+            reject(lambda: REPLAY.replay_normal_return(
+                case["request"], changed, current_artifacts(case, bundle=changed)),
+                group + "/" + field)
+    print("direct_accounting_controls: all reminted declaration controls pass")
+
+
 def invocation_controls(fusion, braiding):
     # Removing the only invocation is invalid even under a reminted bundle.
     broken = copy.deepcopy(fusion["bundle"])
@@ -1188,75 +1237,46 @@ def invocation_controls(fusion, braiding):
         fusion["request"], exchanged,
         current_artifacts(fusion, bundle=exchanged)))
 
-    # A second empty invocation is structurally representable by generic v2,
-    # but this candidate explicitly refuses to flatten it.
+    # A second normal return cannot be flattened into the single direct route.
     extra_raw = CI.canonical_bytes({"extra": "normal return"})
     extra_reference = CONTRACT.artifact_reference(
         "extra-return-artifact", "solver-return-batch@v1", extra_raw)
     multi = copy.deepcopy(fusion["bundle"])
-    multi["body"]["proposal_accounting"]["invocations"].append(
-        COMPLETION.build_invocation(
-            fusion["request"], 2, COMPLETION.NORMAL_RETURN, [],
-            [extra_reference]))
+    invocations = multi["body"]["proposal_accounting"]["invocations"]
+    second = copy.deepcopy(invocations[0])
+    second.update(invocation_ordinal=2, observed_presentations=[],
+                  return_batch_artifacts=[extra_reference])
+    remint_invocation(second)
+    invocations.append(second)
     remint_bundle(multi)
-    COMPLETION.validate_bundle_v2(multi, fusion["request"])
     artifacts = current_artifacts(fusion, bundle=multi)
     artifacts[extra_reference["artifact_id"]] = extra_raw
     replay_unsupported(lambda: REPLAY.replay_normal_return(
         fusion["request"], multi, artifacts))
 
-    # Splitting one returned batch's origin assignments across two invocation
-    # rows is likewise representable in generic v2 and explicitly replay_unsupported.
-    assignments = observed_assignments(fusion["bundle"]["body"]["proposals"])
-    split_invocations = [
-        COMPLETION.build_invocation(
-            fusion["request"], 1, COMPLETION.NORMAL_RETURN,
-            assignments[:1], [fusion["return_reference"]]),
-        COMPLETION.build_invocation(
-            fusion["request"], 2, COMPLETION.NORMAL_RETURN,
-            assignments[1:], [fusion["return_reference"]]),
-    ]
-    split = COMPLETION.build_bundle_v2(
-        fusion["request"], "COMPLETED",
-        fusion["bundle"]["body"]["proposals"], [], [], split_invocations,
-        COMPLETION.raw_candidates_not_exposed())
-    artifacts = current_artifacts(fusion, bundle=split)
+    # Nor can one batch's complete origin set be split across two invocations.
+    split = copy.deepcopy(multi)
+    invocations = split["body"]["proposal_accounting"]["invocations"]
+    assignments = invocations[0]["observed_presentations"]
+    invocations[0]["observed_presentations"] = assignments[:1]
+    invocations[1]["observed_presentations"] = assignments[1:]
+    invocations[1]["return_batch_artifacts"] = [fusion["return_reference"]]
+    for invocation in invocations:
+        remint_invocation(invocation)
+    remint_bundle(split)
     replay_unsupported(lambda: REPLAY.replay_normal_return(
-        fusion["request"], split, artifacts))
+        fusion["request"], split, current_artifacts(fusion, bundle=split)))
 
-    # The first-positive nested shape is not one of the direct routes and may
-    # not be collapsed to a synthetic single invocation.
-    request = COMPLETION.build_request(
-        query_kind="find_one_presentation",
-        target_profile="fusion-category-validity@v1",
-        presentation_profile=REPLAY.FUSION_PRESENTATION_PROFILE,
-        input_artifacts=fusion["request"]["body"]["input_artifacts"],
-        exact_coordinate_domain=fusion["request"]["body"][
-            "exact_coordinate_domain"],
-        solver_route_profile=(
-            "first-positive-scalar-pentagon-with-full-ideal-fallback@v1"),
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode="synthetic_regression")
-    return_one, raw_one = reference(
-        "first-positive-pentagon-return", "solver-return-batch@v1",
-        {"stage": "pentagon"})
-    return_two, raw_two = reference(
-        "first-positive-hexagon-return", "solver-return-batch@v1",
-        {"stage": "hexagon", "selected_parent": "not-expressible-here"})
-    first_positive = COMPLETION.build_bundle_v2(
-        request, "COMPLETED", [], [], [], [
-            COMPLETION.build_invocation(
-                request, 1, COMPLETION.NORMAL_RETURN, [], [return_one]),
-            COMPLETION.build_invocation(
-                request, 2, COMPLETION.NORMAL_RETURN, [], [return_two]),
-        ], COMPLETION.raw_candidates_not_exposed())
-    artifacts = dict(fusion["artifacts"])
-    artifacts[request["request_id"]] = CI.canonical_bytes(request)
-    artifacts[first_positive["bundle_id"]] = CI.canonical_bytes(first_positive)
-    artifacts[return_one["artifact_id"]] = raw_one
-    artifacts[return_two["artifact_id"]] = raw_two
+    # A first-positive nested route is unsupported, even with one declared row.
+    request = copy.deepcopy(fusion["request"])
+    request["body"]["solver_route_profile"] = (
+        "first-positive-scalar-pentagon-with-full-ideal-fallback@v1")
+    request = mint_document_body(CONTRACT.REQUEST_SCHEMA, request["body"])
+    first_positive = REPLAY._return_bundle(
+        request, fusion["bundle"]["body"]["proposals"], fusion["return_reference"])
     replay_unsupported(lambda: REPLAY.replay_normal_return(
-        request, first_positive, artifacts))
+        request, first_positive,
+        current_artifacts(fusion, request=request, bundle=first_positive)))
 
 
 
@@ -1270,14 +1290,11 @@ def return_artifact_controls(fusion, braiding):
     alias = CONTRACT.artifact_reference(
         "aliased-category-return", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"])
-    invocation = COMPLETION.build_invocation(
-        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(fusion["bundle"]["body"]["proposals"]),
-        [fusion["return_reference"], alias])
-    duplicate = COMPLETION.build_bundle_v2(
-        fusion["request"], "COMPLETED",
-        fusion["bundle"]["body"]["proposals"], [], [], [invocation],
-        COMPLETION.raw_candidates_not_exposed())
+    duplicate = copy.deepcopy(fusion["bundle"])
+    invocation = duplicate["body"]["proposal_accounting"]["invocations"][0]
+    invocation["return_batch_artifacts"] = [fusion["return_reference"], alias]
+    remint_invocation(invocation)
+    remint_bundle(duplicate)
     artifacts = current_artifacts(fusion, bundle=duplicate)
     artifacts[alias["artifact_id"]] = fusion["return_raw"]
     reject(lambda: REPLAY.replay_normal_return(
@@ -1292,14 +1309,11 @@ def return_artifact_controls(fusion, braiding):
     right = CONTRACT.artifact_reference(
         "split-category-return-right", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"][midpoint:])
-    invocation = COMPLETION.build_invocation(
-        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(fusion["bundle"]["body"]["proposals"]),
-        [left, right])
-    split = COMPLETION.build_bundle_v2(
-        fusion["request"], "COMPLETED",
-        fusion["bundle"]["body"]["proposals"], [], [], [invocation],
-        COMPLETION.raw_candidates_not_exposed())
+    split = copy.deepcopy(fusion["bundle"])
+    invocation = split["body"]["proposal_accounting"]["invocations"][0]
+    invocation["return_batch_artifacts"] = [left, right]
+    remint_invocation(invocation)
+    remint_bundle(split)
     artifacts = current_artifacts(fusion, bundle=split)
     artifacts[left["artifact_id"]] = fusion["return_raw"][:midpoint]
     artifacts[right["artifact_id"]] = fusion["return_raw"][midpoint:]
@@ -1308,14 +1322,9 @@ def return_artifact_controls(fusion, braiding):
 
     # A byte-valid braiding producer return cannot be exchanged for the fusion
     # invocation's return artifact.
-    swapped_invocation = COMPLETION.build_invocation(
-        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(fusion["bundle"]["body"]["proposals"]),
-        [braiding["return_reference"]])
-    swapped = COMPLETION.build_bundle_v2(
-        fusion["request"], "COMPLETED",
-        fusion["bundle"]["body"]["proposals"], [], [],
-        [swapped_invocation], COMPLETION.raw_candidates_not_exposed())
+    swapped = REPLAY._return_bundle(
+        fusion["request"], fusion["bundle"]["body"]["proposals"],
+        braiding["return_reference"])
     artifacts = current_artifacts(fusion, bundle=swapped)
     artifacts[braiding["return_reference"]["artifact_id"]] = (
         braiding["return_raw"])
@@ -1355,7 +1364,7 @@ def origin_and_proposal_controls(fusion):
         fusion["request"], fusion["bundle"], exchanged))
 
     # Swap two origin-to-proposal assignments while preserving a completely
-    # self-consistent generic-v2 union.  Producer replay must still recover the
+    # self-consistent declared union. Producer replay must still recover the
     # original assignment from exact return bytes and reject the exchange.
     swapped = copy.deepcopy(fusion["bundle"])
     swapped_proposals = swapped["body"]["proposals"]
@@ -1373,12 +1382,11 @@ def origin_and_proposal_controls(fusion):
     remint_invocation(
         swapped["body"]["proposal_accounting"]["invocations"][0])
     remint_bundle(swapped)
-    COMPLETION.validate_bundle_v2(swapped, fusion["request"])
     reject(lambda: REPLAY.replay_normal_return(
         fusion["request"], swapped,
         current_artifacts(fusion, bundle=swapped)))
 
-    # Generic v2 itself must reject splitting one byte-identical proposal into
+    # Direct-return replay must reject splitting one byte-identical proposal into
     # two purportedly distinct proposal identities.
     split = copy.deepcopy(fusion["bundle"])
     source = split["body"]["proposals"][0]
@@ -1405,8 +1413,7 @@ def origin_and_proposal_controls(fusion):
         fusion["request"], split,
         current_artifacts(fusion, bundle=split)))
 
-    # Duplicate one origin assignment; generic v2 validation must fail before
-    # producer-specific authentication can be considered.
+    # Duplicating one origin cannot acquire direct-return authentication.
     duplicate = copy.deepcopy(fusion["bundle"])
     observed = duplicate["body"]["proposal_accounting"]["invocations"][0][
         "observed_presentations"]
@@ -1438,30 +1445,17 @@ def cross_request_control(fusion):
         equivalence_profile="no-equivalence-claim@v1",
         source_mode="synthetic_regression")
     proposals = fusion["bundle"]["body"]["proposals"]
-    invocation = COMPLETION.build_invocation(
-        request, 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(proposals), [fusion["return_reference"]])
-    bundle = COMPLETION.build_bundle_v2(
-        request, "COMPLETED", proposals, [], [], [invocation],
-        COMPLETION.raw_candidates_not_exposed())
+    bundle = REPLAY._return_bundle(request, proposals, fusion["return_reference"])
     artifacts = current_artifacts(fusion, request=request, bundle=bundle)
     artifacts[aliased_input["artifact_id"]] = input_raw
-    COMPLETION.validate_bundle_v2(bundle, request)
     reject(lambda: REPLAY.replay_normal_return(request, bundle, artifacts))
 
 
 
 def a1_controls(a1):
-    # Generic v2 permits an empty declared A1 return projection.  The
-    # producer-specific route knows that one parameter returns exactly one
-    # primary output and therefore rejects the omitted proposal.
-    empty = COMPLETION.build_bundle_v2(
-        a1["request"], "COMPLETED", [], [], [], [
-            COMPLETION.build_invocation(
-                a1["request"], 1, COMPLETION.NORMAL_RETURN, [],
-                [a1["return_reference"]]),
-        ], a1["bundle"]["body"]["proposal_accounting"][
-            "raw_candidate_accounting"])
+    # One parameter returns exactly one primary output; an empty projection
+    # cannot be authenticated merely by consistent counts and hashes.
+    empty = REPLAY._return_bundle(a1["request"], [], a1["return_reference"])
     reject(lambda: REPLAY.replay_normal_return(
         a1["request"], empty, current_artifacts(a1, bundle=empty)))
 
@@ -1485,13 +1479,7 @@ def a1_controls(a1):
         equivalence_profile="no-equivalence-claim@v1",
         source_mode="synthetic_regression")
     proposals = a1["bundle"]["body"]["proposals"]
-    invocation = COMPLETION.build_invocation(
-        request, 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(proposals), [a1["return_reference"]])
-    bundle = COMPLETION.build_bundle_v2(
-        request, "COMPLETED", proposals, [], [], [invocation],
-        COMPLETION.raw_candidates_not_applicable_constructor(
-            request, [wrong_parameter_reference], [ruleset_reference]))
+    bundle = REPLAY._return_bundle(request, proposals, a1["return_reference"])
     artifacts = current_artifacts(a1, request=request, bundle=bundle)
     artifacts[wrong_parameter_reference["artifact_id"]] = parameter_raw
     reject(lambda: REPLAY.replay_normal_return(request, bundle, artifacts))
@@ -1505,13 +1493,7 @@ def a1_controls(a1):
     wrong_reference = CONTRACT.artifact_reference(
         "a1-primary-output-sha256-" + REPLAY._sha256(wrong_raw),
         A1.PRIMARY_SCHEMA, wrong_raw)
-    invocation = COMPLETION.build_invocation(
-        a1["request"], 1, COMPLETION.NORMAL_RETURN,
-        observed_assignments(proposals), [wrong_reference])
-    bundle = COMPLETION.build_bundle_v2(
-        a1["request"], "COMPLETED", proposals, [], [], [invocation],
-        a1["bundle"]["body"]["proposal_accounting"][
-            "raw_candidate_accounting"])
+    bundle = REPLAY._return_bundle(a1["request"], proposals, wrong_reference)
     artifacts = current_artifacts(a1, bundle=bundle)
     artifacts[wrong_reference["artifact_id"]] = wrong_raw
     reject(lambda: REPLAY.replay_normal_return(
@@ -1540,6 +1522,7 @@ def operational_failure_controls(fusion):
 def replay_controls():
     fusion, braiding, a1 = build_cases()
     positive_controls(fusion, braiding, a1)
+    direct_accounting_controls(fusion)
     invocation_controls(fusion, braiding)
     return_artifact_controls(fusion, braiding)
     origin_and_proposal_controls(fusion)

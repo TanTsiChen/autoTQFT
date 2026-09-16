@@ -2085,9 +2085,15 @@ certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 The fixed route prefix locates the one producer-return document without
 decoding every retained specification; its complete schema/content binding and
-the full closed inventory are still checked. The linked bundle owns request
-validation, and the replay owns invocation topology, without duplicate outer
-checks. The existing archive test owns both synthetic adversarial controls and
+the full closed inventory are still checked. The completion contract owns
+requests, full v1 materialization and origins. The archive alone reconstructs
+the historical v2 wire format for its supported single direct return. Its
+whole-byte comparison checks request, invocation, all reconstructed proposals
+and origins, counts and nonclaims; it needs no generic multi-invocation builder
+or normalized-accounting facade. The unused generic v2 producer/validator and
+its exclusive test are retired, while schema, original archives and
+producer-specific mathematics remain. The existing archive test owns both
+synthetic adversarial controls and
 an explicit `--native` complete F, dependent R, full-domain F/R and A1 path;
 the separate proposal-adapter test and duplicate fixtures are retired. No
 mathematical test is replaced by a synthetic archive success.

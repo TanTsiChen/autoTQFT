@@ -122,9 +122,10 @@ complete categories; they do not confer category counts or novelty.
 
 The integrated [DeepSeek Harness surface](integrations/dsh/README.md) retains
 the tools-on proposal arm, program interfaces and rank-16 stacking evidence.
-It uses the same scientific owners. The standalone zero-tool S1 arm remains
-an independent control with development-local and release-API transports;
-host and transport changes confer no mathematical authority.
+It uses the same scientific owners. The closed fixed S1 experiment retains
+its original evidence. New tool-free category proposal questions use the general
+development-local or release-API contract; host and transport changes confer
+no mathematical authority.
 
 ## Trust and completeness
 

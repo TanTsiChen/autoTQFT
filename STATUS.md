@@ -22,12 +22,13 @@ The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
 remote main `9d568e8f` and theory `fabf7833`, preserving both histories.
 Representation-input delivery `461230b2` is committed locally. The subsequent
 direct-reference/fibre, same-operation input-check, C8 execution and closed-S1
-retirement units pass final qualification. The current source has
-**565 executable files /252,699 lines**: 165 live-core /63,483,
-399 claim-scoped /189,099 and one historical /117. C8 removes 217 lines
-of repeated execution without merging mathematical premises. The next cut
-removes three files /440 lines of closed S1 execution scaffolding while retaining
-general local/API proposal contracts and all current constructors.
+retirement units pass final qualification. Direct-return accounting now also
+belongs to its archive consumer, retiring unused generic invocation machinery
+without changing any original archive format or mathematical predicate.
+The current source has **564 executable files /251,943 lines**: 165 live-core
+/63,016, 398 claim-scoped /188,810 and one historical /117. This last unit
+removes one file /756 executable lines. General local/API category proposal
+contracts and all current constructors remain.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 
@@ -71,6 +72,13 @@ files remain unchanged. Frozen-source G0/G1 passes in 305.25 seconds with
 zero swaps; the worker and watcher are closed. The
 [execution-owner report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records the full comparison and measured costs, not a new coverage claim.
+
+Direct-return qualification preserves three complete F/R/A1 observations
+/88,266 bytes and all seven full archive/selection comparisons. Native
+completion, causal F-to-R, persistent execution, coverage and empty-domain
+consumers pass. All 16 bounded projections and original low-rank/R4 files remain
+unchanged. G0/G1 passes in 309.47 seconds, zero swaps; worker and watcher are
+closed. This contracts operational ownership, not mathematical coverage.
 
 Current model questions use `backends.proposal` local/API contracts or an
 explicit DSH task. The fixed S1 prompt, response assembler, task verb,

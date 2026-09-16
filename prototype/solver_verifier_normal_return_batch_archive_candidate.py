@@ -5,7 +5,9 @@ This owner interprets the complete returned scalar/atlas/A1 batch, rebuilds its
 proposal/origin and v1/v2 wire projection, then
 delegates objects-first/root-last persistence to ``closed_artifact_closure``.
 The historical bridge envelope remains an unchanged wire artifact, not a
-second process-local wrapper or an authority token. Public archive/load calls
+second process-local wrapper or an authority token. The v2 wire projection is
+rebuilt here for one complete direct return; no generic multi-invocation
+proposal protocol is needed by completion or archive readers. Public archive/load calls
 return the complete state after a fresh physical reload. The current operation
 uses that checked state directly. A new standalone selection or validation
 opens the supplied archive path and manifest once, builds one root-bound owner
@@ -69,6 +71,11 @@ SUPPORTED_ROUTES = {
 
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
+BUNDLE_V2_SCHEMA = "scientific-solver-proposal-bundle@v2-candidate"
+NORMAL_RETURN = "NORMAL_RETURN"
+RAW_NOT_EXPOSED = "NOT_EXPOSED"
+RAW_NOT_APPLICABLE_CONSTRUCTOR = "NOT_APPLICABLE_NON_ENUMERATIVE_CONSTRUCTOR"
+RAW_DISPOSITION_MANIFEST_BOUND = "DISPOSITION_MANIFEST_BOUND"
 
 class NormalReturnReplayRejected(ValueError):
     """The exact direct-route replay or retained projection is inconsistent."""
@@ -104,6 +111,8 @@ _SELECTION_TAG = "autotqft-archived-proposal-selection@v1"
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _SCHEMA_PATHS = {
+    BUNDLE_V2_SCHEMA: os.path.join(
+        _HERE, "schemas", "scientific_solver_proposal_bundle_v2_candidate.schema.json"),
     ROOT_SCHEMA: os.path.join(
         _HERE, "schemas",
         "scientific_solver_normal_return_batch_archive_root_v1_candidate."
@@ -121,7 +130,7 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     CONTRACT.REQUEST_SCHEMA,
     CONTRACT.BUNDLE_SCHEMA,
     CONTRACT.RECEIPT_SCHEMA,
-    COMPLETION.BUNDLE_V2_SCHEMA,
+    BUNDLE_V2_SCHEMA,
     REPLAY_SCHEMA,
     BRIDGE_SCHEMA,
     ADAPTER.ORIGIN_SCHEMA,
@@ -187,7 +196,7 @@ def _document_id(prefix, tag, schema, body):
     return prefix + _sha256(CI.canonical_bytes([tag, schema, body]))
 
 
-@functools.lru_cache(maxsize=2)
+@functools.lru_cache(maxsize=3)
 def _schema_validator(schema):
     try:
         with open(_SCHEMA_PATHS[schema], encoding="utf-8") as handle:
@@ -503,7 +512,7 @@ def _receipt_id(body):
 def _bundle_reference(bundle):
     raw = CI.canonical_bytes(bundle)
     return CONTRACT.artifact_reference(
-        bundle["bundle_id"], COMPLETION.BUNDLE_V2_SCHEMA, raw)
+        bundle["bundle_id"], BUNDLE_V2_SCHEMA, raw)
 
 
 class _ExactResolver:
@@ -600,25 +609,90 @@ def _a1_parameter_binding(parameter, parameter_reference,
     return level
 
 
-def _compare_projection(bundle, invocation, reconstruction):
-    expected_proposals = reconstruction["proposals"]
-    if bundle["body"]["proposals"] != expected_proposals:
-        raise NormalReturnReplayRejected(
-            "v2 proposal projection differs from the exact producer return")
-    expected_assignments = sorted(
-        [
-            {
-                "origin_id": origin_id,
-                "proposal_artifact": proposal["proposal_artifact"],
-            }
-            for proposal in expected_proposals
-            for origin_id in proposal["origin_ids"]
-        ],
-        key=lambda row: (
-            row["origin_id"], row["proposal_artifact"]["artifact_id"]))
-    if invocation["observed_presentations"] != expected_assignments:
-        raise NormalReturnReplayRejected(
-            "v2 invocation origin assignment differs from the producer return")
+def _return_bundle(request, proposals, return_reference, *,
+                   execution_outcome="COMPLETED", certificate_candidates=()):
+    """Encode the recorded wire format for one direct return.
+
+    This is a projection, not authentication. Replay reconstructs every proposal
+    and origin from the original producer bytes, then compares this entire
+    projection, including request, invocation, counts and nonclaims.
+    """
+    assignments = sorted(
+        ({"origin_id": origin_id, "proposal_artifact": row["proposal_artifact"]}
+         for row in proposals for origin_id in row["origin_ids"]),
+        key=lambda row: (row["origin_id"], row["proposal_artifact"]["artifact_id"]))
+    route = request["body"]["solver_route_profile"]
+    request_reference = CONTRACT.document_reference(request)
+    invocation = {
+        "invocation_ordinal": 1,
+        "request_reference": request_reference,
+        "solver_route_profile": route,
+        "input_artifacts": request["body"]["input_artifacts"],
+        "boundary_outcome": NORMAL_RETURN,
+        "return_batch_artifacts": [return_reference],
+        "observed_presentations": assignments,
+        "observation_state": "ADAPTER_DECLARED_PENDING_RETURN_ARTIFACT_REPLAY",
+        "observation_authentication_authority": False,
+    }
+    invocation["invocation_id"] = "solver-invocation-sha256-" + _sha256(
+        CI.canonical_bytes(["autotqft-solver-normal-return-boundary@v2", invocation]))
+    raw_accounting = {
+        "state": RAW_NOT_EXPOSED,
+        "raw_candidate_disposition_authority": False,
+        "c8_set_claim_authority": False,
+    }
+    if route == FUSION_ATLAS_ROUTE:
+        raw_accounting.update(
+            state=RAW_DISPOSITION_MANIFEST_BOUND,
+            disposition_manifest=return_reference, manifest_validation_authority=False)
+    elif route == A1_ROUTE:
+        parameter, ruleset = request["body"]["input_artifacts"]
+        raw_accounting.update(
+            state=RAW_NOT_APPLICABLE_CONSTRUCTOR, constructor_profile=route,
+            constructor_parameter_artifacts=[parameter],
+            construction_ruleset_artifacts=[ruleset],
+            family_exhaustion_authority=False, census_authority=False,
+            constructor_semantics_authentication_authority=False)
+    body = {
+        "authority": (
+            "untrusted_solver_proposals_adapter_declared_normal_return_"
+            "pending_return_artifact_replay_no_verdict_no_identity_no_admission_"
+            "no_writer"),
+        "request_reference": request_reference,
+        "query_kind": request["body"]["query_kind"],
+        "source_mode": request["body"]["source_mode"],
+        "execution_outcome": execution_outcome,
+        "proposals": proposals,
+        "certificate_candidates": list(certificate_candidates),
+        "resume_frontiers": [],
+        "proposal_accounting": {
+            "invocations": [invocation],
+            "adapter_declared_normal_return_presentations_observed": len(assignments),
+            "complete_presentations_retained": len(assignments),
+            "distinct_complete_presentations": len(proposals),
+            "byte_duplicate_materializations": len(assignments) - len(proposals),
+            "emitted_distinct_proposals": len(proposals),
+            "all_adapter_declared_normal_return_presentations_retained": True,
+            "normal_return_observation_authentication_authority": False,
+            "d5_lossless_accounting_authority": False,
+            "raw_candidate_accounting": raw_accounting,
+        },
+        "scientific_verdict": "NONE",
+        "search_exhaustion_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    return {
+        "schema": BUNDLE_V2_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "bundle_id": _document_id(
+            "solver-proposal-bundle-v2-sha256-",
+            "autotqft-scientific-execution-contract@v2", BUNDLE_V2_SCHEMA, body),
+        "body": _copy_exact(body),
+    }
 
 
 def _reopen_projection(reconstruction, resolver):
@@ -665,8 +739,8 @@ def _reject_role_collisions(request_reference, bundle_reference, invocation,
 
 def _common_context(request, bundle, artifact_resolver):
     try:
-        # Bundle validation includes the complete linked request contract.
-        COMPLETION.validate_bundle_v2(bundle, request)
+        COMPLETION.validate_request(request)
+        _schema_validate(bundle, BUNDLE_V2_SCHEMA)
     except (TypeError, ValueError, KeyError) as exc:
         raise NormalReturnReplayRejected(
             "normal-return replay requires an exact request and v2 bundle") from exc
@@ -684,7 +758,7 @@ def _common_context(request, bundle, artifact_resolver):
     _validate_return_request(request, route)
     if (
             invocation["invocation_ordinal"] != 1 or
-            invocation["boundary_outcome"] != COMPLETION.NORMAL_RETURN):
+            invocation["boundary_outcome"] != NORMAL_RETURN):
         raise NormalReturnReplayRejected(
             "direct replay requires one completed NORMAL_RETURN invocation")
     if len(invocation["return_batch_artifacts"]) != 1:
@@ -748,7 +822,7 @@ def _category_reconstruction(request, bundle, context):
         raise NormalReturnReplayRejected("scalar return and bundle outcomes differ")
     if atlas:
         if (output["execution_outcome"] != "COMPLETED" or
-                accounting["state"] != COMPLETION.RAW_DISPOSITION_MANIFEST_BOUND or
+                accounting["state"] != RAW_DISPOSITION_MANIFEST_BOUND or
                 accounting["disposition_manifest"] != reference or
                 accounting["manifest_validation_authority"] is not False):
             raise NormalReturnReplayRejected(
@@ -779,7 +853,7 @@ def _category_reconstruction(request, bundle, context):
             "coverage_replayed": False, "c8_set_claim_authority": False,
         }
     else:
-        if accounting["state"] != COMPLETION.RAW_NOT_EXPOSED:
+        if accounting["state"] != RAW_NOT_EXPOSED:
             raise NormalReturnReplayRejected(
                 "scalar normal return does not expose internal CAS candidates")
         ADAPTER.validate_category_output(output, mode, parent)
@@ -816,7 +890,7 @@ def _a1_reconstruction(request, bundle, context):
     accounting = bundle["body"]["proposal_accounting"]
     raw_accounting = accounting["raw_candidate_accounting"]
     if raw_accounting["state"] != (
-            COMPLETION.RAW_NOT_APPLICABLE_CONSTRUCTOR):
+            RAW_NOT_APPLICABLE_CONSTRUCTOR):
         raise NormalReturnReplayRejected(
             "A1 return lacks non-enumerative constructor accounting")
     parameter_reference, ruleset_reference = request["body"]["input_artifacts"]
@@ -945,7 +1019,13 @@ def replay_normal_return(request, bundle, artifact_resolver):
             _a1_reconstruction(request, bundle, context)
             if context["route"] == A1_ROUTE else
             _category_reconstruction(request, bundle, context))
-        _compare_projection(bundle, context["invocation"], reconstruction)
+        expected_bundle = _return_bundle(
+            request, reconstruction["proposals"], context["return_reference"],
+            execution_outcome=bundle["body"]["execution_outcome"],
+            certificate_candidates=bundle["body"]["certificate_candidates"])
+        if CI.canonical_bytes(bundle) != CI.canonical_bytes(expected_bundle):
+            raise NormalReturnReplayRejected(
+                "v2 bundle differs from the complete direct-return reconstruction")
         _reject_role_collisions(
             context["request_reference"], context["bundle_reference"],
             context["invocation"], reconstruction)
@@ -1038,27 +1118,10 @@ def _state_from_batch(batch):
                 "producer declared " + outcome + "; not a NORMAL_RETURN")
         route = request["body"]["solver_route_profile"]
         return_reference = _find_return_artifact(route, resolver)
-        assignments = sorted((
-            {"origin_id": origin_id, "proposal_artifact": row["proposal_artifact"]}
-            for row in v1_bundle["body"]["proposals"]
-            for origin_id in row["origin_ids"]),
-            key=lambda row: (
-                row["origin_id"], row["proposal_artifact"]["artifact_id"]))
-        invocation = COMPLETION.build_invocation(
-            request, 1, COMPLETION.NORMAL_RETURN, assignments, [return_reference])
-        if route == FUSION_ATLAS_ROUTE:
-            raw_accounting = COMPLETION.raw_candidate_disposition_manifest_bound(
-                return_reference)
-        elif route == A1_ROUTE:
-            parameter, ruleset = request["body"]["input_artifacts"]
-            raw_accounting = COMPLETION.raw_candidates_not_applicable_constructor(
-                request, [parameter], [ruleset])
-        else:
-            raw_accounting = COMPLETION.raw_candidates_not_exposed()
-        v2_bundle = COMPLETION.build_bundle_v2(
-            request, outcome, v1_bundle["body"]["proposals"],
-            v1_bundle["body"]["certificate_candidates"],
-            v1_bundle["body"]["resume_frontiers"], [invocation], raw_accounting)
+        v2_bundle = _return_bundle(
+            request, v1_bundle["body"]["proposals"], return_reference,
+            execution_outcome=outcome,
+            certificate_candidates=v1_bundle["body"]["certificate_candidates"])
         _put_exact(resolver, _bundle_reference(v2_bundle),
                    CI.canonical_bytes(v2_bundle))
         state = _derive_state(request, v1_bundle, v2_bundle, resolver)

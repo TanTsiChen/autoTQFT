@@ -496,7 +496,6 @@ prototype/solver_verifier_normal_return_batch_archive_candidate_test.py,claim-sc
 prototype/solver_verifier_object_executor_test.py,claim-scoped
 prototype/solver_verifier_object_matrix_test.py,claim-scoped
 prototype/solver_verifier_proposal_adapters.py,claim-scoped
-prototype/solver_verifier_proposal_bundle_v2_test.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_coverage_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped

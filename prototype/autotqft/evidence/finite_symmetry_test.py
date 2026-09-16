@@ -325,7 +325,9 @@ def main():
 
         reopened = _reopen(control_output, operations)
         assert reopened == control
-        retained = RESULT.inspect_retained_result(control_output, control)
+        with _patched_operations(operations):
+            retained = RESULT.inspect_retained_result(control_output, control)
+            assert RESULT.inspect_retained_result(control_output) == retained
         assert retained["result"]["result_id"] == control["result_id"]
         assert retained["source_candidate_raw"] == (
             source / control_file).read_bytes()
@@ -361,7 +363,8 @@ def main():
             parameter_path.unlink()
             try:
                 assert _reopen(control_output, operations) == control
-                assert RESULT.inspect_retained_result(control_output, control) == retained
+                with _patched_operations(operations):
+                    assert RESULT.inspect_retained_result(control_output, control) == retained
                 for reference in references:
                     RESULT.read_retained_artifact(control_output, reference)
             finally:
@@ -515,7 +518,8 @@ def main():
                 (output / RESULT._SPEC_FILE).read_text(encoding="utf-8"))
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 expected_counts)
-            inspected = RESULT.inspect_retained_result(output, summary)
+            with _patched_operations(operations):
+                inspected = RESULT.inspect_retained_result(output, summary)
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
 
@@ -550,6 +554,29 @@ def main():
                     patch.object(POINTED, "_component_reference", no_work), \
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
+                with patch.object(RESULT, "_read_regular", wraps=RESULT._read_regular) as reads, \
+                        patch.object(VERIFICATION, "validate_proof", wraps=VERIFICATION.validate_proof) as proof_check:
+                    inspected = RESULT.inspect_retained_result(real_output)
+                assert proof_check.call_count == 1
+                assert sum(Path(call.args[0]).name == RESULT._SPEC_FILE
+                           for call in reads.call_args_list) == 1
+                assert RESULT.inspect_retained_result(real_output, real) == inspected
+                for prior in ({}, dict(real, result_id="different-result")):
+                    _rejects(lambda: RESULT.inspect_retained_result(real_output, prior),
+                             "changed prior summary")
+                # A prior success cannot hide a damaged proof. Inspection alone
+                # owns the complete check, not just its spec/source projection.
+                for name in (RESULT._VERIFIER_KERNEL_FILE, RESULT._IDENTITY_KERNEL_FILE):
+                    leaf = real_output / name
+                    original = leaf.read_bytes()
+                    try:
+                        leaf.write_bytes(original + b" ")
+                        for prior in (None, real):
+                            _rejects(lambda: RESULT.inspect_retained_result(real_output, prior),
+                                     "damaged proof after an earlier successful read")
+                    finally:
+                        leaf.write_bytes(original)
+                    assert RESULT.inspect_retained_result(real_output) == inspected
                 # Actual closed evidence, not a mocked validity verdict: a
                 # previously good path must not hide later damage or repair.
                 with patch.object(RETAINED, "_roots", return_value=(real_output,)):

@@ -244,3 +244,48 @@ With the separately qualified unit-kernel and recovery-topology changes, the
 source census is 561 files /251,506 lines. This is still far above the whole
 P1-R ceiling. Broader category proposer utility and receiving-owner acceptance
 of the fusion-basis delivery remain open.
+
+## One complete retained-result read for search and category consumers
+
+Baseline `a585e9b6`, candidate `0dedf6b0`, work
+`WORK/theory-single-read-iHgABHjn`. The evidence owner now supplies its summary
+and inspected data through one complete read implementation. Public inspection
+does not require a preceding `reopen`: it freshly validates the stored
+source/proposal, complete verification proof and exact identity joins. An
+optional old summary is only a comparison, never authority to skip proof reads.
+Search inventory, category-input export and the pointed handoff example use
+that single complete operation. Both public views remain available; no schema,
+completed-result bytes, constructor domain, runtime lock or persistent cache
+changes. Existing v2 reconstruction retains its original meaning.
+
+The comparison covers 12 full original roots, including both historical
+construction-module sets and the newer fusion-basis deliveries. All **86,394,943
+category-view bytes** and **86,240,275 inspection bytes** agree. Every input
+reaches the actual lattice task and worker reader, with no process/constructor
+allowed. All **156 original files /213,308,783 bytes** remain unchanged.
+Three full export passes take 25.220/25.401/25.894 seconds on baseline and
+24.140/24.150/24.478 on candidate. The modest observed median change is not a
+general search or solving-speed claim. Entire receiving runs take 316.34 and
+312.30 seconds; their large-resource page navigation dominates the extra cost.
+
+The baseline's operational timing-summary writer initially used the exact
+scientific JSON codec on floating-point timings and failed after all 12 complete
+comparisons/consumers passed. Its log and outputs are retained; only that
+diagnostic writer is corrected, and the finished scientific work is not rerun.
+Candidate continuation passes complete proof/production controls in 4.97 seconds
+and all worker/category-input/example controls in 15.39 seconds. Controls include
+one proof check and one SPEC read per inspection, a changed prior summary,
+damaged proof bytes after an earlier success, repair, source immutability and
+the two actual complete production outputs. G0/G1 passes in **313.31 seconds**,
+peak RSS **2,685,616,128 bytes**, zero swaps. Worker and watcher are closed.
+
+The implementation removes duplicate read logic while retaining its complete
+negative tests; the six executable files have **zero net line change**. This
+is not material physical P1-R contraction or receiving-owner acceptance.
+The shared lattice resource pager separately decodes and hashes the entire
+immutable input on every page. That makes full-resource consumption quadratic
+in resource size for fixed-size pages. This is a full-chain-owned navigation
+cost, not category algebra; a narrowly scoped immutable-byte text/binding reuse
+could address it without caching scientific proof or changing blind-role access.
+Selected-value reads need their own cost check. No pager or shared numerical
+execution behavior is changed in this unit.

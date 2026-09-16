@@ -47,10 +47,7 @@ def retained_roots(worker, *, result_ids=None):
                 header = json.loads(FILES.read_regular(directory / "RESULT.json"))
                 if not isinstance(header, dict) or header.get("result_id") not in result_ids:
                     continue
-            summary = BRIDGE.reopen(directory)
-            if summary.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
-                continue
-            inspected = BRIDGE.inspect_retained_result(directory, summary)
+            inspected = BRIDGE.inspect_retained_result(directory)
             result = inspected["result"]
             if result_ids is not None and result.get("result_id") not in result_ids:
                 continue

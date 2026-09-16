@@ -16,7 +16,7 @@ import subprocess
 
 import sympy as sp
 
-from autotqft.evidence.finite_symmetry import reopen, inspect_retained_result
+from autotqft.evidence.finite_symmetry import inspect_retained_result
 from autotqft.verification.scalar_spec import validate_complete
 from .expressions import constant, load
 from .model import interpret
@@ -122,8 +122,7 @@ def derive_pointed_data(spec, parameter):
 
 
 def target_view(name, member, expected_hash, root):
-    reopened = reopen(root / member)
-    inspected = inspect_retained_result(root / member, reopened)
+    inspected = inspect_retained_result(root / member)
     require(sha(inspected["complete_spec_raw"]) == expected_hash, "This example received a different category record.")
     spec = json.loads(inspected["complete_spec_raw"])
     parameter = json.loads(inspected["source_parameter_raw"])
@@ -137,7 +136,7 @@ def target_view(name, member, expected_hash, root):
             "complete_presentation": inspected["complete_presentation_reference"],
             "verification_receipt": artifacts["verification_receipt"],
             "identity_kernel": artifacts["identity_kernel"],
-            "braided_identity": reopened["braided_category_identity_id"],
+            "braided_identity": inspected["result"]["body"]["braided_category_identity"]["id"],
             "source_parameter": inspected["parameter_reference"],
             "source_candidate": inspected["candidate_reference"],
             "origin": candidate["body"]["origin"],

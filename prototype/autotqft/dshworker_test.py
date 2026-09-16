@@ -530,17 +530,15 @@ class DshWorkerTest(unittest.TestCase):
                 member.mkdir(parents=True)
                 (member / "RESULT.json").write_bytes(CI.canonical_bytes({"result_id": identifier}))
                 (member / "SPEC.json").write_bytes(b"{}")
-            with patch.object(RETAINED.BRIDGE, "reopen", return_value={
-                    "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}) as reopened, \
-                    patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected) as reader:
                 selected = RETAINED.retained_roots(worker, result_ids={"wanted"})
                 self.assertEqual([row["result_id"] for row in selected], ["wanted"])
-                reopened.assert_called_once_with(Path(root) / "validations" / "wanted")
+                reader.assert_called_once_with(Path(root) / "validations" / "wanted")
                 inspected["result"]["result_id"] = "different-checked-result"
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
-            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=ValueError("corrupt selected proof")):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=ValueError("corrupt selected proof")):
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
-            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=AssertionError("unrequested proof read")):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=AssertionError("unrequested proof read")):
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
@@ -563,17 +561,14 @@ class DshWorkerTest(unittest.TestCase):
                 (member / "RESULT.json").write_text("{}", encoding="utf-8")
                 (member / "SPEC.json").write_text("{}", encoding="utf-8")
                 worker = WORKER.Worker(root, "stacking")
-                positive = {"disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}
-                outcomes = [positive, ValueError("damaged input")] if initially_valid else [
-                    ValueError("incomplete input"), positive]
+                outcomes = [inspected, ValueError("damaged input")] if initially_valid else [
+                    ValueError("incomplete input"), inspected]
                 with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
-                        patch.object(RETAINED.BRIDGE, "reopen", side_effect=outcomes) as reopened, \
                         patch.object(RETAINED.BRIDGE, "inspect_retained_result",
-                                     return_value=inspected) as inspector:
+                                     side_effect=outcomes) as inspector:
                     first = RETAINED.retained_roots(worker)
                     second = RETAINED.retained_roots(worker)
-                self.assertEqual(reopened.call_count, 2)
-                self.assertEqual(inspector.call_count, 1)
+                self.assertEqual(inspector.call_count, 2)
                 good, bad = (first, second) if initially_valid else (second, first)
                 self.assertEqual(bad, [])
                 self.assertEqual(len(good), 1)

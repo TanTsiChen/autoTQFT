@@ -307,23 +307,37 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_fresh_family_documents_and_untrusted_read_boundary(self):
         import copy
+        from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
             if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor,
                                         FINITE.RepresentationConstructor)):
                 continue  # This owner already builds directly.
             for kind in ("stratum", "ruleset"):
-                validator = getattr(constructor, "validate_" + kind)
-                with patch.object(constructor, "validate_" + kind,
-                                  side_effect=AssertionError("fresh document self-validation")):
-                    document = getattr(constructor, kind + "_document")()
-                self.assertEqual(validator(document), document)
-                changed = copy.deepcopy(document)
-                changed["body"]["scientific_verdict"] = "PROVED"
-                with self.assertRaises(ValueError):
-                    validator(changed)
+                build = getattr(constructor, kind + "_document")
+                document = build()
+                original = copy.deepcopy(document)
+                self.assertEqual(document["body"]["scientific_verdict"], "NONE")
+                self.assertTrue(all(value is False for value in document["body"]["authorities"].values()))
+                document["body"]["scientific_verdict"] = "PROVED"
                 document["body"]["authorities"]["writer_authority"] = True
-                self.assertNotEqual(getattr(constructor, kind + "_document")(), document)
+                self.assertEqual(build(), original)
+            # The actual untrusted boundary reads parameters, not arbitrary
+            # current-source stratum/ruleset documents. A reminted digest
+            # cannot grant the parameter a mathematical or writer verdict.
+            parameter = constructor.all_parameters()[0]
+            self.assertEqual(constructor.parameter_reference(parameter)[1], CI.canonical_bytes(parameter))
+            prefix = (constructor._profile.parameter_prefix if hasattr(constructor, "_profile")
+                      else constructor._parameter_prefix)
+            for field in ("scientific_verdict", "writer_authority"):
+                changed = copy.deepcopy(parameter)
+                if field == "scientific_verdict":
+                    changed["body"][field] = "PROVED"
+                else:
+                    changed["body"]["authorities"][field] = True
+                changed["parameter_id"] = constructor._content_id(prefix, "PARAMETER", changed["body"])
+                with self.assertRaises(ValueError):
+                    constructor.parameter_reference(changed)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
         from autotqft.search.representation import DIHEDRAL

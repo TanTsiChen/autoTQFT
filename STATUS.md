@@ -822,8 +822,15 @@ The frozen source passes 175 affected Python tests, sixteen DSH controls and
 G0/G1; fresh base installation and original/new evidence reopening also pass.
 No solver or research-controller increment is introduced. Finite coverage,
 measurement applicability and general-agent reliability limits remain explicit.
-Full-chain receiving/publication of this closure is separate. The next
-authorized numerical development is DMRG through small-ED qualification.
+Full-chain receiving/publication of this closure is separate. The first
+[finite MPS method integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
+now supplies TeNPy MPO/DMRG, retained MPS warm starts, local/string measurements,
+prefix entanglement and native HDF5 persistence through the shared physical
+compiler. Ten focused MPS groups, 181 affected ED controls, base-only use and
+G0/G1 pass. A stable exact excited-state control prevents treating native sweep
+stability as global ground-state correctness. DMRG research/parameter policy,
+complete resource planning and C/research-tool integration remain the next
+numerical work; the initial MPS stays memory-resident.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

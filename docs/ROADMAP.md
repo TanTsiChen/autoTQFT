@@ -821,7 +821,9 @@ the already qualified sparse methods or claim a fresh native installation.
 The [finite ED P1 qualification](reports/numerical-ed-p1-release-qualification-2026-09-15.md)
 closes the following developer sequence. Its actual judgment controls are
 distinct from an obligation to complete a physical model's research program.
-DMRG is the next authorized development unit.
+The [first finite MPS method](reports/numerical-finite-mps-integration-2026-09-15.md)
+is qualified; DMRG convergence policy and shared execution/research integration
+are the next development unit.
 
 | Priority/order | Development task | Completion boundary |
 | --- | --- | --- |
@@ -830,7 +832,7 @@ DMRG is the next authorized development unit.
 | P1 / 3, complete | Test the uncovered decisions and repair observed causes | The actual misleading-target role preserves magnetic counterevidence. The neutral role resolves ordered and code-like components through full and charge-sector ED, local algebras and loops. A directory-name hint exposed the initial control; its evidence is preserved and a fresh neutral run passes actual-input review. Independent finite references pass all eleven retained runs and twenty measurements. No permanent role instruction or new algorithm was needed; no general or causal improvement is claimed. |
 | P1 / 4, reviewed; no extension required | Extend only a path blocking a selected request | Existing tools suffice for these controls. The three concrete limits below remain explicit; no unneeded gate/transport/fitting extension is introduced. A future selected request must demonstrate the needed operation before adding and independently qualifying the smallest generic extension. |
 | P1 / 5, complete locally | Qualify and deliver the actual increment | Fresh base install, real/complex native startup, 175 affected Python tests, sixteen DSH controls and G0/G1 pass. Original/new results reopen without computation and retain all failures. The report supplies actual scope, evidence and limits; full-chain receiving and publication remain separate. |
-| P2 / 6, next authorized | Introduce DMRG through the ED boundary | Begin with identical Hamiltonians, chain ordering and observables against small ED using a maintained backend. Then qualify bond-dimension/truncation and sweep policy, intermediate convergence review and later parameter changes, finite-size versus finite-bond analysis, MPS storage, general Hamiltonian support and the numerical agent's method-specific judgments. Energy, state and observable convergence remain distinct. Complete torus multiplicity, ED-style MES and one common measurement bundle are not default promises. |
+| P2 / 6, first method delivered locally | Introduce DMRG through the ED boundary | TeNPy finite MPO/two-site DMRG, common graded products, native MPS persistence/warm starts and local/string/prefix-entanglement measurements pass small ED qualification across the seven spaces, general spin, mixed dimensions and periodic/open models. Ten MPS groups, 181 affected ED tests, base-only use and G0/G1 pass. Next qualify convergence/parameter choices and complete-path resource planning through minimal C, then connect the numerical research role and finite-size versus finite-bond analysis. A stable exact excited MPS demonstrates why native sweep stability alone cannot accept a ground state. Larger storage and selected measurements retain their own scopes; complete torus multiplicity, ED-style MES and one common measurement bundle are not default promises. |
 
 Step 4's concrete capability limits are:
 

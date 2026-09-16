@@ -209,26 +209,17 @@ def _number(value):
     return number, error
 
 
-class ProductOperator(LinearOperator):
-    """Full ordered product-space action for Hamiltonians and observables.
+class LocalProductSum:
+    """Double local factors with exact physical ordering and arithmetic evidence.
 
-    Conversion retains the original ordered products. Exactly qualified
-    Hamiltonians may correct checked CSR assembly roundoff after raw matrix
-    diagnostics. General observables retain their action and explicit adjoint.
+    No global vectors, matrices or vector-addressability restriction. The same
+    conversion and exact action proof serve ED and finite tensor networks.
     """
 
-    def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
-        self.model, self.memory_bytes, self.observer = model, memory_bytes, observer
+    def __init__(self, model, terms, hermiticity, *, memory_bytes, observer=None,
+                 real_factors=False):
+        self.model, self.exact_terms, self.hermiticity = model, terms, hermiticity
         self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
-        self.strides = tuple(math.prod(self.dimensions[i+1:]) for i in range(len(self.dimensions)))
-        self.chunk_rows = min(chunk_rows, model.dimension)
-        self.hermiticity = hermiticity
-        self.exact_terms = terms
-        self.calls = self.columns = self.maximum_columns = 0
-        self.action_seconds = 0.0
-        self.thread_budget = execution_threads()
-        self.maximum_action_workers = 1
-        self._row_executor = None
         # Prove the action dtype before conversion. A Hermitian diagonal is
         # real even when its local factors are complex. If every off-diagonal
         # product is real, that establishes a real symmetric full action
@@ -246,7 +237,9 @@ class ProductOperator(LinearOperator):
         if not real and _real_sum(terms, self.dimensions, memory_bytes, observer):
             real = True
             self.real_arithmetic_evidence = 'exact_conjugation_local_product_norm_identity'
-        dtype = np.dtype(np.float64 if real else np.complex128)
+        self.dtype = np.dtype(np.float64 if real else np.complex128)
+        if real and real_factors and not all(real_products.values()):
+            terms = _real_factor_products(terms, memory_bytes)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
         for key, exact_coefficient in terms.items():
@@ -273,6 +266,75 @@ class ProductOperator(LinearOperator):
             numeric.append((coefficient, tuple(factors)))
         if not all(math.isfinite(x) for x in (self.conversion_error, self.norm_bound)):
             raise ReferenceUnavailable("Nonfinite compiled operator norm or conversion estimate.")
+        self.terms = numeric
+
+
+def _real_factor_products(terms, memory_bytes):
+    """Distribute Re(sum c tensor M) exactly after proving the whole sum real.
+
+    Local imaginary factors cannot simply be discarded. No term is truncated;
+    the normal symbolic workspace check bounds expansion before MPO assembly.
+    """
+    result = {}
+    for key, coefficient in terms.items():
+        current = {(): coefficient}
+        for axis, matrix in key:
+            following = {}
+            for previous, c in current.items():
+                for phase, part in ((1, matrix.applyfunc(sp.re)),
+                                    (sp.I, matrix.applyfunc(sp.im))):
+                    _add(following, c*phase, {**dict(previous), axis: part})
+                    _compile_budget(following, result, memory_bytes)
+            current = following
+        for product, c in current.items():
+            _add(result, sp.simplify(sp.re(c)), dict(product))
+            _compile_budget(result, current, memory_bytes)
+    return result
+
+
+def compile_local_products(document, *, memory_bytes, hermitian=False, real_factors=False,
+                           observer=None):
+    """Compile finite products without constructing an ED vector action.
+
+    ``real_factors`` selects an exactly equivalent real-factor expansion when
+    the complete action is proved real (needed by real tensor-network kernels).
+    """
+    model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer)
+    dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
+    evidence = _hermiticity(terms, dimensions, memory_bytes, observer) if hermitian else None
+    return LocalProductSum(model, terms, evidence, memory_bytes=memory_bytes,
+                           observer=observer, real_factors=real_factors)
+
+
+class ProductOperator(LinearOperator):
+    """Full ordered product-space action for Hamiltonians and observables.
+
+    Conversion retains the original ordered products. Exactly qualified
+    Hamiltonians may correct checked CSR assembly roundoff after raw matrix
+    diagnostics. General observables retain their action and explicit adjoint.
+    """
+
+    def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
+        if model.dimension > np.iinfo(np.intp).max:
+            raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
+        self.model, self.memory_bytes, self.observer = model, memory_bytes, observer
+        self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
+        self.strides = tuple(math.prod(self.dimensions[i+1:]) for i in range(len(self.dimensions)))
+        self.chunk_rows = min(chunk_rows, model.dimension)
+        self.hermiticity = hermiticity
+        self.exact_terms = terms
+        self.calls = self.columns = self.maximum_columns = 0
+        self.action_seconds = 0.0
+        self.thread_budget = execution_threads()
+        self.maximum_action_workers = 1
+        self._row_executor = None
+        compiled = LocalProductSum(model, terms, hermiticity, memory_bytes=memory_bytes,
+                                   observer=observer)
+        dtype = compiled.dtype
+        real = dtype.kind == 'f'
+        self.real_arithmetic_evidence = compiled.real_arithmetic_evidence
+        self.conversion_error, self.norm_bound = compiled.conversion_error, compiled.norm_bound
+        numeric = compiled.terms
         self.terms = []
         self.local_matrix_bytes = 0
         for coefficient, factors in numeric:
@@ -956,14 +1018,12 @@ def compile_operator(document, *, memory_bytes, chunk_rows=65536, observer=None)
 
 
 def exact_local_products(document, *, memory_bytes, observer=None):
-    """Expose the complete exact tensor-product sum to claim-scoped analyses."""
+    """Expose complete exact local products without allocating a global vector."""
     if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
         raise ReferenceUnavailable("Matrix-free compilation needs runtime and local workspace allocation.")
     model = interpret(document)
     if model.dimension is None:
         raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
-    if model.dimension > np.iinfo(np.intp).max:
-        raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
     return model, _compile(model, memory_bytes, observer)
 
 

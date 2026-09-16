@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,060 lines**: 165 live-core
-/62,840, 391 claim-scoped /187,103 and one historical /117.
+The last qualified source has **556 executable files /249,956 lines**: 165 live-core
+/62,842, 390 claim-scoped /186,997 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -40,6 +40,9 @@ typed retained-object readers share the existing canonical-object boundary.
 Duplicate keys, floats, Unicode normalization and canonical bytes remain
 checked. Complete public outputs, 266 low-rank and 15,974 R4 files are unchanged;
 the modest measured full-path improvements do not establish a general speedup.
+The obsolete numerical-tolerance zero-test driver is retired; its complete
+case set now has exact zero/nonzero and field-degree/embedding assertions in
+the existing optional number-field controls. Production algebra is unchanged.
 
 Current correctness controls reject hash-consistent matrix partitions with
 opposite replay conclusions and preserve complete pair/parent/result joins.

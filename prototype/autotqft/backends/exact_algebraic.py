@@ -60,8 +60,10 @@ def eisenstein_values(values):
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
 # sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `is_zero` it is
-# the exact test itself; it is validated against the sympy path on a battery (`is_zero_battery.py`)
-# and, ultimately, against Lean. Absent (not running under the Sage env) -> None -> sympy fallback.
+# the exact test itself. Selected substrate controls live in
+# `numberfield_test.py --full-composita`; they use exact expectations, not
+# numerical proximity. A pass is not Lean evidence or qualification of an
+# untested backend. Absent (outside Sage) -> None -> sympy fallback.
 _QQBAR = None
 
 

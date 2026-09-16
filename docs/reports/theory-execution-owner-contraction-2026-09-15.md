@@ -1311,3 +1311,36 @@ The eleven-source cut removes **37 executable lines**, with no new file:
 /117). No source lock, schema migration, cached mathematical verdict, DB rewrite
 or expanded scientific domain is added. This is a small shared-owner cleanup;
 whole P1-R and broader category-proposer usefulness remain open.
+
+## Retire the tolerance-based number-field migration driver
+
+The old standalone `is_zero_battery.py` supplied no live scientific consumer,
+gate, dynamic include or retained-result source dependency. Its numerical
+oracle labelled a value zero below `1e-30`; that would mislabel the exact
+rational `1/10^80`. This is a defect in an obsolete diagnostic expectation,
+not evidence that the production exact verifier accepted a false category.
+
+All fourteen original zero/nonzero expressions and five compositum cases now
+live in `numberfield_test.py --full-composita`, with explicit exact
+expectations. An additional tiny-rational control defeats the old tolerance.
+The fields assert degrees 2, 4, 8, 6 and 6 and compare every generator's exact
+embedding. This preserves the original mathematical questions while removing
+the standalone fork, timeout and numerical-reference driver. The optional
+Sage backend remains; a test on this runtime does not qualify an untested
+backend or establish Lean evidence. No production arithmetic changes.
+
+Frozen source `WORK/theory-exact-composita-oKc6q1rn/after-01` is `0fdacd53`
+plus the four-file retirement delta. The full existing number-field controls
+and all twenty explicit cases pass in **1.79 seconds**, peak RSS
+**88,326,144 bytes**, zero swaps. All lifecycle and ordinary-gate routing
+checks pass; no extra test workload is added to the default gate. Compute
+and its passive watcher are closed. The qualified exact-JSON delta is retained
+separately on main; this unit neither changes canonical encoding nor reads or
+rewrites scientific DBs.
+
+The driver is physically deleted, recoverable from Git. Net reduction is
+**one executable file /104 lines**. Combined qualified census is **556
+/249,956** (165 live /62,842; 390 claim-scoped /186,997; one historical /117).
+This is a complete obsolete-owner retirement, but still small relative to
+the whole P1-R target. The next contraction must address larger duplicated
+scientific consumers, not relax the physical ceilings.

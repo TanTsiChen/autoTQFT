@@ -293,7 +293,6 @@ prototype/ghy_online_capture_test.py,claim-scoped
 prototype/identity.py,claim-scoped
 prototype/identity_domain_registry.py,claim-scoped
 prototype/identity_domain_registry_test.py,claim-scoped
-prototype/is_zero_battery.py,claim-scoped
 prototype/jl/a1_formula_check.jl,claim-scoped
 prototype/jl/a4_neargroup_certificate_replay.jl,claim-scoped
 prototype/jl/a4_neargroup_classification_test.jl,claim-scoped

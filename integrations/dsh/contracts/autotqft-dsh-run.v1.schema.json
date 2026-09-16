@@ -730,7 +730,7 @@
       "task_sha256": {
        "type": "string",
        "pattern": "^[0-9a-f]{64}$",
-       "description": "sha256 of the task text the session received; equals the standalone S1 runner's task digest under the byte-equality control"
+       "description": "sha256 of the actual task text the session received; records provenance without pinning current execution to a historical calibration prompt"
       }
      }
     },

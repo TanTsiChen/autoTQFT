@@ -39,10 +39,10 @@ the same completeness and exact verification boundary.
 ## Initial matched calibration
 
 The completed first calibration used the pointed-V4 bicharacter stratum.
-Its current shared transport and response contract remain in:
-
-- `prototype/autotqft/search/pointed_bicharacter_response.py`
-- `prototype/autotqft/search/pointed_bicharacter_proposer.py`
+Its fixed prompt, response assembler and launch path are retired from current
+code. Original calibration reads use producing commit `e3e5edf3`. New questions
+use the general local/API contracts in `prototype/autotqft/backends/proposal.py`
+and the unchanged portable reader in `prototype/autotqft/evidence/agent_run.py`.
 
 The fixed comparison has two four-slot arms:
 

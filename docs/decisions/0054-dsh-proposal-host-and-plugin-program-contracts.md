@@ -6,6 +6,15 @@ secondary lane behind P1-A and P1-R. No scientific, verifier, identity,
 release, writer, or product authority changes. The typed proposal
 interface's prohibition is narrowed as D1 states.
 
+**2026-09-15 implementation amendment:** D10's independent zero-tool capability
+is retained through `autotqft.backends.proposal` local/API contracts. The
+completed S1 task, response assembler, launcher/persona special cases and
+fixed prompt gate are retired under the current P1-R contraction. Original
+calibration evidence and its producing source remain unchanged. New questions
+declare their own comparison boundaries; the older fixed-task completion
+conditions below describe the original phase exit, not today's gate. See
+integration decision 86 and the [execution-owner report](../reports/theory-execution-owner-contraction-2026-09-15.md).
+
 **Builds on:**
 [ADR 0019](0019-dual-discovery-coordinates-and-symmetry-lineage.md),
 [ADR 0051](0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
@@ -215,4 +224,3 @@ holds the details.
   and 75); contracts are enforced at runtime by the worker and the registry
   (decision 70); evidence runs are launched inside named `tmux` sessions
   (decision 80).
-

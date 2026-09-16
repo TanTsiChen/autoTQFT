@@ -200,7 +200,7 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_e3_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test
 ```
 
 The quantum-group control covers all four complete A1 members, independent
@@ -248,19 +248,15 @@ local Codex home and authentication; autoTQFT never reads either. A candidate
 is skipped only when it is absent or returns an explicit credit/quota failure.
 All other failures stop the run. Invoke the local contract with the exact model
 name shared by those commands and one fresh output root outside the repository.
-The following V4 command remains a transport control, not an unsaturated search
-question; new questions use the existing `run_local_contract` with their own
-reviewed prompt and response validator:
+Use `autotqft.backends.proposal.run_local_contract` from the reviewed experiment
+driver. Supply `model`, `prompt`, `response_schema_path`, `response_validator`,
+`task_id`, `profile`, `adjudicator` and `artifact_path` (under `proposals/theory/`),
+plus the fresh output directory. The separate `run_api_contract` uses `system`
+and `task` messages, the same response validator and task identity, and an API
+endpoint/model/credential. Neither selects a scientific question automatically.
+The old fixed-S1 CLI is retired, not a current smoke test.
 
-```sh
-PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer \
-  --contract development-local \
-  --model "<local-codex-model-id>" \
-  --output "$PROPOSER_OUTPUT"
-```
-
-The command writes `response.json`, the exact raw model output, and
+Each contract writes `response.json`, the exact raw model output, and
 `agent-run.json` last. It uses an ephemeral empty workspace and rejects any
 observed tool call. Invocation-only overrides suppress project/global
 `AGENTS.md`, memory injection/generation, local skill descriptions, plugins,
@@ -959,7 +955,7 @@ export AUTOTQFT_DSH_BIN="$AUTOTQFT_WORK/../dsh-cli/node_modules/.bin/dsh"   # th
 (cd integrations/dsh && corepack pnpm install --frozen-lockfile && ./node_modules/.bin/tsc -b)
 node integrations/dsh/packages/bundle/lib/launch.js --mode run --program finite-symmetry \
   --route relay-openai --model <model> --effort high --slots 4 \
-  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # accounted run, inside tmux (--s1-task for the frozen S1 request)
+  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" "<task>"     # explicit reviewed question, inside tmux
 node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
   --route relay-openai --model <model> --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%s)"   # browser surface
 python integrations/dsh/e2e/dsh_e2e.py --model <model> --route relay-openai --effort high   # interactive end-to-end test
@@ -1121,7 +1117,8 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 
 The launcher selects `autotqft-lattice`, with a fresh home/session, only the
 lattice skill and the tools declared by its worker. Do not pass category `--slots`,
-`--allocation` or `--s1-task`. The worker snapshots task resources under
+or `--allocation`. The retired `--s1-task` is rejected for every program.
+The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
 `lattice/revisions`. The catalogue reader also exposes submitted versions and
 lattice proposer responses. `search` retrieves public arXiv metadata with explicit

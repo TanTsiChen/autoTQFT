@@ -110,6 +110,12 @@ edited. The repository-level acceptance is
 | 84 | `CanonicalGaugeLattice` proves saturation exactly from the row-Hermite basis when every pivot is 1 (the pivot columns carry the identity, so an integer vector in the rational row span has integer coefficients) and consults the Smith form only for a basis with a larger pivot; the canonical object and its `autotqft-saturated-row-hnf@v1` label are unchanged, and `canonical_gauge_lattice_saturation_test.jl` checks that the two criteria agree, that a saturated pivot-2 basis still passes, and that an unsaturated candidate is still rejected. The rank-16 product's F and joint kernel bases (3165 and 3390 rows) have all pivots 1, so the Smith form that ran for over an hour is no longer executed for them | drafter | size-dependent skipping of the Smith form; a new canonicalization label |
 | 85 | The Python re-derivation of the canonical based-ring layout (`autotqft.identity.spine`) uses the same exact pruned search as the Julia kernel, written independently: automorphisms by propagating backtracking, one representative per pointwise-stabilizer orbit, a scan that tightens the domain of a single free position and branches on the first unresolved cell, and a placeability prune; the exhaustive search stays as `_canonical_based_ring_exhaustive` for the G1 control `spine_canonical_layout_test.py` (57 case variants equal, rank 16 in seconds), and the rank-16 Z2^4 payload equals the Julia kernel's key by key | drafter | keep Python exhaustive and trust Julia alone |
 
+## 2026-09-15
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 86 | Under the current P1-R scientific-flow contraction, retain the independent zero-tool local/API capability as `autotqft.backends.proposal`, with portable records read by `autotqft.evidence.agent_run`. Retire the completed S1 prompt/response assembler, task verb, launcher flag, persona override and fixed prompt hash gate. This supersedes the permanent fixed-calibration ownership in 6/73 and the S1 portion of 76, not the distinct tools-on/tools-off boundary, original experiment or retained results. Current runs receive explicit questions; historical calibration reads use their producing source. | theory implementation under the current repository-contraction mandate | a closed experiment as a permanent runtime/gate dependency; deleting the general independent transport |
+
 ## Open
 
 None.

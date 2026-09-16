@@ -52,7 +52,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "parameter_orbits", "task", "propose", "validate"])
+                             ["describe", "stratum", "parameter_orbits", "propose", "validate"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -781,14 +781,12 @@ class DshWorkerTest(unittest.TestCase):
                 PROGRAMS.Program(bad)
             self.assertIn("does not satisfy autotqft-program@v1", str(caught.exception))
 
-    def test_frozen_s1_task_is_served_with_its_digests(self):
-        from autotqft.search import finite_symmetry_task as TASK
+    def test_closed_calibration_is_not_a_current_program_verb(self):
         worker = WORKER.Worker("", "finite-symmetry")
-        served = worker.dispatch("finite-symmetry.task", {})
-        self.assertEqual(served["task_prompt"], TASK.task_prompt())
-        self.assertEqual(served["task_prompt_sha256"], TASK.sha256_text(served["task_prompt"]))
-        self.assertIn("Frozen constructor stratum:\n" + TASK.stratum_text(), served["task_prompt"])
-        self.assertEqual(served["authority"], WORKER.AUTHORITY)
+        self.assertNotIn("task", [row["name"] for row in worker.registry[
+            "finite-symmetry"].advertise()["verbs"]])
+        with self.assertRaises(WORKER.WorkerRefused):
+            worker.dispatch("finite-symmetry.task", {})
 
 
 

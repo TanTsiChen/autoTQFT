@@ -21,11 +21,13 @@ for useful complete-category search or lattice research.
 The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
 remote main `9d568e8f` and theory `fabf7833`, preserving both histories.
 Representation-input delivery `461230b2` is committed locally. The subsequent
-direct-reference/fibre, same-operation input-check and C8 execution units pass final qualification.
-The current source has **568 executable files /253,139 lines**:
-166 live-core /63,663, 401 claim-scoped /189,359 and one historical /117. The latest C8 cut
-removes 217 net executable lines by sharing execution and receipt assembly;
-the different F, per-F R and empty-R mathematical premises remain separate.
+direct-reference/fibre, same-operation input-check, C8 execution and closed-S1
+retirement units pass final qualification. The current source has
+**565 executable files /252,699 lines**: 165 live-core /63,483,
+399 claim-scoped /189,099 and one historical /117. C8 removes 217 lines
+of repeated execution without merging mathematical premises. The next cut
+removes three files /440 lines of closed S1 execution scaffolding while retaining
+general local/API proposal contracts and all current constructors.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 
@@ -69,6 +71,15 @@ files remain unchanged. Frozen-source G0/G1 passes in 305.25 seconds with
 zero swaps; the worker and watcher are closed. The
 [execution-owner report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records the full comparison and measured costs, not a new coverage claim.
+
+Current model questions use `backends.proposal` local/API contracts or an
+explicit DSH task. The fixed S1 prompt, response assembler, task verb,
+launcher/persona special cases and prompt-hash gate are retired. Seven complete
+old run records remain readable unchanged. General transport controls, all
+25 worker tests, G0/G1 and 57 DSH tests pass (one optional PDF skip), including
+16 actual-host scripted-model cases. No real model call or model-usefulness
+claim follows. The new fusion-basis delivery still awaits separate downstream
+acceptance; neither these tests nor the older group/module acceptance supplies it.
 
 The live path is method-labelled proposal → one complete construction → exact
 N/F or N/F/R verification → scoped identity → retained evidence → public read.

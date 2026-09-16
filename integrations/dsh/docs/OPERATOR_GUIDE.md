@@ -118,8 +118,8 @@ Finite-symmetry and extension proposals accept exact constructor
 bicharacter. `stratum` returns an explicitly partial view: one-based `start`,
 default `limit:16`, maximum 32, unchanged full source metadata and
 `next_start`. Do not confuse a returned page with the full denominator or read
-all parameter points when direct mathematical input suffices. The optional
-frozen S1 `task` remains a separate calibration contract.
+all parameter points when direct mathematical input suffices. The closed S1
+`task` verb is retired; a run's supplied question is not a tool result.
 
 `complete_verification_root`, when present, identifies this attempt's whole
 reopenable proof under `verification/NNNN`. It can survive a later identity
@@ -158,9 +158,9 @@ The process exits 0 when the manifest's terminal state is `completed` and
 deleted after the manifest by default). `--slots N` is the run's proposal
 budget (default 4): `propose` calls are admitted within it and charged for
 the candidates actually written; the validation budget defaults to one per
-slot; a call beyond either is denied as `budget_exhausted`. `--s1-task`
-sends the frozen S1 calibration request as the task (finite-symmetry only;
-the manifest records `session.task_sha256`). `--allocation <file>` applies
+slot; a call beyond either is denied as `budget_exhausted`. Category runs use
+an explicit question, recorded by `session.task_sha256`; the closed-S1
+`--s1-task` flag is rejected. `--allocation <file>` applies
 an `autotqft-dsh-allocation@v1` split between deterministic and
 model-selected proposals.
 

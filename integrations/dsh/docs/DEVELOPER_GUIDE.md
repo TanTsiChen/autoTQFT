@@ -363,8 +363,8 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 
 | check | command | gate |
 |---|---|---|
-| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
-| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from the repository root, with `PYTHONPATH=prototype`) | G1 entry |
+| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
+| generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |

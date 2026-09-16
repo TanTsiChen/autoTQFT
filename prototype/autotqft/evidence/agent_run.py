@@ -183,11 +183,3 @@ def validate_matched_generation(left, right):
     if left_generation != right_generation:
         _reject("agent runs changed their configured generation envelope")
     return left, right
-
-
-def main():
-    raise SystemExit("library-only agent-run manifest boundary")
-
-
-if __name__ == "__main__":
-    main()

@@ -10,7 +10,6 @@ import os
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import finite_symmetry_task as TASK
 from autotqft.search.pointed_quadratic import BICHARACTER as BICHARACTER
 from autotqft.search import pointed_quadratic as QUADRATIC
 from autotqft.search import braided_ty as TY
@@ -135,14 +134,6 @@ def parameter_orbits(params, worker, program):
         _refuse("unsupported", "parameter orbits require a pointed-quadratic or braided-TY family")
     return {"authority": AUTHORITY, "family_key": name,
             "parameter_orbits": constructor.parameter_orbits()}
-
-
-@parameters({"type": "object", "properties": {}})
-def task(params, worker, program):
-    """Return the frozen S1 calibration request (task prompt bytes and digests) shared with the standalone tool-free runner."""
-    del params, worker, program
-    return {"authority": AUTHORITY, "task_prompt": TASK.task_prompt(), **TASK.digests(),
-            "note": "the same bytes the standalone tool-free S1 runner sends; this arm additionally has these tools (method label tools-on)"}
 
 
 @parameters({

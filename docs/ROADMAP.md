@@ -151,10 +151,14 @@ Do not repeat them after a refactor. The active order is:
    reproduction or R4. C8's existing owner now also shares witness/process/
    receipt execution after distinct F, per-F R and empty-R premise checks;
    complete kernel/receipt comparison, old reads and ordinary gates pass.
-   Its 217-line reduction does not close whole P1-R. Next retire closed S1
-   execution scaffolding while preserving general local/API proposal transport,
-   all current constructors and complete verification; do not rerun exposed
-   calibration questions. Continue the coupled execution/result ownership review.
+   Its 217-line reduction does not close whole P1-R. Closed S1 execution
+   scaffolding is now retired: three files /440 lines removed, with general
+   local/API transport, original record reads, all constructors and complete
+   verification preserved. The full actual-host selector passes with an explicit
+   test task, not a pinned old scientific prompt. Do not rerun exposed calibration
+   questions. Continue the coupled execution/result ownership review, targeting
+   whole operational responsibility rather than combining distinct mathematical
+   claims or treating further tiny helpers as sufficient physical contraction.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    After the two source-evidence/rank-window units, this is the next scientific

@@ -1930,9 +1930,9 @@ use the existing QQBar codec in bulk. Every
 product still crosses full verification and identity; factor provenance has
 no validity authority. `verification.scalar_spec` computes the complete
 coordinate universe by joining fusion supports, without assuming the proposed
-ring is already associative. `autotqft.search.finite_symmetry_task` owns the frozen S1 request bytes
-that the claim-scoped standalone runner and the dsh finite-symmetry arm
-both send (the S1 byte-equality control). The TypeScript bundle owns the
+ring is already associative. Category runs receive an explicit scientific
+question; the closed S1 task, launcher switch, persona override and pinned
+prompt control are retired. The TypeScript bundle owns the
 harness side only: tools derived from the manifests, the native firewall
 with the task-slot and validation budgets and the per-method allocation
 caps, accounting, the accounted run surface that has the worker check the
@@ -1959,10 +1959,13 @@ verifier remain distinct. Recorded ruleset component references identify the
 actual producing code; completed results are not checked against today's
 source ruleset. The standalone development control arm is a
 direct, zero-tool local Codex call owned by
-`search.pointed_bicharacter_proposer`. A local ignored command list may
+`backends.proposal.run_local_contract`. A local ignored command list may
 advance across configured Codex commands only on explicit quota failure; the
-project never reads or copies Codex auth. Release later uses the same response
-contract over a separate API transport and credential. Per-invocation context
+project never reads or copies Codex auth. `run_api_contract` retains the separate
+release API transport and credential. Callers supply the question, response
+validator and task identity; neither transport hardcodes a scientific experiment.
+The unchanged portable manifest reader belongs to `evidence.agent_run`.
+Per-invocation context
 limits exclude project/global guidance, memories and skill descriptions;
 plugins, hooks, agents and web search are disabled. Generic Codex instructions
 remain, while observed tool use rejects a proposal. This is a qualified local

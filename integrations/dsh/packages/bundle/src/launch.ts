@@ -14,18 +14,16 @@
  * Usage: node lib/launch.js [--mode run|web] --program <name> --run-root <dir>
  *        [--route r] [--model m] [--effort e] [--input-modalities auto|text|text,image]
  *        [--transport t] [--port n] [--retained-roots a:b]
- *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--s1-task] [--dsh-patch f.yml]
+ *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
- * `--slots n` is a category run's proposal budget (default 4 in run mode, the S1
- * calibration count); `--s1-task` sends the frozen S1 request bytes owned by
- * `autotqft.search.finite_symmetry_task` as the task (the byte-equality
- * control, FR-7); `--dsh-patch` adds one dsh `--patch` overlay (a keyless
- * scripted model for smokes, or a deliberate drift probe).
+ * `--slots n` is a category run's proposal budget (default 4 in run mode).
+ * `--dsh-patch` adds one startup overlay (a keyless scripted model for smokes,
+ * or a deliberate drift probe). Category runs require an explicit question.
  * Lattice authoring uses its own profile and prepared resources, without
  * category slots/validation budgets or a numerical planning capability.
  * Numerical study uses physical-only inputs and a fixed task in a separate
@@ -60,7 +58,6 @@ interface Args {
   noTmuxCheck: boolean
   slots: string
   allocation: string
-  s1Task: boolean
   dshPatch: string
   latticeTask: string
   numericalTask: string
@@ -80,7 +77,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     inputModalities: env.AUTOTQFT_DSH_INPUT_MODALITIES ?? 'auto',
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -102,7 +99,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--no-tmux-check') out.noTmuxCheck = true
     else if (a === '--slots') out.slots = next()
     else if (a === '--allocation') out.allocation = next()
-    else if (a === '--s1-task') out.s1Task = true
+    else if (a === '--s1-task') throw new Error('--s1-task is retired; supply a new explicit category question')
     else if (a === '--dsh-patch') out.dshPatch = next()
     else if (a === '--lattice-task') out.latticeTask = next()
     else if (a === '--numerical-task') out.numericalTask = next()
@@ -205,15 +202,6 @@ function copySkills(checkout: string, dshHome: string, program: string): void {
   }
 }
 
-/** The frozen S1 request bytes, printed by the live-core task module of the checkout. */
-function frozenS1Task(python: string, checkout: string): string {
-  const printed = spawnSync(python, ['-B', '-m', 'autotqft.search.finite_symmetry_task'], {
-    env: { ...process.env, PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' }, cwd: checkout, encoding: 'utf8',
-  })
-  if (printed.status !== 0 || printed.stdout === '') throw new Error(`autotqft-run: the frozen S1 task could not be read: ${printed.stderr.trim()}`)
-  return printed.stdout
-}
-
 function main(): number {
   const args = parse(process.argv.slice(2))
   const lattice = args.program === 'lattice-proposal'
@@ -221,28 +209,27 @@ function main(): number {
   const comparison = args.program === 'target-comparison'
   const checking = args.program === 'proposal-check'
   const separateRole = lattice || numerical || comparison || checking
-  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!checking && args.checkTask !== '') { console.error('--check-task is only for proposal-check'); return 2 }
   if (checking) args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
-  if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
-    console.error('lattice-proposal needs --mode run and --lattice-task; category slots, allocation and S1 do not apply'); return 2
+  if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.slots !== '' || args.allocation !== '')) {
+    console.error('lattice-proposal needs --mode run and --lattice-task; category slots and allocation do not apply'); return 2
   }
   if (!lattice && args.latticeTask !== '') { console.error('--lattice-task is only for lattice-proposal'); return 2 }
-  if (numerical && (args.mode !== 'run' || args.numericalTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+  if (numerical && (args.mode !== 'run' || args.numericalTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
     console.error('numerical-study needs --mode run and --numerical-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!numerical && args.numericalTask !== '') { console.error('--numerical-task is only for numerical-study'); return 2 }
   if (!numerical && args.numericalContext !== '') { console.error('--numerical-context is only for numerical-study'); return 2 }
-  if (comparison && (args.mode !== 'run' || args.comparisonTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+  if (comparison && (args.mode !== 'run' || args.comparisonTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
   if (numerical) args.task = 'Read the program-numerical-study skill, supplied research question and registered inputs. Choose useful experiments or analyses of retained data under the declared allocation. Default research receives no supplied target answers; use physical definitions and general knowledge to develop explanations. A selected hypothesis is optional, with its actual exposure retained, and establishes neither numerical reliability nor physical identification. Freeze observations, scoped interpretations, competing explanations and limitations.'
   if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
-  if (args.mode === 'run' && args.s1Task && args.task.trim() !== '') { console.error('autotqft-run: --s1-task replaces the task text; pass one or the other'); return 2 }
-  if (args.mode === 'run' && args.task.trim() === '' && !args.s1Task) { console.error('autotqft-run: a task is required (or --s1-task)'); return 2 }
+  if (args.mode === 'run' && args.task.trim() === '') { console.error('autotqft-run: an explicit task is required'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
   if (args.dshPatch !== '' && !existsSync(args.dshPatch)) { console.error(`autotqft-run: --dsh-patch file not found: ${args.dshPatch}`); return 2 }
   if (args.allocation !== '' && !existsSync(args.allocation)) { console.error(`autotqft-run: --allocation file not found: ${args.allocation}`); return 2 }
@@ -260,15 +247,6 @@ function main(): number {
   if (!existsSync(dsh)) { console.error(`autotqft-run: dsh executable not found at ${dsh}`); return 2 }
   const runRoot = resolve(args.runRoot)
   if (existsSync(runRoot)) { console.error(`autotqft-run: run root must be fresh: ${runRoot}`); return 2 }
-  if (args.mode === 'run' && args.s1Task) {
-    if (args.program !== 'finite-symmetry') { console.error('autotqft-run: --s1-task is the finite-symmetry calibration request'); return 2 }
-    try {
-      args.task = frozenS1Task(python, checkout)
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error))
-      return 1
-    }
-  }
   const slots = separateRole ? '' : args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
@@ -341,7 +319,7 @@ function main(): number {
     transport: args.transport === '' ? null : args.transport,
     dsh_home: dshHome, workspace, retained_roots: separateRole || args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
-    slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
+    slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
     numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
   }, null, 1) + '\n')

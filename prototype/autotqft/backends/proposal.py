@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Run one bounded V4 proposal request under one explicit contract.
+"""One untrusted proposal request through local Codex or an API.
 
-Development uses a source-blind local Codex CLI invocation whose event stream
-must contain zero tool calls.  Release uses one tool-free OpenAI-compatible
-request.  Both validate the same four matrix codes and write the same portable
-``agent-run@v1`` envelope.  Construction, verification, identity, comparison,
-and scientific authority remain elsewhere.
+Callers supply the scientific question, response validator and experiment
+identity. Transport acceptance grants no category validity, identity, novelty,
+coverage or release authority. Construction and verification remain separate.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
 from pathlib import Path
@@ -22,21 +19,12 @@ import time
 import urllib.request
 
 from autotqft.evidence import files as EVIDENCE_FILES
-from .pointed_quadratic import BICHARACTER as CONSTRUCTOR
-from . import finite_symmetry_task as TASK
-from . import pointed_bicharacter_response as RESPONSE
-import theory_agent_run_manifest as AGENT_RUN
+from autotqft.evidence import agent_run as AGENT_RUN
 
 
-TASK_ID = TASK.TASK_ID
-TASK_TITLE = TASK.TASK_TITLE
 KIND = "experimental-propose-symmetry-parameter"
-PROFILE = "finite-symmetry-pointed-v4-s1"
 RELEASE_BACKEND = "openai-compat"
 DEVELOPMENT_BACKEND_PREFIX = "codex-cli-local/"
-BACKEND = RELEASE_BACKEND
-ADJUDICATOR = "autotqft.search.pointed_bicharacter_response.validate"
-ARTIFACT_PATH = "proposals/theory/T-AI-PROPOSE-V4-S1__llm_guided.json"
 WALL_TIME_BUDGET_SECONDS = 1800
 MAX_OUTPUT_TOKENS = 4096
 RESPONSE_FILE = "response.json"
@@ -47,25 +35,6 @@ _HERE = Path(__file__).resolve().parent
 _PROTOTYPE = _HERE.parents[1]
 _REPOSITORY = _PROTOTYPE.parent
 _LOCAL_CODEX_CONFIG = _REPOSITORY / ".autotqft" / "local-codex-commands"
-_RESPONSE_SCHEMA = (
-    _PROTOTYPE / "schemas" /
-    "theory_symmetry_pointed_bicharacter_proposal_response_v1_candidate."
-    "schema.json")
-_SYSTEM_PROMPT_TEXT = """\
-You are an untrusted experimental finite-symmetry parameter proposer. You
-receive one exact bounded prompt and emit only the requested JSON document.
-For the current S1 calibration, select exactly four matrix codes from the
-supplied finite V4 stratum. You may not use tools and receive no feedback
-round, external database answer key, prior product catalogue, or verifier
-result.
-
-Do not emit N, F, or R coordinates and do not propose a fusion tensor outside
-the supplied stratum. Do not claim category validity, existence, completeness,
-equivalence, novelty, admission, release, or a permanent proposer role. The
-repository's deterministic constructor and exact verifier decide all
-mathematical outcomes after your response freezes. Output exactly the JSON
-document requested by the task, with no surrounding prose.
-"""
 _LOCAL_CODEX_TOOLS = (
     "codex-cli-runtime-tools-not-enumerated-zero-use-required",
 )
@@ -115,28 +84,12 @@ _OMITTED_SKILLS_WARNING = re.compile(
     r"[0-9]+ additional skills were not included in the model-visible skills list\.")
 
 
-class PointedBicharacterProposerRejected(ValueError):
+class ProposalRejected(ValueError):
     """The configured request or returned proposal crossed its boundary."""
 
 
 def _reject(message):
-    raise PointedBicharacterProposerRejected(message)
-
-
-def system_prompt():
-    return TASK.system_prompt()
-
-
-def task_prompt(task_id=TASK_ID, title=TASK_TITLE):
-    """Return the complete source-blind prompt for the fixed four-slot arm.
-
-    The bytes are owned by ``finite_symmetry_task`` (live-core) so the dsh
-    finite-symmetry arm sends the same request; this host stays tool-free.
-    """
-    try:
-        return TASK.task_prompt(task_id, title)
-    except TASK.FiniteSymmetryTaskRejected as exc:
-        raise PointedBicharacterProposerRejected(str(exc)) from exc
+    raise ProposalRejected(message)
 
 
 def _normalized_usage(usage):
@@ -198,35 +151,26 @@ def _request(endpoint, model, api_key, system, task, opener):
         with opener(request, timeout=WALL_TIME_BUDGET_SECONDS) as response:
             envelope = json.load(response)
     except Exception as exc:  # the provider failure remains operational only
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "OpenAI-compatible request failed: " +
             type(exc).__name__) from exc
     try:
         text = envelope["choices"][0]["message"]["content"]
         usage = envelope.get("usage")
     except (AttributeError, IndexError, KeyError, TypeError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "OpenAI-compatible response shape changed") from exc
     if type(text) is not str or not text:
         _reject("OpenAI-compatible response text is absent")
     return text, usage
 
 
-def _local_prompt():
-    return "\n".join([
-        "LOCAL DEVELOPMENT S1 SYSTEM INSTRUCTIONS",
-        system_prompt(),
-        "LOCAL DEVELOPMENT S1 TASK",
-        task_prompt(),
-    ])
-
-
-def _codex_output_schema(schema_path=_RESPONSE_SCHEMA):
+def _codex_output_schema(schema_path):
     """Return the canonical response schema in the supported strict subset."""
     try:
         canonical = json.loads(Path(schema_path).read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "symmetry proposal response schema is invalid") from exc
 
     def compatible(value):
@@ -279,7 +223,7 @@ def _codex_commands(commands, environment):
                 selected = _LOCAL_CODEX_CONFIG.read_text(
                     encoding="utf-8").splitlines()
             except (OSError, UnicodeError) as exc:
-                raise PointedBicharacterProposerRejected(
+                raise ProposalRejected(
                     "local Codex command configuration is unavailable") from exc
         else:
             selected = ("codex",)
@@ -304,12 +248,12 @@ def _codex_version(codex, runner, environment):
     except FileNotFoundError:
         return None
     except (OSError, subprocess.SubprocessError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex version probe failed") from exc
     try:
         version = result.stdout.decode("utf-8").strip()
     except (AttributeError, UnicodeError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex version is invalid") from exc
     match = _CODEX_VERSION.fullmatch(version)
     if result.returncode != 0 or match is None:
@@ -339,7 +283,7 @@ def _failure_class(result):
 def _local_notice(message):
     try:
         print(
-            "pointed_bicharacter_proposer: " + message,
+            "proposal: " + message,
             file=sys.stderr, flush=True)
     except Exception:
         return
@@ -356,7 +300,7 @@ def validate_local_codex_events(raw, final_text):
     try:
         lines = raw.decode("utf-8").splitlines()
     except (AttributeError, UnicodeError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex event stream is invalid") from exc
     if not lines:
         _reject("local Codex event stream is absent")
@@ -367,7 +311,7 @@ def validate_local_codex_events(raw, final_text):
         try:
             event = json.loads(line)
         except (TypeError, ValueError) as exc:
-            raise PointedBicharacterProposerRejected(
+            raise ProposalRejected(
                 "local Codex event stream is not JSONL") from exc
         event_type = event.get("type") if type(event) is dict else None
         if event_type not in _CODEX_EVENT_TYPES:
@@ -402,12 +346,12 @@ def validate_local_codex_events(raw, final_text):
         _reject("local Codex generation lifecycle changed")
 
 
-def _accepted_response(text, validator=RESPONSE.validate):
+def _accepted_response(text, validator):
     try:
         document = json.loads(text)
         validated = validator(document)
     except (TypeError, ValueError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "model output is not exactly one valid response document") from exc
     return validated, AGENT_RUN.artifact_bytes(validated)
 
@@ -420,7 +364,7 @@ def validate_local_run_manifest(
         candidate = json.loads(manifest_raw.decode("utf-8"))
         backend = candidate.get("backend") if type(candidate) is dict else None
     except (AttributeError, TypeError, UnicodeError, ValueError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex run manifest is invalid") from exc
     if type(backend) is not str or _LOCAL_BACKEND.fullmatch(backend) is None:
         _reject("local Codex run manifest backend changed")
@@ -432,7 +376,7 @@ def validate_local_run_manifest(
             wall_time_budget_seconds=WALL_TIME_BUDGET_SECONDS,
             max_output_tokens=None, configured_tools=_LOCAL_CODEX_TOOLS)
     except AGENT_RUN.TheoryAgentRunManifestRejected as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex run manifest changed") from exc
     if (
             manifest["task"] != task_id or
@@ -449,7 +393,7 @@ def _output_target(path):
             os.path.realpath(_REPOSITORY), os.path.realpath(selected),
         ]) == os.path.realpath(_REPOSITORY)
     except (OSError, TypeError, ValueError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "proposal output path is invalid") from exc
     if (
             inside or os.path.lexists(selected) or parent.is_symlink() or
@@ -462,20 +406,18 @@ def _write_new(path, raw):
     try:
         EVIDENCE_FILES.write_bytes_new(path, raw)
     except (OSError, TypeError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "proposal output could not be written exclusively") from exc
 
 
 def _publish(
         target, raw_output, *, backend, model, prompt_raw, usage,
         max_output_tokens, configured_tools, started_float, clock,
-        response_validator=RESPONSE.validate, task_id=TASK_ID,
-        profile=PROFILE, adjudicator=ADJUDICATOR,
-        artifact_path=ARTIFACT_PATH):
+        response_validator, task_id, profile, adjudicator, artifact_path):
     try:
         text = raw_output.decode("utf-8")
     except (AttributeError, UnicodeError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "model output is not UTF-8") from exc
     document, artifact_raw = _accepted_response(text, response_validator)
     finished = clock()
@@ -513,7 +455,7 @@ def _publish(
     try:
         target.mkdir()
     except OSError as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "proposal output directory could not be created") from exc
     _write_new(target / RESPONSE_FILE, artifact_raw)
     _write_new(target / RAW_OUTPUT_FILE, raw_output)
@@ -522,7 +464,7 @@ def _publish(
         EVIDENCE_FILES.fsync_directory(target)
         EVIDENCE_FILES.fsync_directory(target.parent)
     except OSError as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "proposal output directory could not be flushed") from exc
     return {
         "response": document,
@@ -533,8 +475,9 @@ def _publish(
     }
 
 
-def run(
-        output_directory, *, endpoint=None, model=None, api_key=None,
+def run_api_contract(
+        output_directory, *, system, task, response_validator, task_id,
+        profile, adjudicator, artifact_path, endpoint=None, model=None, api_key=None,
         _opener=urllib.request.urlopen, _clock=time.time):
     """Execute one configured request and publish its manifest last."""
     target = _output_target(output_directory)
@@ -549,8 +492,11 @@ def run(
         _reject("OpenAI-compatible endpoint configuration is invalid")
     endpoint = endpoint.strip()
     model = model.strip()
-    system = system_prompt()
-    task = task_prompt()
+    if (any(type(value) is not str or not value for value in (
+            system, task, task_id, profile, adjudicator, artifact_path)) or
+            not callable(response_validator) or
+            not artifact_path.startswith("proposals/theory/")):
+        _reject("API proposal contract is invalid")
     started_float = _clock()
     if type(started_float) not in {int, float} or started_float < 0:
         _reject("proposal start time is invalid")
@@ -561,7 +507,9 @@ def run(
         target, raw_output, backend=RELEASE_BACKEND, model=model,
         prompt_raw=(system + "\n" + task).encode("utf-8"), usage=usage,
         max_output_tokens=MAX_OUTPUT_TOKENS, configured_tools=(),
-        started_float=started_float, clock=_clock)
+        started_float=started_float, clock=_clock,
+        response_validator=response_validator, task_id=task_id,
+        profile=profile, adjudicator=adjudicator, artifact_path=artifact_path)
 
 
 def run_local_contract(
@@ -640,7 +588,7 @@ def run_local_contract(
                 try:
                     final_text = raw_output.decode("utf-8")
                 except UnicodeError as exc:
-                    raise PointedBicharacterProposerRejected(
+                    raise ProposalRejected(
                         "local Codex output is not UTF-8") from exc
                 validate_local_codex_events(result.stdout, final_text)
                 _local_notice("accepted zero-tool response from " + codex)
@@ -649,10 +597,10 @@ def run_local_contract(
             if accepted is None:
                 _reject("local Codex command candidates are exhausted")
             codex, version, raw_output = accepted
-    except PointedBicharacterProposerRejected:
+    except ProposalRejected:
         raise
     except (OSError, subprocess.SubprocessError) as exc:
-        raise PointedBicharacterProposerRejected(
+        raise ProposalRejected(
             "local Codex request failed") from exc
     backend = "%s%s@%s" % (DEVELOPMENT_BACKEND_PREFIX, codex, version)
     return _publish(
@@ -663,44 +611,3 @@ def run_local_contract(
         response_validator=response_validator, task_id=task_id,
         profile=profile, adjudicator=adjudicator,
         artifact_path=artifact_path)
-
-
-def run_local_codex(
-        output_directory, *, model, codex_commands=None, environment=None,
-        _runner=subprocess.run, _clock=time.time):
-    """Run one source-blind development S1 request through local Codex."""
-    return run_local_contract(
-        output_directory, model=model, prompt=_local_prompt(),
-        response_schema_path=_RESPONSE_SCHEMA,
-        response_validator=RESPONSE.validate, task_id=TASK_ID,
-        profile=PROFILE, adjudicator=ADJUDICATOR,
-        artifact_path=ARTIFACT_PATH, codex_commands=codex_commands,
-        environment=environment, _runner=_runner, _clock=_clock)
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description="run one bounded tool-free V4 proposal request")
-    parser.add_argument("--output", required=True)
-    parser.add_argument(
-        "--contract", required=True,
-        choices=("development-local", "release-api"))
-    parser.add_argument("--endpoint")
-    parser.add_argument("--model")
-    arguments = parser.parse_args(argv)
-    if arguments.contract == "development-local":
-        result = run_local_codex(arguments.output, model=arguments.model)
-    else:
-        result = run(
-            arguments.output, endpoint=arguments.endpoint,
-            model=arguments.model)
-    print(
-        "pointed_bicharacter_proposer: ACCEPTED response_sha256=%s "
-        "manifest=%s" % (
-            result["manifest"]["artifact_sha256"],
-            result["manifest"]["run"]),
-        flush=True)
-
-
-if __name__ == "__main__":
-    main()

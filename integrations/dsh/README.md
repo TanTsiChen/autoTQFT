@@ -138,9 +138,8 @@ node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
   "Read the program skill, then propose two slots and validate the first one."
 ```
 
-`--s1-task` replaces the task text with the frozen S1 calibration request
-(the bytes the standalone tool-free runner sends; the manifest records the
-digest), `--slots` sets the run's proposal budget (default 4), and
+Category runs require an explicit question; the closed calibration's
+`--s1-task` switch is rejected. `--slots` sets the run's proposal budget (default 4), and
 `--allocation <file>` applies an `autotqft-dsh-allocation@v1` split written
 by `scripts/dsh_allocation_controller.py`.
 
@@ -265,7 +264,7 @@ ordinary gate because it spends real model calls and verifier CPU.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py       # G1 entry of the ordinary gate
-(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/search/finite_symmetry_task_control_test.py)  # G1: S1 byte-equality control
+"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test      # focused generic local/API transport, with PYTHONPATH=prototype
 "$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py           # G0 entry of the ordinary gate
 "$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py  # G0 entry of the ordinary gate
 ./scripts/dsh_bundle_vitest.sh                                   # G2 selector: bundle tests, version pin, composition smoke

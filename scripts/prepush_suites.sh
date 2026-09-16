@@ -100,7 +100,6 @@ for t in fusion_rings_test.py \
          theory_boundary_registry_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
-         autotqft/search/finite_symmetry_task_control_test.py \
          autotqft/identity/spine_canonical_layout_test.py \
          autotqft/dshworker_test.py; do
     echo "suite: $t"

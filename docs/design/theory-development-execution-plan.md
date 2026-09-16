@@ -91,8 +91,8 @@ continues until the whole executable checkout is at most 300 sources and
 120,000 physical source lines, or a later reviewed engineering decision
 changes that ceiling. Every P1-R cut still requires a whole-consumer audit and
 proposition-sized non-weakening control. M0/P1-R changes repository shape, not
-mathematical claims, and neither is a prerequisite for running the already
-executable S1 path.
+mathematical claims, and neither gates new supported complete-category questions.
+S1 is a closed calibration, not a current execution prerequisite.
 
 The protected refactor checkpoint and current physical inventory are owned by
 [status](../../STATUS.md#current-code-state).
@@ -247,10 +247,11 @@ The completed V4 bicharacter experiment used two equal four-slot arms:
 - deterministic control; and
 - a real tool-free LLM response under the same source firewall.
 
-The direct proposer owns both request messages in its current module. The
-system and task prompts agree on exactly four V4 matrix-code slots, forbid
-N/F/R output and off-stratum tensors, and configure no tools or feedback. A
-generated generic agent profile is not part of this execution boundary.
+The recorded system and task prompts agreed on exactly four V4 matrix-code
+slots, forbade N/F/R output and off-stratum tensors, and configured no tools or
+feedback. Those fixed prompt/response/launcher owners are now retired; original
+evidence uses its producing source. Current `backends.proposal` accepts an
+explicit new question and validator through either local or API transport.
 
 Both arms enter the same deterministic constructor, complete-coordinate
 accounting, canonical verifier, logical replay, and SP2 identity kernel. Keep

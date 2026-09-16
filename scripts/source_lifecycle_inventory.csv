@@ -54,6 +54,8 @@ prototype/autotqft/backends/julia_process.py,live-core
 prototype/autotqft/backends/julia_process_test.py,claim-scoped
 prototype/autotqft/backends/operator_algebra.py,live-core
 prototype/autotqft/backends/operator_algebra_test.py,claim-scoped
+prototype/autotqft/backends/proposal.py,claim-scoped
+prototype/autotqft/backends/proposal_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
 prototype/autotqft/completion/cyclic_near_group.py,live-core
@@ -64,6 +66,7 @@ prototype/autotqft/completion/tambara_yamagami.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
+prototype/autotqft/evidence/agent_run.py,claim-scoped
 prototype/autotqft/evidence/cyclic_near_group.py,live-core
 prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
@@ -190,11 +193,6 @@ prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
-prototype/autotqft/search/finite_symmetry_task.py,live-core
-prototype/autotqft/search/finite_symmetry_task_control_test.py,claim-scoped
-prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
-prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
-prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
 prototype/autotqft/search/programs/__init__.py,live-core
@@ -525,7 +523,6 @@ prototype/source_universe_own_canon_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
 prototype/st_intake.py,claim-scoped
-prototype/theory_agent_run_manifest.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped

@@ -72,20 +72,13 @@ claim validity, existence, equivalence, novelty, or release.
    feedback when choosing a later proposal. `first_observed` is only local to
    the run; `duplicate` remains a valid known category, and neither is novelty.
 
-## The frozen S1 calibration request
+## Scientific question
 
-The accounted surface can send the frozen S1 request (`--s1-task`): the same
-bytes the standalone tool-free runner sends, ending with "Output exactly one
-JSON document". Under that request you are the tools-on arm of the
-calibration: select the four matrix codes the request asks for, submit them
-with `autotqft_finite_symmetry_propose` (`slots` 4, `matrix_codes` in order),
-validate each candidate within the run's budget, and report every typed
-outcome verbatim. The run manifest records the request digest so the two
-arms are compared under one label per arm.
-An S1 task selects only its original default family. Broader family access
-does not change that frozen experiment, prove a useful model allocation, or
-authorize another saturated calibration. A new matched trial separately fixes
-its family, allowed information, deterministic floor and complete outcomes.
+Use the supplied question and allowed information, not a default calibration
+prompt. A matched trial declares its family, deterministic floor and complete
+outcomes before execution. Fixed V4 S1 calibration is closed; the current
+tools do not serve or restart it. Broader family access alone does not prove
+useful model allocation.
 
 ## Rules
 

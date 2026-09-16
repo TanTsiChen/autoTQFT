@@ -7,11 +7,10 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Finite-family proposal through the existing pointed V4 bicharacter, pointed quadratic V4/Z2 x Z4/Z3 x Z3 and braided Tambara-Yamagami V4/(Z2)^3 constructors. Each selected family exposes its complete parameter denominator; the shared run budget is not a census. Proposals materialize complete scalar N/F/R and use the common exact verifier, identity and retained evidence. The default preserves the fixed V4 calibration input; no new model advantage is inferred.",
+ "description": "Finite-family proposal through the existing pointed V4 bicharacter, pointed quadratic V4/Z2 x Z4/Z3 x Z3 and braided Tambara-Yamagami V4/(Z2)^3 constructors. Each selected family exposes its complete parameter denominator; the shared run budget is not a census. Proposals materialize complete scalar N/F/R and use the common exact verifier, identity and retained evidence. The default family remains V4; callers supply a new scientific question, not the closed S1 calibration. No model advantage is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "stratum", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "stratum", "output_schema": {"type": "object"}},
-  {"name": "task", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "task", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "propose", "output_schema": {"type": "object"}},
   {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
  ],

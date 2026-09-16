@@ -2,6 +2,9 @@
 
 import copy
 import os
+from pathlib import Path
+import subprocess
+import tempfile
 import time
 
 from autotqft.evidence import exact_json as CI
@@ -33,6 +36,96 @@ def _remint_snapshot(document):
     return document
 
 
+def _native_stdio_controls(n_raw, parent_raw, fusion, braiding, environment):
+    """Exercise real native buffers through the actual driver, not fake pipes."""
+    instrumented = r'''
+include(popfirst!(ARGS))
+function propose(mode::String, input_path::String, output_directory::Nothing)
+    name = basename(input_path)
+    if name == "failure"
+        ccall(:printf, Cint, (Cstring,), "NATIVE_FAILURE_TAIL")
+        error("deliberate native diagnostic failure")
+    end
+    result = invoke(propose, Tuple{Any,Any,Any}, mode, input_path, output_directory)
+    if name == "short"
+        S = Solve.Singular
+        ring, (x, y, z) = S.polynomial_ring(S.QQ, ["x", "y", "z"]; ordering=:degrevlex)
+        ideal = S.Ideal(ring, [x*y-z, x^2-y, y^2-x])
+        plain = S.with_prot(() -> S.std(ideal), false)
+        Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+        observed = Solve._c4_observed_std(ideal, (_...) -> nothing)
+        @assert [plain[i] for i in 1:S.ngens(plain)] ==
+                [observed[i] for i in 1:S.ngens(observed)]
+    end
+    payload = (name == "long" ? repeat("x", 2^21) : "") * "NATIVE_REQUEST_TAIL"
+    ccall(:printf, Cint, (Cstring,), payload)
+    result
+end
+main()
+Base.Libc.flush_cstdio()
+'''
+    command = ADAPTER._category_driver_command(
+        environment, "-e", instrumented, ADAPTER._CATEGORY_DRIVER)
+    with tempfile.TemporaryDirectory(prefix="proposal-native-stdio-") as temporary:
+        root = Path(temporary).resolve()
+        for name, raw in (("short", n_raw), ("long", parent_raw), ("failure", n_raw)):
+            (root / name).write_bytes(raw)
+
+        def request(identity, mode=None, name=None):
+            return CI.canonical_bytes({
+                "schema": CAMPAIGN_PROPOSER.COMMAND_SCHEMA,
+                "command": "close" if name is None else "propose",
+                "request_id": identity, "mode": mode,
+                "input_path": None if name is None else str(root / name),
+                "output_path": None if name is None else str(root / (identity + ".json")),
+            }) + b"\n"
+
+        def run(arguments, commands=b""):
+            # Use a blocking native sink for the deliberately oversized printf.
+            # A libuv nonblocking pipe can short-write that diagnostic burst;
+            # the persistent-reader suite separately covers chunked consumption.
+            with tempfile.TemporaryFile() as diagnostics:
+                result = subprocess.run(command + arguments, input=commands, env=environment,
+                                        stdout=subprocess.PIPE, stderr=diagnostics,
+                                        timeout=180, check=False)
+                diagnostics.seek(0)
+                result.stderr = diagnostics.read()
+                return result
+
+        completed = run(["--session", str(root)],
+                        request("first", "fusion", "short") +
+                        request("second", "braiding", "long") + request("done"))
+        assert completed.returncode == 0, completed.stderr[-4000:]
+        assert completed.stdout == (
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT first\n"
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT second\n"
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED done\n"), completed.stdout[-4000:]
+        assert completed.stderr.count(b"NATIVE_REQUEST_TAIL") == 2, completed.stderr[-4000:]
+        assert b"x" * (2**21) + b"NATIVE_REQUEST_TAIL" in completed.stderr
+        assert (root / "first.json").read_bytes() == CI.canonical_bytes(fusion)
+        assert (root / "second.json").read_bytes() == CI.canonical_bytes(braiding)
+
+        failed = run(["--session", str(root)],
+                     request("preserved", "fusion", "short") +
+                     request("failed", "fusion", "failure") + request("unreached"))
+        assert failed.returncode != 0
+        assert failed.stdout == (
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
+            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT preserved\n")
+        assert b"NATIVE_FAILURE_TAIL" in failed.stderr
+        assert (root / "preserved.json").read_bytes() == CI.canonical_bytes(fusion)
+        assert not (root / "failed.json").exists()
+
+        failed_once = run(["fusion", str(root / "failure")])
+        assert failed_once.returncode == 0
+        result = CI.loads_exact_json(failed_once.stdout.decode("utf-8"))
+        assert result["execution_outcome"] == "IMPLEMENTATION_FAILURE"
+        assert result["complete_presentations"] == []
+        assert b"NATIVE_FAILURE_TAIL" in failed_once.stderr
+        assert failed_once.stdout == CI.canonical_bytes(result)
+
+
 def main():
     if not (
             os.environ.get("JULIA_BIN") and
@@ -60,6 +153,7 @@ def main():
         "braiding", parent_raw, scientific_environment)
     ADAPTER.validate_category_output(one_shot_r, "braiding", parent)
     one_shot_elapsed = time.perf_counter_ns() - one_shot_started
+    _native_stdio_controls(n_raw, parent_raw, one_shot_f, one_shot_r, scientific_environment)
 
     launches = []
     original_launch = CAMPAIGN_PROPOSER._launch_worker

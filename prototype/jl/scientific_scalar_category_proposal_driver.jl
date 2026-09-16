@@ -256,6 +256,10 @@ function proposal_request(mode, input_path, output_directory = nothing)
         else
             rethrow()
         end
+    finally
+        # Flush C's unterminated diagnostics before the caller restores stdout.
+        # Julia's flush(stderr) alone does not empty native stdio buffers.
+        Base.Libc.flush_cstdio()
     end
 end
 

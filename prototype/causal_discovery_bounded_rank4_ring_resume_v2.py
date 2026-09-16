@@ -5,6 +5,11 @@ ring is ignored and recomputed in a fresh output.  After all ten closures are
 present, every F/R archive is deeply reopened and C4/C5 are rerun in one new
 process-local verifier session before one atomic full-cohort SP2 batch.
 
+The embedded frozen v1 manifest supplies the input denominator, not a claim
+that its cohort-persistent proposer/global-ordinal execution topology ran.
+This route uses per-ring proposers and ring-local request ordinals. New final
+markers state that distinction; completed historical markers stay unchanged.
+
 This module is intentionally rank4-specific.  It is not a general checkpoint
 graph, migration layer, verifier-capability serialization format, or database
 resume mechanism.
@@ -714,6 +719,13 @@ def _root_complete_document(
             "mode": (
                 "SAME_CAMPAIGN_RESUME" if reused_ring_ids else "FRESH"),
             "reused_ring_ids": list(reused_ring_ids),
+        },
+        "execution_topology": {
+            "frozen_manifest_use": "input_denominator_not_execution_topology",
+            "proposer_sessions": "per_ring",
+            "request_ordinals": "ring_local",
+            "final_verification": "fresh_shared_c4_c5",
+            "final_identity": "single_atomic_sp2_batch",
         },
         "scientific_authority": False,
         "execution_authority": False,

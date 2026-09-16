@@ -163,6 +163,18 @@ Do not persist partial Gröbner bases or infer that an interrupted solver state
 is valid. Completed retained databases are immutable scientific inputs and are
 outside attempt-resume policy.
 
+The rank-four v2 whole-ring recovery route consumes the frozen v1 cohort's
+ten-ring input denominator; it does not claim to execute that manifest's
+cohort-persistent proposer and global request-ordinal topology. Its proposers
+are per-ring, with ring-local ordinals. Every closed ring is deeply reopened,
+all C4/C5 checks run in a fresh shared verification session, and every surviving
+occurrence enters one atomic SP2 batch. Independent ring producer units change
+scheduling, not the required inputs or verified outputs. New final completion
+markers record this `execution_topology`. The field is optional only for
+historical reads: absence is not evidence of v1 topology conformance. Original
+manifests and completed results are not migrated, and no extra resume stage or
+route-validation framework is introduced.
+
 The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
 quarantine and ingestion loop are not a second recovery framework. Use the
 causal attempt and qualified whole-ring recovery consumers for their declared

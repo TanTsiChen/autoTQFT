@@ -85,6 +85,11 @@ coordinate-metric candidate; the stored F/R convention and complete isometry
 checks remain explicit. Qualification reuses the existing native checker,
 not a new metric or physical-interpretation framework. Old records are not
 enriched by current-constructor replay.
+Exact recoupling uses a diagonal subsystem when singleton rows cover all
+channels; otherwise it keeps general exact row reduction. Both routes verify
+the full original change-of-basis equation, including nonpivot rows. The old
+R6/R7 realization generators are retired; `fusion_realization` only reads and
+checks their recorded exact module/ring witnesses.
 The exporter also calls the public `identity.spine` invertible-object and
 adjoint/universal-grading queries on complete retained N. They need no full
 subring enumeration or new F/R verification. Neither group defines a categorical

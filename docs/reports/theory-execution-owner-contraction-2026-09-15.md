@@ -541,3 +541,74 @@ obligations; static non-use is insufficient to remove it. Cut over concrete
 consumers to existing completion/verification/quotient owners first, preserving
 all positive, negative, origin and coverage accounting. This is not permission
 to merge independent kernels or repeat closed model/R4 experiments.
+
+## Exact sparse recoupling and recorded-realization retirement (2026-09-16)
+
+The next scientific unit starts at `19af1ca1`. Representation recoupling
+solves a complete rectangular change-of-basis equation. Source `7a9c1241`
+uses singleton rows only when they supply a nonzero diagonal subsystem for
+every column; otherwise it retains the exact general RREF/inverse fallback.
+Both routes still check the **entire original matrix equation**. No field,
+gauge, channel, equation or coordinate is omitted. Rational and genuinely
+nonreal quadratic controls exercise both routes, singular rejection and a
+corruption confined to a nonpivot row.
+
+All **31 complete construction outputs /810,194 bytes** are identical to
+the baseline: ten public dihedral inputs; the three closed S3-double inputs;
+ordinary/twisted A4, ordinary/coherent S4 and all four invariant A4
+bicharacters; and ten generator-derived dihedral, dicyclic, A4 and affine
+constructions. Where available, comparisons include every retained group,
+module, splitting-basis and metric-candidate field, not only N/F/R.
+
+A four-repeat alternating old/new comparison of the full constructors gives
+the following medians. Its aggregate is the **sum of per-case medians**, not
+the median of a full search, verification or retention pipeline.
+
+| Complete constructor | Baseline seconds | Sparse-pivot seconds |
+| --- | ---: | ---: |
+| Rep(D3) | 0.004419 | 0.003613 |
+| Rep(D10) | 0.108323 | 0.082507 |
+| Rep(D12) | 0.165307 | 0.130365 |
+| Full S3 double | 0.697105 | 0.658438 |
+| Sum of all 31 case medians | 3.639079 | 3.318967 |
+
+Every repetition compares its entire output to the baseline bytes. A more
+complicated dual-splitting alternative was tested and rejected: it preserved
+all bytes, but added code and did not improve the complete constructor corpus.
+The rejected implementation and measurements remain in the local work record;
+it is not a second production path.
+
+Source `cdf4eb57` also retires the old R6_015/R7_016 fixture generation and
+writing interfaces in `fusion_realization.py`. Its exact `verify_realization`
+function is AST-identical. The surviving tests read both original fixtures,
+check their KB bindings and complete N/label/unit joins, exercise the original
+mathematical negative controls, and assert that the four original files stay
+unchanged. The old writer-format assertion is retired with that writer, not
+substituted for a mathematical check. No current caller needs those generators.
+
+The final immutable source passes:
+
+- all 31 complete outputs: **11.12 seconds**;
+- ten original category-input reads and two fresh actual category-to-lattice
+  paths: **139.94 seconds**, preserving **130 files /150,212,818 bytes** and
+  the original full specs, verification kernels and category identities;
+- full A4/S4/generator, independent native matrix and cocycle controls:
+  **25.38 seconds**; and
+- G0/G1, including all recorded-realization and recoupling controls:
+  **323.02 seconds**, peak RSS **2,750,119,936 bytes**, zero swaps.
+
+The actual public workload took **134.70 seconds** on the baseline. Its large
+S3 input-reading cost dominates; **no whole-consumer speedup is established**.
+The category-input shape, physical interpreter and receiving-owner boundary
+are unchanged. This unit does not establish model utility, category novelty,
+a new exact identity domain or Python/native verifier migration.
+
+Evidence is under `WORK/theory-splitting-duals-Aji6hZbn`; its one worker and
+one watcher are closed after terminal success. The optimization adds 59 lines
+including controls; retiring the generators removes 138 net lines. Combined
+reduction is **79 executable lines**, no files: **560 /251,770** (165 live
+/62,910; 394 claim-scoped /188,743; one historical /117). This is useful
+mathematics and a bounded retirement, not material whole-repository closure.
+The next unit must contract an actual enumeration/retained-result consumer,
+preserving complete F-to-R, coverage and old-result obligations. The native
+one-ring entry still cannot be deleted by static non-use alone.

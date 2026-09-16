@@ -31,8 +31,8 @@ without changing any original archive format or mathematical predicate.
 Direct completion/receipt/reference consumers now remove the legacy execution
 facade (`2924b455`); complete coverage, causal/native consumers and original
 low-rank/R4 reads pass without changing scientific results or completed DBs.
-The last qualified source has **560 executable files /251,849 lines**: 165 live-core
-/62,892, 394 claim-scoped /188,840 and one historical /117. Closed equation-target
+The last qualified source has **560 executable files /251,770 lines**: 165 live-core
+/62,910, 394 claim-scoped /188,743 and one historical /117. Closed equation-target
 execution removes three files /530 lines while retaining all mathematical
 branches, source validation, complete Cuntz construction and original data.
 Integral-unit kernel optimization, narrow issue repairs and complete public-read
@@ -69,6 +69,16 @@ original low-rank/R4 reads and G0/G1 qualify `ce6f1feb`. Seven complete small
 archive/selection comparisons preserve every byte; median cost is 0.076040 to
 0.042218 seconds. This is a bounded publication improvement, not solver speed
 or physical contraction; implementation and tests add two net lines.
+Representation recoupling now uses exact singleton-row pivots where they span
+every channel, otherwise retaining the general RREF path. Both routes check
+the entire original matrix equation. All 31 complete constructions /810,194
+bytes agree; alternating comparisons reduce the sum of per-case median
+constructor costs from 3.639079 to 3.318967 seconds, not whole-search cost.
+Two closed R6/R7 fixture generators are removed while their exact reader and
+original data remain. Complete native, actual category-to-lattice and G0/G1
+controls qualify `cdf4eb57`. The two changes remove 79 net executable lines;
+the actual public-read path is not faster. No new model usefulness, category
+identity domain, physical interpretation or receiving acceptance is claimed.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 

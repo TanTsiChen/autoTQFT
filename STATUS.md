@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **553 executable files /249,302 lines**:
-165 live-core /62,877, 387 claim-scoped /186,308 and one historical /117.
+The last qualified source has **553 executable files /249,151 lines**:
+165 live-core /62,877, 387 claim-scoped /186,157 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -66,6 +66,9 @@ and timings. The maintained capabilities are:
   queries retain distinct quantifiers, every sibling/origin and F-to-R parent
   binding. Native mathematical kernels and independent original-result replay
   remain after retirement of duplicate producer, NOCAT, routing and A1 facades.
+  Incremental Gröbner strategies share one dispatch table and complete test
+  loop. All strategy names, algorithms, exact ideal checks and progress remain;
+  the qualified contraction removes 151 lines, not a mathematical capability.
 - The unused legacy heuristic gauge solver and profile-guessing identity ladder
   are retired. Complete verifier-to-SP2 controls preserve gauge invariance and
   distinguish contrasting braidings; independent supplied-gauge, ring and

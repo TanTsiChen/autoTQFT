@@ -432,122 +432,56 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert !isempty(incremental_progress)
 @assert incremental_progress[1].event == "scan_start"
 
-# The production incremental selector keeps each blocking Singular.std call
-# at the reviewed finite observation boundary.  One additional redundant input
-# is not dropped: it is reconsidered against the returned exact basis and the
-# complete ideal still agrees with a one-shot standard basis.
-production_incremental_progress = Any[]
-production_batch = Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH
-production_incremental_gens = [xprobe for _ in 1:(production_batch + 1)]
-production_incremental = Solve._c4_exact_standard_basis(
-    Rprobe, production_incremental_gens,
-    collect(eachindex(production_incremental_gens));
-    strategy = "incremental_std_v1",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(production_incremental_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-production_basis_starts = filter(
-    event -> event.event == "basis_start",
-    production_incremental_progress)
-@assert length(production_basis_starts) == 1
-@assert production_basis_starts[1].details[:added] ==
-        production_batch == 16
-@assert production_basis_starts[1].details[:added_term_count] ==
-        production_batch
-@assert production_basis_starts[1].details[:added_min_terms] == 1
-@assert production_basis_starts[1].details[:added_max_terms] == 1
-@assert production_basis_starts[1].details[:added_variable_count] == 1
-@assert production_basis_starts[1].details[:selected_variable_count] == 1
-@assert production_incremental.selected == production_batch
-@assert all(iszero(Singular.reduce(g, production_incremental.basis))
-            for g in production_incremental_gens)
-production_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, production_incremental_gens))
-@assert all(iszero(Singular.reduce(
-            production_incremental.basis[i], production_one_shot))
-            for i in 1:Singular.ngens(production_incremental.basis))
-@assert all(iszero(Singular.reduce(
-            production_one_shot[i], production_incremental.basis))
-            for i in 1:Singular.ngens(production_one_shot))
-
-# The batch-8 experiment changes only the finite ideal-growth partition.  A
-# ninth redundant row remains pending, is reduced against the exact first
-# basis, and the returned basis generates the same one-shot ideal.
-batch8_progress = Any[]
-batch8_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8
-batch8_gens = [xprobe for _ in 1:(batch8_size + 1)]
-batch8_incremental = Solve._c4_exact_standard_basis(
-    Rprobe, batch8_gens, collect(eachindex(batch8_gens));
-    strategy = "incremental_batch8_std_v4",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch8_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch8_basis_starts = filter(
-    event -> event.event == "basis_start", batch8_progress)
-@assert length(batch8_basis_starts) == 1
-@assert batch8_basis_starts[1].details[:added] == batch8_size == 8
-@assert batch8_incremental.selected == batch8_size
-@assert all(iszero(Singular.reduce(g, batch8_incremental.basis))
-            for g in batch8_gens)
-@assert all(iszero(Singular.reduce(
-            batch8_incremental.basis[i], production_one_shot))
-            for i in 1:Singular.ngens(batch8_incremental.basis))
-@assert all(iszero(Singular.reduce(
-            production_one_shot[i], batch8_incremental.basis))
-            for i in 1:Singular.ngens(production_one_shot))
-
-# The mstd successor uses the full exact basis for membership and dimension,
-# but carries Singular's minimal generating set into the next presentation.
-# Eight duplicate first-batch rows therefore collapse to one carrier before
-# the ninth row is added; the final ideal still agrees in both directions with
-# a one-shot exact standard basis.
-batch8_mstd_progress = Any[]
-batch8_mstd_gens = vcat(
-    [xprobe^2 - 1 for _ in 1:batch8_size],
-    [yprobe - xprobe])
-batch8_mstd = Solve._c4_exact_standard_basis(
-    Rprobe, batch8_mstd_gens, collect(eachindex(batch8_mstd_gens));
-    strategy = "incremental_batch8_mstd_v5",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch8_mstd_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch8_mstd_starts = filter(
-    event -> event.event == "basis_start", batch8_mstd_progress)
-batch8_mstd_returns = filter(
-    event -> event.event == "basis_returned", batch8_mstd_progress)
-batch8_mstd_normalized = filter(
-    event -> event.event == "basis_normalize_returned",
-    batch8_mstd_progress)
-@assert length(batch8_mstd_starts) == 2
-@assert length(batch8_mstd_returns) == 2
-@assert length(batch8_mstd_normalized) == 2
-@assert batch8_mstd_starts[1].details[:basis_engine] == "mstd"
-@assert batch8_mstd_returns[1].details[:carrier_size] == 1
-@assert batch8_mstd_normalized[1].details[:carrier_size] == 1
-@assert batch8_mstd_starts[2].details[:input_count] == 2
-@assert all(
-    event.details[:input_total] == length(batch8_mstd_gens) &&
-    event.details[:resolved_count] + event.selected + event.remaining ==
-        length(batch8_mstd_gens)
-    for event in batch8_mstd_progress)
+# All four finite partitions keep the complete ideal. Redundant pending rows
+# must reduce to zero; mstd carries its minimal generating set, never a partial
+# basis, into the next call. Keep the distinct original inputs and growth paths.
+@assert Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH == 16
+@assert Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 == 8
+@assert Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 == 4
+for (strategy, gens, additions, engine) in (
+        ("incremental_std_v1", fill(xprobe, 17), [16], "std"),
+        ("incremental_batch8_std_v4", fill(xprobe, 9), [8], "std"),
+        ("incremental_batch8_mstd_v5",
+         vcat(fill(xprobe^2 - 1, 8), [yprobe - xprobe]), [8, 1], "mstd"),
+        ("incremental_batch4_mstd_v6",
+         [xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
+          xprobe^3 * yprobe, xprobe * yprobe^3,
+          xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe], [4, 4, 1], "mstd"))
+    events = Any[]
+    result = Solve._c4_exact_standard_basis(
+        Rprobe, gens, collect(eachindex(gens)); strategy = strategy,
+        progress = (event, iteration, selected, basis_size, remaining; details...) ->
+            push!(events, (;event, iteration, selected, basis_size, remaining,
+                          details = Dict(details))))
+    starts = filter(event -> event.event == "basis_start", events)
+    @assert [event.details[:added] for event in starts] == additions
+    @assert [event.selected for event in starts] == cumsum(additions)
+    @assert result.selected == sum(additions)
+    @assert all(event.details[:basis_engine] == engine for event in starts)
+    @assert all(event.details[:input_total] == length(gens) &&
+        event.details[:resolved_count] + event.selected + event.remaining == length(gens)
+        for event in events)
+    if engine == "std"
+        first_start = only(starts)
+        @assert first_start.details[:added_term_count] == only(additions)
+        @assert first_start.details[:added_min_terms] == 1
+        @assert first_start.details[:added_max_terms] == 1
+        @assert first_start.details[:added_variable_count] == 1
+        @assert first_start.details[:selected_variable_count] == 1
+    elseif strategy == "incremental_batch8_mstd_v5"
+        returns = filter(event -> event.event == "basis_returned", events)
+        normalized = filter(event -> event.event == "basis_normalize_returned", events)
+        @assert length(returns) == length(normalized) == 2
+        @assert returns[1].details[:carrier_size] == normalized[1].details[:carrier_size] == 1
+        @assert starts[2].details[:input_count] == 2
+    end
+    one_shot = Singular.std(Singular.Ideal(Rprobe, gens))
+    @assert all(iszero(Singular.reduce(g, result.basis)) for g in gens)
+    @assert all(iszero(Singular.reduce(result.basis[i], one_shot))
+                for i in 1:Singular.ngens(result.basis))
+    @assert all(iszero(Singular.reduce(one_shot[i], result.basis))
+                for i in 1:Singular.ngens(one_shot))
+end
 structured_mstd_stage = Solve._c4_exact_gb_progress_document(
     "basis_start", 2, 16, 10727, 5487;
     input_total = 5504, resolved_count = 1, basis_engine = "mstd")
@@ -565,56 +499,6 @@ mstd_message = Solve._c4_exact_gb_progress_message(
 @assert occursin("basis_engine=mstd", mstd_message)
 @assert occursin("carrier=8", mstd_message)
 @assert occursin("t=45.5s", mstd_message)
-batch8_mstd_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, batch8_mstd_gens))
-@assert all(iszero(Singular.reduce(g, batch8_mstd.basis))
-            for g in batch8_mstd_gens)
-@assert all(iszero(Singular.reduce(
-            batch8_mstd.basis[i], batch8_mstd_one_shot))
-            for i in 1:Singular.ngens(batch8_mstd.basis))
-@assert all(iszero(Singular.reduce(
-            batch8_mstd_one_shot[i], batch8_mstd.basis))
-            for i in 1:Singular.ngens(batch8_mstd_one_shot))
-
-# The batch-4 mstd successor changes only the same finite partition again.  It
-# must expose 4 -> 8 before the ninth row is added, retain the compact carrier,
-# and generate exactly the same ideal as the one-shot and batch-8 routes.
-batch4_mstd_progress = Any[]
-batch4_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4
-batch4_mstd_gens = [
-    xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
-    xprobe^3 * yprobe, xprobe * yprobe^3,
-    xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe]
-batch4_mstd = Solve._c4_exact_standard_basis(
-    Rprobe, batch4_mstd_gens, collect(eachindex(batch4_mstd_gens));
-    strategy = "incremental_batch4_mstd_v6",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch4_mstd_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch4_mstd_starts = filter(
-    event -> event.event == "basis_start", batch4_mstd_progress)
-@assert batch4_size == 4
-@assert length(batch4_mstd_starts) == 3
-@assert [event.details[:added] for event in batch4_mstd_starts] == [4, 4, 1]
-@assert [event.selected for event in batch4_mstd_starts] == [4, 8, 9]
-@assert all(event.details[:basis_engine] == "mstd"
-            for event in batch4_mstd_starts)
-@assert all(iszero(Singular.reduce(g, batch4_mstd.basis))
-            for g in batch4_mstd_gens)
-batch4_mstd_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, batch4_mstd_gens))
-@assert all(iszero(Singular.reduce(
-            batch4_mstd.basis[i], batch4_mstd_one_shot))
-            for i in 1:Singular.ngens(batch4_mstd.basis))
-@assert all(iszero(Singular.reduce(
-            batch4_mstd_one_shot[i], batch4_mstd.basis))
-            for i in 1:Singular.ngens(batch4_mstd_one_shot))
 
 # Coverage-aware ordering is a deterministic operational optimization: a
 # nonzero constant wins immediately, otherwise each greedy choice maximizes

@@ -1087,6 +1087,13 @@ const C4_EXACT_GB_STRATEGIES = (
     "incremental_batch4_mstd_v6",
     C4_LOCALIZED_M1_INCREMENTAL_STRATEGY,
     "subset_unit_then_std_v1")
+const C4_INCREMENTAL_GB_OPTIONS = Dict(
+    "incremental_std_v1" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :term_count, :std),
+    "incremental_coverage_std_v2" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :variable_coverage, :std),
+    "incremental_term_coverage_std_v3" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :term_count_coverage, :std),
+    "incremental_batch8_std_v4" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8, :term_count, :std),
+    "incremental_batch8_mstd_v5" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8, :term_count, :mstd),
+    "incremental_batch4_mstd_v6" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4, :term_count, :mstd))
 
 _c4_localized_first_strategy(strategy::String) =
     strategy == C4_LOCALIZED_M1_INCREMENTAL_STRATEGY
@@ -1776,56 +1783,14 @@ function _c4_exact_standard_basis(
     strategy = _c4_basis_strategy(strategy)
     probe_budget_seconds >= 0 ||
         error("exact C4 proposer budget must be nonnegative")
-    if strategy == "incremental_std_v1"
+    options = get(C4_INCREMENTAL_GB_OPTIONS, strategy, nothing)
+    if options !== nothing
+        batch, ordering, engine = options
         return _c4_incremental_std(
             R, generators;
             original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            progress = progress)
-    end
-    if strategy == "incremental_coverage_std_v2"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            candidate_ordering = :variable_coverage,
-            progress = progress)
-    end
-    if strategy == "incremental_term_coverage_std_v3"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            candidate_ordering = :term_count_coverage,
-            progress = progress)
-    end
-    if strategy == "incremental_batch8_std_v4"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            progress = progress)
-    end
-    if strategy == "incremental_batch8_mstd_v5"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            basis_engine = :mstd,
-            progress = progress)
-    end
-    if strategy == "incremental_batch4_mstd_v6"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
-            basis_engine = :mstd,
+            initial_batch = batch, max_batch = batch,
+            candidate_ordering = ordering, basis_engine = engine,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&

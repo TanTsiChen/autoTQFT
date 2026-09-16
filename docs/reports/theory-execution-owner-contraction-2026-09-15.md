@@ -1617,3 +1617,39 @@ one historical /117). This is a measured P1-A arithmetic/Python improvement,
 not physical P1-R contraction. The next P1-R unit reviews repeated incremental
 Groebner strategy dispatch and controls while preserving the actual algorithms,
 full ideal checks and historical results.
+
+## One dispatch for the existing incremental Groebner strategies
+
+Baseline `08803878`; work `WORK/theory-gb-dispatch-aWKi9opq`.
+Six duplicated branches become one literal batch/order/engine table and one
+call to the unchanged incremental algorithm. All ten public strategy names,
+localized-first normalization, subset probing, exact membership, full ideals
+and progress remain. Four duplicated test bodies become one loop over the
+same distinct generator sets, retaining all specific carrier, growth, term
+and input-accounting assertions. Independent mathematics is not merged.
+
+Eight inputs across all ten strategies give **80 identical full observations
+/278,702 bytes**, including 79 exact bases and one existing zero-generator
+refusal. Each successful case checks every input and bidirectional ideal
+membership against one-shot Singular. All non-timing progress agrees. The
+first harness incorrectly expected the subset-probe route to accept a zero
+generator; the corrected harness explicitly checks its existing refusal.
+The complete candidate capture takes **7.95 seconds**, RSS **945,864,704 B**;
+no speedup is claimed.
+
+All native C4 controls pass in **66.21 seconds**, RSS **2,102,853,632 B**.
+The boundary registry then exposes two stale source-location tokens for the
+old imperative dispatch. Both now locate the explicit option table; no
+mathematical assertion or strategy-coverage check is weakened. Frozen
+`after-03` differs from `after-01` only by those registry references. All
+266 low-rank /15,974 R4 original files and sixteen complete projections remain
+unchanged in **25.42 seconds**. G0/G1 passes in **435.16 seconds**, RSS
+**2,691,072,000 B**, zero swaps. Its tail overlaps a separately scoped TY
+arithmetic probe; the gate timing is not an isolated benchmark.
+
+The successful worker and passive watcher are closed. Net contraction is
+**151 executable lines**, no files: **553 /249,151** (165 live /62,877;
+387 claim-scoped /186,157; one historical /117). This does not close the much
+larger P1-R target. No model, new R4 computation, completed-data rewrite or
+downstream acceptance is claimed. The independent fixed rank-nine TY probe
+supports further qualification, not automatic arithmetic-domain expansion.

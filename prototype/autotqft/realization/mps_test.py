@@ -6,6 +6,7 @@ import itertools
 import json
 import math
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -599,6 +600,75 @@ class MPSPublicControls(unittest.TestCase):
         self.assertTrue((session.root/failed['arrays']['resource']).is_file())
         self.assertNotIn('summary', failed)
 
+    def test_refinement_measurements_and_history_keep_original_trials(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        coarse = self.call('plan', method='dmrg', mps_options={**OPTIONS, 'trunc_params': {'chi_max': 1}})
+        old = self.call('run', plan=coarse['plan'])
+        old_bytes = (session.root/old['arrays']['resource']).read_bytes()
+        refined = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=coarse['plan'])
+        result = self.call('run', plan=refined['plan'])
+        self.assertEqual(result['status'], 'computed')
+        summary = json.loads(session.resources[result['summary']['resource']])
+        self.assertEqual(summary['diagnostics']['initial_state'], 'retained_mps_copy')
+        expected, vectors = eigh(dense(session.document))
+        self.assertAlmostEqual(summary['energy'], expected[0], places=10)
+        self.assertGreater(json.loads(session.resources[old['summary']['resource']])['energy']-expected[0], 1e-4)
+        self.assertEqual((session.root/old['arrays']['resource']).read_bytes(), old_bytes)
+        word = [{'factor_index': i, 'operator': 'o0'} for i in range(4)]
+        measured = self.call('measure', plan=refined['plan'], kind='products',
+            products=[{'operators': word}], memory_bytes=MEMORY, reason='Compare a retained string with complete ED.')
+        view = json.loads(session.resources[measured['resource']])
+        action = dense(observables.product_document(interpret(session.document), word))
+        vector = vectors[:, 0]
+        value = np.vdot(vector, action @ vector)
+        actual = observables.matrix_from_record(view['result']['expectations'])[0, 0]
+        self.assertAlmostEqual(abs(actual-value), 0., places=9)
+        events = []
+        with patch.object(numerical, 'numerical_progress', side_effect=lambda key, event: events.append(event)), \
+                patch.object(mps.MPSResult, 'expectation', side_effect=RuntimeError('contraction failure')):
+            failed = self.call('measure', plan=refined['plan'], kind='products', products=[{'operators': word}],
+                memory_bytes=MEMORY, reason='Check failed observation progress.')
+            self.assertEqual(failed['status'], 'implementation_failure')
+        self.assertEqual([e['phase'] for e in events], ['mps_measurement_start', 'mps_measurement_failure'])
+        self.assertEqual((session.root/old['arrays']['resource']).read_bytes(), old_bytes)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No load under a refused allocation')):
+            refused = self.call('measure', plan=refined['plan'], kind='entanglement', memory_bytes=128*2**20,
+                reason='Check memory refusal before state loading.')
+            self.assertEqual(refused['status'], 'unavailable')
+        comparison = self.call('measure', plan=coarse['plan'], kind='mps_comparison', other_plan=refined['plan'],
+            products=[{'operators': word}], energy_tolerance=1e-9, observable_tolerance=1e-8,
+            memory_bytes=MEMORY, reason='Check bond refinement on the same finite problem.')
+        compared = json.loads(session.resources[comparison['resource']])['result']
+        self.assertEqual(compared['higher_trial_energy_indices'], [0])
+        self.assertFalse(compared['pairs'][0]['energy_agrees'])
+        self.call('measure', plan=refined['plan'], kind='entanglement', memory_bytes=MEMORY,
+                  reason='Retain ordinary chain-prefix entropy.')
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=coarse['plan'], seed=1)
+        self.call('analyze', observations='A bond refinement lowers the variational energy toward complete ED.',
+                  limitations='This finite result does not supply a gap or thermodynamic claim.', next_questions='Inspect a fresh start if useful.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        history = blind_history(reopened, session.document)
+        numerical.prepare_task(self.source, self.root/'refinement-history', self.policy,
+            history=history, history_run=self.worker.run_root)
+        continued = Worker(self.root/'refinement-continued', 'numerical-study', numerical_task=self.root/'refinement-history')
+        followup = continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS,
+            'initial_plan': 'history/s0001/'+refined['plan']})
+        new = continued.dispatch('numerical-study.run', {'plan': followup['plan']})
+        self.assertEqual(new['status'], 'computed')
+        continued.dispatch('numerical-study.measure', {'plan': new['plan'], 'kind': 'mps_comparison',
+            'other_plan': 'history/s0001/'+refined['plan'], 'energy_tolerance': 1e-9, 'observable_tolerance': 1e-8,
+            'memory_bytes': MEMORY, 'reason': 'Check a continuation against its immutable original state.'})
+        continued.dispatch('numerical-study.analyze', {'observations': 'Retained refinement reopened.',
+            'limitations': 'Empirical agreement only.', 'next_questions': 'Select useful physical evidence.'})
+        continued.checkpoint()
+        reopened_again = reopen_numerical(continued.run_root, session.document)
+        numerical.validate_history(blind_history(reopened_again, session.document), session.document)
+
     def test_compute_entrypoint_and_native_progress_preserve_variational_scope(self):
         import os
         import shutil
@@ -608,9 +678,12 @@ class MPSPublicControls(unittest.TestCase):
         from autotqft.realization.numerical_execution import numerical_sources
         from autotqft.realization.study_handoff import reopen_numerical
         plan = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        original = self.call('run', plan=plan['plan'])
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=plan['plan'])
         doc, request = self.worker.numerical_session.plans[plan['plan']]
         selected = self.root/'experiment.json'
         selected.write_bytes(numerical.encoded({'document': doc, 'request': request}))
+        shutil.copyfile(self.worker.numerical_session.root/original['arrays']['resource'], self.root/'initial-state.h5')
         source = Path(__file__).resolve().parents[3]
         self.assertIn('prototype/autotqft/realization/mps.py', numerical_sources(source))
         snapshot = self.root/'source'
@@ -628,8 +701,9 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIn('Delta_E', process.stdout)
         output = reopen_numerical(self.root/'compute', doc, stage='computation')
         self.assertEqual(len(output['raw_arrays']), 1)
-        frame = mps.load_result(self.root/'compute/numerical/runs/p0001/state.h5')
+        frame = mps.load_result(self.root/'compute/numerical/runs'/plan['plan']/'state.h5')
         self.assertTrue(np.isfinite(frame.energy))
+        self.assertEqual(frame.diagnostics['initial_state'], 'retained_mps_copy')
         event = numerical.progress_event({'phase': 'dmrg_sweep', 'E': -1.5, 'sweep': 2,
             'Delta_E': -0.01, 'native_sweep_stable': False, 'reason': 'NATIVE_PRIVATE_CONTEXT'})
         self.assertEqual(event['E'], -1.5)
@@ -637,6 +711,39 @@ class MPSPublicControls(unittest.TestCase):
         first = numerical.progress_event({'phase': 'dmrg_sweep', 'sweep': 1, 'Delta_E': None})
         self.assertIsNone(first['Delta_E'])
         self.assertNotIn('invalid_numeric_fields', first)
+
+    @unittest.skipUnless(shutil.which('tmux'), 'optional minimal-C preparation control')
+    def test_prepared_refinement_binds_initial_mps_without_launching_a_job(self):
+        from autotqft.realization import numerical_program as numerical, numerical_jobs as jobs
+        from autotqft.realization.numerical_execution import LocalExecution, numerical_sources
+        session = self.worker.numerical_session
+        first = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=first['plan'])
+        second = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=first['plan'])
+        pool = LocalExecution.create(self.root/'pool', threads=4, memory_bytes=MEMORY)
+        inputs = numerical.task_inputs(self.root/'input')
+        config = {'pool': str(pool.root), 'session_id': 'explicit_preparation_control',
+                  'input_bindings': {k: numerical.binding(v) for k, v in inputs.items()},
+                  'allocation': {'threads': 4, 'memory_bytes': MEMORY, 'wall_seconds': None,
+                                 'review_after_seconds': 30}, 'jobs': {}}
+        receipt = self.root/'connection.json'
+        receipt.write_bytes(numerical.encoded(config))
+        jobs.connect(session, receipt, inputs)
+        with patch.object(jobs.StudyJob, 'submit', return_value={'prepared_only': True}):
+            self.assertTrue(self.call('submit', plan=second['plan'])['prepared_only'])
+        identity = json.loads(receipt.read_bytes())['jobs'][second['plan']]
+        retained = pool.prepared(identity['job'])
+        self.assertIn('initial-state.h5', retained['inputs'])
+        self.assertEqual(numerical.binding(retained['inputs']['initial-state.h5']),
+            {k: second['initial_state']['arrays'][k] for k in ('sha256', 'byte_count')})
+        reopened = jobs.StudyJob({'pool': str(pool.root), **identity}, inputs)
+        self.assertEqual(reopened.experiment['request'], session.plans[second['plan']][1])
+        source = Path(__file__).resolve().parents[3]
+        changed = pool.prepare(source_root=source, source_paths=numerical_sources(source),
+            inputs={**retained['inputs'], 'initial-state.h5': b'different retained state'},
+            stages=jobs.PLAN_STAGES, threads=4, memory_bytes=MEMORY)
+        with self.assertRaisesRegex(ValueError, 'retained MPS input'):
+            jobs.StudyJob({'pool': str(pool.root), **{k: changed[k] for k in ('job', 'request')}}, inputs)
 
 
 if __name__ == '__main__':

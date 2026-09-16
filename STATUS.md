@@ -869,8 +869,12 @@ The [public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.
 now explicitly plan and run finite DMRG alongside ED, retaining native MPS,
 variational diagnostics and binary history. The exact C computation source
 closure passes, while actual C lifecycle qualification remains blocked by
-process inspection. Tool-managed MPS refinement and additional contractions
-remain next. C exposes total configured capacity and immediate availability
+process inspection. [Retained-state refinement and measurements](docs/reports/numerical-mps-retained-refinement-2026-09-16.md)
+now connect current/history MPS, ordered local/string words, prefix entropy and
+two-trial comparisons. Two small Hu cases pass matched ED receiving through
+these public tools; 24 MPS and 104 affected ED/history controls pass. Actual
+cost-aware agent research and joint lifecycle qualification remain pending.
+C exposes total configured capacity and immediate availability
 separately. The integration accepts qualified fixed-charge/filling MPS requests;
 translation-sector MPS remains unsupported. It must preserve the capacity distinction, carry forward small-system ED
 evidence, and qualify cost-aware continuation/method-change/stopping decisions

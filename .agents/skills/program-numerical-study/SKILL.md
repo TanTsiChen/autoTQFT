@@ -114,9 +114,21 @@ DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
 or observable accuracy. First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
-Existing `measure`, `compare_sizes` and `compare_sectors` consume ED spectra;
-they do not turn a single MPS into GSD/gap evidence. Tool-managed MPS refinement
-and additional contractions are a later integration step. Begin method choices
+For refinement, `plan.initial_plan` selects a current or supplied historical
+MPS of the identical physical Hamiltonian, geometry and sector; choose explicit
+new native settings. It copies the completed state and preserves the original.
+It does not resume a partial sweep or continue an environment cache. Use a
+fresh `seed` in a separate plan when an independent product start is informative.
+
+For MPS, `measure` accepts `products` (ordered local/string expectations),
+`entanglement` (all chain prefixes, no arbitrary region selection), or
+`mps_comparison` with `other_plan`, `energy_tolerance` and
+`observable_tolerance`. A comparison may also select `products`. Omit `qs`:
+these are individual variational states, not ED prefixes. Comparisons retain
+energy differences, normalized overlap, fidelity and selected-observable
+changes; disagreement is evidence to investigate, and agreement is not a
+global-ground-state certificate. `compare_sizes` and `compare_sectors` retain
+their ED spectral meaning. Begin method choices
 from affordable ED or compatible retained evidence where available; a larger
 DMRG state does not independently establish a phase.
 

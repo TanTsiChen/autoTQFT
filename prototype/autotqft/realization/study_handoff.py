@@ -126,6 +126,8 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
         document = json.loads(read_file(root, plan["model"]["resource"], plan["model"]))
         expected_inputs = {"task/" + name: ref for name, ref in ledger["input_bindings"].items()}
         expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": plan}))
+        if 'initial_state' in plan:
+            expected_inputs['initial-state.h5'] = {k: plan['initial_state']['arrays'][k] for k in ('sha256', 'byte_count')}
         if {name.removeprefix("input/"): ref for name, ref in request["files"].items() if name.startswith("input/")} != expected_inputs:
             raise ValueError("The job's original request differs from this experiment or research input.")
         succeeded = result["state"] == "SUCCEEDED"

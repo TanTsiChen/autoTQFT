@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import time
 import traceback
 from types import SimpleNamespace
 import zipfile
@@ -90,7 +91,7 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
             'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0):
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
@@ -106,7 +107,8 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                   'solver_options': options, 'state_count': 1}
         try:
             from autotqft.realization import mps
-            estimate = mps.storage_estimate(document, **{k: v for k, v in options.items() if k != 'seed'})
+            estimate = mps.storage_estimate(document, initial=initial,
+                **{k: v for k, v in options.items() if k != 'seed'})
             result['resource_estimate'] = estimate
             if estimate['estimated_peak_bytes'] > memory:
                 result['availability'] = 'mps_memory_estimate_exceeds_allocation'
@@ -268,6 +270,18 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
+def file_binding(path):
+    """Stream a known numerical binary without importing the research handoff."""
+    path = Path(path)
+    if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+        raise ValueError('Numerical artifact path is not private.')
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024*1024), b''):
+            digest.update(block)
+    return {'sha256': digest.hexdigest(), 'byte_count': path.stat().st_size}
+
+
 def encoded(value):
     return (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
 
@@ -299,7 +313,8 @@ def progress_event(event):
               "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure",
               'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
-              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure'}
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure'}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
@@ -441,7 +456,9 @@ def read_result(record, read, physical, request=None):
                 record.get('quality') != 'variational_state_returned' or record['status'] != 'computed' or
                 request is not None and (request['method'] != 'finite_mps' or
                     summary.get('sector') != request.get('sector') or
-                    summary.get('sector') != request['solver_options'].get('sector'))):
+                    summary.get('sector') != request['solver_options'].get('sector') or
+                    ('initial_state' in request) !=
+                        (summary.get('diagnostics', {}).get('initial_state') == 'retained_mps_copy'))):
             raise ValueError('The MPS result changed its physical plan or variational scope.')
         return values
     if request is not None and request['method'] == 'finite_mps' and record['status'] == 'computed':
@@ -760,6 +777,7 @@ class Session:
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
         self.root = Path(run_root) / "numerical"
+        self.initial_states = {}  # Frozen compute inputs, never model-supplied paths.
         restored = None
         if context is not None:
             from autotqft.realization.study_handoff import read_file, reopen_numerical
@@ -850,14 +868,9 @@ class Session:
 
     def file_reference(self, key):
         """Bind a generated binary artifact without loading it into the text catalogue."""
-        path = self.root / key
-        if any(p.is_symlink() for p in (self.root, path.parent, path)) or not path.is_file():
-            raise ValueError('Numerical artifact path is not private.')
-        digest = hashlib.sha256()
-        with path.open("rb") as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(block)
-        return {"resource": key, "sha256": digest.hexdigest(), "byte_count": path.stat().st_size}
+        if self.root.is_symlink():
+            raise ValueError('Numerical artifact root is not private.')
+        return {'resource': key, **file_binding(self.root / key)}
 
     def mutable(self):
         if self.frozen:
@@ -877,12 +890,12 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and seed; one finite variational MPS with optional additive/parity charges. Energy, sweep/truncation diagnostics and prefix entropies are retained. No ground-space, gap or TQFT certification; MPS measurements/refinement through research tools remain a separate integration step.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector. Variational energy, sweep/truncation diagnostics and prefix entropies are retained. measure supports products, prefix entanglement and mps_comparison without qs. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -1039,6 +1052,7 @@ def normalize_instance(base, instance, max_cells):
        "parameters": {"type": "object", "additionalProperties": True},
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse", "dmrg"]},
        "mps_options": MPS_OPTIONS_SCHEMA, "seed": {'type': 'integer', 'minimum': 0},
+       "initial_plan": TEXT,
        "sector": SECTOR_SCHEMA,
        "memory_bytes": POSITIVE_INT,
        "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
@@ -1077,8 +1091,10 @@ def plan(params, session):
 def _plan_instance(params, session):
     dmrg = params.get('method') == 'dmrg'
     if (dmrg and any(k in params for k in ('low_energy', 'quality_tolerance')) or
-            not dmrg and any(k in params for k in ('mps_options', 'seed'))):
+            not dmrg and any(k in params for k in ('mps_options', 'seed', 'initial_plan'))):
         raise ValueError('Use ED spectral options or explicit native DMRG options for the selected method.')
+    if 'initial_plan' in params and 'seed' in params:
+        raise ValueError('Select a retained MPS or a new product-start seed.')
     document = deepcopy(session.document)
     for key in ("shape", "periodic"):
         if key in params:
@@ -1121,6 +1137,14 @@ def _plan_instance(params, session):
             effective['low_energy']['memory_bytes'] = min(effective['low_energy']['memory_bytes'], memory)
     validate_policy(effective)
     if availability == "ready":
+        initial = None
+        if 'initial_plan' in params:
+            initial = retained_mps(session, params['initial_plan'], effective.get('memory_bytes'))
+            source = experiment(session, params['initial_plan']).record
+            record['initial_state'] = {'plan': params['initial_plan'],
+                'source_run': experiment_reference(params['initial_plan'],
+                    {k: source[k] for k in ('resource', 'sha256', 'byte_count')}),
+                'arrays': experiment_reference(params['initial_plan'], source['arrays'])}
         pilots = []
         if not dmrg and "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -1140,7 +1164,7 @@ def _plan_instance(params, session):
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"),
-            sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0)))
+            sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0), initial=initial))
         # The unreduced dimension was checked before expensive compilation.
         # Only an explicit sector changes the dimension to check here.
         if not dmrg and 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
@@ -1176,7 +1200,14 @@ def run(params, session):
         try:
             if request['method'] == 'finite_mps':
                 from autotqft.realization import mps
-                result = mps.solve(document, **request['solver_options'],
+                initial = None
+                if 'initial_state' in request:
+                    path = initial_state_path(session, request)
+                    expected = request['initial_state']['arrays']
+                    if file_binding(path) != {k: expected[k] for k in ('sha256', 'byte_count')}:
+                        raise ValueError('The refinement changed its frozen initial state.')
+                    initial = mps.load_result(path)
+                result = mps.solve(document, initial=initial, **request['solver_options'],
                     observer=lambda event: numerical_progress(key, event))
                 path = session.root / prefix / 'state.h5'
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -1289,6 +1320,51 @@ def retained_path(session, plan):
     return experiment(session, plan).root
 
 
+def initial_state_path(session, request):
+    """Resolve a bound prior result or the compute-side frozen copy, never caller paths."""
+    if request['method'] != 'finite_mps':
+        raise ValueError('Only finite DMRG accepts a retained MPS start.')
+    initial = request['initial_state']
+    if request['plan'] in session.initial_states:
+        return session.initial_states[request['plan']]
+    selected = experiment(session, initial['plan'])
+    record = selected.record
+    if (record is None or record['status'] != 'computed' or selected.request['method'] != 'finite_mps' or
+            initial['source_run'] != experiment_reference(initial['plan'],
+                {k: record[k] for k in ('resource', 'sha256', 'byte_count')}) or
+            initial['arrays'] != experiment_reference(initial['plan'], record['arrays'])):
+        raise ValueError('The refinement lost its original retained MPS source.')
+    return selected.root / record['arrays']['resource']
+
+
+def mps_source(session, plan):
+    """Read the scoped metadata and load estimate of a declared MPS artifact."""
+    from autotqft.realization.study_handoff import read_file
+    selected = experiment(session, plan)
+    record = selected.record
+    if selected.request['method'] != 'finite_mps' or record is None or record['status'] != 'computed':
+        raise ValueError('Select a computed finite MPS result.')
+    summary = json.loads(read_file(selected.root, record['summary']['resource'], record['summary']))
+    estimate = summary['costs']['estimate']
+    retained = sum(estimate[k] for k in ('mps_bytes_upper_bound', 'schmidt_bytes_upper_bound', 'native_statistics_bytes'))
+    return selected, summary, 3*retained
+
+
+def retained_mps(session, plan, memory_bytes):
+    """Load a declared variational result under its retained-state allocation."""
+    from autotqft.realization import mps
+    from autotqft.realization.study_handoff import read_file
+    selected, _, load_bytes = mps_source(session, plan)
+    record = selected.record
+    if memory_bytes is None or mps.RUNTIME_ALLOWANCE_BYTES + load_bytes > memory_bytes:
+        raise dense_reference.ReferenceUnavailable('The retained MPS load exceeds its memory allocation.')
+    read_file(selected.root, record['arrays']['resource'], record['arrays'], check_only=True)
+    result = mps.load_result(selected.root / record['arrays']['resource'])
+    if result.model.document != selected.document or result.diagnostics.get('sector') != selected.request.get('sector'):
+        raise ValueError('The retained MPS changed its physical model or sector.')
+    return result
+
+
 def _retained_frame_bytes(session, plan):
     selected = experiment(session, plan)
     if selected.request['method'] == 'finite_mps':
@@ -1364,7 +1440,10 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison"]}, "qs": COUNTS,
+       "other_plan": TEXT,
+       "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
+       "observable_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
        "sector_analysis": TEXT,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
@@ -1397,7 +1476,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
            {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
        "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
        "memory_bytes": POSITIVE_INT, "reason": TEXT},
-      ("plan", "kind", "qs", "memory_bytes", "reason"))
+      ("plan", "kind", "memory_bytes", "reason"))
 def measure(params, session):
     """Measure declared physical supports on retained prefixes, preserving their uncertainty."""
     from autotqft.realization import observables as obs
@@ -1407,6 +1486,10 @@ def measure(params, session):
     selected = experiment(session, key)
     if selected.record is None or selected.record['status'] != 'computed':
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
+    if selected.request['method'] == 'finite_mps':
+        return _measure_mps(params, session)
+    if 'qs' not in params or any(k in params for k in ('other_plan', 'energy_tolerance', 'observable_tolerance')) or params['kind'] == 'mps_comparison':
+        raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
@@ -1526,6 +1609,104 @@ def measure(params, session):
     session.ledger.setdefault("measurements", []).append(ref)
     return {**ref, "status": output["status"], "request": deepcopy(params), "source_run": source,
             "resource_estimate": output["resource_estimate"]}
+
+
+def _mps_measurement_request(params):
+    common = {'plan', 'kind', 'memory_bytes', 'reason'}
+    selections = {'products': {'products'}, 'entanglement': set(),
+                  'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
+    kind = params['kind']
+    if kind not in selections or set(params) - common - selections[kind]:
+        raise ValueError('Use supported MPS contractions without ED prefixes, state coefficients or topological estimators.')
+    if kind == 'products' and 'products' not in params or kind == 'mps_comparison' and not {
+            'other_plan', 'energy_tolerance', 'observable_tolerance'} <= set(params):
+        raise ValueError('Declare the selected MPS products or comparison state and tolerances.')
+    if any('connected_split' in word for word in params.get('products', [])):
+        raise ValueError('MPS products currently expose ordered expectations; request the factors separately for a connected contrast.')
+    if params.get('other_plan') == params['plan']:
+        raise ValueError('Compare two distinct finite trials.')
+
+
+def _measure_mps(params, session):
+    started = time.monotonic()
+    numerical_progress(params['plan'], {'phase': 'mps_measurement_start'})
+    try:
+        result = _mps_contractions(params, session)
+    except Exception:
+        numerical_progress(params['plan'], {'phase': 'mps_measurement_failure', 'elapsed_seconds': time.monotonic()-started})
+        raise
+    phase = 'mps_measurement_failure' if result['status'] == 'implementation_failure' else 'mps_measurement_return'
+    numerical_progress(params['plan'], {'phase': phase, 'elapsed_seconds': time.monotonic()-started})
+    return result
+
+
+def _mps_contractions(params, session):
+    """Contract retained variational states; never construct an ED frame."""
+    from autotqft.realization import mps, observables
+    _mps_measurement_request(params)
+    budget, kind = params['memory_bytes'], params['kind']
+    if budget > session.policy.get('memory_bytes', budget):
+        raise ValueError('The observation exceeds the research memory allocation.')
+    keys = [params['plan']] + ([params['other_plan']] if kind == 'mps_comparison' else [])
+    metadata = [mps_source(session, key) for key in keys]
+    if any(row[0].document != metadata[0][0].document or
+           row[0].request.get('sector') != metadata[0][0].request.get('sector') for row in metadata):
+        raise ValueError('MPS trial comparisons require identical physical model, geometry and sector.')
+    if params.get('products'):
+        observables.selected_products(interpret(metadata[0][0].document), params['products'])
+    sources = []
+    for key, (selected, _, _) in zip(keys, metadata):
+        record = selected.record
+        sources.append({'plan': key, 'source_run': experiment_reference(key,
+            {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
+            'state_reference': experiment_reference(key, record['arrays']),
+            'summary_reference': experiment_reference(key, record['summary'])})
+    overhead = sum(len(raw) for raw in session.resources.values()) + sum(session.workspace_reserve.values())
+    estimate = {'estimated_peak_bytes': mps.RUNTIME_ALLOWANCE_BYTES + sum(row[2] for row in metadata) + overhead,
+                'retained_load_bytes': sum(row[2] for row in metadata), 'resident_overhead_bytes': overhead,
+                'allocated_bytes': budget}
+    output = {'method': 'finite_mps', 'request': deepcopy(params), 'source_run': sources[0]['source_run'],
+              'source_trials': sources, 'input_bindings': deepcopy(session.ledger['input_bindings']),
+              'resource_estimate': estimate,
+              'scope': 'Selected finite variational state contractions and trial comparisons; no ground-space, gap or phase certificate.'}
+    if estimate['estimated_peak_bytes'] <= budget:
+        try:
+            results = [retained_mps(session, key, budget) for key in keys]
+            words = {str(i): item['operators'] for i, item in enumerate(params.get('products', []))}
+            estimates = [mps.measurement_estimate(results[0], memory_bytes=budget,
+                other=results[1] if len(results) == 2 else None)]
+            for result in results:
+                for word in words.values():
+                    row = mps.measurement_estimate(result, memory_bytes=budget, operands=word)
+                    # Other retained states remain resident during this contraction.
+                    row['estimated_peak_bytes'] += sum(v[2] for v in metadata)
+                    estimates.append(row)
+            estimate['contractions'] = estimates
+            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
+                max(row['estimated_peak_bytes'] for row in estimates) + overhead)
+            if estimate['estimated_peak_bytes'] <= budget:
+                if kind == 'mps_comparison':
+                    measured = mps.compare_results(results, observables=words,
+                        energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'], memory_bytes=budget)
+                elif kind == 'entanglement':
+                    measured = results[0].bond_entanglement()
+                    measured = {k: v.tolist() if isinstance(v, np.ndarray) else
+                                [x.tolist() for x in v] if k == 'probabilities' else v for k, v in measured.items()}
+                else:
+                    values = np.asarray([results[0].expectation(word, memory_bytes=budget) for word in words.values()], dtype=np.complex128)
+                    measured = {'expectations': observables.matrix_record(values[:, None])}
+                output.update(status='computed', result=measured)
+        except dense_reference.ReferenceUnavailable as exc:
+            output.update(status='unavailable', reason=str(exc))
+        except Exception:
+            log_failure()
+            output.update(status='implementation_failure', reason='MPS observation failed; inspect the trusted worker log.')
+    if 'status' not in output:
+        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
+    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    session.ledger.setdefault('measurements', []).append(ref)
+    return {**ref, 'status': output['status'], 'request': deepcopy(params),
+            'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
 
 
 def _measure_frame(params, session, model, qs, budget, options, source, output, *, sector_source=None):
@@ -2154,6 +2335,34 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     raise ValueError("Measurement does not belong to its computed source plan.")
                 if sources[0]['resource'].startswith('history/'):
                     read(source_reference(source['arrays']))
+                if result.get('method') == 'finite_mps':
+                    _mps_measurement_request(result['request'])
+                    keys = [source_plan] + ([result['request']['other_plan']]
+                        if result['request']['kind'] == 'mps_comparison' else [])
+                    trials = result.get('source_trials', [])
+                    if len(trials) != len(keys) or trials[0]['source_run'] != sources[0] or any(
+                            k in result for k in ('spectral_evidence', 'spectral_evidence_reference', 'source_sector_analysis')):
+                        raise ValueError('MPS measurements changed their retained trials or variational scope.')
+                    summaries = []
+                    for key, trial in zip(keys, trials):
+                        trial_ref = trial['source_run']
+                        if known.get(trial_ref['resource']) != trial_ref:
+                            raise ValueError('MPS comparison lost an original source run.')
+                        original = read(trial_ref)
+                        if (original['status'] != 'computed' or trial['plan'] != key or
+                                experiment_reference(trial_ref['resource'], {'resource': original['plan']})['resource'] != key or
+                                trial['state_reference'] != experiment_reference(trial_ref['resource'], original['arrays']) or
+                                trial['summary_reference'] != experiment_reference(trial_ref['resource'], original['summary'])):
+                            raise ValueError('MPS measurement changed its source state or summary.')
+                        if trial_ref['resource'].startswith('history/'):
+                            read(trial['state_reference'])
+                        summaries.append(read(trial['summary_reference']))
+                    if any(s.get('method') != 'finite_mps' or
+                           s.get('physical_binding') != summaries[0].get('physical_binding') or
+                           s.get('sector') != summaries[0].get('sector') for s in summaries):
+                        raise ValueError('MPS trials changed their physical subject or sector.')
+                    known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+                    continue
                 if "spectral_evidence_reference" in result:
                     reference = result["spectral_evidence_reference"]
                     if "spectral_evidence" in result or reference != source_reference(source["prefixes"]):
@@ -2317,6 +2526,8 @@ def execute():
     worker = Worker(root, "numerical-study", numerical_task=args.task)
     experiment = json.loads(Path(args.plan).read_bytes())
     install_plan(worker.numerical_session, **experiment)
+    if 'initial_state' in experiment['request']:
+        worker.numerical_session.initial_states[experiment['request']['plan']] = Path(args.plan).parent/'initial-state.h5'
     worker.checkpoint()
     with observe_worker_memory():
         worker.dispatch("numerical-study.run", {"plan": experiment["request"]["plan"]})

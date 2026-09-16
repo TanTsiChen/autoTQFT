@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,223 lines**: 165 live-core
-/62,921, 391 claim-scoped /187,185 and one historical /117.
+The last qualified source has **557 executable files /250,235 lines**: 165 live-core
+/62,921, 391 claim-scoped /187,197 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -87,6 +87,11 @@ solver speedup, whole-search cost reduction or model utility. Public read
 qualification preserves 12 complete inputs and 156 original files
 /213,308,783 bytes through actual lattice consumers. Local issue repairs do
 not close remote issues or broaden scientific profiles.
+Direct scalar production, R-count candidate generation and C8 replay now retain
+stderr without requiring debug mode. Complete atlas/quotient science is unchanged;
+actual hexagon basis and extraction stages are visible by default. This removes
+an output sink, not the remaining gaps in native C8 internal progress. Original
+results and the development gate pass. It is a defect repair, not P1-R contraction.
 The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
 it matches the upper bound proved by full HNF independence and annihilation;
 otherwise complete rational elimination remains. Saturation and all support

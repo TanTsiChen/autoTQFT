@@ -2070,10 +2070,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
                 ),
                 cwd=ADAPTER._REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                stderr=(
-                    None if scientific_environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
-                    subprocess.DEVNULL),
+                stderr=None,
                 check=False)
         except OSError as exc:
             raise CausalCategoryAttemptRejected(

@@ -1077,3 +1077,30 @@ production; no source is relabelled or hidden to obtain the executable count.
 Both whole-repository ceilings remain far unmet. Next contractions must still
 replace whole scientific consumers, not erode independent mathematics or
 necessary historical interpretation.
+
+## Default direct-computation stderr (2026-09-16)
+
+Baseline `235e29df`; frozen qualification in
+`WORK/theory-direct-progress-bQNPd6iU/after-01`. Three Python callers discarded
+native stderr unless debug mode was enabled. They now inherit stderr, as the
+existing quotient caller already does. No algorithm, witness, schema, observation
+framework or scientific authority changes. Debug mode still controls native
+exception backtraces; it is no longer needed to see existing progress.
+
+With debug unset, the complete Vec(Z2) atlas control observes all three actual
+launch sites, including every parent-dependent R count and C8 replay. All
+**thirteen complete scientific-output/receipt-semantic observations are exactly
+equal** to the baseline. Actual hexagon ideal, basis, dimension and extraction
+events appear in the candidate log; they were discarded before. The complete
+runs take 145.66 and 151.00 seconds, not a speedup. Fixed-F empty-R controls pass
+in 79.98 seconds. Original reads take 29.45 seconds and preserve all 266 low-rank
+and 15,974 R4 files plus their sixteen full outputs. G0/G1 passes in 348.67
+seconds, peak RSS 2,694,381,568 bytes, zero swaps; its tail overlaps the separate
+A1 qualification and is not an isolated performance comparison.
+
+Compute and its single watcher are closed. The repair adds twelve executable
+lines including regression controls: **557 /250,235** (165 live /62,921;
+391 claim-scoped /187,197; one historical /117). It does not count as physical
+contraction. Preserving stderr does not add missing internal callbacks to C8
+replay or R-count construction, nor solve the separately observed native
+nonblocking-pipe limitation. Those limits remain distinct from this fixed sink.

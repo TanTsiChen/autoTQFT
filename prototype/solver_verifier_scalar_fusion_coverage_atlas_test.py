@@ -3,6 +3,7 @@
 from autotqft.completion import contract as COMPLETION
 import copy
 import os
+import subprocess
 import tempfile
 from unittest.mock import patch
 
@@ -50,6 +51,7 @@ def main():
             "unavailable; no scientific verdict")
         return
     environment = dict(os.environ)
+    environment.pop("AUTOTQFT_REPLAY_DEBUG", None)
     environment.update({
         "AUTOTQFT_GLOBAL_F_COVERAGE": "1",
         "AUTOTQFT_GLOBAL_F_COMPLETENESS": "0",
@@ -63,7 +65,22 @@ def main():
         "scalar-c8-vec-z2-domain",
         "complete-exact-n-presentation@v1",
         domain_raw)
-    with tempfile.TemporaryDirectory(
+    observed_launches = set()
+    drivers = {
+        "scientific_scalar_category_proposal_driver.jl",
+        "scientific_scalar_braiding_count_candidate_driver.jl",
+        "scientific_scalar_coverage_driver.jl",
+    }
+    start_process = subprocess.Popen
+
+    def observe_launch(command, *args, **kwargs):
+        selected = drivers.intersection(os.path.basename(value) for value in command)
+        if selected:
+            assert kwargs["stderr"] is None, "ordinary native progress was discarded"
+            observed_launches.update(selected)
+        return start_process(command, *args, **kwargs)
+
+    with patch("subprocess.Popen", side_effect=observe_launch), tempfile.TemporaryDirectory(
             prefix="autotqft-vec-z2-c8-atlas-") as run_directory:
         # The actual current consumer owns the full archive and every sibling;
         # no legacy ring result is manufactured as a test-only intermediate.
@@ -416,13 +433,14 @@ def main():
                 environment=environment))
         assert bad_joint_execution.receipt["body"]["outcome"] == (
             "UNRESOLVED")
-        print(
-            "solver_verifier_scalar_fusion_coverage_atlas_test: Vec(Z2) "
-            "full-ideal child atlas, all exact proposal parents, fresh C8 "
-            "leaf/count/origin replay, separate exact F quotient, dependent "
-            "C5-only R children, per-F exact R covers, separate global joint "
-            "F/R quotient, false-membership rejection, and no repeated object/"
-            "coverage computation passed")
+    assert observed_launches == drivers
+    print(
+        "solver_verifier_scalar_fusion_coverage_atlas_test: Vec(Z2) "
+        "full-ideal child atlas, all exact proposal parents, fresh C8 "
+        "leaf/count/origin replay, separate exact F quotient, dependent "
+        "C5-only R children, per-F exact R covers, separate global joint "
+        "F/R quotient, false-membership rejection, and no repeated object/"
+        "coverage computation passed")
 
 
 if __name__ == "__main__":

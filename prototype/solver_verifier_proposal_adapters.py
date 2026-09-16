@@ -237,9 +237,7 @@ def _run_category_driver(mode, input_raw, environment, *, launch_observer=None):
             process = subprocess.Popen(
                 _category_driver_command(environment, _CATEGORY_DRIVER, *arguments),
                 cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                        else subprocess.DEVNULL))
+                stdout=subprocess.PIPE, stderr=None)
             if launch_observer is not None:
                 if not callable(launch_observer):
                     raise ProposalAdapterRejected(

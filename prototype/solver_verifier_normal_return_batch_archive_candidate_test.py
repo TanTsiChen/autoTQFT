@@ -460,6 +460,7 @@ def adapter_controls():
         args, keywords = process.call_args
         assert args[0][:3] == ["configured-julia", ADAPTER._CATEGORY_DRIVER, "fusion"]
         assert keywords["cwd"] == ADAPTER._REPO
+        assert keywords["stderr"] is None  # Ordinary progress needs no debug switch.
     forbidden = (VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
                  VERIFY_ENVIRONMENT.theory_control_environment() | {"KB_DIR"})
     hostile = dict(os.environ, **{name: "forbidden-source" for name in forbidden})

@@ -261,9 +261,7 @@ class _ScalarCoverage:
                     runtime.command(driver, self._kind, domain_path, candidate_path,
                         proposal_root, witness_root, runtime_path, output_path),
                     cwd=_REPO, env=environment, check=False,
-                    stdout=subprocess.DEVNULL,
-                    stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                            else subprocess.DEVNULL))
+                    stdout=subprocess.DEVNULL, stderr=None)
             except OSError:
                 return self._implementation_failure(
                     "the exact " + self._process_label + " process could not start")

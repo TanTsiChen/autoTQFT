@@ -476,8 +476,8 @@ lattice proposer. The active tasks remain
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: align the working baseline | Develop from the published main, reconcile publication/E2E task state and align default-blind versus explicitly informed numerical inputs. | Current status, roadmap and ledger agree; original research-only episodes remain research-only. Owner worktrees and frozen sources are preserved. |
-| P0-2: receive useful public category increments | Review completed splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` with their actual dependencies. Read old and fresh inputs through the lattice consumer. | Original complete data, proofs and identity stay unchanged; optional data reach the actual role without reconstruction on read or an implicit physical-profile upgrade. Do not import unrelated ongoing theory refactors. |
+| P0-1: working baseline aligned | Published main, publication/E2E task state and default-blind versus explicitly informed numerical inputs are reconciled. | [Publication review](reports/fullchain-publication-baseline-2026-09-16.md); original research-only outcomes and owner/frozen sources remain unchanged. |
+| P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md) on the existing theory baseline. | Seventeen original records and actual lattice readers preserve complete data; worker and actual-host controls pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
@@ -998,8 +998,8 @@ now received at `a127c7c8`. The subsequent
 [S3 construction-context allocation](reports/lattice-construction-context-research-2026-09-15.md)
 also completes: optional original module coordinates inform a recalled
 quantum-double source, a 28-row check and an electric-string successor, with
-no selected numerical candidate. Publish these reviewed increments through
-a reviewed local increment before the next independent allocation.
+no selected numerical candidate. These increments are in the published baseline;
+their original research-only outcomes remain unchanged.
 
 The next P1-1 inquiry concerns useful microscopic construction and the choice
 between further analytic work, numerical screening and another mechanism.

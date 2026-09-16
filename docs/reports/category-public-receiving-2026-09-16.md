@@ -35,6 +35,29 @@ Both logs and the paged driver remain. The completed audit compares whole
 exports and prepared files, then exercises actual exact worker selections.
 It does not claim every byte was delivered through paginated model calls.
 
-Five original `symmetry` results also pass the public category-program ledger
-join. This establishes read compatibility; receiving the changed executable
-named entry and actual model use remains a separate qualification below.
+## Named symmetry entry
+
+The completed public delta from `804e85a3` connects `symmetry` to the same
+qualified A1 levels 1--4 and fixed SO(5)2 constructors used by
+`finite-symmetry`. No additional constructor or physical interpretation is
+introduced. Other family/root-data/global-form requests remain unsupported.
+The unchanged common completion, verifier, identity and retention owners are
+already present in this baseline; the intervening theory refactors are not
+dependencies of the entry change and are not imported.
+
+All 26 current worker tests pass in 3.929 seconds. The first DSH host run has
+57 passes and one test-launch failure: this baseline's shared fixture always
+supplies the finite-symmetry-only S1 request. The fixture now selects an
+explicit request for other programs, preserving the original finite-symmetry
+control. All 17 actual-host composition tests then pass in 64.35 seconds;
+the other 41 DSH tests already passed unchanged. The new control retains a
+complete A1 result through only the named `symmetry` tools. It uses a scripted
+model and is not an actual-model capability test. Runtime preflight also passes.
+
+The seventeen-record receiving above includes all five original named-entry
+outputs and their category-program ledger joins. Together these qualify the
+executable public entry and unchanged complete downstream inputs. A prospective
+actual-model construction allocation uses this entry next, with explicit
+earlier research and no Hamiltonian template. That allocation has its own
+source and evidence; neither successful routing nor more retained methods
+establishes improved microscopic construction capability.

@@ -34,10 +34,13 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
   const runs = join(work, 'dsh-runs')
   mkdirSync(runs, { recursive: true })
   const runRoot = join(runs, `smoke-${label}-${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${String(process.pid)}`)
+  const categoryProgram = environment.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
+  const categoryRequest = categoryProgram === 'finite-symmetry'
+    ? ['--s1-task'] : ['Exercise the selected category program and retain every declared outcome.']
   const result = spawnSync(process.execPath, [
-    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? 'finite-symmetry' : 'lattice-proposal', '--route', 'autotqft-mock',
+    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? categoryProgram : 'lattice-proposal', '--route', 'autotqft-mock',
     ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
-    '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', '--s1-task'] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
+    '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', ...categoryRequest] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
     '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
   ], { env: { ...process.env, ...environment, AUTOTQFT_PYTHON: python,
     ...projectDefaults ? { AUTOTQFT_DSH_MODEL: undefined, AUTOTQFT_DSH_EFFORT: undefined } : {},
@@ -812,6 +815,23 @@ print(json_text(result))
     } finally {
       cleanup(run.runRoot)
     }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('uses the named symmetry entry to retain a complete A1 result without a second constructor', () => {
+    const run = launch('symmetry', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'symmetry', AUTOTQFT_MOCK_VALIDATE: '1',
+      AUTOTQFT_MOCK_PARAMETERS: JSON.stringify([{ level: 1 }, { level: 2 }]),
+    })
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest?.body.terminal.state).toBe('completed')
+      expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
+        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
+      expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
+      expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
+      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+    } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
   it('ends a deliberately drifted composition as profile_drift, never completed', () => {

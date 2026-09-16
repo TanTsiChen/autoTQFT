@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **559 executable files /251,518 lines**: 165 live-core
-/62,799, 393 claim-scoped /188,602 and one historical /117.
+The last qualified source has **559 executable files /251,529 lines**: 165 live-core
+/62,874, 393 claim-scoped /188,538 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -49,6 +49,10 @@ verification and saved-evidence boundaries retain their respective controls.
 Native NOCAT returns now use the existing Python completion contract, retaining
 separate find-one/global-emptiness queries, all siblings and unchanged exact
 proofs. Whole native, independent replay, C8/quotient and G0/G1 controls pass.
+Main-slice and atlas F batches now share their materialization/checking owner,
+preserving every sibling, origin and emptiness/coverage distinction. Seven
+whole cases agree with the preceding source; the cut removes 105 lines but
+does not retire the generic enumeration consumer or demonstrate a speedup.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped
@@ -77,6 +81,14 @@ and actual lattice-task/worker checks. Exports retain all 11 Rep(D3) and 116
 D(S3) channels; all 221 original files remain unchanged. This closes the
 delivery's coordination question, not construction-usefulness research. See the
 [delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md).
+Fresh full-subcategory proposals additionally preserve available parent
+group/module and fusion-basis data in the original gauge. Both selected S3
+children retain every one of their eleven channels, complete unchanged
+N/F/R and identity; exact weighted F/R, independent native metric and actual
+lattice-reader checks pass. Older child records remain unchanged and unenriched.
+This propagation increment is sender-qualified, separately pending receiving
+acceptance. Its source/tests add 116 lines, so the combined batch is a net
+11-line increase, not material whole-repository contraction.
 
 Current reference comparisons read the three original source universes through
 the existing policy/source owners, without an intermediate frozen-scope report.

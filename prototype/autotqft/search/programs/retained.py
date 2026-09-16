@@ -31,7 +31,7 @@ def _roots(worker):
                 yield child
 
 
-def retained_roots(worker, *, result_ids=None, unavailable=None):
+def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False):
     """Read allowed roots, optionally selecting exact result IDs before proof reads.
 
     A raw header is only a routing hint. Every selected result still crosses
@@ -54,6 +54,13 @@ def retained_roots(worker, *, result_ids=None, unavailable=None):
             if result_ids is not None and result.get("result_id") not in result_ids:
                 continue
             spec = json.loads(inspected["complete_spec_raw"])
+            representation = None
+            if include_representation:
+                construction = inspected["construction_artifacts"]
+                if construction["availability"] == "retained_v3":
+                    raw = BRIDGE.read_retained_artifact(
+                        directory, construction["references"]["construction"])
+                    representation = json.loads(raw)["body"].get("representation_data")
         except (OSError, ValueError) as exc:
             if unavailable is not None:
                 unavailable.append({"input_ordinal": ordinal, "error_type": type(exc).__name__})
@@ -74,6 +81,8 @@ def retained_roots(worker, *, result_ids=None, unavailable=None):
             "rational_only": all(set(v) == {"rat"} for v in list(spec.get("F", {}).values()) + list(spec.get("R", {}).values())),
             "spec": spec,
         })
+        if representation is not None:
+            rows[-1]["representation_data"] = representation
     rows.sort(key=lambda r: (r["identity_id"] or "", r["result_id"] or ""))
     return rows
 

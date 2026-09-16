@@ -136,7 +136,8 @@ def propose(params, worker, program):
         selected_ids = {identifier for pair in pairs for identifier in pair if isinstance(identifier, str)}
     unavailable = []
     rows = {r["result_id"]: r for r in RETAINED.retained_roots(
-        worker, result_ids=selected_ids, unavailable=unavailable)}
+        worker, result_ids=selected_ids, unavailable=unavailable,
+        include_representation=subcategories is not None)}
     if subcategories is None and (pairs is None or pairs == []):
         pairs = [list(pair) for pair in islice(combinations_with_replacement(rows, 2), slots)]
         if len(pairs) < slots:
@@ -157,7 +158,9 @@ def propose(params, worker, program):
         try:
             if subcategories is not None:
                 parent = rows[selection["parent_id"]]
-                parameter = constructor.build_parameter(selection["parent_id"], parent["spec"], selection["simple_labels"])
+                parameter = constructor.build_parameter(
+                    selection["parent_id"], parent["spec"], selection["simple_labels"],
+                    representation_data=parent.get("representation_data"))
             else:
                 left_id, right_id = selection
                 parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"])

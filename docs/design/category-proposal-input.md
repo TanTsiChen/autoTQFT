@@ -10,8 +10,8 @@ not a newly registered scientific contract or an admission record.
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)`
-calls `autotqft.evidence.finite_symmetry.reopen` and then
-`inspect_retained_result`. It accepts the complete scalar braided results
+calls `autotqft.evidence.finite_symmetry.inspect_retained_result` directly for
+one complete recorded-result check. It accepts the complete scalar braided results
 supported by that reader, including its v2 and v3 storage formats. No category
 name, selected target, proposal method or two-record allowlist is used by the
 exporter. The reader's existing domain restrictions still apply.
@@ -235,10 +235,23 @@ the [full-chain receiving](../reports/representation-construction-input-receivin
 records separate owner acceptance at `78dc9353` and original public results
 through the actual lattice worker. PR #40 includes that group/module delivery.
 The later [fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
-passes sender-side actual lattice-reader controls but awaits its own receiving
-owner acceptance. Scientific use remains separate. No new schema/version,
+has its own local receiving acceptance at `fa732519`, separately from publication
+to main and demonstrated scientific usefulness. No new schema/version,
 routine native execution, model allocation or
 completed-data migration is required for this optional enrichment.
+
+New full-subcategory proposals can retain this information when their original
+retained parent supplies it. Selection restricts the original simple modules,
+object Gram matrices and every admissible channel, including units, without
+changing N/F/R gauge or reconstructing an intertwiner. Complete parent labels,
+channel counts and matrix shapes are checked before restriction; these checks
+do not certify representation laws or metric compatibility. The original
+construction group remains provenance, not an identification of the child with
+all representations of that group. Missing modules or `fusion_basis` are not
+inferred, and existing child records are not enriched in place. The ordinary
+child verifier, identity and public reader remain the same owners. Downstream
+acceptance of this child-propagation increment is separate from acceptance of
+the earlier parent metadata.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,

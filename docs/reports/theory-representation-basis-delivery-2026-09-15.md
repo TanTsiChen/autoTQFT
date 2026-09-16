@@ -106,3 +106,47 @@ remote publication is claimed. This closes the selected representation-input
 delivery, not whole P1-A/P1-R. Continue material whole-consumer contraction
 alongside an actual next scientific need, rather than repeating this supplied
 metric experiment or treating it as a universal release prerequisite.
+
+## Full-subcategory propagation through the existing public search
+
+Work `WORK/theory-child-basis-NCeTRZWC` addresses an actual handoff gap: the
+public full-subcategory route retained N/F/R but dropped the original parent's
+available representation modules and fusion bases. The existing parameter and
+construction owners now optionally carry that supplied input and restrict it
+in the original basis. Complete parent labels, channels and matrix shapes are
+checked, including unselected channels, before the child is formed. No
+intertwiner is reconstructed and absent fields remain absent. The original
+group is provenance, not a whole-child representation-category identification.
+
+Portable controls cover all eight closed simple sets of the fixed D(S3)
+parent, exact child data, duplicate/missing channels, missing modules and wrong
+Gram/injection shapes. The 102 affected worker, restriction, category-input,
+handoff and physical-interpretation tests pass in **34.120 seconds**. Earlier
+worker mock assertions were updated for the optional representation read;
+they did not expose a mathematical failure.
+
+The actual two public child runs select ABC and ABF from the already retained
+parent. Each retains complete **11-N/24-F/6-R**, all eleven supplied channels
+including units, and the unchanged original group/module coordinates. Their
+SPEC, ordinary verification kernel and identity kernel are byte-identical to
+their earlier complete results; both retain the same previously established
+identity. Full exact embedding/weighted F/R checks and the separate native
+compatible-metric verifier pass, including missing, negative and altered
+metric controls. Actual lattice task preparation and paginated worker selection
+return the complete exact supplied child data without reconstruction or a
+subprocess. All **39 original files /63,446,465 bytes** remain unchanged; the
+older child exports still omit the new metadata.
+
+The complete public/math/receiving audit takes **33.72 seconds**, peak RSS
+1,422,229,504 bytes, with zero swaps. This is not a matched performance gain.
+An initial external audit-script syntax error stopped before execution; the
+original log remains and the corrected audit used the same frozen source.
+This closes sender qualification of the propagation increment, not formal
+full-chain owner acceptance. It adds no new category identity, model-usefulness
+result, ribbon or physical interpretation. The ordinary combined-source G0/G1
+gate passes in **337.12 seconds**, peak RSS 2,694,791,168 bytes and zero swaps;
+the worker terminates successfully and its sole passive watcher is closed.
+All six tested source files match the frozen qualification copy. The metadata
+increment adds 116 executable lines; with the separate 105-line native F-batch
+cut, the combined census is 559 files /251,529 lines. This is not material
+whole-repository contraction or completion of P1-R.

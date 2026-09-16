@@ -211,6 +211,16 @@ supplied witness's candidate status. It does not replace an identity-metric
 physical profile, qualify ribbon/physical actions or establish construction
 usefulness.
 
+Fresh full-subcategory search now also carries the parent's supplied
+group/module and optional fusion-basis data into the selected original-gauge
+child. The same delivery report records complete parent/channel checks,
+unchanged child N/F/R and identity, independent metric checks and actual
+lattice worker receiving. No absent old field is backfilled. This propagation
+increment is sender-qualified and still needs its own receiving-owner
+acceptance; `fa732519` accepts parent construction data, not this later search
+consumer change. The retained group remains construction provenance rather
+than an identification of the child's whole representation category.
+
 Theory delivery `078a9226` separately unifies retained-result reading:
 `inspect_retained_result(root)` now validates the entire recorded proof/identity
 itself; `reopen` remains the summary view and an old summary is only an optional

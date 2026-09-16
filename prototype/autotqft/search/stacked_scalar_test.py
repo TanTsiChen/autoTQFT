@@ -392,6 +392,47 @@ class StackedScalarTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dual"):
             SUBCATEGORY.restrict_spec(monoid, monoid["labels"])
 
+    def test_subcategory_retains_only_supplied_original_gauge_representation_data(self):
+        from autotqft.completion import representations as REP
+        parent, data = REP.double_s3(with_construction_data=True)
+        original = CI.canonical_bytes(data)
+        for labels in FUSION.full_fusion_subcategories(parent):
+            parameter = SUBCATEGORY.build_parameter("parent", parent, labels, representation_data=data)
+            body = SUBCATEGORY.construct(parameter)["body"]
+            self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, labels))
+            child = body["representation_data"]
+            self.assertEqual(child["group"], data["group"])
+            self.assertEqual(child["simple_modules"], [row for row in data["simple_modules"] if row["label"] in labels])
+            expected = copy.deepcopy(data["fusion_basis"])
+            expected["channels"] = [row for row in expected["channels"] if set(row["labels"]) <= set(labels)]
+            expected["object_gram_matrices"] = {a: expected["object_gram_matrices"][a] for a in labels}
+            self.assertEqual(child["fusion_basis"], expected)
+            self.assertEqual(len(expected["channels"]), len(body["spec"]["N"]))
+            self.assertIn("not identified", child["scope"])
+        selected = ["A", "B", "C"]
+        # An omitted unselected channel cannot be hidden by child selection.
+        for mutation in ("missing_channel", "duplicate_channel", "missing_module", "wrong_gram", "wrong_injection"):
+            broken = copy.deepcopy(data)
+            if mutation == "missing_channel":
+                broken["fusion_basis"]["channels"].pop()
+            elif mutation == "duplicate_channel":
+                broken["fusion_basis"]["channels"].append(broken["fusion_basis"]["channels"][0])
+            elif mutation == "missing_module":
+                broken["simple_modules"].pop()
+            elif mutation == "wrong_gram":
+                broken["fusion_basis"]["object_gram_matrices"]["H"] = []
+            else:
+                broken["fusion_basis"]["channels"][-1]["injection"] = []
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                SUBCATEGORY.build_parameter("parent", parent, selected, representation_data=broken)
+        old = SUBCATEGORY.build_parameter("parent", parent, selected)
+        self.assertNotIn("representation_data", SUBCATEGORY.construct(old)["body"])
+        module_only = copy.deepcopy(data)
+        module_only.pop("fusion_basis")
+        parameter = SUBCATEGORY.build_parameter("parent", parent, selected, representation_data=module_only)
+        self.assertNotIn("fusion_basis", SUBCATEGORY.construct(parameter)["body"]["representation_data"])
+        self.assertEqual(CI.canonical_bytes(data), original)
+
     def test_restriction_validates_pairs_full_factors_and_duals(self):
         z2 = _z2()
         for selection in (["1", "x"], [["1", "1", "1"]], [["1", 1]],

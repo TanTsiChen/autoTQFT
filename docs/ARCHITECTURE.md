@@ -546,6 +546,12 @@ their existing owners; completion consumes fresh output without reconstructing
 it for a reference. Full mathematical predicates belong to verification,
 while the recorded-result reader checks saved artifacts and their joins.
 Source provenance does not become a second mathematical verifier.
+Full-subcategory parameters may additionally carry the parent's supplied
+representation data. The same restriction owner checks its complete label and
+channel denominator, preserves the selected original-gauge module/basis data,
+and records it in the existing child construction. Retained-root selection
+loads it only when requested by that operation. Missing old data stays missing;
+no native construction, new schema or physical interpretation is introduced.
 `evidence.cyclic_near_group` owns `run_real`, `retain_completed`, `reopen` and
 `inspect` for its scalar/matrix cyclic and noncyclic subjects. Complete N/F with a
 positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary
@@ -562,6 +568,11 @@ materializations to the existing Python proposal adapter and completion owner;
 its duplicate Julia request/bundle module is retired. Direct global F-emptiness
 proofs, main-slice/atlas fallback and all unselected siblings remain available.
 This fresh-return collector neither reads old DBs nor resumes partial work.
+The retained native runner shares one F-batch materialization/check path for
+main-slice and atlas returns. All siblings precede an existential early stop;
+origins, exact parent states and complete disposition counts remain distinct
+from the subsequent coverage, quotient and classifier claims. Its native
+mathematical kernels and independent recorded-result replay are unchanged.
 `verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`
 and the recorded-kernel join. Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling

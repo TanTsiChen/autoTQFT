@@ -304,22 +304,10 @@ def _validate_receipt(receipt, level):
     return receipt
 
 
-def _reopen_pair(fusion_verification, braided_verification):
-    try:
-        fusion = ATTEMPT._reopen_archive_qualified_verification(
-            fusion_verification)
-        braided = ATTEMPT._reopen_archive_qualified_verification(
-            braided_verification)
-    except OSError as exc:
-        raise CausalSurvivorIdentityUnavailable(
-            "the archive-qualified survivor bytes are unavailable") from exc
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalSurvivorIdentityRejected(
-            "survivor identity requires two fresh archive-qualified results") \
-            from exc
+def _checked_pair(fusion, braided):
     if (
-            fusion_verification._route not in _FUSION_ROUTES or
-            braided_verification._route not in _BRAIDING_ROUTES):
+            fusion["state"]["request"]["body"]["solver_route_profile"] not in _FUSION_ROUTES or
+            braided["state"]["request"]["body"]["solver_route_profile"] not in _BRAIDING_ROUTES):
         raise CausalSurvivorIdentityRejected(
             "survivor identity received an unsupported attempt route")
     try:
@@ -355,14 +343,13 @@ def _reopen_pair(fusion_verification, braided_verification):
     _same_identity(
         fusion_coordinates["F"], braided_coordinates["F"],
         "survivor F parent")
-    return fusion, braided, fusion_coordinates, braided_coordinates
+    return braided_coordinates
 
 
 def _validate_batch_occurrences(occurrences):
     if type(occurrences) is not list:
         raise CausalSurvivorIdentityRejected(
             "survivor identity batch requires an ordered occurrence list")
-    normalized = []
     seen = set()
     for occurrence in occurrences:
         if (
@@ -380,29 +367,27 @@ def _validate_batch_occurrences(occurrences):
                 "survivor identity batch occurrence identity is absent or "
                 "repeated")
         seen.add(occurrence_id)
-        normalized.append({
-            "occurrence_id": occurrence_id,
-            "fusion_verification": occurrence["fusion_verification"],
-            "braided_verification": occurrence["braided_verification"],
-        })
-    return normalized
+    return occurrences
 
 
 def _reopen_batch_occurrences(occurrences):
     normalized = _validate_batch_occurrences(occurrences)
-    reopened = []
-    for occurrence in normalized:
-        fusion, braided, _fusion_coordinates, coordinates = _reopen_pair(
-            occurrence["fusion_verification"],
-            occurrence["braided_verification"])
-        reopened.append({
-            "occurrence_id": occurrence["occurrence_id"],
-            "fusion": fusion,
-            "braided": braided,
-            "braided_raw": braided["proposal_raw"],
-            "coordinates": coordinates,
-        })
-    return reopened
+    try:
+        checked = ATTEMPT.reopen_archive_qualified_verifications([
+            occurrence[key] for occurrence in normalized
+            for key in ("fusion_verification", "braided_verification")])
+    except OSError as exc:
+        raise CausalSurvivorIdentityUnavailable(
+            "the archive-qualified survivor bytes are unavailable") from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalSurvivorIdentityRejected(
+            "survivor identity requires fresh archive-qualified results") from exc
+    return [{
+        "occurrence_id": occurrence["occurrence_id"],
+        "fusion": fusion, "braided": braided,
+        "braided_raw": braided["proposal_raw"],
+        "coordinates": _checked_pair(fusion, braided),
+    } for occurrence, fusion, braided in zip(normalized, checked[::2], checked[1::2])]
 
 
 def _batch_n_groups(prepared):

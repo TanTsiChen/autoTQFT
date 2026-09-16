@@ -1461,13 +1461,27 @@ def _validate_parent_matches_request(parent_execution, request):
         "archived R parent receipt")
 
 
-def _reopen_archive_qualified_verification(verification):
-    if type(verification) is not ArchiveQualifiedProposalVerification:
-        raise CausalCategoryAttemptRejected(
-            "upstream verification is not an exact archive-qualified result")
-    state = _open_completed_attempt_state(
-        verification._base_directory, verification.attempt_id,
-        verification._terminal_manifest_id)
+def reopen_archive_qualified_verifications(verifications):
+    """Reopen each complete attempt once, then check every supplied occurrence.
+
+    The state belongs only to this call. Every wrapper, selection, receipt and
+    complete subject is still checked, including repeated occurrences. A later
+    call reads all physical evidence again; no verification is reconstructed.
+    """
+    states, result = {}, []
+    for verification in verifications:
+        if type(verification) is not ArchiveQualifiedProposalVerification:
+            raise CausalCategoryAttemptRejected(
+                "upstream verification is not an exact archive-qualified result")
+        key = (verification._base_directory, verification.attempt_id,
+               verification._terminal_manifest_id)
+        if key not in states:
+            states[key] = _open_completed_attempt_state(*key)
+        result.append(_verification_from_state(verification, states[key]))
+    return result
+
+
+def _verification_from_state(verification, state):
     if state["terminal_raw"] != verification._terminal_raw:
         raise CausalCategoryAttemptRejected(
             "upstream verification terminal changed on fresh reopen")
@@ -1513,7 +1527,7 @@ def _reopen_archive_qualified_verification(verification):
 
 
 def _fusion_parent_binding(parent_verification):
-    reopened = _reopen_archive_qualified_verification(parent_verification)
+    reopened, = reopen_archive_qualified_verifications([parent_verification])
     if parent_verification._route not in {
             "scalar-pentagon-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",

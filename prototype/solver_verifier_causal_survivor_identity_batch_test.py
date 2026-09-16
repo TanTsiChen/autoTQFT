@@ -3,6 +3,7 @@
 
 import contextlib
 import copy
+from dataclasses import replace
 import io
 import os
 from pathlib import Path
@@ -166,6 +167,7 @@ def check_archive_batch():
                            for i,child in enumerate((children[0], children[1], children[0]))]
             visible = io.StringIO()
             with patch.object(SCALAR, "validate_braided_kernel", wraps=SCALAR.validate_braided_kernel) as checks, \
+                 patch.object(ATTEMPT, "_open_completed_attempt_state", wraps=ATTEMPT._open_completed_attempt_state) as archives, \
                  patch.object(IDENTITY, "_implementation_binding", wraps=IDENTITY._implementation_binding) as sources, \
                  patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("identity reran C4")), \
                  patch.object(VERIFIER, "execute_braided_child_presentation", side_effect=AssertionError("identity reran C5")), \
@@ -173,6 +175,7 @@ def check_archive_batch():
                  contextlib.redirect_stderr(visible):
                 results = IDENTITY.resolve_braided_survivor_identity_batch(occurrences)
             assert checks.call_count == 3 and sources.call_count == 1
+            assert archives.call_count == 2  # One whole F and one whole R archive, not six.
             assert [r["occurrence_id"] for r in results] == ["0","1","2"]
             bodies = [r["result"]["body"] for r in results]
             assert bodies[0]["semantic_subject"] == bodies[2]["semantic_subject"] != bodies[1]["semantic_subject"]
@@ -191,11 +194,41 @@ def check_archive_batch():
             # Fresh archive-parent linkage and operational exceptions remain.
             rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch([
                 dict(occurrence_id="swapped", fusion_verification=children[0], braided_verification=fusion)]))
-            with patch.object(ATTEMPT, "_reopen_archive_qualified_verification", side_effect=OSError("missing archive")):
+            with patch.object(ATTEMPT, "reopen_archive_qualified_verifications", side_effect=OSError("missing archive")):
                 rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences),
                         (IDENTITY.CausalSurvivorIdentityUnavailable,))
             with patch.object(IDENTITY.N_ARTIFACT, "decode_n_blob", side_effect=MemoryError("resource limit")):
                 rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences), (MemoryError,))
+
+            # Sharing a checked archive never skips a later wrapper's joins.
+            # A bad last occurrence must fail before any identity computation.
+            with patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch",
+                              side_effect=AssertionError("partial occurrence batch computed")):
+                for change in ({'_terminal_raw': b'{}'}, {'_qualification_raw': b'{}'},
+                               {'_route': 'unsupported'}, {'proposal_id': children[1].proposal_id},
+                               {'execution': children[1].execution}):
+                    bad = [*occurrences[:-1], dict(occurrences[-1],
+                        braided_verification=replace(children[0], **change))]
+                    rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(bad))
+
+            # A separate call must physically reopen the complete archive,
+            # including an unselected sibling, even after a successful call.
+            state = ATTEMPT._open_completed_attempt_state(root, fusion_attempt.attempt_id,
+                                                          fusion_attempt.terminal_manifest_id)
+            sibling = next(p for p in fusion_attempt.proposal_ids if p != fusion.proposal_id)
+            sibling_raw = state['batch_state']['resolver'][sibling]
+            paths = [p for p in Path(root).rglob('*') if p.is_file() and p.read_bytes() == sibling_raw]
+            assert paths
+            path = paths[0]
+            path.write_bytes(sibling_raw + b'\n')
+            try:
+                with patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch",
+                                  side_effect=AssertionError("corrupt full archive computed")):
+                    rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences))
+            finally:
+                path.write_bytes(sibling_raw)
+            with contextlib.redirect_stderr(io.StringIO()):
+                assert IDENTITY.resolve_braided_survivor_identity_batch(occurrences) == results
 
             # A completed reader consumes all original bytes without current
             # producer/source lookup. Late corruption never becomes a prefix.
@@ -229,22 +262,24 @@ def check_ordering():
     compute = SCALAR.compute_complete_scalar_braided_identity_batch
     with patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch",
                       side_effect=AssertionError("empty or invalid batch computed")), \
-         patch.object(IDENTITY, "_reopen_pair", side_effect=AssertionError("invalid shape opened")):
+         patch.object(ATTEMPT, "_open_completed_attempt_state", side_effect=AssertionError("invalid shape opened")):
         assert IDENTITY.resolve_braided_survivor_identity_batch([]) == []
         for bad in ((), [{}], [dict(occurrence_id="x", fusion_verification=1, braided_verification=2)]*2):
             rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(bad))
     reopened = []
-    def reopen(fusion, _braided):
-        reopened.append(fusion)
-        return {}, dict(proposal_raw=b"checked-"+str(fusion).encode()), {}, dict(N={"id":"same","payload":1})
+    def reopen(wrappers):
+        reopened.extend(wrappers)
+        return [dict(proposal_raw=b"checked-"+str(value).encode()) for value in wrappers]
     occurrences = [dict(occurrence_id=str(i), fusion_verification=i, braided_verification=i) for i in range(2)]
     def ordered(raws, _environment, *, progress):
-        assert reopened == [0,1] and raws == [b"checked-0", b"checked-1"]
+        assert reopened == [0,0,1,1] and raws == [b"checked-0", b"checked-1"]
         raise MemoryError("ordering sentinel")
-    with patch.object(IDENTITY, "_reopen_pair", side_effect=reopen), \
+    with patch.object(ATTEMPT, "reopen_archive_qualified_verifications", side_effect=reopen), \
+         patch.object(IDENTITY, "_checked_pair", return_value=dict(N={"id":"same", "payload":1})), \
          patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch", side_effect=ordered):
         rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences), (MemoryError,))
-    with patch.object(IDENTITY, "_reopen_pair", side_effect=reopen), \
+    with patch.object(ATTEMPT, "reopen_archive_qualified_verifications", side_effect=reopen), \
+         patch.object(IDENTITY, "_checked_pair", return_value=dict(N={"id":"same", "payload":1})), \
          patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch", return_value=[{}]), \
          patch.object(IDENTITY, "_build_document", side_effect=AssertionError("partial batch was assembled")):
         rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences))

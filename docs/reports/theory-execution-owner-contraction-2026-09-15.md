@@ -1387,3 +1387,35 @@ This adds **45 executable lines**, no file: combined census **556 /250,001**
 real P1-A consumer performance repair, not P1-R physical contraction. The
 shared-consumer delivery needs the full-chain owner's accepting commit and
 affected checks; this sender-side qualification does not supply that acceptance.
+
+## Retire the native ring producer's remaining routing vocabulary
+
+Baseline `4f2aa553`; frozen source
+`WORK/theory-retired-ring-routing-THBKhNSH/after-01`. The retired native ring
+producer leaves a fifty-line status-routing module and thirty-nine-line
+self-test. Their only surviving consumers export or test that same vocabulary;
+they own no equation, result reader or independent mathematical check. Dynamic
+includes, gate bindings and recorded-source references were reviewed first.
+
+The current Python result reader still compares its exact allowed positive
+tags, negative tags and unknown future tags with the independent native
+braided-result replay reader. The aggregate gate loses only the retired
+producer's duplicate component. Its binding controls still reject missing,
+reordered, merged or misbound surviving mathematical components. Initial
+local controls expose two obsolete component-count/name assumptions; both
+are corrected before freezing, with adverse coverage preserved.
+
+Complete schema and independent replay-routing controls pass in **6.21
+seconds**. Original reads preserve all **266 low-rank and 15,974 R4 files**
+and sixteen complete scientific projections in **26.51 seconds**. G0/G1
+passes in **442.61 seconds**, peak RSS **2,707,767,296 bytes**, zero swaps.
+The compute pane exits zero; its passive watcher is closed. No completed
+database is rewritten or current-code locked, and no R4/model run is started.
+
+The two obsolete files are physically deleted and recoverable from Git.
+Net reduction is **two executable files /103 lines**: **554 /249,898**
+(165 live /62,850; 388 claim-scoped /186,931; one historical /117).
+This closes the producer-routing residue, not whole P1-R. The next P1-A unit
+is the full-chain owner's actual negative-indicator interpretation co-review;
+it does not transfer physical interpretation ownership or change running
+research inputs.

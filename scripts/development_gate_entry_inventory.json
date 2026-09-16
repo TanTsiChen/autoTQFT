@@ -381,18 +381,13 @@
       "working_directory": "prototype",
       "exact_command": "\"$JULIA_BIN\" --startup-file=no --history-file=no --project=\"$JULIA_VERIFY_PROJECT\" jl/development_push_scientific_kernel.jl",
       "current_execution_class": "G1",
-      "exact_proposition": "One shared Julia process executes the four fixed exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
+      "exact_proposition": "One shared Julia process executes the declared exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
       "owner": "qualification",
       "composite_components": [
         {
           "component_id": "julia-matrix-equivalence-battery",
           "target": "jl/matrix_equivalence_test.jl",
           "exact_proposition": "The exact Julia matrix-equivalence battery exercises the registered candidate-pair equivalence kernels."
-        },
-        {
-          "component_id": "julia-ring-runner-v2-contract",
-          "target": "jl/ring_runner_v2_contract_test.jl",
-          "exact_proposition": "The ring-runner v2 Julia contract preserves exact request, result, and fail-closed boundary semantics."
         },
         {
           "component_id": "julia-based-ring-gate",

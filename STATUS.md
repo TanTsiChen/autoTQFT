@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **556 executable files /250,001 lines**: 165 live-core
-/62,857, 390 claim-scoped /187,027 and one historical /117.
+The last qualified source has **554 executable files /249,898 lines**: 165 live-core
+/62,850, 388 claim-scoped /186,931 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -34,6 +34,10 @@ launchers, the duplicate native NOCAT contract and R6/R7 fixture writers are
 retired; their original evidence, required readers and
 mathematical capabilities remain. Moving files, shortening prose, receiving
 other work or passing gates does not close P1-R.
+The retired native ring producer's leftover routing contract and self-test
+are also removed. Current Python result reading and independent native replay
+still compare every positive, nonpositive and future routing tag. Original
+low-rank/R4 reads and G0/G1 pass; no mathematical kernel is removed.
 
 Exact JSON parsing no longer serializes and discards a second full document;
 typed retained-object readers share the existing canonical-object boundary.
@@ -165,10 +169,22 @@ group/module and fusion-basis data in the original gauge. Both selected S3
 children retain every one of their eleven channels, complete unchanged
 N/F/R and identity; exact weighted F/R, independent native metric and actual
 lattice-reader checks pass. Older child records remain unchanged and unenriched.
-This propagation increment is sender-qualified, separately pending receiving
-acceptance. Its source/tests add 116 lines. The subsequent coverage/quotient
+Full-chain locally accepts this propagation and the single-read delivery
+`078a9226` at `b0e3035e`, with both complete child inputs, all eleven channels,
+actual task/worker reads and 65 unchanged original files. Its affected controls
+and ordinary gate pass. Publication and construction usefulness remain separate;
+the newer shared-pagination delivery `4f2aa553` still needs its own receiving.
+The propagation source/tests add 116 lines. The subsequent coverage/quotient
 contraction preserves all scientific outputs, but current physical reduction
 is still insufficient for the whole-repository size ceiling.
+
+Full-chain supplies a concrete P1-A mathematical co-review at `002a0152`:
+the original complete A1 level 2 input has a negative self-dual
+Frobenius--Schur indicator. The accepted positive-cup interpreter declines it;
+this is not failed category verification. The proposed bounded unitary
+positive-ribbon extension is unapplied, pending review of duality, the positive
+trace and braid conventions. Running research inputs and the accepted
+physical interpreter remain unchanged.
 
 Current reference comparisons read the three original source universes through
 the existing policy/source owners, without an intermediate frozen-scope report.

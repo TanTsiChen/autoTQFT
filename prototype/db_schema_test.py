@@ -46,7 +46,7 @@ def _julia_routing_export(relative_script):
 
 
 def cross_language_routing_gate():
-    """Require exact ID/set equality across Python and both Julia paths."""
+    """Require exact ID/set equality across the two surviving result readers."""
     expected = {
         "schema": "braided-terminal-routing-contract-export@v1",
         "contract_id": "ring-result-v2-braided-terminal-routing@v1",
@@ -61,13 +61,11 @@ def cross_language_routing_gate():
     }
     python_contract = DBS.braided_terminal_routing_contract()
     assert python_contract == expected
-    for relative in (
-            "prototype/jl/src/RingRunnerV2Contract.jl",
-            "prototype/jl/braided_result_replay.jl"):
-        assert _julia_routing_export(relative) == python_contract
+    assert _julia_routing_export(
+        "prototype/jl/braided_result_replay.jl") == python_contract
     print(
         "db_schema_cross_language_routing_test: PASS exact version/set "
-        "equality across Python, Julia producer, and Julia replay")
+        "equality across Python and independent Julia replay")
 
 
 def _spec():

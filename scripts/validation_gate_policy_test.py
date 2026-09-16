@@ -88,7 +88,6 @@ def main():
     assert prepush_text.count("development_push_scientific_kernel.jl") == 2
     assert "matrix_equivalence_test.py --julia" not in prepush_text
     for separately_launched_julia in (
-            "jl/ring_runner_v2_contract_test.jl",
             "jl/gate_test.jl",
             "jl/c4_test.jl"):
         assert separately_launched_julia not in prepush_text

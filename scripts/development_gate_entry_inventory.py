@@ -92,15 +92,13 @@ JULIA_AGGREGATE_COMMAND = (
     '--project="$JULIA_VERIFY_PROJECT" '
     'jl/development_push_scientific_kernel.jl')
 JULIA_AGGREGATE_PROPOSITION = (
-    "One shared Julia process executes the four fixed exact-kernel bodies in "
+    "One shared Julia process executes the declared exact-kernel bodies in "
     "distinct wrapper modules; the aggregate creates no shared verdict object, "
     "while Julia/package startup and runtime state are shared and wrapper "
     "modules do not prove process isolation.")
 JULIA_AGGREGATE_COMPONENTS = (
     ("julia-matrix-equivalence-battery",
      "jl/matrix_equivalence_test.jl", "MatrixEquivalenceSuite"),
-    ("julia-ring-runner-v2-contract",
-     "jl/ring_runner_v2_contract_test.jl", "RingRunnerContractSuite"),
     ("julia-based-ring-gate", "jl/gate_test.jl", "BasedRingGateSuite"),
     ("julia-c4-completeness", "jl/c4_test.jl", "C4CompletenessSuite"),
 )
@@ -115,11 +113,6 @@ JULIA_AGGREGATE_SOURCE_LINES = (
     "",
     "module MatrixEquivalenceSuite",
     'Base.include(@__MODULE__, joinpath(@__DIR__, "matrix_equivalence_test.jl"))',
-    "end",
-    "",
-    "module RingRunnerContractSuite",
-    ('Base.include(@__MODULE__, joinpath(@__DIR__, '
-     '"ring_runner_v2_contract_test.jl"))'),
     "end",
     "",
     "module BasedRingGateSuite",

@@ -355,7 +355,6 @@ prototype/jl/refinement_artifact_test.jl,claim-scoped
 prototype/jl/refinement_artifact_writer.jl,claim-scoped
 prototype/jl/refinement_checker_test.jl,claim-scoped
 prototype/jl/refinement_solver_test.jl,claim-scoped
-prototype/jl/ring_runner_v2_contract_test.jl,claim-scoped
 prototype/jl/scalar_braiding_quotient_progress_test.jl,claim-scoped
 prototype/jl/scalar_fusion_quotient_progress_test.jl,claim-scoped
 prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
@@ -412,7 +411,6 @@ prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
-prototype/jl/src/RingRunnerV2Contract.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core

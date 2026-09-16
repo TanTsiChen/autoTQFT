@@ -67,7 +67,7 @@ def main():
     assert counts == {
         "entry_count": len(document["entries"]),
         "claim_scoped_selector_count": len(document["claim_scoped_selectors"]),
-        "composite_component_count": 4,
+        "composite_component_count": 3,
         "runner_kind_counts": {
             kind: sum(entry["exact_command"].startswith(prefix)
                       for entry in document["entries"])
@@ -217,7 +217,7 @@ def main():
     )
 
     merged_julia_modules = aggregate_text.replace(
-        "end\n\nmodule RingRunnerContractSuite\n", "", 1)
+        "end\n\nmodule BasedRingGateSuite\n", "", 1)
     _reject(
         module,
         document,
@@ -269,12 +269,12 @@ def main():
     matrix_include = (
         'Base.include(@__MODULE__, joinpath(@__DIR__, '
         '"matrix_equivalence_test.jl"))')
-    ring_include = (
+    gate_include = (
         'Base.include(@__MODULE__, joinpath(@__DIR__, '
-        '"ring_runner_v2_contract_test.jl"))')
+        '"gate_test.jl"))')
     reordered_julia = aggregate_text.replace(matrix_include, "__MATRIX__", 1)
     reordered_julia = reordered_julia.replace(
-        ring_include, matrix_include, 1).replace("__MATRIX__", ring_include, 1)
+        gate_include, matrix_include, 1).replace("__MATRIX__", gate_include, 1)
     _reject(
         module,
         document,
@@ -376,7 +376,7 @@ def main():
     components = _entry(
         changed, "g1-julia-scientific-kernel-aggregate")[
             "composite_components"]
-    components[3]["target"] = "jl/../jl/c4_test.jl"
+    components[2]["target"] = "jl/../jl/c4_test.jl"
     _reject(module, changed, "a non-normalized Julia component path",
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
@@ -407,7 +407,7 @@ def main():
     print(
         f"development_gate_entry_inventory_test: exact {counts['entry_count']}-entry ordering, "
         f"transition-free schema, {counts['claim_scoped_selector_count']} retained claim-scoped selectors, "
-        "four-body Julia aggregation, "
+        "declared-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "
         "vertical with no predecessor substitution or G4/G5 "

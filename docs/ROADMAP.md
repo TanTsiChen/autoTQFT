@@ -115,6 +115,11 @@ The active sequence is:
    connects existing A1/SO(5)₂ capabilities through the shared verb/verification
    path; five supported inputs remain five inputs, not new identities or
    evidence of improved model usefulness.
+   The current actual consumer question is full-chain's negative-indicator
+   A1 level 2 co-review: establish the sufficient normalized self-dual unitary
+   domain and its positive ribbon conventions before accepting its unapplied
+   interpretation candidate. This is a concrete P1-A dependency, not a general
+   metric/profile expansion or permission to alter a running research input.
 4. **Review mathematics, performance and Python–Julia ownership in the same
    unit.** Prefer exact selection rules, integral elimination, coefficient-field
    reduction and reused in-operation algebra. Preserve all equations, strata
@@ -134,8 +139,9 @@ The active sequence is:
    `78dc9353`, all in PR #40. The newer [fusion-basis delivery](reports/theory-representation-basis-delivery-2026-09-15.md)
    at `461230b2` is locally accepted at `fa732519`, not yet published to main.
    Its coordination question is closed; publication and actual construction
-   usefulness remain separate. Single-read delivery `078a9226` still needs
-   its own receiving record. Construction groups/modules are not physical
+   usefulness remain separate. Original-gauge child propagation and single-read
+   delivery `078a9226` are locally accepted at `b0e3035e`; newer shared-pagination
+   delivery `4f2aa553` needs its own receiving record. Construction groups/modules are not physical
    symmetry actions or independently proved fusion metrics.
 6. **Admit P2 for named open mathematics.** A rank/multiplicity/profile window
    or source-native assertion needs its complete denominator and resource

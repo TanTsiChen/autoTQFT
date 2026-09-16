@@ -927,6 +927,34 @@ def _validate_braided_pair_rows(doc):
     return pair_rows
 
 
+def nocat_proof_witnesses(proof):
+    """Check accounting in a schema-checked proof envelope; return all references.
+
+    These are producer claims, not independent mathematical replay authority.
+    Shared by original ring-result reads and fresh empty-domain proposals.
+    """
+    strata = proof["strata"]
+    _validate_pivot_partition(strata, "NOCAT proof")
+    witnesses = [proof["slice"]["witness"]] + [r["witness"] for r in strata["strata"]]
+    if len(witnesses) != len({row["file"] for row in witnesses}):
+        raise jsonschema.ValidationError("NOCAT proof witness paths are not unique")
+    replays = [proof["slice"]["replay"]] + [r["replay"] for r in strata["strata"]]
+    for replay in replays:
+        checks = replay["checks"]
+        for key, value in checks.items():
+            if value is not False:
+                continue
+            # A v3 global-localization identity does not claim that the
+            # exponential zero/nonzero branch partition was materialized.
+            # The referenced identity still requires independent replay.
+            if (key == "branch_partition_exhaustive" and
+                    checks.get("binding_global_membership_scope") is True and
+                    checks.get("global_localized_ideal_closed") is True):
+                continue
+            raise jsonschema.ValidationError("NOCAT proof replay contains a failed check")
+    return witnesses
+
+
 def validate_ring_result(doc):
     """Validate the ring_result@v2 producer envelope, not certificate authority."""
     jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
@@ -939,36 +967,7 @@ def validate_ring_result(doc):
     if status in ("OK", "EMPTY", "COUNTEREXAMPLE") and doc["gate"]["outcome"] != "PROVED":
         raise jsonschema.ValidationError("%s requires a PROVED based-ring gate" % status)
     if status == "EMPTY":
-        proof = pent["proof"]
-        strata = proof["strata"]
-        _validate_pivot_partition(strata, "NOCAT proof")
-        refs = [proof["slice"]["witness"]["file"]]
-        refs += [r["witness"]["file"] for r in strata["strata"]]
-        if len(refs) != len(set(refs)):
-            raise jsonschema.ValidationError("NOCAT proof witness paths are not unique")
-        replays = [proof["slice"]["replay"]] + [r["replay"] for r in strata["strata"]]
-        def failed_replay_check(replay):
-            checks = replay["checks"]
-            for key, value in checks.items():
-                if value is not False:
-                    continue
-                # A v3 global-localization identity closes all values of every
-                # nonunit coordinate simultaneously; it deliberately does not
-                # claim that the exponential zero/nonzero branch partition was
-                # materialized.  The JSON schema admits this sole declarative
-                # false only when the producer declares the v3 global-closure
-                # checks present and true. A consumer still has to replay the
-                # referenced certificate content independently.
-                if (
-                    key == "branch_partition_exhaustive" and
-                    checks.get("binding_global_membership_scope") is True and
-                    checks.get("global_localized_ideal_closed") is True
-                ):
-                    continue
-                return True
-            return False
-        if any(failed_replay_check(replay) for replay in replays):
-            raise jsonschema.ValidationError("NOCAT proof replay contains a failed check")
+        nocat_proof_witnesses(pent["proof"])
     if pent.get("status") == "COUNTEREXAMPLE":
         if status != "COUNTEREXAMPLE":
             raise jsonschema.ValidationError(

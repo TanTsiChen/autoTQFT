@@ -180,8 +180,24 @@ quarantine and ingestion loop are not a second recovery framework. Use the
 causal attempt and qualified whole-ring recovery consumers for their declared
 scope; every new experiment uses a fresh output root. A directory name or
 terminal status never binds old output to a new scientific request. Native
-one-ring invocation remains a claim-scoped computation, not a recovery or
-database-admission interface.
+one-ring orchestration is also retired. Current Python completion owners select
+distinct proposal, full-atlas, coverage and quotient queries over the retained
+exact kernels; no producer status is a recovery or database-admission interface.
+
+Global F emptiness is a separate `propose_scalar_fusion_empty` query, using the
+same native C4 certificate and every required gauge-zero witness. It may return
+positive F candidates or an unresolved result instead. Full-atlas proposals
+remain a separate available route after a miss; no automatic sequence is
+required for a scientific verdict. A zero proposal count, partial gauge slice
+or per-F empty R domain never proves global F emptiness. The proposal envelope
+retains complete proof/witness bytes but grants no downstream empty-locus
+authority. Existing independent C4 replay and original-result readers remain.
+
+The source-blind public entry clears ambient scientific controls. The native
+`fusion_empty` entry can still run a deliberately configured exact algorithm;
+compare matched controls when evaluating routes. Diagnostic stderr visibility
+is independent of scientific inputs. No new resume or current-source lock is
+introduced, and completed databases are not regenerated.
 
 ## Implementation surfaces
 
@@ -190,7 +206,9 @@ Claim-scoped category-coordinate code includes:
 - `prototype/solver_verifier_causal_category_attempt.py`
 - `prototype/causal_discovery_bounded_multi_n_runner_core.py`
 - `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
-- `prototype/jl/ring_runner.jl` for its retained native claim consumers
+- `prototype/solver_verifier_proposal_adapters.py`
+- `prototype/jl/scientific_scalar_category_proposal_driver.jl`
+- `prototype/jl/braided_result_replay.jl` for original recorded results
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`

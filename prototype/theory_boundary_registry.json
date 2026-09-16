@@ -54,10 +54,25 @@
   ],
   "audited_environment_surfaces": [
     "prototype/jl/src/*.jl",
-    "prototype/jl/ring_runner.jl",
+    "prototype/jl/scientific_scalar_category_proposal_driver.jl",
     "prototype/jl/witness_replay.jl"
   ],
   "audited_noncontrol_protocol_tokens": [
+    {
+      "token": "AUTOTQFT_PROPOSAL_CAMPAIGN_READY",
+      "role": "verdict-inert output marker for native proposal-session readiness",
+      "locations": ["prototype/jl/scientific_scalar_category_proposal_driver.jl"]
+    },
+    {
+      "token": "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT",
+      "role": "verdict-inert output marker for a returned proposal request",
+      "locations": ["prototype/jl/scientific_scalar_category_proposal_driver.jl"]
+    },
+    {
+      "token": "AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED",
+      "role": "verdict-inert output marker for an explicitly closed proposal session",
+      "locations": ["prototype/jl/scientific_scalar_category_proposal_driver.jl"]
+    },
     {
       "token": "AUTOTQFT_PROGRESS",
       "role": "canonical operational-progress event prefix; verdict-inert output and never an environment input",
@@ -626,18 +641,18 @@
       "id": "multiplicity_free_production_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "The production runner and scalar verifier reject any fusion coefficient greater than one.",
+      "summary": "The scalar proposal and verifier paths reject fusion multiplicity greater than one.",
       "current_scope": "compatibility-only legacy spec@v1 and accepted scalar spec@v3; N>1 -> UNSUPPORTED",
       "locations": [
-        "prototype/jl/ring_runner.jl",
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/ClosedScalar.jl",
         "prototype/autotqft/verification/scalar.py"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/ring_runner.jl",
-          "token": "multiplicity N>1 (v1 solver is multiplicity-free)"
+          "path": "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+          "token": "_load_spec_v3_scalar_envelope"
         },
         {
           "path": "prototype/jl/src/ClosedScalar.jl",
@@ -1334,15 +1349,15 @@
       "semantic_class": "capability_boundary",
       "status": "active",
       "summary": "Qualified verification of supplied complete F/R proves validity of that category witness, not enumerative completeness. Only a claim to enumerate completions from a ring requires N-only generation.",
-      "current_scope": "given-F/R witness verification coexists with N-only completion; the fixed campaign and its historical reader remain only at preserved source, not a current execution owner",
+      "current_scope": "Current N-only proposal entrypoints reject supplied F/F/R before launch; original complete results remain independently replayable without their retired producer.",
       "locations": [
-        "prototype/jl/ring_runner.jl",
+        "prototype/solver_verifier_proposal_adapters.py",
         "prototype/rank_one_braided_replay_test.py"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/ring_runner.jl",
-          "token": "a supplied full-data presentation does not enumerate every F/R equivalence class"
+          "path": "prototype/solver_verifier_proposal_adapters.py",
+          "token": "fusion proposal requires exact scalar N-only spec@v3"
         },
         {
           "path": "prototype/rank_one_braided_replay_test.py",
@@ -1364,9 +1379,9 @@
       "semantic_class": "capability_boundary",
       "status": "active",
       "summary": "Global F coverage, F completeness, braided completeness, and the F-coverage route are explicit request controls. A run without the strict requests cannot support an enumerative claim.",
-      "current_scope": "the retained strict replay environment fixes all three completeness requests and the full_ideal_atlas route; current N-only ring execution owns fresh completion, and the rank-one tensor-unit category uses its exact trivial theorem because its complete Pentagon coordinate set is empty",
+      "current_scope": "Original ring results retain their explicit completeness requests and are read without current environment equality. Current completion uses typed query_kind requests; C8 coverage and global quotients are separate exact consumers. Rank one uses its exact empty-coordinate theorem.",
       "locations": [
-        "prototype/jl/ring_runner.jl",
+        "prototype/solver_verifier_proposal_adapters.py",
         "prototype/db_schema.py",
         "prototype/db_schema_test.py",
         "prototype/rank_one_braided_replay_test.py",
@@ -1375,11 +1390,11 @@
       "source_tokens": [
         {
           "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "\"AUTOTQFT_GLOBAL_F_COVERAGE\": \"1\""
+          "token": "result[\"env\"][\"global_f_coverage_requested\"] is True"
         },
         {
           "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "\"AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS\": \"1\""
+          "token": "result[\"env\"][\"global_braided_completeness_requested\"] is True"
         },
         {
           "path": "prototype/db_schema.py",
@@ -1390,19 +1405,14 @@
           "token": "supplied F or F/R data cannot satisfy a request"
         }
       ],
-      "controls": [
-        "AUTOTQFT_GLOBAL_F_COVERAGE",
-        "AUTOTQFT_GLOBAL_F_COMPLETENESS",
-        "AUTOTQFT_F_COVERAGE_ROUTE",
-        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS"
-      ],
+      "controls": [],
       "miss_semantics": "Without a strict request the result is at most a partial/existence result, regardless of how many children were found.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Make the strict profile mandatory and manifest-bound for clean-room production; reject ambient overrides and supplied-answer routes.",
       "required_tests": [
         "strict profile environment scrub",
         "release admission refuses partial request modes",
-        "supplied F-only and F/R lanes remain unresolved under global completeness requests",
+        "supplied F-only and F/R are refused by current N-only completion and enumeration entrypoints",
         "rank-one trivial theorem and nontrivial full-atlas routes both pass independent replay",
         "all per-F braided terminal counts reconcile with the joint quotient"
       ]
@@ -1534,10 +1544,9 @@
       "semantic_class": "proposer_control",
       "status": "active",
       "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
-      "current_scope": "exact subset probe default 300; toric exact probe default 0; strict braided profile freezes unbounded fallback to 1",
+      "current_scope": "exact subset probe default 300; toric exact probe default 0; the selected C4 NOCAT manifest enables unbounded fallback, independently of historical-result reads",
       "locations": [
         "prototype/jl/src/Solve.jl",
-        "prototype/rank_one_braided_replay_test.py",
         "prototype/campaigns/c4_nocat_v2.json"
       ],
       "source_tokens": [
@@ -1550,8 +1559,8 @@
           "token": "\"AUTOTQFT_C4_UNBOUNDED_FALLBACK\", \"0\""
         },
         {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "\"AUTOTQFT_C4_UNBOUNDED_FALLBACK\": \"1\""
+          "path": "prototype/campaigns/c4_nocat_v2.json",
+          "token": "\"c4_unbounded_fallback\": true"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1870,8 +1879,7 @@
       "summary": "Pentagon engine selection, exact-GB strategy, dry-run, and component reporting choose an implementation path; only exact verified artifacts can carry scientific force.",
       "current_scope": "Singular is the default exact ring engine; explicit msolve dry-run cannot admit output",
       "locations": [
-        "prototype/jl/src/Solve.jl",
-        "prototype/jl/ring_runner.jl"
+        "prototype/jl/src/Solve.jl"
       ],
       "source_tokens": [
         {
@@ -1879,7 +1887,7 @@
           "token": "AUTOTQFT_MSOLVE_DRYRUN"
         },
         {
-          "path": "prototype/jl/ring_runner.jl",
+          "path": "prototype/jl/src/Solve.jl",
           "token": "get(ENV, \"AUTOTQFT_PENTAGON_ENGINE\", \"singular\")"
         }
       ],
@@ -1900,28 +1908,31 @@
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "NOCAT audit mode may stop after finding one exact fusion-category counterexample because one witness already refutes a nonexistence candidate. It cannot enumerate all F-symbol classes.",
-      "current_scope": "AUTOTQFT_NOCAT_AUDIT; C4 NOCAT manifest stop_after_fusion_counterexample=true; strict braided profile freezes it to 0",
+      "current_scope": "One independently verified F witness refutes nonexistence; current completion retains every sibling before verification. Historical NOCAT_AUDIT metadata remains readable but is no longer a runtime control; the old mixed native scheduler is retired.",
       "locations": [
-        "prototype/jl/ring_runner.jl",
+        "prototype/nocat_solver_contract_test.py",
+        "prototype/solver_verifier_proposal_adapters.py",
         "prototype/campaigns/c4_nocat_v2.json",
         "prototype/rank_one_braided_replay_test.py"
       ],
       "source_tokens": [
         {
+          "path": "prototype/nocat_solver_contract_test.py",
+          "token": "all(row[\"verification_state\"] == \"NOT_YET_VERIFIED\""
+        },
+        {
           "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "\"AUTOTQFT_NOCAT_AUDIT\": \"0\""
+          "token": "result[\"env\"][\"nocat_audit_requested\"] is False"
         }
       ],
-      "controls": [
-        "AUTOTQFT_NOCAT_AUDIT"
-      ],
+      "controls": [],
       "miss_semantics": "The mode can settle only the existential counterclaim; remaining F classes stay unenumerated.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Forbid the mode in full database generation while preserving it for monotone counterexample adjudication.",
       "required_tests": [
         "one exact F witness invalidates NOCAT",
         "early-stop output is never marked F-complete",
-        "strict braided profile sets the control to zero"
+        "original strict braided evidence records that early-stop was disabled"
       ]
     },
     {
@@ -2403,7 +2414,7 @@
       "locations": [
         "prototype/verify_parallel.py",
         "prototype/kac_backend.py",
-        "prototype/jl/ring_runner.jl",
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
         "prototype/jl/src/MSolveEngine.jl"
       ],
       "source_tokens": [
@@ -2412,15 +2423,15 @@
           "token": "KAC_COMMAND_WATCHDOG_SECONDS"
         },
         {
-          "path": "prototype/jl/ring_runner.jl",
-          "token": "get(ENV, \"RING_BUDGET_S\", \"\")"
+          "path": "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+          "token": "AUTOTQFT_REPLAY_DEBUG"
         },
         {
           "path": "prototype/jl/src/MSolveEngine.jl",
           "token": "timeout_s = 0"
         }
       ],
-      "controls": [],
+      "controls": ["AUTOTQFT_REPLAY_DEBUG"],
       "miss_semantics": "TIMEOUT_BUDGET, MEM_BUDGET, RUNNER_ERROR, or UNRESOLVED; the calculation remains an active obligation.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Use the toy profile only to expose complexity and waste, not to delay current complete scientific work. Apply the current development budget and host-safety policy in docs/INSTALL_AND_OPERATE.md; preserve historical cost outcomes rather than rewriting them. Final complete-set validation still requires zero unresolved resource exits; a resource stop never changes the mathematical proposition.",
@@ -2847,23 +2858,17 @@
       "semantic_class": "representation_shape",
       "status": "active",
       "summary": "Code snapshot, campaign identity, operational identity, and replay identity environment values bind artifacts; they are not search bounds.",
-      "current_scope": "manifest- and content-bound metadata only",
+      "current_scope": "Recorded manifest/content metadata and independent historical reads only. The retired producer code-snapshot flag is no longer a runtime control; completed-result readers never demand equality with current source.",
       "locations": [
-        "prototype/jl/ring_runner.jl",
         "prototype/jl/witness_replay.jl"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/jl/ring_runner.jl",
-          "token": "AUTOTQFT_CODE_SNAPSHOT"
-        },
         {
           "path": "prototype/jl/witness_replay.jl",
           "token": "AUTOTQFT_REPLAY_ID"
         }
       ],
       "controls": [
-        "AUTOTQFT_CODE_SNAPSHOT",
         "AUTOTQFT_CAMPAIGN_IDENTITY",
         "AUTOTQFT_CAMPAIGN_OPERATIONAL",
         "AUTOTQFT_REPLAY_ID"

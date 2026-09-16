@@ -109,7 +109,7 @@ def _category_driver_command(environment, *arguments):
 
 def validate_category_output(output, mode, input_document):
     """One exact scalar/atlas return contract for producers and archive replay."""
-    if mode not in {"fusion", "braiding", "fusion_atlas"}:
+    if mode not in {"fusion", "braiding", "fusion_atlas", "fusion_empty"}:
         raise ProposalAdapterRejected("unknown scalar producer mode")
     atlas = mode == "fusion_atlas"
     required = {
@@ -122,6 +122,8 @@ def validate_category_output(output, mode, input_document):
     }
     if atlas:
         required.add("coverage_candidate_payload")
+    if mode == "fusion_empty":
+        required.add("empty_locus_proof")
     if (
             not isinstance(output, dict) or set(output) != required or
             output.get("schema") != (
@@ -173,7 +175,7 @@ def validate_category_output(output, mode, input_document):
                 spec["multiplicity_free"] is not True):
             raise ProposalAdapterRejected(
                 "category-coordinate proposal changed its exact N parent")
-        if mode in {"fusion", "fusion_atlas"}:
+        if mode in {"fusion", "fusion_atlas", "fusion_empty"}:
             if spec["R"]:
                 raise ProposalAdapterRejected(
                     "fusion proposal unexpectedly selected R coordinates")
@@ -222,13 +224,14 @@ def validate_atlas_output(output, input_document, witness_bytes):
 
 def _run_category_driver(mode, input_raw, environment, *, launch_observer=None):
     """Execute one scalar return, including all atlas witnesses when declared."""
-    atlas = mode == "fusion_atlas"
+    with_witnesses = mode in {"fusion_atlas", "fusion_empty"}
     with tempfile.TemporaryDirectory(prefix="autotqft-category-proposals-") as temporary:
         input_path = os.path.join(temporary, "input.spec.json")
-        witness_directory = os.path.join(temporary, "f_completeness")
+        witness_directory = os.path.join(
+            temporary, "nocat" if mode == "fusion_empty" else "f_completeness")
         with open(input_path, "xb") as handle:
             handle.write(input_raw)
-        arguments = [mode, input_path] + ([witness_directory] if atlas else [])
+        arguments = [mode, input_path] + ([witness_directory] if with_witnesses else [])
         process = None
         try:
             process = subprocess.Popen(
@@ -259,7 +262,7 @@ def _run_category_driver(mode, input_raw, environment, *, launch_observer=None):
         except (UnicodeDecodeError, ValueError) as exc:
             raise ProposalAdapterRejected(
                 "category-coordinate proposal output is not exact JSON") from exc
-        if not atlas:
+        if not with_witnesses:
             return output
         witnesses = {}
         if os.path.isdir(witness_directory):
@@ -294,10 +297,11 @@ def _prepared_scalar(request, mode, input_document, retained, environment):
 
 
 def _prepare_scalar_fusion(
-        n_reference, n_raw, *, full_domain=False, environment=None,
+        n_reference, n_raw, *, full_domain=False, empty_domain=False, environment=None,
         source_mode="source_blind_discovery"):
     """Freeze an N-only F search or a declared full-ideal F domain, before launch."""
-    if type(full_domain) is not bool:
+    if (type(full_domain) is not bool or type(empty_domain) is not bool or
+            (full_domain and empty_domain)):
         raise ProposalAdapterRejected(
             "full_domain must declare one exact Boolean quantifier choice")
     input_document = _exact_spec(n_raw, "category N-only input")
@@ -306,19 +310,23 @@ def _prepare_scalar_fusion(
             input_document["F"] or input_document["R"]):
         raise ProposalAdapterRejected("fusion proposal requires exact scalar N-only spec@v3")
     request = COMPLETION.build_request(
-        query_kind=("enumerate_declared_finite_solution_domain" if full_domain
+        query_kind=("propose_empty_domain_certificate" if empty_domain else
+                    "enumerate_declared_finite_solution_domain" if full_domain
                     else "find_one_presentation"),
-        target_profile="fusion-category-validity@v1",
+        target_profile=("scalar-fusion-category-empty-locus@v1" if empty_domain
+                        else "fusion-category-validity@v1"),
         presentation_profile=FUSION_PRESENTATION_PROFILE,
         input_artifacts=[n_reference],
         exact_coordinate_domain=n_reference,
         solver_route_profile=(
+            "scalar-pentagon-global-empty-locus@v1" if empty_domain else
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1" if full_domain
             else "scalar-pentagon-normal-return-batch@v1"),
         equivalence_profile=("fusion-equivalence@v1" if full_domain
                              else "no-equivalence-claim@v1"),
         source_mode=source_mode)
-    return _prepared_scalar(request, "fusion_atlas" if full_domain else "fusion",
+    return _prepared_scalar(request, "fusion_empty" if empty_domain else
+                            "fusion_atlas" if full_domain else "fusion",
                             input_document, [(n_reference, n_raw)], environment)
 
 
@@ -461,115 +469,73 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
             for row in witnesses])
 
 
-def collect_native_nocat_return(requests, n_raw, run_directory):
-    """Account a completed native NOCAT return using the existing Python contract.
+def propose_scalar_fusion_empty(
+        n_reference, n_raw, *, environment=None, source_mode="source_blind_discovery"):
+    """Propose global F emptiness, retaining full C4 evidence without authority.
 
-    This does not execute or verify a solver, resume an attempt, or read a DB.
-    Every emitted sibling is retained, even after the first fusion witness.
-    A native EMPTY is only an untrusted certificate candidate in this bundle.
+    A positive returned presentation can refute emptiness after verification.
+    An unresolved certificate leaves the independent full-atlas route open.
+    Neither a zero proposal count nor a per-F empty R domain settles this query.
     """
-    queries = ("find_one_presentation", "propose_empty_domain_certificate")
-    if len(requests) != 2:
-        raise ProposalAdapterRejected("NOCAT requires two distinct scientific requests")
-    subject = _exact_spec(n_raw, "NOCAT input")
-    if subject["indexing"] != "scalar@v1" or subject["F"] or subject["R"]:
-        raise ProposalAdapterRejected("NOCAT requires an N-only scalar input")
-    for request, query in zip(requests, queries):
-        COMPLETION.validate_request(request)
-        body = request["body"]
-        if (body["query_kind"] != query or
-                body["source_mode"] != "external_validation_no_ingest" or
-                body["presentation_profile"] != "complete-exact-scalar-presentation@v1" or
-                body["input_artifacts"] != [body["exact_coordinate_domain"]]):
-            raise ProposalAdapterRejected("NOCAT request quantifier or input scope changed")
-        _artifact_bytes_match(body["exact_coordinate_domain"], n_raw, "NOCAT input")
-    root = Path(run_directory)
-    result = db_schema.validate_ring_result(CI.loads_source_json(
-        (root / "ring_result.json").read_bytes(), "native NOCAT return", allow_float=True))
-    if (result["env"].get("nocat_audit_requested") is not True or
-            result["object"] != {"rank": len(subject["labels"]),
-                                 "labels": subject["labels"], "unit": subject["unit"],
-                                 "N": sorted(subject["N"])}):
-        raise ProposalAdapterRejected("NOCAT normal return changed its scientific subject")
-    manifest = CI.loads_exact_json((root / "nocat_materializations.json").read_text())
-    if not isinstance(manifest, dict) or not set(manifest) <= set(queries) or queries[0] not in manifest:
-        raise ProposalAdapterRejected("NOCAT normal return changed its executed queries")
-    outputs, emitted_paths = {}, set()
-    for request, query, stem, prefix in zip(
-            requests, queries, ("find_one", "empty_domain"),
-            ("nocat-find-proposal-sha256-", "nocat-empty-query-proposal-sha256-")):
-        if query not in manifest:
-            continue
-        materializations = manifest[query]
-        if not isinstance(materializations, list):
-            raise ProposalAdapterRejected("NOCAT materializations are not a complete list")
-        proposals, artifacts, origins = {}, {}, set()
-        for row in materializations:
-            if (not isinstance(row, dict) or set(row) != {"origin_id", "path"} or
-                    not isinstance(row["origin_id"], str) or not row["origin_id"] or
-                    row["origin_id"] in origins or not isinstance(row["path"], str) or
-                    Path(row["path"]).name != row["path"] or row["path"] in emitted_paths):
-                raise ProposalAdapterRejected("NOCAT materialization origin/path is invalid")
-            path = root / row["path"]
-            if not path.is_file() or path.is_symlink():
-                raise ProposalAdapterRejected("NOCAT materialized presentation is unavailable")
-            raw = path.read_bytes()
-            presentation = _exact_spec(raw, "NOCAT complete presentation")
-            if (presentation["labels"] != subject["labels"] or
-                    presentation["unit"] != subject["unit"] or
-                    sorted(presentation["N"]) != sorted(subject["N"]) or
-                    presentation["R"] or presentation["indexing"] != "scalar@v1"):
-                raise ProposalAdapterRejected("NOCAT materialized presentation changed its N parent")
-            reference = REFERENCE.build(
-                prefix + _sha256(raw), request["body"]["presentation_profile"], raw)
-            artifact_id = reference["artifact_id"]
-            artifacts[stem + "_proposals/" + artifact_id + ".json"] = raw
-            proposal = proposals.setdefault(artifact_id, {
-                "proposal_artifact": reference, "origin_ids": [],
-                "coordinate_closure": "solver_asserted_complete_unverified",
-                "verification_state": "NOT_YET_VERIFIED",
-                "source_mode": "external_validation_no_ingest"})
-            proposal["origin_ids"].append(row["origin_id"])
-            origins.add(row["origin_id"])
-            emitted_paths.add(row["path"])
-        certificates = []
-        empty = query == queries[1] and result["pipeline_status"] == "EMPTY"
-        if empty:
-            candidate = {
-                "schema": "nocat-empty-locus-certificate-candidate@v1",
-                "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
-                "request_id": request["request_id"], "proof": result["pentagon"]["proof"]}
-            # The historical proof envelope also contains floating operational
-            # timings. Preserve that metadata; do not weaken exact JSON for
-            # mathematical coordinates or reinterpret timings as exact values.
-            raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
-                             separators=(",", ":"), allow_nan=False).encode("utf-8")
-            reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
-                                        candidate["schema"], raw)
-            certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
-                             "scientific_authority": False}]
-            artifacts[stem + "_certificate_candidates/" + reference["artifact_id"] + ".json"] = raw
-        for proposal in proposals.values():
-            proposal["origin_ids"].sort()
-        bundle = COMPLETION.build_bundle(
-            request, "COMPLETED", [proposals[key] for key in sorted(proposals)],
-            len(materializations), len(materializations), empty,
-            certificate_candidates=certificates)
-        outputs[stem] = (bundle, artifacts)
-    physical = {path.name for path in root.iterdir()
-                if path.suffix == ".json" and any(path.name.startswith(prefix + subject["ring"] + "_")
-                                                  for prefix in ("solved_", "atlas_"))}
-    if emitted_paths != physical:
-        raise ProposalAdapterRejected("NOCAT normal return omitted materialized siblings")
-    if result["pipeline_status"] == "EMPTY" and (queries[1] not in manifest or emitted_paths):
-        raise ProposalAdapterRejected("NOCAT empty candidate contradicts its query/materialization record")
-    if result["pipeline_status"] == "COUNTEREXAMPLE":
-        last_query = queries[1] if queries[1] in manifest else queries[0]
-        if (len(manifest[last_query]) != result["pentagon"]["n_solutions"] or
-                result["pentagon"]["counterexample_spec"] not in
-                {row["path"] for row in manifest[last_query]}):
-            raise ProposalAdapterRejected("NOCAT counterexample lost its complete originating batch")
-    return outputs
+    prepared = _prepare_scalar_fusion(
+        n_reference, n_raw, empty_domain=True,
+        environment=environment, source_mode=source_mode)
+    output, witnesses = _run_category_driver(
+        prepared["mode"], n_raw, prepared["environment"])
+    validate_category_output(output, prepared["mode"], prepared["input_document"])
+    proof_ref = output["empty_locus_proof"]
+    proof_name = "nocat/empty_proof.json"
+    certificates, retained_certificates = [], []
+    if proof_ref is not None:
+        if (output["execution_outcome"] != "COMPLETED" or output["complete_presentations"] or
+                not isinstance(proof_ref, dict) or set(proof_ref) != {"file", "sha256"} or
+                proof_ref["file"] != proof_name or proof_name not in witnesses or
+                proof_ref["sha256"] != _sha256(witnesses[proof_name])):
+            raise ProposalAdapterRejected("global F-empty proof return is inconsistent")
+        proof = CI.loads_source_json(
+            witnesses[proof_name], "global F-empty proof diagnostics", allow_float=True)
+        proof_schema = db_schema.schema("ring_result_v2.schema.json")
+        jsonschema.validate(proof, {"$ref": "#/$defs/nocat_proof", "$defs": proof_schema["$defs"]})
+        for ref in db_schema.nocat_proof_witnesses(proof):
+            raw = witnesses.get(ref["file"])
+            if raw is None or _sha256(raw) != ref["sha256"]:
+                raise ProposalAdapterRejected("global F-empty proof omitted or changed a witness")
+            CI.loads_exact_json(raw.decode("utf-8"))
+        candidate = {
+            "schema": "nocat-empty-locus-certificate-candidate@v1",
+            "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
+            "request_id": prepared["request"]["request_id"], "proof": proof}
+        raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False).encode("utf-8")
+        reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
+                                    candidate["schema"], raw)
+        certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
+                         "scientific_authority": False}]
+        retained_certificates = [(reference, raw)]
+    elif proof_name in witnesses:
+        raise ProposalAdapterRejected("global F-empty return omitted its proof binding")
+    output_raw = CI.canonical_bytes(output)
+    output_reference = REFERENCE.build(
+        "category-producer-output-sha256-" + _sha256(output_raw), CATEGORY_OUTPUT_SCHEMA, output_raw)
+    # Keep all returned witnesses, including nonterminal attempts. References
+    # identify recorded bytes only; no current-code lock or proof cache.
+    auxiliary = []
+    for name, raw in sorted(witnesses.items()):
+        reference = REFERENCE.build(
+            "nocat-evidence-sha256-" + _sha256(raw),
+            "nocat-proof-diagnostics@v1" if name == proof_name else "exact-polynomial-witness@v1",
+            raw)
+        auxiliary.append((reference, raw))
+    return COMPLETION.materialize_batch(
+        prepared["request"], output["complete_presentations"], output["execution_outcome"],
+        output["raw_engine_candidates_seen"], output["detail"],
+        lane=prepared["lane"], route=prepared["route"], source_mode=source_mode,
+        presentation_profile=prepared["presentation_profile"],
+        input_artifacts=prepared["input_artifacts"],
+        retained_input_bytes=prepared["retained_input_bytes"],
+        producer_artifacts=[output_reference], retained_producer_bytes=[(output_reference, output_raw)],
+        certificate_candidates=certificates, retained_certificate_bytes=retained_certificates,
+        retained_auxiliary_bytes=auxiliary)
 
 
 def propose_scalar_fusion_children(
@@ -755,13 +721,16 @@ def verify_one_proposal(
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     route = body["solver_route_profile"]
-    if route in {"scalar-pentagon-normal-return-batch@v1",
-                 "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
-        expected_query = (
-            "find_one_presentation" if route == "scalar-pentagon-normal-return-batch@v1"
-            else "enumerate_declared_finite_solution_domain")
+    fusion_queries = {
+        "scalar-pentagon-normal-return-batch@v1": "find_one_presentation",
+        "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1": "enumerate_declared_finite_solution_domain",
+        "scalar-pentagon-global-empty-locus@v1": "propose_empty_domain_certificate"}
+    if route in fusion_queries:
+        expected_query = fusion_queries[route]
+        target = ("scalar-fusion-category-empty-locus@v1" if expected_query ==
+                  "propose_empty_domain_certificate" else "fusion-category-validity@v1")
         if (parent_execution is not None or body["query_kind"] != expected_query or
-                body["target_profile"] != "fusion-category-validity@v1" or
+                body["target_profile"] != target or
                 body["presentation_profile"] != FUSION_PRESENTATION_PROFILE):
             raise ProposalAdapterRejected("scalar F proposal has the wrong verifier dispatch binding")
         return OBJECT.execute_closed_presentation(

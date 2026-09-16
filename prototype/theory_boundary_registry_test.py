@@ -345,6 +345,11 @@ def main():
         "unclassified": sorted(discovered_tokens - expected_tokens),
         "stale_registry": sorted(expected_tokens - discovered_tokens),
     }
+    # Register stderr diagnostics without turning visibility into a scientific
+    # knob or accidentally disabling it at the source-blind input firewall.
+    from autotqft.verification.environment import scrub_source_blind
+    visible = scrub_source_blind({"AUTOTQFT_REPLAY_DEBUG": "1", "AUTOTQFT_PENTAGON_PRESOLVE": "1"})
+    assert visible == {"AUTOTQFT_REPLAY_DEBUG": "1"}
 
     # Python command-line bounds are another explicit control surface.  A new
     # rank/window/cap/budget/thread-like option must be classified by one
@@ -396,7 +401,7 @@ def main():
 
     # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [
-        os.path.join(REPO, "prototype", "jl", "ring_runner.jl"),
+        os.path.join(REPO, "prototype", "jl", "scientific_scalar_category_proposal_driver.jl"),
         *glob.glob(os.path.join(REPO, "prototype", "jl", "src", "*.jl")),
     ]
     production_text = "\n".join(

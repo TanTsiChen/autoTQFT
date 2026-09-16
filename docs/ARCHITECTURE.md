@@ -563,18 +563,16 @@ complete materialization and all raw-candidate origins. The single-direct-return
 v2 wire projection belongs to the existing normal-return archive, not a generic
 v2 completion framework. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
-The claim-scoped native NOCAT entry likewise returns raw query-separated
-materializations to the existing Python proposal adapter and completion owner;
-its duplicate Julia request/bundle module is retired. Direct global F-emptiness
-proofs, main-slice/atlas fallback and all unselected siblings remain available.
-This fresh-return collector neither reads old DBs nor resumes partial work.
-The retained native runner shares one F-batch materialization/check path for
-main-slice and atlas returns. All siblings precede an existential early stop;
-origins, exact parent states and complete disposition counts remain distinct
-from the subsequent coverage, quotient and classifier claims. Its native
-mathematical kernels and independent recorded-result replay are unchanged.
-The complete atlas/C8/quotient control now uses the current causal archive
-owner instead of this legacy producer. Completed direct, atlas and per-parent
+The old native ring-result producer and its duplicate query/materialization
+collector are retired. Direct global F-emptiness candidates use the existing
+scalar native driver and Python completion owner. Its original C4 kernel
+retains every gauge-zero witness; the proposal has no downstream proof
+authority. Find-one, global-empty and full-atlas queries stay distinct, with
+all returned siblings retained before any existential verification stop.
+The independent original-result replayer and mathematical kernels remain;
+recorded results are read without their producer or current-code equality.
+The complete atlas/C8/quotient control uses the current causal archive owner.
+Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;
 reopening never invokes a solver or supplies validity authority.
 `verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`

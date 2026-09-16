@@ -1000,3 +1000,80 @@ obligations to current owners and keep the independent original-result reader;
 do not delete the direct F-empty branch or substitute per-F empty R for it.
 The schema readers, native mathematical kernels and existing original DBs
 remain unchanged.
+
+## Whole native ring producer retirement
+
+Baseline `afceaaed`; work `WORK/theory-native-retirement-9SQEZ3uR`.
+The two remaining consumers no longer require `ring_runner.jl`. Its 997-line
+mixed orchestration and the old NOCAT materialization collector are removed.
+No native mathematical solver, verifier, witness or quotient implementation is
+removed. The current complete atlas control already covers F/R production,
+verification, coverage and both global quotients.
+
+The new `fusion_empty` mode in the existing scalar proposer calls the original
+global C4 certificate kernel. Python completion keeps its separate empty-domain
+query, every returned positive F candidate, all exact witnesses and the original
+proof diagnostics. It grants no downstream empty-locus authority. A failed
+certificate remains unresolved; callers can select the existing independent
+full-atlas route. No fixed-F empty-R claim substitutes for global F emptiness.
+The shared original-proof accounting checks preserve the historical reader.
+
+Actual controls cover Vec(Z2), rank one and R4_010; every positive sibling,
+repeated-origin/materialization accounting and single-witness refutation stay
+explicit. Adverse cases include changed unselected input, missing/changed
+witnesses, an omitted pivot stratum, repeated witness, failed replay, incorrect
+scope, reminted proof binding and a nonterminal return. The initial whole test
+passes, but its first differential correctly fails: the public source-blind
+entry clears ambient algorithm controls, whereas the earlier native baseline
+used presolve/toric controls. The comparison is not relaxed to erase that
+difference. A matched default baseline is produced in 22.92 seconds, and the
+new native entry under the original selected controls reproduces the **whole
+proof and both witness files exactly**, apart from declared proof timing fields,
+in 22.72 seconds (peak RSS 2,202,550,272 bytes, zero swaps). These are different
+selected workloads, not a speedup comparison. The corrected matched-public
+comparison passes for all three complete subjects, including the full default
+R4_010 proof and both original witness files, in **83.43 seconds**, peak RSS
+**2,237,661,184 bytes**, zero swaps. This includes the additional adverse and
+positive-query controls, not just one solver invocation.
+
+The rank-one replay now consumes four real original producer files, 5,323 bytes,
+without rebuilding its fixture. Original global F/joint quotient evidence and
+all adverse independent-reader checks remain. Current public find-one, atlas
+and empty-domain entries reject supplied F/F/R before launching algebra.
+Fixture production used the committed old writer, took 25.22 seconds and
+1,919,877,120 bytes peak RSS, and changed no original DB. The frozen generating
+source is retained locally; the portable test needs only the recorded bytes.
+
+Boundary inventory entries now name current consumers; retired request flags
+are historical metadata, not current algorithm controls. Native session output
+markers and stderr-only diagnostics are explicitly distinguished from scientific
+inputs. The latter remains visible through source-blind environment cleaning.
+Structural and scientific-reference checks pass. Full frozen-source controls:
+
+| Complete control | Seconds |
+| --- | ---: |
+| Original rank-one independent replay and current supplied-input guards | 74.83 |
+| Original/current schema contracts, including 156 rejected inputs | 6.11 |
+| Actual causal F/R plus all adverse/archive/parent controls | 96.63 |
+| Rank-one F coverage and exact quotient | 32.77 |
+| Rank-one parent-dependent R coverage and joint quotient | 25.34 |
+| Whole Vec(Z2) atlas, all F/R and both quotients | 143.09 |
+| Separate fixed-F empty-R and complete-domain accounting | 77.04 |
+| Original low-rank/R4 complete joined reads | 28.98 |
+| Ordinary G0/G1 | 329.36 |
+
+The original reads preserve all **266 low-rank and 15,974 R4 files** and their
+sixteen complete outputs without algebra or data writes. All controls report
+zero swaps. The worker and single passive watcher are terminal and closed.
+The independent rank-one test is cheaper than its earlier 139.19-second
+observation because it no longer repeats old production or launches algebra
+for supplied data that cannot answer an N-only request. That is not a general
+solver speedup; no such claim follows from this unit.
+
+The qualified cut removes **one executable file and 1,059 executable lines**:
+**557 /250,178** (165 live-core /62,906; 391 claim-scoped /187,155; one historical
+/117). Four small original scientific fixture files replace repeated test
+production; no source is relabelled or hidden to obtain the executable count.
+Both whole-repository ceilings remain far unmet. Next contractions must still
+replace whole scientific consumers, not erode independent mathematics or
+necessary historical interpretation.

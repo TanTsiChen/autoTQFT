@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **558 executable files /251,237 lines**: 165 live-core
-/62,905, 392 claim-scoped /188,215 and one historical /117.
+The last qualified source has **557 executable files /250,178 lines**: 165 live-core
+/62,906, 391 claim-scoped /187,155 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -46,13 +46,16 @@ resume. Complete native/causal consumers and original matrix, low-rank and
 R4 reads pass. Retiring pointed/TY/stacked current-source replay leaves all
 1,100 selected complete constructions unchanged; actual parameter, exact
 verification and saved-evidence boundaries retain their respective controls.
-Native NOCAT returns now use the existing Python completion contract, retaining
-separate find-one/global-emptiness queries, all siblings and unchanged exact
-proofs. Whole native, independent replay, C8/quotient and G0/G1 controls pass.
-Main-slice and atlas F batches now share their materialization/checking owner,
-preserving every sibling, origin and emptiness/coverage distinction. Seven
-whole cases agree with the preceding source; the cut removes 105 lines but
-does not retire the generic enumeration consumer or demonstrate a speedup.
+The legacy native ring producer and duplicate NOCAT collector are retired.
+Current completion owners preserve separate find-one/global-F-emptiness/atlas
+queries, all siblings and unchanged exact C4 kernels. Complete default and
+configured emptiness proofs agree with their matched originals; a proposal
+still has no downstream proof authority. Whole causal, independent replay,
+C8/quotient, original-result and G0/G1 controls pass. The unit removes 1,059
+executable lines and one file. A four-file real rank-one result replaces its
+test-only repeated production; the complete independent-reader test takes
+74.83 seconds versus the earlier 139.19-second observation. This is not a
+general solver speedup or unrestricted enumeration qualification.
 The pointed test-only native manifest driver is retired; all 37 full inputs
 and native outcomes agree, with the unchanged verifier and Python-owned
 denominator. No mathematical oracle or completed evidence is removed.
@@ -67,9 +70,10 @@ The complete atlas control now consumes actual archived F/R proposals rather
 than manufacturing a legacy ring result. All thirteen scientific observations
 agree, including both global quotients and adverse membership controls. This
 also fixes reopening completed atlas/R-enumeration batches without computation.
-The unit removes another 138 lines but costs 100.72 to 136.65 seconds through
-the fuller public path; it is not a speedup. The old native runner still has
-direct F-emptiness and independent original-result consumer obligations.
+That preceding unit removes 138 lines but costs 100.72 to 136.65 seconds through
+the fuller public path; it is not a speedup. The subsequent complete native
+retirement preserves direct F-emptiness and independent original-result duties
+through their current owners, without rewriting completed results.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped

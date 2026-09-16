@@ -50,9 +50,12 @@ For the 2x2 momentum grid, both components are 0 or pi. Every sine vanishes.
 Direct real-space assembly independently gives an identically zero chiral
 matrix in that sector: opposite oriented hopping contributions cancel after
 periodic identification. On 3x3 they do not cancel. Its untwisted grid also
-contains the two isotropic Dirac points `(2pi/3,-2pi/3)` and its negative, so it
-can resolve their chiral mass directly. This latter commensurability requires
-both lengths divisible by three; it is not guaranteed by the weaker >=3 rule.
+contains the two Dirac momenta of the isotropic `kappa=0` parent,
+`(2pi/3,-2pi/3)` and its negative. At the retained `kappa=-0.1` they acquire
+nonzero masses; these momenta are no longer gapless nodes. The grid can resolve
+the masses directly within this fixed-flux representation. This commensurability
+requires both lengths divisible by three; it is not guaranteed by the weaker
+>=3 rule.
 
 The cancellation is **sector-specific**. The full 2x2 physical chiral
 Hamiltonian remains nonzero: its exact Pauli expansion has 72 distinct terms.

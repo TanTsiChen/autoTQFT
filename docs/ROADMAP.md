@@ -479,14 +479,20 @@ The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
 `T-FULLCHAIN-MICROSCOPIC-TRANSFER` and `T-FULLCHAIN-F-2D-EVIDENCE`.
 
-The [A1 level 2 followthrough](reports/lattice-microscopic-followthrough-2026-09-16.md)
-completes a further P1-1 -> P1-3 -> P1-2 allocation and P1-4 review. It produces
-consequential projection/spectral reasoning through two checks, then pauses
-without numerical selection. Historical-program transfer and autonomous
-numerically useful construction remain open. The next unit should resolve a
-useful finite physical consequence or pursue a different justified mechanism;
-the existing trial's direct-ED dimension is a practical obstacle, not a physical
-refutation or a reason to require complete analytic proof.
+The [finite-consequence followthrough](reports/lattice-finite-consequence-research-2026-09-16.md)
+completes a further P1-1 -> P1-3 -> P1-2 allocation and P1-4 review. It obtains
+four-orbit ordering and a physical spin-response selection rule, then completes
+the bounded inquiry without numerical selection. The next unit should address
+a distinct missing physical premise, such as nonflat energies or microscopic
+correspondence, or pursue another justified mechanism. Repeating flat-only
+checks will not settle those questions. Historical-program transfer and
+autonomous numerically useful construction remain open. Neither exhaustive
+nonflat analysis nor complete analytic TQFT proof is a submission gate. Keep
+the reviewed size domain and test/production resource distinction; numerical
+methods owns qualified study representations, sizes and measurements. Review
+the existing positive-cup interpretation with theory before using this input
+for a mechanically predicted target comparison; its current inapplicability
+does not invalidate the category or block construction research.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
@@ -496,7 +502,7 @@ refutation or a reason to require complete analytic proof.
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: numerical receiving | Finite MPS method `5194f114` passes [receiving](reports/finite-mps-fullchain-receiving-2026-09-16.md). Review later completed benchmark/C/convergence/research increments separately. | Only the finite method is accepted. Numerical methods owns solver/convergence/resource development and its benchmark priority; full-chain owns public joins and feedback. DMRG does not block lattice research or ED. C remains a minimal job tool. |
+| Parallel P1: numerical receiving | Finite MPS method `5194f114` passes [receiving](reports/finite-mps-fullchain-receiving-2026-09-16.md). Continue full-chain research while the numerical owner closes representative ED evidence, develops DMRG and qualifies ED/DMRG research choices; receive its completed delivery at that boundary. | Only the finite method is accepted. Numerical methods owns solver/convergence/resource development and its benchmark priority; full-chain owns public joins and feedback. DMRG does not block lattice research or ED. C remains a minimal job tool. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |

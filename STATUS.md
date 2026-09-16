@@ -104,17 +104,20 @@ measurement or phase conclusion is inferred.
 The existing physical action tool also accepts saved JSON state arrays through
 each role's resource reader. Affected controls, runtime composition and actual
 100-factor sparse-column receiving pass without a full matrix or eigensolve.
-The [microscopic followthrough](docs/reports/lattice-microscopic-followthrough-2026-09-16.md)
-uses the complete A1 level 2 input in six real roles and two independent
-check/feedback rounds. Literature-informed four-state spin-orbital construction
-advances to physical projection and restricted flat-sector spectral arguments.
-The lattice proposer responds to all 35/33 respective check rows and pauses
-without numerical selection; unrestricted flux ordering and the physical phase
-remain open. The six original role records reopen on the combined consumer,
-preserving all 2,133 evidence files.
-This demonstrates consequential within-inquiry revision, not historical-program
-transfer, a new construction framework or whole-chain numerical E2E. No
-additional symbolic platform or scheduler is introduced.
+The [A1 level 2 microscopic inquiry](docs/reports/lattice-microscopic-followthrough-2026-09-16.md)
+and its [finite-consequence followthrough](docs/reports/lattice-finite-consequence-research-2026-09-16.md)
+develop the literature-informed four-state spin-orbital construction through
+physical projection, restricted spectra and spin response. The latest five-role
+allocation completes two checks and feedback on all 33/40 respective rows.
+All four flat orbits of one 3x3 physical model are compared at `J=1` and chiral
+couplings `-1/10`, `0`, `+1/10`; the lower inter-holonomy level is invisible to
+local spin response at the two nonzero couplings. The periodic orbit is
+excluded from the full ground state at all three couplings, while the other
+1,020 orbit energies, full-space gap and TQFT correspondence remain unresolved. Original receiving
+preserves all 2,468 evidence files. The lattice proposer completes this bounded
+inquiry without numerical selection. This establishes consequential reasoning
+reuse, not historical-program transfer, a new constructor or whole-chain
+numerical E2E. No additional symbolic platform or scheduler is introduced.
 
 The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
 closes four actual Fibonacci research allocations: 13 unique role sessions,

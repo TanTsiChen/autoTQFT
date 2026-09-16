@@ -594,8 +594,12 @@ canonical HNF. Unit elimination and whole-equation content division preserve
 the complete integer solution set. A lifted free-coordinate basis is normalized
 once when necessary; a residual with no unit falls back to standard FLINT
 row-HNF of `[M | I]`. Independent rank, annihilation, HNF and saturation checks
-remain. Rational nullspaces with cleared denominators cannot substitute for
-the full integer kernel.
+remain. After HNF independence and exact annihilation establish a rational
+rank upper bound, a matching finite-prime rank lower bound closes the rank
+proof; otherwise the complete sparse rational Gauss-Jordan check runs. This
+is an exact certificate condition, not probabilistic rank or sampled equations.
+Rational nullspaces with cleared denominators cannot substitute for the full
+integer kernel.
 
 `identity.complete_scalar` keeps full nonzero-support/gauge and relabeling
 accounting. Its selected Python domains and independent native checks are

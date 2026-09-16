@@ -233,7 +233,13 @@ def _integer_kernel_controls():
     controls.append(tall)
     for matrix in controls:
         original = copy.deepcopy(matrix)
-        assert CGL.canonical_saturated_left_kernel(matrix) == _smith_kernel(matrix)
+        expected = _smith_kernel(matrix)
+        assert CGL.canonical_saturated_left_kernel(matrix) == expected
+        if expected:
+            for mutation in (expected[:-1], [[2*x for x in expected[0]], *expected[1:]],
+                             [*expected, [0]*len(matrix)]):
+                rejects(lambda: CGL.validate_canonical_saturated_left_kernel(matrix, mutation),
+                        "incomplete, nonprimitive or dependent kernel")
         assert matrix == original
     for invalid in (None, [1, 2], [[1], [1, 2]], [[True]], [[1.0]]):
         rejects(lambda: CGL.integer_left_kernel_candidate(invalid), "invalid integer matrix")
@@ -302,15 +308,31 @@ def _integer_kernel_controls():
     assert [(phase, state) for phase, state, _ in events] == [
         ("UNIT_PIVOT_KERNEL", "STARTED"), ("UNIT_PIVOT_KERNEL", "RETURNED"),
         ("GRAPH_LATTICE_HNF", "STARTED"), ("GRAPH_LATTICE_HNF", "FAILED")]
-    # Checking the supplied basis must not invoke the producer, and its rank
-    # calculation must remain sparse Gauss-Jordan, not native dense HNF/RREF.
+    # A matching modular lower bound plus independent annihilating HNF rows
+    # proves exact rank without rational elimination or invoking the producer.
+    from sympy import isprime
+    assert isprime(65521)
+    with patch.object(CGL, "integer_left_kernel_candidate", side_effect=AssertionError("producer called")), \
+         patch.object(DomainMatrix, "rref", side_effect=AssertionError("rational rank repeated")):
+        assert CGL.validate_canonical_saturated_left_kernel(matrix, expected) == expected
+    # Rank loss at the selected prime is never a nullity certificate. Retain
+    # full sparse Gauss-Jordan as fallback, distinct from native dense HNF/RREF.
     rref = DomainMatrix.rref
+    fallback_calls = []
     def sparse_rref(self, *, method):
         assert self.rep.fmt == "sparse" and method == "GJ"
+        fallback_calls.append(self.shape)
         return rref(self, method=method)
     with patch.object(CGL, "integer_left_kernel_candidate", side_effect=AssertionError("producer called")), \
          patch.object(DomainMatrix, "rref", sparse_rref):
-        assert CGL.validate_canonical_saturated_left_kernel(matrix, expected) == expected
+        for ramified in ([[65521], [0]], [[65521, 0], [0, 1], [0, 0]]):
+            basis = _smith_kernel(ramified)
+            assert CGL.validate_canonical_saturated_left_kernel(ramified, basis) == basis
+        assert fallback_calls == [(2, 1), (3, 2)]
+        rejects(lambda: CGL.validate_canonical_saturated_left_kernel(
+            [[65521], [0]], [[1, 0], [0, 1]]), "modular rank loss cannot hide nonannihilation")
+        rejects(lambda: CGL.validate_canonical_saturated_left_kernel(
+            [[0], [0]], [[1, 0]]), "incomplete kernel despite exact modular rank", "wrong rank")
 
 
 def _hnf_support_controls():

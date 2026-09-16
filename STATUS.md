@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **559 executable files /251,529 lines**: 165 live-core
-/62,874, 393 claim-scoped /188,538 and one historical /117.
+The last qualified source has **558 executable files /251,483 lines**: 165 live-core
+/62,874, 392 claim-scoped /188,492 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -53,6 +53,9 @@ Main-slice and atlas F batches now share their materialization/checking owner,
 preserving every sibling, origin and emptiness/coverage distinction. Seven
 whole cases agree with the preceding source; the cut removes 105 lines but
 does not retire the generic enumeration consumer or demonstrate a speedup.
+The pointed test-only native manifest driver is retired; all 37 full inputs
+and native outcomes agree, with the unchanged verifier and Python-owned
+denominator. No mathematical oracle or completed evidence is removed.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped
@@ -66,6 +69,14 @@ solver speedup, whole-search cost reduction or model utility. Public read
 qualification preserves 12 complete inputs and 156 original files
 /213,308,783 bytes through actual lattice consumers. Local issue repairs do
 not close remote issues or broaden scientific profiles.
+The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
+it matches the upper bound proved by full HNF independence and annihilation;
+otherwise complete rational elimination remains. Saturation and all support
+strata are still checked. Three full public paths preserve exact scientific
+outputs and all 39 original files; rational rank calls fall from 10/10/20 to
+zero. The single matched D(S3) whole-path observation changes from 110.941 to
+104.443 seconds, not a general or median speedup claim. Complete native-domain,
+independent C7 and ordinary G0/G1 checks pass.
 
 Fresh public Rep(D_n), n=3..12, and D(S3) retain their already-computed
 fusion injections and candidate positive coordinate metrics, with explicit
@@ -87,8 +98,10 @@ children retain every one of their eleven channels, complete unchanged
 N/F/R and identity; exact weighted F/R, independent native metric and actual
 lattice-reader checks pass. Older child records remain unchanged and unenriched.
 This propagation increment is sender-qualified, separately pending receiving
-acceptance. Its source/tests add 116 lines, so the combined batch is a net
-11-line increase, not material whole-repository contraction.
+acceptance. Its source/tests add 116 lines. Including the native F-batch cut,
+pointed-driver retirement and rank-check controls, the current continuation
+removes one file /35 net lines: useful scoped work, but not material progress
+toward the whole-repository size ceiling.
 
 Current reference comparisons read the three original source universes through
 the existing policy/source owners, without an intermediate frozen-scope report.

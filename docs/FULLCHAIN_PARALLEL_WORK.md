@@ -211,7 +211,7 @@ supplied witness's candidate status. It does not replace an identity-metric
 physical profile, qualify ribbon/physical actions or establish construction
 usefulness.
 
-Fresh full-subcategory search now also carries the parent's supplied
+Theory delivery `19ef4289` additionally makes fresh full-subcategory search carry the parent's supplied
 group/module and optional fusion-basis data into the selected original-gauge
 child. The same delivery report records complete parent/channel checks,
 unchanged child N/F/R and identity, independent metric checks and actual

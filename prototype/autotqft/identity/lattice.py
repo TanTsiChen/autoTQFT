@@ -156,20 +156,20 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     if basis and basis_width != support_size:
         raise ValueError("gauge-character basis has the wrong ambient dimension")
 
-    matrix_dm = _domain_matrix(matrix, support_size, gauge_dimension)
-    # Explicit sparse Gauss-Jordan is a different algorithm from the native
-    # HNF producer, even when installing python-flint changes SymPy's default
-    # dense matrix backend. Scalar field operations remain exact.
-    expected_rank = support_size - len(
-        matrix_dm.to_sparse().rref(method="GJ")[1])
-    if len(basis) != expected_rank:
-        raise ValueError("gauge-character basis has the wrong rank")
-    if not basis:
-        return basis
-    if not _is_row_hnf(basis):
+    if basis and not _is_row_hnf(basis):
         raise ValueError("gauge-character basis is not canonical row-Hermite")
-
     _validate_sparse_left_annihilation(matrix, basis, gauge_dimension)
+
+    # HNF proves the supplied r rows independent and B*M=0 gives
+    # rank_Q(M) <= m-r. Reduction modulo a prime gives a lower bound. Equality
+    # closes the exact rank proof, not a probabilistic estimate. A bad prime
+    # or incomplete basis still goes through the full rational calculation.
+    if _rank_mod_prime(matrix, 65521) != support_size - len(basis):
+        matrix_dm = _domain_matrix(matrix, support_size, gauge_dimension)
+        expected_rank = support_size - len(
+            matrix_dm.to_sparse().rref(method="GJ")[1])
+        if len(basis) != expected_rank:
+            raise ValueError("gauge-character basis has the wrong rank")
     _validate_saturated_row_lattice(basis)
     return basis
 

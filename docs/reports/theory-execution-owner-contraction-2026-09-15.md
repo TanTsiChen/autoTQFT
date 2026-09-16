@@ -829,7 +829,60 @@ The captured before/after runs take **7.63 /7.44 seconds**, with zero swaps;
 these are correctness comparisons, not evidence of a speedup.
 
 Static reference review finds no remaining current consumer or source closure
-of the deleted test driver. The change removes **one executable file /70 net
+of the deleted test driver. The change removes **one executable file /68 net
 lines** and no mathematical capability. The larger generic enumeration and
 coverage/result ownership remains open; this small retirement cannot close
 whole-repository P1-R.
+
+## Exact modular rank bound in the complete SP2 consumer
+
+Work `WORK/theory-modular-rank-BF1pteMl` freezes `19ef4289` and changes only
+the existing Python integer-kernel checker plus its controls. For an integer
+exponent matrix M with m rows and a supplied r-row basis B, row-HNF proves B
+independent and the complete exact product B M = 0 proves
+rank_Q(M) <= m-r. A nonzero minor modulo the prime 65521 remains nonzero over
+Q, so rank_mod_p(M) = m-r closes the exact rank proof. A smaller modular rank
+never establishes nullity: the original full sparse rational Gauss-Jordan
+check remains the fallback. Saturation and every support stratum remain
+required. No randomness, equation clipping, new dependency, cache, schema,
+current-code lock or Julia-verifier replacement is introduced.
+
+Existing exhaustive and seeded integer-matrix controls compare against the
+Smith-decomposition oracle. Every nonempty correct kernel additionally faces
+missing-row, nonprimitive and dependent-row mutations. Explicit prime-divisible
+matrices exercise rational fallback; a modular rank drop cannot hide failure
+to annihilate. Native independent saturation controls pass in 1.85 seconds.
+
+The matched complete public paths include construction, qualified N/F/R
+verification, SP2, retention, export and actual lattice-task/worker reads:
+
+| Complete path | Before (seconds) | After (seconds) | Rational rank calls |
+| --- | ---: | ---: | ---: |
+| Rep(D3) | 0.223556 | 0.224694 | 10 -> 0 |
+| Rep(D10) | 11.362847 | 11.054857 | 10 -> 0 |
+| D(S3) | 110.941083 | 104.443290 | 20 -> 0 |
+
+The whole driver takes 123.15 /116.20 seconds, peak RSS
+2,161,229,824 /2,045,329,408 bytes, with zero swaps. These are single matched
+observations, not stable median or general search-speed estimates. All three
+SPECs, verification kernels and identity kernels remain byte-identical; full
+category, construction, convention and physical-interpretation outputs agree.
+The current reader reopens all three preceding results unchanged: 39 original
+files /72,165,924 bytes. This comparison takes 8.48 seconds.
+
+Complete F-only and qualified phase/rational/quadratic-native domain controls
+pass in **487.53 seconds**, peak RSS 6,417,219,584 bytes. Independent C7's full
+minimizer-fibre, relabel/gauge, saturation, scope and primary-poison controls
+pass in **175.21 seconds**, peak RSS 1,717,682,176 bytes. Both have zero swaps;
+the separate C7 worker and its passive watcher are closed. Ordinary G0/G1
+passes in **333.34 seconds**, peak RSS 2,679,947,264 bytes and zero swaps.
+Its frozen production code matches the current owner; the later test-only
+pointed-driver retirement has its own complete comparison above and final
+current-tree structural/privacy checks. The gate worker and its sole passive
+watcher are also closed. This closes the selected mathematical optimization,
+not broader model usefulness or whole-repository P1-R.
+The rank checker has no net source growth; its additional adverse controls
+add 22 executable lines. Combined with the test-driver retirement, current
+source has 558 executable files /251,483 lines, 46 fewer lines than `19ef4289`.
+The earlier ledger's 70-line retirement estimate is corrected to the measured
+68-line removal; no proof or input count changes.

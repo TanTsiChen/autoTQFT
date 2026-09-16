@@ -109,7 +109,7 @@ metric experiment or treating it as a universal release prerequisite.
 
 ## Full-subcategory propagation through the existing public search
 
-Work `WORK/theory-child-basis-NCeTRZWC` addresses an actual handoff gap: the
+Delivery `19ef4289`, qualified in `WORK/theory-child-basis-NCeTRZWC`, addresses an actual handoff gap: the
 public full-subcategory route retained N/F/R but dropped the original parent's
 available representation modules and fusion bases. The existing parameter and
 construction owners now optionally carry that supplied input and restrict it

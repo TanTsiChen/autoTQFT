@@ -778,3 +778,32 @@ historical /117. The own worker/watcher are closed; no R4 enumeration, model
 allocation, DB rewrite or remote mutation occurs. Remaining native one-ring
 coverage/classifier/result orchestration still needs a whole-consumer cutover;
 this single accounting retirement does not close physical P1-R.
+
+## One native F-batch consumer for main-slice and atlas returns
+
+Work `WORK/theory-fusion-batch-62z0LlD0` freezes baseline `5345dbbd` and an
+isolated candidate containing only the runner change. It replaces two copies
+of F-table materialization, checking, positive-parent retention and NOCAT early
+return, plus duplicate disposition accounting, inside the existing runner.
+All siblings are materialized before an existential stop; duplicate coordinate
+tables retain their distinct origins. No solver, verifier, coverage, quotient,
+classifier, progress protocol, result format or historical reader is replaced.
+This is **105 fewer executable lines**, no file retirement or Python cutover.
+
+The complete seven-case comparison covers rank one, the full Vec(Z2) atlas,
+supplied F, supplied F/R, invalid N, unsupported multiplicity and invalid
+coverage settings. All **33 JSON documents /36,984 normalized comparison bytes**
+agree. Only operational timing/environment fields are excluded from that
+comparison; complete raw outputs remain. Baseline takes **161.24 seconds**
+with peak RSS 2,031,435,776 bytes; candidate takes **160.99 seconds**, peak RSS
+2,050,113,536 bytes. There is no demonstrated speed improvement.
+
+Actual NOCAT controls cover direct empty proofs, complete positive siblings,
+both query roles and the Python return boundary in **62.76 seconds**. Rank-one independent replay
+and supplied-data guards pass in **146.43 seconds**; complete Vec(Z2) C8,
+per-parent R coverage and both exact quotients pass in **107.46 seconds**.
+Both retain their adverse controls. G0/G1 passes in **340.39 seconds**, peak RSS
+2,689,515,520 bytes and zero swaps. The complete logs remain under the work key;
+the completed worker and its passive watcher are closed. Whole native coverage/result
+ownership and physical P1-R remain open; this unit does not retire unique
+direct F-emptiness or independent mathematics.

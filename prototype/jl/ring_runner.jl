@@ -197,6 +197,61 @@ function main(specpath, outdir)
     # verifier and are never written to an artifact; a fresh replay rebuilds
     # them from every parent specification.
     verified_fusion_parents = Dict{Int,Any}()
+    function check_fusion_batch(solutions, atlas, stem, query, origin_prefix, elapsed)
+        # Main-slice and atlas returns have one materialization/check boundary.
+        # Persist every sibling before an existential counterexample may stop
+        # verification. Origins remain occurrences, even for identical tables.
+        origins = atlas isa Solve.FullIdealAtlasSolved ? atlas.origins : nothing
+        materialization_origins = origins === nothing ? string.(eachindex(solutions)) :
+            producer_materialization_origins(origins)
+        paths = String[]
+        for (k, ft) in enumerate(solutions)
+            path = joinpath(outdir, "$(stem)_$(ring)_$k.json")
+            Solve.emit_spec(labels, unit, Nd, ft, path; ring = ring,
+                            cat = stem == "atlas" ? "atlas_$k" : "$k")
+            push!(paths, path)
+        end
+        if request_nocat_audit
+            record_nocat(query, [Dict(
+                "origin_id" => "$origin_prefix/$(materialization_origins[k])",
+                "path" => basename(path)) for (k, path) in enumerate(paths)])
+        end
+        res["f_classes"] = Any[]
+        empty!(verified_fusion_parents)
+        certified_count = 0
+        for (k, path) in enumerate(paths)
+            prepared = Solve.Verify._prepare_scalar_fusion_parent(path)
+            verdict = prepared.verdict
+            if verdict[1] == :PROVED
+                certified_count += 1
+                verified_fusion_parents[k] = prepared.parent
+            end
+            row = Dict{String,Any}(
+                "k" => k, "spec" => basename(path),
+                "verdict" => String(verdict[1]), "detail" => verdict[2])
+            origins === nothing || (row["chart_leaf"] = origins[k])
+            push!(res["f_classes"], row)
+            if request_nocat_audit && verdict[1] == :PROVED
+                # One exact positive refutes NOCAT, not an F-coverage claim.
+                res["pentagon"] = Dict(
+                    "status" => "COUNTEREXAMPLE", "n_solutions" => length(solutions),
+                    "n_checked" => k, "n_certified" => certified_count,
+                    "seconds" => round(elapsed, digits = 2),
+                    "solver_evidence" => outcome.evidence,
+                    "counterexample_spec" => basename(path))
+                return certified_count, true
+            end
+        end
+        certified_count, false
+    end
+    function fusion_accounting()
+        verdicts = [String(row["verdict"]) for row in res["f_classes"]]
+        Dict{String,Any}(
+            "total" => length(verdicts),
+            "proved" => count(==("PROVED"), verdicts),
+            "disproved" => count(==("DISPROVED"), verdicts),
+            "unresolved" => count(v -> !(v in ("PROVED", "DISPROVED")), verdicts))
+    end
     if haveF
         tv = @elapsed prepared =
             Solve.Verify._prepare_scalar_fusion_parent(specpath)
@@ -353,76 +408,11 @@ function main(specpath, outdir)
         end
         outcome isa Solve.PentagonSolved || error("unknown pentagon outcome $(typeof(outcome))")
         sols = outcome.solutions
-        materialized_solution_paths = nothing
-        if request_nocat_audit
-            materialized_solution_paths = String[]
-            materialized_rows = Any[]
-            precomputed_materialization_origins =
-                precomputed_atlas isa Solve.FullIdealAtlasSolved ?
-                producer_materialization_origins(
-                    precomputed_atlas.origins) : String[]
-            origin_prefix =
-                solution_query == "find_one_presentation" ?
-                "main-slice" : "empty-fallback-atlas"
-            for (k, ft) in enumerate(sols)
-                p = joinpath(outdir, "solved_$(ring)_$k.json")
-                Solve.emit_spec(
-                    labels, unit, Nd, ft, p; ring = ring, cat = "$k")
-                push!(materialized_solution_paths, p)
-                materialization_origin =
-                    precomputed_atlas isa Solve.FullIdealAtlasSolved ?
-                    precomputed_materialization_origins[k] : "$k"
-                push!(materialized_rows, Dict(
-                    "origin_id" => "$origin_prefix/$materialization_origin",
-                    "path" => basename(p)))
-            end
-            record_nocat(solution_query, materialized_rows)
-        end
-        ncert = 0
-        nchecked = 0
-        for (k, ft) in enumerate(sols)
-            p = if materialized_solution_paths === nothing
-                path = joinpath(outdir, "solved_$(ring)_$k.json")
-                Solve.emit_spec(
-                    labels, unit, Nd, ft, path; ring = ring, cat = "$k")
-                path
-            else
-                materialized_solution_paths[k]
-            end
-            prepared =
-                Solve.Verify._prepare_scalar_fusion_parent(p)
-            v = prepared.verdict
-            nchecked += 1
-            ncert += (v[1] == :PROVED ? 1 : 0)
-            v[1] == :PROVED &&
-                (verified_fusion_parents[k] =
-                    prepared.parent)
-            row = Dict{String,Any}(
-                "k" => k, "spec" => basename(p),
-                "verdict" => String(v[1]),
-                "detail" => v[2])
-            precomputed_atlas isa
-                Solve.FullIdealAtlasSolved &&
-                (row["chart_leaf"] =
-                    precomputed_atlas.origins[k])
-            push!(res["f_classes"], row)
-            if request_nocat_audit && v[1] == :PROVED
-                # C4 audits the historical proposition "there exists no fusion
-                # category with this N".  One independently exact-verified
-                # F-table is therefore a complete refutation of that proposition.
-                # It is deliberately not a completeness claim about all F tables,
-                # and no hexagon work or production ingestion follows.
-                res["pentagon"] = Dict(
-                    "status" => "COUNTEREXAMPLE",
-                    "n_solutions" => length(sols),
-                    "n_checked" => nchecked,
-                    "n_certified" => ncert,
-                    "seconds" => round(ts, digits = 2),
-                    "solver_evidence" => outcome.evidence,
-                    "counterexample_spec" => basename(p))
-                return emit("COUNTEREXAMPLE")
-            end
-        end
+        origin_prefix = solution_query == "find_one_presentation" ?
+                        "main-slice" : "empty-fallback-atlas"
+        ncert, counterexample = check_fusion_batch(
+            sols, precomputed_atlas, "solved", solution_query, origin_prefix, ts)
+        counterexample && return emit("COUNTEREXAMPLE")
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2),
                                "solver_evidence" => outcome.evidence)
@@ -523,12 +513,7 @@ function main(specpath, outdir)
         end
         # R4 remains deliberately local.  Global coverage is a separate
         # certificate below and never follows from this projection alone.
-        verdicts = String[String(r["verdict"]) for r in res["f_classes"]]
-        accounting = Dict{String,Any}(
-            "total" => length(verdicts),
-            "proved" => count(==("PROVED"), verdicts),
-            "disproved" => count(==("DISPROVED"), verdicts),
-            "unresolved" => count(v -> !(v in ("PROVED", "DISPROVED")), verdicts))
+        accounting = fusion_accounting()
         coverage = Dict{String,Any}(
             "scope" => "all_nondegenerate_gauge_orbits",
             "certified" => false, "route" => "main_slice_only",
@@ -597,104 +582,14 @@ function main(specpath, outdir)
                 else
                     sols = atlas.solutions
                     atlas_origins = atlas.origins
-                    atlas_solution_paths = nothing
-                    if request_nocat_audit
-                        atlas_solution_paths = String[]
-                        atlas_materialized_rows = Any[]
-                        atlas_materialization_origins =
-                            producer_materialization_origins(atlas.origins)
-                        for (k, ft) in enumerate(sols)
-                            p = joinpath(
-                                outdir,
-                                "atlas_$(ring)_$k.json")
-                            Solve.emit_spec(
-                                labels, unit, Nd, ft, p;
-                                ring = ring,
-                                cat = "atlas_$k")
-                            push!(atlas_solution_paths, p)
-                            push!(atlas_materialized_rows, Dict(
-                                "origin_id" => "full-ideal-atlas/" *
-                                    atlas_materialization_origins[k],
-                                "path" => basename(p)))
-                        end
-                        record_nocat(
-                            "propose_empty_domain_certificate", atlas_materialized_rows)
-                    end
-                    res["f_classes"] = Any[]
-                    empty!(verified_fusion_parents)
-                    ncert = 0
-                    nchecked = 0
-                    for (k, ft) in enumerate(sols)
-                        p = if atlas_solution_paths === nothing
-                            path = joinpath(
-                                outdir,
-                                "atlas_$(ring)_$k.json")
-                            Solve.emit_spec(
-                                labels, unit, Nd, ft, path;
-                                ring = ring,
-                                cat = "atlas_$k")
-                            path
-                        else
-                            atlas_solution_paths[k]
-                        end
-                        prepared =
-                            Solve.Verify._prepare_scalar_fusion_parent(p)
-                        verdict = prepared.verdict
-                        nchecked += 1
-                        ncert +=
-                            verdict[1] == :PROVED ? 1 : 0
-                        verdict[1] == :PROVED &&
-                            (verified_fusion_parents[k] =
-                                prepared.parent)
-                        push!(
-                            res["f_classes"],
-                            Dict(
-                                "k" => k,
-                                "spec" => basename(p),
-                                "verdict" =>
-                                    String(verdict[1]),
-                                "detail" => verdict[2],
-                                "chart_leaf" =>
-                                    atlas.origins[k]))
-                        if request_nocat_audit &&
-                           verdict[1] == :PROVED
-                            res["pentagon"] =
-                                Dict(
-                                    "status" =>
-                                        "COUNTEREXAMPLE",
-                                    "n_solutions" =>
-                                        length(sols),
-                                    "n_checked" => nchecked,
-                                    "n_certified" => ncert,
-                                    "seconds" =>
-                                        round(
-                                            ts + ta;
-                                            digits = 2),
-                                    "solver_evidence" =>
-                                        outcome.evidence,
-                                    "counterexample_spec" =>
-                                        basename(p))
-                            return emit("COUNTEREXAMPLE")
-                        end
-                    end
+                    ncert, counterexample = check_fusion_batch(
+                        sols, atlas, "atlas", "propose_empty_domain_certificate",
+                        "full-ideal-atlas", ts + ta)
+                    counterexample && return emit("COUNTEREXAMPLE")
                     res["pentagon"]["n_solutions"] =
                         length(sols)
                     res["pentagon"]["n_certified"] = ncert
-                    verdicts = String[
-                        String(row["verdict"])
-                        for row in res["f_classes"]]
-                    accounting = Dict{String,Any}(
-                        "total" => length(verdicts),
-                        "proved" =>
-                            count(==("PROVED"), verdicts),
-                        "disproved" =>
-                            count(==("DISPROVED"), verdicts),
-                        "unresolved" =>
-                            count(
-                                verdict ->
-                                    !(verdict in
-                                      ("PROVED", "DISPROVED")),
-                                verdicts))
+                    accounting = fusion_accounting()
                     coverage =
                         Solve.certify_full_ideal_child_atlas(
                             atlas, accounting)

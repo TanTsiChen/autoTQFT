@@ -788,23 +788,85 @@ experience comparison. Both comparison roles reach useful magnetic-origin
 conclusions; no general or causal improvement is established. Future research
 uses these observations as evidence, not a compulsory instruction bundle.
 
-The numerical order and receiving boundary are:
+The [informed two-dimensional follow-through](reports/numerical-2d-followthrough-2026-09-15.md)
+subsequently tests prospective field powers and support dependence. Four new
+runs, five measurements and two size comparisons pass independent review;
+an interrupted inference resumes through the existing context without repeated
+numerics. Its useful finite mechanism conclusion leaves fixed-coupling spatial
+growth and competing-order questions open. A separate developer control closes
+the observed diagnostic-cost question for one existing request: the smaller
+existing iteration allowance preserves all returned energies, first-four
+qualification and unresolved wider coverage. No new interface, algorithm or
+universal parameter value is needed. Further cost controls need an observed
+question, not a previously uncomputed size. The next scientific allocation
+should discriminate a remaining physical alternative or address a demonstrated
+scale limit, rather than repeat the now-understood field-halving pattern.
 
-| Priority/order | Owner | Concrete task and completion boundary |
+The finite ED foundations are qualified at their declared scopes: physical
+factor ordering and seven-space independent controls; dense and standard
+default/robust sparse solving; reused expansion with separate precision and
+coverage; joint ordinary charge/momentum sectors; comparable size series;
+finite local, string, entropy, MES and conditional modular measurements; and
+persistent jobs with original-state reuse. The
+[action-convention and sector-union delivery](reports/numerical-sector-comparison-review-2026-09-15.md)
+is [received](reports/numerical-union-receiving-2026-09-15.md).
+An unknown phase or unresolved spectrum on a particular request does not by
+itself reopen that implementation qualification. Numerical-owner research
+report `bf4950db` adds no production code. The subsequent shared dependency fix
+`27a38bb8` is received: base dense ED, both double native arithmetic paths and
+six original study records pass focused checks. Detailed evidence is retained
+in `numerical-development-qualification-uwk0kgs5/baseline`; this does not repeat
+the already qualified sparse methods or claim a fresh native installation.
+
+The [finite ED P1 qualification](reports/numerical-ed-p1-release-qualification-2026-09-15.md)
+closes the following developer sequence and is
+[received by the full-chain session](reports/numerical-ed-p1-receiving-2026-09-15.md)
+on the PR #41 baseline. Its actual judgment controls are distinct from an
+obligation to complete a physical model's research program. DMRG is the next
+authorized numerical-method development unit; full-chain lattice-proposer
+research continues independently through the accepted ED interface.
+
+| Priority/order | Development task | Completion boundary |
 | --- | --- | --- |
-| P0 / 1, received | Numerical development, then full-chain receiving | The action-convention increment and [numerical follow-up to the PR #40 repair](reports/numerical-sector-comparison-review-2026-09-15.md) are received through the [combined review](reports/numerical-union-receiving-2026-09-15.md), retaining the full-chain owner's original fix. All 174 affected controls and the original four-role reopening pass. Full-space versus restricted subjects, index coverage and original bindings are preserved. Publication follows qualification of the final integration commit. |
-| P1 / 2 | Numerical research agent; developers address observed defects | Select a consequential unresolved question in a two-dimensional intrinsic-order study. Reuse spectra/states; compare candidate multiplicity, splitting, exterior separation, geometry and local-order alternatives. Add sizes, sectors or perturbations only when they discriminate those alternatives. Completion is a useful scoped physical conclusion or an identified evidence limit, not compulsory confirmation of topology. |
-| P1 / 3 | Numerical research agent, with method qualification by developers when needed | Choose applicable entanglement or modular observations when they can resolve the remaining alternatives. Account for state preparation, estimator/contraction and observable-convergence costs in the actual representation. TEE, MES and S/T have distinct prerequisites; a cheaper reliable route may replace a more expensive one. Qualify a changed estimator against an appropriate small reference before relying on it. |
-| P1 / 4 | Numerical research agent; developer evaluation of claimed improvement | Reuse reviewed experience on a justified different question. Examine prospective predictions, choice/revision of experiments, interpretation of limitations and useful cost. Keep target exposure explicit and benchmark answers evaluator-side. Matched controls are needed for a claimed causal improvement, not for every ordinary use of experience. |
-| P2 / 5 | Numerical development | Introduce DMRG when a selected question needs scales or geometries ED cannot usefully reach. First qualify the same Hamiltonian, ordering, state and measurement definitions against small ED. Then examine parameter/convergence policy, intermediate output, finite-size analysis, MPS storage, Hamiltonian generality and backend suitability. Use MPS-appropriate estimators; complete torus multiplicity, ED-style MES and an identical measurement bundle are not default promises. |
+| P0 / 1, complete | Close the supported release baseline and environment | Shared SciPy base-dependency correction received. Installed base pins, dense ED with optional native backends excluded, actual float64/complex128 native startup and both standard paths against full references pass. Six completed/unfinished studies reopen without solves and preserve 642 files. The finite supported domain and known limitations below remain. Full-chain receiving and publication have their own owners. |
+| P1 / 2, complete | Audit coverage of research-judgment qualification | Existing evidence covers k/m/q, coverage-limited gaps/geometry, local alternatives, separate entanglement/modular prerequisites, revision, recovery and limited experience. A bounded evaluation selects only deliberately misleading target input and recognition of coexisting components as uncovered decisions. |
+| P1 / 3, complete | Test the uncovered decisions and repair observed causes | The actual misleading-target role preserves magnetic counterevidence. The neutral role resolves ordered and code-like components through full and charge-sector ED, local algebras and loops. A directory-name hint exposed the initial control; its evidence is preserved and a fresh neutral run passes actual-input review. Independent finite references pass all eleven retained runs and twenty measurements. No permanent role instruction or new algorithm was needed; no general or causal improvement is claimed. |
+| P1 / 4, reviewed; no extension required | Extend only a path blocking a selected request | Existing tools suffice for these controls. The three concrete limits below remain explicit; no unneeded gate/transport/fitting extension is introduced. A future selected request must demonstrate the needed operation before adding and independently qualifying the smallest generic extension. |
+| P1 / 5, received locally | Qualify and deliver the actual increment | Fresh base install, real/complex native startup, 175 affected Python tests, sixteen DSH controls and G0/G1 pass at the owner baseline. The full-chain consumer receives five original role records without solves and preserves 547 files, including interrupted/restored research. The report supplies actual scope, evidence and limits; remote publication remains separate. |
+| P2 / 6, next authorized | Introduce DMRG through the ED boundary | Begin with identical Hamiltonians, chain ordering and observables against small ED using a maintained backend. Then qualify bond-dimension/truncation and sweep policy, intermediate convergence review and later parameter changes, finite-size versus finite-bond analysis, MPS storage, general Hamiltonian support and the numerical agent's method-specific judgments. Energy, state and observable convergence remain distinct. Complete torus multiplicity, ED-style MES and one common measurement bundle are not default promises. |
 
-Steps 2 and 3 are the research agent's scientific work; developers do not
-prescribe a universal experiment sequence. They maintain correct tools and
-qualify changes exposed by that work. Step 4 studies physical judgment and
-useful transfer, not eigenalgorithm invention or automatic instruction growth.
-The [measurement design](design/first-round-numerical-protocol.md#cost-of-topological-measurements)
-owns the ED/MPS feasibility distinctions. A development defect that invalidates
-current evidence takes priority over additional scientific measurements.
+Step 4's concrete capability limits are:
+
+- `observables.compressed_unitary_action` supports physical factor
+  permutations, including transformed coordinates outside the source sector.
+  General parity-even local-gate expansion on compressed coordinates is not
+  implemented. A future consumer must retain that physical leakage instead
+  of silently projecting the action into the original sector.
+- `numerical_program.measure` accepts retained sector unions for local,
+  entanglement and physical-action measurements, but ordered parameter
+  transport/grids currently require individual retained frames. A selected
+  path spanning a union needs qualified physical-frame assembly and source
+  joins; no new eigensolver is implied. Chern remains optional scientific scope.
+- `finite_size.assess` supports declared inverse-power interval models with
+  remainder and range checks. It is not a general scaling-model selector.
+  An exponential, logarithmic or other correction needs a justified selected
+  use and qualified analysis before being added. Few sizes, incompatible
+  geometries or an unknown asymptotic law can require retaining raw comparisons
+  rather than implementing another fit.
+
+The research agent's own backlog remains separate: choose a consequential
+physical uncertainty, select discriminating experiments and applicable
+measurements, inspect the output, and revise or freeze a scoped conclusion.
+Fixed-coupling growth, competing-order checks, an applicable modular operation
+or reuse of experience may be useful research questions. They become a
+development test only with an explicit capability or failure being evaluated.
+No universally successful phase classifier, exhaustive MES search or generic
+microscopic F/R extractor is a finite ED release promise. The
+[measurement design](design/first-round-numerical-protocol.md#cost-of-topological-measurements)
+owns ED/MPS feasibility distinctions. Any observed defect invalidating current
+evidence takes priority over further studies. Cost and memory refinements
+follow an observed discrepancy; the completed single-request iteration
+comparison does not justify another default-tuning campaign.
 
 Qualify changed implementations with small complete references and selected
 representative larger calculations. Ordinary new sizes use the qualified path

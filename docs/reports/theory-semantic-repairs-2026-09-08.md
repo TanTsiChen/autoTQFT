@@ -78,3 +78,36 @@ A read-only issue review also finds issue 25's core classification repair
 already present in local commit `e6658d453`; it is not reimplemented. The nine
 remote open issues retain their shared status. Local qualification does not
 close an issue or authorize a remote comment/publication.
+
+## Follow-up: current controls and independence descriptions, 2026-09-15
+
+Issue 13's remaining stale docstring is corrected: the primary complete
+based-ring fibre search uses minimum-domain backtracking, the distinct second
+implementation uses fixed-order backtracking, and both use necessary prefix
+constraints followed by a complete tensor check at surviving leaves. Neither
+materializes every full bijection. Distinct implementations are not described
+as an unpruned second algorithm. No mathematical operation, schema, identity or
+assurance policy changes. The existing full-fibre controls pass, including all
+two Z3 and six V4 automorphisms, the empty Z4/V4 fibre, independent brute-force
+controls and malformed-input rejection.
+
+For issue 28, the existing boundary entry now describes all surviving exact-GB
+strategies, including mstd batches 8/4 and the localized M1 route. The latter
+retains every transported nonzero condition, denominator/inverse and complete
+reconstruction premise; no arbitrary coordinate is assumed invertible. The
+existing registry test compares the actual explicit Julia strategy tuple
+(including its literal alias) with the registered source tokens, and detects
+each individual omitted member. It does not parse arbitrary source semantics
+or claim a complete inventory of every future numeric constant. The retired
+Z5/Z14 seed-slot execution is not restored merely to match the old issue;
+its original plans, failed-slot interpretation and evidence remain. The full
+registry test passes. Solver defaults, algorithms and result bytes are unchanged.
+
+This is narrow maintenance alongside contraction, not another qualification of
+every listed solver strategy. Issue 29 still needs its actual L0 consumer
+review: the current plan digest binds runtime while subtree identities describe
+the stable mathematical partition. This batch neither loosens attempt reuse
+nor introduces new plan hashes. Issue 21's current driver already separates
+stdout controls from stderr/native output; its historical report is not a
+reason to duplicate that implementation, but complete flush/fault evidence still
+needs reconciliation before shared closure. No remote issue state is changed.

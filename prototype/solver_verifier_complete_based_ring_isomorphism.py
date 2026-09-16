@@ -1,9 +1,13 @@
 """Complete exact unit/dual-preserving based-ring isomorphism fibre.
 
-The primary path uses constraint backtracking.  A separate implementation in
-``solver_verifier_complete_based_ring_isomorphism_independent`` exhausts all
-colour-block bijections.  Exact agreement is required; neither modular-data
-agreement nor a based-ring isomorphism is promoted to category equivalence.
+The primary path uses minimum-domain constraint backtracking. The separate
+``solver_verifier_complete_based_ring_isomorphism_independent`` implementation
+uses fixed-order backtracking, necessary partial-assignment constraints and a
+complete tensor check at surviving leaves. Both compute the entire fibre;
+neither materializes every colour-block bijection. Exact agreement is required,
+but this is distinct implementation evidence, not an unpruned second algorithm.
+Neither modular-data agreement nor a based-ring isomorphism is promoted to
+category equivalence.
 """
 
 from __future__ import annotations

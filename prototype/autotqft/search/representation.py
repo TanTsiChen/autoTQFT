@@ -153,8 +153,7 @@ class RepresentationConstructor:
                       "rank": len(spec["labels"]), "symmetric_braiding": True}
         elif self._s4:
             mode = parameter["body"]["construction"]
-            spec = REP.symmetric_four(construction=mode)
-            data = None
+            spec, data = REP.symmetric_four(construction=mode, with_construction_data=True)
             checks = {"construction": mode, "rank": len(spec["labels"])}
         else:
             spec, data = REP.double_s3(with_construction_data=True)

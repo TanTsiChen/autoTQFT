@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,178 lines**: 165 live-core
-/62,906, 391 claim-scoped /187,155 and one historical /117.
+The last qualified source has **557 executable files /250,223 lines**: 165 live-core
+/62,921, 391 claim-scoped /187,185 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -230,15 +230,16 @@ The [construction and receiving evidence](docs/reports/theory-control-owner-cont
 and [source comparison](docs/reports/source-question-admission-audit-2026-09-11.md)
 retain complete coordinates, exact negatives and scope. These overlapping
 presentation counts are not a deduplicated DB size or a family census.
-The S4 public integration reuses the existing constructors and shared worker;
-it does not add a family framework, physical symmetry witness or optional
-group/module data not already supplied by those constructors. Both complete
-SPECs and SP2 kernels match the original records; all 70 original files remain
-unchanged. The [public-path qualification](docs/reports/bounded-structural-selection-2026-09-13.md#s4-ring-complete-tensor-constructions-through-the-public-proposer)
-passes complete independent C6 and ordinary G0/G1. This is method access,
-not a new model experiment, novel category or receiving-owner acceptance.
-Its 59 added executable lines leave this batch 108 lines smaller overall,
-without retiring another file or approaching the whole P1-R ceiling.
+The S4 public integration reuses the existing constructors and shared worker.
+The [public-path qualification](docs/reports/bounded-structural-selection-2026-09-13.md#s4-ring-complete-tensor-constructions-through-the-public-proposer)
+preserves both complete SPECs and SP2 kernels. The subsequent optional
+[group/module delivery](docs/reports/theory-representation-basis-delivery-2026-09-15.md#ordinary-s4-group-and-module-delivery)
+retains the ordinary constructor's 24 group elements and five exact modules;
+the coherent variant does not acquire an incorrect ordinary group action.
+All 96 original files remain unchanged, including old S4 records without this
+metadata. Actual lattice reads and independent C6 pass. No S4 fusion metric,
+physical symmetry, new model result, novelty or receiving-owner acceptance
+follows. This scientific input adds code; it is not P1-R contraction.
 
 The selected S2 M3 reference has eight complete 64-N/343-F/49-R occurrences
 and six SP2 identities. All 28 pairs independently resolve: two identical

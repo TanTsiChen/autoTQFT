@@ -7,7 +7,7 @@ The optional native driver retains the independent exact matrix and pivotal
 checks alongside full legacy Rep(A4) reproduction and the S4 controls.
 """
 from decimal import Decimal
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 import argparse
 import copy
@@ -325,10 +325,40 @@ def main(*, julia=False):
             raise AssertionError("malformed or unsupported construction was accepted")
     # A second finite-group representation consumer exercises the same Reynolds
     # and basis-change mathematics in a rational nonorthonormal scalar gauge.
-    s4 = db_schema.validate_spec_v3(REP.symmetric_four())
+    s4, data = REP.symmetric_four(with_construction_data=True)
+    db_schema.validate_spec_v3(s4)
     assert [len(s4[key]) for key in ("N","F","R")] == [43,566,34]
     assert all("rat" in value for part in ("F","R") for value in s4[part].values())
-    coherent = REP.symmetric_four(construction="three-fermion-equivariantization")
+    assert data["construction"] == "ordinary_group_representations"
+    assert "fusion_basis" not in data
+    group = data["group"]
+    elements = [tuple(p) for p in group["elements"]]
+    assert len(elements) == len(set(elements)) == group["order"] == 24
+    assert set(elements) == set(permutations(range(4)))
+    assert elements[group["identity_index"]] == tuple(range(4))
+    table = group["multiplication_table"]
+    assert table == [[elements.index(tuple(left[right[i]] for i in range(4)))
+                      for right in elements] for left in elements]
+    actions, characters = {}, {}
+    for module in data["simple_modules"]:
+        label, dimension = module["label"], module["vector_space_dimension"]
+        assert "basis_grading_indices" not in module
+        matrices = [S.Matrix([[S.Rational(*x["rat"]) for x in row] for row in matrix])
+                    for matrix in module["group_action_matrices"]]
+        assert len(matrices) == 24 and all(m.shape == (dimension,dimension) for m in matrices)
+        assert matrices[group["identity_index"]] == S.eye(dimension)
+        assert all(matrices[i]*matrices[j] == matrices[table[i][j]] for i,j in product(range(24),repeat=2))
+        actions[label], characters[label] = matrices, [m.trace() for m in matrices]
+    assert list(actions) == s4["labels"]
+    assert sum(actions[a][0].rows**2 for a in actions) == 24
+    assert all(sum(x*y for x,y in zip(characters[a],characters[b])) == 24*int(a == b)
+               for a,b in product(actions,repeat=2))
+    fusion = {(a,b,c): n for a,b,c,n in s4["N"]}
+    assert all(sum(x*y*z for x,y,z in zip(characters[a],characters[b],characters[c])) ==
+               24*fusion.get((a,b,c),0) for a,b,c in product(actions,repeat=3))
+    coherent, coherent_data = REP.symmetric_four(
+        construction="three-fermion-equivariantization", with_construction_data=True)
+    assert coherent_data is None
     assert coherent["N"] == s4["N"] and coherent["F"] != s4["F"]
     for mode,document in (("representation",s4),("three-fermion-equivariantization",coherent)):
         assert REP.symmetric_four(construction=mode,stage_observer=broken_observer) == document

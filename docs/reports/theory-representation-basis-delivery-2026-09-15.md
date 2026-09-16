@@ -1,5 +1,41 @@
 # Representation splitting bases at the public category boundary
 
+## Ordinary S4 group and module delivery
+
+The later public S4 entry exposed complete N/F/R but did not retain the group
+and modules already used by its constructor. The existing serializer now
+retains all 24 permutations, their multiplication table and all five ordinary
+modules in the original exact basis. Construction still happens once. The
+coherent three-fermion construction has the same N but a different tensor
+action; it receives no fabricated ordinary-group metadata. S4 projection maps
+are not relabeled as injection/metric data. No new schema or reader is added.
+
+Frozen source is `WORK/theory-s4-modules-5mFTfasp/after-01`, based on `8070ebe5`.
+Full before/after comparison preserves all thirteen complete constructions
+and prior dihedral/S3 module records: **540,721 canonical bytes**. The S4
+controls check all 24-by-24 representation relations in every module, character
+orthogonality, completeness and every fusion coefficient, including zeros.
+Complete A4/S4/cocycle and independent native matrix controls pass in 20.95
+seconds; dihedral/S3 representation and fusion-metric controls take 12.21
+seconds. All 28 worker controls pass in 3.761 seconds.
+
+Actual public production, exact verification, identity, retention, paginated
+lattice task reads and independent C6 take **30.93 seconds**, peak RSS
+1,366,245,376 bytes, zero swaps. Both complete 43-N/566-F/34-R presentations
+and identities are unchanged. The ordinary result exposes exactly the recorded
+module data; the coherent result and both old results keep it absent. All
+**96 original files /11,358,402 bytes** are unchanged, with constructors and
+subprocesses forbidden during reopening. These are sender-side consumer
+checks, not receiving-owner acceptance or construction-usefulness evidence.
+
+The change adds **45 executable lines**, no file: **557 /250,223** (165 live
+/62,921; 391 claim-scoped /187,185; one historical /117). It does not establish
+a speedup, model advantage, physical symmetry, ribbon structure or new category.
+Combined ordinary G0/G1 passes in **334.24 seconds**, peak RSS 2,663,170,048
+bytes, zero swaps. The worker and its sole watcher are terminal and closed.
+Whole P1-A/P1-R remain open; this metadata increment needs its own receiving
+acceptance, distinct from the earlier S4 public entry.
+
 ## Scientific question and scope
 
 The PR #40 receiving baseline is `0930a524`. Full-chain's recorded S3 research

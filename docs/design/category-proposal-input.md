@@ -182,7 +182,7 @@ data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
 with their sources, separate from checked mathematical relations.
 
-Fresh public dihedral-representation and untwisted S3-double construction
+Fresh public dihedral-representation, ordinary S4-representation and untwisted S3-double construction
 records now supply `representation_data`. The existing exporter carries it
 as `construction_group_and_modules`, bound to the original construction
 record and the complete presentation:
@@ -195,6 +195,10 @@ record and the complete presentation:
   eight simple-module labels, basis gradings and every group-action matrix.
   Matrix entries use the existing exact-value codec. Its underlying group has
   order six; the sum of squared simple-module dimensions is 36, not six.
+- Ordinary S4 data gives all 24 permutations, their complete multiplication
+  table and all five simple modules with exact group-action matrices. It has
+  no grading field. The coherent three-fermion construction shares its fusion
+  ring but not this ordinary tensor action, so it supplies no such record.
 
 `recorded_construction_data_binding` checks the retained-byte link only. It is
 not an independent representation/group-identification certificate. The
@@ -207,7 +211,7 @@ as H is rejected despite preserving group laws, grading covariance and squared
 dimensions. These are producer controls, not a new exported certificate.
 The module bases belong to underlying vector spaces, not fusion spaces; in
 particular S3 module C is not orthonormal in its recorded basis. Fresh
-constructions additionally retain `representation_data.fusion_basis`, using
+dihedral and S3-double constructions additionally retain `representation_data.fusion_basis`, using
 the already-computed intertwiners rather than reconstructing the category:
 
 - Every admissible scalar channel, including units, supplies its exact
@@ -226,6 +230,10 @@ the already-computed intertwiners rather than reconstructing the category:
 This adds no categorical/physical action, ribbon structure or microscopic
 realization. An identity-metric physical profile remains inapplicable when
 that profile's own premises fail; receiving candidate Grams does not change it.
+The S4 constructor uses projection intertwiners, not this injection convention.
+Its group/module export does not invent a `fusion_basis` or metric by relabeling
+those projections. Complete category verification and scoped identity remain
+unchanged, and this optional S4 delivery has its own receiving obligation.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched

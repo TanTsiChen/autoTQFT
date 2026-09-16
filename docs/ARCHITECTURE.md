@@ -749,8 +749,12 @@ Rep(D_n) for n=3..12; A1 levels 1–4; fixed SO(5); untwisted D(S3);
 and the two specified S4-ring tensor constructions. The S4 domain chooses
 ordinary representations or coherent three-fermion equivariantization:
 the latter changes F, not just R on a fixed Rep(S4) tensor structure. Both
-are nonmodular. Neither is general equivariantization or a supplied physical
-symmetry action; absent optional construction data remains absent.
+are nonmodular. Ordinary Rep(S4) retains its already computed 24-element group
+and five exact modules through the existing optional construction-data owner.
+The coherent variant is not mislabeled with that ordinary tensor action.
+Neither is general equivariantization or a supplied physical symmetry action;
+no S4 injection/metric record is inferred from its projection intertwiners.
+Absent historical construction data remains absent.
 `completion.finite_symmetry` has one supported constructor table.
 `search.pointed_quadratic`, `braided_ty`, `quantum_group` and
 `representation` own the relevant exact formulas/parameters.

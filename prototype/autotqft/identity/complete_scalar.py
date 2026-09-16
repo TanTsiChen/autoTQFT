@@ -70,7 +70,7 @@ def _python_kernel(spec, *, fusion_only=False):
     """Full SP2 with exact phase or support-stratified field coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=8 and Q(sqrt(-3)) rank <=8 additionally use every zero-support
+    scalar rank <=8 and selected Q(sqrt(-3))/Q(zeta_16) alphabets additionally use every zero-support
     stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
     """
@@ -99,7 +99,7 @@ def _python_kernel(spec, *, fusion_only=False):
             coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
                                    for key, value in spec[level].items()} for level in selected_levels}
         else:
-            decoded = EXACT.eisenstein_values(
+            decoded = EXACT.scalar_field_values(
                 value for level in selected_levels for value in spec[level].values())
             if decoded is None:
                 return None
@@ -184,7 +184,9 @@ def _python_kernel(spec, *, fusion_only=False):
                         encoded = {"rat": [value.numerator, value.denominator]}
                     else:
                         if value not in serialized_values:
-                            serialized_values[value] = EXACT.serialize(field.K.to_sympy(value))
+                            # Keep reduced field coordinates: expanding a
+                            # nested AlgebraicNumber can break or repeat minpoly.
+                            serialized_values[value] = EXACT.serialize(field.K.to_alg_num(value))
                         encoded = serialized_values[value]
                     invariants.append(encoded)
                 signature = {

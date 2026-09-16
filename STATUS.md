@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **553 executable files /249,209 lines**:
-165 live-core /62,867, 387 claim-scoped /186,225 and one historical /117.
+The last qualified source has **553 executable files /249,302 lines**:
+165 live-core /62,877, 387 claim-scoped /186,308 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -41,7 +41,8 @@ See [architecture](docs/ARCHITECTURE.md) for current module ownership.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar rank ≤9 and complete Q(sqrt(-3)) rank ≤8;
-scalar SP2 includes rational and complete Q(sqrt(-3)) rank ≤8. Selected pointed
+scalar SP2 includes rational and complete Q(sqrt(-3)) rank ≤8. Selected
+Q(zeta_16) alphabets also use both Python owners at rank ≤8. Selected pointed
 rank ≤9 inputs with nonzero 24th-root coordinates also use Python. Complete
 equations, support strata, integer-kernel checks, native fallback and independent
 C6/C7 mathematics remain. Parent-bound R-only batches check every parent
@@ -79,6 +80,12 @@ and timings. The maintained capabilities are:
   discarded whole-document serialization. Exact-value copies share that owner;
   detached children, normalized strings and typed consumer errors are preserved.
   This removes duplicate implementations, with no measured material speedup.
+  Keeping reduced number-field coordinates through SP2 serialization also
+  avoids an observed expression-expansion failure. Complete A1 level 2 and
+  TY(V4) proposal-to-lattice-read controls improve from 19.516 to 3.387 and
+  17.146 to 0.361 seconds, with unchanged N/F/R, verifier and identity kernels.
+  Rep(D8) remains an unchanged rational control. This arithmetic unit adds
+  93 executable lines; it is not P1-R contraction or new model usefulness.
   Resource paging keeps one immutable
   text/digest view, with per-request role authorization and JSON validation;
   there is no parsed-proof/verdict cache. All 6,506 D(S3) pages are identical;

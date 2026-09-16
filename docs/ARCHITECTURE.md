@@ -857,9 +857,17 @@ solver experiments precede canonical-verifier migration.
 |---|---|---|
 | Rational scalar | Rank ≤9 | Rank ≤8 |
 | Q(sqrt(-3)) scalar | Rank ≤8 | Rank ≤8 |
+| Selected Q(zeta_16) scalar alphabets | Rank ≤8 | Rank ≤8 |
 | Selected pointed, nonzero 24th-root coordinates | Rank ≤9 | Rank ≤9 |
 
 These domains are explicit selection rules, not heuristic fallback acceptance.
+The sixteenth-root selection admits canonical quadratic square classes
+-1, 2 and -2, plus the complete roots of Phi_8 and Phi_16. It intersects the
+per-literal domains over the entire alphabet; mixing with Q(sqrt(-3)) stays
+native. This is not a general Q(zeta_16) membership test. SP2 serializes reduced
+number-field coordinates directly, without expanding and rediscovering their
+minimal polynomials. Complete coherence, zero-support and gauge-lattice checks
+remain unchanged.
 Unselected scalar/matrix domains and explicit interruptible identity budgets
 retain native execution. Rank-nine Rep(D12) Python identity remains unselected
 after a slower measured complete path. Selected complete S3-double SP2 uses

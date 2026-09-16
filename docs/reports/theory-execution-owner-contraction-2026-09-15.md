@@ -1555,3 +1555,65 @@ Whole P1-R and broader P1-A remain open. The next mathematical-performance
 question is the existing complete A1 level 2 consumer's exact scalar arithmetic,
 not another exposed model run or new category family. Qualification must compare
 full scientific outputs and complete consumer cost before changing a backend.
+
+## Existing sixteenth-root consumers: exact coordinates through SP2
+
+Baseline `938db26f`; frozen qualification in
+`WORK/theory-a1-quadratic-field-KqCtzhA4/after-02`. This unit selects existing
+complete scalar inputs for Python arithmetic, not new category families or
+stronger validity profiles. The prior Q(sqrt(-3)) selector becomes one bounded
+whole-alphabet selector: canonical quadratic square classes -1, 2, -2 and all
+Phi_8/Phi_16 roots select Q(zeta_16). Mixed fields remain native. Every accepted
+literal is canonically decoded, with every root embedding retained. Rank and
+explicit deadline fallback boundaries are unchanged.
+
+The first fixed A1 level 2 experiment completes the existing public result in
+24.456 seconds. Decoding its whole alphabet, building its exact degree-eight
+field and checking all coherence predicates take approximately 0.033, 0.064
+and 0.053 seconds. The first proposed SP2 path instead fails inside SymPy's
+minimal-polynomial handling of an expanded expression. The qualified repair
+keeps the already reduced `AlgebraicNumber` coordinates at serialization; the
+existing resultant/square-free minimal-polynomial calculation and exact root
+selection then give the entire native-identical SP2 kernel in 0.115 seconds.
+This repairs the consuming representation, not every possible CAS failure.
+
+Matched full public proposer, construction, verification, SP2, retention,
+category export, lattice task and actual worker-read controls show:
+
+| Existing complete consumer | Before | After | Full N/F/R entries |
+| --- | ---: | ---: | --- |
+| A1 level 2 | 19.516 s | 3.387 s | 10 /14 /5 |
+| TY(V4), declared point 3 | 17.146 s | 0.361 s | 28 /106 /19 |
+| Rep(D8), unchanged rational control | not claimed | 2.744 s | 64 /564 /51 |
+
+All three SPEC, verifier and identity kernels are byte-identical. Actual lattice
+workers read the full exports without new algebra. All **39 original files
+/3,291,654 bytes** remain unchanged. The additional consumer harness initially
+misread the construction envelope and incorrectly assumed Rep(D8) also changed
+backend. Those are corrected without changing frozen source or recomputing its
+already completed categories. Its recovered summary omits the worker reply's
+`computed` label; comparison checks that label explicitly and the entire actual
+identity kernel. Construction comparisons retain all payload values, projecting
+only artifact address/digest/byte-count fields after both public readers have
+checked their respective full references. Changed implementation provenance is
+not a scientific mismatch. The supplementary run overlaps the ordinary gate;
+these are individual full-path measurements, not a statistical benchmark.
+
+All sixteenth roots, selected quadratic embeddings, proper-subfield values,
+mixed/outside fields and malformed roots pass the substrate controls in
+**2.04 seconds**. Complete original/gauged/conjugated A1 objects, F-only parent,
+invalid F/R and independent native results pass; the existing full S3-double
+and gauged Q(sqrt(-3)) controls also pass. Together those tests take
+**237.07 seconds**, peak RSS **5,959,811,072 bytes**, within the time-first
+development budget. All 266 low-rank and 15,974 R4 original files and sixteen
+complete projections reopen unchanged in **27.34 seconds**. G0/G1 passes in
+**473.03 seconds**, peak RSS **2,689,105,920 bytes**, zero swaps.
+
+Both successful qualifications and passive watchers are closed. No model,
+R4 search, completed-DB rewrite, metric/profile expansion or downstream-owner
+acceptance is inferred. Source plus retained controls add **93 executable
+lines**, no files: **553 /249,302** (165 live /62,877; 387 claim-scoped /186,308;
+one historical /117). This is a measured P1-A arithmetic/Python improvement,
+not physical P1-R contraction. The next P1-R unit reviews repeated incremental
+Groebner strategy dispatch and controls while preserving the actual algorithms,
+full ideal checks and historical results.

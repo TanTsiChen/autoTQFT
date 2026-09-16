@@ -189,6 +189,7 @@ def main():
     check_phase_backend()
     check_rational_backend()
     check_eisenstein_backend()
+    check_sixteenth_backend()
     check_original_gauge_consumers()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
@@ -412,7 +413,7 @@ def check_eisenstein_backend():
 
     parent = REP.double_s3()
     assert any(value == FIX._rat(0) for value in parent["F"].values())
-    decoded = ALG.eisenstein_values(value for level in ("F", "R") for value in parent[level].values())
+    decoded = ALG.scalar_field_values(value for level in ("F", "R") for value in parent[level].values())
     z = 1 + sympy.sqrt(3)*sympy.I
     field = ALG.Field([*decoded.values(), z])
     coordinates = {key:field(value) for key,value in decoded.items()}
@@ -449,6 +450,73 @@ def check_eisenstein_backend():
         expected = actual
         check_phase_relabeling(spec, actual)
         print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal, flush=True)
+
+
+def check_sixteenth_backend():
+    """Complete existing A1(2), its gauge orbit and opposite braiding."""
+    import sympy
+    from autotqft.backends import exact_algebraic as ALG
+    from autotqft.verification import scalar as SCALAR
+    from autotqft.verification.local_batch_test import _kernel
+
+    original = Path(__file__).resolve().parents[3] / "symmetry/a1_s1_levels_1_4_release_v1/members/level-0002/artifact.json"
+    original_raw = original.read_bytes()
+    parent = CI.loads_exact_json(original_raw.decode())["construction_replay_identity"]["payload"]["candidate"]["spec"]
+    assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (10, 14, 5)
+    decoded = ALG.scalar_field_values(v for table in ("F", "R") for v in parent[table].values())
+    field = ALG.Field(decoded.values())
+    assert field.degree == 8
+    changed, opposite = copy.deepcopy(parent), copy.deepcopy(parent)
+    weight = lambda a,b,c: field(2) if (a,b,c) == ("1","2","1") else field.one
+    for table in ("F", "R"):
+        for key,literal in parent[table].items():
+            if table == "F":
+                a,b,c,d,e,f = key.split("|")
+                factor = weight(a,b,e)*weight(e,c,d)/(weight(b,c,f)*weight(a,f,d))
+            else:
+                a,b,c = key.split("|")
+                factor = weight(a,b,c)/weight(b,a,c)
+            value = decoded[CI.canonical_json(literal)]
+            changed[table][key] = ALG.serialize(field.K.to_alg_num(field(value)*factor))
+            opposite[table][key] = ALG.serialize(sympy.conjugate(value))
+    assert changed != parent and opposite != parent
+    identities = []
+    for ordinal,spec in enumerate((parent, changed, opposite)):
+        raw = CI.canonical_bytes(spec)
+        reference = REFERENCE.build("sixteenth-%d" % ordinal, "spec@v3", raw)
+        with patch("subprocess.Popen", side_effect=AssertionError("selected sixteenth-field work invoked native")):
+            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+            assert proof.receipt["body"]["outcome"] == "PROVED"
+            actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        with patch.object(SCALAR, "selected_presentation", return_value=None):
+            native_proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        assert actual == native
+        assert _kernel(proof, OBJECT.KERNEL_SCHEMA) == _kernel(native_proof, OBJECT.KERNEL_SCHEMA)
+        identities.append(actual)
+        print("COMPLETE_SIXTEENTH_IDENTITY_PASS", ordinal, flush=True)
+    assert identities[0] == identities[1] and identities[0] != identities[2]
+    assert identities[0]["fusion_semantic_parent"] == identities[2]["fusion_semantic_parent"]
+    fusion = copy.deepcopy(parent)
+    fusion["R"] = {}
+    raw = CI.canonical_bytes(fusion)
+    proof = OBJECT.execute_closed_presentation(REFERENCE.build("sixteenth-fusion", "spec@v3", raw), raw, "fusion_category")
+    assert proof.receipt["body"]["outcome"] == "PROVED"
+    assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == identities[0]["fusion_semantic_parent"]
+    for table in ("F", "R"):
+        bad = copy.deepcopy(parent)
+        bad[table][next(iter(bad[table]))] = FIX._rat(0)
+        raw = CI.canonical_bytes(bad)
+        ref = REFERENCE.build("sixteenth-bad-"+table, "spec@v3", raw)
+        proof = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
+        with patch.object(SCALAR, "selected_presentation", return_value=None):
+            native = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
+        assert proof.receipt["body"]["outcome"] == native.receipt["body"]["outcome"] == "DISPROVED"
+        for stage in ("contract", "fusion", "braided"):
+            left, right = _kernel(proof, OBJECT.KERNEL_SCHEMA)[stage], _kernel(native, OBJECT.KERNEL_SCHEMA)[stage]
+            assert (None if left is None else left["outcome"]) == (None if right is None else right["outcome"])
+    assert original.read_bytes() == original_raw
 
 
 def _must_raise_exact(action, expected):

@@ -428,7 +428,7 @@ def selected_presentation(raw, *, braided=True):
             if atoms.keys() <= phases.keys():
                 decoded = phases
             elif len(spec["labels"]) <= 8:
-                decoded = NF.eisenstein_values(atoms.values())
+                decoded = NF.scalar_field_values(atoms.values())
                 if decoded is None:
                     return None
             else:

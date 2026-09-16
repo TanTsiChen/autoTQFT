@@ -29,29 +29,37 @@ def phase_values_24():
     return tuple((CI.canonical_json(serialize(value)), value) for value in values)
 
 
-def eisenstein_values(values):
-    """Decode canonical literals in Q(sqrt(-3)), or return None outside it.
+def scalar_field_values(values):
+    """Select exact Q(sqrt(-3)) or bounded Q(zeta_16) scalar alphabets.
 
-    An irreducible quadratic over Q belongs to this field exactly when its
-    discriminant is -3 times a rational square (here an integer square).
-    The existing decoder still checks every selected literal and root index.
-    This selects arithmetic only, not category validity or identity.
+    Quadratic discriminants select the square classes -3, or -1/2/-2;
+    Phi_8/Phi_16 additionally admit their complete primitive-root sets. The latter
+    three quadratic fields lie in Q(zeta_16): i=zeta^4 and sqrt(2)=zeta^2+zeta^-2.
+    Intersect domains over the WHOLE alphabet; mixing the two fields stays native.
+    Other Q(zeta_16) elements may also stay native. This is arithmetic selection,
+    not an exhaustive field-membership test, category validity or identity.
+    Canonical decoding still checks every selected literal and root index.
     """
-    decoded = {}
+    decoded, domains = {}, {"eisenstein", "sixteenth"}
     for value in values:
         key = CI.canonical_json(value)
         if key in decoded:
             continue
         if set(value) != {"rat"}:
             coefficients = value.get("coeffs", ())
-            if len(coefficients) != 3:
-                return None
-            c, b, a = coefficients
-            discriminant = b*b - 4*a*c
-            if discriminant >= 0 or (-discriminant) % 3:
-                return None
-            square = (-discriminant) // 3
-            if math.isqrt(square)**2 != square:
+            memberships = set()
+            if len(coefficients) == 3:
+                c, b, a = coefficients
+                discriminant = b*b - 4*a*c
+                for square_class, domain in ((-3, "eisenstein"), (-1, "sixteenth"),
+                                             (2, "sixteenth"), (-2, "sixteenth")):
+                    square, remainder = divmod(discriminant, square_class)
+                    if not remainder and square > 0 and math.isqrt(square)**2 == square:
+                        memberships.add(domain)
+            elif tuple(coefficients) in ((1, 0, 0, 0, 1), (1, 0, 0, 0, 0, 0, 0, 0, 1)):
+                memberships.add("sixteenth")
+            domains &= memberships
+            if not domains:
                 return None
         decoded[key] = decode(value)
     return decoded

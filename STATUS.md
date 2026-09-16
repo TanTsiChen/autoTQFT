@@ -31,8 +31,8 @@ without changing any original archive format or mathematical predicate.
 Direct completion/receipt/reference consumers now remove the legacy execution
 facade (`2924b455`); complete coverage, causal/native consumers and original
 low-rank/R4 reads pass without changing scientific results or completed DBs.
-The last qualified source has **560 executable files /251,770 lines**: 165 live-core
-/62,910, 394 claim-scoped /188,743 and one historical /117. Closed equation-target
+The last qualified source has **560 executable files /251,804 lines**: 165 live-core
+/62,910, 394 claim-scoped /188,777 and one historical /117. Closed equation-target
 execution removes three files /530 lines while retaining all mathematical
 branches, source validation, complete Cuntz construction and original data.
 Integral-unit kernel optimization, narrow issue repairs and complete public-read
@@ -79,6 +79,14 @@ original data remain. Complete native, actual category-to-lattice and G0/G1
 controls qualify `cdf4eb57`. The two changes remove 79 net executable lines;
 the actual public-read path is not faster. No new model usefulness, category
 identity domain, physical interpretation or receiving acceptance is claimed.
+Occurrence identity now opens each distinct complete causal archive once per
+batch, while checking every occurrence and all unselected siblings. Separate
+calls reread the physical evidence. Six complete selected identities preserve
+120,607 bytes of mathematical and original-archive bindings; physical opens
+fall from 12 to 3 and median identity-batch time from 0.978308 to 0.532078
+seconds. Complete causal/persistent, original low-rank/R4 and G0/G1 controls
+qualify `f55c4cb1`. No cache, resume expansion, solver speedup or new search
+yield follows. The implementation and controls add 34 net executable lines.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 

@@ -612,3 +612,54 @@ mathematics and a bounded retirement, not material whole-repository closure.
 The next unit must contract an actual enumeration/retained-result consumer,
 preserving complete F-to-R, coverage and old-result obligations. The native
 one-ring entry still cannot be deleted by static non-use alone.
+
+## One complete archive read per occurrence batch
+
+Baseline `1826bc0e`; qualified source `f55c4cb1`.
+Work: `WORK/theory-occurrence-read-IpFSpAfS`.
+
+The existing causal-attempt owner reopens a list of archive-qualified values
+in one operation. Each distinct physical archive, attempt and terminal is
+fully checked once. Every occurrence still checks its complete terminal,
+selection, proposal and verification bytes against that checked state. The
+identity consumer then checks every F-to-R join and computes every requested
+identity in order. A late failure returns no successful prefix. This is
+operation-local reuse, not a cache, factory token, new evidence schema or
+extension of attempt resume. A separate call opens the original bytes afresh.
+
+The matched workload has two complete Vec(Z2) F parents and four complete
+N/F/R children, with two repeated occurrences: six identity outputs and
+three distinct completed attempts. Both versions consume the same original
+archives and perform fresh ordinary verification. All **120,607 bytes** of
+mathematical output and original archive/receipt bindings agree. Only current
+implementation provenance and its containing identity digest are excluded.
+All **101 original files /929,051 bytes** remain unchanged.
+
+- Physical full-attempt opens per batch: **12 to 3**.
+- Three-repeat median of the complete identity-batch operation:
+  **0.978308292 to 0.532078416 seconds**. This excludes input creation and
+  verification; it is not solver or whole-search speedup.
+- Full occurrence/transport controls pass in **93.21 seconds**, including
+  five late-wrapper corruptions, corrupted unselected sibling bytes,
+  independent-call rereading, native fallback, relabelling and no deduplication.
+- Actual causal and persistent F-to-R consumers pass in **88.14** and
+  **46.51 seconds** respectively.
+- All **16 original projections /1,827,168 bytes**, **266 low-rank files** and
+  **15,974 R4 files** remain unchanged and readable: **29.28 seconds**.
+- Ordinary G0/G1 passes in **297.10 seconds**, peak RSS
+  **2,688,090,112 bytes**, zero swaps.
+
+Two initial local baseline launches sourced environment configuration outside
+the checkout and failed runtime qualification. The corrected launch uses the
+registered checkout before sourcing configuration; no guard was weakened.
+Those failures remain in the work record. The final frozen worker exits zero
+and its watcher is closed. No model request, R4 restart, DB rewrite, receiving
+acceptance or remote publication occurred.
+
+The production files together lose one line, but added adverse controls make
+the net change **+34 executable lines**, no file retirement. Census is
+**560 /251,804**: 165 live-core /62,910; 394 claim-scoped /188,777; one
+historical /117. Broader P1-A usefulness and whole P1-R remain open. Review of
+the native ring runner confirms distinct direct-emptiness, supplied-F/F/R,
+two-query NOCAT and independent-replay obligations; replacing its operational
+code cannot silently retire those scientific capabilities.

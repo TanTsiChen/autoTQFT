@@ -605,6 +605,12 @@ original result formats and atomic occurrence-SP2 accounting are not general
 rank coverage. Whole-ring R4 recovery is an attempt boundary; completed-result
 reads are not resume operations. This consumer is still a P1-R contraction
 target, not a hidden second live framework.
+Within one identity batch, the causal-attempt owner opens every distinct
+physical archive completely once, then checks every occurrence against that
+state. Repeated occurrences remain separate identity outputs; terminal,
+selection, proposal, receipt and F-to-R joins are not omitted. There is no
+persistent cache, and a later call rereads every selected archive, including
+unselected sibling bytes.
 
 `closed_artifact_closure` validates and publishes one whole evidence graph
 root-last. Later reads use recorded bytes, not a current-source lock.

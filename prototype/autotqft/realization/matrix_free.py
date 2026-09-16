@@ -83,7 +83,7 @@ def _add(destination, coefficient, factors):
         destination[key] = value
 
 
-def _compile(model, memory_bytes, observer):
+def _compile(model, memory_bytes, observer, memory_peak=None):
     terms = {}
     placement_cache = {}
     parities = [sp.ImmutableMatrix(sp.diag(*model.spaces[s].parities)) for s in model.assignment]
@@ -122,31 +122,33 @@ def _compile(model, memory_bytes, observer):
                         product[axis] = product[axis] * local if axis in product else local
                     _add(following, coefficient, product)
             current = following
-            _compile_budget(terms, current, memory_bytes)
+            _compile_budget(terms, current, memory_bytes, memory_peak)
         for key, coefficient in current.items():
             _add(terms, coefficient, dict(key))
-        _compile_budget(terms, placement_cache, memory_bytes)
+        _compile_budget(terms, placement_cache, memory_bytes, memory_peak)
         _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
               tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
     return terms
 
 
-def _compile_budget(terms, working, memory_bytes):
+def _compile_budget(terms, working, memory_bytes, memory_peak=None):
     # Object-size proxy, checked during parity expansion rather than truncating
     # the expansion. Native array/vector estimates are checked separately.
     elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
     proxy = 2048 * (1 + elements + len(terms) + len(working))
+    if memory_peak is not None:
+        memory_peak[0] = max(memory_peak[0], proxy + RUNTIME_ALLOWANCE_BYTES)
     if proxy + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise ReferenceUnavailable("Exact local-product compilation exceeds its memory planning allocation.")
 
 
-def _hermiticity(terms, dimensions, memory_bytes, observer):
+def _hermiticity(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key})
     if not difference:
         return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
-    value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity')
+    value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity', memory_peak)
     if value.is_zero is False:
         raise PhysicalCheckFailed("The exact finite Hamiltonian is not Hermitian (local-product Gram identity).")
     if value.is_zero is not True:
@@ -154,7 +156,7 @@ def _hermiticity(terms, dimensions, memory_bytes, observer):
     return {"status": "exact", "method": "normalized_local_product_gram_identity"}
 
 
-def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase):
+def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memory_peak=None):
     """Exact Frobenius norm squared divided by dimension, using local factors."""
     # Linear dependencies between product strings can defeat direct matching.
     # Tr(D†D)/dimension checks their sum without constructing the full operator.
@@ -174,6 +176,8 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase):
                 key = x, y
                 if key not in overlaps:
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
+                    if memory_peak is not None:
+                        memory_peak[0] = max(memory_peak[0], 1024*len(overlaps) + RUNTIME_ALLOWANCE_BYTES)
                     if 1024 * len(overlaps) + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
                         raise ReferenceUnavailable("Exact local-overlap cache exceeds its planning allocation.")
                 inner *= overlaps[key]
@@ -188,14 +192,14 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase):
     return value
 
 
-def _real_sum(terms, dimensions, memory_bytes, observer):
+def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient),
              {axis: matrix.conjugate() for axis, matrix in key})
     if not difference:
         return True
-    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality').is_zero is True
+    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero is True
 
 
 def _number(value):
@@ -217,9 +221,10 @@ class LocalProductSum:
     """
 
     def __init__(self, model, terms, hermiticity, *, memory_bytes, observer=None,
-                 real_factors=False):
+                 real_factors=False, memory_peak=None):
         self.model, self.exact_terms, self.hermiticity = model, terms, hermiticity
         self.memory_bytes = memory_bytes
+        self.compilation_peak = memory_peak if memory_peak is not None else [RUNTIME_ALLOWANCE_BYTES]
         self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
         # Prove the action dtype before conversion. A Hermitian diagonal is
         # real even when its local factors are complex. If every off-diagonal
@@ -235,12 +240,12 @@ class LocalProductSum:
                 for key in terms):
             real = True
             self.real_arithmetic_evidence = 'exact_real_off_diagonal_products_and_Hermiticity'
-        if not real and _real_sum(terms, self.dimensions, memory_bytes, observer):
+        if not real and _real_sum(terms, self.dimensions, memory_bytes, observer, self.compilation_peak):
             real = True
             self.real_arithmetic_evidence = 'exact_conjugation_local_product_norm_identity'
         self.dtype = np.dtype(np.float64 if real else np.complex128)
         if real and real_factors and not all(real_products.values()):
-            terms = _real_factor_products(terms, memory_bytes)
+            terms = _real_factor_products(terms, memory_bytes, self.compilation_peak)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
         for key, exact_coefficient in terms.items():
@@ -306,7 +311,7 @@ def _diagonal_charge_evidence(self, local_values, *, kind):
             factors = dict(key)
             _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
             _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
-        _compile_budget(difference, self.exact_terms, self.memory_bytes)
+        _compile_budget(difference, self.exact_terms, self.memory_bytes, getattr(self, 'compilation_peak', None))
     if difference:
         raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
     checked.add(key_checked)
@@ -314,7 +319,7 @@ def _diagonal_charge_evidence(self, local_values, *, kind):
     return evidence
 
 
-def _real_factor_products(terms, memory_bytes):
+def _real_factor_products(terms, memory_bytes, memory_peak=None):
     """Distribute Re(sum c tensor M) exactly after proving the whole sum real.
 
     Local imaginary factors cannot simply be discarded. No term is truncated;
@@ -329,11 +334,11 @@ def _real_factor_products(terms, memory_bytes):
                 for phase, part in ((1, matrix.applyfunc(sp.re)),
                                     (sp.I, matrix.applyfunc(sp.im))):
                     _add(following, c*phase, {**dict(previous), axis: part})
-                    _compile_budget(following, result, memory_bytes)
+                    _compile_budget(following, result, memory_bytes, memory_peak)
             current = following
         for product, c in current.items():
             _add(result, sp.simplify(sp.re(c)), dict(product))
-            _compile_budget(result, current, memory_bytes)
+            _compile_budget(result, current, memory_bytes, memory_peak)
     return result
 
 
@@ -344,11 +349,12 @@ def compile_local_products(document, *, memory_bytes, hermitian=False, real_fact
     ``real_factors`` selects an exactly equivalent real-factor expansion when
     the complete action is proved real (needed by real tensor-network kernels).
     """
-    model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer)
+    peak = [RUNTIME_ALLOWANCE_BYTES]
+    model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer, memory_peak=peak)
     dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
-    evidence = _hermiticity(terms, dimensions, memory_bytes, observer) if hermitian else None
+    evidence = _hermiticity(terms, dimensions, memory_bytes, observer, peak) if hermitian else None
     return LocalProductSum(model, terms, evidence, memory_bytes=memory_bytes,
-                           observer=observer, real_factors=real_factors)
+                           observer=observer, real_factors=real_factors, memory_peak=peak)
 
 
 class ProductOperator(LinearOperator):
@@ -1026,14 +1032,14 @@ def compile_operator(document, *, memory_bytes, chunk_rows=65536, observer=None)
                            chunk_rows=chunk_rows, observer=observer)
 
 
-def exact_local_products(document, *, memory_bytes, observer=None):
+def exact_local_products(document, *, memory_bytes, observer=None, memory_peak=None):
     """Expose complete exact local products without allocating a global vector."""
     if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
         raise ReferenceUnavailable("Matrix-free compilation needs runtime and local workspace allocation.")
     model = interpret(document)
     if model.dimension is None:
         raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
-    return model, _compile(model, memory_bytes, observer)
+    return model, _compile(model, memory_bytes, observer, memory_peak)
 
 
 def compile_hamiltonian(document, *, memory_bytes, chunk_rows=65536, observer=None):

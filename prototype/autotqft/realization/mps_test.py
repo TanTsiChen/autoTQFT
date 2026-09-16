@@ -96,6 +96,70 @@ def ket(state):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSControls(unittest.TestCase):
+    def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
+        doc = document('spin_half', n=12)
+        options = dict(OPTIONS, diag_method='lanczos')
+        options['trunc_params'] = {'chi_max': 32}
+        options['lanczos_params'] = {'N_max': 20}
+        with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('No solve in planning')):
+            base = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY)
+            larger = mps.storage_estimate(doc, options={**options, 'lanczos_params': {'N_max': 80}}, memory_bytes=MEMORY)
+            reduced_cache = mps.storage_estimate(doc, options={**options,
+                'lanczos_params': {'N_max': 80, 'N_cache': 4}}, memory_bytes=MEMORY)
+            dense_plan = mps.storage_estimate(doc, options={**options, 'diag_method': 'ED_block'}, memory_bytes=MEMORY)
+        self.assertEqual(base['bond_dimensions_upper_bound'][0], 1)
+        self.assertEqual(base['bond_dimensions_upper_bound'][-1], 1)
+        self.assertEqual(base['lanczos_cached_vectors'], 20)
+        self.assertEqual(larger['lanczos_cached_vectors'], 80)
+        self.assertGreater(larger['estimated_peak_bytes'], base['estimated_peak_bytes'])
+        self.assertLess(reduced_cache['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
+        self.assertGreater(dense_plan['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
+        self.assertTrue(all(row['dense_local_bytes'] == 0 for row in base['local_workspaces']))
+
+    def test_cost_handles_schedules_warm_starts_mixer_and_double_types(self):
+        doc, charges = model_for('spinless_fermion', complex_hopping=True)
+        sector = {'charges': charges, 'label': [1]}
+        result = mps.solve(doc, options=OPTIONS, sector=sector, memory_bytes=MEMORY)
+        plan = mps.storage_estimate(doc, options={**OPTIONS, 'chi_list': {0: 8, 2: 64}, 'mixer': True},
+                                   sector=sector, initial=result, memory_bytes=MEMORY)
+        self.assertEqual(plan['planned_bond_cap'], 64)
+        json.dumps(plan, allow_nan=False)
+        self.assertEqual(plan['scalar_dtype'], 'complex128')
+        self.assertGreater(plan['retained_initial_bytes'], 0)
+        tensors = sum(t.size*np.dtype(t.dtype).itemsize for t in
+                      (result.state.get_B(i) for i in range(result.state.L)))
+        self.assertGreaterEqual(plan['mps_bytes_upper_bound'], tensors)
+        real_plan = mps.storage_estimate(document('spin_half'), options=OPTIONS, memory_bytes=MEMORY)
+        self.assertEqual(real_plan['scalar_dtype'], 'float64')
+        measured = mps.measurement_estimate(result, memory_bytes=MEMORY,
+            operands=[{'factor_index': 0, 'operator': 'p'}])
+        self.assertEqual(measured['scalar_dtype'], 'complex128')
+        json.dumps(measured, allow_nan=False)
+        self.assertGreaterEqual(measured['retained_state_bytes'], tensors)
+        overlap = mps.measurement_estimate(result, other=result, memory_bytes=MEMORY)
+        self.assertEqual(overlap['retained_state_bytes'], measured['retained_state_bytes'])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.h5'
+            result.save(path)
+            loaded = mps.load_result(path)
+            json.dumps(mps.measurement_estimate(loaded, memory_bytes=MEMORY,
+                operands=[{'factor_index': 0, 'operator': 'p'}]), allow_nan=False)
+            json.dumps(mps.storage_estimate(doc, options=OPTIONS, sector=sector,
+                initial=loaded, memory_bytes=MEMORY), allow_nan=False)
+        self.assertGreater(plan['estimated_peak_bytes'], plan['compiler_peak_bytes'])
+        for invalid in ({'diag_method': 'arpack'}, {'mixer': 'SubspaceExpansion'},
+                        {'lanczos_params': {'N_cache': 1}}, {'chi_list': {0: -1}}):
+            with self.subTest(invalid=invalid), self.assertRaises((ValueError, matrix_free.ReferenceUnavailable)):
+                mps.storage_estimate(doc, options={**OPTIONS, **invalid}, memory_bytes=MEMORY)
+
+    def test_mpo_cost_refuses_before_native_dense_grid_construction(self):
+        doc = document('spin_half')
+        ordinary = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY)
+        # Compilation has its own working peak before the final MPO exists.
+        with patch('tenpy.networks.mpo.MPOGraph.build_MPO', side_effect=AssertionError('Too early to allocate grids')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.compile_mpo(doc, memory_bytes=ordinary['compiler_peak_bytes']-1)
+
     def check_sector(self, doc, sector, options=OPTIONS):
         from tenpy.algorithms.exact_diag import ExactDiag
         products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=sector['charges'])

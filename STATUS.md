@@ -852,7 +852,12 @@ compiler. Ten focused MPS groups, 181 affected ED controls, base-only use and
 G0/G1 pass. A stable exact excited-state control prevents treating native sweep
 stability as global ground-state correctness. The next numerical development
 unit now advances from [DMRG fixed-sector and convergence qualification](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
-to complete resource planning and C/research-tool integration. Explicit
+to C/research-tool integration. Method-side complete-path resource planning now
+passes [representative cost checks](docs/reports/numerical-mps-cost-qualification-2026-09-16.md),
+including native Lanczos caches, MPO construction, mixer and retained-MPS
+workspaces. Four process peaks are below estimates by factors 1.43--1.56;
+54 affected controls pass. Full native/version gates remain environment-blocked
+at host/process queries. Explicit
 additive/parity/joint sectors, exact conservation checks, native block execution
 and retained-trial comparisons pass 51 affected controls. Small Hu boson and
 fermion fixed-filling cases agree with qualified ED after bond refinement;

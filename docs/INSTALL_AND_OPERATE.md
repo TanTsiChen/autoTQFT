@@ -1399,12 +1399,16 @@ the numerical research tools do not dispatch DMRG automatically.
 ```python
 from autotqft.realization import mps
 
+options = {"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
+           "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8}
+cost = mps.storage_estimate(physical_model, options=options, sector=sector,
+                            memory_bytes=512 * 2**20)
+# Review cost against the authorized capacity before admitting this experiment.
 result = mps.solve(
     physical_model,
     sector=sector,  # None, or ED's explicit {"charges": [...], "label": [...]}.
     memory_bytes=512 * 2**20,
-    options={"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
-             "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8},
+    options=options,
     observer=record_progress,
 )
 result.save("RUN_ROOT/state.h5")  # a new file in an existing run directory
@@ -1412,9 +1416,12 @@ reopened = mps.load_result("RUN_ROOT/state.h5")
 ```
 
 These example parameters are explicit experiment choices, not a universal
-convergence policy. `memory_bytes` is presently the local-product compiler
-allocation; the native RAM estimate in diagnostics is not a qualified DMRG
-upper envelope. A later call may pass `initial=reopened` for a new experiment
+convergence policy. `storage_estimate` includes compiler/MPO, MPS, environments,
+local solve/decomposition, retained inputs and output workspaces with explicit
+runtime and allocator margins. The caller handles admission; `memory_bytes`
+is a planning allocation, never a running-task kill threshold. The native RAM
+estimate remains a separate approximate diagnostic. A later call may pass
+`initial=reopened` to both planning and solving for a new experiment
 on the same model and sector with a larger bond cap or further sweeps. The earlier MPS
 remains unchanged. Sweep stability alone does not establish ground-state or
 observable convergence.
@@ -1428,6 +1435,10 @@ global Schmidt-value ordering. `result.overlap(other)` and
 observable_tolerance=..., memory_bytes=...)` compare explicit retained starts
 or refinements. They report differences without certifying a global ground
 state or interpreting every state-dependent difference as an error.
+`mps.measurement_estimate(result, memory_bytes=..., operands=...)` plans an
+ordered-word expectation; `other=...` selects an overlap and neither selects
+prefix entropies. Larger topological measurements are separate requests.
+See the [resource qualification](reports/numerical-mps-cost-qualification-2026-09-16.md).
 No full ket is stored by these calls. The method
 currently keeps the complete MPS in memory and supports native two-site
 sweeps on at least three factors; use ED below that boundary. See the

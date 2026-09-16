@@ -23,6 +23,11 @@ from autotqft.realization.numerical_precision import double_array, require_doubl
 from autotqft.realization.observables import product_document
 
 
+# Optional MPS/HDF5 dependencies have a larger measured baseline than ED's
+# local-product compiler. This is a portable planning allowance, not host RAM.
+RUNTIME_ALLOWANCE_BYTES = 256*2**20
+
+
 def _emit(observer, phase, **values):
     def scalar(value):
         if isinstance(value, np.generic):
@@ -82,7 +87,7 @@ def _neutral_products(products, sites):
     from tenpy.linalg import np_conserved as npc
 
     info = sites[0].leg.chinfo
-    cache, estimated = {}, 128*2**20
+    cache, estimated = {}, RUNTIME_ALLOWANCE_BYTES
     for coefficient, factors in products.terms:
         parts = []
         for axis, matrix in factors:
@@ -103,6 +108,7 @@ def _neutral_products(products, sites):
         estimated += math.prod(len(p) for p in parts)*64*(len(parts)+1)
         if estimated > products.memory_bytes:
             raise ReferenceUnavailable('Native charge-component expansion exceeds the compiler allocation.')
+        products.charge_component_bytes = estimated - RUNTIME_ALLOWANCE_BYTES
         for combination in itertools.product(*parts):
             delta = info.make_valid([sum(part[0][j] for part in combination)
                                      for j in range(info.qnumber)])
@@ -162,6 +168,18 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None):
             terms, strengths = [[('Id', 0)]], [0.0]
         graph = MPOGraph.from_term_list(TermList(terms, np.asarray(strengths, dtype=products.dtype)),
                                        sites, 'finite', unit_cell_width=len(sites))
+        # Graph dimensions are known before constructing the dense local grids.
+        # There is no full physical Hilbert-space allocation here.
+        bonds = [len(states) for states in graph.states]
+        grids = sum(bonds[i]*bonds[i+1] for i in range(len(sites)))
+        entries = sum(bonds[i]*bonds[i+1]*d*d for i, d in enumerate(products.dimensions))
+        products.compiler_storage_bytes = (getattr(products, 'charge_component_bytes', 0) +
+            2048*(1+len(products.exact_terms)+sum(m.rows*m.cols for key in products.exact_terms for _, m in key)) +
+            sum(_tensor_bytes(site.get_op(name)) for site in sites for name in site.opnames))
+        products.mpo_compile_peak_bytes = max(products.compilation_peak[0]+RUNTIME_ALLOWANCE_BYTES-128*2**20,
+            RUNTIME_ALLOWANCE_BYTES + products.compiler_storage_bytes + 64*grids + 3*products.dtype.itemsize*entries)
+        if products.mpo_compile_peak_bytes > memory_bytes:
+            raise ReferenceUnavailable('MPO construction estimate exceeds the compiler allocation.')
         mpo = graph.build_MPO()
         require_double_dtype(mpo.dtype, 'MPO', real=products.dtype.kind == 'f')
         native = MPOModel(TrivialLattice(sites, bc_MPS='finite', bc='open'), mpo)
@@ -172,6 +190,200 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None):
           bonds=list(mpo.chi), scalar_dtype=products.dtype.name,
           elapsed_seconds=time.monotonic()-start)
     return products, native
+
+
+def _tensor_bytes(tensor):
+    """Stored native blocks, with per-block metadata; no dense conversion."""
+    return int(tensor.size)*np.dtype(tensor.dtype).itemsize + 256*int(tensor.stored_blocks)
+
+
+def _state_bytes(state):
+    tensors = sum(_tensor_bytes(state.get_B(i)) + np.asarray(state.get_SR(i)).nbytes
+                  for i in range(state.L))
+    operators = sum(_tensor_bytes(site.get_op(name)) for site in state.sites for name in site.opnames)
+    return tensors+operators
+
+
+def _options(options):
+    options = deepcopy(options)
+    for value, name in ((options.get('max_sweeps'), 'max_sweeps'),
+                        (options.get('trunc_params', {}).get('chi_max'), 'trunc_params.chi_max')):
+        if type(value) is not int or value < 1:
+            raise ValueError(f'Supply an explicit positive integer {name}.')
+    if 'max_hours' in options and options['max_hours'] != math.inf:
+        raise ValueError('Walltime is a review reminder, not a DMRG stop threshold.')
+    options['max_hours'] = math.inf
+    options.setdefault('N_sweeps_check', 1)
+    # An inaccurate finite-chi state is retained with its truncation diagnostics.
+    options.setdefault('max_trunc_err', None)
+    return options
+
+
+def _sector(sector, options):
+    if sector is not None:
+        if (not isinstance(sector, dict) or set(sector) != {'charges', 'label'} or
+                not isinstance(sector['charges'], list) or not sector['charges'] or
+                not isinstance(sector['label'], list) or len(sector['label']) != len(sector['charges']) or
+                any(type(v) is not int for v in sector['label'])):
+            raise ValueError('Supply explicit diagonal charges and one integer sector label per charge.')
+        sector = deepcopy(sector)
+        if any(not isinstance(c, dict) for c in sector['charges']):
+            raise ValueError('Each charge needs kind and local_values.')
+        if any(c.get('kind') == 'product' and value not in (-1, 1)
+               for c, value in zip(sector['charges'], sector['label'])):
+            raise ValueError('A parity-sector label must be -1 or +1.')
+        if options.get('diag_method') == 'ED_all':
+            raise ValueError('Native ED_all may change charge; use a sector-preserving local solver.')
+    return sector
+
+
+def _storage_estimate(products, native, options, initial, sector):
+    """Count the supported native workspaces from physical/MPO/bond dimensions.
+
+    Dense bond counts bound unknown charge populations. They are deliberately
+    not replaced by a saving factor inferred from an initial product state.
+    Runtime and allocator allowances are estimates, not an OS RSS theorem.
+    """
+    dimensions = products.dimensions
+    if len(dimensions) < 3:
+        raise ValueError('Use ED for fewer than three physical factors.')
+    method = options.get('diag_method', 'default')
+    if method not in ('default', 'lanczos', 'ED_block', 'ED_all'):
+        raise ReferenceUnavailable('Memory planning covers native default/Lanczos/Hermitian dense local solves.')
+    mixer = options.get('mixer', False)
+    if mixer not in (False, None, True, 'DensityMatrixMixer'):
+        raise ReferenceUnavailable('Memory planning covers the native two-site density-matrix mixer.')
+    krylov = options.get('lanczos_params', {})
+    steps, cache = krylov.get('N_max', 20), krylov.get('N_cache', krylov.get('N_max', 20))
+    for value, name in ((steps, 'N_max'), (cache, 'N_cache')):
+        if type(value) is not int or value < 2:
+            raise ValueError(f'Native Lanczos {name} must be an integer at least two.')
+    threshold = options.get('max_N_for_ED', 400)
+    if type(threshold) is not int or threshold < 0:
+        raise ValueError('max_N_for_ED must be a nonnegative integer.')
+    cap = options['trunc_params']['chi_max']
+    schedule = options.get('chi_list') or {}
+    for sweep, value in schedule.items():
+        if type(sweep) is not int or sweep < 0 or (value is not None and (type(value) is not int or value < 1)):
+            raise ValueError('chi_list maps nonnegative integer sweeps to positive caps or None.')
+        cap = max(cap, value or cap)
+    retained = 0
+    if isinstance(initial, MPSResult):
+        if initial.model.document != products.model.document or initial.diagnostics.get('sector') != sector:
+            raise ValueError('This warm start requires the identical physical model and sector.')
+        cap = max(cap, *map(int, initial.state.chi))
+        retained = _state_bytes(initial.state)
+    bonds = [1]
+    for d in dimensions:
+        bonds.append(min(cap, bonds[-1]*d))
+    bonds[-1] = 1
+    for i in range(len(dimensions)-1, -1, -1):
+        bonds[i] = min(bonds[i], dimensions[i]*bonds[i+1])
+    mpo_bonds = list(map(int, native.H_MPO.chi))
+    item = products.dtype.itemsize
+    mps_bytes = item*sum(d*bonds[i]*bonds[i+1] for i, d in enumerate(dimensions))
+    schmidt = 8*sum(bonds) + (item*sum(b*b for b in bonds) if mixer else 0)
+    mpo_bytes = sum(_tensor_bytes(native.H_MPO.get_W(i)) for i in range(len(dimensions)))
+    environments = 2*item*sum(b*b*w for b, w in zip(bonds, mpo_bonds))
+    local = []
+    for i in range(len(dimensions)-1):
+        left, right = bonds[i]*dimensions[i], dimensions[i+1]*bonds[i+2]
+        n, rank = left*right, min(left, right)
+        # Uncombined and combined native matvecs retain one/two such intermediates;
+        # the mixer additionally keeps a conjugate. Count their largest phase.
+        contraction = 3*item*n*max(mpo_bonds[i:i+3])
+        heff = (item*(left*left+right*right)*mpo_bonds[i+1]
+                if options.get('combine', False) or mixer else 0)
+        lanczos = (item*(min(steps, cache)+5)*n + 8*(steps*steps+(steps+1)**2) + contraction
+                   if method in ('default', 'lanczos') else 0)
+        # Default switches on the actual local dimension; earlier/smaller bonds
+        # can use dense ED even when the planned maximum needs Lanczos.
+        dense_n = (min(n, max(0, threshold-1)) if method == 'default' else
+                   n if method in ('ED_block', 'ED_all') else 0)
+        dense = 12*item*dense_n*dense_n
+        if dense_n:
+            # to_matrix can form a pre-RP contraction larger than H_eff itself.
+            dense += 2*item*max(left*left*mpo_bonds[i+1],
+                left*left*dimensions[i+1]**2*mpo_bonds[i+2])
+        # Native economy SVD plus input/output copies, LAPACK work and its
+        # standard gesvd fallback. No full physical ket is formed.
+        decomposition = item*(5*n+6*rank*rank)+8*(8*rank*rank+10*rank)
+        if mixer:
+            decomposition = max(decomposition, 12*item*(left*left+right*right)+contraction)
+        local.append({'sites': [i, i+1], 'dimension_upper_bound': n,
+            'effective_action_bytes': heff, 'lanczos_bytes': lanczos,
+            'dense_local_bytes': dense, 'decomposition_bytes': decomposition,
+            'peak_bytes': heff+max(lanczos, dense, decomposition)})
+    # Native update/sweep histories remain resident through serialization.
+    checks = options['N_sweeps_check']
+    if type(checks) is not int or checks < 1:
+        raise ValueError('N_sweeps_check must be a positive integer.')
+    stats = 4096*(len(dimensions)-1)*(options['max_sweeps']+checks+1)
+    local_peak = max(row['peak_bytes'] for row in local)
+    resident = products.compiler_storage_bytes+mpo_bytes+mps_bytes+schmidt+environments+retained+stats
+    # Prefix spectra, norm/overlap contraction, final energy and HDF5 streaming.
+    # Arbitrary-region RDMs, TEE/MES/S/T or H^2 variance need a separate request.
+    measurement = max(3*mps_bytes+schmidt, 4*item*max(b*b for b in bonds)*max(dimensions)**2)
+    runtime = RUNTIME_ALLOWANCE_BYTES
+    before_allowance = max(products.mpo_compile_peak_bytes+retained,
+                           runtime+resident+max(local_peak, measurement))
+    headroom = (before_allowance+3)//4
+    return {'estimated_peak_bytes': before_allowance+headroom,
+        'runtime_allowance_bytes': runtime, 'allocator_headroom_bytes': headroom,
+        'compiler_peak_bytes': products.mpo_compile_peak_bytes,
+        'compiler_storage_bytes': products.compiler_storage_bytes,
+        'mpo_bytes': mpo_bytes, 'mps_bytes_upper_bound': mps_bytes,
+        'schmidt_bytes_upper_bound': schmidt, 'environment_bytes_upper_bound': environments,
+        'retained_initial_bytes': retained, 'native_statistics_bytes': stats,
+        'local_solve_peak_bytes': local_peak, 'result_workspace_bytes': measurement,
+        'bond_dimensions_upper_bound': bonds, 'mpo_bond_dimensions': mpo_bonds,
+        'local_workspaces': local, 'scalar_dtype': products.dtype.name,
+        'planned_bond_cap': cap, 'lanczos_cached_vectors': min(steps, cache),
+        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start, final energy/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Additional states/measurements require their own allocation.'}
+
+
+def storage_estimate(document, *, options, memory_bytes, sector=None, initial=None, observer=None):
+    """Plan one finite MPS experiment without running sweeps or allocating a ket."""
+    options = _options(options)
+    sector = _sector(sector, options)
+    products, native = compile_mpo(document, memory_bytes=memory_bytes,
+        charges=None if sector is None else sector['charges'], observer=observer)
+    return _storage_estimate(products, native, options, initial, sector)
+
+
+def measurement_estimate(result, *, memory_bytes, operands=None, other=None):
+    """Plan the existing ordered-word, overlap or prefix-entropy contraction.
+
+    ``operands`` selects an expectation; ``other`` selects a normalized overlap;
+    neither selects prefix spectra/entropies. No full-ket or region-RDM cost is
+    inferred from this estimate. Multiple measurements run sequentially.
+    """
+    if operands is not None and other is not None:
+        raise ValueError('Select an expectation or an overlap.')
+    if other is not None and (result.model.document != other.model.document or
+            result.diagnostics.get('sector') != other.diagnostics.get('sector')):
+        raise ValueError('Overlap planning requires the identical physical model and sector.')
+    states = [result.state] + ([] if other is None or other is result else [other.state])
+    resident = sum(_state_bytes(state) for state in states)
+    dtype = np.result_type(*(state.dtype for state in states))
+    compiler = 0
+    if operands is not None:
+        products = compile_local_products(product_document(result.model, operands), memory_bytes=memory_bytes)
+        dtype = np.result_type(dtype, products.dtype)
+        for _ in _neutral_products(products, result.state.sites):
+            pass
+        compiler = max(products.compilation_peak[0]-128*2**20,
+                       getattr(products, 'charge_component_bytes', 0))
+    bond = int(max(max(state.chi) for state in states))
+    dimension = int(max(site.dim for site in result.state.sites))
+    workspace = 4*np.dtype(dtype).itemsize*bond*bond*dimension*dimension + 2*resident
+    peak = RUNTIME_ALLOWANCE_BYTES+resident+compiler+workspace
+    headroom = (peak+3)//4
+    return {'estimated_peak_bytes': peak+headroom, 'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES,
+        'retained_state_bytes': resident, 'compiler_workspace_bytes': compiler,
+        'contraction_workspace_bytes': workspace, 'allocator_headroom_bytes': headroom,
+        'scalar_dtype': np.dtype(dtype).name,
+        'scope': 'One existing MPS ordered-word expectation, normalized overlap or prefix entropy. Native block contractions, no full ket, arbitrary-region density matrix, TEE, MES or modular action.'}
 
 
 def _check_state(state, model, *, real=False):
@@ -325,40 +537,19 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     or one exact basis product in the requested diagonal-charge sector. Sector
     charges/labels have the same definition as ED and are enforced natively.
 
-    ``memory_bytes`` is the shared compiler's planning allocation, not a task
-    kill threshold or a certified MPS peak estimate. Native RAM estimates are
-    returned as diagnostics. This method does not own C or a research policy.
+    ``memory_bytes`` is a planning allocation, never a task kill threshold.
+    Complete-path and native RAM estimates are returned as diagnostics; the
+    caller owns admission. This method does not own C or a research policy.
     """
     from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
     from tenpy.networks.mps import MPS
 
-    options = deepcopy(options)
-    for value, name in ((options.get('max_sweeps'), 'max_sweeps'),
-                        (options.get('trunc_params', {}).get('chi_max'), 'trunc_params.chi_max')):
-        if type(value) is not int or value < 1:
-            raise ValueError(f'Supply an explicit positive integer {name}.')
-    if 'max_hours' in options and options['max_hours'] != math.inf:
-        raise ValueError('Walltime is a review reminder, not a DMRG stop threshold.')
-    options['max_hours'] = math.inf
-    options.setdefault('N_sweeps_check', 1)
-    # An inaccurate finite-chi state is retained with its truncation diagnostics.
-    options.setdefault('max_trunc_err', None)
-    if sector is not None:
-        if (not isinstance(sector, dict) or set(sector) != {'charges', 'label'} or
-                not isinstance(sector['charges'], list) or not sector['charges'] or
-                not isinstance(sector['label'], list) or len(sector['label']) != len(sector['charges']) or
-                any(type(v) is not int for v in sector['label'])):
-            raise ValueError('Supply explicit diagonal charges and one integer sector label per charge.')
-        sector = deepcopy(sector)
-        if any(not isinstance(c, dict) for c in sector['charges']):
-            raise ValueError('Each charge needs kind and local_values.')
-        if any(c.get('kind') == 'product' and value not in (-1, 1)
-               for c, value in zip(sector['charges'], sector['label'])):
-            raise ValueError('A parity-sector label must be -1 or +1.')
-        if options.get('diag_method') == 'ED_all':
-            raise ValueError('Native ED_all may change charge; use a sector-preserving local solver.')
+    options = _options(options)
+    sector = _sector(sector, options)
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
         charges=None if sector is None else sector['charges'], observer=observer)
+    cost = _storage_estimate(products, native, options, initial, sector)
+    _emit(observer, 'dmrg_resource_estimate', **cost)
     if len(products.dimensions) < 3:
         raise ValueError('This native two-site sweep needs at least three physical factors; use ED below that.')
     if isinstance(initial, MPSResult):
@@ -423,6 +614,7 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'real_arithmetic_evidence': products.real_arithmetic_evidence,
             'mpo_bonds': list(native.H_MPO.chi), 'mps_bonds': list(state.chi),
             'native_ram_estimate_MB': estimate, 'initial_state': start_kind,
+            'resource_estimate': cost,
             'initial_seed': seed if start_kind.startswith('seeded_') else None,
             'sector': sector, 'sector_invariance': products.charge_invariance,
             'physical_charge': state.get_total_charge(only_physical_legs=True).tolist(),

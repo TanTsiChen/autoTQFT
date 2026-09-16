@@ -573,6 +573,10 @@ main-slice and atlas returns. All siblings precede an existential early stop;
 origins, exact parent states and complete disposition counts remain distinct
 from the subsequent coverage, quotient and classifier claims. Its native
 mathematical kernels and independent recorded-result replay are unchanged.
+The complete atlas/C8/quotient control now uses the current causal archive
+owner instead of this legacy producer. Completed direct, atlas and per-parent
+R-enumeration batches reopen through the same complete recorded-byte join;
+reopening never invokes a solver or supplies validity authority.
 `verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`
 and the recorded-kernel join. Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling

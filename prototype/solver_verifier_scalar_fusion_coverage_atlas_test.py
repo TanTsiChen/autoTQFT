@@ -2,19 +2,16 @@
 
 from autotqft.completion import contract as COMPLETION
 import copy
-import json
-import hashlib
 import os
-import subprocess
 import tempfile
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
-import db_schema
-from autotqft.verification import local_batch as BRAIDED_CHILD
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import closed_object as OBJECT
+import solver_verifier_causal_category_attempt as ATTEMPT
+import solver_verifier_proposal_adapters as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -22,7 +19,6 @@ import solver_verifier_solution_domain as DOMAIN
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-RUNNER = os.path.join(HERE, "jl", "ring_runner.jl")
 
 
 def _vec_z2():
@@ -46,39 +42,6 @@ def _vec_z2():
     }
 
 
-def _run_ring(domain_raw, run_directory, environment):
-    domain_path = os.path.join(run_directory, "coordinate-domain.spec.json")
-    with open(domain_path, "xb") as handle:
-        handle.write(domain_raw)
-    julia = environment["JULIA_BIN"]
-    project = environment["JULIA_VERIFY_PROJECT"]
-    completed = subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + project,
-            RUNNER,
-            domain_path,
-            run_directory,
-        ],
-        cwd=REPO,
-        env=environment,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if completed.returncode != 0:
-        raise AssertionError(
-            "Vec(Z2) full-atlas producer failed: " +
-            "stdout:\n" + completed.stdout.strip() +
-            "\nstderr:\n" + completed.stderr.strip())
-    result = json.load(open(
-        os.path.join(run_directory, "ring_result.json"),
-        encoding="utf-8"))
-    return db_schema.validate_ring_result(result)
-
-
 def main():
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
@@ -98,79 +61,41 @@ def main():
     domain_raw = CI.canonical_bytes(_vec_z2())
     domain_reference = REFERENCE.build(
         "scalar-c8-vec-z2-domain",
-        "exact-scalar-n-only-coordinate-domain@v1",
+        "complete-exact-n-presentation@v1",
         domain_raw)
-    presentation_profile = "complete-exact-scalar-presentation@v1"
-    request = COMPLETION.build_request(
-        query_kind="enumerate_declared_finite_solution_domain",
-        target_profile="fusion-category-validity@v1",
-        presentation_profile=presentation_profile,
-        input_artifacts=[domain_reference],
-        exact_coordinate_domain=domain_reference,
-        solver_route_profile="exact-scalar-pentagon-full-ideal-atlas@v1",
-        equivalence_profile="fusion-equivalence@v1",
-        source_mode="synthetic_regression")
-
     with tempfile.TemporaryDirectory(
             prefix="autotqft-vec-z2-c8-atlas-") as run_directory:
-        result = _run_ring(domain_raw, run_directory, environment)
-        coverage_claim = result["f_completeness"]["coverage"]
-        assert coverage_claim["certified"] is True
-        assert coverage_claim["route"] == "full_ideal_child_chart_atlas"
-        f_rows = sorted(result["f_classes"], key=lambda row: int(row["k"]))
-        assert f_rows and all(row["verdict"] == "PROVED" for row in f_rows)
-
-        proposal_rows = []
-        proposal_raw_by_id = {}
-        proposal_refs_in_solver_order = []
-        f_artifacts_by_k = {}
-        for row in f_rows:
-            raw = open(os.path.join(run_directory, row["spec"]), "rb").read()
-            document = CI.loads_exact_json(raw.decode("utf-8"))
-            assert CI.canonical_bytes(document) == raw
-            reference = REFERENCE.build(
-                "scalar-c8-vec-z2-f-sha256-" + hashlib.sha256(raw).hexdigest(),
-                presentation_profile,
-                raw)
-            proposal_refs_in_solver_order.append(reference)
-            proposal_raw_by_id[reference["artifact_id"]] = raw
-            f_artifacts_by_k[int(row["k"])] = (reference, raw)
-            proposal_rows.append({
-                "proposal_artifact": reference,
-                "origin_ids": ["full-ideal-atlas/%d" % int(row["k"])],
-                "coordinate_closure": "solver_asserted_complete_unverified",
-                "verification_state": "NOT_YET_VERIFIED",
-                "source_mode": "synthetic_regression",
-            })
-
-        witness_bytes = {}
-        for logical_name, _kind, _digest in (
-                COVERAGE.witness_reference_rows(coverage_claim)):
-            witness_bytes[logical_name] = open(
-                os.path.join(run_directory, *logical_name.split("/")),
-                "rb").read()
-        candidate = COVERAGE.build_candidate(
-            request,
-            proposal_refs_in_solver_order,
-            coverage_claim,
-            witness_bytes)
-        candidate_raw = CI.canonical_bytes(candidate)
-        candidate_ref = COVERAGE.candidate_reference(candidate)
-        proposal_rows.sort(
-            key=lambda row: row["proposal_artifact"]["artifact_id"])
-        bundle = COMPLETION.build_bundle(
-            request=request,
-            execution_outcome="COMPLETED",
-            proposals=proposal_rows,
-            certificate_candidates=[{
-                "certificate_kind": "solution_family_coverage",
-                "artifact": candidate_ref,
-                "scientific_authority": False,
-            }],
-            resume_frontiers=[],
-            raw_engine_candidates_seen=len(proposal_rows),
-            complete_presentations_materialized=len(proposal_rows),
-            all_raw_candidate_dispositions_accounted=True)
+        # The actual current consumer owns the full archive and every sibling;
+        # no legacy ring result is manufactured as a test-only intermediate.
+        f_attempt = ATTEMPT.supervise_scalar_fusion_atlas(
+            domain_reference, domain_raw, base_directory=run_directory,
+            attempt_nonce="vec-z2-full-atlas", invocation_ordinal=1,
+            environment=environment, source_mode="synthetic_regression")
+        with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
+            f_batch = f_attempt.reopen_proposal_batch()
+        request, bundle = f_batch.request, f_batch.bundle
+        assert bundle["body"]["scientific_verdict"] == "NONE"
+        candidates = bundle["body"]["certificate_candidates"]
+        assert len(candidates) == 1
+        candidate_ref = candidates[0]["artifact"]
+        candidate_raw = f_batch.artifact_bytes(candidate_ref["artifact_id"])
+        candidate = COVERAGE.loads_candidate(candidate_raw)
+        assert candidate["body"]["coverage_route"] == "full_ideal_child_chart_atlas"
+        assert candidate["body"]["scientific_verdict"] == "NONE"
+        proposal_refs_in_solver_order = [
+            row["proposal_artifact"] for row in candidate["body"]["proposal_bindings"]]
+        assert len(proposal_refs_in_solver_order) == len(f_batch.proposal_ids) == 2
+        proposal_raw_by_id = {
+            reference["artifact_id"]: f_batch.artifact_bytes(reference["artifact_id"])
+            for reference in proposal_refs_in_solver_order}
+        f_artifacts_by_k = {
+            k: (reference, proposal_raw_by_id[reference["artifact_id"]])
+            for k, reference in enumerate(proposal_refs_in_solver_order, 1)}
+        witness_bytes = {
+            row["logical_name"]: f_batch.artifact_bytes(row["artifact"]["artifact_id"])
+            for row in candidate["body"]["witness_artifacts"]}
+        f_verified = {row.proposal_id: row for row in f_attempt.verify_many(
+            environment=environment)}
 
         object_executions = {}
         object_receipts = {}
@@ -178,8 +103,7 @@ def main():
         for reference in proposal_refs_in_solver_order:
             artifact_id = reference["artifact_id"]
             raw = proposal_raw_by_id[artifact_id]
-            execution = OBJECT.execute_closed_presentation(
-                reference, raw, "fusion_category")
+            execution = f_verified[artifact_id].execution
             receipt = execution.receipt
             assert receipt["body"]["outcome"] == "PROVED"
             object_executions[artifact_id] = execution
@@ -246,10 +170,8 @@ def main():
         assert kernel["exact_equivalence_computed"] is False
         assert kernel["global_quotient_computed"] is False
 
-        quotient_claim = result["f_completeness"]["quotient"]
-        assert quotient_claim["certified"] is True
-        quotient_candidate = QUOTIENT.build_scalar_fusion_quotient_candidate(
-            resolved_input, execution, quotient_claim)
+        quotient_candidate = ADAPTER.propose_scalar_fusion_quotient_candidate(
+            resolved_input, execution, environment=environment)
         assert quotient_candidate["body"]["scientific_verdict"] == "NONE"
         assert quotient_candidate["body"]["global_quotient_authority"] is False
         quotient_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
@@ -312,21 +234,6 @@ def main():
         # a dependent C0/C5 receipt with no repeated pentagon, each fixed F
         # gets its own C8 count replay, and only then does a separate executor
         # replay the global joint F/R quotient.
-        braided_complete = result["braided_completeness"]
-        assert braided_complete["certified"] is True
-        assert braided_complete["solution_coverage"]["certified"] is True
-        assert braided_complete["quotient"]["certified"] is True
-        hex_by_f = {
-            int(row["f_k"]): row
-            for row in result["hex_completeness"]}
-        r_rows_by_f = {}
-        for row in result["braidings"]:
-            if "k" in row and "spec" in row:
-                r_rows_by_f.setdefault(int(row["f_k"]), []).append(row)
-        assert set(r_rows_by_f) == set(f_artifacts_by_k)
-        for rows in r_rows_by_f.values():
-            rows.sort(key=lambda row: int(row["k"]))
-
         r_coverage_groups = []
         global_braided_members = []
         global_braided_raw_by_id = {}
@@ -336,50 +243,35 @@ def main():
             parent_execution = object_executions[
                 parent_reference["artifact_id"]]
             parent_receipt = parent_execution.receipt
-            parent_receipt_reference = RECEIPT.document_reference(
-                parent_receipt, primary_only=False)
-            r_request = COMPLETION.build_request(
-                query_kind="enumerate_declared_finite_solution_domain",
-                target_profile="braided-fusion-category-validity@v1",
-                presentation_profile="complete-exact-nfr-presentation@v1",
-                input_artifacts=[
-                    parent_reference, parent_receipt_reference],
-                exact_coordinate_domain=parent_reference,
-                solver_route_profile=(
-                    "exact-scalar-hexagon-enumeration@v1"),
-                equivalence_profile="joint-fr-equivalence@v1",
-                source_mode="synthetic_regression")
+            r_attempt = ATTEMPT.supervise_scalar_braiding_family(
+                f_verified[parent_reference["artifact_id"]], base_directory=run_directory,
+                attempt_nonce="vec-z2-r-%d" % f_k, invocation_ordinal=f_k + 1,
+                environment=environment, source_mode="synthetic_regression")
+            with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
+                r_batch = r_attempt.reopen_proposal_batch()
+            r_request, r_bundle = r_batch.request, r_batch.bundle
+            r_candidate, r_witness_bytes = (
+                ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
+                    r_attempt, f_verified[parent_reference["artifact_id"]],
+                    environment=environment))
+            r_candidate_raw = CI.canonical_bytes(r_candidate)
+            # This candidate is produced after the immutable R archive;
+            # never edit the original bundle to invent embedded provenance.
+            assert r_bundle["body"]["certificate_candidates"] == []
+            r_verified = {row.proposal_id: row for row in r_attempt.verify_many(
+                parent_verification=f_verified[parent_reference["artifact_id"]],
+                environment=environment)}
 
             r_proposal_refs = []
-            r_proposal_rows = []
             r_raw_by_id = {}
             r_receipts_by_id = {}
             r_family_members = []
-            for row in r_rows_by_f[f_k]:
-                raw = open(
-                    os.path.join(run_directory, row["spec"]), "rb").read()
-                document = CI.loads_exact_json(raw.decode("utf-8"))
-                assert CI.canonical_bytes(document) == raw
-                reference = REFERENCE.build(
-                    "scalar-c8-vec-z2-fr-sha256-" +
-                    hashlib.sha256(raw).hexdigest(),
-                    "complete-exact-nfr-presentation@v1", raw)
+            for row in r_candidate["body"]["proposal_bindings"]:
+                reference = row["proposal_artifact"]
+                raw = r_batch.artifact_bytes(reference["artifact_id"])
                 r_proposal_refs.append(reference)
                 r_raw_by_id[reference["artifact_id"]] = raw
-                r_proposal_rows.append({
-                    "proposal_artifact": reference,
-                    "origin_ids": [
-                        "hexagon-solver/%d/%d" %
-                        (f_k, int(row["k"]))],
-                    "coordinate_closure":
-                        "solver_asserted_complete_unverified",
-                    "verification_state": "NOT_YET_VERIFIED",
-                    "source_mode": "synthetic_regression",
-                })
-                child_execution = (
-                    BRAIDED_CHILD.execute_braided_child_presentation(
-                        parent_execution, reference, raw,
-                        environment=environment))
+                child_execution = r_verified[reference["artifact_id"]].execution
                 child_receipt = child_execution.receipt
                 assert child_receipt["body"]["outcome"] == "PROVED"
                 assert [
@@ -406,37 +298,7 @@ def main():
                 global_braided_raw_by_id[
                     reference["artifact_id"]] = raw
 
-            hex_claim = hex_by_f[f_k]
-            assert hex_claim["certified"] is True
-            assert hex_claim["extracted"] == len(r_proposal_refs)
-            witness_ref = hex_claim.get("witness")
-            r_witness_bytes = {}
-            if witness_ref is not None:
-                logical_name = witness_ref["file"]
-                r_witness_bytes[logical_name] = open(
-                    os.path.join(
-                        run_directory, *logical_name.split("/")),
-                    "rb").read()
-            r_candidate = (
-                R_COVERAGE.build_candidate(
-                    r_request, parent_reference, parent_receipt,
-                    r_proposal_refs, hex_claim, r_witness_bytes))
-            r_candidate_raw = CI.canonical_bytes(r_candidate)
-            r_proposal_rows.sort(
-                key=lambda item: item["proposal_artifact"]["artifact_id"])
-            r_bundle = COMPLETION.build_bundle(
-                request=r_request,
-                execution_outcome="COMPLETED",
-                proposals=r_proposal_rows,
-                certificate_candidates=[{
-                    "certificate_kind": "solution_family_coverage",
-                    "artifact": R_COVERAGE.candidate_reference(r_candidate),
-                    "scientific_authority": False,
-                }],
-                resume_frontiers=[],
-                raw_engine_candidates_seen=len(r_proposal_rows),
-                complete_presentations_materialized=len(r_proposal_rows),
-                all_raw_candidate_dispositions_accounted=True)
+            assert len(r_proposal_refs) == len(r_batch.proposal_ids) == 2
             r_family = DOMAIN.build_frozen_parent_family(
                 "braided-fusion-category-validity@v1", r_family_members)
             r_family_receipt_bytes = {
@@ -450,7 +312,9 @@ def main():
             r_input = DOMAIN.build_solution_domain_family_input(
                 r_request, r_bundle, resolved_r_family,
                 coverage_candidate_bytes=r_candidate_raw,
-                disposition_receipts_by_proposal_id=r_receipts_by_id)
+                disposition_receipts_by_proposal_id=r_receipts_by_id,
+                coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
+                coverage_candidate_reference=R_COVERAGE.candidate_reference(r_candidate))
             parent_receipt_raw = parent_execution.artifact_bytes(
                 parent_receipt["receipt_id"])
             resolved_r_input = DOMAIN.resolve_solution_domain_family_input(
@@ -499,12 +363,8 @@ def main():
             global_braided_family,
             subject_bytes_by_id=global_braided_raw_by_id,
             receipt_bytes_by_id=global_braided_receipt_bytes)
-        joint_claim = braided_complete["quotient"]
-        joint_candidate = (
-            QUOTIENT.build_scalar_braiding_quotient_candidate(
-                resolved_global_braided_family,
-                r_coverage_groups,
-                joint_claim))
+        joint_candidate = ADAPTER.propose_scalar_braiding_quotient_candidate(
+            resolved_global_braided_family, r_coverage_groups, environment=environment)
         joint_execution = (
             QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,

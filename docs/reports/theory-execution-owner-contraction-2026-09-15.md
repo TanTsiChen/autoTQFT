@@ -938,3 +938,65 @@ adverse control: 558 sources /251,316 lines before the separate S4 public
 integration. This consolidates real F/R consumers, but does not retire the
 generic native runner or close whole-repository P1-R. Its remaining supplied,
 enumerated, atlas, direct-empty and recorded-result obligations stay explicit.
+
+## Complete atlas consumer cutover
+
+Baseline `12fdca6a`; work `WORK/theory-atlas-consumer-iN6w4Q3z`.
+The Vec(Z2) whole-consumer control now starts at the existing archived
+full-ideal F proposer, verifies all F parents, enumerates and archives every
+per-parent R family, and independently checks C8 and both quotients. It no
+longer manufactures a legacy `ring_result@v2` with `ring_runner.jl` and then
+repeats its validity/coverage/quotient work at the current public boundary.
+All two F and four R presentations, exact parent dependencies, full atlas,
+root counts, F and joint F/R partitions and false-membership controls remain.
+The R coverage candidate is post-archive evidence; the original bundle is not
+rewritten to pretend it contained that candidate at production time.
+
+This exposes and fixes a real public-read gap: completed atlas and R-enumeration
+attempts could be archived and verified but `reopen_proposal_batch` still
+admitted only the older direct F/R routes. The existing full physical
+intent/terminal/batch join already validates the new routes and every witness.
+The read now admits those two completed scalar routes too, preserving their
+untrusted proposal status. Tests forbid subprocess creation during both
+reopens. No producer/verifier state, partial calculation or resume authority
+is reconstructed.
+
+All **13 complete scientific observations** agree with the baseline after
+removing only SPEC display field `cat` and ordering records by their full
+content. Every N/F/R coordinate, coverage and quotient kernel field, receipt
+proposition/outcome/predicate plan and parent cardinality is compared.
+The current producer preserves the supplied display name, whereas the legacy
+runner assigned names such as `atlas_1`; `verify_many` uses artifact order.
+These are not byte-identical retained archives or new scientific equivalences.
+
+Whole control cost is **100.72 ->136.65 seconds**, peak RSS
+**2,016,182,272 ->2,032,484,352 bytes**, zero swaps. The current public path
+includes real archive operations and separate native proposal/count/quotient
+calls. This is a slower but stronger integration control, **not a performance
+optimization or an observed regression in a changed solver algorithm**. No
+mathematical kernel changes. Two initial test inputs used the wrong typed N
+reference and were rejected before production; the next run exposed the real
+reopen gap. Corrected full qualification passes. Complete causal controls pass
+in **88.32 seconds**, peak RSS **2,081,570,816 bytes**. Original-result reads
+preserve all 266 low-rank and 15,974 R4 files and sixteen complete joined
+outputs in **29.00 seconds**, peak RSS **172,490,752 bytes**, without algebra
+or writes to the original data. Ordinary G0/G1 passes in **327.73 seconds**,
+peak RSS **2,672,476,160 bytes**. All report zero swaps. The worker and its
+single passive watcher are terminal and closed.
+
+This whole-consumer cut removes **138 executable lines, no files**. The source
+count is **558 files /251,237 lines** (165 live-core /62,905; 392 claim-scoped
+/188,215; one historical /117). This is measured contraction, not completion
+of the 300-file /120,000-line whole-repository goal.
+
+Static native-consumer review now leaves two actual callers of the old runner:
+`nocat_solver_contract_test` and `rank_one_braided_replay_test`. The former
+still exercises direct global F emptiness, full witness retention and positive
+counterexample/all-sibling accounting. The latter exercises original-result
+independent replay and supplied-F/F/R versus global enumeration. Those are
+not disposable simply because the primary causal chain does not call the
+runner. The next whole retirement must transfer their live mathematical
+obligations to current owners and keep the independent original-result reader;
+do not delete the direct F-empty branch or substitute per-F empty R for it.
+The schema readers, native mathematical kernels and existing original DBs
+remain unchanged.

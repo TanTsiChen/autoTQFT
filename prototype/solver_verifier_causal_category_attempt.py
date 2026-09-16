@@ -1079,7 +1079,7 @@ class CompletedCausalCategoryAttempt:
         return reopen_completed_attempt_intent(self)
 
     def reopen_proposal_batch(self):
-        """Freshly reopen the archived normal return for CR-1 composition.
+        """Freshly reopen the archived normal return for downstream composition.
 
         The returned process-local batch is reconstructed only from the
         already published intent, batch, and terminal roots.  It does not
@@ -1241,7 +1241,7 @@ def reopen_completed_attempt_intent(completed_attempt):
 def reopen_completed_attempt_proposal_batch(completed_attempt):
     """Reconstruct one exact proposal batch after a full physical reopen.
 
-    CR-1 receipt closure consumes the original resolved proposal batch rather
+    Receipt closure and coverage consumers need the original proposal batch rather
     than a selection document or a naked verifier execution.  A completed
     causal attempt already retains every byte of that batch inside its normal-
     return archive; this adapter exposes exactly that immutable subset after
@@ -1262,9 +1262,11 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
     route = request["body"]["solver_route_profile"]
     if route not in {
             "scalar-pentagon-normal-return-batch@v1",
-            "scalar-hexagon-normal-return-batch@v1"}:
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
         raise CausalCategoryAttemptRejected(
-            "CR-1 proposal-batch reopen supports only direct scalar F/R "
+            "proposal-batch reopen supports only declared scalar F/R "
             "normal returns")
 
     try:

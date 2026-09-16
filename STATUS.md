@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **558 executable files /251,375 lines**: 165 live-core
-/62,905, 392 claim-scoped /188,353 and one historical /117.
+The last qualified source has **558 executable files /251,237 lines**: 165 live-core
+/62,905, 392 claim-scoped /188,215 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -63,6 +63,13 @@ complete scientific-output/receipt-semantic observations agree with the prior
 source. The R boundary additionally rejects a candidate whose solver route
 differs from its request before expensive replay. This removes 167 lines,
 not the remaining generic runner, and demonstrates no speedup.
+The complete atlas control now consumes actual archived F/R proposals rather
+than manufacturing a legacy ring result. All thirteen scientific observations
+agree, including both global quotients and adverse membership controls. This
+also fixes reopening completed atlas/R-enumeration batches without computation.
+The unit removes another 138 lines but costs 100.72 to 136.65 seconds through
+the fuller public path; it is not a speedup. The old native runner still has
+direct F-emptiness and independent original-result consumer obligations.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped

@@ -531,16 +531,18 @@ def _julia_controls(constructions, z2_z4_control, z3_z3_control):
             "expected": "DISPROVED",
         })
         manifest_path = root / "manifest.json"
-        manifest_path.write_bytes(CI.canonical_bytes({
-            "schema": "pointed-quadratic-verifier-manifest@test-v1",
-            "expected_counts": {"PROVED": 34, "DISPROVED": 3},
-            "rows": rows,
-        }))
+        expected = [row["expected"] for row in rows]
+        assert Counter(expected) == {"PROVED": 34, "DISPROVED": 3}
+        # Native verification receives only the complete specs, not answers or
+        # constructor formulas. This test owns the full ordered denominator.
+        manifest_path.write_bytes(CI.canonical_bytes([row["path"] for row in rows]))
         result = subprocess.run(
             [julia, "--startup-file=no", "--history-file=no",
-             "--project=" + project,
-             os.fspath(PROTOTYPE / "jl" /
-                       "pointed_quadratic_verifier_driver.jl"),
+             "--project=" + project, "-e",
+             'include(ARGS[1]); using .Verify; import JSON; '
+             'println(JSON.json([String(Verify.verify_braided(path)[1]) '
+             'for path in JSON.parsefile(ARGS[2])]))',
+             os.fspath(PROTOTYPE / "jl" / "src" / "Verify.jl"),
              os.fspath(manifest_path)],
             cwd=PROTOTYPE, text=True, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, check=False)
@@ -548,9 +550,7 @@ def _julia_controls(constructions, z2_z4_control, z3_z3_control):
             raise AssertionError(
                 "pointed quadratic Julia verifier failed:\n" +
                 result.stdout + result.stderr)
-        assert result.stdout.strip() == (
-            "pointed_quadratic_verifier_driver: PASS "
-            "proved=34 disproved=3")
+        assert CI.loads_exact_json(result.stdout) == expected
 
 
 def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):

@@ -807,3 +807,29 @@ Both retain their adverse controls. G0/G1 passes in **340.39 seconds**, peak RSS
 the completed worker and its passive watcher are closed. Whole native coverage/result
 ownership and physical P1-R remain open; this unit does not retire unique
 direct F-emptiness or independent mathematics.
+
+## Retire the pointed test-only native manifest protocol
+
+The pointed qualification now invokes the existing `Verify.verify_braided`
+kernel directly on the complete ordered list of specifications. Its Python
+test owns expected outcomes and denominator accounting; the native process
+receives neither expected answers nor constructor formulas. The dedicated
+68-line Julia test driver and its redundant manifest/count validation are
+removed. No production constructor, verifier, interpreter, archive or
+independent mathematics changes. Historical source and reports remain in Git;
+there is no compatibility launcher or successor manifest schema.
+
+`WORK/theory-modular-rank-BF1pteMl/pointed-before.json` and
+`pointed-after.json` compare the original `19ef4289` consumer with the new one.
+All **37 complete inputs and native outcomes /166,538 comparison bytes** agree:
+32 pointed V4 inputs, complete Z2-by-Z4 and Z3-by-Z3 controls, and three
+deliberately incorrect braidings yield **34 PROVED /3 DISPROVED**. The entire
+current pointed/formula/orbit test with native checks passes in **7.51 seconds**.
+The captured before/after runs take **7.63 /7.44 seconds**, with zero swaps;
+these are correctness comparisons, not evidence of a speedup.
+
+Static reference review finds no remaining current consumer or source closure
+of the deleted test driver. The change removes **one executable file /70 net
+lines** and no mathematical capability. The larger generic enumeration and
+coverage/result ownership remains open; this small retirement cannot close
+whole-repository P1-R.

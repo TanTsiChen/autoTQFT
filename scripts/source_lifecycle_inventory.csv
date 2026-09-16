@@ -349,7 +349,6 @@ prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/obstructions.jl,claim-scoped
 prototype/jl/pauli_reference_driver.jl,live-core
-prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/quantum_group_generate.jl,live-core
 prototype/jl/refinement_artifact_replay.jl,claim-scoped

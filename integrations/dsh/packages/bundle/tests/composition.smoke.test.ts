@@ -13,13 +13,19 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { setImmediate } from 'node:timers/promises'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { reviewNumericalJobs } from '../src/run-surface.js'
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
 const FIXTURES = resolve(import.meta.dirname, 'fixtures')
 const SMOKE_TIMEOUT_MS = 240_000
+
+// Bounded synchronous CLI calls can otherwise starve acknowledgements for
+// earlier test reports across several tests. Yield before starting the next
+// call; keep every scientific assertion and the existing timeouts unchanged.
+beforeEach(async () => { await setImmediate() })
 
 function required(name: string): string {
   const value = process.env[name]

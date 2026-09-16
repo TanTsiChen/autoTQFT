@@ -32,8 +32,15 @@ Subsequent local receiving accepts selected
 `5d2532e8` at `e63da693`, preserving the numerical history. Original-evidence
 receiving, affected controls and a real three-role numerical/comparison/lattice
 feedback episode pass. The agent improves unrestricted finite variational
-energies but correctly withholds ground-manifold, gap and TQFT claims, then
-continues the unchanged candidate. Ordinary G0/G1 passes in 351.001 seconds;
+energies but correctly withholds ground-manifold, gap and TQFT claims. Its
+`continue` now leads to an [executed public-loop continuation](docs/reports/fullchain-automatic-continuation-2026-09-16.md):
+one new numerical study, comparison, lattice construction research, independent
+checking and an autonomous pause of the unchanged candidate. A provider quota
+interruption requires explicit completed-stage recovery without another solve;
+this is not uninterrupted execution. The pause leaves one numerical-study
+round unused. A reusable physical cycle-algebra argument gains scoped support,
+but does not resolve state accuracy, full-space energy ordering or the phase.
+Ordinary G0/G1 passes in 351.001 seconds;
 the test-only composition fix at `4b2c7438` passes the full selected DSH suite.
 The [validation-cost correction](docs/reports/fullchain-cost-accounting-2026-09-16.md)
 includes recorded Python-parent work. These are local accepting commits;
@@ -1106,10 +1113,11 @@ The previously accepted [finite MPS method](docs/reports/finite-mps-fullchain-re
 is the baseline for this broader numerical delivery. Full-chain
 [receiving of `5d2532e8`](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
 is accepted at `e63da693`. Original completed and interrupted episodes retain
-their outcomes. A real new three-role episode and unchanged public continuation
-input pass. One new non-mixer MPS trial exceeds its method memory estimate
-while remaining within its grant; native contraction/allocator-cost calibration
-remains an explicit numerical-owner followthrough item.
+their outcomes. The actual automatic continuation and its research pause are
+recorded in [current code state](#current-code-state). Non-mixer MPS trials exceed
+their method memory estimates while remaining within their grants; native
+contraction/allocator-cost calibration remains an explicit numerical-owner
+followthrough item.
 
 The lattice construction research continues independently. Its 3x3 four-state
 trial would need 1 TiB for one complete complex state. The numerical agent's

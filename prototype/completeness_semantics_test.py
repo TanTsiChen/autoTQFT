@@ -15,7 +15,7 @@ import sympy
 
 import characterize as CH
 import coverage_audit as CA
-import gh_s_level as GH
+import solver_verifier_exact_modular_datum_comparison as MODULAR_COMPARISON
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
@@ -240,13 +240,30 @@ def main():
     assert spine_coverage["unaccounted"] == {
         "SOLVED:FR_2_1/leak"}
 
-    # The former implementation silently stopped after 20,000 relabelings.  The
-    # streaming exact iterator must continue beyond that historical boundary.
-    invariant = [0.0] * 9
-    prefix = list(itertools.islice(GH.matchings(invariant, invariant), 20001))
-    assert len(prefix) == 20001
-    assert len({tuple(p) for p in prefix}) == 20001
-    assert not hasattr(GH, "MAX_MATCHINGS")
+    # The retired GH diagnostic once stopped after 20,000 relabelings.
+    # Exercise both CURRENT exact comparison kernels through all 8! supplied
+    # unit-preserving bijections, with the only match last. These synthetic
+    # S/h arrays test matching, not modular validity or a based-ring fibre;
+    # those are independently checked at the public comparison boundary.
+    labels = [str(i) for i in range(9)]
+    mappings = [{"images": [{"source_label": a, "product_label": b}
+                 for a, b in zip(labels, [labels[0], *permutation]) ]}
+                for permutation in itertools.permutations(labels[1:])]
+    phases = {a: [int(value.p), int(value.q)] for a, value in
+              zip(labels, (sympy.Rational(i, 9) for i in range(9)))}
+    datum = {"labels": labels, "twist_phases_mod_1": phases,
+             "anyonwiki_convention_s": [
+                 {"row_label": a, "column_label": b, "exact_value": {"rat": [0, 1]}}
+                 for a in labels for b in labels]}
+    source = {**datum, "twist_phases_mod_1": {
+        row["source_label"]: phases[row["product_label"]]
+        for row in mappings[-1]["images"]}}
+    primary = MODULAR_COMPARISON._primary_evaluate(source, datum, mappings)
+    independent = MODULAR_COMPARISON.INDEPENDENT._evaluate_validated(source, datum, mappings)
+    assert primary == independent and len(primary) == 40320
+    assert [i for i, row in enumerate(primary) if row["state"] == "EXACT_MATCH"] == [40319]
+    assert all(row["s_coordinate_comparison_count"] == 81 and
+               row["h_coordinate_comparison_count"] == 9 for row in primary)
 
     # An undecidable exact nonzero test cannot establish braiding
     # invertibility. It is operationally unresolved, never silently treated as

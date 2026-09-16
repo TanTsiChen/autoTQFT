@@ -409,10 +409,9 @@ def main():
     assert "AUTOTQFT_C4_PROFILE_" not in production_text
 
     # Historical semantic truncations have dedicated negative guards.
-    gh_text = open(
-        os.path.join(HERE, "gh_s_level.py"),
-        encoding="utf-8").read()
-    assert "MAX_MATCHINGS" not in gh_text
+    for name in ("solver_verifier_exact_modular_datum_comparison.py",
+                 "solver_verifier_exact_modular_datum_comparison_independent.py"):
+        assert "MAX_MATCHINGS" not in open(os.path.join(HERE, name), encoding="utf-8").read()
     coefficient_text = open(
         os.path.join(HERE, "jl", "src", "CoefficientFields.jl"),
         encoding="utf-8").read()

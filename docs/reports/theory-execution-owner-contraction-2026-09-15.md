@@ -1419,3 +1419,43 @@ This closes the producer-routing residue, not whole P1-R. The next P1-A unit
 is the full-chain owner's actual negative-indicator interpretation co-review;
 it does not transfer physical interpretation ownership or change running
 research inputs.
+
+## Retire the unused GH approximate-comparison helpers
+
+Baseline `bf253b6a`; frozen source
+`WORK/theory-gh-diagnostic-retirement-4RFIeqXn/after-01`. The GH numerical report
+producer was already retired. Its remaining 381-line helper module has no
+current mathematical consumer: only the old permutation-cap regression calls
+its iterator. Static imports, dynamic references, boundary-registry bindings,
+historical report readers and producing-source obligations were reviewed.
+The obsolete numerical root reconstruction and approximate S comparison are
+removed, not reclassified or wrapped. The exact modular projection, both
+independent comparison implementations and complete based-ring fibres remain.
+
+The no-cap regression now supplies all **8! = 40,320** unit-preserving
+bijections to both current exact S/h comparison kernels. Its sole match is
+last, and every mapping compares all 81 S and nine h coordinates. This is a
+synthetic matching control, not a valid modular category or proof of fibre
+enumeration; public exact coherence and complete-fibre checks remain separate.
+The complete semantics suite passes in **13.28 seconds**, RSS 399,753,216
+bytes. Original GH report rejection, source intake, registry, complete based-ring
+isomorphism and exact modular comparison controls pass. The original 85
+numerical observations acquire no exact authority from retiring their producer.
+
+The current complete reference consumer preserves all 3,848 source occurrences,
+nine rank routes and 28 original rank-eight fibres; three complete query
+outputs agree, median **13.786 seconds**, whole qualification **45.53 seconds**.
+All **3,906 original files /47,357,335 bytes** remain unchanged. The separate
+342-case complete ring-fibre corpus agrees in all three repeats, median
+**2.737 seconds**. G0/G1 passes in **1,226.16 seconds**, peak RSS
+**2,726,969,344 bytes**, zero swaps. These are qualification observations,
+not an algorithmic speedup. The compute pane exits zero and its passive
+watcher is closed.
+
+The module is physically deleted, recoverable in Git; original completed data,
+reports and source snapshots are untouched. The scoped unit removes **one
+executable file /365 lines**, yielding **553 /249,533** (165 live /62,850;
+387 claim-scoped /186,566; one historical /117). Independent mathematics,
+original failure accounting and exact source/category claim boundaries remain.
+Whole P1-R and broader P1-A usefulness remain open. The next unit must address
+complete consumer ownership, not manufacture another model trial or R4 run.

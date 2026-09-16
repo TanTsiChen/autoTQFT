@@ -2260,24 +2260,15 @@
       "id": "external_numeric_validation_tolerances",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "GH S-level, Kac-Peterson, source cross-check, intake, and historical round-trip lanes use finite precision, tolerances, and root-finder iteration controls.",
-      "current_scope": "GH DPS=50, symbolic tolerance 1e-30, decimal tolerance 1e-9, twist tolerance 1e-8, polyroots 400/300; Kac-Peterson tolerance 1e-30; other legacy comparisons range around 1e-4 to 1e-9",
+      "summary": "Kac-Peterson, source cross-check, intake, and historical round-trip lanes use finite precision and tolerances. The GH numerical report producer and unused approximate helpers are retired; their recorded results keep their original diagnostic scope.",
+      "current_scope": "Kac-Peterson tolerance 1e-30; other legacy comparisons range around 1e-4 to 1e-9; no numerical comparison acquires exact source or category authority",
       "locations": [
-        "prototype/gh_s_level.py",
         "prototype/kac_peterson.py",
         "prototype/db_crosscheck.py",
         "prototype/db_roundtrip_julia.py",
         "prototype/st_intake.py"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/gh_s_level.py",
-          "token": "DPS = 50"
-        },
-        {
-          "path": "prototype/gh_s_level.py",
-          "token": "maxsteps=400, extraprec=300"
-        },
         {
           "path": "prototype/kac_peterson.py",
           "token": "TOL = mp.mpf(\"1e-30\")"
@@ -2915,21 +2906,22 @@
       "id": "retired_gannon_hoehn_permutation_cap",
       "semantic_class": "retired_semantic_truncation",
       "status": "retired",
-      "summary": "The Gannon-Hoehn invariant-preserving relabeling search formerly stopped after 20000 candidates, allowing a late exact match to appear as a mismatch. It now streams every admissible permutation.",
-      "current_scope": "no MAX_MATCHINGS symbol; regression consumes at least 20001 generated matchings",
+      "summary": "The retired GH numerical diagnostic once stopped after 20000 candidate relabelings. Current primary and independent exact modular comparison kernels inspect every supplied mapping; complete based-ring fibre enumeration remains a separate public-boundary obligation.",
+      "current_scope": "all 40320 unit-preserving synthetic bijections compared in both current kernels; unique match at 40320, no cap",
       "locations": [
-        "prototype/gh_s_level.py",
+        "prototype/solver_verifier_exact_modular_datum_comparison.py",
+        "prototype/solver_verifier_exact_modular_datum_comparison_independent.py",
         "prototype/completeness_semantics_test.py",
         "docs/reports/theory-algorithm-audit-2026-07-24.md"
       ],
       "source_tokens": [
         {
           "path": "prototype/completeness_semantics_test.py",
-          "token": "assert not hasattr(GH, \"MAX_MATCHINGS\")"
+          "token": "len(primary) == 40320"
         },
         {
           "path": "prototype/completeness_semantics_test.py",
-          "token": "20001"
+          "token": "if row[\"state\"] == \"EXACT_MATCH\"] == [40319]"
         }
       ],
       "controls": [],
@@ -2937,8 +2929,8 @@
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Keep the no-cap regression and never reintroduce top-k matching in entity resolution.",
       "required_tests": [
-        "a valid match after position 20000 is found",
-        "no MAX_MATCHINGS production symbol"
+        "the only synthetic data match after 20000 is found at 40320 by both kernels",
+        "every supplied mapping and all S/h coordinates are compared; no category validity or fibre coverage inferred from this synthetic control"
       ]
     },
     {

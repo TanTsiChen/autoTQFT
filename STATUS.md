@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **554 executable files /249,898 lines**: 165 live-core
-/62,850, 388 claim-scoped /186,931 and one historical /117.
+The last qualified source has **553 executable files /249,533 lines**: 165 live-core
+/62,850, 387 claim-scoped /186,566 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -38,6 +38,11 @@ The retired native ring producer's leftover routing contract and self-test
 are also removed. Current Python result reading and independent native replay
 still compare every positive, nonpositive and future routing tag. Original
 low-rank/R4 reads and G0/G1 pass; no mathematical kernel is removed.
+The unused GH numerical-comparison helper is retired. Its historical reports
+remain diagnostic evidence; current primary and independent exact S/h matching
+controls cover all 40,320 supplied bijections, with the only match last. Complete
+source/fibre reads and ordinary gates pass. This does not upgrade historical
+approximate observations to exact category equivalence.
 
 Exact JSON parsing no longer serializes and discards a second full document;
 typed retained-object readers share the existing canonical-object boundary.

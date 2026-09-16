@@ -57,6 +57,19 @@ requesting additional metadata. If another premise is necessary, identify its
 mathematical role and the existing place to supply and check it. This question
 does not require a general weighted-metric or non-self-dual interpreter first.
 
+A concrete construction to review uses the two oriented duality vectors
+`sqrt(d_a) |1>` and `kappa_a sqrt(d_a) |1>`. Under the declared F convention,
+the two simple-object triangle scalars are `kappa_a d_a F_vacuum` and its
+complex conjugate; both equal one. Both vector norms squared are `d_a`.
+This preserves the sign instead of identifying the two orientations. The
+remaining review connects these component equations and the checked unitary
+skeletal presentation to the standard positive trace and ribbon convention.
+For that implication, [EGNO, Remark 9.4.7 and Proposition 9.5.1](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+give the unitary-to-pseudounitary relation and the unique spherical structure
+with positive Frobenius--Perron dimensions. Applying those results to this
+encoded presentation, rather than the theorem statement itself, is the
+repository-specific qualification question.
+
 ## Exact diagnostic for the co-review
 
 `indicator_diagnostic.py` keeps every original F/R entry. It derives candidate
@@ -98,6 +111,37 @@ assumes upstream coherence and is not independent verifier qualification or
 a general rigidity theorem. The original category bytes and the accepted
 interpreter are unchanged. No diagnostic result is installed as a tool or
 inserted into the concurrent lattice research's inputs.
+
+## Unapplied implementation candidate
+
+The same work root contains `draft-interpretation.patch` and its complete
+`draft-tqft-interpretation.py`. They reuse the existing exact interpreter and
+add an explicit proposed self-dual positive-ribbon profile. The historical
+positive-cup default keeps its original results. The added domain retains
+the indicator, derives positive dimensions without changing F, checks the
+vacuum braid relation, and exposes the indicator vector beside the existing
+conditional data. This is an unapplied patch, not another installed module.
+
+An isolated test process loads that candidate and passes **19 existing tests
+and 10 additional cases**, plus the original retained-input/task/worker and
+finite-comparison consumers, in **19.929 seconds**. The added cases include
+chirality conjugation, which retains the indicators and changes the proposed
+central-charge class from `3/2` to `13/2 mod 8`. Unmeasured GSD remains absent,
+an unreturned spectral prefix remains unreturned, and an unavailable TEE
+measurement remains unavailable even when conditional predictions exist.
+All thirteen original files and the accepted interpreter source are unchanged.
+
+The first local test used a sector-domain flag as if it measured availability
+of spectral evidence. That assertion failed after the mathematical and existing
+controls passed. The corrected test checks `prefix_not_returned` and
+`finite_gap_resolved=false`. Its predecessor script, log and outputs remain
+retained; no production comparison change was necessary. The successful
+record is `interpretation-draft-check-02/result.json`.
+
+The patch is ready for theory review of its mathematical domain and
+conventions. Passing these controls does not provide that co-review, qualify
+all unitary categories, or authorize supplying new predictions to the running
+research allocation.
 
 ## Minimal implementation proposal and receiving obligations
 

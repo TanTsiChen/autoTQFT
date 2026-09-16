@@ -128,6 +128,10 @@ scope. The lattice proposer retains it and completes the finite audit with
 one research round still available. The physical target remains unresolved:
 no unrestricted ground manifold, physical gap, scaling or full TQFT evidence
 is established, and the supplied positive-cup interpretation is inapplicable.
+The [indicator co-review](docs/reports/physical-interpretation-indicator-handoff-2026-09-16.md)
+reproduces that public boundary and checks exact diagnostic identities with
+the original negative indicator retained. It proposes a general domain review;
+no accepted physical profile or target prediction is changed.
 Public receiving on `b0e3035e` preserves all 5,428 original evidence files and
 joins the final research feedback to the original numerical episode without
 new calculations. This is actual consequential research and feedback on a

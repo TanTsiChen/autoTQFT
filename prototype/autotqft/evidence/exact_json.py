@@ -24,13 +24,16 @@ class IdentityCollisionError(ValueError):
     """One canonical address was presented with unequal exact envelopes."""
 
 
-def _canonical_string(value):
+def _exact_string(value):
+    # ASCII already is NFC and cannot contain a surrogate. Retained gauge
+    # signatures can be large strings; there is no Unicode work to repeat.
+    if value.isascii():
+        return value
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError("exact JSON strings must already be NFC")
     if _SURROGATE.search(value):
         raise ValueError("exact JSON strings cannot contain surrogates")
-    # Delegate escaping only: the surrounding exact-value contract stays ours.
-    return _STRING_ENCODER.encode(value)
+    return value
 
 
 def canonical_json(value):
@@ -42,7 +45,7 @@ def canonical_json(value):
     if isinstance(value, int):
         return str(value)
     if isinstance(value, str):
-        return _canonical_string(value)
+        return _STRING_ENCODER.encode(_exact_string(value))
     if isinstance(value, (list, tuple)):
         # Exact character lattices contain large dense integer rows. The
         # standard encoder gives identical bytes for plain ints; every other
@@ -54,7 +57,7 @@ def canonical_json(value):
         if not all(isinstance(key, str) for key in value):
             raise ValueError("exact JSON object keys must be strings")
         return "{" + ",".join(
-            _canonical_string(key) + ":" + canonical_json(value[key])
+            _STRING_ENCODER.encode(_exact_string(key)) + ":" + canonical_json(value[key])
             for key in sorted(value)) + "}"
     raise ValueError(
         "exact JSON contains unsupported type %s" % type(value).__name__)
@@ -68,7 +71,7 @@ def _source_json_object(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise ValueError("duplicate JSON key in source JSON input")
+            raise ValueError("duplicate JSON key in JSON input")
         out[key] = value
     return out
 
@@ -130,24 +133,28 @@ def loads_exact_json(text):
     if not isinstance(text, str):
         raise ValueError("exact JSON input must be text")
 
-    def object_pairs(pairs):
-        out = {}
-        for key, value in pairs:
-            if key in out:
-                raise ValueError("duplicate JSON key in exact JSON input")
-            out[key] = value
-        return out
-
     value = json.loads(
         text,
-        object_pairs_hook=object_pairs,
+        object_pairs_hook=_source_json_object,
         parse_float=lambda _value: (
             (_ for _ in ()).throw(
                 ValueError("floating-point JSON is forbidden"))),
         parse_constant=lambda _value: (
             (_ for _ in ()).throw(
                 ValueError("non-finite JSON is forbidden"))))
-    canonical_json(value)
+    # The decoder and hooks already enforce JSON types, uniqueness and exact
+    # numbers. Only decoded string/key normalization remains. Do not allocate
+    # and immediately discard a second serialization of the complete value.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            _exact_string(item)
+        elif isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
     return value
 
 

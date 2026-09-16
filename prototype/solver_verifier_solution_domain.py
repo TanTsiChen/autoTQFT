@@ -254,14 +254,10 @@ def build_frozen_parent_family(member_proposition_profile, members):
 
 
 def _load_exact_input(raw, validator, error, label):
-    if not isinstance(raw, bytes):
-        raise error(label + " requires exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, label)
     except (UnicodeDecodeError, ValueError) as exc:
-        raise error(label + " is not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise error(label + " bytes are not canonical")
+        raise error(label + " is not a canonical exact JSON object") from exc
     return validator(document)
 
 

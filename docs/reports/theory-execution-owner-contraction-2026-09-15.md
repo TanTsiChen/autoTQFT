@@ -1279,3 +1279,35 @@ misallocation; its total was correct. This is a qualified mathematical
 reduction, not whole P1-A/P1-R closure. The measured retained-read cost directs
 the next performance review toward redundant exact-JSON work rather than
 another unsupported scalar domain.
+
+## One exact-JSON intake without discarded serialization
+
+Baseline `0fdacd53`; frozen source
+`WORK/theory-exact-json-V5xTjH9d/after-01`. The parser's existing decoder/hooks
+already enforce JSON types, exact numbers and unique object keys. It now
+checks every decoded string and key for NFC and surrogates directly instead
+of constructing and discarding a second complete serialization. ASCII needs
+no normalization. Canonical output bytes are unchanged; retained-object intake
+still compares every byte. Nine completion, receipt and claim-scoped sources
+reuse that existing object-intake owner while keeping typed semantic rejection.
+
+Adverse controls include nested/key normalization, lone surrogates, valid
+surrogate pairs, duplicate keys, floats, invalid UTF-8 and noncanonical object
+bytes. Full causal campaign, attempt, persistent attempt, matrix candidate and
+receipt-chain controls pass in 98.10, 92.41, 48.89, 0.45 and 27.23 seconds.
+
+Matched complete public proposal/completion/verification/identity/retention
+and actual lattice-task/worker reads preserve all scientific values for
+Rep(D3), Rep(D10) and D(S3). Whole elapsed times are **0.206 to 0.184**, **10.634
+to 9.770**, and **102.682 to 100.305 seconds**. These are bounded single paired
+observations, not a universal speedup. All 39 original result files
+/72,165,924 bytes remain unchanged. Original-cohort checks take 26.83 seconds,
+preserving 266 low-rank and 15,974 R4 files and sixteen complete projections.
+G0/G1 passes in **458.11 seconds**, peak RSS **2,706,341,888 bytes**, zero swaps.
+Compute and watcher are closed.
+
+The eleven-source cut removes **37 executable lines**, with no new file:
+**557 /250,060** (165 live /62,840; 391 claim-scoped /187,103; one historical
+/117). No source lock, schema migration, cached mathematical verdict, DB rewrite
+or expanded scientific domain is added. This is a small shared-owner cleanup;
+whole P1-R and broader category-proposer usefulness remain open.

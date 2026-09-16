@@ -342,18 +342,11 @@ def validate_bundle(document, request):
 
 
 def loads_exact_document(raw, request=None):
-    if not isinstance(raw, bytes):
-        raise CompletionContractRejected("completion contract requires bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "completion contract")
     except (UnicodeError, ValueError) as exc:
         raise CompletionContractRejected(
-            "completion contract is not exact UTF-8 JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise CompletionContractRejected(
-            "completion contract bytes are not canonical exact JSON")
-    if not isinstance(document, dict):
-        raise CompletionContractRejected("completion contract must be an object")
+            "completion contract is not a canonical exact JSON object") from exc
     if document.get("schema") == REQUEST_SCHEMA:
         return validate_request(document)
     if document.get("schema") == BUNDLE_SCHEMA and request is not None:

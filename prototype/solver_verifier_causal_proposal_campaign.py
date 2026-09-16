@@ -249,17 +249,11 @@ def validate_snapshot_manifest(document, *, expected_components=None):
 
 
 def loads_snapshot_manifest(raw):
-    if not isinstance(raw, bytes):
-        raise CausalProposalCampaignRejected(
-            "persistent proposer snapshot bytes are not frozen")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "persistent proposer snapshot")
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise CausalProposalCampaignRejected(
-            "persistent proposer snapshot is not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise CausalProposalCampaignRejected(
-            "persistent proposer snapshot is not canonical")
+            "persistent proposer snapshot is not a canonical exact JSON object") from exc
     return validate_snapshot_manifest(document)
 
 

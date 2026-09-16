@@ -220,17 +220,11 @@ def _schema_validate(document, schema):
 
 
 def _parse_canonical(raw, label):
-    if not isinstance(raw, bytes):
-        raise NormalReturnBatchArchiveRejected(label + " is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        return CI.loads_canonical_document(raw, label)
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
-            label + " is not exact UTF-8 JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise NormalReturnBatchArchiveRejected(
-            label + " is not canonical exact JSON")
-    return document
+            label + " is not a canonical exact JSON object") from exc
 
 
 def _validate_reference(reference, label):

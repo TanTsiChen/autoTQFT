@@ -231,17 +231,11 @@ def _document_identity(document, expected_schema):
 
 
 def _loads(raw, validator):
-    if not isinstance(raw, bytes):
-        raise CategoryV2CandidateRejected(
-            "category-v2 record is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "category-v2 record")
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise CategoryV2CandidateRejected(
-            "category-v2 record bytes are not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise CategoryV2CandidateRejected(
-            "category-v2 record bytes are not canonical")
+            "category-v2 record is not a canonical exact JSON object") from exc
     return validator(document)
 
 

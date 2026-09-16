@@ -149,17 +149,11 @@ def _reference_matches_raw(reference, raw, label):
 
 
 def _parse_canonical(raw, label):
-    if not isinstance(raw, bytes):
-        raise CausalCategoryAttemptRejected(label + " is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        return CI.loads_canonical_document(raw, label)
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
-            label + " is not exact UTF-8 JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise CausalCategoryAttemptRejected(
-            label + " is not canonical exact JSON")
-    return document
+            label + " is not a canonical exact JSON object") from exc
 
 
 @functools.lru_cache(maxsize=2)

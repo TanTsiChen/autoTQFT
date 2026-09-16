@@ -397,16 +397,11 @@ def validate_profile_registry(document):
 
 
 def loads_exact_profile_registry(raw):
-    if not isinstance(raw, bytes):
-        raise ArtifactClosureRejected("profile registry is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "profile registry")
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise ArtifactClosureRejected(
-            "profile registry bytes are not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise ArtifactClosureRejected(
-            "profile registry bytes are not canonical")
+            "profile registry is not a canonical exact JSON object") from exc
     return validate_profile_registry(document)
 
 
@@ -643,16 +638,11 @@ def validate_closure_manifest(document):
 
 
 def loads_exact_closure_manifest(raw):
-    if not isinstance(raw, bytes):
-        raise ArtifactClosureRejected("closure manifest is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "closure manifest")
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise ArtifactClosureRejected(
-            "closure manifest bytes are not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise ArtifactClosureRejected(
-            "closure manifest bytes are not canonical")
+            "closure manifest is not a canonical exact JSON object") from exc
     return validate_closure_manifest(document)
 
 

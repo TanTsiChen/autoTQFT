@@ -596,14 +596,10 @@ def loads_exact_document(raw, *, primary_only=True):
     """Read exact bytes without silently widening the ordinary primary scope."""
     if type(primary_only) is not bool:
         raise ReceiptRejected("receipt scope selector must be boolean")
-    if not isinstance(raw, bytes):
-        raise ReceiptRejected("primary receipt input must be bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "primary receipt")
     except (UnicodeError, ValueError) as exc:
-        raise ReceiptRejected("primary receipt is not exact UTF-8 JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise ReceiptRejected("primary receipt bytes are not canonical exact JSON")
+        raise ReceiptRejected("primary receipt is not a canonical exact JSON object") from exc
     return (validate if primary_only else validate_scoped)(document)
 
 

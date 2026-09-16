@@ -6,6 +6,7 @@ import json
 import os
 import random
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -134,6 +135,16 @@ def main():
         for value in (invalid, {invalid: 0}, {"nested": [invalid]}):
             rejects(lambda: CI.canonical_bytes(value), "inexact Unicode value/key")
             rejects(lambda: CI.iterative_canonical_bytes(value), "inexact streamed Unicode")
+            if invalid != "\ud83d\ude00":  # A JSON surrogate pair decodes to one valid scalar.
+                rejects(lambda: CI.loads_exact_json(json.dumps(value)), "inexact decoded Unicode")
+    decoded = {"nested": [None, False, True, -7, "é", "😀", list(range(1000))]}
+    with patch.object(CI, "canonical_json", side_effect=AssertionError("parser re-encoded input")):
+        assert CI.loads_exact_json(json.dumps(decoded)) == decoded
+    raw = CI.canonical_bytes(decoded)
+    assert CI.loads_canonical_document(raw) == decoded
+    for bad in (raw.decode(), bytearray(raw), raw+b"\n", b"[]", b"null",
+                b'{"x":1,"x":2}', b'{"x":1.0}', b'{"x":"e\\u0301"}', b'\xff'):
+        rejects(lambda: CI.loads_canonical_document(bad), "noncanonical/nonobject document")
     for control in range(32):
         value = chr(control)
         assert CI.loads_exact_json(CI.canonical_json(value)) == value

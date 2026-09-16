@@ -208,17 +208,11 @@ def validate_exact_presentation_pair(document):
 
 
 def loads_exact_presentation_pair(raw_bytes):
-    if not isinstance(raw_bytes, bytes):
-        raise PairEquivalenceRejected(
-            "exact presentation-pair input requires frozen bytes")
     try:
-        document = CI.loads_exact_json(raw_bytes.decode("utf-8"))
+        document = CI.loads_canonical_document(raw_bytes, "exact presentation-pair")
     except (UnicodeDecodeError, ValueError) as exc:
         raise PairEquivalenceRejected(
-            "exact presentation-pair bytes are invalid") from exc
-    if CI.canonical_bytes(document) != raw_bytes:
-        raise PairEquivalenceRejected(
-            "persisted exact presentation-pair bytes are not canonical")
+            "exact presentation-pair is not a canonical exact JSON object") from exc
     return validate_exact_presentation_pair(document)
 
 

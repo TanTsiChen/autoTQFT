@@ -382,6 +382,49 @@ class MPSControls(unittest.TestCase):
             self.assertEqual(reopened.expectation(op, memory_bytes=MEMORY),
                              improved.expectation(op, memory_bytes=MEMORY))
 
+    def test_long_diagnostics_persist_completely_without_per_scalar_hdf5_objects(self):
+        import h5py
+        from tenpy.tools import hdf5_io
+        from tenpy.linalg.truncation import TruncationError
+
+        result = mps.solve(document('spin_half', n=3, complex_action=True),
+                           options=OPTIONS, memory_bytes=MEMORY)
+        original = ket(result.state).copy()
+        with tempfile.TemporaryDirectory() as tmp:
+            # Existing archives used the native nested dictionary representation.
+            legacy = Path(tmp)/'legacy.h5'
+            with h5py.File(legacy, 'x') as handle:
+                hdf5_io.save_to_hdf5(handle, {'document': result.model.document,
+                    'state': result.state, 'energy': result.energy, 'diagnostics': result.diagnostics})
+            reopened = mps.load_result(legacy)
+            self.assertEqual(json.loads(json.dumps(reopened.summary())),
+                             json.loads(json.dumps(result.summary())))
+            np.testing.assert_array_equal(ket(reopened.state), original)
+
+            # The same small physical state with a long, unabridged native history.
+            # Distinct scalar objects reproduce the serializer's former memo growth.
+            count = 81940
+            result.diagnostics['update_stats'] = {
+                'E_total': [float(i)/13 for i in range(count)],
+                'err': [TruncationError(float(i)/count, 1.) for i in range(count)]}
+            result.diagnostics['sweep_stats']['Delta_E'][0] = np.nan
+            expected = json.loads(json.dumps(result.summary()))
+            path = Path(tmp)/'long.h5'
+            events = []
+            result.save(path, observer=events.append)
+            with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('no solve')):
+                reopened = mps.load_result(path)
+            self.assertEqual(json.loads(json.dumps(reopened.summary())), expected)
+            np.testing.assert_array_equal(ket(reopened.state), original)
+            self.assertEqual(reopened.state.dtype, np.complex128)
+            self.assertEqual(len(reopened.diagnostics['update_stats']['E_total']), count)
+            self.assertLess(path.stat().st_size, len(json.dumps(expected).encode()) + 2**20)
+            self.assertEqual([e['phase'] for e in events], ['mps_persist_start', 'mps_persist_return'])
+            self.assertEqual(events[-1]['byte_count'], path.stat().st_size)
+            with self.assertRaises(FileExistsError):
+                result.save(path, observer=events.append)
+            self.assertEqual(events[-1]['phase'], 'mps_persist_failure')
+
     def test_stable_exact_eigenstate_can_be_an_excited_state(self):
         doc = document('spin_half')
         doc['terms'] = []

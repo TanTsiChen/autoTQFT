@@ -1400,6 +1400,13 @@ not require it. Configure each job's standard numerical thread environment
 before importing its libraries, as for ED. The numerical research tools select
 finite DMRG explicitly; they do not switch methods automatically.
 
+For C-connected ED/DMRG research, the pool's Python also needs the pinned
+`psutil` dependency from `requirements-numerical.txt`. Iterative ED additionally
+needs its qualified real-double and complex-double PETSc/SLEPc bindings.
+Install these into the selected runtime before creating the pool; the MPS
+requirements alone provide the finite tensor-network method, not that complete
+shared runtime.
+
 For a retained small-system benchmark, the existing `measure` tool accepts
 `kind: "ed_overlap"`, an MPS `plan`, an ED `other_plan`, and prefix counts
 `qs`. It checks matching physical models/geometries and keeps both original

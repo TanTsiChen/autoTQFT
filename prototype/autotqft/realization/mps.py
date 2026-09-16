@@ -10,6 +10,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import importlib.metadata
 import itertools
+import json
 import math
 from pathlib import Path
 import time
@@ -474,14 +475,29 @@ class MPSResult:
             raise FloatingPointError('Nonfinite MPS overlap.')
         return value
 
-    def save(self, path):
+    def save(self, path, *, observer=None):
         """Retain the native MPS and inputs in a new HDF5 file; never a full ket."""
         import h5py
         from tenpy.tools import hdf5_io
         _check_state(self.state, self.model)
-        with h5py.File(Path(path), 'x') as handle:
-            hdf5_io.save_to_hdf5(handle, {'document': self.model.document, 'state': self.state,
-                                        'energy': self.energy, 'diagnostics': self.diagnostics})
+        start = time.monotonic()
+        _emit(observer, 'mps_persist_start')
+        try:
+            # Native generic list serialization creates an HDF5 object per
+            # scalar and memoizes every handle. Long sweep histories then cost
+            # far more memory than the MPS. Keep the complete public diagnostic
+            # values in one JSON dataset, with round-tripping binary64 numbers;
+            # undefined deltas use the same null convention as summary().
+            diagnostics = json.dumps(_plain(self.diagnostics), allow_nan=False,
+                                     separators=(',', ':'))
+            with h5py.File(Path(path), 'x') as handle:
+                hdf5_io.save_to_hdf5(handle, {'document': self.model.document, 'state': self.state,
+                                            'energy': self.energy, 'diagnostics': diagnostics})
+        except Exception:
+            _emit(observer, 'mps_persist_failure', elapsed_seconds=time.monotonic()-start)
+            raise
+        _emit(observer, 'mps_persist_return', byte_count=Path(path).stat().st_size,
+              elapsed_seconds=time.monotonic()-start)
 
 
 def load_result(path):
@@ -489,7 +505,30 @@ def load_result(path):
     import h5py
     from tenpy.tools import hdf5_io
     with h5py.File(Path(path), 'r') as handle:
-        data = hdf5_io.load_from_hdf5(handle, ignore_unknown=False)
+        # Old archives have one native object per statistic. Read independent
+        # list entries through separate native loaders so their handle memos
+        # do not accumulate across the entire history. The MPS object graph
+        # still loads as a whole, preserving its native internal references.
+        histories = {}
+        for name in ('sweep_stats', 'update_stats'):
+            group = handle.get('diagnostics/'+name)
+            if isinstance(group, h5py.Group) and group.attrs.get(hdf5_io.ATTR_TYPE) == hdf5_io.REPR_DICT_SIMPLE:
+                histories[name] = group
+        data = hdf5_io.load_from_hdf5(handle, ignore_unknown=False,
+            exclude=[group.name for group in histories.values()])
+        for name, group in histories.items():
+            columns = {}
+            for key, column in group.items():
+                if isinstance(column, h5py.Group) and column.attrs.get(hdf5_io.ATTR_TYPE) == hdf5_io.REPR_LIST:
+                    columns[key] = [hdf5_io.load_from_hdf5(handle,
+                        path=column.name+'/'+str(i), ignore_unknown=False)
+                        for i in range(int(column.attrs[hdf5_io.ATTR_LEN]))]
+                else:
+                    columns[key] = hdf5_io.load_from_hdf5(handle, path=column.name, ignore_unknown=False)
+            data['diagnostics'][name] = columns
+    # Completed native-dictionary archives remain readable without migration.
+    if isinstance(data['diagnostics'], str):
+        data['diagnostics'] = json.loads(data['diagnostics'])
     model = interpret(data['document'])
     _check_state(data['state'], model)
     _check_sector(data['state'], data['diagnostics'].get('sector'))

@@ -1211,7 +1211,7 @@ def run(params, session):
                     observer=lambda event: numerical_progress(key, event))
                 path = session.root / prefix / 'state.h5'
                 path.parent.mkdir(parents=True, exist_ok=True)
-                result.save(path)
+                result.save(path, observer=lambda event: numerical_progress(key, event))
                 record['arrays'] = session.file_reference(prefix+'state.h5')
                 summary = {**result.summary(), 'physical_binding': binding(encoded(document))}
                 record.update(status='computed', summary=session.store(prefix+'spectrum.json', encoded(summary)))

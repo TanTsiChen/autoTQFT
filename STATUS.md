@@ -968,56 +968,64 @@ The four smaller cases retain independent full-spectrum comparisons and 1672
 same-state measurement controls. The finite-MES correction passes 88 affected
 tests and G0/G1. This closes the representative ED development/receiving unit;
 its delivery does not claim a complete honeycomb spectrum, a thermodynamic
-phase or 4x6 reproduction. The first
-[finite MPS method integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
-now supplies TeNPy MPO/DMRG, retained MPS warm starts, local/string measurements,
-prefix entanglement and native HDF5 persistence through the shared physical
-compiler. Ten focused MPS groups, 181 affected ED controls, base-only use and
-G0/G1 pass. A stable exact excited-state control prevents treating native sweep
-stability as global ground-state correctness. [DMRG fixed-sector and convergence qualification](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
-precedes the public-tool integration below. Method-side complete-path resource planning now
-passes [representative cost checks](docs/reports/numerical-mps-cost-qualification-2026-09-16.md),
-including native Lanczos caches, MPO construction, mixer and retained-MPS
-workspaces. Four process peaks are below estimates by factors 1.43--1.56;
-54 affected controls pass. Full native/version gates remain environment-blocked
-at host/process queries. Explicit
-additive/parity/joint sectors, exact conservation checks, native block execution
-and retained-trial comparisons pass 51 affected controls. Small Hu boson and
-fermion fixed-filling cases agree with qualified ED after bond refinement;
-local/string and Schmidt comparisons pass. These are developer controls,
-not autonomous research or full joint release. The MPS stays memory-resident.
+phase or 4x6 reproduction. The [finite MPS integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
+provides standard TeNPy MPO/DMRG through the shared physical compiler, native
+real/complex double arithmetic, explicit additive/parity/joint sectors,
+retained-state refinement and local/string, prefix-entanglement and trial
+comparisons. [Small ED/Hu controls](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
+qualify operator/JW conventions and measurements while preserving stable
+excited states and finite-bond errors. The MPS remains memory-resident;
+translation-sector MPS and advanced MPS TEE/MES/S/T are not implemented.
 
-The default small-ED-to-larger-DMRG research sequence is partly connected.
-The [public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
-now explicitly plan and run finite DMRG alongside ED, retaining native MPS,
-variational diagnostics and binary history. The exact C computation source
-closure passes, while actual C lifecycle qualification remains blocked by
-process inspection. [Retained-state refinement and measurements](docs/reports/numerical-mps-retained-refinement-2026-09-16.md)
-now connect current/history MPS, ordered local/string words, prefix entropy and
-two-trial comparisons. Two small Hu cases pass matched ED receiving through
-these public tools. The [merged-source receiving and convergence control](docs/reports/numerical-dmrg-research-receiving-2026-09-16.md)
-passes 24 MPS and 14 reference tests; 133 of 135 ED/history controls pass, with
-two native partial-ED controls blocked by host-query permissions. Public
-continuation reuses complete sector ED and original MPS across a 2x2-to-3x2
-fixed-filling comparison. Same-state contractions and Schmidt probabilities
-agree within 1e-15. A near-degenerate low pair exposes slow MPS convergence:
-native Lanczos and dense local solves agree closely while both states remain
-inaccurate against full ED. The failed precision targets and original trials
-are retained; no bulk scaling or solver defect is inferred. Public
-[ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
-now expose this distinction to the research role, retaining selected ED
-prefixes, rank/Gram diagnostics and original coverage evidence under an
-explicit full-ket memory estimate. Five original Hu MPS are compared without
-new solves. All 25 MPS tests, final focused checks and one scripted-model DSH
-history control pass. The actual-role continuation fails at model transport
-before scientific tool use; this does not qualify autonomous judgment.
-Actual cost-aware agent research and joint lifecycle qualification remain pending.
-C exposes total configured capacity and immediate availability
-separately. The integration accepts qualified fixed-charge/filling MPS requests;
-translation-sector MPS remains unsupported. It must preserve the capacity distinction, carry forward small-system ED
-evidence, and qualify cost-aware continuation/method-change/stopping decisions
-through the ordinary research role. Literal paper-size reproduction is not
-that workflow's benchmark.
+[Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
+share planning, durable C execution, binary history and completed-state
+refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
+expose original-coordinate state accuracy separately from the requested or
+physically selected subspace. The retained 3x2, N=3 near-degenerate example
+still demonstrates slow global variational convergence despite accurate
+same-state contractions, zero discarded weight and agreement between native
+local solvers. A longer continuation reaches energy error 1.54e-10 but
+single-state span distance 5.98e-4; its lowest-pair distance is 3.59e-7.
+No physical twofold degeneracy or bulk phase follows.
+
+The [actual execution and research receiving](docs/reports/numerical-dmrg-live-receiving-2026-09-16.md)
+resolves the former process/native environment blockers. All 161 affected
+ED/history/MPS checks and complete G0/G1 pass. Actual minimal-C MPS submission,
+startup/sweep reviews, fresh-context collection and original-ED comparison
+pass; completed jobs survive model transport loss. Time/memory overruns are
+reported without automatic interruption. Long sweep histories exposed a
+serialization defect: native scalar-by-scalar HDF5 diagnostics raised a job
+peak to 8.604 GB. Complete diagnostics now occupy one JSON dataset alongside
+native MPS tensors. The same completed state and all updates reopen unchanged;
+its archive falls from 353.946 MB to 10.713 MB and isolated persistence
+receiving peaks at 409.158 MB. This is not a new complete-job memory bound.
+Old archives now load each diagnostic entry through the native reader with
+a bounded handle-memo lifetime; the original long archive and full comparison
+peak at 473.334 MB. Complete records, tensors and original bytes are preserved.
+Method estimates and aggregate driver/history costs retain distinct scopes.
+
+One actual numerical-role episode reuses four completed runs and chooses six
+measurements, correctly distinguishing single-state precision, candidate-pair
+membership, complete selected-charge ED, finite local distinguishability and
+fixed-width versus two-dimensional scaling. Its five scoped judgment criteria
+pass without a phase verdict or new solve. A fresh two-run continuation makes
+and monitors actual refinement choices, recovers after model interruptions,
+and completes endpoint analysis without another solve. It predicts opposite
+row-density shifts from doublet coherence, tests them with new contractions,
+and retains nonconvergence, observable errors and the original cost failure.
+Independent receiving reproduces that prediction within 4.16e-9.
+Fresh spinless-fermion transfer passes all five
+scoped criteria: affordable complete-sector ED on 3x2 and 3x3, matched local
+algebra measurements, explicit geometry/coverage limits and a bounded
+nonresult. All 882 energies match the original independently qualified spectra.
+The 788-second role loop is dominated by model/read interaction; its two
+numerical jobs total about 13 seconds.
+These observations do not establish broad autonomous reliability or causal
+learning. C exposes maximum capacity separately from current availability;
+method/scale/stopping choices remain with the numerical research role.
+This closes the bounded basic ED/DMRG method and research-tool qualification
+locally. Full-chain receiving and publication remain separate. Literal
+paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative
@@ -1027,8 +1035,9 @@ sixteen-sector preparation is stopped before dispatch, preserving its records.
 The missing (1,2) representative completes a fixed two-state request in 592.099
 seconds, sampled peak 6.718 GB, with both returned-pair checks passing. Its
 energies do not change the observed candidate pair or exterior separation;
-within-sector lowest-index coverage remains unresolved. Final C collection is
-pending because the current restricted environment denies process inspection.
+within-sector lowest-index coverage remains unresolved. Public C collection
+now completes from the original pool, preserving result bytes and releasing
+the reservation without another solve.
 Larger studies must address a physical question.
 Broader two-dimensional scaling and DMRG remain independently owned numerical
 work. Material/DFT and distinct analog or digital simulator outputs remain

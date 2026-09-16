@@ -5,6 +5,7 @@ import copy
 import os
 import pickle
 import tempfile
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
@@ -159,6 +160,33 @@ def main():
         })
     execution = COVERAGE.execute_family_coverage(
         resolved_input, witness_bytes_by_logical_name={})
+    # A new candidate identity does not repair a changed scientific route.
+    # Exercise the real resolved-input boundary, not a mock validated token.
+    changed = _remint(candidate, lambda body: body.update(
+        solver_route_profile="another-exact-hexagon-route@v1"))
+    changed_raw = CI.canonical_bytes(changed)
+    changed_bundle = COMPLETION.build_bundle(
+        request=request, execution_outcome="COMPLETED",
+        proposals=bundle["body"]["proposals"], certificate_candidates=[{
+            "certificate_kind": "solution_family_coverage",
+            "artifact": COVERAGE.candidate_reference(changed), "scientific_authority": False}],
+        resume_frontiers=[], raw_engine_candidates_seen=1,
+        complete_presentations_materialized=1, all_raw_candidate_dispositions_accounted=True)
+    changed_input = DOMAIN.build_solution_domain_family_input(
+        request, changed_bundle, resolved_family, coverage_candidate_bytes=changed_raw,
+        disposition_receipts_by_proposal_id={child_reference["artifact_id"]: child_receipt})
+    changed_resolved = DOMAIN.resolve_solution_domain_family_input(
+        changed_input, request_bytes=CI.canonical_bytes(request),
+        bundle_bytes=CI.canonical_bytes(changed_bundle), resolved_positive_family=resolved_family,
+        coverage_candidate_bytes=changed_raw,
+        proposal_bytes_by_id={child_reference["artifact_id"]: child_raw},
+        receipt_bytes_by_id={child_receipt["receipt_id"]: child_receipt_raw},
+        request_domain_bytes_by_id={parent_reference["artifact_id"]: parent_raw,
+                                    parent_receipt["receipt_id"]: parent_receipt_raw})
+    with patch.object(COVERAGE, "_execute_coverage", side_effect=AssertionError(
+            "changed route reached the expensive exact replay")):
+        rejects(lambda: COVERAGE.execute_family_coverage(
+            changed_resolved, witness_bytes_by_logical_name={}), "changed R solver route")
     receipt = execution.receipt
     RECEIPT.validate_scoped(receipt)
     body = receipt["body"]

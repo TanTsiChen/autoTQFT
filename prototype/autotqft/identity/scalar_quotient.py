@@ -840,6 +840,77 @@ def _deduplicate_references(references):
         unique.values(), key=lambda reference: reference["artifact_id"])
 
 
+def _execute_quotient(kind, candidate, presentation_raws, *, subject, bindings,
+                      coverage_references, parent_receipt_ids, artifacts,
+                      environment, domain_raw=None):
+    """Execute one fully bound quotient; F and joint F/R keep distinct premises."""
+    candidate_raw = CI.canonical_bytes(candidate)
+    candidate_ref = _candidate_reference(candidate)
+    (implementation, implementation_raw, implementation_reference,
+     component_closure, implementation_snapshot) = snapshot_implementation(kind)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+        environment, registry_raw=implementation_snapshot[
+            "prototype/theory_boundary_registry.json"])
+    context = ("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
+               "scalar_braiding_global_joint_quotient_replay_process")
+    try:
+        runtime = RUNTIME.observe(
+            scientific_environment, observation_context=context,
+            operational_timeout_seconds=None, repo=_REPO)
+    except (OSError, ValueError) as exc:
+        raise ScalarQuotientUnavailable(
+            "the exact scalar quotient runtime could not be attested") from exc
+    runtime_reference, runtime_raw = _runtime_reference(runtime)
+    kernel = _run_kernel(
+        kind, candidate_raw, presentation_raws, runtime, domain_raw=domain_raw,
+        implementation_snapshot=implementation_snapshot, environment=scientific_environment)
+    validate_kernel(kind, kernel, candidate["body"]["quotient_claim"])
+    kernel_reference, kernel_raw = _kernel_reference(kind, kernel)
+    if kind == "fusion":
+        predicate_ids = ("covered_family_and_quotient_binding", "global_equivalence_relation",
+                         "solution_family_coverage_dependency")
+        propositions = ("exact-covered-family-quotient-candidate-binding@v1",
+                        "exact-scalar-autn-gauge-presentation-partition@v1",
+                        F_COVERAGE.PROPOSITION_PROFILE)
+    else:
+        predicate_ids = ("covered_joint_family_binding", "joint_equivalence_relation",
+                         "global_joint_quotient")
+        propositions = ("exact-covered-f-parent-r-family-and-pair-binding@v1",
+                        PROPOSITION_PROFILES[kind], PROPOSITION_PROFILES[kind])
+    predicate_plan = [dict(
+        predicate_id=predicate_id, cost_class=cost, proposition=proposition,
+        depends_on=[] if i == 0 else [predicate_ids[i - 1]])
+        for i, (predicate_id, cost, proposition) in enumerate(zip(
+            predicate_ids, ("C0_contract_bytes", "C7_identity_equivalence", "C8_set_claims"),
+            propositions))]
+    execution_trace = [
+        dict(predicate_id=predicate_ids[0], outcome="PROVED",
+             evidence_artifacts=_deduplicate_references(bindings)),
+        dict(predicate_id=predicate_ids[1], outcome=kernel["outcome"],
+             evidence_artifacts=[kernel_reference])]
+    if kernel["outcome"] == "PROVED":
+        execution_trace.append(dict(
+            predicate_id=predicate_ids[2], outcome="PROVED",
+            evidence_artifacts=sorted(coverage_references,
+                                     key=lambda reference: reference["artifact_id"])))
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
+        verification_scope="global_presentation_quotient", subject=subject,
+        proposition_profile=PROPOSITION_PROFILES[kind],
+        verification_route_profile=VERIFICATION_ROUTE_PROFILES[kind],
+        runtime_contract=runtime_reference, implementation=implementation_reference,
+        component_closure=component_closure, parent_receipt_ids=sorted(parent_receipt_ids),
+        predicate_plan=predicate_plan, execution_trace=execution_trace,
+        outcome=kernel["outcome"], fresh_process=True)
+    return ReceiptEvidence(
+        receipt, *artifacts,
+        [(candidate_ref["artifact_id"], candidate_raw),
+         (runtime_reference["artifact_id"], runtime_raw),
+         (implementation_reference["artifact_id"], implementation_raw),
+         (kernel_reference["artifact_id"], kernel_raw)],
+        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+         for row in implementation["body"]["components"]))
+
+
 def execute_scalar_fusion_global_quotient(
         resolved_input, coverage_execution, quotient_candidate, *,
         environment=None):
@@ -860,7 +931,6 @@ def execute_scalar_fusion_global_quotient(
     coverage_receipt, coverage_reference, coverage_raw = (
         validate_fusion_coverage_dependency(resolved_input, coverage_execution))
     candidate = validate_candidate("fusion", quotient_candidate)
-    candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = _candidate_reference(candidate)
     input_reference, input_raw = _input_reference(resolved_input)
     candidate_body = candidate["body"]
@@ -903,30 +973,7 @@ def execute_scalar_fusion_global_quotient(
         resolved_input.artifact_bytes(
             row["proposal_artifact"]["artifact_id"])
         for row in candidate_body["proposal_bindings"]]
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = snapshot_implementation("fusion")
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
-    try:
-        runtime = RUNTIME.observe(
-            scientific_environment,
-            observation_context=(
-                "scalar_fusion_global_quotient_replay_process"),
-            operational_timeout_seconds=None,
-            repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise ScalarQuotientUnavailable(
-            "the pinned exact scalar quotient runtime could not be attested") from exc
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_kernel(
-        "fusion", candidate_raw, proposal_raw_in_order, runtime, domain_raw=domain_raw,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment)
-    validate_kernel("fusion", kernel, candidate_body["quotient_claim"])
-    kernel_reference, kernel_raw = _kernel_reference("fusion", kernel)
-
-    c0_evidence = _deduplicate_references([
+    c0_evidence = [
         candidate_ref,
         input_reference,
         coverage_reference,
@@ -938,77 +985,23 @@ def execute_scalar_fusion_global_quotient(
           for row in input_body["proposal_dispositions"]],
         *[row["object_receipt"]
           for row in input_body["proposal_dispositions"]],
-    ])
-    predicate_plan = [
-        {
-            "predicate_id": "covered_family_and_quotient_binding",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": [],
-            "proposition": (
-                "exact-covered-family-quotient-candidate-binding@v1"),
-        },
-        {
-            "predicate_id": "global_equivalence_relation",
-            "cost_class": "C7_identity_equivalence",
-            "depends_on": ["covered_family_and_quotient_binding"],
-            "proposition": (
-                "exact-scalar-autn-gauge-presentation-partition@v1"),
-        },
-        {
-            "predicate_id": "solution_family_coverage_dependency",
-            "cost_class": "C8_set_claims",
-            "depends_on": ["global_equivalence_relation"],
-            "proposition": F_COVERAGE.PROPOSITION_PROFILE,
-        },
     ]
-    execution_trace = [{
-        "predicate_id": "covered_family_and_quotient_binding",
-        "outcome": "PROVED",
-        "evidence_artifacts": c0_evidence,
-    }, {
-        "predicate_id": "global_equivalence_relation",
-        "outcome": kernel["outcome"],
-        "evidence_artifacts": [kernel_reference],
-    }]
-    if kernel["outcome"] == "PROVED":
-        execution_trace.append({
-            "predicate_id": "solution_family_coverage_dependency",
-            "outcome": "PROVED",
-            "evidence_artifacts": [coverage_reference],
-        })
-    parent_receipt_ids = sorted({
+    parent_receipt_ids = {
         coverage_receipt["receipt_id"],
         *[
             row["object_receipt_id"]
             for row in input_body["proposal_dispositions"]
         ],
-    })
-    receipt = RECEIPT.build_equivalence_certificate_receipt(
-        verification_scope="global_presentation_quotient",
-        subject=candidate_ref,
-        proposition_profile=PROPOSITION_PROFILES["fusion"],
-        verification_route_profile=VERIFICATION_ROUTE_PROFILES["fusion"],
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        parent_receipt_ids=parent_receipt_ids,
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=kernel["outcome"],
-        fresh_process=True)
-
-    return ReceiptEvidence(
-        receipt,
-        ((key, source.artifact_bytes(key))
-         for source in (resolved_input, coverage_execution) for key in source.artifact_ids),
-        [(input_reference["artifact_id"], input_raw),
-         (coverage_reference["artifact_id"], coverage_raw),
-         (candidate_ref["artifact_id"], candidate_raw),
-         (runtime_reference["artifact_id"], runtime_raw),
-         (implementation_reference["artifact_id"], implementation_raw),
-         (kernel_reference["artifact_id"], kernel_raw)],
-        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-         for row in implementation["body"]["components"]))
+    }
+    return _execute_quotient(
+        "fusion", candidate, proposal_raw_in_order, domain_raw=domain_raw,
+        subject=candidate_ref, bindings=c0_evidence, coverage_references=[coverage_reference],
+        parent_receipt_ids=parent_receipt_ids, environment=environment,
+        artifacts=(
+            ((key, source.artifact_bytes(key))
+             for source in (resolved_input, coverage_execution) for key in source.artifact_ids),
+            [(input_reference["artifact_id"], input_raw),
+             (coverage_reference["artifact_id"], coverage_raw)]))
 
 
 def _validated_execution_receipt(execution, expected_type, label):
@@ -1337,7 +1330,6 @@ def execute_scalar_braiding_global_quotient(
                 for row in pair_bindings}):
         raise ScalarQuotientRejected(
             "joint quotient candidate differs from its resolved dependencies")
-    candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = _candidate_reference(candidate)
     pair_raw_in_order = []
     for row in pair_bindings:
@@ -1347,29 +1339,6 @@ def execute_scalar_braiding_global_quotient(
         _artifact_bytes_match(
             row["proposal_artifact"], raw, "joint quotient F/R pair")
         pair_raw_in_order.append(raw)
-
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = snapshot_implementation("braiding")
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
-    try:
-        runtime = RUNTIME.observe(
-            scientific_environment,
-            observation_context=(
-                "scalar_braiding_global_joint_quotient_replay_process"),
-            operational_timeout_seconds=None,
-            repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise ScalarQuotientUnavailable(
-            "the pinned exact joint-quotient runtime could not be attested") from exc
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_kernel(
-        "braiding", candidate_raw, pair_raw_in_order, runtime,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment)
-    validate_kernel("braiding", kernel)
-    kernel_reference, kernel_raw = _kernel_reference("braiding", kernel)
 
     family_reference = resolved_braided_family.manifest_reference()
     binding_evidence = [
@@ -1381,81 +1350,25 @@ def execute_scalar_braiding_global_quotient(
         *[pair["proposal_artifact"] for pair in pair_bindings],
         *[pair["child_receipt"] for pair in pair_bindings],
     ]
-    binding_evidence = _deduplicate_references(binding_evidence)
-    coverage_evidence = sorted(
-        [group["coverage_receipt"] for group in portable_groups],
-        key=lambda reference: reference["artifact_id"])
-    predicate_plan = [
-        {
-            "predicate_id": "covered_joint_family_binding",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": [],
-            "proposition": (
-                "exact-covered-f-parent-r-family-and-pair-binding@v1"),
-        },
-        {
-            "predicate_id": "joint_equivalence_relation",
-            "cost_class": "C7_identity_equivalence",
-            "depends_on": ["covered_joint_family_binding"],
-            "proposition": PROPOSITION_PROFILES["braiding"],
-        },
-        {
-            "predicate_id": "global_joint_quotient",
-            "cost_class": "C8_set_claims",
-            "depends_on": ["joint_equivalence_relation"],
-            "proposition": PROPOSITION_PROFILES["braiding"],
-        },
-    ]
-    execution_trace = [{
-        "predicate_id": "covered_joint_family_binding",
-        "outcome": "PROVED",
-        "evidence_artifacts": binding_evidence,
-    }, {
-        "predicate_id": "joint_equivalence_relation",
-        "outcome": kernel["outcome"],
-        "evidence_artifacts": [kernel_reference],
-    }]
-    if kernel["outcome"] == "PROVED":
-        execution_trace.append({
-            "predicate_id": "global_joint_quotient",
-            "outcome": "PROVED",
-            "evidence_artifacts": coverage_evidence,
-        })
     parent_receipt_ids = set()
     for group in portable_groups:
         parent_receipt_ids.add(group["fusion_parent_receipt"]["artifact_id"])
         parent_receipt_ids.add(group["coverage_receipt"]["artifact_id"])
     parent_receipt_ids.update(
         pair["child_receipt"]["artifact_id"] for pair in pair_bindings)
-    receipt = RECEIPT.build_equivalence_certificate_receipt(
-        verification_scope="global_presentation_quotient",
-        subject=family_reference,
-        proposition_profile=PROPOSITION_PROFILES["braiding"],
-        verification_route_profile=VERIFICATION_ROUTE_PROFILES["braiding"],
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        parent_receipt_ids=sorted(parent_receipt_ids),
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=kernel["outcome"],
-        fresh_process=True)
-
     family_raw = CI.canonical_bytes(
         resolved_braided_family.manifest_document())
-    return ReceiptEvidence(
-        receipt,
-        ((key, resolved_braided_family.subject_bytes(key))
-         for key in resolved_braided_family.member_ids),
-        ((member["receipt_id"], CI.canonical_bytes(member)) for member in (
-            resolved_braided_family.parent_receipt(key)
-            for key in resolved_braided_family.member_ids)),
-        ((key, execution.artifact_bytes(key))
-         for _, execution in resolved_groups for key in execution.artifact_ids),
-        [(family_reference["artifact_id"], family_raw),
-         (candidate_ref["artifact_id"], candidate_raw),
-         (runtime_reference["artifact_id"], runtime_raw),
-         (implementation_reference["artifact_id"], implementation_raw),
-         (kernel_reference["artifact_id"], kernel_raw)],
-        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-         for row in implementation["body"]["components"]))
+    return _execute_quotient(
+        "braiding", candidate, pair_raw_in_order, subject=family_reference,
+        bindings=binding_evidence,
+        coverage_references=[group["coverage_receipt"] for group in portable_groups],
+        parent_receipt_ids=parent_receipt_ids, environment=environment,
+        artifacts=(
+            ((key, resolved_braided_family.subject_bytes(key))
+             for key in resolved_braided_family.member_ids),
+            ((member["receipt_id"], CI.canonical_bytes(member)) for member in (
+                resolved_braided_family.parent_receipt(key)
+                for key in resolved_braided_family.member_ids)),
+            ((key, execution.artifact_bytes(key))
+             for _, execution in resolved_groups for key in execution.artifact_ids),
+            [(family_reference["artifact_id"], family_raw)]))

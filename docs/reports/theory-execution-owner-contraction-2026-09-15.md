@@ -886,3 +886,55 @@ add 22 executable lines. Combined with the test-driver retirement, current
 source has 558 executable files /251,483 lines, 46 fewer lines than `19ef4289`.
 The earlier ledger's 70-line retirement estimate is corrected to the measured
 68-line removal; no proof or input count changes.
+
+## Complete F/R coverage and quotient execution ownership
+
+Baseline `0ee2f941` and the frozen candidate at
+`WORK/theory-covered-consumer-cSdirI9x` compare the complete positive F and
+parent-dependent R coverage paths, both global quotients, main-slice and
+nontrivial atlas coverage, and the separate empty-R path. The common coverage
+owner binds the complete request, proposal set and positive dispositions;
+the R-specific premise checker still requires the exact positive F parent
+and every dependent child receipt. The shared quotient executor owns only
+runtime, mathematical replay and evidence assembly. F and joint F/R endpoints
+retain their distinct complete input/coverage/pair premises and subjects.
+Native mathematics, direct F emptiness and old-result readers are unchanged.
+
+This also fixes an actual R boundary omission: a consistently reminted
+candidate could select a solver route different from its request. The new
+test constructs real parent/child receipts and a resolved input, then requires
+rejection before expensive replay. Running that test against the baseline
+reproduces the missing check; the changed owner rejects it. This is a binding
+defect, not evidence that a false mathematical verdict was previously retained.
+
+All **41 complete scientific-output/receipt-semantic observations** agree
+before and after: complete SPECs, mathematical kernels, propositions, outcomes,
+predicate plans and parent cardinalities. Producing-source provenance and its
+dependent receipt identifiers are not asserted unchanged. Serialized comparison
+data is 185,521 bytes; this is not the size of all retained evidence.
+
+| Complete control | Before (seconds) | After (seconds) |
+| --- | ---: | ---: |
+| F coverage and quotient | 24.79 | 25.42 |
+| Parent-bound R coverage and joint quotient | 23.29 | 24.02 |
+| Main slice | 45.31 | 47.70 |
+| Nontrivial atlas | 103.79 | 107.62 |
+| Empty R, including adverse controls | 76.70 | 76.66 |
+
+Whole capture takes 273.96 /281.49 seconds, peak RSS 2,016,526,336
+/2,034,974,720 bytes. There is **no measured speedup**. Ordinary G0/G1 passes
+in 338.13 seconds, peak RSS 2,690,990,080 bytes; all three runs have zero swaps.
+The isolated worker is terminal. Two initial baseline-canary launches failed
+because of their local environment setup, before the changed-route assertion;
+the corrected launch reproduces it. Failed logs are retained separately.
+Combined-source read-only controls preserve all 266 low-rank and 15,974 R4
+files and their complete joined outputs in 30.12 seconds, peak RSS 165,216,256
+bytes, zero swaps. Their first launch stopped at the fixture's environment
+assertion; the corrected frozen-root launch passes without any algebra or
+original-data writes. The completed worker's sole passive watcher is closed.
+
+The unit removes **167 executable lines, no files**, including its added
+adverse control: 558 sources /251,316 lines before the separate S4 public
+integration. This consolidates real F/R consumers, but does not retire the
+generic native runner or close whole-repository P1-R. Its remaining supplied,
+enumerated, atlas, direct-empty and recorded-result obligations stay explicit.

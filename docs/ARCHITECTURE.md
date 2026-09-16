@@ -608,6 +608,9 @@ family and its evidence; pair identity, a selected partition and global family
 coverage remain separate claims. Every class requires its complete distinct
 anchors and spanning evidence. An absent pair edge proves neither distinctness
 nor exhaustion.
+F and joint F/R quotient endpoints check their distinct complete prerequisites,
+then share exact replay and receipt assembly; sharing execution does not turn
+a per-parent partition into global coverage.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. `solver_verifier_solution_domain` reconstructs

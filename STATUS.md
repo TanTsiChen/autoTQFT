@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **558 executable files /251,483 lines**: 165 live-core
-/62,874, 392 claim-scoped /188,492 and one historical /117.
+The last qualified source has **558 executable files /251,316 lines**: 165 live-core
+/62,874, 392 claim-scoped /188,325 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -56,6 +56,13 @@ does not retire the generic enumeration consumer or demonstrate a speedup.
 The pointed test-only native manifest driver is retired; all 37 full inputs
 and native outcomes agree, with the unchanged verifier and Python-owned
 denominator. No mathematical oracle or completed evidence is removed.
+Positive F and parent-dependent R coverage share their complete input/execution
+boundary; their separate mathematical premises remain. Both global quotients
+share replay/receipt assembly without merging F and joint F/R claims. All 41
+complete scientific-output/receipt-semantic observations agree with the prior
+source. The R boundary additionally rejects a candidate whose solver route
+differs from its request before expensive replay. This removes 167 lines,
+not the remaining generic runner, and demonstrates no speedup.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped
@@ -98,10 +105,9 @@ children retain every one of their eleven channels, complete unchanged
 N/F/R and identity; exact weighted F/R, independent native metric and actual
 lattice-reader checks pass. Older child records remain unchanged and unenriched.
 This propagation increment is sender-qualified, separately pending receiving
-acceptance. Its source/tests add 116 lines. Including the native F-batch cut,
-pointed-driver retirement and rank-check controls, the current continuation
-removes one file /35 net lines: useful scoped work, but not material progress
-toward the whole-repository size ceiling.
+acceptance. Its source/tests add 116 lines. The subsequent coverage/quotient
+contraction preserves all scientific outputs, but current physical reduction
+is still insufficient for the whole-repository size ceiling.
 
 Current reference comparisons read the three original source universes through
 the existing policy/source owners, without an intermediate frozen-scope report.

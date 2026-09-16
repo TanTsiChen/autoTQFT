@@ -864,11 +864,14 @@ fermion fixed-filling cases agree with qualified ED after bond refinement;
 local/string and Schmidt comparisons pass. These are developer controls,
 not autonomous research or full joint release. The MPS stays memory-resident.
 
-The default small-ED-to-larger-DMRG research sequence is designed but not yet
-fully connected. The public numerical research tools currently plan and run
-ED; the qualified MPS method is a separate callable module. C exposes total
-configured capacity and immediate availability separately. The pending DMRG
-integration can consume the now-qualified fixed-charge/filling MPS requests;
+The default small-ED-to-larger-DMRG research sequence is partly connected.
+The [public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
+now explicitly plan and run finite DMRG alongside ED, retaining native MPS,
+variational diagnostics and binary history. The exact C computation source
+closure passes, while actual C lifecycle qualification remains blocked by
+process inspection. Tool-managed MPS refinement and additional contractions
+remain next. C exposes total configured capacity and immediate availability
+separately. The integration accepts qualified fixed-charge/filling MPS requests;
 translation-sector MPS remains unsupported. It must preserve the capacity distinction, carry forward small-system ED
 evidence, and qualify cost-aware continuation/method-change/stopping decisions
 through the ordinary research role. Literal paper-size reproduction is not

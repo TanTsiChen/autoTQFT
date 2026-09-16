@@ -71,10 +71,50 @@ SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['
                     'minItems': 1, 'items': {'type': 'integer'}}}}}}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None):
+MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
+    'required': ['max_sweeps', 'trunc_params'], 'properties': {
+        'max_sweeps': POSITIVE_INT, 'min_sweeps': {'type': 'integer', 'minimum': 0},
+        'N_sweeps_check': POSITIVE_INT, 'mixer': {'type': 'boolean'}, 'combine': {'type': 'boolean'},
+        'diag_method': {'type': 'string', 'enum': ['default', 'lanczos', 'ED_block']},
+        'max_N_for_ED': {'type': 'integer', 'minimum': 0},
+        'max_E_err': {'type': 'number', 'exclusiveMinimum': 0},
+        'max_S_err': {'type': 'number', 'exclusiveMinimum': 0},
+        'P_tol_to_trunc': {'oneOf': [{'type': 'number', 'minimum': 0}, {'type': 'null'}]},
+        'trunc_params': {'type': 'object', 'additionalProperties': False, 'required': ['chi_max'],
+            'properties': {'chi_max': POSITIVE_INT, 'svd_min': {'type': 'number', 'minimum': 0},
+                           'trunc_cut': {'type': 'number', 'minimum': 0}}},
+        'lanczos_params': {'type': 'object', 'additionalProperties': False, 'properties': {
+            'N_min': {'type': 'integer', 'minimum': 2}, 'N_max': {'type': 'integer', 'minimum': 2},
+            'N_cache': {'type': 'integer', 'minimum': 2}, 'reortho': {'type': 'boolean'},
+            'E_tol': {'type': 'number', 'exclusiveMinimum': 0},
+            'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
+
+
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
+    if method == 'dmrg':
+        if mps_options is None or not jsonschema.Draft202012Validator(MPS_OPTIONS_SCHEMA).is_valid(mps_options):
+            raise ValueError('DMRG requires explicit supported native MPS options, including bond cap and sweeps.')
+        memory = numeric_policy.get('memory_bytes')
+        if memory is None:
+            raise ValueError('DMRG planning needs an explicit research memory allocation.')
+        options = {'options': deepcopy(mps_options), 'memory_bytes': memory,
+                   'sector': deepcopy(sector), 'seed': seed}
+        result = {'method': 'finite_mps', 'dimension': dimension, 'sector': deepcopy(sector),
+                  'solver_options': options, 'state_count': 1}
+        try:
+            from autotqft.realization import mps
+            estimate = mps.storage_estimate(document, **{k: v for k, v in options.items() if k != 'seed'})
+            result['resource_estimate'] = estimate
+            if estimate['estimated_peak_bytes'] > memory:
+                result['availability'] = 'mps_memory_estimate_exceeds_allocation'
+        except ImportError:
+            result['availability'] = 'optional_mps_runtime_unavailable'
+        except dense_reference.ReferenceUnavailable as exc:
+            result.update(availability='mps_representation_unavailable', detail=str(exc))
+        return result
     configured = numeric_policy.get("low_energy") if method != "dense" else None
     subspace_tolerance = (numeric_policy.get("low_energy") or {}).get(
         "subspace_tolerance", LOW_ENERGY_DEFAULTS["subspace_tolerance"])
@@ -256,7 +296,10 @@ def progress_event(event):
               "transport_frame_start", "transport_frame_return", "transport_frame_failure",
               "transport_link_start", "transport_link_return", "transport_link_failure",
               "chern_link_start", "chern_link_return", "chern_link_failure",
-              "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure"}
+              "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure",
+              'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
+              'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure'}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
@@ -266,7 +309,8 @@ def progress_event(event):
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
                  "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
-                 "native_converged", "block_actions", "residual_prefix_count", "transition_entries")
+                 "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
+                 'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -274,7 +318,7 @@ def progress_event(event):
         elif name in event:
             invalid.append(name)
     diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
-                   "orthonormality_frobenius_error", "gradient_norm")
+                   "orthonormality_frobenius_error", "gradient_norm", 'max_trunc_err', 'norm_err')
     for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -289,12 +333,16 @@ def progress_event(event):
             invalid.append('seed')
     # Entropy can be slightly negative from ordinary rounding of purity near
     # one. Preserve that evidence just as for energies, without clipping it.
-    for name in ('candidate_energy', 'renyi2_nats'):
+    for name in ('candidate_energy', 'renyi2_nats', 'E', 'energy', 'Delta_E', 'Delta_S', 'S', 'max_S', 'max_E_trunc'):
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value):
             result[name] = value
+        elif name == 'Delta_E' and value is None and event.get('phase') == 'dmrg_sweep' and event.get('sweep') == 1:
+            result[name] = None  # No preceding sweep energy exists.
         elif name in event:
             invalid.append(name)
+    if type(event.get('native_sweep_stable')) is bool:
+        result['native_sweep_stable'] = event['native_sweep_stable']
     for name in ("relative_residuals", "candidates", "stable_candidates", "estimated_residuals"):
         values = event.get(name)
         if isinstance(values, list) and all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values):
@@ -385,6 +433,19 @@ def read_result(record, read, physical, request=None):
             raise ValueError("Batch observations refer to a different spectral result.")
         values["first_round"]["spectrum"] = values["prefixes"]
     summary = values.get("summary")
+    if summary and summary.get('method') == 'finite_mps':
+        if (record.get('prefixes') is not None or record.get('low_energy_archive') is not None or
+                record.get('arrays', {}).get('resource') != 'runs/'+record['plan']+'/state.h5' or
+                summary.get('physical_binding') != binding(encoded(physical)) or
+                summary.get('quality', {}).get('status') != 'variational_state_returned' or
+                record.get('quality') != 'variational_state_returned' or record['status'] != 'computed' or
+                request is not None and (request['method'] != 'finite_mps' or
+                    summary.get('sector') != request.get('sector') or
+                    summary.get('sector') != request['solver_options'].get('sector'))):
+            raise ValueError('The MPS result changed its physical plan or variational scope.')
+        return values
+    if request is not None and request['method'] == 'finite_mps' and record['status'] == 'computed':
+        raise ValueError('A completed MPS request lost its variational result.')
     archive_ref = record.get("low_energy_archive")
     from autotqft.realization.low_energy_run import ARCHIVED_METHODS
     if archive_ref is None:
@@ -502,7 +563,7 @@ def validate_history(history, document):
                 matched = re.fullmatch(r'history/s([0-9]{4})/(.+)', name)
                 if not matched or not 1 <= int(matched[1]) <= ordinal:
                     raise ValueError('Historical evidence must refer to an earlier numerical study.')
-                if name.endswith('.npz'):
+                if name.endswith(('.npz', '.h5')):
                     return None  # Bound raw arrays are not part of the text export.
                 text = history['studies'][int(matched[1])-1]['files'].get(matched[2])
                 if text is None or binding(text.encode()) != {k: ref[k] for k in ('sha256', 'byte_count')}:
@@ -557,7 +618,7 @@ def validate_history(history, document):
                 arrays.append(record["arrays"])
             # Raw arrays stay bound references in history, outside model text.
             def read_history(ref):
-                return None if ref["resource"].endswith(".npz") else read(ref)
+                return None if ref["resource"].endswith((".npz", ".h5")) else read(ref)
             read_result(record, read_history, plans[record["plan"]], requests[record['plan']])
         if ((not attempts and not any(study.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))
                 and 'history.json' not in inputs) or
@@ -785,6 +846,13 @@ class Session:
             raise ValueError("Numerical artifact path is not private.")
         with path.open("xb") as stream:
             np.savez(stream, **arrays)
+        return self.file_reference(key)
+
+    def file_reference(self, key):
+        """Bind a generated binary artifact without loading it into the text catalogue."""
+        path = self.root / key
+        if any(p.is_symlink() for p in (self.root, path.parent, path)) or not path.is_file():
+            raise ValueError('Numerical artifact path is not private.')
         digest = hashlib.sha256()
         with path.open("rb") as stream:
             for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -808,14 +876,15 @@ def describe(params, session):
                                    for name, row in research['resources'].items()] if research else [],
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
-            "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",
+            "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
+                           'dmrg': 'Explicit method=dmrg with native mps_options and seed; one finite variational MPS with optional additive/parity charges. Energy, sweep/truncation diagnostics and prefix entropies are retained. No ground-space, gap or TQFT certification; MPS measurements/refinement through research tools remain a separate integration step.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
                            "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
-                           "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
+                           "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
             "history": [{"study": "s%04d" % ordinal,
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
@@ -824,7 +893,9 @@ def describe(params, session):
                                      "states_available": (session.root / ('history/s%04d/' % ordinal) /
                                          ('runs/'+row['plan']+'/arrays.npz')).is_file() or
                                          (session.root / ('history/s%04d/' % ordinal) /
-                                         ('runs/'+row['plan']+'/low-energy/states.npz')).is_file()}
+                                         ('runs/'+row['plan']+'/low-energy/states.npz')).is_file() or
+                                         (session.root / ('history/s%04d/' % ordinal) /
+                                         ('runs/'+row['plan']+'/state.h5')).is_file()}
                                     for row in study['attempts'] if row['status'] == 'computed']}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "jobs": deepcopy(session.ledger.get("jobs", {})),
@@ -926,7 +997,7 @@ def read(params, session):
     paths and indirect links are never followed.
     """
     key = params["resource"]
-    if key not in session.resources or key.endswith(".npz"):
+    if key not in session.resources or key.endswith((".npz", ".h5")):
         raise ValueError("Unknown or non-text resource; use describe.")
     # Keep a batch inside the same confined host response budget as one page.
     # Every shortened selection exposes its own continuation; none is sampled.
@@ -966,7 +1037,8 @@ def normalize_instance(base, instance, max_cells):
            "properties": {"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
                           "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}}}}},
        "parameters": {"type": "object", "additionalProperties": True},
-       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse"]},
+       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse", "dmrg"]},
+       "mps_options": MPS_OPTIONS_SCHEMA, "seed": {'type': 'integer', 'minimum': 0},
        "sector": SECTOR_SCHEMA,
        "memory_bytes": POSITIVE_INT,
        "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
@@ -1003,6 +1075,10 @@ def plan(params, session):
 
 
 def _plan_instance(params, session):
+    dmrg = params.get('method') == 'dmrg'
+    if (dmrg and any(k in params for k in ('low_energy', 'quality_tolerance')) or
+            not dmrg and any(k in params for k in ('mps_options', 'seed'))):
+        raise ValueError('Use ED spectral options or explicit native DMRG options for the selected method.')
     document = deepcopy(session.document)
     for key in ("shape", "periodic"):
         if key in params:
@@ -1016,7 +1092,7 @@ def _plan_instance(params, session):
     dimension = None if refused else interpret(document).dimension
     availability = ("cell_budget_exceeded_before_expansion" if refused else
                     "infinite_local_space_requires_projection" if dimension is None else
-                    "dimension_budget_exceeded" if dimension > session.policy["max_dimension"] and 'sector' not in params else "ready")
+                    "dimension_budget_exceeded" if not dmrg and dimension > session.policy["max_dimension"] and 'sector' not in params else "ready")
     key = "p%04d" % (max((int(k[1:]) for k in session.plans), default=0) + 1)
     model_ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}
     record = {"plan": key, "model": model_ref, "instance": document["instance"],
@@ -1046,9 +1122,9 @@ def _plan_instance(params, session):
     validate_policy(effective)
     if availability == "ready":
         pilots = []
-        if "low_energy" in effective and params.get("method") != "dense":
+        if not dmrg and "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
-                if result["status"] != "computed" or result.get("low_energy_archive"):
+                if result["status"] != "computed" or result.get("low_energy_archive") or not result.get('prefixes'):
                     continue
                 summary = json.loads(session.resources[result["summary"]["resource"]])
                 pilots.append({"physical": session.plans[previous][0], "summary": summary,
@@ -1056,17 +1132,18 @@ def _plan_instance(params, session):
             for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1):
                 for ref in study["runs"]:
                     result = json.loads(study["files"][ref["resource"]])
-                    if result["status"] != "computed" or result.get("low_energy_archive"):
+                    if result["status"] != "computed" or result.get("low_energy_archive") or not result.get('prefixes'):
                         continue
                     references = {field: {**result[field], "resource": "history/s%04d/" % ordinal + result[field]["resource"]}
                                   for field in ("model", "summary")}
                     pilots.append({"physical": json.loads(study["files"][result["model"]["resource"]]),
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
-        record.update(method_request(document, effective, pilots, method=params.get("method", "auto"), sector=params.get('sector')))
+        record.update(method_request(document, effective, pilots, method=params.get("method", "auto"),
+            sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0)))
         # The unreduced dimension was checked before expensive compilation.
         # Only an explicit sector changes the dimension to check here.
-        if 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
+        if not dmrg and 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
             record['availability'] = 'dimension_budget_exceeded'
         if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
@@ -1097,7 +1174,17 @@ def run(params, session):
         record.update(status="unavailable", reason=request["availability"])
     else:
         try:
-            if partial:
+            if request['method'] == 'finite_mps':
+                from autotqft.realization import mps
+                result = mps.solve(document, **request['solver_options'],
+                    observer=lambda event: numerical_progress(key, event))
+                path = session.root / prefix / 'state.h5'
+                path.parent.mkdir(parents=True, exist_ok=True)
+                result.save(path)
+                record['arrays'] = session.file_reference(prefix+'state.h5')
+                summary = {**result.summary(), 'physical_binding': binding(encoded(document))}
+                record.update(status='computed', summary=session.store(prefix+'spectrum.json', encoded(summary)))
+            elif partial:
                 from autotqft.realization import low_energy, low_energy_run
                 solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_iterative
                 result = solve(document, **request["solver_options"],
@@ -1158,7 +1245,7 @@ def run(params, session):
             # or scalar/native kernels retain separate conservative allowances.
             dtype = estimate.get("vector_dtype", "complex128_dense_upper")
             shape = (request["method"], request["dimension"], dtype, costs.get("native_solver"))
-            workspace = max(costs.get("maximum_executed_estimate_bytes", 0), estimate["estimated_peak_bytes"]) - 128*2**20
+            workspace = max(costs.get("maximum_executed_estimate_bytes", 0), estimate["estimated_peak_bytes"]) - estimate.get('runtime_allowance_bytes', 128*2**20)
             session.workspace_reserve[shape] = max(session.workspace_reserve.get(shape, 0), workspace)
     _progress_line("numerical " + key + ": " + record["status"])
     ref = session.store(prefix + "record.json", encoded(record))
@@ -1204,6 +1291,8 @@ def retained_path(session, plan):
 
 def _retained_frame_bytes(session, plan):
     selected = experiment(session, plan)
+    if selected.request['method'] == 'finite_mps':
+        raise ValueError('Select an ED frame for spectral-prefix measurements; one MPS is not a lowest-k spectrum.')
     path = selected.root / selected.record['arrays']['resource']
     if not path.is_file():
         raise ValueError('The historical spectrum is readable, but its retained states were not supplied.')
@@ -1217,6 +1306,8 @@ def retained_frame(session, plan, memory_bytes):
     from autotqft.realization.study_handoff import read_file
     from autotqft.realization.numerical_precision import require_double_dtype
     selected = experiment(session, plan)
+    if selected.request['method'] == 'finite_mps':
+        raise ValueError('An MPS is not an ED spectral frame.')
     record, root = selected.record, selected.root
     ref = record["arrays"]
     path = root / ref["resource"]
@@ -1743,6 +1834,8 @@ def compare_sizes(params, session):
     for key in params["plans"]:
         selected = experiment(session, key)
         document, request = selected.document, selected.request
+        if request['method'] == 'finite_mps':
+            raise ValueError('ED gap/GSD scaling cannot use a single variational MPS energy as a spectrum.')
         shape = tuple(document["instance"]["shape"])
         current = deepcopy(document)
         del current["instance"]["shape"]
@@ -1831,6 +1924,8 @@ def _sector_inputs(params, known, read):
         if plan_ref is None:
             raise ValueError('Every compared sector needs its original plan.')
         request = read(plan_ref)
+        if request['method'] == 'finite_mps':
+            raise ValueError('ED sector spectrum coverage cannot be inferred from single variational MPS states.')
         physical = read(experiment_reference(key, request['model']))
         selection = request.get('sector')
         axes = (selection or {}).get('translation', {}).get('axes')
@@ -2195,7 +2290,7 @@ def install_plan(session, document, request):
             (refused and (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None)) or
             request["instance"] != document["instance"] or request["model"] != ref or
             request["policy_binding"] != session.ledger["input_bindings"]["policy.json"] or
-            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}):
+            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference', 'finite_mps'}):
         raise ValueError("The submitted plan changed its physical definition or numerical binding.")
     if key in session.plans:
         if session.plans[key] != (document, request):

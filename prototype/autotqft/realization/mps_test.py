@@ -501,5 +501,143 @@ class MPSControls(unittest.TestCase):
         self.assertEqual(native.H_MPO.sites[0].leg.chinfo.qnumber, 1)
 
 
+@unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+class MPSPublicControls(unittest.TestCase):
+    def setUp(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root/'model.json'
+        self.source.write_bytes(numerical.encoded(document('spin_half')))
+        self.policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 4,
+                       'memory_bytes': MEMORY, 'quality_tolerance': 1e-9}
+        numerical.prepare_task(self.source, self.root/'input', self.policy)
+        self.worker = Worker(self.root/'run', 'numerical-study', numerical_task=self.root/'input')
+
+    def call(self, verb, **params):
+        return self.worker.dispatch('numerical-study.'+verb, params)
+
+    def test_ed_and_mps_keep_distinct_evidence_and_reopen_history(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        exact = self.call('plan', method='dense')
+        ed = self.call('run', plan=exact['plan'])
+        selected = self.call('plan', method='dmrg', mps_options=OPTIONS, seed=3)
+        result = self.call('run', plan=selected['plan'])
+        session = self.worker.numerical_session
+        summary = json.loads(session.resources[result['summary']['resource']])
+        expected = json.loads(session.resources[ed['summary']['resource']])['energies'][0]
+        self.assertEqual(result['status'], 'computed')
+        self.assertAlmostEqual(summary['energy'], expected, places=10)
+        self.assertEqual(result['quality'], 'variational_state_returned')
+        self.assertNotIn('prefixes', result)
+        self.assertNotIn('energies', summary)
+        self.assertTrue(result['arrays']['resource'].endswith('.h5'))
+        self.assertNotIn(result['arrays']['resource'], session.resources)
+        for verb, args in (
+                ('measure', {'plan': selected['plan'], 'kind': 'products', 'qs': [1],
+                             'products': [{'operators': [{'factor_index': 0, 'operator': 'o0'}]}],
+                             'memory_bytes': MEMORY, 'reason': 'Check method applicability.'}),
+                ('compare_sizes', {'plans': [exact['plan'], selected['plan']], 'reason': 'Check method applicability.'} )):
+            with self.subTest(verb=verb), self.assertRaisesRegex(WorkerRefused, 'ED'):
+                self.call(verb, **args)
+        self.call('analyze', observations='A small MPS energy agrees with a complete ED reference.',
+            limitations='One variational state supplies neither ground-space coverage nor a gap.',
+            next_questions='Compare selected observables and controlled refinements.')
+        self.worker.checkpoint()
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve on completed-result reading')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            self.assertEqual(len(reopened['raw_arrays']), 2)
+            history = blind_history(reopened, session.document)
+            numerical.prepare_task(self.source, self.root/'history-input', {**self.policy, 'max_runs': 0},
+                history=history, history_run=self.worker.run_root)
+            continued = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+            self.assertTrue((continued.numerical_session.root/'history/s0001'/result['arrays']['resource']).is_file())
+            continued.dispatch('numerical-study.analyze', {'observations': 'Retained ED and MPS evidence read.',
+                'limitations': 'No new numerical experiment.', 'next_questions': 'Refine if useful.'})
+            continued.checkpoint()
+            reopen_numerical(continued.run_root, session.document)
+
+    def test_mps_uses_tensor_cost_instead_of_ed_dimension_limit(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        numerical.prepare_task(self.source, self.root/'limited', {**self.policy, 'max_dimension': 1})
+        self.worker = Worker(self.root/'limited-run', 'numerical-study', numerical_task=self.root/'limited')
+        self.assertEqual(self.call('plan', method='dense')['availability'], 'dimension_budget_exceeded')
+        self.assertEqual(self.call('plan', method='dmrg', mps_options=OPTIONS)['availability'], 'ready')
+        refused = self.call('plan', method='dmrg', mps_options=OPTIONS, memory_bytes=300*2**20)
+        self.assertEqual(refused['availability'], 'mps_memory_estimate_exceeds_allocation')
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve after preflight refusal')):
+            self.assertEqual(self.call('run', plan=refused['plan'])['status'], 'unavailable')
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options={**OPTIONS, 'max_hours': 0.1})
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dense', mps_options=OPTIONS)
+
+    def test_result_reader_preserves_physical_scope_and_failed_summary_keeps_state(self):
+        from autotqft.realization import numerical_program as numerical
+        selected = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        record = self.call('run', plan=selected['plan'])
+        session = self.worker.numerical_session
+        doc, request = session.plans[selected['plan']]
+        def read(ref):
+            return None if ref['resource'].endswith('.h5') else json.loads(session.resources[ref['resource']])
+        numerical.read_result(record, read, doc, request)
+        for changed in ({**request, 'method': 'complete_dense_reference'},
+                        {**request, 'sector': {'charges': [], 'label': []}}):
+            with self.assertRaisesRegex(ValueError, 'variational scope'):
+                numerical.read_result(record, read, doc, changed)
+        with self.assertRaisesRegex(ValueError, 'variational scope'):
+            numerical.read_result(record, read, {**doc, 'instance': {**doc['instance'], 'shape': [3]}}, request)
+        next_plan = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        with patch.object(mps.MPSResult, 'summary', side_effect=RuntimeError('after persistence')):
+            failed = self.call('run', plan=next_plan['plan'])
+        self.assertEqual(failed['status'], 'implementation_failure')
+        self.assertTrue((session.root/failed['arrays']['resource']).is_file())
+        self.assertNotIn('summary', failed)
+
+    def test_compute_entrypoint_and_native_progress_preserve_variational_scope(self):
+        import os
+        import shutil
+        import subprocess
+        import sys
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.numerical_execution import numerical_sources
+        from autotqft.realization.study_handoff import reopen_numerical
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        doc, request = self.worker.numerical_session.plans[plan['plan']]
+        selected = self.root/'experiment.json'
+        selected.write_bytes(numerical.encoded({'document': doc, 'request': request}))
+        source = Path(__file__).resolve().parents[3]
+        self.assertIn('prototype/autotqft/realization/mps.py', numerical_sources(source))
+        snapshot = self.root/'source'
+        for name in numerical_sources(source):
+            target = snapshot/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source/name, target)
+        env = {**os.environ, 'PYTHONPATH': str(snapshot/'prototype'), 'AUTOTQFT_REPO_ROOT': str(snapshot)}
+        process = subprocess.run([sys.executable, '-B', '-m', 'autotqft.realization.numerical_program', 'execute',
+            '--task', str(self.root/'input'), '--plan', str(selected), '--output', str(self.root/'compute')],
+            env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertIn('dmrg_initialize_return', process.stdout)
+        self.assertIn('dmrg_sweep', process.stdout)
+        self.assertIn('Delta_E', process.stdout)
+        output = reopen_numerical(self.root/'compute', doc, stage='computation')
+        self.assertEqual(len(output['raw_arrays']), 1)
+        frame = mps.load_result(self.root/'compute/numerical/runs/p0001/state.h5')
+        self.assertTrue(np.isfinite(frame.energy))
+        event = numerical.progress_event({'phase': 'dmrg_sweep', 'E': -1.5, 'sweep': 2,
+            'Delta_E': -0.01, 'native_sweep_stable': False, 'reason': 'NATIVE_PRIVATE_CONTEXT'})
+        self.assertEqual(event['E'], -1.5)
+        self.assertNotIn('reason', event)
+        first = numerical.progress_event({'phase': 'dmrg_sweep', 'sweep': 1, 'Delta_E': None})
+        self.assertIsNone(first['Delta_E'])
+        self.assertNotIn('invalid_numeric_fields', first)
+
+
 if __name__ == '__main__':
     unittest.main()

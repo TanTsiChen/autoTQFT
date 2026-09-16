@@ -28,20 +28,28 @@ from autotqft.realization.observables import product_document
 RUNTIME_ALLOWANCE_BYTES = 256*2**20
 
 
+def _plain(value):
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        return None  # Undefined first-sweep deltas and disabled native walltime limit.
+    if isinstance(value, np.ndarray):
+        return _plain(value.tolist())
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    if not isinstance(value, (str, int, float, bool, type(None))):
+        from tenpy.linalg.truncation import TruncationError
+        if isinstance(value, TruncationError):
+            return {'eps': float(value.eps), 'ov': float(value.ov)}
+    return value
+
+
 def _emit(observer, phase, **values):
-    def scalar(value):
-        if isinstance(value, np.generic):
-            value = value.item()
-        if isinstance(value, float) and not math.isfinite(value):
-            return None  # Native first-sweep deltas are undefined; walltime limit is disabled.
-        if isinstance(value, dict):
-            return {k: scalar(v) for k, v in value.items()}
-        if isinstance(value, (list, tuple)):
-            return [scalar(v) for v in value]
-        return value
     if observer is not None:
         try:
-            observer({'phase': phase, **scalar(values)})
+            observer({'phase': phase, **_plain(values)})
         except Exception:
             pass
 
@@ -411,6 +419,18 @@ class MPSResult:
     state: object
     energy: float
     diagnostics: dict
+
+    def summary(self):
+        """Finite variational evidence; never an ED spectrum or coverage claim."""
+        return _plain({'method': 'finite_mps', 'dimension': int(self.model.dimension),
+            'energy': self.energy, 'quality': {'status': 'variational_state_returned',
+                'native_sweep_stable': self.diagnostics['native_sweep_stable'],
+                'canonical_norm_defect': self.diagnostics['canonical_norm_defect'],
+                'scope': 'One variational state; no certified ground energy, lowest-k spectrum, GSD or gap.'},
+            'sector': self.diagnostics.get('sector'), 'diagnostics': self.diagnostics,
+            'bond_entanglement': self.bond_entanglement(),
+            'costs': {'estimate': self.diagnostics.get('resource_estimate'),
+                'solve_elapsed_seconds': self.diagnostics['elapsed_seconds']}})
 
     def expectation(self, operands, *, memory_bytes):
         """Normalized expectation of an ordered local/string/loop word.

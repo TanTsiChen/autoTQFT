@@ -320,11 +320,14 @@ archiving block the replacement experiment or development. This does not
 authorize deleting completed scientific results, stopping another owner's
 task, or silently discarding a still-needed independent comparison.
 
-Do not promote a toy-machine target into a project constraint. Current design
-uses approximately 32 GB per complete heavy task, with small controlled
-overruns; 8 GiB is a lightweight preference. The
+Do not promote a development-machine target into a project constraint. Local
+work primarily develops and tests the implementation; its current approximately
+32 GB budget per complete heavy task permits small controlled overruns, while
+8 GiB is a lightweight preference. Production research uses the execution
+machine's actual allocation, independently of local test budgets. The
 [operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
-separates benchmark targets from actual host-safety stops. Preserve old cost
+records the planned production capacity and separates benchmark targets from
+actual host-safety stops. Preserve old cost
 measurements without making their 3/8/12-GiB thresholds prerequisites for
 current science. Budget clarification must update the roadmap, task context
 and next launcher, not merely the conversational explanation.

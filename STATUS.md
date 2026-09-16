@@ -389,7 +389,7 @@ its original failure remains recorded. All workers/watchers for this unit
 are terminal. Full P1-R still requires whole-consumer cuts, not only this
 bounded validation consolidation.
 The
-approximately 32-GB memory budget is time-first
+approximately 32-GB local development memory budget is time-first
 with aggregate headroom. Other owners' worktrees and tasks are untouched.
 
 
@@ -992,10 +992,11 @@ stability supplies no ground-space or phase verdict.
 Next work is a useful finite physical consequence or a different justified
 construction mechanism, with consequential experience use and independent
 feedback. The latest 3x3 four-state trial requires 1 TiB for one complete
-complex state; numerical receiving must assess a usable representation or
-instance before direct ED. This resource limit gives no phase verdict and does
-not require an analytic proof before candidate selection. The prepared numerical
-4x4 all-momentum request remains unrun; its partial original spectrum retains
+complex state. Its recorded refusal is under the local test allocation;
+production feasibility requires a complete-path estimate against the production
+job allocation, including solver workspace. This resource limit gives no phase
+verdict and does not require an analytic proof before candidate selection.
+The prepared numerical 4x4 all-momentum request remains unrun; its partial original spectrum retains
 unresolved coverage. Larger studies must address a physical question.
 Broader two-dimensional scaling and DMRG remain independently owned numerical
 work. Material/DFT and distinct analog or digital simulator outputs remain

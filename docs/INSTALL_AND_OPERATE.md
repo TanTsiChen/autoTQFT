@@ -2298,15 +2298,26 @@ and `tmux` panes before cleanup.
 
 ### Memory budget and host safety
 
-Use approximately **32 GB** as the current design budget for one complete
-heavy task and its worker tree. The **8 GiB** toy-machine profile is a
-preferred lightweight diagnostic, not an admission or automatic-stop limit.
+Use approximately **32 GB** as the current local development/test budget for
+one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
+is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
 Small controlled overruns of the design budget are acceptable when memory
 growth and measured host headroom remain safe. Do not replace the old threshold
 with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
 
-Within that budget, prioritize time complexity and complete-workload elapsed
-time over a smaller RSS peak. Use additional memory when a fixed-workload
+The planned production research machine has approximately **1 TB of RAM**.
+This is deployment context, not a portable default or a per-job reservation.
+Production numerical planning uses the granted execution-node allocation and
+actual available memory, accounting for the complete solver/measurement path,
+concurrent jobs and overhead. Configure that allocation through the existing
+job-local resource inputs; do not increase local test budgets or encode this
+machine capacity in the lattice contract. Local budget exhaustion does not
+establish production infeasibility or reject a candidate. Before a production
+launch, reassess the complete workload against its actual allocation; local
+implementation tests need not reproduce the production size.
+
+Within the selected allocation, prioritize time complexity and complete-workload
+elapsed time over a smaller RSS peak. Use additional memory when a fixed-workload
 comparison demonstrates a net time benefit, including preparation, verification
 and cleanup. Prefer mathematical reduction and removal of repeated work;
 do not add speculative caches or trade substantial time for already-safe space.

@@ -447,7 +447,12 @@ Actual role tests retain the shared model interface and declared allocations.
 Use existing evidence to qualify readers and comparisons without repeating ED;
 launch new computation for a specific planning or measurement proposition.
 The agreed small-system test policy remains applicable and is not a production
-limit. Do not expand C, add a central scientific agent or require an initial
+limit. Local work remains primarily development/testing. Production studies
+use their own execution-node allocation under the
+[memory policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety);
+review local resource nonresults against that allocation before declaring a
+production obstacle. No local test-budget increase is implied. Do not expand C,
+add a central scientific agent or require an initial
 blind run. Standard solver algorithms, physical definitions, independent job
 lifetime and scientific evidence requirements retain their existing owners.
 

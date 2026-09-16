@@ -474,6 +474,15 @@ The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
 `T-FULLCHAIN-MICROSCOPIC-TRANSFER` and `T-FULLCHAIN-F-2D-EVIDENCE`.
 
+The [A1 level 2 followthrough](reports/lattice-microscopic-followthrough-2026-09-16.md)
+completes a further P1-1 -> P1-3 -> P1-2 allocation and P1-4 review. It produces
+consequential projection/spectral reasoning through two checks, then pauses
+without numerical selection. Historical-program transfer and autonomous
+numerically useful construction remain open. The next unit should resolve a
+useful finite physical consequence or pursue a different justified mechanism;
+the existing trial's direct-ED dimension is a practical obstacle, not a physical
+refutation or a reason to require complete analytic proof.
+
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
 | P0-1: working baseline aligned | Published main, publication/E2E task state and default-blind versus explicitly informed numerical inputs are reconciled. | [Publication review](reports/fullchain-publication-baseline-2026-09-16.md); original research-only outcomes and owner/frozen sources remain unchanged. |

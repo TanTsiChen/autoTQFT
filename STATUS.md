@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-16. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,15 +18,22 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The [theory closeout receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md)
-joins qualified theory `fabf7833` with main `9d568e8f` after PR #40, preserving
-both original histories. All 236 affected consumer tests, complete verification
-and scalar identity controls pass. Five historical category pairs and four
-original numerical roles reopen without rewriting evidence or rerunning their
-science. All 12 program advertisements compile in the unchanged DSH host.
-The native publication gate remains a separate check of the final commit.
-Later numerical development is outside this receiving; broader category
-proposer usefulness and lattice construction research remain open.
+Published main `cc8cf0a6` contains PR #41's
+[theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
+PR #42's [finite ED receiving](docs/reports/numerical-ed-p1-receiving-2026-09-15.md),
+with original histories preserved. Publication and the separate actual E2E
+scopes are reconciled in the
+[baseline review](docs/reports/fullchain-publication-baseline-2026-09-16.md).
+
+Subsequent local receiving accepts selected
+[category inputs](docs/reports/category-public-receiving-2026-09-16.md) at
+`fa732519`/`cafcb937` and the
+[finite MPS method](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md) at
+`5aa9aee8`. The [validation-cost correction](docs/reports/fullchain-cost-accounting-2026-09-16.md)
+at `35231ed6` includes recorded Python-parent work. That combined source passes
+ordinary G0/G1 in 302.420 seconds. These are local accepting commits; broader
+category proposer usefulness, autonomous microscopic construction and numerical
+owner development remain open.
 
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
@@ -97,9 +104,17 @@ measurement or phase conclusion is inferred.
 The existing physical action tool also accepts saved JSON state arrays through
 each role's resource reader. Affected controls, runtime composition and actual
 100-factor sparse-column receiving pass without a full matrix or eigensolve.
-The next scientific work is a justified microscopic correspondence or controlled
-regime using these methods, with a different interacting mechanism equally
-eligible. No additional symbolic platform or scheduler is introduced.
+The [microscopic followthrough](docs/reports/lattice-microscopic-followthrough-2026-09-16.md)
+uses the complete A1 level 2 input in six real roles and two independent
+check/feedback rounds. Literature-informed four-state spin-orbital construction
+advances to physical projection and restricted flat-sector spectral arguments.
+The lattice proposer responds to all 35/33 respective check rows and pauses
+without numerical selection; unrestricted flux ordering and the physical phase
+remain open. The six original role records reopen on the combined consumer,
+preserving all 2,133 evidence files.
+This demonstrates consequential within-inquiry revision, not historical-program
+transfer, a new construction framework or whole-chain numerical E2E. No
+additional symbolic platform or scheduler is introduced.
 
 The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
 closes four actual Fibonacci research allocations: 13 unique role sessions,
@@ -974,9 +989,12 @@ automatic DMRG study planning, full-path memory estimates, C execution and
 observable convergence qualification remain numerical-owner work. Sweep
 stability supplies no ground-space or phase verdict.
 
-Next work is useful microscopic construction and consequential experience
-reuse by the lattice proposer, with independent checks and informative
-numerical follow-up when a candidate warrants it. The prepared numerical
+Next work is a useful finite physical consequence or a different justified
+construction mechanism, with consequential experience use and independent
+feedback. The latest 3x3 four-state trial requires 1 TiB for one complete
+complex state; numerical receiving must assess a usable representation or
+instance before direct ED. This resource limit gives no phase verdict and does
+not require an analytic proof before candidate selection. The prepared numerical
 4x4 all-momentum request remains unrun; its partial original spectrum retains
 unresolved coverage. Larger studies must address a physical question.
 Broader two-dimensional scaling and DMRG remain independently owned numerical

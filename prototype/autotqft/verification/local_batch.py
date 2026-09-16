@@ -287,88 +287,38 @@ def child_implementation_failure(detail):
         "writer_invoked": False,
     }
 
-def _run_child_kernel(
-        parent_raw, child_raw, parent_receipt_raw, runtime_attestation, *,
-        implementation_snapshot, environment, python_inputs=None):
-    if python_inputs is not None:
-        parent, child = python_inputs
-        # Preserve the native loaded-data join, including explicit zero N
-        # coordinates. The positive parent receipt was checked by this owner.
-        parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
-        child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
-        same = (parent["basis_labels"] == child["basis_labels"]
-                and parent["unit_label"] == child["unit_label"]
-                and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
-        result = child_implementation_failure("parent binding not evaluated")
-        result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
-            contract={"outcome": "PROVED", "detail":
-                "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
-        if not same:
-            result.update(outcome="INPUT_INVALID", detail=
-                "braided child N/F coordinates do not exactly match its proved fusion parent",
-                parent_binding={"outcome": "INPUT_INVALID", "detail":
-                    "child labels, unit, N, or complete F data differ from the parent"})
-            return result
-        try:
-            verdict = SCALAR.check_braiding_after_fusion(child)
-        except MemoryError:
-            raise
-        except Exception:
-            return child_implementation_failure("the Python scalar child predicates did not close")
-        detail = "both hexagon equations hold" if verdict["outcome"] == "PROVED" else verdict["detail"]
-        result.update(outcome=verdict["outcome"], detail=detail,
-            parent_binding={"outcome": "PROVED", "detail":
-                "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
-            braided={"outcome": verdict["outcome"], "detail": detail},
-            braided_child_predicate_evaluated=True)
+def _python_child_kernel(parent_raw, child_raw, python_inputs):
+    parent, child = python_inputs
+    # Preserve the native loaded-data join, including explicit zero N
+    # coordinates. The positive parent receipt was checked by this owner.
+    parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
+    child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
+    same = (parent["basis_labels"] == child["basis_labels"]
+            and parent["unit_label"] == child["unit_label"]
+            and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
+    result = child_implementation_failure("parent binding not evaluated")
+    result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
+        contract={"outcome": "PROVED", "detail":
+            "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
+    if not same:
+        result.update(outcome="INPUT_INVALID", detail=
+            "braided child N/F coordinates do not exactly match its proved fusion parent",
+            parent_binding={"outcome": "INPUT_INVALID", "detail":
+                "child labels, unit, N, or complete F data differ from the parent"})
         return result
     try:
-        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except PROCESS.ExactBackendProcessConfigurationError:
-        return child_implementation_failure(
-            "the pinned exact braided-child runtime is unavailable")
-    files = {
-        "fusion-parent.spec.json": parent_raw,
-        "braided-child.spec.json": child_raw,
-        "fusion-parent-receipt.json": parent_receipt_raw,
-        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
-        **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
-           for relative in _JULIA_SNAPSHOT_FILES},
-    }
-    with PROCESS.staged_julia_inputs(files,
-            prefix="autotqft-braided-child-") as temporary:
-        parent_path = os.path.join(temporary, "fusion-parent.spec.json")
-        child_path = os.path.join(temporary, "braided-child.spec.json")
-        receipt_path = os.path.join(temporary, "fusion-parent-receipt.json")
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "braided-child-kernel.json")
-        driver = os.path.join(
-            temporary, "jl", "scientific_local_verification_driver.jl")
-        try:
-            completed = subprocess.run(
-                resolved.command(driver, "child", parent_path, child_path, receipt_path,
-                                 runtime_path, output_path),
-                cwd=_REPO,
-                env=environment,
-                check=False,
-                stdout=subprocess.DEVNULL,
-                # Science is read only from the exact output-file protocol;
-                # structured equation progress stays verdict-inert on the
-                # caller's inherited stderr transcript.
-                stderr=None,
-            )
-        except OSError:
-            return child_implementation_failure(
-                "the exact braided-child process could not start")
-        if completed.returncode != 0 or not os.path.isfile(output_path):
-            return child_implementation_failure(
-                "the exact braided-child process did not emit a result")
-        raw = open(output_path, "rb").read()
-        try:
-            return CI.loads_exact_json(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return child_implementation_failure(
-                "the exact braided-child result was not exact JSON")
+        verdict = SCALAR.check_braiding_after_fusion(child)
+    except MemoryError:
+        raise
+    except Exception:
+        return child_implementation_failure("the Python scalar child predicates did not close")
+    detail = "both hexagon equations hold" if verdict["outcome"] == "PROVED" else verdict["detail"]
+    result.update(outcome=verdict["outcome"], detail=detail,
+        parent_binding={"outcome": "PROVED", "detail":
+            "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
+        braided={"outcome": verdict["outcome"], "detail": detail},
+        braided_child_predicate_evaluated=True)
+    return result
 
 def _validate_child_stage(stage, label):
     if not isinstance(stage, dict) or set(stage) != {"outcome", "detail"}:
@@ -597,10 +547,14 @@ def execute_braided_child_presentation(
     python_inputs = (SCALAR.selected_presentation(parent_raw, braided=False),
                      SCALAR.selected_presentation(child_raw))
     if any(value is None for value in python_inputs):
-        python_inputs = None
+        items = ((child_reference, child_raw),)
+        state = _common_execution_state(
+            "braided_child", items, "fusion_category", environment,
+            parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+        return _braided_executions_from_state(parent_execution, parent_state, items, state)[0]
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot(
-         "standalone_child", python_exact=python_inputs is not None)
+         "standalone_child", python_exact=True)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
@@ -609,16 +563,12 @@ def execute_braided_child_presentation(
             observation_context=(
                 "braided_child_from_fusion_parent_process"),
             operational_timeout_seconds=None,
-            repo=_REPO, python_exact=python_inputs is not None)
+            repo=_REPO, python_exact=True)
     except (OSError, ValueError) as exc:
         raise BraidedChildUnavailable(
             "the pinned exact braided-child runtime could not be attested") from exc
     runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_child_kernel(
-        parent_raw, child_raw, parent_receipt_raw, runtime,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment,
-        **({"python_inputs": python_inputs} if python_inputs is not None else {}))
+    kernel = _python_child_kernel(parent_raw, child_raw, python_inputs)
     validate_braided_child_kernel(kernel)
     return BraidedChildExecution.from_validated_kernel(
         parent_execution, parent_state, (child_reference, child_raw), kernel,
@@ -627,7 +577,7 @@ def execute_braided_child_presentation(
                         implementation_reference, component_closure,
                         implementation_snapshot),
         verification_route_profile=CHILD_VERIFICATION_ROUTE_PROFILE,
-        fresh_process=python_inputs is None)
+        fresh_process=False)
 
 
 def _implementation_snapshot(mode=None, *, python_exact=False):
@@ -861,9 +811,9 @@ def _write_request_files(root, mode, items, categorical_profile, *,
 def _run_kernel(
         mode, items, categorical_profile, runtime, sources, environment,
         *, parent_raw=None, parent_receipt_raw=None):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
+    except PROCESS.ExactBackendProcessConfigurationError:
         return _failure_batch(
             mode, items, categorical_profile,
             "the pinned exact local-verification batch runtime is unavailable",
@@ -886,11 +836,7 @@ def _run_kernel(
             snapshot_root, "scientific_local_verification_driver.jl")
         try:
             completed = _launch_kernel_process(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, driver, "batch",
-                    request_path, runtime_path, output_path,
-                ],
+                resolved.command(driver, "batch", request_path, runtime_path, output_path),
                 environment=environment)
         except OSError:
             return _failure_batch(

@@ -852,6 +852,11 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+One native batch owner handles parent-bound R children, even for a single item;
+there is no separate native child CLI or loader. The Python exact child kernel
+remains in the same Python owner. Both consume a proved parent's complete N/F
+without rerunning fusion verification. Old standalone receipts retain their
+recorded topology, while fresh native receipts record the actual batch route.
 
 `Solve`, `Presolve`, `Toric` and `Witness` retain full exact ideals,
 unit/nonzero localization, reversible elimination and completeness certificates.

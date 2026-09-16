@@ -42,24 +42,23 @@ def _exercise_progress_transport():
 
     try:
         CHILD.subprocess.run = fake_run
-        kernel = CHILD._run_child_kernel(
-            b"{}", b"{}", b"{}", {},
-            implementation_snapshot={
+        batch = CHILD._run_kernel(
+            "braided_child", ((_reference("child-progress", b"{}"), b"{}"),),
+            "fusion_category", {}, {
                 relative: b"source"
                 for relative in CHILD._JULIA_SNAPSHOT_FILES
-            },
-            environment={
+            }, {
                 "JULIA_BIN": "/operational/fake-julia",
                 "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            })
+            }, parent_raw=b"{}", parent_receipt_raw=b"{}")
     finally:
         CHILD.subprocess.run = original_run
 
-    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
+    assert batch["results"][0]["kernel"]["outcome"] == "IMPLEMENTATION_FAILURE"
     assert observed["kwargs"]["stdout"] is CHILD.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
-    assert observed["argv"][-6] == "child"
+    assert observed["argv"][-4] == "batch"
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
         CHILD._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
@@ -83,6 +82,11 @@ def _assembly_roundtrip(parent, execution):
                          for row in implementation["body"]["components"]}),
         verification_route_profile=body["verification_route_profile"],
         fresh_process=body["fresh_process"])
+    batch_refs = {ref["artifact_id"]: ref for row in body["execution_trace"]
+                  for ref in row["evidence_artifacts"] if ref["artifact_schema"] == CHILD.BATCH_SCHEMA}
+    if batch_refs:
+        batch_ref, = batch_refs.values()
+        arguments["batch_evidence"] = batch_ref, raw(batch_ref)
     parent_state = CHILD.validate_fusion_parent(parent)
     subject = body["subject"], raw(body["subject"])
     kernel = CI.loads_exact_json(raw(kernel_ref).decode("utf-8"))

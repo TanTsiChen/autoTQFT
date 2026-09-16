@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,173 lines**: 165 live-core
-/62,921, 391 claim-scoped /187,135 and one historical /117.
+The last qualified source has **557 executable files /250,044 lines**: 165 live-core
+/62,867, 391 claim-scoped /187,060 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -108,6 +108,13 @@ returned sibling, parent binding and full-cohort traversal remain distinct.
 All thirteen complete atlas/quotient observations and original low-rank/R4
 reads agree; empty-domain, native causal and ordinary gates pass. The net
 20-line cut removes two duplicate functions, not the larger execution chain.
+Native parent-bound R children now use the existing batch owner, including a
+one-item request. Their separate Python exact path remains. The duplicate
+native launch/load/parse route is removed; all seven full scalar/matrix
+positive, negative and parent-binding outputs agree, with all 413 old child
+files unchanged. Complete batch, persistent, causal, original-cohort and G0/G1
+controls pass. This removes 129 lines. The concurrent whole-native observation
+is 76.49 to 86.39 seconds, not a speedup or a new verifier qualification.
 The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
 it matches the upper bound proved by full HNF independence and annihilation;
 otherwise complete rational elimination remains. Saturation and all support

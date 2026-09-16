@@ -5,7 +5,7 @@
 Python owns execution and evidence. These native entry modes share
 one complete primary verification operation, not validity between inputs.
 A batch alone can reuse its exact N-domain checks; a campaign reuses only
-the process. Fresh child mode consumes one proved parent without fusion replay.
+the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
@@ -329,11 +329,6 @@ function _same_fusion_parent(parent, child)
         parent_F == child_F
 end
 
-_role_progress(progress, role) =
-    progress === nothing ? nothing :
-    event -> progress(merge(
-        event, (subject_role = String(role),)))
-
 function _verify_braided_child_loaded(
         parent, child, indexing; progress = nothing, counters = nothing)
     Base.@nospecialize parent child
@@ -380,38 +375,6 @@ function _verify_braided_child_loaded(
         braided = braided,
         parent_receipt_consumed = true,
         braided_child_predicate_evaluated = true)
-end
-
-function verify_braided_child(
-        parent_path, child_path, parent_receipt_path; progress = nothing)
-    _validate_parent_receipt(parent_receipt_path, parent_path)
-    parent_document = Verify.load_spec_document(parent_path)
-    child_document = Verify.load_spec_document(child_path)
-    parent_indexing = get(parent_document, "indexing", nothing)
-    child_indexing = get(child_document, "indexing", nothing)
-    indexing = parent_indexing == child_indexing &&
-               parent_indexing in ("scalar@v1", "multiplicity@v2") ?
-               parent_indexing : "UNKNOWN"
-    contract = _stage(
-        :PROVED,
-        "exact parent receipt and complete parent/child spec@v3 bytes loaded")
-    indexing == "UNKNOWN" &&
-        return _child_result(
-            "INPUT_INVALID", indexing,
-            "braided child and fusion parent have incompatible indexing";
-            contract = contract,
-            parent_binding = _stage(
-                :INPUT_INVALID,
-                "parent and child indexing do not match"),
-            parent_receipt_consumed = true)
-
-    _, parent = _load_v3(
-        parent_path; document = parent_document,
-        progress = _role_progress(progress, "parent"))
-    _, child = _load_v3(
-        child_path; document = child_document,
-        progress = _role_progress(progress, "child"))
-    _verify_braided_child_loaded(parent, child, indexing; progress = progress)
 end
 
 function _child_item(
@@ -614,51 +577,6 @@ function _batch_main()
     end
 end
 
-function _child_main()
-    length(ARGS) == 5 || error(
-        "usage: scientific_local_verification_driver.jl child " *
-        "PARENT_SPEC CHILD_SPEC PARENT_RECEIPT RUNTIME_ATTESTATION OUTPUT")
-    parent_path, child_path, parent_receipt_path, runtime_path, output_path =
-        ARGS
-    progress = ScientificExactVerifierProgress.verifier_progress_callback(
-        "category_braided_child", "PARENT_BOUND_CHILD", "child")
-    result = try
-        _validate_runtime_request(runtime_path, "braided_child_from_fusion_parent_process")
-        verify_braided_child(
-            parent_path, child_path, parent_receipt_path;
-            progress = progress)
-    catch error
-        if error isa Verify.SpecificationInputError ||
-           error isa Verify.Exact.ExactInputError
-            _child_result(
-                "INPUT_INVALID", "UNKNOWN",
-                "the parent or child failed the exact closed-presentation contract";
-                contract = _stage(
-                    :INPUT_INVALID,
-                    "exact parent/child presentation contract failure"))
-        elseif error isa Verify.VerifierCapabilityError
-            _child_result(
-                "UNSUPPORTED", "UNKNOWN",
-                "the exact verifier does not implement this child profile";
-                contract = _stage(
-                    :UNSUPPORTED,
-                    "exact braided-child verifier capability boundary"))
-        elseif error isa InterruptException || error isa OutOfMemoryError
-            rethrow()
-        else
-            _child_result(
-                "IMPLEMENTATION_FAILURE", "UNKNOWN",
-                "the exact braided-child process did not close";
-                contract = _stage(
-                    :IMPLEMENTATION_FAILURE,
-                    "braided-child implementation failure"))
-        end
-    end
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
-    end
-end
-
 function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     length(ARGS) in (4, 5) || error(
         "usage: scientific_local_verification_driver.jl single " *
@@ -853,14 +771,12 @@ end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)
     # Select before compiling a mode; a child must not compile campaign entry.
-    isempty(ARGS) && error("expected one verification mode: single, child, batch, campaign")
+    isempty(ARGS) && error("expected one verification mode: single, batch, campaign")
     mode = popfirst!(ARGS)
     if mode in ("single", "scalar")
         # Specialize the selected input domain; a narrow scalar invocation must
         # not compile the unused matrix/coefficient-coordinate branches.
         _single_main(; scalar_only = Val(mode == "scalar"))
-    elseif mode == "child"
-        _child_main()
     elseif mode == "batch"
         _batch_main()
     elseif mode == "campaign"

@@ -346,6 +346,11 @@ def check_python():
             patch.object(BATCH, "_python_batch", side_effect=AssertionError("part of mixed batch ran")):
         rejects(lambda: BATCH.execute_primary_batch(mixed), "native fallback unavailable")
         assert len(native.call_args.args[1]) == 2
+        with patch.object(scalar, "selected_presentation", return_value=None):
+            rejects(lambda: CHILD.execute_braided_child_presentation(executions[0], *positive),
+                    "single-child native fallback unavailable")
+        assert native.call_args.args[:3] == ("braided_child", (positive,), "fusion_category")
+        assert native.call_args.kwargs["parent"]["raw"] == parents[0][1]
     failure = Mock(receipt={"body": {"outcome": "IMPLEMENTATION_FAILURE"}})
     verify = Mock(return_value=failure)
     rejects(lambda: BATCH._python_batch(parents, "F", verify), "partial result tuple")

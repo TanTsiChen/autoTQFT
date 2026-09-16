@@ -1200,3 +1200,38 @@ This defect repair adds **76 executable lines**, with no new file:
 **557 /250,173** (165 live /62,921; 391 claim-scoped /187,135; one historical
 /117). It is necessary observability, not physical P1-R contraction, a solver
 speedup, broader proposer usefulness or a new category result.
+
+## Retire the standalone native parent-bound child transport
+
+Frozen source `WORK/theory-child-transport-iZhvdbC4/after-01` contains
+`a98298d5`, the separately qualified progress repair, and this four-file cut.
+The public child executor keeps its real Python exact mathematics; unsupported
+Python domains select a one-item request through the existing native batch
+owner. The separate native staging/launch/parse path, child-only Julia loader
+and child CLI are removed. The batch launcher now uses the existing configured
+Julia process owner, including its package-image option. No new adapter,
+schema, mathematical algorithm or result migration is introduced.
+
+Seven forced-native complete scalar/matrix observations preserve every full
+parent/child SPEC, kernel, predicate plan and trace outcome. They include
+positive scalar and A4 matrix children, altered F-parent bindings, false R
+data and incompatible indexing. Proved parent F is consumed, not recomputed.
+New native execution records its actual batch topology. With all subprocesses
+and verification forbidden, all seven old standalone executions reopen with
+their exact receipts/artifacts and **413 original files unchanged**.
+
+- The matched whole native runs take **76.49 and 86.39 seconds**, peak RSS
+  1,592,426,496 and 1,581,236,224 bytes. They overlap the independent progress
+  qualification; this is no speedup claim and does not isolate the overhead.
+- Ordinary child controls pass in 9.41 seconds; full batch/Python/matrix/
+  persistent/adverse controls in 107.85 seconds; causal controls in 99.04 seconds.
+- Original low-rank/R4 reads pass in 28.45 seconds, preserving all 266 and
+  15,974 files plus the sixteen complete scientific projections.
+- Combined G0/G1 passes in **336.27 seconds**, peak RSS **2,694,692,864 bytes**,
+  zero swaps. Compute and watcher are closed.
+
+The unit removes **129 executable lines**, with no file-count or lifecycle
+change: **557 /250,044** (165 live /62,867; 391 claim-scoped /187,060; one
+historical /117). It removes a real duplicate transport, not the remaining
+whole execution/evidence chain. The whole P1-R ceilings and broader P1-A
+scientific usefulness remain open.

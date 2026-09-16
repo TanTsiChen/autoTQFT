@@ -861,6 +861,11 @@ quotients. Both the scalar quotient proposer and C7 replay thread its existing
 internal callbacks. The proposal process emits verdict-inert reconstruction,
 kernel/signature, automorphism and orbit-generation/replay phases; its Python
 caller preserves stderr. Observer failure leaves complete results unchanged.
+The existing C8 and R-count drivers forward witness callbacks through atlas
+leaves, full-ideal replay and hexagon replay. Trace-form arithmetic translates
+its emitter callback into the witness callback at that boundary. Exact finite
+relation counts and arithmetic phases remain diagnostics; rank/kernel/Smith
+calls with entry/return events do not acquire an internal percentage.
 
 Cuntz/cyclic and noncyclic near-group work preserves source conditions, every
 required conjugate/value, faithful coefficient embeddings and complete exact F.

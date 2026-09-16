@@ -3696,7 +3696,13 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K;
             get(claim, "point_count_method", nothing) ==
             "trace_form_rank_char0"
         checks["binding_point_count_method"] || return out(false)
-        trace_rank = _trace_form_rank(G, ord; progress = progress)
+        # Trace-form arithmetic also serves the emitter's five-coordinate
+        # progress interface. Keep the public witness replay's (event, details)
+        # callback while forwarding its complete finite-loop counts.
+        trace_progress = progress === nothing ? nothing :
+            (event, _coordinates...; details...) ->
+                _emit_progress(progress, event, (; details...))
+        trace_rank = _trace_form_rank(G, ord; progress = trace_progress)
         checks["trace_form_rank"] = trace_rank
         claimed = claim["distinct_points"]
         checks["claim_distinct_points"] =
@@ -5340,7 +5346,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc; progress = nothing)
     Dict{String,Any}("replayed" => Bool(rep["replayed"]), "checks" => checks)
 end
 
-function _replay_strata_laurent_docs(docs, labels, unit, Nc)
+function _replay_strata_laurent_docs(docs, labels, unit, Nc; progress = nothing)
     isempty(docs) && return Dict{String,Any}[]
     first_ctx = docs[1]["context"]
     gauge_fixed = Bool(first_ctx["gauge_fixed"])
@@ -5378,7 +5384,8 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
     expected_bub = Solve.bubble_product(
         labels, unit, Nc, U, _lconst(nv, one(Rational{BigInt})))
     out = Dict{String,Any}[]
-    for doc in docs
+    for (ordinal, doc) in enumerate(docs)
+        _emit_progress(progress, "stratum_start", (completed = ordinal - 1, total = length(docs),))
         ctx = doc["context"]
         system = String(get(ctx, "system", ""))
         same_scope = (system in ("strata", "strata_product") &&
@@ -5443,6 +5450,7 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
             doc, proof_gens; expected_bub = expected_bub)
         merge!(rep["checks"], scope_checks)
         push!(out, rep)
+        _emit_progress(progress, "stratum_returned", (completed = ordinal, total = length(docs), replayed = rep["replayed"]))
     end
     out
 end
@@ -5450,13 +5458,13 @@ end
 """Replay a set of stratum witnesses against one independently rebuilt pentagon system.  Every
 witness still checks its own full generator hash and cofactor identity; sharing the immutable
 base system only removes repeated parsing and allocation."""
-function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc)
+function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc; progress = nothing)
     docs = [JSON.parsefile(path) for path in paths]
     all(get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1" &&
         !haskey(doc["context"], "localization_model")
         for doc in docs) ||
-        return [replay_pentagon(path, labels, unit, Nc) for path in paths]
-    _replay_strata_laurent_docs(docs, labels, unit, Nc)
+        return [replay_pentagon(path, labels, unit, Nc; progress = progress) for path in paths]
+    _replay_strata_laurent_docs(docs, labels, unit, Nc; progress = progress)
 end
 
 function _presolve_to_replay_poly(p, total_nvars::Int)
@@ -5490,7 +5498,7 @@ backend reconstructs all Pentagon equations, zero premises, gauge equations,
 M1 conditions, F-block determinants, and Rabinowitsch equations without
 reading stored generators or invoking a Groebner engine.
 """
-function _replay_full_ideal_chart(doc, labels, unit, Nc)
+function _replay_full_ideal_chart(doc, labels, unit, Nc; progress = nothing)
     ctx = doc["context"]
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
@@ -5616,7 +5624,7 @@ function _replay_full_ideal_chart(doc, labels, unit, Nc)
             variables[original_nvars + j] *
                 condition - one_sp)
     end
-    replay = _replay(doc, generators, nothing)
+    replay = _replay(doc, generators, nothing; progress = progress)
     merge!(replay["checks"], checks)
     replay
 end
@@ -5628,7 +5636,7 @@ check chain.  Returns the verdict Dict; "replayed" => true flips the claim's tru
 from "engine: Singular" to "replayed: SparsePolys"."""
 function replay_pentagon(
         path::String, labels, unit, Nc;
-        progress = (_event, _details) -> nothing)
+        progress = nothing)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
     if get(ctx, "system", "") == "strata" && haskey(ctx, "localization_model")
@@ -5637,7 +5645,7 @@ function replay_pentagon(
     get(ctx, "system", "") ==
         "pentagon_full_ideal_chart" &&
         return _replay_full_ideal_chart(
-            doc, labels, unit, Nc)
+            doc, labels, unit, Nc; progress = progress)
     get(ctx, "system", "") == "pentagon_toric_full_determinant" &&
         return _replay_toric_branch_pentagon(
             doc, labels, unit, Nc; progress = progress)
@@ -5648,7 +5656,7 @@ function replay_pentagon(
         return _replay_localized_pentagon(doc, labels, unit, Nc; progress = progress)
     if get(ctx, "system", "") in ("strata", "strata_product") &&
        get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
-        return _replay_strata_laurent_docs([doc], labels, unit, Nc)[1]
+        return _replay_strata_laurent_docs([doc], labels, unit, Nc; progress = progress)[1]
     end
     K, _ = _field_of(doc)
     K === nothing || return Dict{String,Any}("replayed" => false, "checks" =>
@@ -5676,7 +5684,7 @@ function replay_pentagon(
         expected_bub = Solve.bubble_product(labels, unit, Nc, U,
                                             spconst(nv, one(Rational{BigInt})))
     end
-    _replay(doc, gens, nothing; expected_bub = expected_bub)
+    _replay(doc, gens, nothing; expected_bub = expected_bub, progress = progress)
 end
 
 function _parse_hexagon_relation(raw, nrows::Int)
@@ -5724,7 +5732,7 @@ recomputes a complete integer-kernel basis over `ZZ`, verifies every constant
 relation, and then recomputes the Smith invariants.  Singular is absent from
 both proof paths.
 """
-function _replay_hexagon_toric(doc, gens)
+function _replay_hexagon_toric(doc, gens; progress = nothing)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
         "replayed" => ok, "checks" => checks)
@@ -5858,7 +5866,9 @@ function _replay_hexagon_toric(doc, gens)
             SHA.bytes2hex(SHA.sha256(
                 Solve.canonical_json(row_document)))
         matrix = _hexagon_character_matrix(rows, nv)
+        _emit_progress(progress, "character_rank_start", (rows = length(rows), columns = nv))
         rank = Int(Nemo.rank(matrix))
+        _emit_progress(progress, "character_rank_returned", (rank = rank,))
         relation_rank = length(rows) - rank
         checks["binding_character_lattice"] =
             get(stored, "character_rows", nothing) ==
@@ -5976,8 +5986,10 @@ function _replay_hexagon_toric(doc, gens)
                 "character_relation_contradiction"
         elseif reason === nothing &&
                get(stored, "inconsistent", true) === false
+            _emit_progress(progress, "integer_relations_start", (rows = length(rows), columns = nv))
             relations =
                 Nemo.kernel(matrix; side = :left)
+            _emit_progress(progress, "integer_relations_returned", (rows = Nemo.nrows(relations),))
             checks["complete_integer_relation_basis"] =
                 Nemo.nrows(relations) == relation_rank &&
                 relations * matrix ==
@@ -5986,6 +5998,7 @@ function _replay_hexagon_toric(doc, gens)
             all_relations_trivial =
                 checks["complete_integer_relation_basis"]
             if all_relations_trivial
+                _emit_progress(progress, "character_relations_start", (completed = 0, total = Nemo.nrows(relations)))
                 for i in 1:Nemo.nrows(relations)
                     relation =
                         [
@@ -5996,7 +6009,11 @@ function _replay_hexagon_toric(doc, gens)
                         all_relations_trivial = false
                         break
                     end
+                    if i % 128 == 0 || i == Nemo.nrows(relations)
+                        _emit_progress(progress, "character_relations_progress", (completed = i, total = Nemo.nrows(relations)))
+                    end
                 end
+                _emit_progress(progress, all_relations_trivial ? "character_relations_returned" : "character_relations_failed", (total = Nemo.nrows(relations),))
             end
             checks["all_character_relations_trivial"] =
                 all_relations_trivial
@@ -6010,7 +6027,9 @@ function _replay_hexagon_toric(doc, gens)
                 get(stored, "dimension", nothing) ==
                 dimension
             dimension == 0 || return out(false)
+            _emit_progress(progress, "smith_start", (rows = length(rows), columns = nv))
             smith = Nemo.snf(matrix)
+            _emit_progress(progress, "smith_returned", (rank = rank,))
             invariants = [
                 abs(BigInt(smith[i, i]))
                 for i in 1:rank]
@@ -6091,7 +6110,7 @@ function _replay_hexagon_toric(doc, gens)
 end
 
 "Replay a hexagon-system witness (Groebner or Laurent-character) against (N, F) alone."
-function replay_hexagon(path::String, labels, unit, Nd, Ftab)
+function replay_hexagon(path::String, labels, unit, Nd, Ftab; progress = nothing)
     doc = JSON.parsefile(path)
     declared_field = get(doc, "coeff_field", nothing)
     declared_field === nothing &&
@@ -6101,6 +6120,7 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab)
                 "binding_coefficient_field" => false,
                 "coefficient_field_error" =>
                     "missing coefficient-field descriptor"))
+    _emit_progress(progress, "hexagon_system_start", (simple_objects = length(labels),))
     sys = try
         _hexagon_sparse(
             labels, unit, Nd, Ftab;
@@ -6117,22 +6137,25 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab)
         Dict{String,Any}("binding_system" =>
             "no nontrivial sparse hexagon system"))
     gens, nv, K, field_descriptor = sys
+    _emit_progress(progress, "hexagon_system_returned", (generators = length(gens), variables = nv))
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])),
                                "binding_coefficient_field" =>
                                    declared_field == field_descriptor)
     (checks0["binding_nvars"] &&
      checks0["binding_coefficient_field"]) ||
         return Dict{String,Any}("replayed" => false, "checks" => checks0)
+    _emit_progress(progress, "hexagon_witness_start", (schema = get(doc, "schema", ""),))
     replay =
         get(doc, "schema", "") ==
         "hexagon-toric-witness@v1" ?
-        _replay_hexagon_toric(doc, gens) :
-        _replay(doc, gens, K)
+        _replay_hexagon_toric(doc, gens; progress = progress) :
+        _replay(doc, gens, K; progress = progress)
     replay_checks = get!(
         replay, "checks", Dict{String,Any}())
     for (key, value) in checks0
         replay_checks[key] = value
     end
+    _emit_progress(progress, "hexagon_witness_returned", (replayed = replay["replayed"],))
     replay
 end
 

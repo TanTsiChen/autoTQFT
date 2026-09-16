@@ -4427,6 +4427,8 @@ function hexagon_completeness(
         cyclotomic_route_max_conductor = 60,
         witness = nothing,
         progress = nothing)
+    _c4_emit_progress(progress, "completeness_system_start", 1, 0, 0, 0;
+                      simple_objects = length(labels))
     sys = _hexagon_system(
         labels, unit, Nd, Ftab;
         ordering = :degrevlex,
@@ -4438,12 +4440,17 @@ function hexagon_completeness(
         "trust" => extracted == 1 ? "theorem" : "residual",
         "method" => "trivial (no R-keys)")
     R, vars, gens, m, rkeys, rational_only, K, _, field_descriptor = sys
+    _c4_emit_progress(progress, "completeness_system_returned", 1, length(gens), 0, 0;
+                      input_count = length(gens), variables = length(vars))
+    replay_progress = progress === nothing ? nothing :
+        (event, details) -> _c4_emit_progress(
+            progress, "replay_" * event, 1, 0, 0, 0; details...)
     function witnessed(f)
         witness === nothing && return (nothing, nothing, nothing)
         try
             ref = f()
             rep = Witness.replay_hexagon(
-                witness, labels, unit, Nd, Ftab)
+                witness, labels, unit, Nd, Ftab; progress = replay_progress)
             get(rep, "replayed", false) ||
                 return (nothing, rep,
                         "emitted hexagon witness did not independently replay")
@@ -4464,12 +4471,15 @@ function hexagon_completeness(
     # of the SAME complete ideal, not a sparse approximation.  Any
     # non-binomial generator falls through unchanged to the general
     # Groebner/trace-form route below.
+    _c4_emit_progress(progress, "completeness_character_analysis_start", 1, length(gens), 0, 0)
     toric = try
         Witness.hexagon_toric_analysis(
             R, gens; K = Kw)
     catch
         nothing
     end
+    _c4_emit_progress(progress, "completeness_character_analysis_returned", 1, length(gens), 0, 0;
+                      applicable = toric !== nothing && toric.applicable)
     if toric !== nothing && toric.applicable
         if toric.dimension > 0
             return Dict{String,Any}(

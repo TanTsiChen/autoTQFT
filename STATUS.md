@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,097 lines**: 165 live-core
-/62,921, 391 claim-scoped /187,059 and one historical /117.
+The last qualified source has **557 executable files /250,173 lines**: 165 live-core
+/62,921, 391 claim-scoped /187,135 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -88,10 +88,13 @@ qualification preserves 12 complete inputs and 156 original files
 /213,308,783 bytes through actual lattice consumers. Local issue repairs do
 not close remote issues or broaden scientific profiles.
 Direct scalar production, R-count candidate generation and C8 replay now retain
-stderr without requiring debug mode. Complete atlas/quotient science is unchanged;
-actual hexagon basis and extraction stages are visible by default. This removes
-an output sink, not the remaining gaps in native C8 internal progress. Original
-results and the development gate pass. It is a defect repair, not P1-R contraction.
+stderr without requiring debug mode. Existing witness callbacks now also reach
+C8, atlas leaves and R-count replay, including cofactor/membership, standard
+monomial, trace-form and character-lattice phases. All 41 complete scientific
+observations agree; throwing observers preserve positive and negative results.
+Original results and the development gate pass. This repairs actual observation
+gaps, not every opaque native inner call, and adds 76 lines rather than contracting
+P1-R. No completion percentage is inferred from these phase events.
 The duplicate direct-return A1 producer is retired. Current construction remains
 with the general quantum-group materializer and its qualified public search
 entry; recorded A1 batches retain full reading and verification. Three complete

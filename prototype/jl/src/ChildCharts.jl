@@ -510,7 +510,7 @@ function replay_full_ideal_child_atlas(
         end
         reference_bound || return out(false)
         replay = try
-            Witness.replay_pentagon(path, labels, unit, Nc)
+            Witness.replay_pentagon(path, labels, unit, Nc; progress = progress)
         catch
             Dict{String,Any}("replayed" => false)
         end

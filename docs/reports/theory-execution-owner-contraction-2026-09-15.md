@@ -1168,3 +1168,35 @@ The net reduction is **20 executable lines**, no files: **557 /250,097**
 This is a small execution simplification, not a mathematical performance result,
 a new coverage claim or whole P1-R closure. The next review must not substitute
 a succession of small interface cuts for the required complete-owner contraction.
+
+## Restore existing internal witness progress at C8 and R-count callers
+
+Baseline `a98298d5`; frozen source
+`WORK/theory-witness-progress-mWCL15xz/after-01`. Six existing files connect
+callbacks that were dropped at witness, atlas-leaf and driver boundaries.
+Trace-form replay also translates between the existing five-coordinate emitter
+and two-coordinate witness interfaces. The former mismatch was silently ignored
+by the verdict-inert observer, leaving its internal arithmetic unreported.
+There is no new watcher, progress schema, mathematical algorithm or authority.
+
+Complete positive, negative and throwing-observer controls pass in 40.44
+seconds. All **41 complete scientific-output/receipt-semantic observations**
+across five whole F/R, main-slice, atlas/quotient and empty-R paths agree.
+Their elapsed sums are 314.06 and 345.02 seconds; the latter overlaps a separate
+child-transport qualification and is not an isolated performance comparison.
+Internal cofactor, membership, Buchberger, standard-monomial, trace-form,
+atlas-leaf and character-lattice events now reach the actual caller.
+Some algebra remains observable only at entry/return; this does not close all
+possible hour-long inner calls or justify a progress percentage.
+
+Original reads take 30.24 seconds. All 266 low-rank and 15,974 R4 files and
+sixteen complete scientific projections remain unchanged. G0/G1 passes in
+**346.58 seconds**, peak RSS **2,792,128,512 bytes**, zero swaps. The first
+launcher used an unset variable and failed before mathematics; its log is
+retained separately. The corrected launcher ran unchanged frozen source.
+Compute and watcher are closed.
+
+This defect repair adds **76 executable lines**, with no new file:
+**557 /250,173** (165 live /62,921; 391 claim-scoped /187,135; one historical
+/117). It is necessary observability, not physical P1-R contraction, a solver
+speedup, broader proposer usefulness or a new category result.

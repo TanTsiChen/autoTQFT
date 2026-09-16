@@ -113,3 +113,37 @@ a fusion-space metric, a microscopic correspondence or causal efficiency gain.
 Category correctness, physical interpretation, finite numerical evidence,
 owner receiving and publication retain separate authority. Do not restart
 closed R4 or exposed model questions because the baseline changed.
+
+## Follow-on receiving of PR #41 and PR #42
+
+On 2026-09-16, the next receiving merge joins local theory `4e5703d3` and
+remote main `cc8cf0a6`. The remote history receives theory `fabf7833` through
+PR #41 and the numerical owner's finite ED P1 qualification through PR #42.
+Eight textual conflicts retain the newer theory owners and fusion-basis
+semantics while accepting the numerical evidence and development order.
+The category-input test keeps the current `representations.dihedral` guard;
+the upstream test's retired helper is not restored.
+
+After resolution, executable source under `prototype`, `scripts`, `.agents`,
+`integrations` and `harness`, and both dependency files, equals qualified
+`cb82e39e`. That source already passed G0/G1 in 318.35 seconds. A fresh
+receiving run passes all 100 category-input, TQFT-interpretation, DSH-worker
+and reference-study tests in 22.261 seconds. No R4, model inference or new
+numerical study is launched. The receiving review does not independently
+requalify the numerical owner's reported experiments.
+
+The committed ledger writer preserves the full 2,480-event local prefix and
+imports 19 new upstream event payloads, changing only their local sequence
+numbers. The 56 existing task IDs are not recreated. The received ledger has
+222 tasks, with 32 still open; its six new tasks are already closed by their
+owners. The local receiving note is appended separately.
+
+The numerical method delivery is accepted at `81ab4ad5` and published in
+`cc8cf0a6`. Its finite judgment controls do not establish a universal phase
+classifier, a new phase, or a theory-side search improvement. Numerical
+methods owns the next DMRG development; full-chain research proceeds through
+its accepted ED interface. PR #41 receives the older `fabf7833`, not every
+subsequent theory increment. Fusion-basis delivery `461230b2` and the later
+single-read change `078a9226` still need their receiving-owner acceptance.
+P1-A/P1-R remain open, with the executable census unchanged at 560 files /
+251,699 lines. This merge is local; no push or issue mutation is performed.

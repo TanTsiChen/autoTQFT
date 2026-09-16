@@ -18,8 +18,11 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
-remote main `9d568e8f` and theory `fabf7833`, preserving both histories.
+The [shared receiving](docs/reports/theory-pr40-receiving-2026-09-15.md)
+preserves theory and remote histories. The current local merge receives
+`cc8cf0a6` (PR #41 theory receiving and PR #42 finite ED P1 receiving),
+while retaining all subsequent local theory changes. Incoming production
+source is unchanged after resolving the older representation-test helper.
 Representation-input delivery `461230b2` is committed locally. The subsequent
 direct-reference/fibre, same-operation input-check, C8 execution and closed-S1
 retirement units pass final qualification. Direct-return accounting now also
@@ -717,6 +720,48 @@ current general ED estimator commitment. Complete category data and justified
 model-specific fusion/statistics evidence remain scientific outputs.
 Charge response and physical transport remain conditional
 methods, with no compulsory TEE/MES/S/T bundle.
+
+The numerical [two-dimensional follow-through](docs/reports/numerical-2d-followthrough-2026-09-15.md)
+adds an agent-selected field/support mechanism test: four ED runs, five local
+measurements and two equal-parameter size comparisons. Independent finite
+references pass. The inferred perturbative hierarchy strengthens a scoped
+code-like interpretation, without a bulk or new modular-data claim. After an
+inference transport failure, the existing context interface preserves every
+numerical binding and the restored role freezes its analysis with zero new ED.
+This numerical-owner research delivery changes no production implementation.
+One additional developer ED control addresses observed diagnostic cost using
+the existing iteration option: all ten energies and the qualified first-four
+span agree, while diagnostic time falls from about 266 to 65 seconds. Wider
+index coverage remains unresolved. This is a scoped parameter result, with
+no new solver, interface, global default or per-size qualification rule.
+
+Numerical development receives shared dependency correction `27a38bb8`:
+SciPy belongs to the base install, while PETSc/SLEPc remain optional sparse
+dependencies. All eleven installed base pins match; the public four-dimensional
+dense study passes with optional numerical backends excluded. Real and complex
+native startup and both standard solver paths pass small full-spectrum checks.
+Six original completed/unfinished studies reopen with solves disabled and all
+642 files unchanged. Evidence is in work
+`numerical-development-qualification-uwk0kgs5/baseline`.
+The [numerical ED P1 qualification](docs/reports/numerical-ed-p1-release-qualification-2026-09-15.md)
+closes that developer release scope. A misleading-target control preserves
+magnetic counterevidence; a neutral physical-input control distinguishes
+coexisting local order and a nonlocal code component. An initially revealing
+test directory is retained as exposed and replaced by a fresh neutral run.
+All eleven retained ED runs and twenty measurements pass independent checks;
+the two formal judgment controls contribute eight runs and fifteen measurements.
+The frozen source passes 175 affected Python tests, sixteen DSH controls and
+G0/G1; fresh base installation and original/new evidence reopening also pass.
+No solver or research-controller increment is introduced. Finite coverage,
+measurement applicability and general-agent reliability limits remain explicit.
+The [full-chain receiving review](docs/reports/numerical-ed-p1-receiving-2026-09-15.md)
+accepts `eb85e947` at `81ab4ad5` on the PR #41 baseline. Five original role records
+reopen with solves disabled, preserving 547 files and the interrupted/restored
+research boundary. This numerical receiving is published through PR #42 /
+main `cc8cf0a6`; later local theory changes are not thereby published.
+The next authorized numerical
+development is DMRG through small-ED qualification; lattice-proposer research
+continues through the accepted ED interface.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

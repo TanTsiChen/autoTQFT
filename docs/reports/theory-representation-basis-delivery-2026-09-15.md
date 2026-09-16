@@ -81,11 +81,24 @@ the 300-file /120,000-line P1-R goal.
 
 ## Receiving and next scientific boundary
 
-The earlier group/module delivery was accepted by full-chain at `78dc9353`.
-That acceptance does not cover this new fusion-basis field. Sender-side actual
-consumer tests pass; receiving-owner review and its accepting commit remain
-open. In particular, the identity-metric physical profile is unchanged and
-must not silently accept these different supplied metrics.
+At delivery, the earlier group/module acceptance `78dc9353` did not cover this
+new fusion-basis field. Sender-side actual consumer tests passed, while
+receiving-owner review and its accepting commit were still open. The
+identity-metric physical profile remained unchanged and must not silently
+accept these different supplied metrics.
+
+Subsequent receiving on 2026-09-16 closes that coordination question:
+full-chain accepts `461230b2` at `fa732519` on
+`research/lattice-construction-followthrough`, locally but not yet published
+to main. Its `docs/reports/category-public-receiving-2026-09-16.md` records
+74 tests passing in 19.615 seconds and seventeen complete retained-category
+exports matching their producing views. Actual lattice task preparation and
+worker reads preserve the selected exact values. The exports retain all 11
+Rep(D3) /116 D(S3) channels, including units. Old field absence remains absence; no constructor
+or subprocess runs while receiving, and all 221 original files /219,832,959
+bytes remain unchanged. The complete receiving audit takes 82.360 seconds.
+This is consumer acceptance of the supplied original-gauge construction
+information, not demonstrated improvement in microscopic construction.
 
 No new category, LLM advantage, ribbon structure, categorical/physical group
 action, microscopic realization, novel identity, external match, release or

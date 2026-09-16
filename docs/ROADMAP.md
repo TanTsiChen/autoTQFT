@@ -75,9 +75,10 @@ downstream consumer can use it. Full facts and closed experiments belong in
 
 The [shared integration](reports/theory-pr40-receiving-2026-09-15.md) preserves
 PR #40–#42, the later theory changes and the qualified local M3 reference.
-Finite ED P1 receiving does not close theory P1-A/P1-R or automatically accept
-the newer fusion-basis output. Closed structural,
-parameter, subcategory, composition and contrasting-braiding experiments retain
+Finite ED P1 receiving does not close theory P1-A/P1-R. The newer fusion-basis
+output has its own local full-chain acceptance, recorded in [status](../STATUS.md).
+Closed structural, parameter, subcategory, composition and contrasting-braiding
+experiments retain
 their complete denominators and unfavorable model comparisons in
 [status](../STATUS.md) and the [structural report](reports/bounded-structural-selection-2026-09-13.md).
 The active sequence is:
@@ -131,8 +132,10 @@ The active sequence is:
    owner records its accepting commit. Optional double-braiding and fixed S3
    entry/output are accepted at `e7b62804`; construction group/modules at
    `78dc9353`, all in PR #40. The newer [fusion-basis delivery](reports/theory-representation-basis-delivery-2026-09-15.md)
-   at `461230b2` awaits separate receiving-owner acceptance. Sender tests do
-   not close that obligation. Construction groups/modules are not physical
+   at `461230b2` is locally accepted at `fa732519`, not yet published to main.
+   Its coordination question is closed; publication and actual construction
+   usefulness remain separate. Single-read delivery `078a9226` still needs
+   its own receiving record. Construction groups/modules are not physical
    symmetry actions or independently proved fusion metrics.
 6. **Admit P2 for named open mathematics.** A rank/multiplicity/profile window
    or source-native assertion needs its complete denominator and resource

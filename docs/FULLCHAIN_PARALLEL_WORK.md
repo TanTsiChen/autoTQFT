@@ -201,11 +201,15 @@ The subsequent theory delivery `461230b2` adds optional complete scalar
 original injection, module Gram and inverse-norm coordinate-metric candidate.
 The [delivery report](reports/theory-representation-basis-delivery-2026-09-15.md)
 records complete constructor/native-isometry and actual lattice-reader tests,
-with original categories and historical exports unchanged. This addition
-awaits its own full-chain accepting commit; `78dc9353` does not cover it.
-Receiving should preserve absence on old records and retain the supplied
-witness's candidate status. It must not silently replace an identity-metric
-physical profile or infer ribbon/physical-action qualification.
+with original categories and historical exports unchanged. Full-chain accepts
+this addition separately at `fa732519` on
+`research/lattice-construction-followthrough`; `78dc9353` covers only the older
+group/module delivery. This local acceptance is not yet published to main.
+The coordination question is resolved; the receiving evidence is summarized
+in [status](../STATUS.md). Receiving preserves absence on old records and the
+supplied witness's candidate status. It does not replace an identity-metric
+physical profile, qualify ribbon/physical actions or establish construction
+usefulness.
 
 Theory delivery `078a9226` separately unifies retained-result reading:
 `inspect_retained_result(root)` now validates the entire recorded proof/identity

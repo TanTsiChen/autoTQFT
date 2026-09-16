@@ -70,8 +70,12 @@ independent native metric checking and actual category-to-lattice controls
 pass without changing the physical interpreter or original DBs.
 Earlier double-braiding, fixed S3 entry and group/module deliveries have
 accepting commits `e7b62804` and `78dc9353` in PR #40. **Fusion-basis delivery
-`461230b2` awaits its own receiving-owner acceptance**; sender tests and old
-group/module acceptance do not supply it. See the
+`461230b2` is locally accepted by full-chain at `fa732519`**, on
+`research/lattice-construction-followthrough`, not yet published to main.
+Receiving passes 74 tests, seventeen complete original export comparisons
+and actual lattice-task/worker checks. Exports retain all 11 Rep(D3) and 116
+D(S3) channels; all 221 original files remain unchanged. This closes the
+delivery's coordination question, not construction-usefulness research. See the
 [delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md).
 
 Current reference comparisons read the three original source universes through

@@ -27,13 +27,18 @@ scopes are reconciled in the
 
 Subsequent local receiving accepts selected
 [category inputs](docs/reports/category-public-receiving-2026-09-16.md) at
-`fa732519`/`cafcb937` and the
-[finite MPS method](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md) at
-`5aa9aee8`. The [validation-cost correction](docs/reports/fullchain-cost-accounting-2026-09-16.md)
-at `35231ed6` includes recorded Python-parent work. That combined source passes
-ordinary G0/G1 in 302.420 seconds. These are local accepting commits; broader
-category proposer usefulness, autonomous microscopic construction and numerical
-owner development remain open.
+`fa732519`/`cafcb937` and the broader
+[finite ED/DMRG research delivery](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
+`5d2532e8` at `e63da693`, preserving the numerical history. Original-evidence
+receiving, affected controls and a real three-role numerical/comparison/lattice
+feedback episode pass. The agent improves unrestricted finite variational
+energies but correctly withholds ground-manifold, gap and TQFT claims, then
+continues the unchanged candidate. Ordinary G0/G1 passes in 351.001 seconds;
+the test-only composition fix at `4b2c7438` passes the full selected DSH suite.
+The [validation-cost correction](docs/reports/fullchain-cost-accounting-2026-09-16.md)
+includes recorded Python-parent work. These are local accepting commits;
+broader category proposer usefulness, autonomous microscopic construction and
+numerical-owner method/cost development remain open.
 
 The [child construction receiving](docs/reports/subcategory-construction-receiving-2026-09-16.md)
 at `b0e3035e` accepts theory `19ef4289` with public-reader increments `078a9226`
@@ -137,6 +142,14 @@ joins the final research feedback to the original numerical episode without
 new calculations. This is actual consequential research and feedback on a
 known-model hypothesis, not a new constructor, causal yield gain or phase
 discovery. No additional symbolic platform or scheduler is introduced.
+The [flux-penalty and orbital-field allocation](docs/reports/lattice-flux-penalty-research-2026-09-16.md)
+now completes five actual research/check/feedback roles. It changes the
+Hamiltonian, develops conditional finite selection and interacting effective
+blocks, and corrects the perturbative convention in feedback. It finishes
+without selecting a numerical candidate; exact internal splitting, inherited
+premises and TQFT correspondence remain open. Public receiving on `4b2c7438`
+preserves all 3,474 original files. This is useful evolution within a known
+construction lineage, without a demonstrated cross-family transfer or yield gain.
 
 The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
 closes four actual Fibonacci research allocations: 13 unique role sessions,
@@ -1090,14 +1103,20 @@ now completes from the original pool, preserving result bytes and releasing
 the reservation without another solve.
 Larger studies must address a physical question.
 The previously accepted [finite MPS method](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md)
-is the baseline for this broader numerical delivery. Full-chain receiving of
-`5d2532e8` is in progress on the current integration branch. It preserves
-method-specific uncertainty and the original completed studies.
+is the baseline for this broader numerical delivery. Full-chain
+[receiving of `5d2532e8`](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
+is accepted at `e63da693`. Original completed and interrupted episodes retain
+their outcomes. A real new three-role episode and unchanged public continuation
+input pass. One new non-mixer MPS trial exceeds its method memory estimate
+while remaining within its grant; native contraction/allocator-cost calibration
+remains an explicit numerical-owner followthrough item.
 
 The lattice construction research continues independently. Its 3x3 four-state
-trial would need 1 TiB for one complete complex state; that representation cost
-does not prohibit a tensor method or supply a phase verdict. Numerical research
-selects methods against the authorized allocation and the physical question.
+trial would need 1 TiB for one complete complex state. The numerical agent's
+two new MPS trials instead fit below 1.4 GB sampled RSS, but both retain failed
+native sweep-stability flags and supply no ground-manifold or phase verdict.
+Numerical research selects further methods against the authorized allocation
+and the physical question.
 Broader two-dimensional scaling remains independently owned numerical work. Material/DFT and distinct analog or digital simulator outputs remain
 later scope. C has no general solver-state resume, live retuning, reboot
 recovery or cluster adapter.

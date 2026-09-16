@@ -479,25 +479,29 @@ The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
 `T-FULLCHAIN-MICROSCOPIC-TRANSFER` and `T-FULLCHAIN-F-2D-EVIDENCE`.
 
-The [finite-consequence followthrough](reports/lattice-finite-consequence-research-2026-09-16.md)
-completes a further P1-1 -> P1-3 -> P1-2 allocation and P1-4 review. It obtains
-four-orbit ordering and a physical spin-response selection rule, then completes
-the bounded inquiry without numerical selection. The next unit should address
-a distinct missing physical premise, such as nonflat energies or microscopic
-correspondence, or pursue another justified mechanism. Repeating flat-only
-checks will not settle those questions. Historical-program transfer and
-autonomous numerically useful construction remain open. Neither exhaustive
-nonflat analysis nor complete analytic TQFT proof is a submission gate. Keep
-the reviewed size domain and test/production resource distinction; numerical
-methods owns qualified study representations, sizes and measurements. Review
-the existing positive-cup interpretation with theory before using this input
-for a mechanically predicted target comparison; its current inapplicability
-does not invalidate the category or block construction research.
+The [hypothesis-selection allocation](reports/lattice-hypothesis-selection-2026-09-16.md)
+completes P1-1 -> P1-3 -> P1-2 and its P1-4 review through an actual selected
+candidate, blind numerical study, comparison and consequential research/check/
+feedback. It obtains a scoped all-orbit finite-spin constraint and preserves
+the unresolved physical target. The next unit should address a distinct missing
+physical premise, such as orbit-bottom selection or microscopic correspondence,
+or test a retained method in another useful inquiry. Repeating the excluded
+maximal-spin study, completed rank audit or flat-only bookkeeping will not
+establish improvement. Historical-program transfer, broader construction yield
+and a new framework remain open. Neither exhaustive nonflat analysis nor
+complete analytic TQFT proof is a submission gate. Keep the reviewed size
+domain and test/production resource distinction; numerical methods owns
+qualified study representations, sizes and measurements. Co-review the
+existing interpretation's negative-indicator limitation with theory before
+mechanically predicting physical target quantities from this presentation.
+Its current inapplicability neither invalidates the category nor blocks
+construction research. Use the existing interpretation and research-input
+boundaries rather than introducing a new contract or inference authority.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
 | P0-1: working baseline aligned | Published main, publication/E2E task state and default-blind versus explicitly informed numerical inputs are reconciled. | [Publication review](reports/fullchain-publication-baseline-2026-09-16.md); original research-only outcomes and owner/frozen sources remain unchanged. |
-| P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md) on the existing theory baseline. | Seventeen original records and actual lattice readers preserve complete data; worker and actual-host controls pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
+| P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |

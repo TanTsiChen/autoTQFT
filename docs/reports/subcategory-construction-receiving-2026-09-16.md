@@ -5,8 +5,8 @@ dependencies `078a9226` and `f075c551` on full-chain baseline `412a817d`.
 The original implementations and controls are by TanTsiChen. This receiving
 uses their reviewed deltas; it does not import the theory worktree's ongoing
 refactor. Work key: `lattice-hypothesis-selection-airddh1q`, subdirectory
-`child-receiving`. The receiving commit containing this report is the local
-acceptance; remote publication is separate.
+`child-receiving`. Commit `b0e3035e` is the local accepting source; remote
+publication is separate.
 
 ## What changes and why
 
@@ -57,6 +57,11 @@ passes, including damaged-proof controls, fresh inspection after repair and
 the complete production vertical. The new restriction controls cover all eight
 closed simple sets of the fixed parent, omitted/duplicate channels, missing
 modules and incorrect Gram/injection shapes.
+
+The complete ordinary G0/G1 gate subsequently passes on a clean frozen copy
+of `b0e3035e` in **308.437 seconds**, peak RSS **2,627,796,992 bytes**, with zero
+swaps. The worker and its passive watcher terminate; the source remains clean.
+This is the ordinary development proposition, not a release or publication.
 
 The theory delivery separately qualifies the supplied representation/weighted
 F/R witnesses. Receiving does not turn candidate metrics into an accepted

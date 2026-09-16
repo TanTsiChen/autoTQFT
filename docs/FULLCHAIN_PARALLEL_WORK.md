@@ -195,7 +195,8 @@ research; completed reads need no new algebra.
 
 The subsequent parent fusion-basis delivery `461230b2` is accepted locally at
 `fa732519`. Full-chain now separately receives original-gauge child propagation
-`19ef4289` and its public-reader dependencies `078a9226`/`f075c551` through the
+`19ef4289` and its public-reader dependencies `078a9226`/`f075c551` at
+`b0e3035e` through the
 [child receiving](reports/subcategory-construction-receiving-2026-09-16.md).
 Actual public selection and lattice-worker reads preserve both original child
 inputs, complete supplied channels and missing historical metadata. This is

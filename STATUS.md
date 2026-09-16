@@ -36,12 +36,13 @@ category proposer usefulness, autonomous microscopic construction and numerical
 owner development remain open.
 
 The [child construction receiving](docs/reports/subcategory-construction-receiving-2026-09-16.md)
-also accepts theory `19ef4289` with public-reader increments `078a9226` and
-`f075c551`. Both original rank-three children reach the actual lattice worker
+at `b0e3035e` accepts theory `19ef4289` with public-reader increments `078a9226`
+and `f075c551`. Both original rank-three children reach the actual lattice worker
 with all eleven supplied channels; all 65 original files remain unchanged.
 Completed-evidence reading checks the full proof once per inspection and keeps
 unreadable inputs distinct from absent categories. This adds construction
 context and reliable failure reporting, without expanding physical interpretation.
+The receiving source passes ordinary G0/G1 in 308.437 seconds.
 
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
@@ -115,17 +116,23 @@ each role's resource reader. Affected controls, runtime composition and actual
 The [A1 level 2 microscopic inquiry](docs/reports/lattice-microscopic-followthrough-2026-09-16.md)
 and its [finite-consequence followthrough](docs/reports/lattice-finite-consequence-research-2026-09-16.md)
 develop the literature-informed four-state spin-orbital construction through
-physical projection, restricted spectra and spin response. The latest five-role
-allocation completes two checks and feedback on all 33/40 respective rows.
-All four flat orbits of one 3x3 physical model are compared at `J=1` and chiral
-couplings `-1/10`, `0`, `+1/10`; the lower inter-holonomy level is invisible to
-local spin response at the two nonzero couplings. The periodic orbit is
-excluded from the full ground state at all three couplings, while the other
-1,020 orbit energies, full-space gap and TQFT correspondence remain unresolved. Original receiving
-preserves all 2,468 evidence files. The lattice proposer completes this bounded
-inquiry without numerical selection. This establishes consequential reasoning
-reuse, not historical-program transfer, a new constructor or whole-chain
-numerical E2E. No additional symbolic platform or scheduler is introduced.
+physical projection, restricted flat-orbit spectra and spin response. The
+subsequent [hypothesis-selection allocation](docs/reports/lattice-hypothesis-selection-2026-09-16.md)
+selects the unchanged model and completes eight actual roles: candidate check,
+blind ED, frozen target comparison, lattice research, a new independent check
+and final feedback. Numerical research excludes its measured maximal-spin
+quartet as the full ground manifold and preserves the deformed control's
+different Hamiltonian. Feedback develops a complete 1,024-orbit rank argument
+and a finite total-spin constraint, independently checked at its declared
+scope. The lattice proposer retains it and completes the finite audit with
+one research round still available. The physical target remains unresolved:
+no unrestricted ground manifold, physical gap, scaling or full TQFT evidence
+is established, and the supplied positive-cup interpretation is inapplicable.
+Public receiving on `b0e3035e` preserves all 5,428 original evidence files and
+joins the final research feedback to the original numerical episode without
+new calculations. This is actual consequential research and feedback on a
+known-model hypothesis, not a new constructor, causal yield gain or phase
+discovery. No additional symbolic platform or scheduler is introduced.
 
 The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
 closes four actual Fibonacci research allocations: 13 unique role sessions,

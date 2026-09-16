@@ -401,6 +401,34 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertNotIn("artifact", record)
             self.assertEqual(worker.ledger["validations"], [])
 
+    def test_s4_tensor_constructions_use_existing_candidate_boundary(self):
+        from autotqft.search.representation import S4
+        from autotqft.completion import representations as REP
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import candidate as CANDIDATE
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            view = worker.dispatch("finite-symmetry.describe", {"family": S4.key})
+            self.assertEqual(view["denominator"], {"kind": "finite", "count": 2})
+            with patch.object(REP, "symmetric_four", side_effect=AssertionError("proposal constructed F/R")):
+                for selection in ({}, {"point_ordinals": [2, 1]}, {"parameters": [
+                        {"construction": mode} for mode in S4.S4_CONSTRUCTIONS]}):
+                    rows = worker.dispatch("finite-symmetry.propose", {
+                        "family": S4.key, "slots": 2, **selection})["candidates"]
+                    self.assertTrue(all(row["outcome"] == "proposed" for row in rows))
+                    for row in rows:
+                        envelope = CI.loads_canonical_document((Path(root) / row["artifact"]).read_bytes())
+                        _, parameter, _ = CANDIDATE.load_parameter_candidate(
+                            envelope, root=Path(root) / "candidates")
+                        self.assertEqual(S4.validate_parameter(parameter), parameter)
+                for parameters in ({}, {"construction": None}, {"construction": True},
+                                   {"construction": "unknown"}, {"rotation_order": 4},
+                                   {"construction": "representation", "twist": 1}):
+                    row = worker.dispatch("finite-symmetry.propose", {
+                        "family": S4.key, "slots": 1, "parameters": [parameters]})["candidates"][0]
+                    self.assertEqual(row["outcome"], "malformed_or_off_stratum")
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_finite_family_refusals_and_frozen_parameter_binding(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE

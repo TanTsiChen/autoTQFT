@@ -1,8 +1,10 @@
-"""Two representation-based proposal domains sharing complete construction accounting.
+"""Representation-based proposal domains sharing complete construction accounting.
 
 The dihedral window retains its original ten parameters and symmetric-braiding
 scope. The untwisted S3 double is one fixed non-pointed construction, not an
 enumeration of doubles or a physical TQFT/symmetry-action qualification.
+The S4-ring pair selects ordinary representations or a coherent three-fermion
+equivariantization; the latter changes tensor products and F, not only R.
 The existing mathematical constructors, ordinary verifier and identity remain
 separate; no family name or proposed parameter supplies validity authority.
 """
@@ -20,20 +22,25 @@ _MISSING = object()
 
 
 class RepresentationConstructor:
-    """The two explicit representation domains, not a constructor plugin API."""
+    """Explicit complete construction domains, not a constructor plugin API."""
 
     ROTATION_ORDERS = tuple(range(3, 13))
+    S4_CONSTRUCTIONS = ("representation", "three-fermion-equivariantization")
 
     def __init__(self, key):
-        if key not in ("dihedral-representation", "s3-drinfeld-double"):
+        if key not in ("dihedral-representation", "s3-drinfeld-double", "s4-tensor-constructions"):
             raise ValueError("unsupported representation proposal domain")
         self.key = key
         self._dihedral = key == "dihedral-representation"
+        self._s4 = key == "s4-tensor-constructions"
         self._prefix = "symmetry-" + key + "-"
         self.FAMILY = ("dihedral-representation-rotation-orders-3-through-12@v1"
-                       if self._dihedral else "s3-untwisted-drinfeld-double@v1")
+                       if self._dihedral else
+                       "s4-ring-representation-and-three-fermion-equivariantization@v1"
+                       if self._s4 else "s3-untwisted-drinfeld-double@v1")
         self.CONSTRUCTOR_ROUTE = "exact-" + key + "-constructor@v1"
-        self.INPUT_KEYS = ("rotation_order",) if self._dihedral else ()
+        self.INPUT_KEYS = (("rotation_order",) if self._dihedral else
+                           ("construction",) if self._s4 else ())
         for kind in ("parameter", "stratum", "ruleset", "construction"):
             setattr(self, kind.upper() + "_SCHEMA", self._prefix + kind + "@v1-candidate")
 
@@ -51,12 +58,16 @@ class RepresentationConstructor:
     def stratum_document(self):
         rows = ([{"ordinal": i, "rotation_order": n, "group_order": 2*n}
                  for i,n in enumerate(self.ROTATION_ORDERS,1)] if self._dihedral else
+                [{"ordinal": i, "construction": name}
+                 for i, name in enumerate(self.S4_CONSTRUCTIONS, 1)] if self._s4 else
                 [{"ordinal": 1}])
         return self._document("stratum", {
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
             "parameter_points": rows, "parameter_count": len(rows),
             "selection_scope": ("ten selected rotation orders, not distinct-category or finite-group coverage"
                                 if self._dihedral else
+                                "two specified S4-ring tensor constructions, not a category or finite-group census"
+                                if self._s4 else
                                 "one fixed untwisted S3 double, not finite-group or twisted-double coverage"),
             "output_scope": ("complete symmetric braided N/F/R; not modular or a physical symmetry action"
                              if self._dihedral else
@@ -64,12 +75,20 @@ class RepresentationConstructor:
             "scientific_verdict": "NONE",
         })
 
-    def build_parameter(self, rotation_order=_MISSING):
+    def build_parameter(self, rotation_order=_MISSING, *, construction=_MISSING):
+        if not self._s4 and construction is not _MISSING:
+            raise ValueError("this representation domain has no tensor-construction parameter")
         if self._dihedral:
             if type(rotation_order) is not int or rotation_order not in self.ROTATION_ORDERS:
                 raise ValueError("rotation_order must be one of the declared integers 3 through 12")
             selected = {"rotation_order": rotation_order,
                         "point_ordinal": self.ROTATION_ORDERS.index(rotation_order) + 1}
+        elif self._s4:
+            if (rotation_order is not _MISSING or type(construction) is not str or
+                    construction not in self.S4_CONSTRUCTIONS):
+                raise ValueError("select one declared S4-ring tensor construction")
+            selected = {"construction": construction,
+                        "point_ordinal": self.S4_CONSTRUCTIONS.index(construction) + 1}
         else:
             if rotation_order is not _MISSING:
                 raise ValueError("the S3 double has one fixed parameter; no alternative coordinates")
@@ -108,7 +127,7 @@ class RepresentationConstructor:
                 "prototype/autotqft/verification/scalar_spec.py"):
             raw = (_REPO / relative).read_bytes()
             component = REFERENCE.build(
-                ("dihedral" if self._dihedral else "s3-double") + "-source-sha256-" +
+                ("dihedral" if self._dihedral else "s4-tensor" if self._s4 else "s3-double") + "-source-sha256-" +
                 hashlib.sha256(raw).hexdigest(), "python-source@v1", raw, media_type="text/plain")
             components.append({"logical_name": relative, "artifact": component})
         return self._reference(self._document("ruleset", {
@@ -116,6 +135,8 @@ class RepresentationConstructor:
             "parameter_schema": self.PARAMETER_SCHEMA,
             "rule": ("complete rational rotation-charge/reflection intertwiner bases in the retained row-major gauge"
                      if self._dihedral else
+                     "complete ordinary S4 representations or coherent three-fermion equivariantization, including the changed tensor action and associator"
+                     if self._s4 else
                      "complete graded S3 modules and grading-compatible Reynolds images in the retained exact gauge"),
             "scope": ("one unverified complete symmetric braided presentation; no census or modular claim"
                       if self._dihedral else
@@ -130,6 +151,11 @@ class RepresentationConstructor:
             spec, data = REP.dihedral(n, with_construction_data=True)
             checks = {"rotation_order": n, "group_order": 2*n,
                       "rank": len(spec["labels"]), "symmetric_braiding": True}
+        elif self._s4:
+            mode = parameter["body"]["construction"]
+            spec = REP.symmetric_four(construction=mode)
+            data = None
+            checks = {"construction": mode, "rank": len(spec["labels"])}
         else:
             spec, data = REP.double_s3(with_construction_data=True)
             checks = {"construction": "Rep(D(S3))", "group_order": 6,
@@ -139,7 +165,7 @@ class RepresentationConstructor:
             "parameter": self.parameter_reference(parameter)[0], "stratum": self.stratum_reference()[0],
             "ruleset": self.ruleset_reference()[0], "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": checks, "spec": spec,
-            "representation_data": data,
+            **({"representation_data": data} if data is not None else {}),
             "coordinate_closure": "complete-exact-nfr-materialized-unverified",
             "scientific_verdict": "NONE",
         })
@@ -147,3 +173,4 @@ class RepresentationConstructor:
 
 DIHEDRAL = RepresentationConstructor("dihedral-representation")
 S3_DOUBLE = RepresentationConstructor("s3-drinfeld-double")
+S4 = RepresentationConstructor("s4-tensor-constructions")

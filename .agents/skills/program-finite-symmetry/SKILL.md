@@ -25,6 +25,7 @@ claim validity, existence, equivalence, novelty, or release.
    `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
    `dihedral-representation` (rotation orders 3–12, group order twice that),
    `s3-drinfeld-double` (one fixed untwisted double of S3, eight simples),
+   `s4-tensor-constructions` (two specified constructions on the S4 fusion ring),
    `a1-wzw` (positive-chiral levels 1–4) and `odd-metaplectic-so5`
    (the one fixed SO(5)₂ member).
    For a pointed-quadratic or braided-TY family,
@@ -60,6 +61,12 @@ claim validity, existence, equivalence, novelty, or release.
    S3-double input is `{}`: the underlying group has order 6 and the complete
    category has rank 8. This is not a search over groups or cocycle twists,
    and it supplies no physical symmetry action or ribbon qualification.
+   S4-ring input is `{construction: "representation"}` or
+   `{construction: "three-fermion-equivariantization"}`. Both have five
+   simples and complete braided N/F/R, with the same N but different tensor
+   construction and F. The second is not just a braiding change on Rep(S4).
+   Neither is modular; neither supplies general equivariantization, a
+   categorical symmetry-action witness or physical symmetry data.
    A1 input is `{level: k}`, for integer k from 1 through 4. This public
    window is not the general constructor's capability limit. SO(5)₂ uses
    `{}` because `(p,r,kappa,lambda)=(2,1,1,1)` is fixed. Neither selects a

@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **558 executable files /251,316 lines**: 165 live-core
-/62,874, 392 claim-scoped /188,325 and one historical /117.
+The last qualified source has **558 executable files /251,375 lines**: 165 live-core
+/62,905, 392 claim-scoped /188,353 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -197,9 +197,10 @@ near-group inputs through the shared completion and closed-object owners.
 It retains complete N/F and scoped source-orbit identity, not general matrix
 GL equivalence or braiding.
 
-Ten finite-family choices are registered, including bounded dihedral
+Eleven finite-family choices are registered, including bounded dihedral
 representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted
-S3 Drinfeld double. Further exact representation constructions remain
+S3 Drinfeld double, plus the two specified S4-ring tensor constructions.
+Further exact representation constructions remain
 ordinary API capabilities, not automatically registered proposers or physical
 interpretations:
 
@@ -210,7 +211,7 @@ interpretations:
 | Dicyclic n=2/4/5 | Complete generator-gauge N/F/R and scalar identities; even n=2/4 fix the old character defect; Dic2 matches two exact TY counterparts |
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
-| Ordinary and coherent three-fermion/S3 S4 constructions | Both complete 43-N/566-F/34-R, full verification and scalar identity; two F/joint classes match the two exact source counterparts |
+| Ordinary and coherent three-fermion/S3 S4 constructions through the public proposer | Both complete 43-N/566-F/34-R, ordinary/independent verification, scalar identity, retention and actual lattice-task reads. Same N, different F and two known joint identities; both nonmodular |
 | Untwisted D(S3) through the public category proposer | Two complete 116-N/2,623-F/101-R outputs from default/explicit parameter selection, one exact identity, ordinary/C6 proofs and two actual lattice receiving controls; 231.36 seconds overall. A conditional trivial double-braiding center is not ribbon or physical qualification |
 | D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
@@ -218,6 +219,15 @@ The [construction and receiving evidence](docs/reports/theory-control-owner-cont
 and [source comparison](docs/reports/source-question-admission-audit-2026-09-11.md)
 retain complete coordinates, exact negatives and scope. These overlapping
 presentation counts are not a deduplicated DB size or a family census.
+The S4 public integration reuses the existing constructors and shared worker;
+it does not add a family framework, physical symmetry witness or optional
+group/module data not already supplied by those constructors. Both complete
+SPECs and SP2 kernels match the original records; all 70 original files remain
+unchanged. The [public-path qualification](docs/reports/bounded-structural-selection-2026-09-13.md#s4-ring-complete-tensor-constructions-through-the-public-proposer)
+passes complete independent C6 and ordinary G0/G1. This is method access,
+not a new model experiment, novel category or receiving-owner acceptance.
+Its 59 added executable lines leave this batch 108 lines smaller overall,
+without retiring another file or approaching the whole P1-R ceiling.
 
 The selected S2 M3 reference has eight complete 64-N/343-F/49-R occurrences
 and six SP2 identities. All 28 pairs independently resolve: two identical

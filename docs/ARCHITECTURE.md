@@ -728,7 +728,7 @@ The public program bindings share mathematical owners:
 
 | Program | Current executable scope |
 |---|---|
-| `finite-symmetry` | Ten registered constructor families below |
+| `finite-symmetry` | Eleven registered constructor families below |
 | `symmetry` | A1 WZW levels 1–4 and fixed SO(5) odd-metaplectic input |
 | `extension` | Pointed quadratic Z/2 × Z/4 |
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
@@ -741,9 +741,14 @@ scripted composition are qualified. General root-data/global-form sketches and
 arbitrary metaplectic inputs are not silently translated into this window.
 Scripted-host qualification does not demonstrate real-model usefulness.
 
-The ten finite families are V4 sign bicharacters; pointed quadratic V4,
+The eleven finite families are V4 sign bicharacters; pointed quadratic V4,
 Z/2 × Z/4 and Z/3 × Z/3; braided TY(V4) and TY((Z/2)^3);
-Rep(D_n) for n=3..12; A1 levels 1–4; fixed SO(5); and untwisted D(S3).
+Rep(D_n) for n=3..12; A1 levels 1–4; fixed SO(5); untwisted D(S3);
+and the two specified S4-ring tensor constructions. The S4 domain chooses
+ordinary representations or coherent three-fermion equivariantization:
+the latter changes F, not just R on a fixed Rep(S4) tensor structure. Both
+are nonmodular. Neither is general equivariantization or a supplied physical
+symmetry action; absent optional construction data remains absent.
 `completion.finite_symmetry` has one supported constructor table.
 `search.pointed_quadratic`, `braided_ty`, `quantum_group` and
 `representation` own the relevant exact formulas/parameters.

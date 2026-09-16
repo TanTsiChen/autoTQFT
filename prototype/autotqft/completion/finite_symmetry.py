@@ -22,7 +22,7 @@ from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -74,6 +74,9 @@ FAMILIES = MappingProxyType({
         (S3_DOUBLE, "untwisted S3 Drinfeld double",
          lambda _p: "S3-untwisted",
          "one fixed graded S3-module construction materialized complete unverified N/F/R, not all doubles or a physical TQFT"),
+        (S4, "S4-ring tensor construction",
+         lambda p: p["body"]["construction"],
+         "one selected ordinary representation or coherent three-fermion equivariantization materialized complete unverified N/F/R, not a braiding change on fixed F or a census"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
          lambda p: p["body"]["parameter_code"],
          "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),

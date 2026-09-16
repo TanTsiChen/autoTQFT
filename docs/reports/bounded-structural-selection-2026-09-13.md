@@ -525,3 +525,52 @@ net lines, leaving **559 /251,518**. G0/G1 passes on unchanged production source
 checked separately. This finite deterministic question is closed. It establishes
 neither model advantage nor whole P1-A/P1-R closure, new receiving-owner
 acceptance or publication.
+
+## S4-ring complete tensor constructions through the public proposer
+
+The already qualified ordinary S4 representation and coherent three-fermion
+equivariantization constructors now enter `finite-symmetry` and
+`free-exploration` through the existing representation parameter/completion
+owner. The complete domain has exactly two points, selected by `construction`.
+This is a public-access dependency, not a new constructor, LLM trial or census.
+The named `symmetry` program retains its separate A1/SO(5) window.
+
+The ordinary and coherent points have the same N but different tensor
+construction and F. They cannot be advertised as two R choices on fixed
+Rep(S4). Each actual public output contains **43 N /566 F /34 R**, completes
+ordinary verification and SP2 identity, retains the full proof, and passes
+actual lattice-task preparation and worker reading of the entire presentation.
+Both complete SPECs and identity kernels equal their original scientific
+records. These are two known retained identities, not newly discovered ones.
+All **70 original files /5,232,625 bytes** remain unchanged; recorded reopening
+calls no constructor or subprocess. Optional group/module data is not invented.
+
+Ordinary S4 has transparent objects `{A,B,C,D,E}`; the coherent construction
+has `{A,B,C}` in the retained labelling. Both are nonmodular. Four independent
+C6 checks cover the two full fusion and two full braided presentations. No
+ribbon, physical symmetry action, lattice realization or general
+equivariantization qualification follows.
+
+The whole public/read/independent driver takes **31.88 seconds**, peak RSS
+**1,360,773,120 bytes**, zero swaps. Per-output public completion through actual
+reads takes 2.873 and 19.479 seconds; these are observations, not an algorithm
+comparison. All 28 worker tests pass, including complete default/reversed
+parameter selection, invalid arguments and refusal to construct at proposal
+time. Final combined G0/G1 passes in **335.68 seconds**, peak RSS
+**2,689,925,120 bytes**, zero swaps.
+
+The first local control rejected an overlong program description. After that
+was shortened, a first public run exposed a missing allowed parameter schema
+in retained-category validation. Its complete verification was retained but
+the search outcome stayed unresolved, correctly. Adding the new family to the
+existing schema enum fixes the actual receiving boundary; no schema version
+lock or relaxed validator is added. Both failed attempts remain separate from
+the successful fresh snapshot at `WORK/theory-s4-public-aI7MrF07/source-02`.
+The worker and passive watcher are closed.
+
+The public integration adds **59 executable lines and no files**, through
+existing owners/tests. With the separately qualified coverage/quotient cut,
+current source is **558 files /251,375 lines**, a net reduction of 108 lines.
+This does not close the physical P1-R goal or broader P1-A usefulness. The
+sender-side actual lattice checks are not receiving-owner acceptance; no model
+advantage, novelty or release is claimed.

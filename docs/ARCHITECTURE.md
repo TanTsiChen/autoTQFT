@@ -584,6 +584,12 @@ one complete declaration, checks positive parents and all proposal dispositions,
 and resolves actual bound artifacts. A supplied positive family is not itself
 proof of an exhaustive solution domain. The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
+The matrix selected-partition reader binds the pair's full subjects and positive
+parents, frozen family, terminal result and persisted replay before accepting
+its declared classes. Native returns and completed reads share the pair-result
+join. Typed references alone do not establish the declared equivalence.
+An archive operation reuses its checked semantics after the common publisher
+confirms every physical byte; subsequent reads check the full joins afresh.
 
 The remaining claim-scoped enumeration consumer comprises the proposal
 adapters, causal category attempt, normal-return archive and

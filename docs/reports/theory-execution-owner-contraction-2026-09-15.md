@@ -459,3 +459,45 @@ The worker and watcher are terminal. Source plus the retained/new controls add
 **112 executable lines**, with no new file: **560 files /251,699 lines**.
 This repairs observability, not a measured speedup or repository contraction.
 The separate large nonblocking-native-pipe short-write limitation remains open.
+
+## Matrix selected-partition semantic join (2026-09-16)
+
+Baseline `ae3fcfc8` receives PR #41/#42 without changing the qualified theory
+executables. Reviewing the complete pair-to-partition consumer reproduces a
+correctness defect: a genuine matrix equivalence proof can be retained while
+the declared pair and self-consistent partition instead say distinct. Typed
+records and graph checks alone accept the false two-class partition. This is
+a mutation control, not a claim that the original DB contains that conclusion.
+
+Candidate `4554c323` joins the full subject/positive-parent correspondence,
+frozen family, exact result and recorded replay before accepting the declared
+pair outcome. The same pair-result join serves native returns and recorded
+reads. No current-code digest, schema successor, new native replay or DB rewrite
+is introduced. The cyclic source/F/metric theorem remains a distinct route.
+Publication retains its pre-publication semantic check and reuses it after the
+common publisher confirms every stored byte; later reads check it afresh.
+
+The new controls retain the actual equivalent and distinct matrix proofs.
+All **22 cases** pass, including self-consistent opposite conclusions,
+unqualified routes, wrong rulesets, omitted results and changed pair/result/
+subject bindings. Each corrupted archive remains structurally inspectable;
+the semantic reader rejects it. The public high-level writer rejects false
+joins before creating an output root. All these checks forbid native launches
+and current-source lookup.
+
+Complete native matrix pairs and selected partitions pass in **114.27 seconds**,
+peak RSS **1,960,968,192 bytes**. Full original matrix and Z5-theorem outputs
+are unchanged; **195 original files /5,166,896 bytes** are preserved. The read
+comparison takes **5.447 seconds** without new mathematics. G0/G1 passes in
+**319.31 seconds**, peak RSS **2,659,827,712 bytes**, zero swaps. The bounded
+original Z5 partition remains ten parents /three classes /ten proofs /83
+artifacts, not general matrix classification or a family census.
+
+Evidence is under `WORK/theory-matrix-partition-join-Rm1rcnRM`. The worker and
+its watcher are closed after terminal success. Source and controls add **148
+executable lines**: **560 files /251,847 lines** (165 live /62,892; 394
+claim-scoped /188,838; one historical /117). This closes a named correctness
+gap; it is not physical P1-R contraction, a new category, improved model yield
+or whole-search speedup. The next review follows the complete normal-return
+publication/selection consumer, where repeated same-operation reconstruction
+remains measurable. No closed R4 or exposed model experiment is restarted.

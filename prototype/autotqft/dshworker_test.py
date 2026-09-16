@@ -393,18 +393,18 @@ class DshWorkerTest(unittest.TestCase):
             worker = WORKER.Worker(root, "stacking")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
-            retained.assert_called_with(worker, result_ids=None)
+            retained.assert_called_with(worker, result_ids=None, unavailable=[])
             pair = [row["result_id"], row["result_id"]]
             selected = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [pair]})["candidates"][0]
             self.assertEqual(selected["pair"], pair)
             self.assertEqual(selected["outcome"], "proposed")
-            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[])
             other = dict(row, result_id="finite-symmetry-verified-category-sha256-" + "b" * 64)
             retained.return_value = [row, other]
             default = worker.dispatch("stacking.propose", {"slots": 3})["candidates"]
             self.assertEqual([c["pair"] for c in default], [pair,
                 [row["result_id"], other["result_id"]], [other["result_id"], other["result_id"]]])
-            retained.assert_called_with(worker, result_ids=None)
+            retained.assert_called_with(worker, result_ids=None, unavailable=[])
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
@@ -461,7 +461,7 @@ class DshWorkerTest(unittest.TestCase):
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
             answer = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                 {"parent_id": row["result_id"], "simple_labels": chosen}]})
-            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[])
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
             self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
@@ -575,6 +575,43 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_unreadable_retained_inputs_remain_operational(self):
+        from autotqft.search.programs import retained as RETAINED
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            member = Path(root) / "validations" / "broken"
+            member.mkdir(parents=True)
+            # Deliberately invalid marker, not a synthetic positive category.
+            # Missing SPEC must not silently remove it from the observation.
+            marker = member / "RESULT.json"
+            marker.write_text('{"result_id":"wanted"}', encoding="utf-8")
+            original = marker.read_bytes()
+            view = worker.dispatch("stacking.list_retained", {})
+            self.assertEqual(view["retained"], [])
+            self.assertEqual(len(view["unavailable_inputs"]), 1)
+            self.assertEqual(set(view["unavailable_inputs"][0]), {"input_ordinal", "error_type"})
+            self.assertNotIn(root, json.dumps(view))
+            for method, params in (
+                    ("stacking.propose", {"slots": 1}),
+                    ("stacking.list_subcategories", {"parent_id": "wanted"})):
+                with self.assertRaises(WORKER.WorkerRefused) as raised:
+                    worker.dispatch(method, params)
+                self.assertEqual(raised.exception.cls, "unavailable")
+            selected = worker.dispatch("stacking.propose", {
+                "slots": 1, "pairs": [["wanted", "wanted"]]})
+            record = selected["candidates"][0]
+            self.assertEqual(record["outcome"], "unresolved")
+            self.assertNotIn("candidate_record_id", record)
+            self.assertEqual(worker.ledger["candidates"], [record])
+            self.assertTrue(selected["unavailable_inputs"])
+            self.assertEqual(marker.read_bytes(), original)
+            self.assertFalse(list((Path(root) / "candidates").iterdir()))
+            for failure in (AssertionError("unexpected internal error"), MemoryError("resource failure")):
+                with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=failure):
+                    with self.assertRaises(type(failure)):
+                        RETAINED.retained_roots(worker)
 
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:

@@ -289,3 +289,26 @@ cost, not category algebra; a narrowly scoped immutable-byte text/binding reuse
 could address it without caching scientific proof or changing blind-role access.
 Selected-value reads need their own cost check. No pager or shared numerical
 execution behavior is changed in this unit.
+
+## Unavailable retained inputs are not a negative category result
+
+Baseline `078a9226`, candidate `af8f1e32`, work
+`WORK/theory-retained-input-status-NyimLTX7`. A completed-result marker whose
+input cannot be read or decoded is now reported separately from usable retained
+parents. The default stacking request and subcategory lookup do not turn such
+an incomplete input inventory into an unsupported category claim. An explicit
+pair whose parent cannot be resolved remains unresolved, without a candidate
+or negative scientific verdict. Diagnostics contain only input ordinal and
+exception type; they do not expose local paths or untrusted exception text.
+Unexpected programming and resource errors propagate instead of being silently
+treated as an empty pool. Selected parents still require the complete existing
+proof read; no damaged result or historical DB file is rewritten.
+
+All 26 worker tests pass in 5.38 seconds. The full finite-symmetry proof and
+production suite passes in 4.60 seconds, including actual damaged-input and
+repair controls. Complete fibre checks and the current boundary registry pass.
+G0/G1 passes in **312.99 seconds**, peak RSS **2,684,731,392 bytes**, zero swaps.
+The finished compute pane and its passive watcher are closed. This scientific
+failure-accounting repair adds 59 executable lines in existing owners and tests;
+it is not physical P1-R contraction or an extension of the supported category
+domain. Whole-repository closure and receiving-owner acceptance remain open.

@@ -27,19 +27,21 @@ def _roots(worker):
         if not base.is_dir():
             continue
         for child in sorted(base.iterdir()):
-            if (child / "RESULT.json").is_file() and (child / "SPEC.json").is_file():
+            if (child / "RESULT.json").is_file():
                 yield child
 
 
-def retained_roots(worker, *, result_ids=None):
+def retained_roots(worker, *, result_ids=None, unavailable=None):
     """Read allowed roots, optionally selecting exact result IDs before proof reads.
 
     A raw header is only a routing hint. Every selected result still crosses
     the complete evidence boundary, and its checked ID must match the request.
     No path/version cache can hide damage or a repaired result on a later call.
+    Optional operational failures contain scan ordinals and exception types,
+    never paths, raw exception text or negative category conclusions.
     """
     rows = []
-    for directory in _roots(worker):
+    for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
@@ -52,8 +54,11 @@ def retained_roots(worker, *, result_ids=None):
             if result_ids is not None and result.get("result_id") not in result_ids:
                 continue
             spec = json.loads(inspected["complete_spec_raw"])
-        except Exception:
-            # A failed read skips this directory; it is not a category verdict.
+        except (OSError, ValueError) as exc:
+            if unavailable is not None:
+                unavailable.append({"input_ordinal": ordinal, "error_type": type(exc).__name__})
+            # Expected unreadable evidence is not a category verdict. Programming
+            # and resource failures propagate instead of becoming an empty pool.
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}

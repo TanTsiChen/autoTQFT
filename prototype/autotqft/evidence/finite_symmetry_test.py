@@ -588,7 +588,9 @@ def main():
                     original = leaf.read_bytes()
                     try:
                         leaf.write_bytes(original + b" ")
-                        assert RETAINED.retained_roots(None) == []
+                        unavailable = []
+                        assert RETAINED.retained_roots(None, unavailable=unavailable) == []
+                        assert len(unavailable) == 1 and set(unavailable[0]) == {"input_ordinal", "error_type"}
                         assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == []
                     finally:
                         leaf.write_bytes(original)

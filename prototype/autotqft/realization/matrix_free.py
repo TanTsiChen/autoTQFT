@@ -219,6 +219,7 @@ class LocalProductSum:
     def __init__(self, model, terms, hermiticity, *, memory_bytes, observer=None,
                  real_factors=False):
         self.model, self.exact_terms, self.hermiticity = model, terms, hermiticity
+        self.memory_bytes = memory_bytes
         self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
         # Prove the action dtype before conversion. A Hermitian diagonal is
         # real even when its local factors are complex. If every off-diagonal
@@ -267,6 +268,50 @@ class LocalProductSum:
         if not all(math.isfinite(x) for x in (self.conversion_error, self.norm_bound)):
             raise ReferenceUnavailable("Nonfinite compiled operator norm or conversion estimate.")
         self.terms = numeric
+
+
+    def check_diagonal_charge(self, local_values, *, kind):
+        return _diagonal_charge_evidence(self, local_values, kind=kind)
+
+
+def _diagonal_charge_evidence(self, local_values, *, kind):
+    """Prove conservation of an explicit additive charge or product grading.
+
+    Values are exact integers in the geometry-owned local basis. They may
+    encode 2*Sz, occupation or parity; no operator name selects a sector.
+    Canonical cancellation is sufficient, never inferred from samples.
+    """
+    if (kind not in {'sum', 'product'} or len(local_values) != len(self.dimensions) or
+            any(len(values) != dimension or any(type(v) is not int for v in values)
+                for values, dimension in zip(local_values, self.dimensions))):
+        raise ValueError("Supply one exact integer charge per local basis state and sum/product composition.")
+    evidence = {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
+                'local_values': [list(values) for values in local_values]}
+    # Selection, transition counting and assembly ask the same compiled
+    # operator about the same charge. Reuse only successful exact proofs;
+    # bind both the charge and the actual immutable local-product terms.
+    key_checked = (kind, tuple(map(tuple, local_values)), tuple(self.exact_terms.items()))
+    checked = getattr(self, '_diagonal_charge_checks', set())
+    if key_checked in checked:
+        return evidence
+    diagonal = [sp.ImmutableMatrix(sp.diag(*values)) for values in local_values]
+    difference = {}
+    for key, coefficient in self.exact_terms.items():
+        if kind == 'sum':
+            for axis, matrix in key:
+                factors = dict(key)
+                factors[axis] = diagonal[axis]*matrix-matrix*diagonal[axis]
+                _add(difference, coefficient, factors)
+        else:
+            factors = dict(key)
+            _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
+            _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
+        _compile_budget(difference, self.exact_terms, self.memory_bytes)
+    if difference:
+        raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
+    checked.add(key_checked)
+    self._diagonal_charge_checks = checked
+    return evidence
 
 
 def _real_factor_products(terms, memory_bytes):
@@ -863,43 +908,7 @@ class Hamiltonian(ProductOperator):
         return self._energy_origin[1]
 
     def check_diagonal_charge(self, local_values, *, kind):
-        """Prove conservation of an explicit additive charge or product grading.
-
-        Values are exact integers in the geometry-owned local basis. They may
-        encode 2*Sz, occupation or parity; no operator name selects a sector.
-        Canonical cancellation is sufficient, never inferred from samples.
-        """
-        if (kind not in {'sum', 'product'} or len(local_values) != len(self.dimensions) or
-                any(len(values) != dimension or any(type(v) is not int for v in values)
-                    for values, dimension in zip(local_values, self.dimensions))):
-            raise ValueError("Supply one exact integer charge per local basis state and sum/product composition.")
-        evidence = {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
-                    'local_values': [list(values) for values in local_values]}
-        # Selection, transition counting and assembly ask the same compiled
-        # operator about the same charge. Reuse only successful exact proofs;
-        # bind both the charge and the actual immutable local-product terms.
-        key_checked = (kind, tuple(map(tuple, local_values)), tuple(self.exact_terms.items()))
-        checked = getattr(self, '_diagonal_charge_checks', set())
-        if key_checked in checked:
-            return evidence
-        diagonal = [sp.ImmutableMatrix(sp.diag(*values)) for values in local_values]
-        difference = {}
-        for key, coefficient in self.exact_terms.items():
-            if kind == 'sum':
-                for axis, matrix in key:
-                    factors = dict(key)
-                    factors[axis] = diagonal[axis]*matrix-matrix*diagonal[axis]
-                    _add(difference, coefficient, factors)
-            else:
-                factors = dict(key)
-                _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
-                _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
-            _compile_budget(difference, self.exact_terms, self.memory_bytes)
-        if difference:
-            raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
-        checked.add(key_checked)
-        self._diagonal_charge_checks = checked
-        return evidence
+        return _diagonal_charge_evidence(self, local_values, kind=kind)
 
     def check_factor_permutation(self, order):
         """Prove U H U† = H for the supplied physical graded permutation.

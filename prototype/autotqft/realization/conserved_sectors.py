@@ -6,6 +6,7 @@ an eigensolver. Callers use the existing qualified Hermitian libraries.
 """
 
 import math
+import random
 import time
 from copy import deepcopy
 from fractions import Fraction
@@ -118,6 +119,45 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
             'estimated_peak_bytes': estimate, 'generation_method': 'exact_suffix_charge_counts',
             'basis': 'unchanged geometry-owned product indices',
             'scope': 'one explicitly requested sector; all charge dimensions counted, other sectors unsolved'}
+
+
+def product_state(dimensions, selection, *, memory_bytes, seed=0):
+    """Choose one basis product in an explicit sector, without enumerating it.
+
+    Reuse the exact suffix counts and sample an integer rank uniformly. Integer
+    arithmetic also handles full dimensions beyond addressable ED vectors.
+    This selects an initialization; it neither checks H nor establishes that
+    a later optimization preserves the charge.
+    """
+    if (not isinstance(selection, dict) or set(selection) != {'charges', 'label'} or
+            not isinstance(selection['charges'], list) or not selection['charges'] or
+            not isinstance(selection['label'], (list, tuple)) or
+            len(selection['label']) != len(selection['charges']) or
+            any(type(v) is not int for v in selection['label']) or type(seed) is not int):
+        raise ValueError('Supply explicit charges, integer target labels and an integer seed.')
+    charges, label = selection['charges'], tuple(selection['label'])
+    tables, estimate = _charge_tables(dimensions, charges, memory_bytes)
+    count = tables[0].get(label, 0)
+    if not count:
+        raise ValueError('The requested charge sector is empty.')
+    rank = random.Random(seed).randrange(count)
+    needed, digits = label, []
+    for axis, dimension in enumerate(dimensions):
+        for digit in range(dimension):
+            local = [c['local_values'][axis][digit] for c in charges]
+            remaining = tuple(a-b if c['kind'] == 'sum' else a*b
+                              for a, b, c in zip(needed, local, charges))
+            completions = tables[axis+1].get(remaining, 0)
+            if rank < completions:
+                digits.append(digit)
+                needed = remaining
+                break
+            rank -= completions
+        else:
+            raise AssertionError('Exact product-state rank was not accounted for.')
+    return {'basis_indices': digits, 'selected_dimension': count,
+            'estimated_peak_bytes': estimate, 'seed': seed,
+            'method': 'uniform_integer_rank_in_exact_suffix_charge_counts'}
 
 
 def transition_count(operator, selection, *, memory_bytes):

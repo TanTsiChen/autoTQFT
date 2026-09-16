@@ -1401,6 +1401,7 @@ from autotqft.realization import mps
 
 result = mps.solve(
     physical_model,
+    sector=sector,  # None, or ED's explicit {"charges": [...], "label": [...]}.
     memory_bytes=512 * 2**20,
     options={"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
              "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8},
@@ -1414,17 +1415,23 @@ These example parameters are explicit experiment choices, not a universal
 convergence policy. `memory_bytes` is presently the local-product compiler
 allocation; the native RAM estimate in diagnostics is not a qualified DMRG
 upper envelope. A later call may pass `initial=reopened` for a new experiment
-on the same model with a larger bond cap or further sweeps. The earlier MPS
+on the same model and sector with a larger bond cap or further sweeps. The earlier MPS
 remains unchanged. Sweep stability alone does not establish ground-state or
 observable convergence.
 
 `result.expectation(operands, memory_bytes=...)` accepts the existing ED
 ordered product format (`factor_index`, `operator`), including string words.
 `result.bond_entanglement()` returns each physical-chain prefix's Schmidt
-probabilities and entropy. No full ket is stored by these calls. The method
+probabilities in descending order and entropy. Native charge order is not a
+global Schmidt-value ordering. `result.overlap(other)` and
+`mps.compare_results([...], observables={...}, energy_tolerance=...,
+observable_tolerance=..., memory_bytes=...)` compare explicit retained starts
+or refinements. They report differences without certifying a global ground
+state or interpreting every state-dependent difference as an error.
+No full ket is stored by these calls. The method
 currently keeps the complete MPS in memory and supports native two-site
 sweeps on at least three factors; use ED below that boundary. See the
-[integration qualification and remaining scope](reports/numerical-finite-mps-integration-2026-09-15.md).
+[sector/convergence qualification](reports/numerical-mps-sectors-convergence-2026-09-16.md).
 
 ### Bounded low-energy numerical producer
 

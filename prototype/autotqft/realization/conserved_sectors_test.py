@@ -308,6 +308,26 @@ def model_for(family, *, twice_spin=None, complex_hopping=False):
 
 
 class ConservedSectorsTest(unittest.TestCase):
+    def test_sector_product_initialization_uses_exact_counts_without_ed_indices(self):
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*80}], 'label': [40]}
+        first = sectors.product_state([2]*80, selection, memory_bytes=2**29, seed=19)
+        self.assertEqual(first['selected_dimension'], math.comb(80, 40))
+        self.assertEqual(sum(first['basis_indices']), 40)
+        self.assertEqual(first, sectors.product_state([2]*80, selection, memory_bytes=2**29, seed=19))
+        self.assertNotEqual(first['basis_indices'], sectors.product_state([2]*80, selection,
+            memory_bytes=2**29, seed=20)['basis_indices'])
+        charges = [{'kind': 'sum', 'local_values': [[0, 1, 2], [0, 1]]},
+                   {'kind': 'product', 'local_values': [[1, -1, 1], [1, -1]]}]
+        selection = {'charges': charges, 'label': [2, 1]}
+        outcomes = set()
+        for seed in range(20):
+            value = sectors.product_state([3, 2], selection, memory_bytes=2**29, seed=seed)
+            self.assertEqual(value['selected_dimension'], 2)
+            outcomes.add(tuple(value['basis_indices']))
+        self.assertEqual(outcomes, {(1, 1), (2, 0)})
+        with self.assertRaisesRegex(ValueError, 'empty'):
+            sectors.product_state([3, 2], dict(selection, label=[2, -1]), memory_bytes=2**29)
+
     def test_reused_exact_charge_evidence_stays_bound_to_charge_and_hamiltonian(self):
         document, charges = model_for('hardcore_boson', complex_hopping=True)
         operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)

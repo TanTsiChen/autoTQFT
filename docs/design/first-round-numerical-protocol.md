@@ -154,15 +154,27 @@ satisfy this requirement.
 Retain matched inputs, reference quality, achieved errors and the validated
 scope. A fixed-particle-number or other sector ED reference must be matched by
 an explicitly enforced DMRG sector; a product initialization does not establish
-that optimization remains in it. The initial MPS adapter uses trivial native
-charges, so sector requests require a qualified extension or explicit refusal,
-not silent replacement by an unrestricted minimization.
+that optimization remains in it. The finite MPS adapter accepts ED's explicit
+additive integer charges and product parity gradings. It proves conservation,
+keeps the physical basis order and uses native charge blocks throughout the
+optimization. Translation-sector MPS requests are not implemented. Native
+`ED_all`, which may change charge, is refused for a fixed-sector request.
 Reuse that qualification within unchanged supported paths; a newly
 computed larger size does not require a duplicate reference campaign. Its
 actual state and measurement convergence still require assessment. Small-size
 agreement does not establish large-size accuracy, and a larger-size plateau
 does not replace the small-system ED benchmark. These checks qualify numerical
 implementations; they do not impose a fixed observable bundle on every study.
+
+For repeated starts or refinements, `mps.compare_results` reports all pairwise
+energy, normalized overlap and explicitly selected observable differences.
+The declared tolerances are scientific comparison choices, not float formats.
+A lower trial energy challenges the higher-energy result; agreement among
+trials supplies empirical evidence only. Native sweep stability remains a
+separate diagnostic. Equal energies with distinct states or measurements may
+reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
+Finite-bond comparisons require the identical Hamiltonian, geometry and sector;
+different sizes belong to a separate physical analysis.
 
 ## Mandatory numerical arithmetic
 

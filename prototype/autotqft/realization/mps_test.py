@@ -17,6 +17,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.operators import standard_local_space
 from autotqft.realization import matrix_free, mps, observables
 from autotqft.realization.numerical_precision import PrecisionError
+from autotqft.realization.conserved_sectors_test import model_for
 
 
 MEMORY = 512*2**20
@@ -95,6 +96,119 @@ def ket(state):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSControls(unittest.TestCase):
+    def check_sector(self, doc, sector, options=OPTIONS):
+        from tenpy.algorithms.exact_diag import ExactDiag
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=sector['charges'])
+        reference = dense(doc)
+        full = ExactDiag(native)
+        full.build_full_H_from_mpo()
+        # Undo the native combined-leg charge sorting to compare the original
+        # physical basis, not two separately sorted spectra.
+        actual = full.full_H.split_legs().to_ndarray().reshape(reference.shape)
+        np.testing.assert_allclose(actual, reference, atol=3e-14, rtol=3e-14)
+        configurations = np.array(list(itertools.product(*(range(d) for d in products.dimensions))))
+        mask = np.ones(len(reference), bool)
+        for charge, target in zip(sector['charges'], sector['label']):
+            local = np.array([[charge['local_values'][i][v] for i, v in enumerate(row)]
+                              for row in configurations])
+            mask &= (local.sum(axis=1) if charge['kind'] == 'sum' else local.prod(axis=1)) == target
+        indices = np.flatnonzero(mask)
+        energies, frame = eigh(reference[np.ix_(indices, indices)])
+        result = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector)
+        vector = ket(result.state)
+        self.assertLess(np.linalg.norm(vector[~mask]), 1e-14)
+        self.assertLess(abs(result.energy-energies[0]), 2e-10)
+        ground = frame[:, energies-energies[0] < 1e-9]
+        self.assertLess(np.linalg.norm(vector[mask]-ground@(ground.conj().T@vector[mask])), 2e-6)
+        self.assertLess(np.linalg.norm(reference @ vector - result.energy*vector), 2e-6)
+        self.assertEqual(result.diagnostics['sector'], sector)
+        self.assertTrue(all(c['status'] == 'exact' for c in result.diagnostics['sector_invariance']))
+        for probabilities in result.bond_entanglement()['probabilities']:
+            self.assertTrue(np.all(np.diff(probabilities) <= 0))
+        return result
+
+    def test_fixed_charges_match_full_ed_in_every_finite_space(self):
+        for family, complex_action in itertools.product((*FAMILIES, 'spin'), (False, True)):
+            with self.subTest(family=family, complex=complex_action):
+                doc, charges = model_for(family, twice_spin=5, complex_hopping=complex_action)
+                spin = family == 'spin' or family.startswith('spin_')
+                target = (len(charges[0]['local_values'][0])-1) % 2 if spin else 2
+                result = self.check_sector(doc, {'charges': charges, 'label': [target]})
+                names = [('x', 0), ('x', 2)] if spin else [('ud', 0), ('u', 2)] if family == 'spinful_fermion' else [('ad', 0), ('p', 1), ('a', 2)]
+                word = [{'factor_index': i, 'operator': name} for name, i in names]
+                vector = ket(result.state)
+                reference = dense(observables.product_document(result.model, word))
+                self.assertLess(abs(result.expectation(word, memory_bytes=MEMORY)
+                                    -np.vdot(vector, reference@vector)), 2e-12)
+
+    def test_joint_charges_parity_and_charge_mixed_factors(self):
+        doc, _ = model_for('spinful_fermion', complex_hopping=True)
+        charges = [{'kind': 'sum', 'local_values': [v]*3} for v in ([0, 1, 0, 1], [0, 0, 1, 1])]
+        self.check_sector(doc, {'charges': charges, 'label': [1, 1]})
+        doc = document('spinless_fermion', complex_action=True)
+        add(doc, {'complex': [1, {'rational': [1, 3]}]}, [('ad', 0), ('ad', 3)], hc=True)
+        parity = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*4}], 'label': [-1]}
+        self.check_sector(doc, parity)
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'conservation'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                      sector={'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1]})
+        doc = document('spin_half'); doc['terms'] = []
+        for i in range(4):
+            for name in ('x', 'y'):
+                add(doc, 1, [(name, i), (name, (i+1) % 4)])
+        self.check_sector(doc, {'charges': [{'kind': 'sum', 'local_values': [[1, -1]]*4}], 'label': [0]})
+
+    def test_sector_native_lanczos_refines_a_short_local_solve(self):
+        for complex_action in (False, True):
+            doc, charges = model_for('spin_one', complex_hopping=complex_action)
+            sector = {'charges': charges, 'label': [0]}
+            options = deepcopy(OPTIONS)
+            options['diag_method'] = 'lanczos'
+            self.check_sector(doc, sector, options)
+            coarse = deepcopy(options)
+            coarse.update(max_sweeps=1, min_sweeps=1)
+            coarse['lanczos_params'].update(N_min=2, N_max=2)
+            poor = mps.solve(doc, options=coarse, memory_bytes=MEMORY, sector=sector)
+            improved = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector, initial=poor)
+            comparison = mps.compare_results([poor, improved], observables={'z0': [{'factor_index': 0, 'operator': 'z'}]},
+                energy_tolerance=1e-9, observable_tolerance=1e-9, memory_bytes=MEMORY)
+            self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+            self.assertFalse(comparison['native_sweep_stable'][0])
+
+    def test_sector_starts_refinement_persistence_and_refusal(self):
+        doc, charges = model_for('spinless_fermion', complex_hopping=True)
+        sector = {'charges': charges, 'label': [1]}
+        first = self.check_sector(doc, sector)
+        before = ket(first.state).copy()
+        improved = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=first)
+        np.testing.assert_array_equal(before, ket(first.state))
+        self.assertLess(abs(first.energy-improved.energy), 1e-11)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'charged.h5'; improved.save(path)
+            loaded = mps.load_result(path)
+            np.testing.assert_array_equal(ket(improved.state), ket(loaded.state))
+            self.assertEqual(loaded.diagnostics['sector'], sector)
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=loaded)
+        with self.assertRaisesRegex(ValueError, 'physical charge'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=[0, 0, 0])
+        with self.assertRaisesRegex(ValueError, 'empty'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                      sector={'charges': charges, 'label': [4]})
+        with self.assertRaisesRegex(ValueError, 'model and sector'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=first)
+        with self.assertRaisesRegex(ValueError, 'ED_all'):
+            mps.solve(doc, options=dict(OPTIONS, diag_method='ED_all'), memory_bytes=MEMORY, sector=sector)
+        with self.assertRaisesRegex(ValueError, 'superpose'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector,
+                      initial=[np.array([1., 1e-20]), 0, 0])
+        with self.assertRaisesRegex(ValueError, 'indices must be in range'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=[-1, 0, 0])
+        bad = deepcopy(doc)
+        bad['terms'].append({'id': 'bad', 'domain': 'cell', 'coefficient': 1,
+                            'operators': [['Q', 'ad', 'a']], 'hc': True})
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'conservation'):
+            mps.compile_mpo(bad, memory_bytes=MEMORY, charges=charges)
+
     def check_physical(self, doc, options=OPTIONS):
         from tenpy.algorithms.exact_diag import ExactDiag
         products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
@@ -175,6 +289,12 @@ class MPSControls(unittest.TestCase):
         self.assertGreater(max(poor.diagnostics['sweep_stats']['max_trunc_err']), 0.01)
         np.testing.assert_array_equal(before, ket(poor.state))
         self.assertGreater(abs(np.vdot(frame[:, 0], ket(improved.state)))**2, 1-1e-10)
+        comparison = mps.compare_results([poor, improved], observables={'z0': [{'factor_index': 0, 'operator': 'z'}]},
+            energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=MEMORY)
+        self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+        self.assertFalse(comparison['pairs'][0]['energy_agrees'])
+        self.assertFalse(comparison['pairs'][0]['selected_observables_agree'])
+        self.assertLess(abs(comparison['pairs'][0]['fidelity']-abs(np.vdot(before, ket(improved.state)))**2), 1e-13)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'state.h5'
             improved.save(path)
@@ -203,6 +323,23 @@ class MPSControls(unittest.TestCase):
         vector = ket(metastable.state)
         self.assertLess(np.linalg.norm(reference @ vector - metastable.energy*vector), 1e-13)
         self.assertLess(abs(ground.energy-minimum), 1e-13)
+        comparison = mps.compare_results([metastable, ground], observables={},
+            energy_tolerance=1e-10, observable_tolerance=1e-10, memory_bytes=MEMORY)
+        self.assertEqual(comparison['native_sweep_stable'], [True, True])
+        self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+        self.assertIsNone(comparison['pairs'][0]['selected_observables_agree'])
+
+    def test_equal_energy_trials_do_not_prove_same_state_or_observables(self):
+        doc = document('spin_half'); doc['terms'] = []
+        for i in range(4):
+            add(doc, -4, [('z', i), ('z', (i+1) % 4)])
+        trials = [mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=[i]*4) for i in (0, 1)]
+        comparison = mps.compare_results(trials, observables={'magnetization': [{'factor_index': 0, 'operator': 'z'}]},
+            energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=MEMORY)
+        self.assertEqual(comparison['higher_trial_energy_indices'], [])
+        self.assertTrue(comparison['pairs'][0]['energy_agrees'])
+        self.assertFalse(comparison['pairs'][0]['selected_observables_agree'])
+        self.assertLess(comparison['pairs'][0]['fidelity'], 1e-12)
 
     def test_real_action_from_complex_products_and_scalar_zero(self):
         doc = document('spin_half', n=3)
@@ -293,6 +430,11 @@ class MPSControls(unittest.TestCase):
         self.assertEqual(len(native.H_MPO.sites), 64)
         with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'addressable'):
             matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        doc['terms'] = doc['terms'][:1]  # z field, with explicit additive charge.
+        charges = [{'kind': 'sum', 'local_values': [[1, -1]]*64}]
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=charges)
+        self.assertEqual(products.model.dimension, 2**64)
+        self.assertEqual(native.H_MPO.sites[0].leg.chinfo.qnumber, 1)
 
 
 if __name__ == '__main__':

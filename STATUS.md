@@ -851,17 +851,20 @@ prefix entanglement and native HDF5 persistence through the shared physical
 compiler. Ten focused MPS groups, 181 affected ED controls, base-only use and
 G0/G1 pass. A stable exact excited-state control prevents treating native sweep
 stability as global ground-state correctness. The next numerical development
-unit is DMRG fixed-sector and convergence qualification. Complete resource
-planning and C/research-tool integration follow, without waiting for the
-oversized fermion profile; the initial MPS stays memory-resident.
+unit now advances from [DMRG fixed-sector and convergence qualification](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
+to complete resource planning and C/research-tool integration. Explicit
+additive/parity/joint sectors, exact conservation checks, native block execution
+and retained-trial comparisons pass 51 affected controls. Small Hu boson and
+fermion fixed-filling cases agree with qualified ED after bond refinement;
+local/string and Schmidt comparisons pass. These are developer controls,
+not autonomous research or full joint release. The MPS stays memory-resident.
 
 The default small-ED-to-larger-DMRG research sequence is designed but not yet
 fully connected. The public numerical research tools currently plan and run
 ED; the qualified MPS method is a separate callable module. C exposes total
 configured capacity and immediate availability separately. The pending DMRG
-integration must also implement or explicitly refuse the fixed-charge/filling
-requests used by ED: the current MPS sites have trivial native charges and no
-matched sector-request interface. It must preserve the capacity distinction, carry forward small-system ED
+integration can consume the now-qualified fixed-charge/filling MPS requests;
+translation-sector MPS remains unsupported. It must preserve the capacity distinction, carry forward small-system ED
 evidence, and qualify cost-aware continuation/method-change/stopping decisions
 through the ordinary research role. Literal paper-size reproduction is not
 that workflow's benchmark.

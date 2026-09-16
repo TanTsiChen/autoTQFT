@@ -18,7 +18,8 @@ from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME, julia_process as PROCESS
 from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
 from autotqft.verification.receipt import ReceiptEvidence
-import solver_verifier_contract as CONTRACT
+from autotqft.completion import contract as COMPLETION
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -74,7 +75,7 @@ _COMMON_COMPONENT_FILES = (
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
-    "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
@@ -149,7 +150,7 @@ def _input_reference(resolved_input):
     document = resolved_input.document
     DOMAIN.validate_solution_domain_family_input(document)
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["input_id"], DOMAIN.SCHEMA, raw), raw
 
 
@@ -157,7 +158,7 @@ def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise ScalarQuotientRejected(label + " bytes are not frozen")
     try:
-        expected = CONTRACT.artifact_reference(
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (TypeError, ValueError, KeyError) as exc:
@@ -194,7 +195,7 @@ def validate_fusion_coverage_dependency(resolved_input, coverage_execution):
             "global quotient requires a scalar-F C8 execution capability")
     receipt = coverage_execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             "global quotient coverage receipt is invalid") from exc
@@ -212,7 +213,7 @@ def validate_fusion_coverage_dependency(resolved_input, coverage_execution):
         raise ScalarQuotientRejected(
             "global quotient requires the exact positive C8 parent receipt")
     receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = CONTRACT.document_reference(receipt)
+    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     _artifact_bytes_match(
         receipt_reference,
         coverage_execution.artifact_bytes(receipt_reference["artifact_id"]),
@@ -228,7 +229,7 @@ def validate_fusion_coverage_dependency(resolved_input, coverage_execution):
     candidate = F_COVERAGE.loads_candidate(
         resolved_input.artifact_bytes(candidate_ref["artifact_id"]))
     F_COVERAGE.validate_kernel(
-        CONTRACT.recorded_kernel(receipt, coverage_execution.artifact_bytes,
+        RECEIPT.recorded_kernel(receipt, coverage_execution.artifact_bytes,
             schema=F_COVERAGE.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
     return receipt, receipt_reference, receipt_raw
 
@@ -248,7 +249,7 @@ def _validate_braiding_coverage_group(group, group_index):
             "joint quotient group lacks a scalar-braiding C8 capability")
     receipt = execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             "joint quotient coverage receipt is invalid") from exc
@@ -263,7 +264,7 @@ def _validate_braiding_coverage_group(group, group_index):
             receipt_body["outcome"] != "PROVED"):
         raise ScalarQuotientRejected(
             "joint quotient requires the exact positive per-F R-family C8 receipt")
-    receipt_reference = CONTRACT.document_reference(receipt)
+    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     receipt_raw = execution.artifact_bytes(receipt["receipt_id"])
     _artifact_bytes_match(
         receipt_reference, receipt_raw, "R-family coverage receipt")
@@ -283,7 +284,7 @@ def _validate_braiding_coverage_group(group, group_index):
         R_COVERAGE.loads_candidate(candidate_raw))
     candidate_body = coverage_candidate["body"]
     R_COVERAGE.validate_kernel(
-        CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
+        RECEIPT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=R_COVERAGE.KERNEL_SCHEMA), candidate_body["coverage_route"])
     parent_subject = candidate_body["fusion_parent_subject"]
     parent_receipt = candidate_body["fusion_parent_receipt"]
@@ -371,17 +372,17 @@ def _validate_partition(rows, proposal_count, label):
 
 def _validate_fusion_bindings(body):
     try:
-        CONTRACT.validate_artifact_reference(body["solution_domain_input"])
-        CONTRACT.validate_artifact_reference(body["coverage_receipt"])
+        REFERENCE.validate(body["solution_domain_input"])
+        REFERENCE.validate(body["coverage_receipt"])
         for row in body["proposal_bindings"]:
-            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+            REFERENCE.validate(row["proposal_artifact"])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarQuotientRejected(
             "scalar fusion quotient candidate artifact reference is invalid") from exc
     if (
             body["solution_domain_input"]["artifact_schema"] != DOMAIN.SCHEMA or
             body["coverage_receipt"]["artifact_schema"] !=
-            CONTRACT.RECEIPT_SCHEMA or
+            RECEIPT.SCHEMA or
             body["quotient_ruleset"] != QUOTIENT_RULESETS["fusion"]):
         raise ScalarQuotientRejected(
             "scalar fusion quotient candidate binds another proposition")
@@ -404,17 +405,17 @@ def _validate_fusion_bindings(body):
 
 def _validate_braiding_bindings(body):
     try:
-        CONTRACT.validate_artifact_reference(body["braided_family"])
+        REFERENCE.validate(body["braided_family"])
         for group in body["coverage_groups"]:
             for field in (
                     "fusion_parent_subject", "fusion_parent_receipt",
                     "solution_domain_input", "coverage_receipt"):
-                CONTRACT.validate_artifact_reference(group[field])
+                REFERENCE.validate(group[field])
         for pair in body["pair_bindings"]:
             for field in (
                     "fusion_parent_subject", "proposal_artifact",
                     "child_receipt"):
-                CONTRACT.validate_artifact_reference(pair[field])
+                REFERENCE.validate(pair[field])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarQuotientRejected(
             "scalar braiding quotient has an invalid artifact reference") from exc
@@ -540,7 +541,7 @@ def loads_candidate(kind, raw):
 
 def _candidate_reference(candidate):
     raw = CI.canonical_bytes(candidate)
-    return CONTRACT.artifact_reference(candidate["candidate_id"], candidate["schema"], raw)
+    return REFERENCE.build(candidate["candidate_id"], candidate["schema"], raw)
 
 
 def build_scalar_fusion_quotient_candidate(
@@ -559,7 +560,7 @@ def build_scalar_fusion_quotient_candidate(
     request_raw = resolved_input.artifact_bytes(
         input_body["solver_request"]["artifact_id"])
     try:
-        request = CONTRACT.loads_exact_document(request_raw)
+        request = COMPLETION.loads_exact_document(request_raw)
     except (TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             "quotient candidate solver request is invalid") from exc
@@ -693,7 +694,7 @@ def build_scalar_braiding_quotient_candidate(
 def snapshot_implementation(kind):
     sources = {path: (Path(_REPO) / path).read_bytes() for path in component_files(kind)}
     component_profile = ("scalar-fusion-global-quotient" if kind == "fusion" else "scalar-braiding-quotient")
-    rows = [dict(logical_name=path, artifact=CONTRACT.source_component_reference(
+    rows = [dict(logical_name=path, artifact=REFERENCE.source_component_reference(
         path, raw, profile=component_profile)) for path, raw in sorted(sources.items())]
     body = {
         "authority": IMPLEMENTATION_AUTHORITIES[kind],
@@ -718,7 +719,7 @@ def snapshot_implementation(kind):
     document = dict(schema=IMPLEMENTATION_SCHEMAS[kind], canonicalizer=CANDIDATE_CANONICALIZER,
                     digest_algorithm=CANDIDATE_DIGEST_ALGORITHM, implementation_id=identifier, body=body)
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(identifier, document["schema"], raw)
+    reference = REFERENCE.build(identifier, document["schema"], raw)
     closure = sorted((row["artifact"] for row in rows), key=lambda ref: ref["artifact_id"])
     return document, raw, reference, closure, sources
 
@@ -816,13 +817,13 @@ def validate_kernel(kind, kernel, expected_claim=None):
 
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
 def _kernel_reference(kind, kernel):
     raw = CI.canonical_bytes(kernel)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "scalar-" + kind + "-global-quotient-kernel-sha256-" + _sha256(raw), KERNEL_SCHEMAS[kind], raw), raw
 
 
@@ -874,7 +875,7 @@ def execute_scalar_fusion_global_quotient(
     request_raw = resolved_input.artifact_bytes(
         input_body["solver_request"]["artifact_id"])
     try:
-        request = CONTRACT.loads_exact_document(request_raw)
+        request = COMPLETION.loads_exact_document(request_raw)
     except (TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             "global quotient request bytes are invalid") from exc
@@ -1016,11 +1017,11 @@ def _validated_execution_receipt(execution, expected_type, label):
             label + " lacks its process-local execution capability")
     receipt = execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             label + " receipt is invalid") from exc
-    receipt_reference = CONTRACT.document_reference(receipt)
+    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     try:
         receipt_raw = execution.artifact_bytes(receipt["receipt_id"])
     except (TypeError, ValueError, KeyError) as exc:
@@ -1051,7 +1052,7 @@ def _empty_terminal(execution):
         raise ScalarQuotientRejected(
             "empty terminal is not a positive exact R-locus receipt")
     R_COVERAGE.validate_kernel(
-        CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
+        RECEIPT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=R_COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
     bundle_reference = receipt_body["subject"]
     subject_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
@@ -1077,9 +1078,9 @@ def _empty_terminal(execution):
             post_archive = False
         request_raw = execution.artifact_bytes(request_reference["artifact_id"])
         bundle_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
-        request = CONTRACT.loads_exact_document(request_raw)
-        bundle = CONTRACT.loads_exact_document(
-            bundle_raw, linked_request=request)
+        request = COMPLETION.loads_exact_document(request_raw)
+        bundle = COMPLETION.loads_exact_document(
+            bundle_raw, request=request)
     except (UnicodeDecodeError, TypeError, ValueError, KeyError) as exc:
         raise ScalarQuotientRejected(
             "empty terminal request or bundle is not exactly resolved") from exc
@@ -1166,14 +1167,14 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
         raise ScalarQuotientRejected(
             "positive pairs lack a proved global joint F/R quotient")
     validate_kernel("braiding",
-        CONTRACT.recorded_kernel(receipt, joint_quotient_execution.artifact_bytes,
+        RECEIPT.recorded_kernel(receipt, joint_quotient_execution.artifact_bytes,
             schema=KERNEL_SCHEMAS["braiding"]))
     family_reference = body["subject"]
     family_raw = joint_quotient_execution.artifact_bytes(
         family_reference["artifact_id"])
     family = DOMAIN.loads_exact_frozen_parent_family(family_raw)
     if (
-            family_reference != CONTRACT.artifact_reference(
+            family_reference != REFERENCE.build(
                 family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw) or
             family["body"]["member_proposition_profile"] !=
             R_COVERAGE.MEMBER_PROPOSITION_PROFILE or
@@ -1293,7 +1294,7 @@ def validate_recorded_braiding_partition(execution, checked_partition):
         "input_id": input_id,
         "body": checked_partition,
     })
-    reference = CONTRACT.artifact_reference(input_id, schema, raw)
+    reference = REFERENCE.build(input_id, schema, raw)
     parents = {row["parent_receipt_id"]
                for row in checked_partition["fusion_parent_members"]}
     parents.update(row["terminal_receipt"]["artifact_id"]

@@ -200,6 +200,8 @@ def validate_request(document):
 
 
 def document_reference(document):
+    if not isinstance(document, dict):
+        raise CompletionContractRejected("completion contract must be an object")
     if document.get("schema") == REQUEST_SCHEMA:
         validate_request(document)
         field = "request_id"
@@ -350,6 +352,8 @@ def loads_exact_document(raw, request=None):
     if CI.canonical_bytes(document) != raw:
         raise CompletionContractRejected(
             "completion contract bytes are not canonical exact JSON")
+    if not isinstance(document, dict):
+        raise CompletionContractRejected("completion contract must be an object")
     if document.get("schema") == REQUEST_SCHEMA:
         return validate_request(document)
     if document.get("schema") == BUNDLE_SCHEMA and request is not None:

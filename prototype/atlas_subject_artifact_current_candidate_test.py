@@ -8,7 +8,7 @@ import tempfile
 
 import atlas_subject_artifact_current_candidate as CURRENT
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 def reject(action, label, expected=(TypeError, ValueError)):
@@ -43,7 +43,7 @@ def main():
         capability.raw) == capability.document
     assert capability.identity_domain_registry == capability.document[
         "identity_domain_registry"]
-    assert capability.artifact_reference == CONTRACT.artifact_reference(
+    assert capability.artifact_reference == REFERENCE.build(
         CURRENT.ARTIFACT_ID_PREFIX + CURRENT.REGISTRY_SHA256,
         CURRENT.SCHEMA, capability.raw, media_type="application/json")
     for field in (

@@ -13,7 +13,8 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_proposal_adapters as ADAPTER
 
 
@@ -163,7 +164,7 @@ def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
     ADAPTER._run_category_driver = driver
     try:
         n_raw = CI.canonical_bytes(rank_one_n() if input_spec is None else input_spec)
-        n_reference = CONTRACT.artifact_reference(
+        n_reference = REFERENCE.build(
             "causal-attempt-rank-one-n",
             "complete-exact-n-presentation@v1", n_raw)
         return ATTEMPT.supervise_scalar_fusion(
@@ -215,7 +216,7 @@ def check_braided_search():
     import causal_discovery_positive_test as FIXTURE
 
     raw = CI.canonical_bytes(FIXTURE._vec_z2())
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "direct-braided-search-input", "complete-exact-n-presentation@v1", raw)
     forbidden = ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT | ENVIRONMENT.PRIOR_PRODUCT_ENVIRONMENT
     hostile = dict(os.environ, **{name: "forbidden-answer-key" for name in forbidden})
@@ -412,7 +413,7 @@ def main():
         ADAPTER.CHILD.execute_braided_child_presentation = verifier_forbidden
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = CONTRACT.artifact_reference(
+            n_reference = REFERENCE.build(
                 "causal-attempt-rank-one-n",
                 "complete-exact-n-presentation@v1", n_raw)
             completed = ATTEMPT.supervise_scalar_fusion(
@@ -569,7 +570,7 @@ def main():
         ADAPTER._run_category_driver = process_failure
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = CONTRACT.artifact_reference(
+            n_reference = REFERENCE.build(
                 "causal-attempt-rank-one-n",
                 "complete-exact-n-presentation@v1", n_raw)
             try:
@@ -603,7 +604,7 @@ def main():
             batch_failure)
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = CONTRACT.artifact_reference(
+            n_reference = REFERENCE.build(
                 "causal-attempt-rank-one-n",
                 "complete-exact-n-presentation@v1", n_raw)
             try:
@@ -639,7 +640,7 @@ def main():
         ATTEMPT._publish_terminal = terminal_failure
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = CONTRACT.artifact_reference(
+            n_reference = REFERENCE.build(
                 "causal-attempt-rank-one-n",
                 "complete-exact-n-presentation@v1", n_raw)
             try:
@@ -662,7 +663,7 @@ def main():
     if os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"):
         with tempfile.TemporaryDirectory() as temporary:
             n_raw = CI.canonical_bytes(rank_one_n("real-runtime-n-only"))
-            n_reference = CONTRACT.artifact_reference(
+            n_reference = REFERENCE.build(
                 "causal-attempt-real-rank-one-n",
                 "complete-exact-n-presentation@v1", n_raw)
             real = ATTEMPT.supervise_scalar_fusion(
@@ -789,7 +790,7 @@ def main():
             assert parent_binding["parent_presentation"] == (
                 fusion_verification.receipt["body"]["subject"])
             assert parent_binding["positive_parent_receipt"] == (
-                CONTRACT.document_reference(fusion_verification.receipt))
+                RECEIPT.document_reference(fusion_verification.receipt, primary_only=False))
             reject(
                 lambda: braided.verify_one(
                     braided.proposal_ids[0],

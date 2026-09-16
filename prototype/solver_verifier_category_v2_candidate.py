@@ -29,7 +29,8 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
 import identity_domain_registry as IDENTITIES
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.backends import exact_runtime as RUNTIME
@@ -246,7 +247,7 @@ def _loads(raw, validator):
 
 def _validate_artifact_reference(reference, label, expected_schema=None):
     try:
-        CONTRACT.validate_artifact_reference(reference)
+        REFERENCE.validate(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise CategoryV2CandidateRejected(
             label + " is not a compact exact-byte reference") from exc
@@ -271,7 +272,7 @@ def _document_assignment(document):
     """Serialize one already validated record within its owning transaction."""
     schema = document["schema"]
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document[_PROFILES[schema]["address_field"]], schema, raw), raw
 
 
@@ -1168,7 +1169,7 @@ def _implementation_occurrences(document):
 
 
 def _loads_positive_parent_receipt(raw, *, subject_schemas):
-    document = CONTRACT.loads_exact_document(raw)
+    document = RECEIPT.loads_exact_document(raw, primary_only=False)
     body = document["body"]
     if (
             body["verifier_role"] != "primary_exact" or
@@ -1255,7 +1256,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
             canonical_json=False),
         _archive_profile(
             PAIR_SCHEMA, (
-                ("pair_subject_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("pair_subject_local_validity", (RECEIPT.SCHEMA,)),
                 ("pair_subject_presentation", subject_schemas),
                 ("pair_terminal_evidence", tuple(sorted((
                     PAIR.MATRIX_KERNEL_SCHEMA,
@@ -1278,21 +1279,21 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
         _archive_profile(
             PAIR.PAIR_SCHEMA, (
                 ("proved_parent_family", (DOMAIN.FAMILY_SCHEMA,)),
-                ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("proved_parent_receipt", (RECEIPT.SCHEMA,)),
                 ("proved_parent_subject", subject_schemas),
             ), PAIR.loads_exact_presentation_pair,
             _proved_parent_pair_occurrences,
             "z5-exact-proved-parent-pair-content-address@candidate-v1"),
         _archive_profile(
             DOMAIN.FAMILY_SCHEMA, (
-                ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("proved_parent_receipt", (RECEIPT.SCHEMA,)),
                 ("proved_parent_subject", subject_schemas),
             ), DOMAIN.loads_exact_frozen_parent_family,
             _proved_parent_family_occurrences,
             "z5-frozen-proved-parent-family-content-address@candidate-v1"),
         _archive_profile(
             SCOPE_SCHEMA, (
-                ("scope_member_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("scope_member_local_validity", (RECEIPT.SCHEMA,)),
                 ("scope_member_presentation", subject_schemas),
             ), loads_selected_scope,
             artifact_occurrences,
@@ -1304,7 +1305,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
             ), loads_partition, artifact_occurrences,
             "category-v2-selected-partition-content-address@v1"),
         _archive_profile(
-            CONTRACT.RECEIPT_SCHEMA, (
+            RECEIPT.SCHEMA, (
                 ("predicate_evidence", (OBJECT.KERNEL_SCHEMA,)),
                 ("runtime_contract", (RUNTIME.SCHEMA,)),
                 ("validator_component", tuple(sorted(_SOURCE_MEDIA))),
@@ -1322,7 +1323,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
             _archive_profile(SOURCE_PARENT.PROFILE, (
                 ("theorem_source", (SOURCE_PARENT.SOURCE_SCHEMA,)),
                 ("theorem_subject", subject_schemas),
-                ("theorem_parent", (CONTRACT.RECEIPT_SCHEMA,)),
+                ("theorem_parent", (RECEIPT.SCHEMA,)),
             ), _loads_source_parent_report, _source_parent_occurrences,
                 "complete-cyclic-source-parent-recorded-bindings@v1"),
         )
@@ -1390,7 +1391,7 @@ def _put_assignment(store, reference, raw, label):
             _reject(label + " collides with unequal exact bytes")
         return
     try:
-        expected = CONTRACT.artifact_reference(
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -1412,12 +1413,12 @@ def adapt_matrix_pair_execution(
     if not isinstance(execution, ReceiptEvidence):
         _reject("matrix pair requires its exact execution artifacts")
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     pair_reference = receipt["body"]["subject"]
     pair_raw = execution.artifact_bytes(pair_reference["artifact_id"])
     pair = PAIR.loads_exact_presentation_pair(pair_raw)
     if (pair["body"]["categorical_profile"] != "fusion_category" or
-            pair_reference != CONTRACT.artifact_reference(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw) or
+            pair_reference != REFERENCE.build(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw) or
             receipt["body"]["verification_scope"] != "exact_presentation_pair" or
             receipt["body"]["verifier_role"] != "equivalence_certificate_exact_replay" or
             receipt["body"]["proposition_profile"] !=
@@ -1444,7 +1445,7 @@ def adapt_matrix_pair_execution(
     family_reference = pair["body"]["frozen_parent_family"]
     family_raw = retain(family_reference)
     family = DOMAIN.loads_exact_frozen_parent_family(family_raw)
-    if (family_reference != CONTRACT.artifact_reference(
+    if (family_reference != REFERENCE.build(
             family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw) or
             family["body"]["member_proposition_profile"] !=
                 pair["body"]["member_proposition_profile"] or
@@ -1465,7 +1466,7 @@ def adapt_matrix_pair_execution(
     for member in pair["body"]["members"]:
         subject_raw = retain(member["subject"])
         parent_raw = retain(member["parent_receipt"])
-        parent = CONTRACT.loads_exact_document(parent_raw)
+        parent = RECEIPT.loads_exact_document(parent_raw, primary_only=False)
         if (parent["body"]["subject"] != member["subject"] or
                 parent["body"]["outcome"] != "PROVED" or
                 parent["body"]["proposition_profile"] != "fusion-category-validity@v1"):
@@ -1489,7 +1490,7 @@ def adapt_matrix_pair_execution(
     for key in PAIR.matrix_parent_evidence(pair):
         projected["evidence"].pop(key)
     projection_raw = CI.canonical_bytes(projected)
-    projection_reference = CONTRACT.artifact_reference(
+    projection_reference = REFERENCE.build(
         "matrix-pair-result-sha256-" + _sha256(projection_raw),
         PAIR.MATRIX_KERNEL_SCHEMA, projection_raw)
     replay = PAIR.replay_proved_pair(
@@ -1766,7 +1767,7 @@ def archive_cyclic_theorem_partition(selected_scope, source_parents, output_dire
             _reject("theorem partition repeated a parent or left its frozen scope")
         member = by_id[subject_id]
         if (member["presentation"] != receipt["body"]["subject"] or
-                member["local_validity_evidence"] != CONTRACT.document_reference(receipt) or
+                member["local_validity_evidence"] != RECEIPT.document_reference(receipt, primary_only=False) or
                 member["category_level"] != "F" or member["categorical_profile"] != "fusion_category" or
                 member["mathematical_ruleset"] != CYCLIC_THEOREM_RULESET):
             _reject("theorem partition changed a complete parent or equivalence scope")
@@ -1785,13 +1786,13 @@ def archive_cyclic_theorem_partition(selected_scope, source_parents, output_dire
     for subject_id, (source_raw, execution) in sorted(inputs.items()):
         report = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=environment)
         raw = CI.canonical_bytes(report)
-        ref = CONTRACT.artifact_reference("cyclic-source-parent-sha256-" + hashlib.sha256(raw).hexdigest(),
+        ref = REFERENCE.build("cyclic-source-parent-sha256-" + hashlib.sha256(raw).hexdigest(),
             SOURCE_PARENT.PROFILE, raw)
         reports[subject_id] = (ref, report)
         _put_assignment(assignments, ref, raw, "complete theorem premise")
         _put_assignment(assignments, report["source"], source_raw, "complete theorem source")
         receipt = execution.receipt
-        receipt_ref = CONTRACT.document_reference(receipt)
+        receipt_ref = RECEIPT.document_reference(receipt, primary_only=False)
         references = [receipt_ref] + [row.reference for row in _receipt_occurrences(receipt)]
         for reference in references:
             _put_assignment(assignments, reference, execution.artifact_bytes(reference["artifact_id"]),

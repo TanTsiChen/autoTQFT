@@ -10,7 +10,7 @@ from unittest import mock
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
 import solver_verifier_solution_domain as DOMAIN
@@ -28,7 +28,7 @@ def rejects(action, label):
 
 
 def _reference(identity, raw, schema="complete-exact-nfr-presentation@v1"):
-    return CONTRACT.artifact_reference(identity, schema, raw)
+    return REFERENCE.build(identity, schema, raw)
 
 
 def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-object@v1"):
@@ -244,7 +244,7 @@ def scalar_controls():
             "braided_fusion_category")
         exercise_evidence_assembly(execution, resolved)
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["verification_scope"] == "exact_presentation_pair"
         assert body["outcome"] == "PROVED"
@@ -272,7 +272,7 @@ def scalar_controls():
                 body["execution_trace"][0]["evidence_artifacts"] +
                 body["execution_trace"][1]["evidence_artifacts"]):
             raw = execution.artifact_bytes(reference["artifact_id"])
-            assert CONTRACT.artifact_reference(
+            assert REFERENCE.build(
                 reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"]) == reference
         rejects(
@@ -545,7 +545,7 @@ def matrix_controls():
         "fusion_category")
     exercise_evidence_assembly(execution, resolved)
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["verification_scope"] == "exact_presentation_pair"
     assert body["outcome"] == "PROVED"
@@ -588,7 +588,7 @@ def matrix_controls():
         "fusion_category")
     exercise_evidence_assembly(distinct_execution, distinct_resolved)
     distinct_receipt = distinct_execution.receipt
-    CONTRACT.validate_verification_receipt(distinct_receipt)
+    RECEIPT.validate_scoped(distinct_receipt)
     distinct_body = distinct_receipt["body"]
     assert distinct_body["outcome"] == "DISPROVED"
     assert distinct_body["parent_receipt_ids"] == sorted(
@@ -618,7 +618,7 @@ def matrix_controls():
             EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
     exercise_evidence_assembly(relative_execution, distinct_resolved)
     relative_receipt = relative_execution.receipt
-    CONTRACT.validate_verification_receipt(relative_receipt)
+    RECEIPT.validate_scoped(relative_receipt)
     relative_body = relative_receipt["body"]
     assert relative_body["outcome"] == distinct_body["outcome"]
     relative_kernel_reference = relative_body["execution_trace"][1][
@@ -696,7 +696,7 @@ def matrix_controls():
             body["execution_trace"][0]["evidence_artifacts"] +
             body["execution_trace"][1]["evidence_artifacts"]):
         raw = execution.artifact_bytes(reference["artifact_id"])
-        assert CONTRACT.artifact_reference(
+        assert REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"]) == reference
 

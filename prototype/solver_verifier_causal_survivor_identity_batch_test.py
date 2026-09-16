@@ -19,7 +19,7 @@ import causal_discovery_positive_test as FIXTURE
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 def rejects(action, expected=(ValueError, RuntimeError)):
@@ -34,7 +34,7 @@ def check_transport():
     root = Path(__file__).resolve().parents[1] / "symmetry/a1_s1_category_crosspath_level_1_release_v1/evidence/category/R2_001"
     raws = [(root/name).read_bytes() for name in ("solved_R2_001_1_R1.json", "solved_R2_001_1_R2.json")]
     for i, raw in enumerate(raws):
-        reference = CONTRACT.artifact_reference("identity-batch-%d"%i, "spec@v3", raw)
+        reference = REFERENCE.build("identity-batch-%d"%i, "spec@v3", raw)
         assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
     selected = [raws[0], raws[1], raws[0]]
     with patch.object(SCALAR, "_python_kernel", wraps=SCALAR._python_kernel) as kernels, \
@@ -81,7 +81,7 @@ def check_transport():
     # A genuine unselected coefficient field shares one process; selected
     # inputs keep their Python route, and every repeated occurrence is returned.
     outside = CI.canonical_bytes(A1.generate_primary(2)["spec"])
-    reference = CONTRACT.artifact_reference("identity-batch-a1-level-two", "spec@v3", outside)
+    reference = REFERENCE.build("identity-batch-a1-level-two", "spec@v3", outside)
     assert OBJECT.execute_closed_presentation(reference, outside, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
     assert SCALAR._python_kernel(CI.loads_exact_json(outside.decode())) is None
     expected = SCALAR.compute_complete_scalar_braided_identity_kernel(outside)
@@ -147,7 +147,7 @@ def check_transport():
 
 def check_archive_batch():
     n_raw = CI.canonical_bytes(FIXTURE._vec_z2())
-    n_reference = CONTRACT.artifact_reference("survivor-batch-vec-z2", "complete-exact-n-presentation@v1", n_raw)
+    n_reference = REFERENCE.build("survivor-batch-vec-z2", "complete-exact-n-presentation@v1", n_raw)
     with tempfile.TemporaryDirectory(prefix="autotqft-survivor-batch-") as root:
         with PROPOSER.CausalProposalCampaignSession(session_nonce="survivor-batch") as proposer:
             fusion_attempt = ATTEMPT.supervise_scalar_fusion(n_reference, n_raw, base_directory=root,

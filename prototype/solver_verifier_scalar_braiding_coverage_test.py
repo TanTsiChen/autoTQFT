@@ -11,7 +11,8 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_closure_test import archive_quotient_fixture
 import closed_artifact_closure as CLOSURE
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import changed_kernel_evidence
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
@@ -63,10 +64,10 @@ def main():
     child_document["cat"] = "unique-trivial-braided-child"
     parent_raw = CI.canonical_bytes(parent_document)
     child_raw = CI.canonical_bytes(child_document)
-    parent_reference = CONTRACT.artifact_reference(
+    parent_reference = REFERENCE.build(
         "scalar-braiding-c8-rank-one-f-parent",
         "complete-exact-nf-presentation@v1", parent_raw)
-    child_reference = CONTRACT.artifact_reference(
+    child_reference = REFERENCE.build(
         "scalar-braiding-c8-rank-one-r-child",
         "complete-exact-nfr-presentation@v1", child_raw)
 
@@ -81,7 +82,7 @@ def main():
     assert child_receipt["body"]["parent_receipt_ids"] == [
         parent_receipt["receipt_id"]]
 
-    parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
+    parent_receipt_reference = RECEIPT.document_reference(parent_receipt, primary_only=False)
     request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="braided-fusion-category-validity@v1",
@@ -159,7 +160,7 @@ def main():
     execution = COVERAGE.execute_family_coverage(
         resolved_input, witness_bytes_by_logical_name={})
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verification_scope"] == "declared_solution_family"
@@ -237,7 +238,7 @@ def main():
     quotient_execution = QUOTIENT.execute_scalar_braiding_global_quotient(
         resolved_family, coverage_groups, quotient_candidate)
     quotient_receipt = quotient_execution.receipt
-    CONTRACT.validate_verification_receipt(quotient_receipt)
+    RECEIPT.validate_scoped(quotient_receipt)
     assert quotient_receipt["body"]["outcome"] == "PROVED"
     assert [
         row["cost_class"]
@@ -288,7 +289,7 @@ def main():
     assert partition["positive_braided_family"] == (
         resolved_family.manifest_reference())
     assert partition["global_joint_quotient_receipt"] == (
-        CONTRACT.document_reference(quotient_receipt))
+        RECEIPT.document_reference(quotient_receipt, primary_only=False))
     rejects(lambda: QUOTIENT.terminal_braiding_partition(
         resolved_fusion_family, [], []), "a missing terminal R domain")
     rejects(lambda: QUOTIENT.terminal_braiding_partition(

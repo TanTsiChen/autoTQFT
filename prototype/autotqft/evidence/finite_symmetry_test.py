@@ -14,7 +14,7 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.identity import complete_scalar as IDENTITY
@@ -55,7 +55,7 @@ def _write_source(root, stem, parameter, constructor,
 
 
 def _artifact(stem, schema, raw=b"test\n"):
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         stem + "-sha256-" + hashlib.sha256(raw).hexdigest(), schema, raw)
 
 

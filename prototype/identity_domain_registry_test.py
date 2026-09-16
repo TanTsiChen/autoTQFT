@@ -11,7 +11,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import identity_domain_registry as R
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -369,7 +369,7 @@ def current_controls():
     assert R.loads_current_identity_registry(
         capability.raw) == capability.document
     assert R.registry_file_bytes(capability.document) == capability.raw
-    assert capability.artifact_reference == CONTRACT.artifact_reference(
+    assert capability.artifact_reference == REFERENCE.build(
         R.ARTIFACT_ID_PREFIX + R.REGISTRY_SHA256,
         R.SCHEMA, capability.raw, media_type="application/json")
     assert capability.document["registry_version"] == R.REGISTRY_VERSION

@@ -4,7 +4,8 @@ import copy
 import os
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_equivalence_executor as EQUIVALENCE
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
@@ -29,9 +30,9 @@ def main():
     second["cat"] = "receipt-chain-z3-b"
     raw_a = CI.canonical_bytes(first)
     raw_b = CI.canonical_bytes(second)
-    subject_a = CONTRACT.artifact_reference(
+    subject_a = REFERENCE.build(
         "receipt-chain-z3-a", "complete-exact-nfr-presentation@v1", raw_a)
-    subject_b = CONTRACT.artifact_reference(
+    subject_b = REFERENCE.build(
         "receipt-chain-z3-b", "complete-exact-nfr-presentation@v1", raw_b)
 
     object_a = OBJECT.execute_closed_presentation(
@@ -72,7 +73,7 @@ def main():
         resolved, subject_b["artifact_id"], subject_a["artifact_id"],
         "braided_fusion_category")
     pair_receipt = pair_execution.receipt
-    CONTRACT.validate_verification_receipt(pair_receipt)
+    RECEIPT.validate_scoped(pair_receipt)
     body = pair_receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verification_scope"] == "exact_presentation_pair"

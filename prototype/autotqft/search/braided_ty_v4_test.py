@@ -17,7 +17,8 @@ from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import scalar_spec as SPEC
 import db_schema as DBS
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as MATH
 from .braided_ty import V4 as TY
@@ -97,7 +98,7 @@ def _exercise_cyclic_four_fusion():
     for name, spec, expected in (("positive", positive, "PROVED"),
                                  ("wrong-inverse", negative, "DISPROVED")):
         raw = CI.canonical_bytes(spec)
-        reference = CONTRACT.artifact_reference("TY-C4-" + name, "spec@v3", raw)
+        reference = REFERENCE.build("TY-C4-" + name, "spec@v3", raw)
         execution = CLOSED.execute_closed_presentation(reference, raw, "fusion_category")
         assert execution.receipt["body"]["outcome"] == expected
     return "C4 complete NF positive and inverse-character negative controls"
@@ -406,7 +407,7 @@ def _exercise_adapter_contract():
 def _subject(spec, artifact_id):
     raw = CI.canonical_bytes(spec)
     return (
-        CONTRACT.artifact_reference(
+        REFERENCE.build(
             artifact_id, "complete-exact-nfr-presentation@v1", raw),
         raw,
     )
@@ -431,7 +432,7 @@ def _exercise_real_verifier_gate():
     _reference, raw = batch.proposal(proposal_id)
     spec = CI.loads_exact_json(raw.decode("utf-8"))
     execution = VERIFICATION.verify_complete_presentation(batch, proposal_id)
-    CONTRACT.validate_verification_receipt(execution.receipt)
+    RECEIPT.validate_scoped(execution.receipt)
     assert execution.receipt["body"]["outcome"] == "PROVED"
 
     negative = copy.deepcopy(spec)
@@ -442,7 +443,7 @@ def _exercise_real_verifier_gate():
         negative, "braided-ty-v4-focused-negative-control")
     negative_execution = CLOSED.execute_closed_presentation(
         negative_reference, negative_raw, "braided_fusion_category", scalar_only=True)
-    CONTRACT.validate_verification_receipt(negative_execution.receipt)
+    RECEIPT.validate_scoped(negative_execution.receipt)
     assert negative_execution.receipt["body"]["outcome"] == "DISPROVED"
     return "independent positive and single-R-sign negative exact gates"
 

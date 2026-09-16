@@ -12,7 +12,7 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_closure_test import archive_quotient_fixture
 import closed_artifact_closure as CLOSURE
 from autotqft.verification.receipt import ReceiptEvidence
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from solver_verifier_contract_test import changed_kernel_evidence
 from autotqft.verification import closed_object as OBJECT
@@ -73,7 +73,7 @@ def main():
         "multiplicity_free": True,
     }
     subject_raw = CI.canonical_bytes(rank_one)
-    subject = CONTRACT.artifact_reference(
+    subject = REFERENCE.build(
         "scalar-c8-rank-one", presentation_profile, subject_raw)
     request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
@@ -155,7 +155,7 @@ def main():
         COVERAGE.execute_family_coverage(
             resolved_input, witness_bytes_by_logical_name={}))
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verification_scope"] == "declared_solution_family"
@@ -292,7 +292,7 @@ def main():
     negative_document["cat"] = "malformed-c8-control"
     negative_document["unrecognised"] = ["malformed-token"]
     negative_raw = CI.canonical_bytes(negative_document)
-    negative_subject = CONTRACT.artifact_reference(
+    negative_subject = REFERENCE.build(
         "scalar-c8-rank-one-negative", presentation_profile, negative_raw)
     object_body = object_receipt["body"]
     negative_receipt = RECEIPT.build_primary(

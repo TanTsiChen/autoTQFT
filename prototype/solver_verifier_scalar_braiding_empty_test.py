@@ -13,7 +13,8 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
@@ -47,7 +48,7 @@ def _persist_candidate(directory, candidate, witnesses):
 
 def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
     parent_receipt = parent_execution.receipt
-    parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
+    parent_receipt_reference = RECEIPT.document_reference(parent_receipt, primary_only=False)
     request = COMPLETION.build_request(
         query_kind="propose_empty_domain_certificate",
         target_profile="braided-fusion-category-validity@v1",
@@ -110,14 +111,14 @@ def main():
     parent_document = CI.loads_exact_json(parent_raw.decode("utf-8"))
     coverage = CI.loads_exact_json(coverage_raw.decode("utf-8"))
     assert CI.canonical_bytes(parent_document) == parent_raw
-    parent_reference = CONTRACT.artifact_reference(
+    parent_reference = REFERENCE.build(
         "scalar-braiding-empty-vec-s3-f-parent",
         "complete-exact-nf-presentation@v1", parent_raw)
     parent_execution = OBJECT.execute_closed_presentation(
         parent_reference, parent_raw, "fusion_category")
     parent_receipt = parent_execution.receipt
     assert parent_receipt["body"]["outcome"] == "PROVED"
-    parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
+    parent_receipt_reference = RECEIPT.document_reference(parent_receipt, primary_only=False)
     assert coverage["dim"] == -1
     assert coverage["vdim"] == 0
     assert coverage["extracted"] == 0
@@ -132,7 +133,7 @@ def main():
         request, bundle, parent_execution, candidate,
         witness_bytes_by_logical_name={logical_name: witness_raw})
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verification_scope"] == "declared_empty_locus"
@@ -222,7 +223,7 @@ def main():
     assert postarchive_execution.receipt["body"]["subject"][
         "artifact_schema"] == DOMAIN.EMPTY_SCHEMA
     assert execution.receipt["body"]["subject"]["artifact_schema"] == (
-        CONTRACT.BUNDLE_SCHEMA)
+        COMPLETION.BUNDLE_SCHEMA)
     rejects(
         lambda: DOMAIN.build_empty_solution_domain_input(
             enumeration_request, enumeration_bundle, parent_execution,
@@ -307,7 +308,7 @@ def main():
         n_only["F"] = {}
         n_only["R"] = {}
         n_raw = CI.canonical_bytes(n_only)
-        n_reference = CONTRACT.artifact_reference(
+        n_reference = REFERENCE.build(
             "causal-empty-vec-s3-n",
             "complete-exact-n-presentation@v1", n_raw)
         producer_output = {

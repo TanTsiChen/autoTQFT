@@ -6,7 +6,8 @@ import pickle
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 
@@ -23,7 +24,7 @@ def rejects(action, label):
 
 
 def _reference(name, raw):
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         name, "complete-exact-nfr-presentation@v1", raw)
 
 
@@ -96,7 +97,7 @@ def _assembly_roundtrip(parent, execution):
     rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))),
             "repeated batch evidence identity")
     rejects(lambda: rebuild(batch_evidence=(
-        CONTRACT.artifact_reference("assembly-batch", "test-batch@v1", b"{}"),
+        REFERENCE.build("assembly-batch", "test-batch@v1", b"{}"),
         b"changed")), "batch evidence bytes outside their reference")
 
 
@@ -111,7 +112,7 @@ def main():
     fusion["R"] = {}
     fusion_raw = CI.canonical_bytes(fusion)
     braided_raw = CI.canonical_bytes(braided)
-    fusion_reference = CONTRACT.artifact_reference(
+    fusion_reference = REFERENCE.build(
         "parent-dependent-z3-fusion-parent",
         "complete-exact-nf-presentation@v1", fusion_raw)
     braided_reference = _reference(
@@ -134,7 +135,7 @@ def main():
     parent_with_r = copy.deepcopy(fusion)
     parent_with_r["R"] = copy.deepcopy(braided["R"])
     parent_with_r_raw = CI.canonical_bytes(parent_with_r)
-    parent_with_r_reference = CONTRACT.artifact_reference(
+    parent_with_r_reference = REFERENCE.build(
         "parent-dependent-z3-fusion-parent-with-r",
         "complete-exact-nf-presentation@v1", parent_with_r_raw)
     parent_with_r_execution = OBJECT.execute_closed_presentation(
@@ -148,7 +149,7 @@ def main():
     execution = CHILD.execute_braided_child_presentation(
         parent, braided_reference, braided_raw)
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verifier_role"] == "dependent_exact"

@@ -14,7 +14,8 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
 import causal_discovery_bounded_multi_n_runner_core as COHORT
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 
 RANK4 = COHORT.BoundedCohortRunner(4)
 
@@ -68,7 +69,7 @@ def _production_adapter_controls():
     ring = {"input_reference": _reference("production-adapter-N")}
     adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
     state = {"intent": {"body": {"input_artifacts": [parent.reference,
-                                                   CONTRACT.document_reference(parent.receipt)]}}}
+                                                   RECEIPT.document_reference(parent.receipt, primary_only=False)]}}}
     with patch.object(RESUME, "_validate_complete_join"), \
             patch.object(RESUME.RANK4, "_validate_archive_state", return_value=state) as reopened:
         adapter.validate_ring(Path("fixture"), complete, {}, ring)
@@ -96,7 +97,7 @@ def _production_adapter_controls():
 
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
     raw = CI.canonical_bytes({"name": name})
-    return CONTRACT.artifact_reference(name, schema, raw)
+    return REFERENCE.build(name, schema, raw)
 
 
 def _bindings(suffix="base"):
@@ -151,7 +152,7 @@ class _FakeAdapter:
         RESUME.EVIDENCE_FILES.fsync_directory(os.fspath(attempt / "terminal"))
         session_raw = CI.canonical_bytes({
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
-        session = CONTRACT.artifact_reference(
+        session = REFERENCE.build(
             "synthetic-session-" + ring_id,
             COHORT.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
         ring_run = {

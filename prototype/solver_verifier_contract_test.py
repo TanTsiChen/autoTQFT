@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import local_batch as CHILD
@@ -24,7 +24,7 @@ def rejects(action, label):
 
 
 def _reference(name, schema="test-artifact@v1"):
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         name, schema, ("exact-bytes:" + name).encode("utf-8"))
 
 
@@ -65,18 +65,22 @@ def _certificate(kind, name):
 def mint_document_body(schema, body):
     """Hash-consistent adversarial bytes; this helper never validates a claim."""
     exact = CI.loads_exact_json(CI.canonical_json(body))
-    field, prefix = CONTRACT._ID_FIELDS[schema]
+    field, prefix = {
+        COMPLETION.REQUEST_SCHEMA: ("request_id", "solver-request-sha256-"),
+        COMPLETION.BUNDLE_SCHEMA: ("bundle_id", "solver-proposal-bundle-sha256-"),
+        RECEIPT.SCHEMA: ("receipt_id", "verification-receipt-sha256-"),
+    }[schema]
     digest = hashlib.sha256(CI.canonical_bytes([
         "autotqft-scientific-execution-contract@v1", schema, exact])).hexdigest()
-    return {"schema": schema, "canonicalizer": CONTRACT.CANONICALIZER,
-            "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+    return {"schema": schema, "canonicalizer": CI.CANONICALIZER,
+            "digest_algorithm": CI.DIGEST_ALGORITHM,
             field: prefix + digest, "body": exact}
 
 
 def _remint(document, mutation, refresh_reuse_key=False):
     body = copy.deepcopy(document["body"])
     mutation(body)
-    if refresh_reuse_key and document["schema"] == CONTRACT.RECEIPT_SCHEMA:
+    if refresh_reuse_key and document["schema"] == RECEIPT.SCHEMA:
         body["reuse_key"] = RECEIPT.reuse_key(body)
     return mint_document_body(document["schema"], body)
 
@@ -84,10 +88,10 @@ def _remint(document, mutation, refresh_reuse_key=False):
 def changed_kernel_evidence(execution, schema, mutation):
     """Adversarial, hash-consistent evidence; never a scientific result."""
     receipt = execution.receipt
-    kernel = CONTRACT.recorded_kernel(receipt, execution.artifact_bytes, schema=schema)
+    kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=schema)
     mutation(kernel)
     raw = CI.canonical_bytes(kernel)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "mutated-kernel-sha256-" + hashlib.sha256(raw).hexdigest(), schema, raw)
     def change(body):
         for row in body["execution_trace"]:
@@ -232,19 +236,23 @@ def main():
         b'{"schema":"scientific-solver-request@v1-candidate",' +
         raw_request[1:])
     rejects(
-        lambda: CONTRACT.loads_exact_document(duplicate_key),
+        lambda: COMPLETION.loads_exact_document(duplicate_key),
         "duplicate JSON key")
     float_request = raw_request.replace(
         b'"worker_count":1', b'"worker_count":1.0')
     assert float_request != raw_request
     rejects(
-        lambda: CONTRACT.loads_exact_document(float_request),
+        lambda: COMPLETION.loads_exact_document(float_request),
         "floating-point operational value")
     rejects(
-        lambda: CONTRACT.loads_exact_document(
+        lambda: COMPLETION.loads_exact_document(
             json.dumps(request, indent=2).encode("utf-8")),
         "noncanonical persisted bytes")
-    assert CONTRACT.loads_exact_document(raw_request) == request
+    assert COMPLETION.loads_exact_document(raw_request) == request
+    for value in (None, [], True, 1, "not a document"):
+        rejects(lambda: COMPLETION.document_reference(value), "nonobject request reference")
+        rejects(lambda: COMPLETION.loads_exact_document(CI.canonical_bytes(value)),
+                "nonobject completion document")
 
     # Three complete materializations become two proposals plus one exact
     # byte-duplicate origin; all remain visible without category merging.
@@ -368,13 +376,19 @@ def main():
     # stop on an exact counterexample but cannot solve, enumerate, or cross
     # into equivalence/set/state work.
     primary = _primary_receipt()
-    CONTRACT.validate_verification_receipt(primary)
+    RECEIPT.validate_scoped(primary)
     assert not hasattr(RECEIPT, "build_verification_receipt")
     assert not hasattr(RECEIPT, "build_scoped")
     assert RECEIPT.validate(primary) == primary
     fresh_historical = _remint(
         primary, lambda body: body.__setitem__("fresh_process", True), True)
-    assert CONTRACT.validate_verification_receipt(fresh_historical) == fresh_historical
+    assert RECEIPT.validate_scoped(fresh_historical) == fresh_historical
+    for reader, value in ((RECEIPT.document_reference, fresh_historical),
+                          (RECEIPT.loads_exact_document, CI.canonical_bytes(fresh_historical))):
+        rejects(lambda: reader(value), "historical scope entered the primary-only default")
+        assert reader(value, primary_only=False)
+        for invalid in (None, 0, "false"):
+            rejects(lambda: reader(value, primary_only=invalid), "nonboolean receipt scope")
     rejects(lambda: RECEIPT.validate(fresh_historical),
             "generic receipt consolidation broadened the primary-only receiver")
     assert primary["body"]["outcome"] == "PROVED"
@@ -382,12 +396,12 @@ def main():
     assert primary["body"]["product_authority"] is False
 
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body.__setitem__("solver_invoked", True))),
         "single-object verifier invoked a solver")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body["predicate_plan"].__setitem__(
                 1, {
@@ -398,18 +412,18 @@ def main():
                 }))),
         "expensive predicate before cheaper prerequisites")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body["execution_trace"].pop())),
         "positive receipt with a partial execution trace")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body["execution_trace"][1].__setitem__(
                 "predicate_id", "pentagon"))),
         "trace skipped a cheap exact predicate")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body["predicate_plan"].append({
                 "predicate_id": "quotient",
@@ -419,13 +433,13 @@ def main():
             }))),
         "single-object verifier crossed into equivalence")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body["subject"].__setitem__(
                 "path", "machine-local/presentation.json"))),
         "receipt persisted a locator")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body.__setitem__(
                 "reuse_collision_policy", "sha256_address_is_equality"))),
@@ -474,7 +488,7 @@ def main():
         execution_trace=child_trace,
         outcome="PROVED",
         fresh_process=True)
-    CONTRACT.validate_verification_receipt(child)
+    RECEIPT.validate_scoped(child)
     assert child["body"]["verifier_role"] == "dependent_exact"
     assert child["body"]["parent_receipt_ids"] == [primary["receipt_id"]]
     assert child["body"]["independent_from_parent"] is False
@@ -494,7 +508,7 @@ def main():
             outcome="PROVED"),
         "dependent child without a parent receipt")
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             child,
             lambda body: body.__setitem__(
                 "independent_from_parent", True),
@@ -517,9 +531,9 @@ def main():
                 },
             ])),
         refresh_reuse_key=True)
-    CONTRACT.validate_verification_receipt(disproved)
+    RECEIPT.validate_scoped(disproved)
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             disproved,
             lambda body: body["execution_trace"].append({
                 "predicate_id": "local_blocks",
@@ -545,7 +559,7 @@ def main():
                         "exact-input-disposition@v1")],
                 }])),
             refresh_reuse_key=True)
-        CONTRACT.validate_verification_receipt(input_disposition)
+        RECEIPT.validate_scoped(input_disposition)
 
     # Independent evidence must name a different implementation and a bound
     # primary receipt. A repeated implementation cannot masquerade as E3.
@@ -566,9 +580,9 @@ def main():
         outcome="PROVED",
     )
     assert independent["body"]["fresh_process"] is True
-    CONTRACT.validate_verification_receipt(independent)
+    RECEIPT.validate_scoped(independent)
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             independent,
             lambda body: body.__setitem__("fresh_process", False),
             refresh_reuse_key=True)),
@@ -628,7 +642,7 @@ def main():
         execution_trace=assurance_trace,
         outcome="PROVED",
     )
-    CONTRACT.validate_verification_receipt(assurance)
+    RECEIPT.validate_scoped(assurance)
     rejects(
         lambda: RECEIPT.build_assurance_composite_receipt(
             subject=subject,
@@ -711,7 +725,7 @@ def main():
         predicate_plan=family_plan,
         execution_trace=positive_trace(family_plan, "family"),
         outcome="PROVED")
-    CONTRACT.validate_verification_receipt(family)
+    RECEIPT.validate_scoped(family)
     # One frozen byte container replaces profile-specific copies, not any
     # proposition or proof check. Returned dictionaries are detached; nothing
     # may mutate a stored receipt or hide a collision, even for empty bytes.
@@ -782,18 +796,18 @@ def main():
     kernel_schema = "test-family-kernel@v1"
     kernel = {"schema": kernel_schema, "outcome": "PROVED"}
     raw = CI.canonical_bytes(kernel)
-    ref = CONTRACT.artifact_reference("test-family-kernel", kernel_schema, raw)
+    ref = REFERENCE.build("test-family-kernel", kernel_schema, raw)
     recorded = _remint(family, lambda body:
         body["execution_trace"][-1]["evidence_artifacts"].append(ref))
     joined = ReceiptEvidence(recorded, [(ref["artifact_id"], raw)])
-    assert CONTRACT.recorded_kernel(recorded, joined.artifact_bytes, schema=kernel_schema) == kernel
+    assert RECEIPT.recorded_kernel(recorded, joined.artifact_bytes, schema=kernel_schema) == kernel
     wrong = changed_kernel_evidence(joined, kernel_schema,
         lambda value: value.update(outcome="UNRESOLVED"))
-    rejects(lambda: CONTRACT.recorded_kernel(wrong.receipt, wrong.artifact_bytes,
+    rejects(lambda: RECEIPT.recorded_kernel(wrong.receipt, wrong.artifact_bytes,
         schema=kernel_schema), "a positive receipt hiding an unresolved kernel")
-    rejects(lambda: CONTRACT.recorded_kernel(family, evidence.artifact_bytes,
+    rejects(lambda: RECEIPT.recorded_kernel(family, evidence.artifact_bytes,
         schema=kernel_schema), "missing selected kernel")
-    rejects(lambda: CONTRACT.recorded_kernel(recorded, lambda _: b"{}",
+    rejects(lambda: RECEIPT.recorded_kernel(recorded, lambda _: b"{}",
         schema=kernel_schema), "changed kernel bytes")
     rejects(
         lambda: RECEIPT.build_set_certificate_receipt(
@@ -840,7 +854,7 @@ def main():
         predicate_plan=pair_plan,
         execution_trace=positive_trace(pair_plan, "pair"),
         outcome="PROVED")
-    CONTRACT.validate_verification_receipt(pair)
+    RECEIPT.validate_scoped(pair)
     rejects(
         lambda: RECEIPT.build_equivalence_certificate_receipt(
             verification_scope="exact_presentation_pair",
@@ -878,7 +892,7 @@ def main():
         predicate_plan=quotient_plan,
         execution_trace=positive_trace(quotient_plan, "quotient"),
         outcome="PROVED")
-    CONTRACT.validate_verification_receipt(quotient)
+    RECEIPT.validate_scoped(quotient)
     rejects(
         lambda: RECEIPT.build_equivalence_certificate_receipt(
             verification_scope="global_presentation_quotient",
@@ -958,7 +972,7 @@ def main():
     assert RECEIPT.reuse_key(primary["body"]) == primary[
         "body"]["reuse_key"]
     rejects(
-        lambda: CONTRACT.validate_verification_receipt(_remint(
+        lambda: RECEIPT.validate_scoped(_remint(
             primary,
             lambda body: body.__setitem__(
                 "verification_route_profile", "changed-route@v1"))),

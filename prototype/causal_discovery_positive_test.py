@@ -16,7 +16,7 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 def _vec_z2():
@@ -56,7 +56,7 @@ def main():
         raw = CI.canonical_bytes(_vec_z2())
         assert CI.loads_exact_json(raw.decode("utf-8")) == _vec_z2()
         digest = hashlib.sha256(raw).hexdigest()
-        reference = CONTRACT.artifact_reference(
+        reference = REFERENCE.build(
             "causal-discovery-input-sha256-" + digest,
             "complete-exact-n-presentation@v1", raw)
         base = os.path.join(root, "output", "causal_attempts")

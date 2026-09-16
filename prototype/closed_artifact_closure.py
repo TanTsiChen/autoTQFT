@@ -19,7 +19,7 @@ from types import MappingProxyType
 import jsonschema
 
 from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 PROFILE_REGISTRY_SCHEMA = "closed-artifact-profile-registry@v1-candidate"
@@ -164,8 +164,8 @@ def _mint_registry_document(body):
     exact = _copy_exact(body)
     return {
         "schema": PROFILE_REGISTRY_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "registry_id": _REGISTRY_PREFIX + _document_digest(
             _REGISTRY_TAG, PROFILE_REGISTRY_SCHEMA, exact),
         "body": exact,
@@ -176,8 +176,8 @@ def _mint_manifest_document(body):
     exact = _copy_exact(body)
     return {
         "schema": MANIFEST_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "manifest_id": _MANIFEST_PREFIX + _document_digest(
             _MANIFEST_TAG, MANIFEST_SCHEMA, exact),
         "body": exact,
@@ -186,7 +186,7 @@ def _mint_manifest_document(body):
 
 def _validate_reference(reference):
     try:
-        CONTRACT.validate_artifact_reference(reference)
+        REFERENCE.validate(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise ArtifactClosureRejected(
             "closure contains an invalid compact artifact reference") from exc
@@ -354,7 +354,7 @@ def compile_candidate_profile_registry(profiles):
     document = _mint_registry_document(body)
     validate_profile_registry(document)
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         document["registry_id"], PROFILE_REGISTRY_SCHEMA, raw)
     descriptor_map = {
         row["artifact_schema"]: _copy_exact(row) for row in descriptors}
@@ -704,7 +704,7 @@ def _build_closure(root_references, artifact_assignments, registry):
     body = {
         "activation": "proposal-only",
         "authority": MANIFEST_AUTHORITY,
-        "reference_schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
+        "reference_schema": REFERENCE.SCHEMA,
         "profile_registry": registry.reference,
         "roots": roots,
         "artifact_index": references,
@@ -895,7 +895,7 @@ def manifest_reference(document):
     """Return a compact reference after full structural manifest validation."""
     validate_closure_manifest(document)
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["manifest_id"], MANIFEST_SCHEMA, raw)
 
 

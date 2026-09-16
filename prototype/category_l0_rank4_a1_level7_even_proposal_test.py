@@ -14,7 +14,7 @@ from autotqft.completion import quantum_group as A1
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import independent_scalar_c6 as C6
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 def _must_fail(action):
@@ -111,7 +111,7 @@ def main():
         A1.generate_primary = original_generate
 
     raw = CI.canonical_bytes(spec)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "r4-a1-even-control-sha256-" + hashlib.sha256(raw).hexdigest(),
         "spec@v3", raw)
     execution = OBJECT.execute_closed_presentation(

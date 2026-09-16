@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 
 import db_schema
-import solver_verifier_contract as contract
+from autotqft.evidence import reference as REFERENCE
 
 
 HERE = Path(__file__).resolve().parent
@@ -81,7 +81,7 @@ def _run_native(spec, root, environment):
     raw = canonical.canonical_bytes(spec)
     specpath = outdir / "input.json"
     specpath.write_bytes(raw)
-    reference = contract.artifact_reference(
+    reference = REFERENCE.build(
         "nocat-input-sha256-" + hashlib.sha256(raw).hexdigest(), spec["schema"], raw, "application/json")
     common = dict(
         presentation_profile="complete-exact-scalar-presentation@v1",
@@ -126,7 +126,7 @@ def _read_bundle(attempt, stem, request):
             path = directory / name
             assert path.is_file() and not path.is_symlink() and path.parent == directory
             raw = path.read_bytes()
-            assert contract.artifact_reference(reference["artifact_id"], reference["artifact_schema"],
+            assert REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
                                                raw, reference["media_type"]) == reference
             if suffix == "proposals":
                 _load(path)

@@ -12,7 +12,8 @@ from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
 from autotqft.verification import local_batch as BRAIDED_CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
@@ -95,7 +96,7 @@ def main():
         "AUTOTQFT_C4_UNBOUNDED_FALLBACK": "1",
     })
     domain_raw = CI.canonical_bytes(_vec_z2())
-    domain_reference = CONTRACT.artifact_reference(
+    domain_reference = REFERENCE.build(
         "scalar-c8-vec-z2-domain",
         "exact-scalar-n-only-coordinate-domain@v1",
         domain_raw)
@@ -127,7 +128,7 @@ def main():
             raw = open(os.path.join(run_directory, row["spec"]), "rb").read()
             document = CI.loads_exact_json(raw.decode("utf-8"))
             assert CI.canonical_bytes(document) == raw
-            reference = CONTRACT.artifact_reference(
+            reference = REFERENCE.build(
                 "scalar-c8-vec-z2-f-sha256-" + hashlib.sha256(raw).hexdigest(),
                 presentation_profile,
                 raw)
@@ -222,7 +223,7 @@ def main():
                 witness_bytes_by_logical_name=witness_bytes,
                 environment=environment))
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         kernel_ids = [
             artifact_id for artifact_id in execution.artifact_ids
             if artifact_id.startswith("scalar-fusion-coverage-kernel-sha256-")]
@@ -255,7 +256,7 @@ def main():
             resolved_input, execution, quotient_candidate,
             environment=environment)
         quotient_receipt = quotient_execution.receipt
-        CONTRACT.validate_verification_receipt(quotient_receipt)
+        RECEIPT.validate_scoped(quotient_receipt)
         quotient_body = quotient_receipt["body"]
         assert quotient_body["outcome"] == "PROVED"
         assert quotient_body["verification_scope"] == (
@@ -335,8 +336,8 @@ def main():
             parent_execution = object_executions[
                 parent_reference["artifact_id"]]
             parent_receipt = parent_execution.receipt
-            parent_receipt_reference = CONTRACT.document_reference(
-                parent_receipt)
+            parent_receipt_reference = RECEIPT.document_reference(
+                parent_receipt, primary_only=False)
             r_request = COMPLETION.build_request(
                 query_kind="enumerate_declared_finite_solution_domain",
                 target_profile="braided-fusion-category-validity@v1",
@@ -359,7 +360,7 @@ def main():
                     os.path.join(run_directory, row["spec"]), "rb").read()
                 document = CI.loads_exact_json(raw.decode("utf-8"))
                 assert CI.canonical_bytes(document) == raw
-                reference = CONTRACT.artifact_reference(
+                reference = REFERENCE.build(
                     "scalar-c8-vec-z2-fr-sha256-" +
                     hashlib.sha256(raw).hexdigest(),
                     "complete-exact-nfr-presentation@v1", raw)

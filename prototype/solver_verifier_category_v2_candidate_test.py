@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import solver_verifier_category_v2_candidate as V2
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
@@ -59,7 +59,7 @@ def _artifact(name):
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         artifact_id, TEST_SCHEMA, raw)
     return reference, raw
 
@@ -342,7 +342,7 @@ def main():
                for row in pair_occurrences)
     assert all(
         isinstance(row.reference, dict) and
-        row.reference.get("schema") == CONTRACT.ARTIFACT_REFERENCE_SCHEMA
+        row.reference.get("schema") == REFERENCE.SCHEMA
         for row in pair_occurrences)
 
     print(
@@ -369,7 +369,7 @@ def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
         category_level="F", categorical_profile="fusion_category",
         mathematical_ruleset=V2.CYCLIC_THEOREM_RULESET,
         presentation=execution.receipt["body"]["subject"],
-        local_validity_evidence=CONTRACT.document_reference(execution.receipt))
+        local_validity_evidence=RECEIPT.document_reference(execution.receipt, primary_only=False))
         for _, execution in source_parents]
     scope = V2.build_selected_scope(members)
     assert len(members) >= 2
@@ -464,7 +464,7 @@ def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
         if nclasses > 1:
             # A fully consistent one-class graph still cannot make source-distinct
             # categories equivalent. The failure must be in the theorem consumer.
-            refs = {report["subject"]["artifact_id"]: CONTRACT.artifact_reference(
+            refs = {report["subject"]["artifact_id"]: REFERENCE.build(
                 "cyclic-source-parent-sha256-" + V2.hashlib.sha256(CI.canonical_bytes(report)).hexdigest(),
                 V2.SOURCE_PARENT.PROFILE, CI.canonical_bytes(report)) for report in checks}
             false_pairs = [V2.assemble_pair_disposition_candidate(members[0], member,
@@ -510,7 +510,7 @@ def _must_fail(callback):
 
 def _verified_root(parent, name, presentation):
     raw = CI.canonical_bytes(presentation)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "cyclic-near-group-complete-nf-sha256-" + hashlib.sha256(raw).hexdigest(),
         V2.COMPLETE_NF_SUBJECT_SCHEMA, raw)
     execution = OBJECT.execute_closed_presentation(
@@ -562,17 +562,17 @@ def _exercise_pair_family_join(result):
         result["pair"]["body"]["member_proposition_profile"], [dict(
             subject_reference=member["subject"],
             subject_bytes=result["raws"][member["subject"]["artifact_id"]],
-            receipt=CONTRACT.loads_exact_document(
-                result["raws"][member["parent_receipt"]["artifact_id"]]))])
+            receipt=RECEIPT.loads_exact_document(
+                result["raws"][member["parent_receipt"]["artifact_id"]], primary_only=False))])
     family_raw = CI.canonical_bytes(family)
-    family_ref = CONTRACT.artifact_reference(family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw)
+    family_ref = REFERENCE.build(family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw)
     pair = copy.deepcopy(result["pair"])
     old_family_ref = pair["body"]["frozen_parent_family"]
     pair["body"]["frozen_parent_family"] = family_ref
     pair["pair_id"] = PAIR._pair_id(pair["body"])
     pair_raw = CI.canonical_bytes(pair)
     PAIR.loads_exact_presentation_pair(pair_raw)
-    pair_ref = CONTRACT.artifact_reference(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw)
+    pair_ref = REFERENCE.build(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw)
     kernel = copy.deepcopy(result["kernel"])
     kernel["evidence"].update(PAIR.matrix_parent_evidence(pair))
     kernel_ref, kernel_raw = PAIR._matrix_kernel_reference(kernel)
@@ -595,7 +595,7 @@ def _exercise_pair_family_join(result):
         raws[ref["artifact_id"]] = raw
     forged = ReceiptEvidence(receipt, raws.items())
     options = dict(julia_bin="unused", julia_project="unused")
-    parent = CONTRACT.loads_exact_document(raws[member["parent_receipt"]["artifact_id"]])
+    parent = RECEIPT.loads_exact_document(raws[member["parent_receipt"]["artifact_id"]], primary_only=False)
     unrelated = ReceiptEvidence(parent, raws.items())
     with patch.object(PAIR, "replay_proved_pair",
                       side_effect=AssertionError("non-pair reached exact replay")):
@@ -719,7 +719,7 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
     for name, value in (("genuine", execution),
                         ("contradictory", _contradictory_execution(execution))):
         receipt = value.receipt
-        reference = CONTRACT.document_reference(receipt)
+        reference = RECEIPT.document_reference(receipt, primary_only=False)
         subject = V2.unclassified_comparison_subject(
             category_level="F", categorical_profile="fusion_category",
             mathematical_ruleset="equivalence@v2",
@@ -1058,7 +1058,7 @@ def native_partition_controls():
         _must_fail(lambda: _pair_inputs(left_root, left_root))
         incomplete = dict(result["raws"])
         parent_receipt = result["pair"]["body"]["members"][0]["parent_receipt"]
-        recorded = CONTRACT.loads_exact_document(incomplete[parent_receipt["artifact_id"]])
+        recorded = RECEIPT.loads_exact_document(incomplete[parent_receipt["artifact_id"]], primary_only=False)
         object_kernel = next(ref for ref in RECEIPT.artifact_references(recorded).values()
                              if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
         incomplete.pop(object_kernel["artifact_id"])

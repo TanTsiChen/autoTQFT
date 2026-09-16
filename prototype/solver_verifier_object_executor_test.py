@@ -11,7 +11,7 @@ import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as EXECUTOR
@@ -63,7 +63,7 @@ def _exercise_python_scalar():
     # unused Julia installation. This does not replace the independent C6 run.
     with mock.patch("subprocess.Popen", side_effect=AssertionError("Python primary launched a process")), \
             tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary:
-        reference = CONTRACT.artifact_reference("python-primary-input", "spec@v3", raw)
+        reference = REFERENCE.build("python-primary-input", "spec@v3", raw)
         execution = EXECUTOR.execute_closed_presentation(
             reference, raw, "braided_fusion_category", environment={}, scalar_only=True)
         assert execution.receipt["body"]["outcome"] == "PROVED"
@@ -375,7 +375,7 @@ def main():
     document = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
     document["cat"] = "typed-closed-object-z3-control"
     subject_raw = CI.canonical_bytes(document)
-    subject = CONTRACT.artifact_reference(
+    subject = REFERENCE.build(
         "typed-closed-object-z3", "complete-exact-nfr-presentation@v1",
         subject_raw)
 
@@ -404,7 +404,7 @@ def main():
         execution = EXECUTOR.execute_closed_presentation(
             subject, subject_raw, "braided_fusion_category")
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["verification_scope"] == "one_closed_presentation"
         assert body["verifier_role"] == "primary_exact"
@@ -454,7 +454,7 @@ def main():
                 body["component_closure"] +
                 [kernel_reference]):
             raw = execution.artifact_bytes(reference["artifact_id"])
-            assert CONTRACT.artifact_reference(
+            assert REFERENCE.build(
                 reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"]) == reference
         rejects(

@@ -32,7 +32,8 @@ import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_proposal_adapters as PROPOSAL_ADAPTER
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 
 
 def verification_invocation_profile(
@@ -148,12 +149,12 @@ def _expected_archive_binding(summary, row):
     return {
         "attempt_id": summary["attempt_id"],
         "terminal": _copy_exact(summary["terminal_reference"]),
-        "selection_qualification": CONTRACT.artifact_reference(
+        "selection_qualification": REFERENCE.build(
             qualification["qualification_id"],
             ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
             qualification_raw),
         "presentation": _copy_exact(row["proposal_reference"]),
-        "receipt": CONTRACT.document_reference(row["receipt"]),
+        "receipt": RECEIPT.document_reference(row["receipt"], primary_only=False),
     }
 
 
@@ -280,7 +281,7 @@ class BoundedCohortRunner:
                 f"bounded rank-{self.rank} source binding is unavailable") from exc
         prefix = "bounded-rank2-pilot-source-sha256-" if self.rank == 2 else (
             f"bounded-rank{self.rank}-source-sha256-")
-        return CONTRACT.artifact_reference(prefix + _sha256(raw), schema, raw), raw
+        return REFERENCE.build(prefix + _sha256(raw), schema, raw), raw
 
     def _ring_spec(self, ring_id, record, categorical_rank=None):
         categorical_rank = self.rank if categorical_rank is None else categorical_rank
@@ -470,11 +471,11 @@ class BoundedCohortRunner:
                     "canon_position": position,
                     "rank_file": relative,
                     "rank_file_reference": _copy_exact(rank_reference),
-                    "source_record_reference": CONTRACT.artifact_reference(
+                    "source_record_reference": REFERENCE.build(
                         "bounded-rank2-pilot-l0-record-sha256-" +
                         _sha256(record_raw), "l0-accepted-ring@v1", record_raw),
                     "input_spec": spec,
-                    "input_reference": CONTRACT.artifact_reference(
+                    "input_reference": REFERENCE.build(
                         "bounded-rank2-pilot-input-sha256-" + _sha256(spec_raw),
                         "complete-exact-n-presentation@v1", spec_raw),
                 })
@@ -537,11 +538,11 @@ class BoundedCohortRunner:
                 "canon_position": row["canon_position"],
                 "rank_file": rank_relative,
                 "rank_file_reference": _copy_exact(rank_reference),
-                "source_record_reference": CONTRACT.artifact_reference(
+                "source_record_reference": REFERENCE.build(
                     f"bounded-rank{self.rank}-l0-record-sha256-" + _sha256(record_raw),
                     row["source_record_schema"], record_raw),
                 "input_spec": spec,
-                "input_reference": CONTRACT.artifact_reference(
+                "input_reference": REFERENCE.build(
                     f"bounded-rank{self.rank}-input-sha256-" + _sha256(spec_raw),
                     "complete-exact-n-presentation@v1", spec_raw),
             })
@@ -575,7 +576,7 @@ class BoundedCohortRunner:
 
     def _session_binding(self, proposer):
         try:
-            return CONTRACT.artifact_reference(
+            return REFERENCE.build(
                 proposer.session_id, PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA,
                 proposer.snapshot_manifest_raw)
         except (AttributeError, KeyError, TypeError, ValueError) as exc:
@@ -856,7 +857,7 @@ class BoundedCohortRunner:
 
     def _reference_matches(self, reference, raw: bytes, label: str) -> None:
         try:
-            expected = CONTRACT.artifact_reference(
+            expected = REFERENCE.build(
                 reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"])
         except (KeyError, TypeError, ValueError) as exc:
@@ -1010,7 +1011,7 @@ class BoundedCohortRunner:
                         row["request_ordinal"], session_binding)
                     expected_inputs = [
                         row["parent_proposal_reference"],
-                        CONTRACT.document_reference(parent["receipt"]),
+                        RECEIPT.document_reference(parent["receipt"], primary_only=False),
                     ]
                     if state["intent"]["body"]["input_artifacts"] != expected_inputs:
                         raise BoundedCohortRejected(
@@ -1090,7 +1091,7 @@ class BoundedCohortRunner:
 
     def _validity_reference(self, document):
         raw = _canonical_bytes(document)
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             document["validity_freeze_id"], self.validity_schema, raw)
 
     def _validate_identity_document(self, document):

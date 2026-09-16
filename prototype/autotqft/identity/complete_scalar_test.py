@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from autotqft.evidence.matrix_artifact import F as F
 from autotqft.evidence import matrix_artifact_test as FIX
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as IDENTITY
@@ -69,7 +69,7 @@ def fusion_cases():
 
 def verified_identity(name, spec):
     raw = CI.canonical_bytes(spec)
-    reference = CONTRACT.artifact_reference(name, "complete-exact-nf-presentation@v1", raw)
+    reference = REFERENCE.build(name, "complete-exact-nf-presentation@v1", raw)
     execution = OBJECT.execute_closed_presentation(reference, raw, "fusion_category")
     if execution.receipt["body"]["outcome"] != "PROVED":
         raise ValueError("complete N/F validity was not proved")
@@ -220,7 +220,7 @@ def check_phase_backend():
     parent_identity = None
     for index, spec in enumerate(cases):
         raw = CI.canonical_bytes(spec)
-        reference = CONTRACT.artifact_reference("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
+        reference = REFERENCE.build("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
         proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
         assert proof.receipt["body"]["outcome"] == "PROVED"
         phase = IDENTITY._python_kernel(spec)
@@ -243,7 +243,7 @@ def check_phase_backend():
     zero = copy.deepcopy(parent)
     zero["F"][next(iter(zero["F"]))] = FIX._rat(0)
     raw = CI.canonical_bytes(zero)
-    reference = CONTRACT.artifact_reference("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
+    reference = REFERENCE.build("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
     assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category",
                                               scalar_only=True).receipt["body"]["outcome"] != "PROVED"
     outside = copy.deepcopy(parent)
@@ -315,7 +315,7 @@ def check_rational_backend():
         expected = None
         for variant, spec in enumerate((parent, changed)):
             raw = CI.canonical_bytes(spec)
-            reference = CONTRACT.artifact_reference("rational-%d-%d" % (order, variant),
+            reference = REFERENCE.build("rational-%d-%d" % (order, variant),
                                                      "complete-exact-nfr-presentation@v1", raw)
             proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
             assert proof.receipt["body"]["outcome"] == "PROVED"
@@ -364,7 +364,7 @@ def check_eisenstein_backend():
     expected = None
     for ordinal, spec in enumerate((parent, changed)):
         raw = CI.canonical_bytes(spec)
-        reference = CONTRACT.artifact_reference("eisenstein-%d" % ordinal, "spec@v3", raw)
+        reference = REFERENCE.build("eisenstein-%d" % ordinal, "spec@v3", raw)
         with patch("subprocess.Popen", side_effect=AssertionError("quadratic public execution invoked native")):
             proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
             assert proof.receipt["body"]["outcome"] == "PROVED"

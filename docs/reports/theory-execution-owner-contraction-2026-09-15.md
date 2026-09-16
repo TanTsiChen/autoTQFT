@@ -381,3 +381,50 @@ entry repair adds 62 classified lines and is not physical contraction. The
 small existing scripted-model JavaScript fixture also changes and is outside
 that inventory's source selection. Broader model usefulness, receiving-owner
 acceptance and whole P1-A/P1-R remain open.
+
+## Direct completion, receipt and reference owners
+
+Candidate `e1c18c9e` removes the flat `solver_verifier_contract.py` facade and
+updates every executable caller. Request/bundle handling belongs to
+`completion.contract`; scoped receipts and the recorded-kernel join belong to
+`verification.receipt`; byte/source references belong to `evidence.reference`.
+There is no replacement facade, format change or current-source check on a
+completed result. Strict primary receipt handling remains the default; the
+existing dependent, independent, set, equivalence and historical consumers
+request their scoped handling explicitly. Nonobject completion inputs and
+nonboolean scope selectors have adverse controls.
+
+The full four-quantifier/seven-role contract, domain, causal F-to-R, persistent,
+Python/native batch, scalar/matrix object, dependent-child and receipt-chain
+tests pass. Complete native pairs and selected-partition archives pass in
+104.29 seconds. G0/G1 passes in **313.94 seconds**, peak RSS
+**2,688,253,952 bytes**, zero swaps. No mathematical test or gate entry is
+removed. All five complete F/R/empty coverage and quotient controls pass in
+287.08 seconds, peak RSS 2,034,974,720 bytes. Their **10 complete kernel calls**
+preserve every mathematical domain, proposal, witness, returned kernel and
+candidate mathematical field.
+
+The first cross-version comparison incorrectly required newly produced receipt
+bytes to be identical after the recorded source-component closure changed.
+It therefore exits 1 after the five controls pass. Fresh parent/request/source
+references and their derived addresses differ; no full-receipt byte equality
+is claimed. Current tests still check exact causality and adverse evidence.
+The comparison instead checks the entire mathematical calls, not a sample or
+truncated equation set. This does not relax historical evidence bindings.
+
+All **16 original bounded projections /1,827,168 bytes** and the **266 original
+low-rank files** remain unchanged (16.83 seconds). The old external R4 audit
+script then fails to import the removed facade. A local read-only audit routes
+only those calls and the already retired frozen-family calls to their current
+owners, retaining every original assertion and refusing subprocess launches.
+All **15,974 original R4 files** and the complete ten-ring join remain unchanged
+(13.96 seconds): 71 N/F, 31 F classes, 38 F parents, 20 positive/18 empty R
+domains, 119 N/F/R and 55 F/R classes. No solver or R4 restart occurs.
+
+Logs and the nonpassing first attempts remain under
+`WORK/theory-contract-owner-Vb04G6Yv`; both computation/watch sessions are
+terminal. Net physical reduction is **one executable file /69 lines**;
+the retained controls and explicit direct imports are included in that count.
+The census is **560 files /251,587 lines**: 165 live /62,892;
+394 claim-scoped /188,578; one historical /117. This removes a real ownership
+detour, but is a small reduction and does not close the whole P1-R target.

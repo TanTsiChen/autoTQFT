@@ -21,7 +21,7 @@ from pathlib import Path
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar as SCALAR
@@ -75,7 +75,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/files.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/backends/julia_process.py",
-    "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
@@ -185,7 +184,7 @@ def validate_fusion_parent(parent_execution):
             "braided child requires a process-local fusion-parent execution")
     receipt = parent_execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError) as exc:
         raise BraidedChildRejected(
             "braided-child fusion-parent receipt is invalid") from exc
@@ -197,7 +196,7 @@ def validate_fusion_parent(parent_execution):
             body["outcome"] != "PROVED"):
         raise BraidedChildRejected(
             "braided child requires one exact positive fusion-category parent")
-    receipt_reference = CONTRACT.document_reference(receipt)
+    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     receipt_raw = parent_execution.artifact_bytes(receipt["receipt_id"])
     _validate_subject(
         receipt_reference, receipt_raw, "fusion-parent receipt",
@@ -257,7 +256,7 @@ def _child_implementation(rows):
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         implementation_id, CHILD_IMPLEMENTATION_SCHEMA, raw)
     closure = sorted(
         [row["artifact"] for row in rows],
@@ -448,7 +447,7 @@ def validate_braided_child_kernel(kernel):
 
 def _child_kernel_reference(kernel):
     raw = CI.canonical_bytes(kernel)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "braided-child-kernel-sha256-" + _sha256(raw),
         CHILD_KERNEL_SCHEMA, raw), raw
 
@@ -579,8 +578,8 @@ def execute_braided_child_presentation(
     if not isinstance(child_raw, bytes):
         raise BraidedChildRejected("braided-child subject bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(child_reference)
-        expected_child = CONTRACT.artifact_reference(
+        REFERENCE.validate(child_reference)
+        expected_child = REFERENCE.build(
             child_reference["artifact_id"],
             child_reference["artifact_schema"], child_raw,
             media_type=child_reference["media_type"])
@@ -646,7 +645,7 @@ def _implementation_snapshot(mode=None, *, python_exact=False):
                 "persistent local-verification component is unavailable") from exc
         sources[relative] = raw
         reference = (OBJECT.component_reference(relative, raw, batch=True)
-                     if mode in {"primary", "braided_child"} else CONTRACT.source_component_reference(
+                     if mode in {"primary", "braided_child"} else REFERENCE.source_component_reference(
                          relative, raw, profile=("braided-child" if mode == "standalone_child"
                                                        else "local-verification-campaign")))
         rows.append({"logical_name": relative, "artifact": reference})
@@ -690,13 +689,13 @@ def _implementation_snapshot(mode=None, *, python_exact=False):
         ])))
     document = {
         "schema": CAMPAIGN_IMPLEMENTATION_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "implementation_id": implementation_id,
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         implementation_id, CAMPAIGN_IMPLEMENTATION_SCHEMA, raw)
     closure = sorted(
         [row["artifact"] for row in rows],
@@ -708,8 +707,8 @@ def _validate_subject(reference, raw, label, *, error_type=LocalVerificationBatc
     if not isinstance(raw, bytes):
         raise error_type(label + " bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(reference)
-        expected = CONTRACT.artifact_reference(
+        REFERENCE.validate(reference)
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -968,13 +967,13 @@ def validate_kernel_batch(
 
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
 def _batch_reference(batch):
     raw = CI.canonical_bytes(batch)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "local-verification-batch-kernel-sha256-" + _sha256(raw),
         BATCH_SCHEMA, raw), raw
 
@@ -1373,7 +1372,7 @@ class LocalVerificationCampaignSession:
             self._poison(
                 "persistent exact worker emitted an invalid batch", exc)
         batch_raw = CI.canonical_bytes(batch)
-        batch_reference = CONTRACT.artifact_reference(
+        batch_reference = REFERENCE.build(
             "local-verification-campaign-batch-sha256-" +
             _sha256(batch_raw), CAMPAIGN_BATCH_SCHEMA, batch_raw)
         diagnostics = batch["diagnostics"]

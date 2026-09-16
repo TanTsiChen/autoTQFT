@@ -15,7 +15,8 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import closed_artifact_closure as CLOSURE
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_batch_archive_candidate as REPLAY
@@ -86,7 +87,7 @@ def category_output(mode, rows, detail="focused direct return"):
 def build_batch():
     parent = parent_spec()
     parent_raw = CI.canonical_bytes(parent)
-    parent_reference = CONTRACT.artifact_reference(
+    parent_reference = REFERENCE.build(
         "normal-return-batch-archive-n-parent",
         "complete-exact-n-presentation@v1", parent_raw)
     request = COMPLETION.build_request(
@@ -107,7 +108,7 @@ def build_batch():
         "fusion", rows, "focused A(o1,o2 duplicate) plus B(o3) archive return")
     ADAPTER.validate_category_output(output, "fusion", parent)
     output_raw = CI.canonical_bytes(output)
-    output_reference = CONTRACT.artifact_reference(
+    output_reference = REFERENCE.build(
         "category-producer-output-sha256-" + REPLAY._sha256(output_raw),
         ADAPTER.CATEGORY_OUTPUT_SCHEMA, output_raw)
     batch = COMPLETION.materialize_batch(
@@ -178,7 +179,7 @@ def owner_swapped_v1(batch):
     second["origin_ids"][0] = first_owner
     first["origin_ids"].sort()
     second["origin_ids"].sort()
-    bundle = mint_document_body(CONTRACT.BUNDLE_SCHEMA, bundle["body"])
+    bundle = mint_document_body(COMPLETION.BUNDLE_SCHEMA, bundle["body"])
     COMPLETION.validate_bundle(bundle, batch.request)
     return bundle
 
@@ -243,7 +244,7 @@ def no_normal_return(action, label):
 
 def reference(name, schema, document):
     raw = document if isinstance(document, bytes) else CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(name, schema, raw), raw
+    return REFERENCE.build(name, schema, raw), raw
 
 
 def rank_one_spec(cat):
@@ -396,7 +397,7 @@ def source_batch_controls(batch):
     parent_raw = artifacts[parent_ref["artifact_id"]]
     # Input references do not reserve the producer's namespace. A valid N
     # input with that prefix is not a second producer-return document.
-    prefixed_parent = CONTRACT.artifact_reference(
+    prefixed_parent = REFERENCE.build(
         "category-producer-output-sha256-" + REPLAY._sha256(parent_raw),
         parent_ref["artifact_schema"], parent_raw)
     with patch.object(ADAPTER, "_run_category_driver", return_value=(
@@ -532,7 +533,7 @@ def checked_native_batch(batch, lane, query, equivalence, *, certificate=False):
                 "admission_authority", "writer_authority", "product_authority"))
             for ref in [row["proposal_artifact"], *body["input_artifacts"], *body["producer_artifacts"]]:
                 raw = batch.artifact_bytes(ref["artifact_id"])
-                assert CONTRACT.artifact_reference(
+                assert REFERENCE.build(
                     ref["artifact_id"], ref["artifact_schema"], raw,
                     media_type=ref["media_type"]) == ref
             for ref in body["producer_artifacts"]:
@@ -828,7 +829,7 @@ def archive_controls():
     altered = copy.deepcopy(state)
     body = altered["v1_bundle"]["body"]
     body["execution_outcome"] = "UNSUPPORTED"
-    changed_v1 = mint_document_body(CONTRACT.BUNDLE_SCHEMA, body)
+    changed_v1 = mint_document_body(COMPLETION.BUNDLE_SCHEMA, body)
     COMPLETION.validate_bundle(changed_v1, state["request"])
     del altered["resolver"][state["v1_bundle"]["bundle_id"]]
     altered["v1_bundle"] = changed_v1
@@ -1015,7 +1016,7 @@ def build_cases():
     fusion_output = category_output("fusion", fusion_rows)
     ADAPTER.validate_category_output(fusion_output, "fusion", parent)
     fusion_output_raw = CI.canonical_bytes(fusion_output)
-    fusion_output_reference = CONTRACT.artifact_reference(
+    fusion_output_reference = REFERENCE.build(
         "category-producer-output-sha256-" +
         REPLAY._sha256(fusion_output_raw),
         REPLAY.CATEGORY_OUTPUT_SCHEMA, fusion_output_raw)
@@ -1032,7 +1033,7 @@ def build_cases():
     parent_receipt = {"fixture": "positive exact F parent receipt"}
     parent_receipt_reference, parent_receipt_raw = reference(
         "normal-return-replay-f-parent-receipt",
-        CONTRACT.RECEIPT_SCHEMA, parent_receipt)
+        RECEIPT.SCHEMA, parent_receipt)
     braiding_request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
@@ -1048,7 +1049,7 @@ def build_cases():
     ADAPTER.validate_category_output(
         braiding_output, "braiding", f_parent)
     braiding_output_raw = CI.canonical_bytes(braiding_output)
-    braiding_output_reference = CONTRACT.artifact_reference(
+    braiding_output_reference = REFERENCE.build(
         "category-producer-output-sha256-" +
         REPLAY._sha256(braiding_output_raw),
         REPLAY.CATEGORY_OUTPUT_SCHEMA, braiding_output_raw)
@@ -1076,7 +1077,7 @@ def build_cases():
         source_mode="synthetic_regression")
     primary = a1_primary_level_one()
     primary_raw = CI.canonical_bytes(primary)
-    primary_reference = CONTRACT.artifact_reference(
+    primary_reference = REFERENCE.build(
         "a1-primary-output-sha256-" + REPLAY._sha256(primary_raw),
         A1.PRIMARY_SCHEMA, primary_raw)
     a1_rows = [{
@@ -1239,7 +1240,7 @@ def invocation_controls(fusion, braiding):
 
     # A second normal return cannot be flattened into the single direct route.
     extra_raw = CI.canonical_bytes({"extra": "normal return"})
-    extra_reference = CONTRACT.artifact_reference(
+    extra_reference = REFERENCE.build(
         "extra-return-artifact", "solver-return-batch@v1", extra_raw)
     multi = copy.deepcopy(fusion["bundle"])
     invocations = multi["body"]["proposal_accounting"]["invocations"]
@@ -1271,7 +1272,7 @@ def invocation_controls(fusion, braiding):
     request = copy.deepcopy(fusion["request"])
     request["body"]["solver_route_profile"] = (
         "first-positive-scalar-pentagon-with-full-ideal-fallback@v1")
-    request = mint_document_body(CONTRACT.REQUEST_SCHEMA, request["body"])
+    request = mint_document_body(COMPLETION.REQUEST_SCHEMA, request["body"])
     first_positive = REPLAY._return_bundle(
         request, fusion["bundle"]["body"]["proposals"], fusion["return_reference"])
     replay_unsupported(lambda: REPLAY.replay_normal_return(
@@ -1287,7 +1288,7 @@ def return_artifact_controls(fusion, braiding):
         fusion["request"], fusion["bundle"], missing))
 
     # Two identities for one byte string cannot duplicate the direct return.
-    alias = CONTRACT.artifact_reference(
+    alias = REFERENCE.build(
         "aliased-category-return", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"])
     duplicate = copy.deepcopy(fusion["bundle"])
@@ -1303,10 +1304,10 @@ def return_artifact_controls(fusion, braiding):
     # A caller cannot split a direct producer document into several purported
     # return artifacts.
     midpoint = len(fusion["return_raw"]) // 2
-    left = CONTRACT.artifact_reference(
+    left = REFERENCE.build(
         "split-category-return-left", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"][:midpoint])
-    right = CONTRACT.artifact_reference(
+    right = REFERENCE.build(
         "split-category-return-right", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"][midpoint:])
     split = copy.deepcopy(fusion["bundle"])
@@ -1432,7 +1433,7 @@ def origin_and_proposal_controls(fusion):
 def cross_request_control(fusion):
     original_input = fusion["request"]["body"]["input_artifacts"][0]
     input_raw = fusion["artifacts"][original_input["artifact_id"]]
-    aliased_input = CONTRACT.artifact_reference(
+    aliased_input = REFERENCE.build(
         "cross-request-aliased-n-parent",
         original_input["artifact_schema"], input_raw)
     request = COMPLETION.build_request(
@@ -1466,7 +1467,7 @@ def a1_controls(a1):
         a1["artifacts"][parameter_reference["artifact_id"]].decode("utf-8"))
     parameter["coordinates"]["level"] = 2
     parameter_raw = CI.canonical_bytes(parameter)
-    wrong_parameter_reference = CONTRACT.artifact_reference(
+    wrong_parameter_reference = REFERENCE.build(
         "symmetry-parameter-sha256-" + REPLAY._sha256(parameter_raw),
         parameter_reference["artifact_schema"], parameter_raw)
     request = COMPLETION.build_request(
@@ -1490,7 +1491,7 @@ def a1_controls(a1):
     primary["level"] = 2
     primary["qfactorial_index_max"] = 5
     wrong_raw = CI.canonical_bytes(primary)
-    wrong_reference = CONTRACT.artifact_reference(
+    wrong_reference = REFERENCE.build(
         "a1-primary-output-sha256-" + REPLAY._sha256(wrong_raw),
         A1.PRIMARY_SCHEMA, wrong_raw)
     bundle = REPLAY._return_bundle(a1["request"], proposals, wrong_reference)

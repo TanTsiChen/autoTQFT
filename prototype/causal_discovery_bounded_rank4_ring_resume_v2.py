@@ -35,7 +35,8 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 
 RANK4 = COHORT.BoundedCohortRunner(4)
 
@@ -138,8 +139,8 @@ def _mint(schema: str, body: Mapping[str, Any]) -> dict[str, Any]:
     exact = _copy_exact(body)
     document = {
         "schema": schema,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         field: _document_id(schema, exact),
         "body": exact,
     }
@@ -179,7 +180,7 @@ def _document_reference(document: Mapping[str, Any]) -> dict[str, Any]:
     exact = _validate_document(document)
     field = _DOCUMENT_ID_FIELDS[exact["schema"]][0]
     raw = CI.canonical_bytes(exact)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         exact[field], exact["schema"], raw)
 
 
@@ -899,7 +900,7 @@ class _ProductionAdapter:
                     session)
                 if state["intent"]["body"]["input_artifacts"] != [
                         row["parent_proposal_reference"],
-                        CONTRACT.document_reference(parent["receipt"])]:
+                        RECEIPT.document_reference(parent["receipt"], primary_only=False)]:
                     raise ValueError("R request changed its F parent")
                 expected_ordinal += 1
         except (KeyError, TypeError, ValueError) as exc:
@@ -1004,7 +1005,7 @@ def _file_bindings(repo: str, relatives) -> list[dict[str, Any]]:
 
 def _runtime_reference(document):
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["attestation_id"], RUNTIME.SCHEMA, raw)
 
 

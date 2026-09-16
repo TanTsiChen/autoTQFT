@@ -342,9 +342,9 @@ class ValidatedCurrentIdentityRegistry:
     @property
     def artifact_reference(self):
         """Bind the exact flat file bytes for Runtime/package consumers."""
-        import solver_verifier_contract as CONTRACT
+        from autotqft.evidence import reference as REFERENCE
 
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             ARTIFACT_ID_PREFIX + self.registry_sha256,
             SCHEMA, self._raw, media_type="application/json")
 

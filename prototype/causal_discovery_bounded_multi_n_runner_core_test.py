@@ -22,7 +22,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import causal_discovery_bounded_multi_n_runner_core as CORE
 
@@ -36,7 +36,7 @@ def _identity_phase(runner, frozen, survivors, *, environment, resolve_batch,
 
 def _reference(name, schema="synthetic-artifact@v1"):
     raw = ("bounded-rank2-synthetic:" + name).encode("utf-8")
-    return CONTRACT.artifact_reference(name, schema, raw)
+    return REFERENCE.build(name, schema, raw)
 
 
 def _receipt(subject, outcome, role, parent_receipt_id=None):
@@ -201,7 +201,7 @@ def _summary(attempt, verifications, role):
         "role": role,
         "attempt_id": attempt.attempt_id,
         "terminal_manifest_id": "manifest-" + attempt.attempt_id,
-        "terminal_reference": CONTRACT.artifact_reference(
+        "terminal_reference": REFERENCE.build(
             "terminal-" + attempt.attempt_id,
             "causal-category-attempt-terminal@v1-candidate", terminal_raw),
         "proposal_ids": list(attempt.proposal_ids),

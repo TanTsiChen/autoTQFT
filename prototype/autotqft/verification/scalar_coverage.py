@@ -17,7 +17,7 @@ from autotqft.backends import julia_process as BACKEND, exact_runtime as RUNTIME
 from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import local_batch as CHILD
 
@@ -38,7 +38,7 @@ def _copy_exact(value):
 
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 class _ScalarCoverage:
@@ -58,7 +58,7 @@ class _ScalarCoverage:
         'prototype/solver_verifier_solution_domain.py',
         'prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json',
         'prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json',
-        'prototype/solver_verifier_contract.py',
+        'prototype/autotqft/completion/contract.py',
         'prototype/autotqft/verification/receipt.py',
         'prototype/autotqft/evidence/reference.py',
         'prototype/schemas/scientific_solver_request_v1_candidate.schema.json',
@@ -157,7 +157,7 @@ class _ScalarCoverage:
     def candidate_reference(self, candidate):
         self.validate_candidate(candidate)
         raw = CI.canonical_bytes(candidate)
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             candidate["candidate_id"], self.CANDIDATE_SCHEMA, raw)
 
     def _implementation_snapshot(self):
@@ -168,7 +168,7 @@ class _ScalarCoverage:
             raw_by_file[relative] = raw
             rows.append({
                 "logical_name": relative,
-                "artifact": CONTRACT.source_component_reference(
+                "artifact": REFERENCE.source_component_reference(
                     relative, raw, profile=self._slug),
             })
         rows.sort(key=lambda row: row["logical_name"])
@@ -198,7 +198,7 @@ class _ScalarCoverage:
             "body": body,
         }
         raw = CI.canonical_bytes(document)
-        reference = CONTRACT.artifact_reference(
+        reference = REFERENCE.build(
             implementation_id, self.IMPLEMENTATION_SCHEMA, raw)
         closure = sorted(
             [row["artifact"] for row in rows],
@@ -354,7 +354,7 @@ class _ScalarCoverage:
 
     def _kernel_reference(self, kernel):
         raw = CI.canonical_bytes(kernel)
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             self._slug + "-kernel-sha256-" + _sha256(raw),
             self.KERNEL_SCHEMA, raw), raw
 
@@ -378,7 +378,7 @@ class _ScalarCoverage:
             raw = witness_bytes_by_logical_name[row["logical_name"]]
             self.validate_exact_json_bytes(raw, "resolved C8 witness")
             reference = row["artifact"]
-            if CONTRACT.artifact_reference(
+            if REFERENCE.build(
                     reference["artifact_id"], reference["artifact_schema"], raw,
                     media_type=reference["media_type"]) != reference:
                 raise ScalarCoverageRejected("C8 witness bytes differ from their artifact")
@@ -572,16 +572,16 @@ class _FusionCoverage(_ScalarCoverage):
             raise ScalarCoverageRejected(
                 "scalar fusion coverage candidate authority changed")
         try:
-            CONTRACT.validate_artifact_reference(body["solver_request"])
-            CONTRACT.validate_artifact_reference(body["exact_coordinate_domain"])
+            REFERENCE.validate(body["solver_request"])
+            REFERENCE.validate(body["exact_coordinate_domain"])
             for row in body["proposal_bindings"]:
-                CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+                REFERENCE.validate(row["proposal_artifact"])
             for row in body["witness_artifacts"]:
-                CONTRACT.validate_artifact_reference(row["artifact"])
+                REFERENCE.validate(row["artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "scalar fusion coverage candidate has an invalid artifact reference") from exc
-        if body["solver_request"]["artifact_schema"] != CONTRACT.REQUEST_SCHEMA:
+        if body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA:
             raise ScalarCoverageRejected(
                 "coverage candidate does not bind a solver request")
         if body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE:
@@ -674,7 +674,7 @@ class _FusionCoverage(_ScalarCoverage):
             witness_rows.append({
                 "logical_name": logical_name,
                 "witness_kind": kind,
-                "artifact": CONTRACT.artifact_reference(
+                "artifact": REFERENCE.build(
                     artifact_id, "exact-polynomial-witness@v1", raw),
             })
         witness_rows.sort(key=lambda row: row["logical_name"])
@@ -682,7 +682,7 @@ class _FusionCoverage(_ScalarCoverage):
         for index, reference in enumerate(
                 proposal_references_in_solver_order, 1):
             try:
-                CONTRACT.validate_artifact_reference(reference)
+                REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected(
                     "coverage proposal reference is invalid") from exc
@@ -693,7 +693,7 @@ class _FusionCoverage(_ScalarCoverage):
         request_body = request["body"]
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": CONTRACT.document_reference(request),
+            "solver_request": COMPLETION.document_reference(request),
             "exact_coordinate_domain": _copy_exact(
                 request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
@@ -750,9 +750,9 @@ class _FusionCoverage(_ScalarCoverage):
         bundle_raw = resolved_input.artifact_bytes(
             input_body["solver_proposal_bundle"]["artifact_id"])
         try:
-            request = CONTRACT.loads_exact_document(request_raw)
-            bundle = CONTRACT.loads_exact_document(
-                bundle_raw, linked_request=request)
+            request = COMPLETION.loads_exact_document(request_raw)
+            bundle = COMPLETION.loads_exact_document(
+                bundle_raw, request=request)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected(
                 "resolved scalar fusion request or bundle is invalid") from exc
@@ -760,7 +760,7 @@ class _FusionCoverage(_ScalarCoverage):
         request_body = request["body"]
         if (
                 candidate_body["solver_request"] !=
-                CONTRACT.document_reference(request) or
+                COMPLETION.document_reference(request) or
                 candidate_body["exact_coordinate_domain"] !=
                 request_body["exact_coordinate_domain"] or
                 candidate_body["presentation_profile"] !=
@@ -804,7 +804,7 @@ class _FusionCoverage(_ScalarCoverage):
             resolved_input.artifact_bytes(row["proposal_artifact"]["artifact_id"])
             for row in candidate_body["proposal_bindings"]]
         input_raw = CI.canonical_bytes(input_document)
-        subject = CONTRACT.artifact_reference(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
+        subject = REFERENCE.build(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
         bindings = [
             subject, input_body["solver_request"], input_body["solver_proposal_bundle"],
             input_body["frozen_positive_family"], candidate_reference_in_input, domain_reference,
@@ -982,19 +982,19 @@ class _BraidingCoverage(_ScalarCoverage):
             for field in (
                     "solver_request", "fusion_parent_subject",
                     "fusion_parent_receipt", "exact_coordinate_domain"):
-                CONTRACT.validate_artifact_reference(body[field])
+                REFERENCE.validate(body[field])
             for row in body["proposal_bindings"]:
-                CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+                REFERENCE.validate(row["proposal_artifact"])
             for row in body["witness_artifacts"]:
-                CONTRACT.validate_artifact_reference(row["artifact"])
+                REFERENCE.validate(row["artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "scalar braiding coverage has an invalid artifact reference") from exc
         if (
                 body["solver_request"]["artifact_schema"] !=
-                CONTRACT.REQUEST_SCHEMA or
+                COMPLETION.REQUEST_SCHEMA or
                 body["fusion_parent_receipt"]["artifact_schema"] !=
-                CONTRACT.RECEIPT_SCHEMA or
+                RECEIPT.SCHEMA or
                 body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE or
                 body["member_proposition_profile"] !=
                 self.MEMBER_PROPOSITION_PROFILE):
@@ -1055,15 +1055,15 @@ class _BraidingCoverage(_ScalarCoverage):
             expected_query_kind):
         try:
             COMPLETION.validate_request(request)
-            CONTRACT.validate_verification_receipt(fusion_parent_receipt)
-            CONTRACT.validate_artifact_reference(fusion_parent_subject)
+            RECEIPT.validate_scoped(fusion_parent_receipt)
+            REFERENCE.validate(fusion_parent_subject)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "braiding coverage requires exact request and parent bindings") from exc
         request_body = request["body"]
         parent_body = fusion_parent_receipt["body"]
-        parent_receipt_reference = CONTRACT.document_reference(
-            fusion_parent_receipt)
+        parent_receipt_reference = RECEIPT.document_reference(
+            fusion_parent_receipt, primary_only=False)
         expected_query_kinds = (
             {expected_query_kind} if isinstance(expected_query_kind, str) else
             set(expected_query_kind))
@@ -1119,7 +1119,7 @@ class _BraidingCoverage(_ScalarCoverage):
         for index, reference in enumerate(
                 proposal_references_in_solver_order, 1):
             try:
-                CONTRACT.validate_artifact_reference(reference)
+                REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected(
                     "braiding proposal reference is invalid") from exc
@@ -1152,13 +1152,13 @@ class _BraidingCoverage(_ScalarCoverage):
             witness_rows.append({
                 "logical_name": logical_name,
                 "witness_kind": witness["kind"],
-                "artifact": CONTRACT.artifact_reference(
+                "artifact": REFERENCE.build(
                     self.witness_artifact_id(logical_name, witness["sha256"]),
                     "exact-polynomial-witness@v1", raw),
             })
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": CONTRACT.document_reference(request),
+            "solver_request": COMPLETION.document_reference(request),
             "fusion_parent_subject": _copy_exact(fusion_parent_subject),
             "fusion_parent_receipt": parent_receipt_reference,
             "exact_coordinate_domain": _copy_exact(
@@ -1217,9 +1217,9 @@ class _BraidingCoverage(_ScalarCoverage):
         bundle_raw = resolved_input.artifact_bytes(
             input_body["solver_proposal_bundle"]["artifact_id"])
         try:
-            request = CONTRACT.loads_exact_document(request_raw)
-            bundle = CONTRACT.loads_exact_document(
-                bundle_raw, linked_request=request)
+            request = COMPLETION.loads_exact_document(request_raw)
+            bundle = COMPLETION.loads_exact_document(
+                bundle_raw, request=request)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected(
                 "resolved braiding request or bundle is invalid") from exc
@@ -1227,7 +1227,7 @@ class _BraidingCoverage(_ScalarCoverage):
         request_body = request["body"]
         if (
                 candidate_body["solver_request"] !=
-                CONTRACT.document_reference(request) or
+                COMPLETION.document_reference(request) or
                 candidate_body["exact_coordinate_domain"] !=
                 request_body["exact_coordinate_domain"] or
                 candidate_body["presentation_profile"] !=
@@ -1259,13 +1259,13 @@ class _BraidingCoverage(_ScalarCoverage):
         parent_receipt_raw = resolved_input.artifact_bytes(
             parent_receipt_reference["artifact_id"])
         try:
-            parent_receipt = CONTRACT.loads_exact_document(parent_receipt_raw)
+            parent_receipt = RECEIPT.loads_exact_document(parent_receipt_raw, primary_only=False)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected(
                 "resolved fusion-parent receipt is invalid") from exc
         parent_body = parent_receipt["body"]
         if (
-                CONTRACT.document_reference(parent_receipt) !=
+                RECEIPT.document_reference(parent_receipt, primary_only=False) !=
                 parent_receipt_reference or
                 parent_body["subject"] != parent_reference or
                 parent_body["proposition_profile"] !=
@@ -1281,7 +1281,7 @@ class _BraidingCoverage(_ScalarCoverage):
         for proposal_id in candidate_proposals:
             row = dispositions_by_id[proposal_id]
             receipt_raw = resolved_input.artifact_bytes(row["object_receipt_id"])
-            child_receipt = CONTRACT.loads_exact_document(receipt_raw)
+            child_receipt = RECEIPT.loads_exact_document(receipt_raw, primary_only=False)
             child_body = child_receipt["body"]
             if (
                     child_body["verifier_role"] != "dependent_exact" or
@@ -1297,7 +1297,7 @@ class _BraidingCoverage(_ScalarCoverage):
             resolved_input.artifact_bytes(row["proposal_artifact"]["artifact_id"])
             for row in candidate_body["proposal_bindings"]]
         input_raw = CI.canonical_bytes(input_document)
-        subject = CONTRACT.artifact_reference(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
+        subject = REFERENCE.build(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
         bindings = [
             subject, input_body["solver_request"], input_body["solver_proposal_bundle"],
             input_body["frozen_positive_family"], candidate_reference_in_input,
@@ -1336,13 +1336,13 @@ class _BraidingCoverage(_ScalarCoverage):
             DOMAIN.validate_empty_solution_domain_input(empty_input)
             empty_body = empty_input["body"]
             try:
-                request = CONTRACT.loads_exact_document(
+                request = COMPLETION.loads_exact_document(
                     resolved_empty_input.artifact_bytes(
                         empty_body["solver_request"]["artifact_id"]))
-                bundle = CONTRACT.loads_exact_document(
+                bundle = COMPLETION.loads_exact_document(
                     resolved_empty_input.artifact_bytes(
                         empty_body["solver_proposal_bundle"]["artifact_id"]),
-                    linked_request=request)
+                    request=request)
                 candidate_raw = resolved_empty_input.artifact_bytes(
                     empty_body["coverage_certificate_candidate"]["artifact_id"])
                 candidate = self.loads_candidate(
@@ -1353,12 +1353,12 @@ class _BraidingCoverage(_ScalarCoverage):
                 parent_receipt_reference = empty_body["fusion_parent_receipt"]
                 parent_receipt_raw = resolved_empty_input.artifact_bytes(
                     parent_receipt_reference["artifact_id"])
-                parent_receipt = CONTRACT.loads_exact_document(parent_receipt_raw)
+                parent_receipt = RECEIPT.loads_exact_document(parent_receipt_raw, primary_only=False)
             except (KeyError, TypeError, ValueError) as exc:
                 raise ScalarCoverageRejected(
                     "resolved empty-domain input is not exactly closed") from exc
             input_raw = CI.canonical_bytes(empty_input)
-            subject_reference = CONTRACT.artifact_reference(
+            subject_reference = REFERENCE.build(
                 empty_input["input_id"], DOMAIN.EMPTY_SCHEMA, input_raw)
             compatibility_mode = False
         else:
@@ -1393,10 +1393,10 @@ class _BraidingCoverage(_ScalarCoverage):
         candidate_body = candidate["body"]
         candidate_ref = self.candidate_reference(candidate)
         request_raw = CI.canonical_bytes(request)
-        request_ref = CONTRACT.document_reference(request)
+        request_ref = COMPLETION.document_reference(request)
         bundle_raw = CI.canonical_bytes(bundle)
-        bundle_ref = CONTRACT.artifact_reference(
-            bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA, bundle_raw)
+        bundle_ref = REFERENCE.build(
+            bundle["bundle_id"], COMPLETION.BUNDLE_SCHEMA, bundle_raw)
         expected_certificates = ([{
             "certificate_kind": "empty_locus", "artifact": candidate_ref,
             "scientific_authority": False,

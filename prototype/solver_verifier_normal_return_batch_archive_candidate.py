@@ -31,7 +31,8 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 import solver_verifier_proposal_adapters as ADAPTER
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.completion import quantum_group as A1
@@ -127,9 +128,9 @@ _SCHEMA_PATHS = {
 # normal-return routes.  An unknown profile is an explicit unsupported residual, never an
 # invitation to omit bytes or infer a profile from payload shape.
 _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
-    CONTRACT.REQUEST_SCHEMA,
-    CONTRACT.BUNDLE_SCHEMA,
-    CONTRACT.RECEIPT_SCHEMA,
+    COMPLETION.REQUEST_SCHEMA,
+    COMPLETION.BUNDLE_SCHEMA,
+    RECEIPT.SCHEMA,
     BUNDLE_V2_SCHEMA,
     REPLAY_SCHEMA,
     BRIDGE_SCHEMA,
@@ -234,7 +235,7 @@ def _parse_canonical(raw, label):
 
 def _validate_reference(reference, label):
     try:
-        CONTRACT.validate_artifact_reference(reference)
+        REFERENCE.validate(reference)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             label + " is not an exact artifact reference") from exc
@@ -246,7 +247,7 @@ def _reference_matches_raw(reference, raw, label):
     if not isinstance(raw, bytes):
         raise NormalReturnBatchArchiveRejected(label + " is not exact bytes")
     try:
-        expected = CONTRACT.artifact_reference(
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -345,7 +346,7 @@ def loads_archive_root(raw):
 def archive_root_reference(document):
     validate_archive_root(document)
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["root_id"], ROOT_SCHEMA, raw)
 
 
@@ -459,15 +460,15 @@ def _bridge_reference_inventory(
                 "bridge roles collide at one unequal artifact identity")
         references[artifact_id] = _copy_exact(reference)
 
-    put(CONTRACT.document_reference(request), "solver request")
+    put(COMPLETION.document_reference(request), "solver request")
     put(COMPLETION.bundle_reference(v1_bundle, request), "v1 proposal bundle")
     put(_bundle_reference(v2_bundle), "v2 proposal bundle")
     replay_raw = CI.canonical_bytes(replay_receipt)
-    put(CONTRACT.artifact_reference(
+    put(REFERENCE.build(
         replay_receipt["receipt_id"], REPLAY_SCHEMA, replay_raw),
         "normal-return replay receipt")
     envelope_raw = CI.canonical_bytes(envelope)
-    put(CONTRACT.artifact_reference(
+    put(REFERENCE.build(
         envelope["bridge_id"], BRIDGE_SCHEMA, envelope_raw),
         "real-batch bridge envelope")
     for reference in request["body"]["input_artifacts"]:
@@ -511,7 +512,7 @@ def _receipt_id(body):
 
 def _bundle_reference(bundle):
     raw = CI.canonical_bytes(bundle)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         bundle["bundle_id"], BUNDLE_V2_SCHEMA, raw)
 
 
@@ -527,7 +528,7 @@ class _ExactResolver:
 
     def get(self, reference, label):
         try:
-            CONTRACT.validate_artifact_reference(reference)
+            REFERENCE.validate(reference)
             artifact_id = reference["artifact_id"]
         except (TypeError, ValueError, KeyError) as exc:
             raise NormalReturnReplayRejected(
@@ -622,7 +623,7 @@ def _return_bundle(request, proposals, return_reference, *,
          for row in proposals for origin_id in row["origin_ids"]),
         key=lambda row: (row["origin_id"], row["proposal_artifact"]["artifact_id"]))
     route = request["body"]["solver_route_profile"]
-    request_reference = CONTRACT.document_reference(request)
+    request_reference = COMPLETION.document_reference(request)
     invocation = {
         "invocation_ordinal": 1,
         "request_reference": request_reference,
@@ -686,8 +687,8 @@ def _return_bundle(request, proposals, return_reference, *,
     }
     return {
         "schema": BUNDLE_V2_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "bundle_id": _document_id(
             "solver-proposal-bundle-v2-sha256-",
             "autotqft-scientific-execution-contract@v2", BUNDLE_V2_SCHEMA, body),
@@ -779,7 +780,7 @@ def _common_context(request, bundle, artifact_resolver):
         raise NormalReturnReplayRejected(
             "direct proposal adapter replay cannot consume set certificates or frontiers")
     resolver = _ExactResolver(artifact_resolver)
-    request_reference = CONTRACT.document_reference(request)
+    request_reference = COMPLETION.document_reference(request)
     bundle_reference = _bundle_reference(bundle)
     resolver.get(request_reference, "exact solver request")
     resolver.get(bundle_reference, "exact v2 proposal bundle")
@@ -805,7 +806,7 @@ def _category_reconstruction(request, bundle, context):
     schema = CATEGORY_ATLAS_OUTPUT_SCHEMA if atlas else CATEGORY_OUTPUT_SCHEMA
     prefix = ("category-atlas-producer-output-sha256-" if atlas else
               "category-producer-output-sha256-")
-    if reference != CONTRACT.artifact_reference(
+    if reference != REFERENCE.build(
             prefix + _sha256(raw), schema, raw):
         raise NormalReturnReplayRejected(
             "scalar producer return changed its schema or content identity")
@@ -1003,8 +1004,8 @@ def _build_receipt(request, bundle, context, reconstruction, route_replay):
     }
     receipt = {
         "schema": REPLAY_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "receipt_id": _receipt_id(body),
         "body": body,
     }
@@ -1081,7 +1082,7 @@ def _find_return_artifact(route, artifacts):
         if artifact_id != prefix + _sha256(raw):
             raise NormalReturnBatchArchiveRejected(
                 "retained producer return has a stale content identity")
-        candidates.append(CONTRACT.artifact_reference(artifact_id, schema, raw))
+        candidates.append(REFERENCE.build(artifact_id, schema, raw))
     if len(candidates) != 1:
         raise NormalReturnBatchArchiveRejected(
             "direct batch must retain exactly one producer return")
@@ -1105,7 +1106,7 @@ def _state_from_batch(batch):
             raise NormalReturnBatchArchiveRejected(
                 "batch artifact inventory changed during snapshot")
         for document, reference in (
-                (request, CONTRACT.document_reference(request)),
+                (request, COMPLETION.document_reference(request)),
                 (v1_bundle, COMPLETION.bundle_reference(v1_bundle, request))):
             raw = resolver[reference["artifact_id"]]
             _reference_matches_raw(reference, raw, "retained request/v1 bundle")
@@ -1163,11 +1164,11 @@ def _bridge_id(body):
 def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
     receipt_raw = CI.canonical_bytes(replay_receipt)
     v2_reference = _bundle_reference(v2_bundle)
-    receipt_reference = CONTRACT.artifact_reference(
+    receipt_reference = REFERENCE.build(
         replay_receipt["receipt_id"], REPLAY_SCHEMA, receipt_raw)
     body = {
         "authority": BRIDGE_AUTHORITY,
-        "request_reference": CONTRACT.document_reference(request),
+        "request_reference": COMPLETION.document_reference(request),
         "v1_proposal_bundle_reference": COMPLETION.bundle_reference(v1_bundle, request),
         "v2_proposal_bundle_reference": _copy_exact(v2_reference),
         "normal_return_replay_receipt_reference": _copy_exact(
@@ -1198,8 +1199,8 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
     }
     envelope = {
         "schema": BRIDGE_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "bridge_id": _bridge_id(body),
         "body": body,
     }
@@ -1236,7 +1237,7 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
     envelope = _build_envelope(request, v1_bundle, v2_bundle, replay_receipt)
     for document, key in ((replay_receipt, "receipt_id"), (envelope, "bridge_id")):
         raw = CI.canonical_bytes(document)
-        _put_exact(resolver, CONTRACT.artifact_reference(
+        _put_exact(resolver, REFERENCE.build(
             document[key], document["schema"], raw), raw)
 
     references = _bridge_reference_inventory(
@@ -1294,17 +1295,17 @@ def _build_archive_root(state):
     body = {
         "activation": "proposal-only",
         "authority": ROOT_AUTHORITY,
-        "request_reference": CONTRACT.document_reference(state["request"]),
+        "request_reference": COMPLETION.document_reference(state["request"]),
         "v1_proposal_bundle_reference": COMPLETION.bundle_reference(
             state["v1_bundle"], state["request"]),
         "v2_proposal_bundle_reference": _bundle_reference(
             state["v2_bundle"]),
         "producer_return_reference": _copy_exact(
             state["invocation"]["return_batch_artifacts"][0]),
-        "normal_return_replay_receipt_reference": CONTRACT.artifact_reference(
+        "normal_return_replay_receipt_reference": REFERENCE.build(
             state["replay_receipt"]["receipt_id"], REPLAY_SCHEMA,
             CI.canonical_bytes(state["replay_receipt"])),
-        "bridge_envelope_reference": CONTRACT.artifact_reference(
+        "bridge_envelope_reference": REFERENCE.build(
             state["envelope"]["bridge_id"], BRIDGE_SCHEMA,
             CI.canonical_bytes(state["envelope"])),
         "solver_route_profile": state["request"]["body"][
@@ -1337,8 +1338,8 @@ def _build_archive_root(state):
     body.update({field: False for field in _FALSE_AUTHORITY_FIELDS})
     document = {
         "schema": ROOT_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "root_id": _document_id(
             _ROOT_PREFIX, _ROOT_TAG, ROOT_SCHEMA, body),
         "body": body,
@@ -1381,11 +1382,11 @@ def _state_from_loaded_closure(resolved):
         resolver[reference["artifact_id"]] = _resolved_artifact(
             resolved, reference, "archived bridge artifact")
 
-    request = CONTRACT.loads_exact_document(
+    request = COMPLETION.loads_exact_document(
         resolver[body["request_reference"]["artifact_id"]])
-    v1_bundle = CONTRACT.loads_exact_document(
+    v1_bundle = COMPLETION.loads_exact_document(
         resolver[body["v1_proposal_bundle_reference"]["artifact_id"]],
-        linked_request=request)
+        request=request)
     v2_bundle = _parse_canonical(
         resolver[body["v2_proposal_bundle_reference"]["artifact_id"]],
         "archived v2 proposal bundle")
@@ -1517,8 +1518,8 @@ def _qualification_from_state(
     body.update({field: False for field in _FALSE_AUTHORITY_FIELDS})
     document = {
         "schema": SELECTION_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "qualification_id": _document_id(
             _SELECTION_PREFIX, _SELECTION_TAG, SELECTION_SCHEMA, body),
         "body": body,

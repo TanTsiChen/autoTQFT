@@ -4,7 +4,7 @@ from autotqft.completion import contract as COMPLETION
 import copy
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 
@@ -19,16 +19,16 @@ def rejects(action, label):
 
 def _receipt(subject, suffix, outcome="PROVED", *, braided=False):
     predicate = "closed_object" if braided else "fusion"
-    runtime = CONTRACT.artifact_reference(
+    runtime = REFERENCE.build(
         "runtime-" + suffix, "runtime-contract@v1",
         b"runtime:" + suffix.encode("ascii"))
-    implementation = CONTRACT.artifact_reference(
+    implementation = REFERENCE.build(
         "implementation-" + suffix, "validator-implementation@v1",
         b"implementation:" + suffix.encode("ascii"))
-    component = CONTRACT.artifact_reference(
+    component = REFERENCE.build(
         "component-" + suffix, "validator-component@v1",
         b"component:" + suffix.encode("ascii"))
-    evidence = CONTRACT.artifact_reference(
+    evidence = REFERENCE.build(
         "evidence-" + suffix, "exact-predicate-evidence@v1",
         b"evidence:" + suffix.encode("ascii"))
     plan = [
@@ -84,9 +84,9 @@ def _remint(document, mutation):
 def supplied_family_controls():
     raw_a = b'{"object":"a"}'
     raw_b = b'{"object":"b"}'
-    subject_a = CONTRACT.artifact_reference(
+    subject_a = REFERENCE.build(
         "presentation-a", "complete-exact-nfr-presentation@v1", raw_a)
-    subject_b = CONTRACT.artifact_reference(
+    subject_b = REFERENCE.build(
         "presentation-b", "complete-exact-nfr-presentation@v1", raw_b)
     receipt_a = _receipt(subject_a, "a", braided=True)
     receipt_b = _receipt(subject_b, "b", braided=True)
@@ -124,7 +124,7 @@ def supplied_family_controls():
     assert resolved.manifest_id == family["manifest_id"]
     assert resolved.member_proposition_profile == profile
     assert resolved.manifest_document() == family
-    assert resolved.manifest_reference() == CONTRACT.artifact_reference(
+    assert resolved.manifest_reference() == REFERENCE.build(
         family["manifest_id"], DOMAIN.FAMILY_SCHEMA, CI.canonical_bytes(family))
     pair = resolved.pair("presentation-a", "presentation-b")
     assert pair[0][1] == raw_a and pair[1][1] == raw_b
@@ -147,11 +147,11 @@ def supplied_family_controls():
         lambda: DOMAIN.build_frozen_parent_family(profile, [
             {"subject_reference": subject_a, "subject_bytes": raw_a,
              "receipt": receipt_a},
-            {"subject_reference": CONTRACT.artifact_reference(
+            {"subject_reference": REFERENCE.build(
                  "presentation-a-copy", "complete-exact-nfr-presentation@v1", raw_a),
              "subject_bytes": raw_a,
              "receipt": _receipt(
-                 CONTRACT.artifact_reference(
+                 REFERENCE.build(
                      "presentation-a-copy", "complete-exact-nfr-presentation@v1",
                      raw_a), "a-copy", braided=True)},
         ]),
@@ -221,24 +221,24 @@ def declared_domain_controls():
     presentation_schema = "complete-exact-nf-presentation@v1"
     raw_a = b'{"presentation":"a"}'
     raw_b = b'{"presentation":"b"}'
-    proposal_a = CONTRACT.artifact_reference("domain-proposal-a", presentation_schema, raw_a)
-    proposal_b = CONTRACT.artifact_reference("domain-proposal-b", presentation_schema, raw_b)
+    proposal_a = REFERENCE.build("domain-proposal-a", presentation_schema, raw_a)
+    proposal_b = REFERENCE.build("domain-proposal-b", presentation_schema, raw_b)
     coordinate_domain_raw = b'{"finite_domain":"control"}'
     input_ring_raw = b'{"based_ring":"control"}'
     request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_schema,
-        input_artifacts=[CONTRACT.artifact_reference(
+        input_artifacts=[REFERENCE.build(
             "domain-input-ring", "exact-based-ring@v1", input_ring_raw)],
-        exact_coordinate_domain=CONTRACT.artifact_reference(
+        exact_coordinate_domain=REFERENCE.build(
             "declared-coordinate-domain", "exact-coordinate-domain@v1",
             coordinate_domain_raw),
         solver_route_profile="exact-domain-enumerator@v1",
         equivalence_profile="fusion-equivalence@v1",
         source_mode="synthetic_regression")
     coverage_raw = b'{"coverage_candidate":"untrusted"}'
-    coverage_reference = CONTRACT.artifact_reference(
+    coverage_reference = REFERENCE.build(
         "domain-coverage-candidate", "exact-coverage-candidate@v1",
         coverage_raw)
     proposals = [

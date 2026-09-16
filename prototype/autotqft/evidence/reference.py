@@ -63,6 +63,22 @@ def build(artifact_id, artifact_schema, raw, media_type="application/json"):
     })
 
 
+def source_component_reference(relative, raw, *, profile):
+    """Bind a recorded logical component in the caller's existing ID domain."""
+    digest = hashlib.sha256(CI.canonical_bytes([
+        "autotqft-" + profile + "-component@v1", relative,
+        hashlib.sha256(raw).hexdigest()])).hexdigest()
+    suffix = relative.rsplit(".", 1)[-1]
+    schema = (
+        "julia-source@v1" if suffix == "jl" else
+        "json-schema-source@v1" if suffix == "json" and (
+            "/schemas/" in relative or relative.endswith(".schema.json")) else
+        "json-document-source@v1" if suffix == "json" else
+        "python-source@v1" if suffix == "py" else "implementation-source@v1")
+    return build(profile + "-component-sha256-" + digest, schema, raw,
+                 media_type="application/json" if suffix == "json" else "text/plain")
+
+
 IDENTITY_REFERENCE_SCHEMA = "canonical-identity-reference@v1"
 
 

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import scalar_quotient as QUOTIENT
 
 
@@ -49,13 +49,13 @@ def _node_document(name, dependencies):
 def _node_assignment(name, dependencies):
     document = _node_document(name, dependencies)
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         document["node_id"], NODE_SCHEMA, raw)
     return reference, raw, document
 
 
 def _proof_assignment(name, raw):
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         name, PROOF_SCHEMA, raw, media_type="text/plain")
     return reference, raw
 
@@ -77,7 +77,7 @@ def _profiles(counters, reverse=False):
             if (not isinstance(row, dict) or
                     set(row) != {"role", "occurrence", "artifact"}):
                 raise ValueError("invalid CR-1 test dependency")
-            CONTRACT.validate_artifact_reference(row["artifact"])
+            REFERENCE.validate(row["artifact"])
         expected = "cr1-test-node-sha256-" + _sha256(CI.canonical_bytes([
             "autotqft-cr1-test-node@v1", document["body"]]))
         if document["node_id"] != expected:
@@ -375,7 +375,7 @@ def main():
 
     # Equal-address unequal-byte collisions retain both immutable byte inputs
     # in the exception and explicitly deny root publication.
-    collision_reference = CONTRACT.artifact_reference(
+    collision_reference = REFERENCE.build(
         fixture["proof_left"]["artifact_id"], PROOF_SCHEMA,
         b"proof:collision", media_type="text/plain")
     collision = rejects(
@@ -481,7 +481,7 @@ def main():
     # internal identities, unknown schemas, media changes, and mistyped roles.
     leaf, _leaf_raw, leaf_document = _node_assignment("leaf", [])
     pretty_raw = json.dumps(leaf_document, indent=2).encode("utf-8")
-    pretty_reference = CONTRACT.artifact_reference(
+    pretty_reference = REFERENCE.build(
         leaf["artifact_id"], NODE_SCHEMA, pretty_raw)
     rejects(
         lambda: CLOSURE.build_closure_manifest(
@@ -492,7 +492,7 @@ def main():
     canonical_leaf_raw = CI.canonical_bytes(leaf_document)
     duplicate_key_raw = (
         b'{"schema":"cr1-test-node@v1",' + canonical_leaf_raw[1:])
-    duplicate_key_reference = CONTRACT.artifact_reference(
+    duplicate_key_reference = REFERENCE.build(
         leaf["artifact_id"], NODE_SCHEMA, duplicate_key_raw)
     rejects(
         lambda: CLOSURE.build_closure_manifest(
@@ -504,7 +504,7 @@ def main():
     changed_identity = copy.deepcopy(leaf_document)
     changed_identity["body"]["name"] = "changed-with-stale-id"
     changed_raw = CI.canonical_bytes(changed_identity)
-    changed_reference = CONTRACT.artifact_reference(
+    changed_reference = REFERENCE.build(
         leaf["artifact_id"], NODE_SCHEMA, changed_raw)
     rejects(
         lambda: CLOSURE.build_closure_manifest(
@@ -513,7 +513,7 @@ def main():
         "outer digest with stale internal identity",
         CLOSURE.ArtifactClosureRejected)
 
-    wrong_media = CONTRACT.artifact_reference(
+    wrong_media = REFERENCE.build(
         leaf["artifact_id"], NODE_SCHEMA, canonical_leaf_raw,
         media_type="text/plain")
     rejects(
@@ -522,7 +522,7 @@ def main():
             fixture["registry"]),
         "profile media substitution", CLOSURE.ArtifactClosureRejected)
 
-    unknown_reference = CONTRACT.artifact_reference(
+    unknown_reference = REFERENCE.build(
         "unknown-artifact", "unknown-artifact@v1", b"proof:unknown",
         media_type="text/plain")
     unsupported = rejects(
@@ -597,7 +597,7 @@ def archive_quotient_fixture(candidate, directory, *, kind):
     """Use the ordinary archive for a complete untrusted quotient candidate."""
     assert kind in {"fusion", "braiding"}
     raw = CI.canonical_bytes(candidate)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         candidate["candidate_id"], candidate["schema"], raw)
     profile = CLOSURE.ArtifactProfile(
         artifact_schema=QUOTIENT.CANDIDATE_SCHEMAS[kind],

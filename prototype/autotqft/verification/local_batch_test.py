@@ -8,7 +8,7 @@ from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as BATCH
 from autotqft.verification import closed_object as OBJECT
@@ -26,7 +26,7 @@ def rejects(action, label):
 
 
 def _reference(artifact_id, schema, raw):
-    return CONTRACT.artifact_reference(artifact_id, schema, raw)
+    return REFERENCE.build(artifact_id, schema, raw)
 
 
 def _rank_one(cat):
@@ -201,7 +201,7 @@ def _assert_subject_receipts(executions, references, route):
     for execution, reference, expected_route in zip(
             executions, references, routes):
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["subject"] == reference
         assert body["verification_scope"] == "one_closed_presentation"
@@ -746,7 +746,7 @@ def _rejects(action, expected, label):
 
 
 def _assert_campaign_receipt(execution, expected_subject, expected_mode):
-    CONTRACT.validate_verification_receipt(execution.receipt)
+    RECEIPT.validate_scoped(execution.receipt)
     body = execution.receipt["body"]
     assert "telemetry" not in CI.canonical_json(execution.receipt)
     assert body["subject"] == expected_subject

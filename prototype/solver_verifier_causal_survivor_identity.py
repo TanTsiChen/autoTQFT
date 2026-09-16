@@ -18,7 +18,8 @@ from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 
 
 RESULT_SCHEMA = "causal-survivor-scalar-identity@v1-candidate"
@@ -147,7 +148,7 @@ def _artifact_binding(reopened):
     return {
         "attempt_id": state["attempt_id"],
         "terminal": _copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
-        "selection_qualification": CONTRACT.artifact_reference(
+        "selection_qualification": REFERENCE.build(
             qualification["qualification_id"],
             ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
             qualification_raw),
@@ -245,7 +246,7 @@ def _logical_coordinates(spec, *, include_r):
 
 def _validate_receipt(receipt, level):
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalSurvivorIdentityRejected(
             "survivor identity received an invalid verifier receipt") from exc

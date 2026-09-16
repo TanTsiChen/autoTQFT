@@ -19,7 +19,8 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 
 
 FAMILY_SCHEMA = "scientific-frozen-parent-family@v1-candidate"
@@ -85,7 +86,7 @@ def _input_id(body, *, empty=False):
 
 def _document_reference(document, id_field):
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document[id_field], document["schema"], raw)
 
 
@@ -94,8 +95,8 @@ def _artifact_bytes_match(
     if not isinstance(raw, bytes):
         raise error(label + " bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(reference)
-        expected = CONTRACT.artifact_reference(
+        REFERENCE.validate(reference)
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (TypeError, ValueError, KeyError) as exc:
@@ -124,7 +125,7 @@ def _family_id(body):
 
 def _validate_positive_parent(receipt, subject, proposition_profile):
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FrozenParentFamilyRejected(
             "parent verification receipt is invalid") from exc
@@ -178,7 +179,7 @@ def validate_frozen_parent_family(document):
         receipt = row["parent_receipt"]
         if (
                 receipt["artifact_id"] != row["parent_receipt_id"] or
-                receipt["artifact_schema"] != CONTRACT.RECEIPT_SCHEMA or
+                receipt["artifact_schema"] != RECEIPT.SCHEMA or
                 receipt["media_type"] != "application/json"):
             raise FrozenParentFamilyRejected(
                 "parent receipt reference differs from its typed identity")
@@ -217,7 +218,7 @@ def build_frozen_parent_family(member_proposition_profile, members):
             raise FrozenParentFamilyRejected(
                 "byte-identical subjects reached the frozen family twice")
         exact_subjects[byte_key] = raw
-        receipt_reference = CONTRACT.document_reference(receipt)
+        receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
         rows.append({
             "subject": subject,
             "parent_receipt": receipt_reference,
@@ -298,7 +299,7 @@ class ResolvedFrozenParentFamily:
 
     def manifest_reference(self):
         """Bind the exact portable manifest bytes without granting authority."""
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             self.manifest_id, FAMILY_SCHEMA, self._manifest_bytes,
             media_type="application/json")
 
@@ -370,11 +371,11 @@ def resolve_frozen_parent_family(
 
         receipt_raw = receipt_bytes_by_id[row["parent_receipt_id"]]
         try:
-            receipt = CONTRACT.loads_exact_document(receipt_raw)
+            receipt = RECEIPT.loads_exact_document(receipt_raw, primary_only=False)
         except (TypeError, ValueError) as exc:
             raise FrozenParentFamilyRejected(
                 "resolved parent receipt bytes are invalid") from exc
-        receipt_reference = CONTRACT.document_reference(receipt)
+        receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
         if receipt_reference != row["parent_receipt"]:
             raise FrozenParentFamilyRejected(
                 "resolved parent receipt differs from its frozen reference")
@@ -405,18 +406,18 @@ def validate_solution_domain_family_input(document):
         raise SolutionDomainInputRejected(
             "solution-domain family input authority changed")
     typed = (
-        ("solver_request", CONTRACT.REQUEST_SCHEMA),
-        ("solver_proposal_bundle", CONTRACT.BUNDLE_SCHEMA),
+        ("solver_request", COMPLETION.REQUEST_SCHEMA),
+        ("solver_proposal_bundle", COMPLETION.BUNDLE_SCHEMA),
         ("frozen_positive_family", FAMILY_SCHEMA),
     )
     try:
         for field, schema in typed:
             reference = body[field]
-            CONTRACT.validate_artifact_reference(reference)
+            REFERENCE.validate(reference)
             if reference["artifact_schema"] != schema:
                 raise SolutionDomainInputRejected(
                     field + " artifact schema changed")
-        CONTRACT.validate_artifact_reference(
+        REFERENCE.validate(
             body["coverage_certificate_candidate"])
     except (TypeError, ValueError, KeyError) as exc:
         if isinstance(exc, SolutionDomainInputRejected):
@@ -445,8 +446,8 @@ def validate_solution_domain_family_input(document):
             "one object receipt was assigned to more than one proposal")
     for row in dispositions:
         try:
-            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
-            CONTRACT.validate_artifact_reference(row["object_receipt"])
+            REFERENCE.validate(row["proposal_artifact"])
+            REFERENCE.validate(row["object_receipt"])
         except (TypeError, ValueError, KeyError) as exc:
             raise SolutionDomainInputRejected(
                 "proposal disposition reference is invalid") from exc
@@ -454,7 +455,7 @@ def validate_solution_domain_family_input(document):
                 row["object_receipt"]["artifact_id"] !=
                 row["object_receipt_id"] or
                 row["object_receipt"]["artifact_schema"] !=
-                CONTRACT.RECEIPT_SCHEMA):
+                RECEIPT.SCHEMA):
             raise SolutionDomainInputRejected(
                 "proposal disposition receipt identity changed")
     positive = sorted(
@@ -518,7 +519,7 @@ def build_solution_domain_family_input(
             raise SolutionDomainInputRejected(
                 "post-archive coverage candidate conflicts with a bundled one")
         try:
-            CONTRACT.validate_artifact_reference(
+            REFERENCE.validate(
                 coverage_candidate_reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise SolutionDomainInputRejected(
@@ -559,7 +560,7 @@ def build_solution_domain_family_input(
     for proposal_id, proposal in proposal_by_id.items():
         receipt = disposition_receipts_by_proposal_id[proposal_id]
         try:
-            CONTRACT.validate_verification_receipt(receipt)
+            RECEIPT.validate_scoped(receipt)
         except (TypeError, ValueError) as exc:
             raise SolutionDomainInputRejected(
                 "proposal object receipt is invalid") from exc
@@ -571,7 +572,7 @@ def build_solution_domain_family_input(
                 receipt_body["proposition_profile"] != member_profile):
             raise SolutionDomainInputRejected(
                 "proposal receipt proves another subject or proposition")
-        receipt_reference = CONTRACT.document_reference(receipt)
+        receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
         outcome = receipt_body["outcome"]
         dispositions.append({
             "proposal_artifact": _copy_exact(
@@ -591,8 +592,8 @@ def build_solution_domain_family_input(
                 row["subject"] != proposal_by_id[proposal_id][
                     "proposal_artifact"] or
                 row["parent_receipt_id"] != receipt["receipt_id"] or
-                row["parent_receipt"] != CONTRACT.document_reference(
-                    receipt)):
+                row["parent_receipt"] != RECEIPT.document_reference(
+                    receipt, primary_only=False)):
             raise SolutionDomainInputRejected(
                 "positive family parent differs from its proposal receipt")
 
@@ -688,8 +689,8 @@ def resolve_solution_domain_family_input(
         raise SolutionDomainInputRejected(
             "C8 resolver requires the exact request-domain artifact map")
     try:
-        request = CONTRACT.loads_exact_document(request_bytes)
-        bundle = CONTRACT.loads_exact_document(bundle_bytes, linked_request=request)
+        request = COMPLETION.loads_exact_document(request_bytes)
+        bundle = COMPLETION.loads_exact_document(bundle_bytes, request=request)
     except (TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "resolved solver request or bundle bytes are invalid") from exc
@@ -712,7 +713,7 @@ def resolve_solution_domain_family_input(
         receipt_raw = receipt_bytes_by_id[row["object_receipt_id"]]
         _artifact_bytes_match(row["object_receipt"], receipt_raw, "resolved object receipt")
         try:
-            receipts[proposal_id] = CONTRACT.loads_exact_document(receipt_raw)
+            receipts[proposal_id] = RECEIPT.loads_exact_document(receipt_raw, primary_only=False)
         except (TypeError, ValueError) as exc:
             raise SolutionDomainInputRejected(
                 "resolved object receipt bytes are invalid") from exc
@@ -785,19 +786,19 @@ def validate_empty_solution_domain_input(document):
                 "solver_request", "solver_proposal_bundle",
                 "coverage_certificate_candidate", "fusion_parent_subject",
                 "fusion_parent_receipt"):
-            CONTRACT.validate_artifact_reference(body[field])
+            REFERENCE.validate(body[field])
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty solution-domain input has an invalid reference") from exc
     if (
             body["solver_request"]["artifact_schema"] !=
-                CONTRACT.REQUEST_SCHEMA or
+                COMPLETION.REQUEST_SCHEMA or
             body["solver_proposal_bundle"]["artifact_schema"] !=
-                CONTRACT.BUNDLE_SCHEMA or
+                COMPLETION.BUNDLE_SCHEMA or
             body["coverage_certificate_candidate"]["artifact_schema"] !=
                 EMPTY_CANDIDATE_SCHEMA or
             body["fusion_parent_receipt"]["artifact_schema"] !=
-                CONTRACT.RECEIPT_SCHEMA or
+                RECEIPT.SCHEMA or
             body["member_proposition_profile"] !=
                 EMPTY_MEMBER_PROPOSITION_PROFILE or
             body["c8_replay_readiness"] != EMPTY_READY):
@@ -892,7 +893,7 @@ def build_empty_solution_domain_input(
         parent_reference, _parent_raw,
     ) = _validated_empty_parent(parent_execution)
     try:
-        CONTRACT.validate_artifact_reference(coverage_candidate_reference)
+        REFERENCE.validate(coverage_candidate_reference)
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty coverage candidate reference is invalid") from exc
@@ -958,9 +959,9 @@ def resolve_empty_solution_domain_input(
         parent_reference, parent_raw,
     ) = _validated_empty_parent(parent_execution)
     try:
-        request = CONTRACT.loads_exact_document(request_bytes)
-        bundle = CONTRACT.loads_exact_document(
-            bundle_bytes, linked_request=request)
+        request = COMPLETION.loads_exact_document(request_bytes)
+        bundle = COMPLETION.loads_exact_document(
+            bundle_bytes, request=request)
     except (TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "resolved empty request or bundle bytes are invalid") from exc

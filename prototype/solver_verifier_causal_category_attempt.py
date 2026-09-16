@@ -31,7 +31,8 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import closed_artifact_closure as CLOSURE
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
@@ -136,7 +137,7 @@ def _reference_matches_raw(reference, raw, label):
     if not isinstance(raw, bytes):
         raise CausalCategoryAttemptRejected(label + " is not exact bytes")
     try:
-        expected = CONTRACT.artifact_reference(
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -239,7 +240,7 @@ def validate_intent(document):
     ids = []
     for reference in references:
         try:
-            CONTRACT.validate_artifact_reference(reference)
+            REFERENCE.validate(reference)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "causal intent contains an invalid artifact reference") from exc
@@ -247,7 +248,7 @@ def validate_intent(document):
     if len(ids) != len(set(ids)):
         raise CausalCategoryAttemptRejected(
             "causal intent repeats one bound artifact")
-    if body["request_reference"]["artifact_schema"] != CONTRACT.REQUEST_SCHEMA:
+    if body["request_reference"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA:
         raise CausalCategoryAttemptRejected(
             "causal intent request has the wrong profile")
     persistent = body["producer_session_binding"] is not None
@@ -289,7 +290,7 @@ def validate_intent(document):
     expected_input_schemas = (
         ["complete-exact-n-presentation@v1"]
         if body["mode"] in {"fusion", "fusion_atlas"} else
-        [ADAPTER.FUSION_PRESENTATION_PROFILE, CONTRACT.RECEIPT_SCHEMA])
+        [ADAPTER.FUSION_PRESENTATION_PROFILE, RECEIPT.SCHEMA])
     if input_schemas != expected_input_schemas:
         raise CausalCategoryAttemptRejected(
             "causal intent has the wrong exact input profile set")
@@ -305,7 +306,7 @@ def validate_intent(document):
                 "parent_selection_qualification", "parent_presentation",
                 "positive_parent_receipt"):
             try:
-                CONTRACT.validate_artifact_reference(upstream[field])
+                REFERENCE.validate(upstream[field])
             except (KeyError, TypeError, ValueError) as exc:
                 raise CausalCategoryAttemptRejected(
                     "scalar R parent binding contains an invalid reference") \
@@ -318,7 +319,7 @@ def validate_intent(document):
                 upstream["parent_presentation"]["artifact_schema"] !=
                     ADAPTER.FUSION_PRESENTATION_PROFILE or
                 upstream["positive_parent_receipt"]["artifact_schema"] !=
-                    CONTRACT.RECEIPT_SCHEMA or
+                    RECEIPT.SCHEMA or
                 body["input_artifacts"] != [
                     upstream["parent_presentation"],
                     upstream["positive_parent_receipt"]]):
@@ -339,7 +340,7 @@ def loads_intent(raw):
 def intent_reference(document):
     validate_intent(document)
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["attempt_id"], INTENT_SCHEMA, raw)
 
 
@@ -378,7 +379,7 @@ def validate_terminal(document):
     for field in (
             "intent_root", "batch_archive_root", "request_reference"):
         try:
-            CONTRACT.validate_artifact_reference(body[field])
+            REFERENCE.validate(body[field])
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "terminal attempt contains an invalid exact reference") from exc
@@ -388,7 +389,7 @@ def validate_terminal(document):
             body["batch_archive_root"]["artifact_schema"] !=
                 BATCH_ARCHIVE.ROOT_SCHEMA or
             body["request_reference"]["artifact_schema"] !=
-                CONTRACT.REQUEST_SCHEMA):
+                COMPLETION.REQUEST_SCHEMA):
         raise CausalCategoryAttemptRejected(
             "terminal attempt changed an exact typed root")
     expected_routes = {
@@ -412,7 +413,7 @@ def loads_terminal(raw):
 def terminal_reference(document):
     validate_terminal(document)
     raw = CI.canonical_bytes(document)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         document["terminal_id"], TERMINAL_SCHEMA, raw)
 
 
@@ -425,7 +426,7 @@ def _component_reference(role, path):
             "causal producer component is unavailable") from exc
     artifact_id = _COMPONENT_PREFIX + _sha256(CI.canonical_bytes([
         _COMPONENT_TAG, role, len(raw), _sha256(raw)]))
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         artifact_id, COMPONENT_SCHEMA, raw,
         media_type="application/octet-stream"), raw
 
@@ -458,7 +459,7 @@ def _generic_json(raw):
 
 def _request_document(raw):
     try:
-        return CONTRACT.loads_exact_document(raw)
+        return COMPLETION.loads_exact_document(raw)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "causal attempt request is not an exact solver request") from exc
@@ -475,7 +476,7 @@ def _spec_document(raw):
 def _receipt_document(raw):
     document = _parse_canonical(raw, "causal attempt parent receipt")
     try:
-        CONTRACT.validate_verification_receipt(document)
+        RECEIPT.validate_scoped(document)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "causal attempt parent receipt is invalid") from exc
@@ -541,8 +542,8 @@ def _profile(schema, media_type, rules, loader, extractor, identity):
 @functools.lru_cache(maxsize=1)
 def _intent_registry():
     loaders = {
-        CONTRACT.REQUEST_SCHEMA: _request_document,
-        CONTRACT.RECEIPT_SCHEMA: _receipt_document,
+        COMPLETION.REQUEST_SCHEMA: _request_document,
+        RECEIPT.SCHEMA: _receipt_document,
         "complete-exact-n-presentation@v1": _spec_document,
         ADAPTER.FUSION_PRESENTATION_PROFILE: _spec_document,
         TERMINAL_SCHEMA: loads_terminal,
@@ -719,7 +720,7 @@ def _build_intent(
             "retry predecessor is not a causal attempt identity")
     request = prepared["request"]
     request_raw = CI.canonical_bytes(request)
-    request_reference = CONTRACT.document_reference(request)
+    request_reference = COMPLETION.document_reference(request)
     components = _producer_components(prepared["mode"])
     if proposal_session is None:
         producer_session_binding = None
@@ -733,7 +734,7 @@ def _build_intent(
                 proposal_session.next_request_ordinal != invocation_ordinal):
             raise CausalCategoryAttemptRejected(
                 "persistent proposal session does not match this request")
-        producer_session_binding = CONTRACT.artifact_reference(
+        producer_session_binding = REFERENCE.build(
             proposal_session.session_id,
             proposal_session.snapshot_manifest["schema"],
             proposal_session.snapshot_manifest_raw)
@@ -783,8 +784,8 @@ def _build_intent(
         _INTENT_PREFIX, _INTENT_TAG, INTENT_SCHEMA, body)
     document = {
         "schema": INTENT_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "attempt_id": attempt_id,
         "body": body,
     }
@@ -800,7 +801,7 @@ def _publish_intent(
         intent, request_raw, prepared, components, upstream_parent,
         proposal_session, directory):
     intent_raw = CI.canonical_bytes(intent)
-    intent_ref = CONTRACT.artifact_reference(
+    intent_ref = REFERENCE.build(
         intent["attempt_id"], INTENT_SCHEMA, intent_raw)
     assignments = [(intent_ref, intent_raw)]
     assignments.append((intent["body"]["request_reference"], request_raw))
@@ -851,13 +852,13 @@ def _validate_loaded_intent_closure(loaded):
         request_raw = loaded.artifact_bytes(request_reference["artifact_id"])
         _reference_matches_raw(
             request_reference, request_raw, "archived intent request")
-        request = CONTRACT.loads_exact_document(request_raw)
+        request = COMPLETION.loads_exact_document(request_raw)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "archived intent request did not reopen exactly") from exc
     request_body = request["body"]
     if (
-            CONTRACT.document_reference(request) != request_reference or
+            COMPLETION.document_reference(request) != request_reference or
             body["solver_route_profile"] !=
                 request_body["solver_route_profile"] or
             body["source_mode"] != request_body["source_mode"] or
@@ -938,7 +939,7 @@ def _validate_loaded_intent_closure(loaded):
         receipt = _receipt_document(receipt_raw)
         receipt_body = receipt["body"]
         if (
-                CONTRACT.document_reference(receipt) !=
+                RECEIPT.document_reference(receipt, primary_only=False) !=
                     upstream["positive_parent_receipt"] or
                 receipt_body["subject"] !=
                     upstream["parent_presentation"] or
@@ -1000,8 +1001,8 @@ def _build_terminal(
     body.update({field: False for field in _FALSE_AUTHORITY_FIELDS})
     document = {
         "schema": TERMINAL_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
         "terminal_id": _document_id(
             _TERMINAL_PREFIX, _TERMINAL_TAG, TERMINAL_SCHEMA, body),
         "body": body,
@@ -1175,7 +1176,7 @@ def _open_completed_attempt_state(
                     intent_body["solver_route_profile"] or
                 terminal_body["invocation_topology_profile"] !=
                     intent_body["invocation_topology_profile"] or
-                CONTRACT.document_reference(intent_request) !=
+                COMPLETION.document_reference(intent_request) !=
                     terminal_body["request_reference"]):
             raise CausalCategoryAttemptRejected(
                 "fresh terminal fields differ from the prelaunch intent")
@@ -1305,7 +1306,7 @@ def summarize_verified_attempt(attempt, verifications, role):
                 "verification belongs to another archived attempt")
         qualification = verification.qualification
         receipt = verification.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         reference = qualification["body"]["selected_proposal"]
         if (receipt["body"]["subject"] != reference or
                 reference["artifact_id"] != verification.proposal_id):
@@ -1355,7 +1356,7 @@ def validate_verification_summary(summary, role):
     for index, row in enumerate(rows):
         receipt = row["receipt"]
         try:
-            CONTRACT.validate_verification_receipt(receipt)
+            RECEIPT.validate_scoped(receipt)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "stored canonical verifier receipt is malformed") from exc
@@ -1429,7 +1430,7 @@ def reopen_recorded_verifications(summary, base_directory, role):
     raw_by_id = {}
     for proposal_id, stored, qualification in zip(proposal_ids, rows, qualifications):
         reference = qualification["body"]["selected_proposal"]
-        CONTRACT.validate_verification_receipt(stored["receipt"])
+        RECEIPT.validate_scoped(stored["receipt"])
         if (stored["proposal_reference"] != reference or
                 stored["selection_qualification"] != qualification or
                 stored["receipt"]["body"]["subject"] != reference):
@@ -1483,8 +1484,8 @@ def _reopen_archive_qualified_verification(verification):
         proposal = qualification["body"]["selected_proposal"]
         proposal_raw = batch_state["resolver"][verification.proposal_id]
         receipt = verification.execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
-        receipt_reference = CONTRACT.document_reference(receipt)
+        RECEIPT.validate_scoped(receipt)
+        receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
         receipt_raw = verification.execution.artifact_bytes(
             receipt["receipt_id"])
         execution_subject_raw = verification.execution.artifact_bytes(
@@ -1531,7 +1532,7 @@ def _fusion_parent_binding(parent_verification):
     terminal_ref = terminal_reference(terminal)
     qualification = reopened["qualification"]
     qualification_raw = CI.canonical_bytes(qualification)
-    qualification_ref = CONTRACT.artifact_reference(
+    qualification_ref = REFERENCE.build(
         qualification["qualification_id"], BATCH_ARCHIVE.SELECTION_SCHEMA,
         qualification_raw)
     binding = {
@@ -1558,7 +1559,7 @@ def _archive_qualified_execution(
     """Bind one already computed execution to its archived selection."""
     receipt = execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "archive-qualified verifier emitted an invalid receipt") from exc

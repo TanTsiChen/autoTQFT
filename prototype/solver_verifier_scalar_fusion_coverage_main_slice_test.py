@@ -10,7 +10,7 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_scalar_fusion_coverage_atlas_test as ATLAS
 
@@ -58,7 +58,7 @@ def main():
         "AUTOTQFT_C4_UNBOUNDED_FALLBACK": "1",
     })
     domain_raw = CI.canonical_bytes(_fibonacci())
-    domain_reference = CONTRACT.artifact_reference(
+    domain_reference = REFERENCE.build(
         "scalar-c8-fibonacci-main-domain",
         "exact-scalar-n-only-coordinate-domain@v1",
         domain_raw)
@@ -111,7 +111,7 @@ def main():
         for name in proposal_names:
             raw = open(os.path.join(run_directory, name), "rb").read()
             proposal_raw.append(raw)
-            proposal_references.append(CONTRACT.artifact_reference(
+            proposal_references.append(REFERENCE.build(
                 "scalar-c8-fibonacci-main-f-sha256-" +
                 hashlib.sha256(raw).hexdigest(),
                 presentation_profile,

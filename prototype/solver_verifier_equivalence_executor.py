@@ -27,7 +27,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
 from autotqft.verification.receipt import ReceiptEvidence
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 
@@ -108,7 +108,7 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
-    "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
     "prototype/autotqft/evidence/exact_json.py",
@@ -167,10 +167,10 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair authority changed")
     try:
-        CONTRACT.validate_artifact_reference(body["frozen_parent_family"])
+        REFERENCE.validate(body["frozen_parent_family"])
         for row in body["members"]:
-            CONTRACT.validate_artifact_reference(row["subject"])
-            CONTRACT.validate_artifact_reference(row["parent_receipt"])
+            REFERENCE.validate(row["subject"])
+            REFERENCE.validate(row["parent_receipt"])
     except (TypeError, ValueError, KeyError) as exc:
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
@@ -196,7 +196,7 @@ def validate_exact_presentation_pair(document):
                 row["parent_receipt"]["artifact_id"] !=
                 row["parent_receipt_id"] or
                 row["parent_receipt"]["artifact_schema"] !=
-                CONTRACT.RECEIPT_SCHEMA):
+                RECEIPT.SCHEMA):
             raise PairEquivalenceRejected(
                 "pair parent-receipt reference differs from its identity")
     profile = body["categorical_profile"]
@@ -424,7 +424,7 @@ def _implementation_snapshot(*, matrix=False):
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": CONTRACT.source_component_reference(relative, raw, profile=profile),
+            "artifact": REFERENCE.source_component_reference(relative, raw, profile=profile),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -458,7 +458,7 @@ def _implementation_snapshot(*, matrix=False):
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         implementation_id, document["schema"], raw)
     component_closure = sorted(
         [row["artifact"] for row in rows],
@@ -468,13 +468,13 @@ def _implementation_snapshot(*, matrix=False):
 
 def _runtime_reference(attestation):
     raw = CI.canonical_bytes(attestation)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         attestation["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
 def _kernel_reference(kernel):
     raw = CI.canonical_bytes(kernel)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "candidate-equivalence-parent-kernel-sha256-" + _sha256(raw),
         KERNEL_SCHEMA, raw)
     return reference, raw
@@ -610,7 +610,7 @@ def assemble_pair_evidence(
     family_reference = resolved_family.manifest_reference()
     parent_references = [
         row["parent_receipt"] for row in pair["body"]["members"]]
-    pair_reference = CONTRACT.artifact_reference(
+    pair_reference = REFERENCE.build(
         pair["pair_id"], PAIR_SCHEMA, pair_raw)
     binding_evidence = sorted(
         [
@@ -680,8 +680,8 @@ def assemble_pair_evidence(
         (row["artifact"], implementation_snapshot[row["logical_name"]])
         for row in implementation["body"]["components"])
     for reference, raw in bindings:
-        CONTRACT.validate_artifact_reference(reference)
-        if CONTRACT.artifact_reference(
+        REFERENCE.validate(reference)
+        if REFERENCE.build(
                 reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"]) != reference:
             raise PairEquivalenceRejected(
@@ -729,7 +729,7 @@ _MATRIX_ADDITIONAL_COMPONENT_FILES = (
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
-    "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -799,7 +799,7 @@ def _matrix_implementation_snapshot():
 
 def _matrix_kernel_reference(kernel):
     raw = CI.canonical_bytes(kernel)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "matrix-pair-equivalence-kernel-sha256-" + _sha256(raw),
         MATRIX_KERNEL_SCHEMA, raw), raw
 
@@ -1114,8 +1114,8 @@ def _checked_replay_binding(binding, role):
             binding["role"] != role or binding["media_type"] != "application/json" or
             binding["digest_algorithm"] != "sha256"):
         raise MatrixPairEquivalenceRejected("matrix replay changed an exact input binding")
-    CONTRACT.validate_artifact_reference({
-        "schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
+    REFERENCE.validate({
+        "schema": REFERENCE.SCHEMA,
         "artifact_id": "matrix-replay-" + role,
         "artifact_schema": "matrix-replay-input@v1",
         "media_type": binding["media_type"], "byte_count": binding["byte_count"],
@@ -1240,10 +1240,10 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
     parents = []
     for member, raw, parent_raw in zip(body["members"], subject_raws, parent_receipt_raws):
         reference = member["subject"]
-        if CONTRACT.artifact_reference(reference["artifact_id"], reference["artifact_schema"], raw) != reference:
+        if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"], raw) != reference:
             raise MatrixPairEquivalenceRejected("matrix replay subject differs from its exact pair")
-        parent = CONTRACT.loads_exact_document(parent_raw)
-        parent_reference = CONTRACT.document_reference(parent)
+        parent = RECEIPT.loads_exact_document(parent_raw, primary_only=False)
+        parent_reference = RECEIPT.document_reference(parent, primary_only=False)
         if (parent_reference != member["parent_receipt"] or parent["body"]["subject"] != reference or
                 parent["body"]["outcome"] != "PROVED" or
                 parent["body"]["verification_scope"] != "one_closed_presentation" or
@@ -1258,8 +1258,8 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
             result["subjects"][role] != _replay_binding(member["subject"], role)
             for role, member in zip(("candidate", "reference"), body["members"]))):
         raise MatrixPairEquivalenceRejected("matrix certificate changed its exact pair subjects")
-    pair_reference = CONTRACT.artifact_reference(pair["pair_id"], PAIR_SCHEMA, pair_raw)
-    result_reference = CONTRACT.artifact_reference("matrix-pair-result-sha256-" + _sha256(result_raw), MATRIX_KERNEL_SCHEMA, result_raw)
+    pair_reference = REFERENCE.build(pair["pair_id"], PAIR_SCHEMA, pair_raw)
+    result_reference = REFERENCE.build("matrix-pair-result-sha256-" + _sha256(result_raw), MATRIX_KERNEL_SCHEMA, result_raw)
     inputs = {name + ".json": raw for name, raw in
               zip(("candidate", "reference", "result", "pair"), (*subject_raws, result_raw, pair_raw))}
     with PROCESS.staged_julia_inputs(inputs, prefix="autotqft-matrix-proved-pair-replay-") as temporary:
@@ -1287,7 +1287,7 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
                     "serialized_pair_result" if key == "serialized_result" else key)
                 for key, reference in references.items())):
         raise MatrixPairEquivalenceRejected("native replay returned a different exact pair proposition")
-    receipt_reference = CONTRACT.artifact_reference(
+    receipt_reference = REFERENCE.build(
         "matrix-equivalence-proved-parent-persisted-replay-sha256-" + _sha256(receipt_raw),
         PROVED_PARENT_REPLAY_SCHEMA, receipt_raw)
     return {"receipt": receipt, "replay_receipt_assignment": (receipt_reference, receipt_raw),

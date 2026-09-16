@@ -583,13 +583,19 @@ def build_state_accounting_receipt(
     )
 
 
-def document_reference(document):
-    validate(document)
+def document_reference(document, *, primary_only=True):
+    """Bind a receipt; the default retains the strict primary-only boundary."""
+    if type(primary_only) is not bool:
+        raise ReceiptRejected("receipt scope selector must be boolean")
+    (validate if primary_only else validate_scoped)(document)
     raw = CI.canonical_bytes(document)
     return REFERENCE.build(document["receipt_id"], SCHEMA, raw)
 
 
-def loads_exact_document(raw):
+def loads_exact_document(raw, *, primary_only=True):
+    """Read exact bytes without silently widening the ordinary primary scope."""
+    if type(primary_only) is not bool:
+        raise ReceiptRejected("receipt scope selector must be boolean")
     if not isinstance(raw, bytes):
         raise ReceiptRejected("primary receipt input must be bytes")
     try:
@@ -598,7 +604,36 @@ def loads_exact_document(raw):
         raise ReceiptRejected("primary receipt is not exact UTF-8 JSON") from exc
     if CI.canonical_bytes(document) != raw:
         raise ReceiptRejected("primary receipt bytes are not canonical exact JSON")
-    return validate(document)
+    return (validate if primary_only else validate_scoped)(document)
+
+
+def recorded_kernel(receipt, read_artifact, *, schema):
+    """Join a recorded kernel to its scoped receipt, without current-source checks.
+
+    The consumer still checks the selected mathematical profile and accounting.
+    """
+    validate_scoped(receipt)
+    references = {}
+    for row in receipt["body"]["execution_trace"]:
+        for ref in row["evidence_artifacts"]:
+            if ref["artifact_schema"] != schema:
+                continue
+            key = ref["artifact_id"]
+            if key in references and references[key] != ref:
+                raise ReceiptRejected("recorded kernel has conflicting references")
+            references[key] = ref
+    if len(references) != 1:
+        raise ReceiptRejected("receipt must name exactly one selected kernel")
+    ref = next(iter(references.values()))
+    raw = read_artifact(ref["artifact_id"])
+    if REFERENCE.build(ref["artifact_id"], schema, raw,
+            media_type=ref["media_type"]) != ref:
+        raise ReceiptRejected("recorded kernel bytes differ from their reference")
+    kernel = CI.loads_canonical_document(raw, "recorded kernel")
+    if (not isinstance(kernel, dict) or kernel.get("schema") != schema or
+            kernel.get("outcome") != receipt["body"]["outcome"]):
+        raise ReceiptRejected("recorded kernel contradicts its receipt")
+    return kernel
 
 
 def artifact_references(receipt):

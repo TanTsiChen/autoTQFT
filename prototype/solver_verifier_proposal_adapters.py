@@ -23,7 +23,7 @@ import db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -69,7 +69,7 @@ def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise ProposalAdapterRejected(label + " bytes are not frozen")
     try:
-        expected = CONTRACT.artifact_reference(
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (TypeError, ValueError, KeyError) as exc:
@@ -367,7 +367,7 @@ def _complete_scalar_category_children(prepared, output):
     validate_category_output(
         output, prepared["mode"], prepared["input_document"])
     output_raw = CI.canonical_bytes(output)
-    output_reference = CONTRACT.artifact_reference(
+    output_reference = REFERENCE.build(
         "category-producer-output-sha256-" + _sha256(output_raw),
         CATEGORY_OUTPUT_SCHEMA, output_raw)
     return COMPLETION.materialize_batch(
@@ -411,7 +411,7 @@ def atlas_evidence(request, output, input_document, witness_bytes):
             # positive-family candidate or an inferred empty-locus verdict.
             witnesses = [{
                 "logical_name": name, "witness_kind": kind,
-                "artifact": CONTRACT.artifact_reference(
+                "artifact": REFERENCE.build(
                     F_COVERAGE.witness_artifact_id(name, digest),
                     "exact-polynomial-witness@v1", witness_bytes[name]),
             } for name, kind, digest in sorted(
@@ -439,7 +439,7 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
     certificates, retained_certificates, witnesses = atlas_evidence(
         prepared["request"], output, prepared["input_document"], witness_bytes)
     output_raw = CI.canonical_bytes(output)
-    output_reference = CONTRACT.artifact_reference(
+    output_reference = REFERENCE.build(
         "category-atlas-producer-output-sha256-" + _sha256(output_raw),
         CATEGORY_ATLAS_OUTPUT_SCHEMA, output_raw)
     return COMPLETION.materialize_batch(
@@ -521,7 +521,7 @@ def _symmetry_parameter_documents(level):
         "writer_authority": False,
     }
     ruleset_raw = CI.canonical_bytes(ruleset)
-    ruleset_reference = CONTRACT.artifact_reference(
+    ruleset_reference = REFERENCE.build(
         "symmetry-ruleset-sha256-" + _sha256(ruleset_raw),
         ruleset["schema"], ruleset_raw)
     parameter = {
@@ -536,7 +536,7 @@ def _symmetry_parameter_documents(level):
         "writer_authority": False,
     }
     parameter_raw = CI.canonical_bytes(parameter)
-    parameter_reference = CONTRACT.artifact_reference(
+    parameter_reference = REFERENCE.build(
         "symmetry-parameter-sha256-" + _sha256(parameter_raw),
         parameter["schema"], parameter_raw)
     return (
@@ -587,7 +587,7 @@ def _complete_a1_symmetry_category(prepared, primary):
         raise ProposalAdapterRejected("A1 prepared request changed route")
     A1.validate_primary_output(primary, expected_level=level)
     primary_raw = CI.canonical_bytes(primary)
-    primary_reference = CONTRACT.artifact_reference(
+    primary_reference = REFERENCE.build(
         "a1-primary-output-sha256-" + _sha256(primary_raw),
         A1.PRIMARY_SCHEMA, primary_raw)
     spec = primary["spec"]
@@ -768,7 +768,7 @@ def propose_scalar_fusion_quotient_candidate(
     QUOTIENT.validate_fusion_coverage_dependency(
         resolved_input, coverage_execution)
     input_body = resolved_input.document["body"]
-    request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
+    request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
         input_body["solver_request"]["artifact_id"]))
     if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
         raise ProposalAdapterRejected(
@@ -820,7 +820,7 @@ def propose_scalar_braiding_quotient_candidate(
             "joint quotient family differs from the covered F/R pair union")
     for resolved_input, _execution in resolved_groups:
         input_body = resolved_input.document["body"]
-        request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
+        request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
             input_body["solver_request"]["artifact_id"]))
         if request["body"]["equivalence_profile"] != (
                 QUOTIENT.EQUIVALENCE_PROFILE):

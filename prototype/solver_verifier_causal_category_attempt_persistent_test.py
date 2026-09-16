@@ -15,7 +15,7 @@ from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_category_attempt_test as FIXTURE
 import solver_verifier_causal_proposal_campaign as PROPOSER
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as VERIFIER
 
 
@@ -380,7 +380,7 @@ def main():
 
     n_document = FIXTURE.rank_one_n("persistent-causal-attempt")
     n_raw = CI.canonical_bytes(n_document)
-    n_reference = CONTRACT.artifact_reference(
+    n_reference = REFERENCE.build(
         "persistent-causal-attempt-rank-one-n",
         "complete-exact-n-presentation@v1", n_raw)
 

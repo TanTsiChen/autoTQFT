@@ -21,11 +21,12 @@ for useful complete-category search or lattice research.
 The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
 remote main `9d568e8f` and theory `fabf7833`, preserving both histories.
 Representation-input delivery `461230b2` is committed locally. The subsequent
-direct-reference/fibre and same-operation input-check units pass final qualification.
-The current source has **568 executable files /253,356 lines**:
-166 live-core /63,663, 401 claim-scoped /189,576 and one historical /117. The latest contraction
-removes two files and 985 net executable lines, including its mathematical
-change and controls. The **300-file /120,000-line P1-R ceilings remain far
+direct-reference/fibre, same-operation input-check and C8 execution units pass final qualification.
+The current source has **568 executable files /253,139 lines**:
+166 live-core /63,663, 401 claim-scoped /189,359 and one historical /117. The latest C8 cut
+removes 217 net executable lines by sharing execution and receipt assembly;
+the different F, per-F R and empty-R mathematical premises remain separate.
+The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 
 Fresh public Rep(D_n), n=3..12, and D(S3) retain their already-computed
@@ -61,6 +62,13 @@ seconds. Exact modular preparation reuses the checked dual-map output.
 Mutation, malformed-input and full consumer controls pass; G0/G1 passes in
 303.60 seconds with zero swaps. This follow-up adds 41 lines of implementation
 and controls, not repository contraction or a category-search speed claim.
+
+C8's five complete controls preserve all ten kernel calls and nine receipt
+bodies /201,563 bytes. All 16 bounded projections and original low-rank/R4
+files remain unchanged. Frozen-source G0/G1 passes in 305.25 seconds with
+zero swaps; the worker and watcher are closed. The
+[execution-owner report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
+records the full comparison and measured costs, not a new coverage claim.
 
 The live path is method-labelled proposal → one complete construction → exact
 N/F or N/F/R verification → scoped identity → retained evidence → public read.

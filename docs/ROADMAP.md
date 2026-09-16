@@ -148,7 +148,13 @@ Do not repeat them after a refactor. The active order is:
    checked dual maps. The full 342-case median falls from 4.712 to 2.646 seconds;
    ordinary-input and full-consumer controls pass. This bounded gain adds 41
    lines and is not physical contraction or a reason to restart external
-   reproduction or R4. Continue the coupled execution/result ownership review.
+   reproduction or R4. C8's existing owner now also shares witness/process/
+   receipt execution after distinct F, per-F R and empty-R premise checks;
+   complete kernel/receipt comparison, old reads and ordinary gates pass.
+   Its 217-line reduction does not close whole P1-R. Next retire closed S1
+   execution scaffolding while preserving general local/API proposal transport,
+   all current constructors and complete verification; do not rerun exposed
+   calibration questions. Continue the coupled execution/result ownership review.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    After the two source-evidence/rank-window units, this is the next scientific

@@ -7,6 +7,7 @@ C8 neither repeats object validity nor computes an equivalence quotient.
 from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
+from itertools import chain
 import os
 from pathlib import Path
 import subprocess
@@ -358,7 +359,108 @@ class _ScalarCoverage:
             self.KERNEL_SCHEMA, raw), raw
 
 
+    def _execute_coverage(self, candidate, domain_raw, proposal_raws, *,
+                          subject, bindings, artifacts, parent_receipt_ids,
+                          witness_bytes_by_logical_name, environment, empty=False):
+        """Run and retain one already-bound F, R-family or empty-R C8 claim.
+
+        Public endpoints establish their different mathematical premises.
+        Only witness bytes, process execution and receipt assembly are shared;
+        an empty locus keeps its own subject, predicates and quantifier.
+        """
+        witness_rows = candidate["body"]["witness_artifacts"]
+        if (not isinstance(witness_bytes_by_logical_name, dict) or
+                set(witness_bytes_by_logical_name) != {
+                    row["logical_name"] for row in witness_rows}):
+            raise ScalarCoverageRejected("C8 witness map differs from the complete candidate")
+        witness_bytes_by_id = {}
+        for row in witness_rows:
+            raw = witness_bytes_by_logical_name[row["logical_name"]]
+            self.validate_exact_json_bytes(raw, "resolved C8 witness")
+            reference = row["artifact"]
+            if CONTRACT.artifact_reference(
+                    reference["artifact_id"], reference["artifact_schema"], raw,
+                    media_type=reference["media_type"]) != reference:
+                raise ScalarCoverageRejected("C8 witness bytes differ from their artifact")
+            witness_bytes_by_id[reference["artifact_id"]] = raw
+
+        (implementation, implementation_raw, implementation_reference,
+         component_closure, implementation_snapshot) = self._implementation_snapshot()
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+            environment, registry_raw=implementation_snapshot[
+                "prototype/theory_boundary_registry.json"])
+        try:
+            runtime = RUNTIME.observe(
+                scientific_environment,
+                observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
+                operational_timeout_seconds=None, repo=_REPO)
+        except (OSError, ValueError) as exc:
+            raise ScalarCoverageUnavailable(
+                "the exact scalar C8 runtime could not be attested") from exc
+        runtime_reference, runtime_raw = _runtime_reference(runtime)
+        kernel = self._run_kernel(
+            domain_raw, CI.canonical_bytes(candidate), proposal_raws,
+            witness_bytes_by_logical_name, runtime,
+            implementation_snapshot=implementation_snapshot,
+            environment=scientific_environment)
+        self.validate_kernel(kernel, candidate["body"]["coverage_route"])
+        kernel_reference, kernel_raw = self._kernel_reference(kernel)
+
+        if empty:
+            scope = "declared_empty_locus"
+            proposition = self.EMPTY_PROPOSITION_PROFILE
+            route = self.EMPTY_VERIFICATION_ROUTE_PROFILE
+            binding_id, binding_proposition, coverage_id = (
+                "empty_domain_binding",
+                "exact-f-parent-empty-query-bundle-and-witness-binding@v1",
+                "braiding_empty_locus")
+        else:
+            scope = "declared_solution_family"
+            proposition = self.PROPOSITION_PROFILE
+            route = self.VERIFICATION_ROUTE_PROFILE
+            binding_id, binding_proposition, coverage_id = self._family_predicates
+            unique = {}
+            for reference in bindings:
+                artifact_id = reference["artifact_id"]
+                if artifact_id in unique and unique[artifact_id] != reference:
+                    raise ScalarCoverageRejected("C8 binding has an unequal identity collision")
+                unique[artifact_id] = reference
+            bindings = list(unique.values())
+        bindings = sorted(bindings, key=lambda reference: reference["artifact_id"])
+        predicate_plan = [
+            dict(predicate_id=binding_id, cost_class="C0_contract_bytes",
+                 depends_on=[], proposition=binding_proposition),
+            dict(predicate_id=coverage_id, cost_class="C8_set_claims",
+                 depends_on=[binding_id], proposition=proposition)]
+        execution_trace = [
+            dict(predicate_id=binding_id, outcome=kernel["contract"]["outcome"],
+                 evidence_artifacts=bindings)]
+        if kernel["contract"]["outcome"] == "PROVED":
+            execution_trace.append(dict(
+                predicate_id=coverage_id, outcome=kernel["outcome"],
+                evidence_artifacts=sorted(
+                    [kernel_reference, *[row["artifact"] for row in witness_rows]],
+                    key=lambda reference: reference["artifact_id"])))
+        receipt = RECEIPT.build_set_certificate_receipt(
+            verification_scope=scope, subject=subject, proposition_profile=proposition,
+            verification_route_profile=route, runtime_contract=runtime_reference,
+            implementation=implementation_reference, component_closure=component_closure,
+            parent_receipt_ids=parent_receipt_ids, predicate_plan=predicate_plan,
+            execution_trace=execution_trace, outcome=kernel["outcome"], fresh_process=True)
+        return ReceiptEvidence(
+            receipt, artifacts, witness_bytes_by_id.items(),
+            [(runtime_reference["artifact_id"], runtime_raw),
+             (implementation_reference["artifact_id"], implementation_raw),
+             (kernel_reference["artifact_id"], kernel_raw)],
+            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+             for row in implementation["body"]["components"]))
+
+
 class _FusionCoverage(_ScalarCoverage):
+    _family_predicates = (
+        "declared_domain_binding",
+        "exact-solver-domain-bundle-candidate-and-parent-binding@v1",
+        "solution_family_coverage")
     _kind = 'fusion'
     _slug = 'scalar-fusion-coverage'
     _domain_name = "coordinate-domain.spec.json"
@@ -696,144 +798,33 @@ class _FusionCoverage(_ScalarCoverage):
                 "scalar fusion family coverage requires every algebraic proposal "
                 "to have a positive fusion-category receipt")
 
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "scalar fusion C8 requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "resolved C8 witness byte map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved C8 witness")
-            reference = row["artifact"]
-            if not isinstance(raw, bytes) or CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "resolved C8 witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
-
         domain_reference = request_body["exact_coordinate_domain"]
-        domain_raw = resolved_input.artifact_bytes(
-            domain_reference["artifact_id"])
-        proposal_raw_in_order = [
-            resolved_input.artifact_bytes(
-                row["proposal_artifact"]["artifact_id"])
+        domain_raw = resolved_input.artifact_bytes(domain_reference["artifact_id"])
+        proposal_raws = [
+            resolved_input.artifact_bytes(row["proposal_artifact"]["artifact_id"])
             for row in candidate_body["proposal_bindings"]]
-
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_fusion_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact scalar fusion C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            domain_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, candidate_body["coverage_route"])
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
-
         input_raw = CI.canonical_bytes(input_document)
-        input_reference = CONTRACT.artifact_reference(
-            input_document["input_id"], DOMAIN.SCHEMA, input_raw)
-        binding_evidence = [
-            input_reference,
-            input_body["solver_request"],
-            input_body["solver_proposal_bundle"],
-            input_body["frozen_positive_family"],
-            candidate_reference_in_input,
-            domain_reference,
-            *[row["proposal_artifact"]
-              for row in input_body["proposal_dispositions"]],
-            *[row["object_receipt"]
-              for row in input_body["proposal_dispositions"]],
-        ]
-        unique_binding_evidence = {}
-        for reference in binding_evidence:
-            artifact_id = reference["artifact_id"]
-            prior = unique_binding_evidence.get(artifact_id)
-            if prior is not None and prior != reference:
-                raise ScalarCoverageRejected(
-                    "C8 binding evidence contains an unequal identity collision")
-            unique_binding_evidence[artifact_id] = reference
-        binding_evidence = sorted(
-            unique_binding_evidence.values(),
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "declared_domain_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-solver-domain-bundle-candidate-and-parent-binding@v1"),
-            },
-            {
-                "predicate_id": "solution_family_coverage",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["declared_domain_binding"],
-                "proposition": self.PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "declared_domain_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "solution_family_coverage",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        parent_receipt_ids = sorted(
-            row["object_receipt_id"]
-            for row in input_body["proposal_dispositions"])
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_solution_family",
-            subject=input_reference,
-            proposition_profile=self.PROPOSITION_PROFILE,
-            verification_route_profile=self.VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=parent_receipt_ids,
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
-        return ReceiptEvidence(
-            receipt,
-            ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
-            witness_bytes_by_id.items(),
-            [(input_reference["artifact_id"], input_raw),
-             (runtime_reference["artifact_id"], runtime_raw),
-             (implementation_reference["artifact_id"], implementation_raw),
-             (kernel_reference["artifact_id"], kernel_raw)],
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
+        subject = CONTRACT.artifact_reference(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
+        bindings = [
+            subject, input_body["solver_request"], input_body["solver_proposal_bundle"],
+            input_body["frozen_positive_family"], candidate_reference_in_input, domain_reference,
+            *[row["proposal_artifact"] for row in input_body["proposal_dispositions"]],
+            *[row["object_receipt"] for row in input_body["proposal_dispositions"]]]
+        return self._execute_coverage(
+            candidate, domain_raw, proposal_raws, subject=subject, bindings=bindings,
+            artifacts=chain(
+                ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
+                [(subject["artifact_id"], input_raw)]),
+            parent_receipt_ids=sorted(row["object_receipt_id"]
+                                      for row in input_body["proposal_dispositions"]),
+            witness_bytes_by_logical_name=witness_bytes_by_logical_name, environment=environment)
 
 
 class _BraidingCoverage(_ScalarCoverage):
+    _family_predicates = (
+        "parent_and_child_family_binding",
+        "exact-f-parent-r-bundle-and-dependent-child-binding@v1",
+        "braiding_solution_family_coverage")
     _kind = 'braiding'
     _slug = 'scalar-braiding-coverage'
     _domain_name = "fusion-parent.spec.json"
@@ -1302,140 +1293,25 @@ class _BraidingCoverage(_ScalarCoverage):
                 raise ScalarCoverageRejected(
                     "one R child is detached from the exact fusion parent")
 
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "braiding C8 requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "resolved braiding witness map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved braiding witness")
-            reference = row["artifact"]
-            if CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "resolved braiding witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
-
-        proposal_raw_in_order = [
-            resolved_input.artifact_bytes(
-                row["proposal_artifact"]["artifact_id"])
+        proposal_raws = [
+            resolved_input.artifact_bytes(row["proposal_artifact"]["artifact_id"])
             for row in candidate_body["proposal_bindings"]]
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_braiding_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact braiding C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            parent_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, candidate_body["coverage_route"])
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
-
         input_raw = CI.canonical_bytes(input_document)
-        input_reference = CONTRACT.artifact_reference(
-            input_document["input_id"], DOMAIN.SCHEMA, input_raw)
-        binding_evidence = [
-            input_reference,
-            input_body["solver_request"],
-            input_body["solver_proposal_bundle"],
-            input_body["frozen_positive_family"],
-            candidate_reference_in_input,
-            parent_reference,
-            parent_receipt_reference,
-            *[row["proposal_artifact"]
-              for row in input_body["proposal_dispositions"]],
-            *[row["object_receipt"]
-              for row in input_body["proposal_dispositions"]],
-        ]
-        unique_binding = {}
-        for reference in binding_evidence:
-            artifact_id = reference["artifact_id"]
-            prior = unique_binding.get(artifact_id)
-            if prior is not None and prior != reference:
-                raise ScalarCoverageRejected(
-                    "braiding C8 binding has an unequal identity collision")
-            unique_binding[artifact_id] = reference
-        binding_evidence = sorted(
-            unique_binding.values(),
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "parent_and_child_family_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-f-parent-r-bundle-and-dependent-child-binding@v1"),
-            },
-            {
-                "predicate_id": "braiding_solution_family_coverage",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["parent_and_child_family_binding"],
-                "proposition": self.PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "parent_and_child_family_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "braiding_solution_family_coverage",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        parent_receipt_ids = sorted({
-            parent_receipt["receipt_id"],
-            *[row["object_receipt_id"]
-              for row in input_body["proposal_dispositions"]],
-        })
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_solution_family",
-            subject=input_reference,
-            proposition_profile=self.PROPOSITION_PROFILE,
-            verification_route_profile=self.VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=parent_receipt_ids,
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
-        return ReceiptEvidence(
-            receipt,
-            ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
-            witness_bytes_by_id.items(),
-            [(input_reference["artifact_id"], input_raw),
-             (runtime_reference["artifact_id"], runtime_raw),
-             (implementation_reference["artifact_id"], implementation_raw),
-             (kernel_reference["artifact_id"], kernel_raw)],
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
+        subject = CONTRACT.artifact_reference(input_document["input_id"], DOMAIN.SCHEMA, input_raw)
+        bindings = [
+            subject, input_body["solver_request"], input_body["solver_proposal_bundle"],
+            input_body["frozen_positive_family"], candidate_reference_in_input,
+            parent_reference, parent_receipt_reference,
+            *[row["proposal_artifact"] for row in input_body["proposal_dispositions"]],
+            *[row["object_receipt"] for row in input_body["proposal_dispositions"]]]
+        return self._execute_coverage(
+            candidate, parent_raw, proposal_raws, subject=subject, bindings=bindings,
+            artifacts=chain(
+                ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
+                [(subject["artifact_id"], input_raw)]),
+            parent_receipt_ids=sorted({parent_receipt["receipt_id"],
+                *[row["object_receipt_id"] for row in input_body["proposal_dispositions"]]}),
+            witness_bytes_by_logical_name=witness_bytes_by_logical_name, environment=environment)
 
     def execute_empty_locus(self,
             request_or_resolved_input, bundle=None, parent_execution=None,
@@ -1554,112 +1430,19 @@ class _BraidingCoverage(_ScalarCoverage):
             raise ScalarCoverageRejected(
                 "post-archive empty-domain manifest changed one exact dependency")
 
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "empty R-locus replay requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "empty R-locus witness map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved empty R-locus witness")
-            reference = row["artifact"]
-            if CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "empty R-locus witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
-
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_braiding_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact empty R-locus runtime could not be attested") \
-                from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            parent_raw, candidate_raw, [], witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, "replayed_hexagon_empty_witness")
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
-
-        binding_evidence = sorted(
-            ([subject_reference] if subject_reference is not None else []) + [
-                request_ref, bundle_ref, candidate_ref, parent_reference,
-                parent_receipt_reference,
-            ],
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "empty_domain_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-f-parent-empty-query-bundle-and-witness-binding@v1"),
-            },
-            {
-                "predicate_id": "braiding_empty_locus",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["empty_domain_binding"],
-                "proposition": self.EMPTY_PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "empty_domain_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "braiding_empty_locus",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_empty_locus",
-            subject=bundle_ref if compatibility_mode else subject_reference,
-            proposition_profile=self.EMPTY_PROPOSITION_PROFILE,
-            verification_route_profile=self.EMPTY_VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=[parent_receipt["receipt_id"]],
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
+        bindings = ([subject_reference] if subject_reference is not None else []) + [
+            request_ref, bundle_ref, candidate_ref, parent_reference, parent_receipt_reference]
         parent = parent_execution if compatibility_mode else resolved_empty_input
-        return ReceiptEvidence(
-            receipt,
+        artifacts = chain(
             ((key, parent.artifact_bytes(key)) for key in parent.artifact_ids),
             [] if compatibility_mode else [(subject_reference["artifact_id"], input_raw)],
             ((reference["artifact_id"], raw) for reference, raw in (
-                (request_ref, request_raw), (bundle_ref, bundle_raw),
-                (candidate_ref, candidate_raw), (runtime_reference, runtime_raw),
-                (implementation_reference, implementation_raw), (kernel_reference, kernel_raw))),
-            witness_bytes_by_id.items(),
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
+                (request_ref, request_raw), (bundle_ref, bundle_raw), (candidate_ref, candidate_raw))))
+        return self._execute_coverage(
+            candidate, parent_raw, [], subject=bundle_ref if compatibility_mode else subject_reference,
+            bindings=bindings, artifacts=artifacts, parent_receipt_ids=[parent_receipt["receipt_id"]],
+            witness_bytes_by_logical_name=witness_bytes_by_logical_name,
+            environment=environment, empty=True)
 
 
 FUSION = _FusionCoverage()

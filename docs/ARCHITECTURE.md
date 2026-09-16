@@ -966,9 +966,11 @@ authority. The two quotient propositions share the claim-selected
 `identity.scalar_quotient` owner. C8 similarly uses one claim-selected
 `verification.scalar_coverage` owner with fixed `FUSION` and `BRAIDING`
 profiles, not a plugin registry or a new live-search dependency. It shares
-candidate byte/reference checks, exact-runtime staging and receipt machinery;
-complete F coverage, positive per-F R coverage and exact empty R keep separate
-premises and executors. Both a direct empty-certificate query and an archived
+candidate byte/reference checks, exact-runtime staging and receipt machinery.
+The complete public F, per-F R and empty-R endpoints retain their distinct
+premises, subjects and dependencies, then share one witness/process/receipt
+execution tail. This is not mathematical unification or a new dispatch layer.
+Both a direct empty-certificate query and an archived
 empty-domain result remain supported. Candidate/kernel schemas and scientific
 ID rules are unchanged, and completed results read without current source.
 The replaced flat F/R owners and compatibility imports are removed. C8 uses one native

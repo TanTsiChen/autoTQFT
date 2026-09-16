@@ -563,6 +563,10 @@ complete materialization and all raw-candidate origins. The single-direct-return
 v2 wire projection belongs to the existing normal-return archive, not a generic
 v2 completion framework. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
+The duplicate A1 direct-return producer is also retired. New construction uses
+the existing general quantum-group materializer and public search owner. Its
+old parameter/ruleset wire projection remains only in the normal-return reader;
+original A1 batches can still be reopened and verified without their producer.
 The old native ring-result producer and its duplicate query/materialization
 collector are retired. Direct global F-emptiness candidates use the existing
 scalar native driver and Python completion owner. Its original C4 kernel

@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,235 lines**: 165 live-core
-/62,921, 391 claim-scoped /187,197 and one historical /117.
+The last qualified source has **557 executable files /250,117 lines**: 165 live-core
+/62,921, 391 claim-scoped /187,079 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -92,6 +92,13 @@ stderr without requiring debug mode. Complete atlas/quotient science is unchange
 actual hexagon basis and extraction stages are visible by default. This removes
 an output sink, not the remaining gaps in native C8 internal progress. Original
 results and the development gate pass. It is a defect repair, not P1-R contraction.
+The duplicate direct-return A1 producer is retired. Current construction remains
+with the general quantum-group materializer and its qualified public search
+entry; recorded A1 batches retain full reading and verification. Three complete
+return projections remain byte-identical, as do the five public quantum-group
+SPEC/verifier/identity outputs and their actual lattice reads. Original archived
+data remains unchanged. This removes 118 executable lines, not a mathematical
+capability or a general family domain, and does not establish a speedup.
 The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
 it matches the upper bound proved by full HNF independence and annihilation;
 otherwise complete rational elimination remains. Saturation and all support

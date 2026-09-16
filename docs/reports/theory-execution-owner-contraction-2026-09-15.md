@@ -1104,3 +1104,40 @@ lines including regression controls: **557 /250,235** (165 live /62,921;
 contraction. Preserving stderr does not add missing internal callbacks to C8
 replay or R-count construction, nor solve the separately observed native
 nonblocking-pipe limitation. Those limits remain distinct from this fixed sink.
+
+## Retire the duplicate A1 direct-return producer (2026-09-16)
+
+The current public quantum-group path already owns A1 construction. The only
+remaining caller of the older prepare/construct/materialize adapter was its
+test. This unit removes that production path without a compatibility wrapper.
+The literal old parameter/ruleset projection moves to its actual historical
+reader; that relocation is not counted as a reduction. Ordinary tests read the
+existing original level-one output instead of duplicating its exact table.
+Native controls still verify a recorded A1 batch. General positive-integral
+A1 construction, independent formula checks, and the public levels 1–4 window
+remain with their existing owners; no mathematical cutoff changes.
+
+Frozen source: `WORK/theory-a1-adapter-retirement-TYpv5CTv/after-01`, equivalent
+to `ffacad23` plus this cut. The first focused run exposed a test that obtained
+the mathematical constructor through the retired adapter import. It now patches
+the real owner directly, retaining the prohibition on constructing during reads.
+Corrected focused and whole qualifications pass:
+
+- All three complete F/R/A1 return projections preserve **88,266 bytes**.
+- A real old producer creates an A1 archive in 5.27 seconds. The new reader,
+  with constructors and subprocesses forbidden, preserves all thirteen original
+  files /47,057 bytes and the complete archive state in 0.35 seconds.
+- Native complete F/R, full-domain and recorded-A1 controls pass in 74.20 seconds.
+- All five current public A1/SO(5) inputs reach complete verified identity
+  terminals and actual lattice task/worker reads in 100.22 seconds. Full SPEC,
+  verification and identity kernels equal their original results. All 65 original
+  files /6,524,177 bytes remain unchanged. These are not new category identities.
+- G0/G1 passes in **348.91 seconds**, peak RSS **2,702,524,416 bytes**, zero swaps.
+
+The initial controls overlap the tail of the separate stderr qualification;
+these timings establish execution, not an isolated speedup. Compute and watcher
+are closed. The unit removes **118 executable lines**, with no file relabelling:
+**557 /250,117** (165 live /62,921; 391 claim-scoped /187,079; one historical
+/117). It retires one whole obsolete producer, not the larger P1-R backlog or
+broader category-proposer usefulness. No completed DB, public profile or remote
+state is changed.

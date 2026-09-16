@@ -264,49 +264,13 @@ def rank_one_spec(cat):
 
 
 def a1_primary_level_one():
-    spec = {
-        "schema": "spec@v3",
-        "indexing": "scalar@v1",
-        "ring": "A1-level-1-fusion-ring",
-        "cat": "A1-level-1-positive-q6j-gauge",
-        "labels": ["0", "1"],
-        "unit": "0",
-        "N": [
-            ["0", "0", "0", 1],
-            ["0", "1", "1", 1],
-            ["1", "0", "1", 1],
-            ["1", "1", "0", 1],
-        ],
-        "F": {"1|1|1|1|0|0": {"rat": [-1, 1]}},
-        "R": {
-            "1|1|0": {
-                "coeffs": [1, 0, 1],
-                "root_order": "real_imag_lex_exact@v1",
-                "root_index": 2,
-            },
-        },
-        "unrecognised": [],
-        "multiplicity_free": True,
-    }
-    primary = {
-        "schema": A1.PRIMARY_SCHEMA,
-        "level": 1,
-        "standard_zeta": {
-            "coeffs": [1, 0, 0, 0, -1, 0, 0, 0, 1],
-            "root_order": "real_imag_lex_exact@v1",
-            "root_index": 8,
-        },
-        "qfactorial_index_max": 3,
-        "spec": spec,
-        "coverage": {
-            "fusion_nonzero_row_count": 4,
-            "required_all_nonunit_F_key_count": 1,
-            "emitted_all_nonunit_F_key_count": 1,
-            "required_all_nonunit_R_key_count": 1,
-            "emitted_all_nonunit_R_key_count": 1,
-        },
-        "producer_checks": copy.deepcopy(A1.PRODUCER_CHECKS),
-    }
+    artifact = Path(__file__).resolve().parents[1] / (
+        "symmetry/a1_s1_levels_1_4_release_v1/members/level-0001/artifact.json")
+    recorded = CI.loads_exact_json(artifact.read_text())[
+        "construction_replay_identity"]["payload"]["candidate"]
+    primary = {"schema": A1.PRIMARY_SCHEMA, "level": 1,
+        **{key: recorded[key] for key in (
+            "spec", "standard_zeta", "qfactorial_index_max", "coverage", "producer_checks")}}
     A1.validate_primary_output(primary, expected_level=1)
     return primary
 
@@ -630,24 +594,22 @@ def native_controls():
         reject(lambda: pickle.dumps(fusion), "serialized batch")
         reject(lambda: copy.copy(fusion), "copied batch")
 
-    symmetry = ADAPTER.propose_a1_symmetry_category(1, source_mode="synthetic_regression")
-    ref, raw, producers = checked_native_batch(
-        symmetry, "symmetry_coordinates", "complete_partial_presentation", "no-equivalence-claim@v1")
-    assert all(symmetry.request["body"][key] == braiding.request["body"][key]
-               for key in ("target_profile", "presentation_profile"))
-    spec = CI.loads_exact_json(raw.decode("utf-8"))
-    assert spec["ring"] == "A1-level-1-fusion-ring" and spec["F"] and spec["R"]
-    assert len(producers) == 1 and producers[0]["schema"] == A1.PRIMARY_SCHEMA
-    assert producers[0]["spec"] == spec
-    receipt = ADAPTER.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
-    assert receipt["body"]["outcome"] == "PROVED" and receipt["body"]["solver_invoked"] is False
+    # Recorded A1 batches remain verifiable. New A1 construction uses the
+    # public quantum-group owner, not a second direct-return producer.
+    symmetry = build_cases()[2]["batch"]
+    with patch.object(A1, "generate_primary", side_effect=AssertionError("read ran constructor")):
+        ref, raw, producers = checked_native_batch(
+            symmetry, "symmetry_coordinates", "complete_partial_presentation", "no-equivalence-claim@v1")
+        assert producers[0]["spec"] == CI.loads_exact_json(raw.decode())
+        receipt = ADAPTER.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
+        assert receipt["body"]["outcome"] == "PROVED" and receipt["body"]["solver_invoked"] is False
     supplied = CI.loads_exact_json(Path(__file__).with_name("fixtures").joinpath(
         "scalar_refinement_z3_parent.spec.json").read_text())
     supplied["R"] = {}
     ref, raw = reference("proposal-adapter-supplied-f", ADAPTER.FUSION_PRESENTATION_PROFILE, supplied)
     reject(lambda: ADAPTER.propose_scalar_fusion_children(ref, raw), "supplied F on N-only route")
     reject(lambda: ADAPTER.propose_scalar_braiding_children(object()), "unproved F parent")
-    print("native return chain: complete F, dependent R, full F/R domains and A1 PASS")
+    print("native return chain: complete F, dependent R, full F/R domains and recorded A1 PASS")
 
 
 def archive_controls():
@@ -674,7 +636,7 @@ def archive_controls():
     archive = os.path.join(positive_temporary.name, "archive")
     with ExitStack() as stack:
         for owner,name in ((ADAPTER,"_run_category_driver"), (ADAPTER,"verify_one_proposal"),
-                           (ADAPTER.A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
+                (A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
             stack.enter_context(patch.object(owner,name,fatal))
         stack.enter_context(patch.dict(sys.modules,{c7_module_name:fake_c7}))
         reconstruction = stack.enter_context(patch.object(
@@ -973,6 +935,7 @@ def make_case(
     artifacts[request["request_id"]] = CI.canonical_bytes(request)
     artifacts[bundle["bundle_id"]] = CI.canonical_bytes(bundle)
     return {
+        "batch": resolved,
         "request": request,
         "bundle": bundle,
         "artifacts": artifacts,
@@ -1073,7 +1036,7 @@ def build_cases():
     (
         _parameter, parameter_raw, parameter_reference,
         _ruleset, ruleset_raw, ruleset_reference,
-    ) = ADAPTER._symmetry_parameter_documents(1)
+    ) = REPLAY._a1_parameter_documents(1)
     a1_request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",

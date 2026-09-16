@@ -590,6 +590,44 @@ def _validate_return_request(request, route):
             "normal-return request changed its route quantifier or parent")
 
 
+def _a1_parameter_documents(level):
+    """Reconstruct the recorded A1 wire contract without running a constructor."""
+    if isinstance(level, bool) or not isinstance(level, int) or level <= 0:
+        raise NormalReturnReplayRejected("A1 symmetry level must be a positive integer")
+    ruleset = {
+        "schema": "symmetry-construction-ruleset@v1-candidate",
+        "ruleset": A1.RULESET,
+        "data_profile": A1.DATA_PROFILE,
+        "formula_contract": _copy_exact(A1.FORMULA_CONTRACT),
+        "scientific_verdict": "NONE",
+        "verifier_authority": False,
+        "coverage_authority": False,
+        "writer_authority": False,
+    }
+    ruleset_raw = CI.canonical_bytes(ruleset)
+    ruleset_reference = REFERENCE.build(
+        "symmetry-ruleset-sha256-" + _sha256(ruleset_raw),
+        ruleset["schema"], ruleset_raw)
+    parameter = {
+        "schema": "symmetry-constructor-parameter@v1-candidate",
+        "ruleset": ruleset_reference,
+        "coordinates": {"level": level},
+        "coordinate_semantics": "a1-positive-integral-level",
+        "requested_output": "complete-exact-nfr-presentation@v1",
+        "scientific_verdict": "NONE",
+        "family_exhaustion_authority": False,
+        "category_identity_authority": False,
+        "writer_authority": False,
+    }
+    parameter_raw = CI.canonical_bytes(parameter)
+    parameter_reference = REFERENCE.build(
+        "symmetry-parameter-sha256-" + _sha256(parameter_raw),
+        parameter["schema"], parameter_raw)
+    return (
+        parameter, parameter_raw, parameter_reference,
+        ruleset, ruleset_raw, ruleset_reference)
+
+
 def _a1_parameter_binding(parameter, parameter_reference,
                           ruleset, ruleset_reference):
     # Reuse the literal formula/parameter contract, not the constructor,
@@ -597,7 +635,7 @@ def _a1_parameter_binding(parameter, parameter_reference,
     try:
         level = parameter["coordinates"]["level"]
         expected, _, expected_ref, expected_rules, _, expected_rules_ref = (
-            ADAPTER._symmetry_parameter_documents(level))
+            _a1_parameter_documents(level))
         if (CI.canonical_bytes(parameter) != CI.canonical_bytes(expected) or
                 CI.canonical_bytes(ruleset) != CI.canonical_bytes(expected_rules) or
                 parameter_reference != expected_ref or

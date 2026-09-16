@@ -1,7 +1,7 @@
 """Category-coordinate and symmetry-coordinate proposal-only adapters.
 
-Scalar N->F, per-F R, finite-domain F/R, exact A1 construction and covered
-scalar-family quotient proposals share one
+Scalar N->F, per-F R, finite-domain F/R and covered scalar-family quotient
+proposals share one
 lossless proposal boundary.  Preparation is separate from execution for the
 existing causal campaign; all proposals and candidate evidence remain
 untrusted until the corresponding independent consumer verifies them.
@@ -29,7 +29,6 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
-from autotqft.completion import quantum_group as A1
 
 
 CATEGORY_OUTPUT_SCHEMA = (
@@ -582,124 +581,6 @@ def propose_scalar_braiding_family(
         prepared["mode"], prepared["driver_input_raw"],
         prepared["environment"])
     return _complete_scalar_category_children(prepared, output)
-
-
-def _symmetry_parameter_documents(level):
-    if isinstance(level, bool) or not isinstance(level, int) or level <= 0:
-        raise ProposalAdapterRejected("A1 symmetry level must be a positive integer")
-    ruleset = {
-        "schema": "symmetry-construction-ruleset@v1-candidate",
-        "ruleset": A1.RULESET,
-        "data_profile": A1.DATA_PROFILE,
-        "formula_contract": _copy_exact(A1.FORMULA_CONTRACT),
-        "scientific_verdict": "NONE",
-        "verifier_authority": False,
-        "coverage_authority": False,
-        "writer_authority": False,
-    }
-    ruleset_raw = CI.canonical_bytes(ruleset)
-    ruleset_reference = REFERENCE.build(
-        "symmetry-ruleset-sha256-" + _sha256(ruleset_raw),
-        ruleset["schema"], ruleset_raw)
-    parameter = {
-        "schema": "symmetry-constructor-parameter@v1-candidate",
-        "ruleset": ruleset_reference,
-        "coordinates": {"level": level},
-        "coordinate_semantics": "a1-positive-integral-level",
-        "requested_output": "complete-exact-nfr-presentation@v1",
-        "scientific_verdict": "NONE",
-        "family_exhaustion_authority": False,
-        "category_identity_authority": False,
-        "writer_authority": False,
-    }
-    parameter_raw = CI.canonical_bytes(parameter)
-    parameter_reference = REFERENCE.build(
-        "symmetry-parameter-sha256-" + _sha256(parameter_raw),
-        parameter["schema"], parameter_raw)
-    return (
-        parameter, parameter_raw, parameter_reference,
-        ruleset, ruleset_raw, ruleset_reference)
-
-
-def _prepare_a1_symmetry_category(
-        level, *, environment=None, source_mode="source_blind_discovery"):
-    """Freeze one exact A1 request and its source-blind environment."""
-    (
-        parameter, parameter_raw, parameter_reference,
-        ruleset, ruleset_raw, ruleset_reference,
-    ) = _symmetry_parameter_documents(level)
-    request = COMPLETION.build_request(
-        query_kind="complete_partial_presentation",
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
-        input_artifacts=[parameter_reference, ruleset_reference],
-        exact_coordinate_domain=parameter_reference,
-        solver_route_profile="a1-wzw-q6j-fr-constructor@v1",
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode=source_mode)
-    return {
-        "level": level,
-        "request": request,
-        "environment": VERIFY_ENVIRONMENT.scrub_source_blind(environment),
-        "lane": "symmetry_coordinates",
-        "route": "a1-wzw-q6j-fr-constructor@v1",
-        "source_mode": source_mode,
-        "presentation_profile": BRAIDED_PRESENTATION_PROFILE,
-        "input_artifacts": [parameter_reference, ruleset_reference],
-        "retained_input_bytes": [
-            (parameter_reference, parameter_raw),
-            (ruleset_reference, ruleset_raw),
-        ],
-        "parameter": parameter,
-        "ruleset": ruleset,
-    }
-
-
-def _complete_a1_symmetry_category(prepared, primary):
-    """Turn one exact constructor return into the ordinary proposal batch."""
-    level = prepared["level"]
-    if (
-            prepared["lane"] != "symmetry_coordinates" or
-            prepared["route"] != "a1-wzw-q6j-fr-constructor@v1"):
-        raise ProposalAdapterRejected("A1 prepared request changed route")
-    A1.validate_primary_output(primary, expected_level=level)
-    primary_raw = CI.canonical_bytes(primary)
-    primary_reference = REFERENCE.build(
-        "a1-primary-output-sha256-" + _sha256(primary_raw),
-        A1.PRIMARY_SCHEMA, primary_raw)
-    spec = primary["spec"]
-    rows = [{
-        "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
-        "spec": spec,
-    }]
-    return COMPLETION.materialize_batch(
-        prepared["request"], rows, "COMPLETED", 1,
-        "the A1 formula constructor materialized one complete unverified N/F/R presentation",
-        lane=prepared["lane"], route=prepared["route"],
-        source_mode=prepared["source_mode"],
-        presentation_profile=prepared["presentation_profile"],
-        input_artifacts=prepared["input_artifacts"],
-        retained_input_bytes=prepared["retained_input_bytes"],
-        producer_artifacts=[primary_reference],
-        retained_producer_bytes=[(primary_reference, primary_raw)])
-
-
-def propose_a1_symmetry_category(
-        level, *, environment=None, source_mode="source_blind_discovery",
-        launch_observer=None):
-    """Construct one complete A1 N/F/R proposal with no validity authority."""
-    prepared = _prepare_a1_symmetry_category(
-        level, environment=environment, source_mode=source_mode)
-    try:
-        primary = A1.generate_primary(
-            level, environment=prepared["environment"],
-            launch_observer=launch_observer)
-    except (
-            OSError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
-        raise ProposalAdapterUnavailable(
-            "A1 symmetry constructor did not materialize an exact proposal") from exc
-    return _complete_a1_symmetry_category(prepared, primary)
 
 
 def verify_one_proposal(

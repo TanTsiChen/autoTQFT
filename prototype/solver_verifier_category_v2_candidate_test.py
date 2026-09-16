@@ -752,6 +752,97 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
                 output, result["manifest_id"], subject_schemas=profiles))
 
 
+def _exercise_partition_pair_join(opened, output):
+    """Contradict whole recorded proofs, not merely their outer byte hashes."""
+    resolved = opened["resolved_closure"]
+    original = {key: (resolved.artifact_reference(key), resolved.artifact_bytes(key))
+                for key in resolved.artifact_ids}
+    edges = resolved.manifest["body"]["dependency_occurrences"]
+    profiles = tuple(sorted({s["presentation"]["artifact_schema"]
+        for s in opened["selected_scope"]["canonical_identity"]["payload"]["members"]}))
+    registry = V2._category_v2_profile_registry(subject_schemas=profiles)
+    cases = ("genuine", "opposite-conclusion", "wrong-assurance", "wrong-ruleset", "missing-result",
+             "replay-candidate", "replay-reference", "replay-serialized_result", "replay-proved_parent_pair",
+             "result-candidate", "result-reference")
+    checked = 0
+    with patch.object(subprocess, "run", side_effect=AssertionError("recorded join ran algebra")), \
+            patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
+        for ordinal, source_pair in enumerate(opened["pair_dispositions"]):
+            for mode in cases:
+                body = copy.deepcopy(source_pair["canonical_identity"]["payload"])
+                values = dict(original)
+                if mode == "opposite-conclusion":
+                    body["disposition"] = "DISTINCT" if body["disposition"] == "EQUIVALENT" else "EQUIVALENT"
+                    body["decision_basis"] = ("exact_equivalence_witness" if body["disposition"] == "EQUIVALENT"
+                                              else "exact_distinctness_obstruction")
+                elif mode == "wrong-assurance":
+                    body["assurance_profile"] = "unqualified-pair-route@v1"
+                elif mode == "wrong-ruleset":
+                    body["subjects"] = [V2.unclassified_comparison_subject(
+                        category_level="F", categorical_profile="fusion_category", mathematical_ruleset="unrelated@v1",
+                        presentation=s["presentation"], local_validity_evidence=s["local_validity_evidence"])
+                        for s in body["subjects"]]
+                elif mode == "missing-result":
+                    body["terminal_evidence"] = [r for r in body["terminal_evidence"]
+                        if r["artifact_schema"] != PAIR.MATRIX_KERNEL_SCHEMA]
+                elif mode != "genuine":
+                    kind, key = mode.split("-", 1)
+                    schema = PAIR.PROVED_PARENT_REPLAY_SCHEMA if kind == "replay" else PAIR.MATRIX_KERNEL_SCHEMA
+                    old = next(r for r in body["terminal_evidence"] if r["artifact_schema"] == schema)
+                    document = CI.loads_exact_json(values[old["artifact_id"]][1].decode())
+                    document["bindings" if kind == "replay" else "subjects"][key]["sha256"] = "0" * 64
+                    raw = CI.canonical_bytes(document)
+                    ref = REFERENCE.build("partition-join-test-" + _sha256(raw), schema, raw)
+                    values[ref["artifact_id"]] = (ref, raw)
+                    body["terminal_evidence"] = [ref if r == old else r for r in body["terminal_evidence"]]
+                pair = V2.assemble_pair_disposition_candidate(*body["subjects"],
+                    **{k: body[k] for k in ("disposition", "decision_basis", "assurance_profile", "terminal_evidence")})
+                subjects = pair["canonical_identity"]["payload"]["subjects"]
+                scope = V2.build_selected_scope(subjects)
+                keys = [s["subject_key"] for s in subjects]
+                classes = [keys] if body["disposition"] == "EQUIVALENT" else [[key] for key in keys]
+                partition = V2.build_partition(scope, classes, [pair])
+                reachable = {row.reference["artifact_id"] for row in V2.artifact_occurrences(pair)}
+                while True:
+                    more = {e["dependency_artifact_id"] for e in edges if e["dependent_artifact_id"] in reachable}
+                    if more <= reachable:
+                        break
+                    reachable.update(more)
+                source_assignments = tuple(values[key] for key in sorted(reachable))
+                assignments = (*source_assignments, *(V2._document_assignment(d) for d in (pair, scope, partition)))
+                directory = output / ("pair-join-%d-%s" % (ordinal, mode))
+                # Every case has a well-formed graph and exact self-consistent
+                # bytes. Only the semantic receiving join may reject it.
+                result, inspected = V2.CLOSURE.publish_archive(
+                    (V2.partition_reference(partition),), assignments, registry, str(directory))
+                assert V2.CLOSURE.load_archive(str(directory), result["manifest_id"], registry).manifest_id == inspected.manifest_id
+                read = lambda: V2.reopen_terminal_partition_archive(
+                    directory, result["manifest_id"], subject_schemas=profiles)
+                if mode == "genuine":
+                    assert read()["partition"] == partition
+                else:
+                    _must_fail(read)
+                    _must_fail(lambda: V2._reopen_partition_closure(inspected, subject_schemas=profiles))
+                if mode != "missing-result":
+                    terminal = {r["artifact_schema"]: values[r["artifact_id"]] for r in body["terminal_evidence"]}
+                    adapted = dict(pair_disposition=pair, source_artifact_assignments=source_assignments,
+                        replay_receipt_assignment=terminal[PAIR.PROVED_PARENT_REPLAY_SCHEMA],
+                        matrix_result_projection_assignment=terminal[PAIR.MATRIX_KERNEL_SCHEMA])
+                    build = lambda: V2.build_terminal_partition_closure([adapted], classes,
+                        subject_schemas=profiles, selected_scope=scope)
+                    if mode == "genuine":
+                        assert build()["partition"] == partition
+                    else:
+                        _must_fail(build)
+                        refused = output / ("refused-%d-%s" % (ordinal, mode))
+                        _must_fail(lambda: V2.archive_terminal_partition_closure([adapted], classes,
+                            refused, subject_schemas=profiles, selected_scope=scope))
+                        assert not refused.exists()
+                checked += 1
+    print("RECORDED_MATRIX_PARTITION_JOIN_PASS pairs=%d cases=%d native_calls=0" %
+          (len(opened["pair_dispositions"]), checked), flush=True)
+
+
 def native_partition_controls():
     registry = V2._category_v2_profile_registry()
     assert registry.document["registry_id"] == V2.Z5_CATEGORY_V2_PROFILE_REGISTRY_ID
@@ -1021,8 +1112,10 @@ def native_partition_controls():
             "census_authority", "writer_authority", "product_authority"))
 
         archive_root = parent / "category-v2-partition"
-        archived = V2.archive_terminal_partition_closure(
-            (adapted, distinct_adapted), classes, archive_root)
+        with patch.object(V2, "_reopen_partition_closure", wraps=V2._reopen_partition_closure) as semantic_join:
+            archived = V2.archive_terminal_partition_closure(
+                (adapted, distinct_adapted), classes, archive_root)
+            assert semantic_join.call_count == 1
         assert archived["selected_scope"] == selected_scope
         assert archived["partition"] == partition
         assert archived["archive_result"]["root_publication"] == "PUBLISHED"
@@ -1032,6 +1125,7 @@ def native_partition_controls():
             archive_root, archived["archive_result"]["manifest_id"])
         assert reopened_partition["selected_scope"] == selected_scope
         assert reopened_partition["partition"] == partition
+        _exercise_partition_pair_join(reopened_partition, parent)
 
         incomplete_distinct = copy.deepcopy(distinct_adapted)
         distinct_presentation_id = next(

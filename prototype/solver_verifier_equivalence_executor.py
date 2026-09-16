@@ -1222,6 +1222,35 @@ def loads_proved_parent_replay_receipt_artifact(raw):
     return receipt
 
 
+def validate_recorded_replay_join(pair, result, receipt, *, pair_reference, result_reference):
+    """Join already validated pair/result/replay records at one read boundary.
+
+    The caller resolves exact references and complete positive parents. This
+    checks their recorded proposition, not current source or fresh mathematics.
+    It also serves the native return path; no digest is recomputed here.
+    """
+    body = pair["body"]
+    references = {"candidate": body["members"][0]["subject"],
+                  "reference": body["members"][1]["subject"],
+                  "serialized_result": result_reference, "proved_parent_pair": pair_reference}
+    if (pair_reference["artifact_id"] != pair["pair_id"] or
+            pair_reference["artifact_schema"] != PAIR_SCHEMA or
+            result_reference["artifact_schema"] != MATRIX_KERNEL_SCHEMA or
+            result["outcome"] not in _MATRIX_TERMINAL_PROOFS or
+            result["categorical_profile"] != body["categorical_profile"] or
+            any(result["subjects"][role] != _replay_binding(references[role], role)
+                for role in ("candidate", "reference")) or
+            receipt["bindings"]["requested_profile"] != body["categorical_profile"] or
+            receipt["replayed_pair_outcome"] != result["outcome"] or
+            receipt["replayed_pair_proof_kind"] != result["proof_kind"] or
+            receipt["proof_replay"]["closed_object_proposition_consumed_from_parent_receipts"] != body["member_proposition_profile"] or
+            any(receipt["bindings"][key] != _replay_binding(reference,
+                    "serialized_pair_result" if key == "serialized_result" else key)
+                for key, reference in references.items())):
+        raise MatrixPairEquivalenceRejected("recorded replay proves a different exact pair proposition")
+    return receipt
+
+
 def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, *, julia_bin, julia_project):
     """Replay one certificate against its exact pair and two positive parent receipts.
 
@@ -1277,16 +1306,8 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
         except OSError as exc:
             raise MatrixPairEquivalenceUnavailable("native matrix replay emitted no receipt") from exc
     receipt = loads_proved_parent_replay_receipt_artifact(receipt_raw)
-    references = {"candidate": body["members"][0]["subject"], "reference": body["members"][1]["subject"],
-                  "serialized_result": result_reference, "proved_parent_pair": pair_reference}
-    if (receipt["bindings"]["requested_profile"] != profile or
-            receipt["replayed_pair_outcome"] != result["outcome"] or
-            receipt["replayed_pair_proof_kind"] != result["proof_kind"] or
-            receipt["proof_replay"]["closed_object_proposition_consumed_from_parent_receipts"] != body["member_proposition_profile"] or
-            any(receipt["bindings"][key] != _replay_binding(reference,
-                    "serialized_pair_result" if key == "serialized_result" else key)
-                for key, reference in references.items())):
-        raise MatrixPairEquivalenceRejected("native replay returned a different exact pair proposition")
+    validate_recorded_replay_join(pair, result, receipt,
+        pair_reference=pair_reference, result_reference=result_reference)
     receipt_reference = REFERENCE.build(
         "matrix-equivalence-proved-parent-persisted-replay-sha256-" + _sha256(receipt_raw),
         PROVED_PARENT_REPLAY_SCHEMA, receipt_raw)

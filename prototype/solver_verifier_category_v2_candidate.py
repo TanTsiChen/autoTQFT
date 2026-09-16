@@ -1671,9 +1671,45 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(COMPLETE_NF_SUBJECT_
             expected = _theorem_pair(pair["canonical_identity"]["payload"]["subjects"], reports, sources)
             if pair != expected:
                 _reject("theorem pair contradicts its complete source criterion")
-    elif any(p["canonical_identity"]["payload"]["assurance_profile"] == CYCLIC_THEOREM_ASSURANCE
-            for p in pairs):
-        _reject("theorem evidence requires its explicitly selected reader")
+    else:
+        for pair in pairs:
+            body = pair["canonical_identity"]["payload"]
+            if (body["assurance_profile"] !=
+                    "matrix-equivalence-v2-fresh-proved-parent-persisted-terminal-replay@candidate-v1" or
+                    body["category_level"] != "F" or
+                    body["categorical_profile"] != "fusion_category" or
+                    body["mathematical_ruleset"] != "equivalence@v2"):
+                _reject("matrix partition requires its qualified complete fusion-pair route")
+            terminal = {r["artifact_schema"]: r for r in body["terminal_evidence"]}
+            if len(body["terminal_evidence"]) != 3 or set(terminal) != {
+                    PAIR.PAIR_SCHEMA, PAIR.MATRIX_KERNEL_SCHEMA, PAIR.PROVED_PARENT_REPLAY_SCHEMA}:
+                _reject("matrix partition lost its exact pair, result or replay receipt")
+            for reference in terminal.values():
+                if resolved.artifact_reference(reference["artifact_id"]) != reference:
+                    _reject("matrix partition changed a terminal proof reference")
+            pair_ref, result_ref, replay_ref = (terminal[schema] for schema in (
+                PAIR.PAIR_SCHEMA, PAIR.MATRIX_KERNEL_SCHEMA, PAIR.PROVED_PARENT_REPLAY_SCHEMA))
+            proved_pair = PAIR.loads_exact_presentation_pair(resolved.artifact_bytes(pair_ref["artifact_id"]))
+            result = PAIR.loads_pair_result_artifact(resolved.artifact_bytes(result_ref["artifact_id"]))
+            replay = PAIR.loads_proved_parent_replay_receipt_artifact(resolved.artifact_bytes(replay_ref["artifact_id"]))
+            proved_body = proved_pair["body"]
+            expected = {m["subject"]["artifact_id"]: m for m in proved_body["members"]}
+            if (proved_body["categorical_profile"] != body["categorical_profile"] or
+                    set(expected) != {s["presentation"]["artifact_id"] for s in body["subjects"]} or
+                    any(s["presentation"] != expected[s["presentation"]["artifact_id"]]["subject"] or
+                        s["local_validity_evidence"] != expected[s["presentation"]["artifact_id"]]["parent_receipt"]
+                        for s in body["subjects"])):
+                _reject("matrix partition compares different proved subjects or parents")
+            family_ref = proved_body["frozen_parent_family"]
+            family = DOMAIN.loads_exact_frozen_parent_family(resolved.artifact_bytes(family_ref["artifact_id"]))
+            if (family_ref["artifact_id"] != family["manifest_id"] or
+                    family["body"]["member_proposition_profile"] != proved_body["member_proposition_profile"] or
+                    any(member not in family["body"]["members"] for member in proved_body["members"])):
+                _reject("matrix partition pair differs from its frozen proved family")
+            PAIR.validate_recorded_replay_join(proved_pair, result, replay,
+                pair_reference=pair_ref, result_reference=result_ref)
+            if body["disposition"] != replay["replayed_pair_outcome"]:
+                _reject("matrix partition contradicts its recorded exact pair proof")
     validate_partition_with_dependencies(
         partition, scope, tuple(pairs))
     return {
@@ -1717,15 +1753,12 @@ def archive_terminal_partition_closure(
             OSError, TypeError, ValueError) as exc:
         raise CategoryV2CandidateRejected(
             "terminal category-v2 partition archive failed") from exc
-    replay = _reopen_partition_closure(reopened, subject_schemas=subject_schemas,
-        theorem_pairs=theorem_pairs)
-    if (
-            replay["selected_scope"] != built["selected_scope"] or
-            replay["partition"] != built["partition"] or
-            replay["pair_dispositions"] != built["pair_dispositions"]):
-        _reject("persisted terminal category-v2 partition changed")
-    replay["archive_result"] = result
-    return replay
+    # Publication has compared every physical byte with the checked inputs.
+    # Reuse this operation's semantic joins; later reads check them afresh.
+    built.pop("profile_registry")
+    built["resolved_closure"] = reopened
+    built["archive_result"] = result
+    return built
 
 
 def reopen_terminal_partition_archive(

@@ -25,12 +25,45 @@ direct-reference/fibre, same-operation input-check, C8 execution and closed-S1
 retirement units pass final qualification. Direct-return accounting now also
 belongs to its archive consumer, retiring unused generic invocation machinery
 without changing any original archive format or mathematical predicate.
-The current source has **564 executable files /251,943 lines**: 165 live-core
-/63,016, 398 claim-scoped /188,810 and one historical /117. This last unit
-removes one file /756 executable lines. General local/API category proposal
-contracts and all current constructors remain.
+Direct completion/receipt/reference consumers now remove the legacy execution
+facade (`2924b455`); complete coverage, causal/native consumers and original
+low-rank/R4 reads pass without changing scientific results or completed DBs.
+The last qualified source has **560 executable files /251,587 lines**: 165 live-core
+/62,892, 394 claim-scoped /188,578 and one historical /117. Closed equation-target
+execution removes three files /530 lines while retaining all mathematical
+branches, source validation, complete Cuntz construction and original data.
+Integral-unit kernel optimization, narrow issue repairs and complete public-read
+unification are also qualified. General local/API category proposal contracts
+and all current constructors remain. Proposer-visible unavailable-input
+accounting is qualified at `f075c551`: unreadable completed inputs remain
+unavailable, not category absence, with no new validity or identity domain.
+Native C diagnostics now flush before the scalar proposer's result channel is
+restored (`233722bc`). C8 input generation and reading share the same complete
+parent-receipt/proposition declaration (`4f6a9fe5`), closing a reproduced
+persisted-input gap and removing 105 executable lines. Neither changes a
+mathematical solver or starts another R4 search. The separate artificial
+native-pipe burst short-write observation is not claimed solved.
+The scalar quotient proposer still does not thread the existing internal
+GaugeClasses progress callbacks; its C7 replay does. This remains a known-long
+launch gap, not an additional monitor task.
+The named `symmetry` program now reaches the existing A1/SO(5)₂ constructors
+through their shared owners, without a new mathematical domain. All five
+complete outputs and actual lattice reads, 27 worker tests and G0/G1 pass.
+The final built DSH selector passes 58 tests with one optional PDF skip,
+including complete A1 retention through the named entry on the actual host.
+This repairs runtime access, not model usefulness or physical P1-R contraction.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
+
+The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
+records all full comparisons, rejected candidates and failures. Complete
+Rep(D10) median cost improves from 15.067 to 12.241 seconds after integral unit
+elimination; the slower rank-nine Python cutover is not adopted. Public read
+unification preserves 12 complete category inputs and 156 original files
+/213,308,783 bytes through actual lattice consumers. Its modest read-cost gain
+is not a solving-speed or category proposer utility claim. R4 recovery topology
+is explicit without expanded resume. Local issue 13/28 corrections preserve
+mathematics; no remote issue is closed by these commits.
 
 Fresh public Rep(D_n), n=3..12, and D(S3) retain their already-computed
 fusion injections and candidate positive coordinate metrics, with explicit

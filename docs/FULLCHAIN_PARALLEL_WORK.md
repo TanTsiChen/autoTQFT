@@ -207,6 +207,25 @@ Receiving should preserve absence on old records and retain the supplied
 witness's candidate status. It must not silently replace an identity-metric
 physical profile or infer ribbon/physical-action qualification.
 
+Theory delivery `078a9226` separately unifies retained-result reading:
+`inspect_retained_result(root)` now validates the entire recorded proof/identity
+itself; `reopen` remains the summary view and an old summary is only an optional
+comparison. Existing category-input and pointed-example consumers use one read.
+The [qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-retained-result-read-for-search-and-category-consumers)
+preserves all 12 original complete exports and actual lattice consumers,
+including the newer fusion-basis data, and 156 original files. This is sender
+qualification, not a new full-chain accepting commit.
+
+The same complete-consumer check exposes a shared navigation cost:
+`realization.resource_read.text_page` decodes and hashes the entire resource on
+each page. Full-chain owns any correction and its role-consumer integration.
+Consider bounded reuse derived only from the immutable resource bytes; changed
+draft bytes must be observed, selections and UTF-8 character offsets must remain
+exact, and no cache may grant evidence or blind-history access. Complete
+qualification inputs here total about 86 MB; selected-value navigation remains
+available and its normal-workload cost should be measured separately. No shared
+pager implementation is changed by the theory delivery.
+
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
 `theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results

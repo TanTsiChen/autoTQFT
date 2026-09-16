@@ -312,3 +312,35 @@ The finished compute pane and its passive watcher are closed. This scientific
 failure-accounting repair adds 59 executable lines in existing owners and tests;
 it is not physical P1-R contraction or an extension of the supported category
 domain. Whole-repository closure and receiving-owner acceptance remain open.
+
+## One complete declaration for generated and reopened C8 family inputs
+
+Candidate `5ed5d172`, work `WORK/theory-domain-declaration-cMZuaJJi`, unifies
+the nonempty solution-domain builder and resolver's semantic declaration.
+The original resolver accepted a synthetically rebound positive family with
+the same subject but a different parent receipt, although the builder rejected
+it. The regression also covers a different parent proposition. This was a
+no-verdict input-consistency gap, not evidence of an accepted invalid category
+or a false C8 theorem. Reopening now applies the same complete declaration:
+request kind and completion, every disposition, coverage-candidate provenance,
+and exact positive-family receipt/proposition joins. It still binds all input
+bytes, keeps canonical schemas unchanged and invokes no scientific process.
+Empty-domain and supplied-family mathematics remain distinct.
+
+All five real F, parent-dependent R and empty-R controls preserve the complete
+**10 kernel calls /9 receipt bodies /201,563 bytes**. The six successful
+resolved inputs, including every artifact, preserve **492,760 bytes**. Whole
+control runs take 284.96 seconds baseline and 273.80 seconds candidate, not a
+solver-speed claim. Measured resolution totals rise from 0.0507 to 0.0920
+seconds because the previously omitted declaration checks now execute.
+No relevant equation, positive member, nonterminal disposition or independent
+coverage/quotient check is removed.
+
+All 16 original bounded-result projections preserve 1,827,168 bytes;
+the 266 original low-rank and 15,974 original R4 files remain unchanged.
+That read-only check takes 30.00 seconds and does not enumerate new rings.
+G0/G1 passes in **307.59 seconds**, peak RSS **2,772,418,560 bytes**, zero swaps.
+Compute and watcher are closed. The two existing implementation/test files
+remove **105 executable lines**, including repeated test setup, with no new
+owner, compatibility wrapper, schema or code-version lock. This is a complete
+input-boundary repair/contraction, not whole P1-R or broader P1-A closure.

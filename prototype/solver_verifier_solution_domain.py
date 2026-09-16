@@ -679,10 +679,9 @@ def resolve_solution_domain_family_input(
         document, *, request_bytes, bundle_bytes, resolved_positive_family,
         coverage_candidate_bytes, proposal_bytes_by_id,
         receipt_bytes_by_id, request_domain_bytes_by_id):
-    """Resolve exactly every artifact required before a profile-specific C8 replay."""
+    """Resolve all bytes and apply the same complete declaration as the builder."""
     validate_solution_domain_family_input(document)
-    if not isinstance(
-            resolved_positive_family, ResolvedFrozenParentFamily):
+    if not isinstance(resolved_positive_family, ResolvedFrozenParentFamily):
         raise SolutionDomainInputRejected(
             "C8 resolver requires the exact frozen positive family capability")
     if not isinstance(request_domain_bytes_by_id, dict):
@@ -690,77 +689,57 @@ def resolve_solution_domain_family_input(
             "C8 resolver requires the exact request-domain artifact map")
     try:
         request = CONTRACT.loads_exact_document(request_bytes)
-        bundle = CONTRACT.loads_exact_document(
-            bundle_bytes, linked_request=request)
+        bundle = CONTRACT.loads_exact_document(bundle_bytes, linked_request=request)
     except (TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "resolved solver request or bundle bytes are invalid") from exc
     body = document["body"]
-    if _document_reference(request, "request_id") != body["solver_request"]:
-        raise SolutionDomainInputRejected(
-            "resolved solver request differs from the C8 input")
-    if _document_reference(bundle, "bundle_id") != body[
-            "solver_proposal_bundle"]:
-        raise SolutionDomainInputRejected(
-            "resolved solver bundle differs from the C8 input")
-    if resolved_positive_family.manifest_reference() != body[
-            "frozen_positive_family"]:
-        raise SolutionDomainInputRejected(
-            "resolved positive family differs from the C8 input")
-    _artifact_bytes_match(
-        body["coverage_certificate_candidate"], coverage_candidate_bytes,
-        "resolved coverage candidate")
-
     dispositions = body["proposal_dispositions"]
-    bundle_proposals = {
-        row["proposal_artifact"]["artifact_id"]:
-            row["proposal_artifact"]
-        for row in bundle["body"]["proposals"]}
-    disposition_proposals = {
-        row["proposal_artifact"]["artifact_id"]:
-            row["proposal_artifact"]
-        for row in dispositions}
-    if bundle_proposals != disposition_proposals:
-        raise SolutionDomainInputRejected(
-            "resolved proposal bundle differs from the C8 dispositions")
-    bundled_coverage = [
-        row["artifact"] for row in bundle["body"]["certificate_candidates"]
-        if row["certificate_kind"] == "solution_family_coverage" and
-        row["artifact"] == body["coverage_certificate_candidate"]]
-    if body["coverage_candidate_binding"] == EMBEDDED_CANDIDATE:
-        if len(bundled_coverage) != 1:
-            raise SolutionDomainInputRejected(
-                "resolved bundle lacks the selected coverage candidate")
-    elif body["coverage_candidate_binding"] == POST_ARCHIVE_CANDIDATE:
-        if bundled_coverage or any(
-                row["certificate_kind"] == "solution_family_coverage"
-                for row in bundle["body"]["certificate_candidates"]):
-            raise SolutionDomainInputRejected(
-                "resolved post-archive candidate was also embedded in bundle")
-    else:
-        raise SolutionDomainInputRejected(
-            "resolved coverage candidate binding is unknown")
-    proposal_ids = {
-        row["proposal_artifact"]["artifact_id"] for row in dispositions}
-    receipt_ids = {row["object_receipt_id"] for row in dispositions}
-    if set(proposal_bytes_by_id) != proposal_ids:
+    if set(proposal_bytes_by_id) != {
+            row["proposal_artifact"]["artifact_id"] for row in dispositions}:
         raise SolutionDomainInputRejected(
             "resolved proposal byte map differs from the C8 input")
-    if set(receipt_bytes_by_id) != receipt_ids:
+    if set(receipt_bytes_by_id) != {row["object_receipt_id"] for row in dispositions}:
         raise SolutionDomainInputRejected(
             "resolved receipt byte map differs from the C8 input")
+
     artifacts = {}
-    _put_artifact(
-        artifacts, body["solver_request"]["artifact_id"], request_bytes)
-    _put_artifact(
-        artifacts, body["solver_proposal_bundle"]["artifact_id"],
-        bundle_bytes)
-    _put_artifact(
-        artifacts, body["frozen_positive_family"]["artifact_id"],
-        CI.canonical_bytes(resolved_positive_family.manifest_document()))
-    _put_artifact(
-        artifacts, body["coverage_certificate_candidate"]["artifact_id"],
-        coverage_candidate_bytes)
+    receipts = {}
+    for row in dispositions:
+        proposal_id = row["proposal_artifact"]["artifact_id"]
+        proposal_raw = proposal_bytes_by_id[proposal_id]
+        _artifact_bytes_match(row["proposal_artifact"], proposal_raw, "resolved proposal")
+        receipt_raw = receipt_bytes_by_id[row["object_receipt_id"]]
+        _artifact_bytes_match(row["object_receipt"], receipt_raw, "resolved object receipt")
+        try:
+            receipts[proposal_id] = CONTRACT.loads_exact_document(receipt_raw)
+        except (TypeError, ValueError) as exc:
+            raise SolutionDomainInputRejected(
+                "resolved object receipt bytes are invalid") from exc
+        _put_artifact(artifacts, proposal_id, proposal_raw)
+        _put_artifact(artifacts, row["object_receipt_id"], receipt_raw)
+
+    # One declaration owns request/completion, every disposition, coverage
+    # provenance and the exact positive-family parent/proposition joins.
+    # Rebuilding this no-verdict input invokes no solver or scientific checker.
+    rebuilt = build_solution_domain_family_input(
+        request, bundle, resolved_positive_family,
+        coverage_candidate_bytes=coverage_candidate_bytes,
+        disposition_receipts_by_proposal_id=receipts,
+        coverage_candidate_binding=body["coverage_candidate_binding"],
+        coverage_candidate_reference=(
+            body["coverage_certificate_candidate"]
+            if body["coverage_candidate_binding"] == POST_ARCHIVE_CANDIDATE else None))
+    if rebuilt != document:
+        raise SolutionDomainInputRejected(
+            "resolved bytes disagree with the complete solution-domain declaration")
+    for field, raw in (
+            ("solver_request", request_bytes),
+            ("solver_proposal_bundle", bundle_bytes),
+            ("frozen_positive_family", CI.canonical_bytes(
+                resolved_positive_family.manifest_document())),
+            ("coverage_certificate_candidate", coverage_candidate_bytes)):
+        _put_artifact(artifacts, body[field]["artifact_id"], raw)
 
     request_domain_references = {}
     for reference in [
@@ -777,54 +756,13 @@ def resolve_solution_domain_family_input(
             "resolved request-domain byte map differs from the solver request")
     for artifact_id, reference in request_domain_references.items():
         raw = request_domain_bytes_by_id[artifact_id]
-        _artifact_bytes_match(
-            reference, raw, "resolved request-domain artifact")
+        _artifact_bytes_match(reference, raw, "resolved request-domain artifact")
         _put_artifact(artifacts, artifact_id, raw)
-    for row in dispositions:
-        proposal_id = row["proposal_artifact"]["artifact_id"]
-        proposal_raw = proposal_bytes_by_id[proposal_id]
-        _artifact_bytes_match(
-            row["proposal_artifact"], proposal_raw,
-            "resolved proposal")
-        receipt_raw = receipt_bytes_by_id[row["object_receipt_id"]]
-        try:
-            receipt = CONTRACT.loads_exact_document(receipt_raw)
-        except (TypeError, ValueError) as exc:
-            raise SolutionDomainInputRejected(
-                "resolved object receipt bytes are invalid") from exc
-        if (
-                CONTRACT.document_reference(receipt) !=
-                row["object_receipt"] or
-                receipt["body"]["subject"] != row["proposal_artifact"] or
-                receipt["body"]["outcome"] != row["outcome"] or
-                receipt["body"]["proposition_profile"] !=
-                body["member_proposition_profile"]):
-            raise SolutionDomainInputRejected(
-                "resolved object receipt differs from its disposition")
-        _put_artifact(artifacts, proposal_id, proposal_raw)
-        _put_artifact(
-            artifacts, row["object_receipt_id"], receipt_raw)
-
-    family = resolved_positive_family.manifest_document()
-    family_ids = {
-        row["subject"]["artifact_id"] for row in family["body"]["members"]}
-    if family_ids != set(body["positive_subject_ids"]):
-        raise SolutionDomainInputRejected(
-            "resolved positive family differs from proved dispositions")
-    for subject_id in family_ids:
-        if resolved_positive_family.subject_bytes(subject_id) != (
-                proposal_bytes_by_id[subject_id]):
+    for subject_id in resolved_positive_family.member_ids:
+        if resolved_positive_family.subject_bytes(subject_id) != proposal_bytes_by_id[subject_id]:
             raise SolutionDomainInputRejected(
                 "positive-family bytes differ from proposal bytes")
-
-    for reference, raw in (
-            (body["solver_request"], request_bytes),
-            (body["solver_proposal_bundle"], bundle_bytes),
-            (body["frozen_positive_family"], artifacts[
-                body["frozen_positive_family"]["artifact_id"]])):
-        _artifact_bytes_match(reference, raw, "resolved C8 input")
-    return ResolvedSolutionDomainInput(
-        CI.canonical_bytes(document), artifacts)
+    return ResolvedSolutionDomainInput(CI.canonical_bytes(document), artifacts)
 
 
 def validate_empty_solution_domain_input(document):

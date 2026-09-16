@@ -308,8 +308,7 @@ def declared_domain_controls():
     assert DOMAIN.loads_exact_solution_domain_family_input(
         raw_input) == c8_input
 
-    resolved = DOMAIN.resolve_solution_domain_family_input(
-        c8_input,
+    resolver_inputs = dict(
         request_bytes=CI.canonical_bytes(request),
         bundle_bytes=CI.canonical_bytes(bundle),
         resolved_positive_family=resolved_family,
@@ -326,6 +325,7 @@ def declared_domain_controls():
             "domain-input-ring": input_ring_raw,
             "declared-coordinate-domain": coordinate_domain_raw,
         })
+    resolved = DOMAIN.resolve_solution_domain_family_input(c8_input, **resolver_inputs)
     assert resolved.c8_replay_readiness == DOMAIN.READY
     assert resolved.document == c8_input
     assert resolved.artifact_bytes(proposal_b["artifact_id"]) == raw_b
@@ -338,6 +338,28 @@ def declared_domain_controls():
     assert resolved.document == c8_input
     assert copy.copy(resolved).document == c8_input
     assert copy.deepcopy(resolved).artifact_ids == resolved.artifact_ids
+
+    # A separately valid positive family is not the one declared by these
+    # dispositions. Recompute only synthetic addresses, never retained data.
+    for other_parent in (_receipt(proposal_a, "another-proof"),
+                         _receipt(proposal_a, "another-profile", braided=True)):
+        other_family = DOMAIN.build_frozen_parent_family(
+            other_parent["body"]["proposition_profile"], [{
+                "subject_reference": proposal_a, "subject_bytes": raw_a,
+                "receipt": other_parent}])
+        other_resolved = DOMAIN.resolve_frozen_parent_family(
+            other_family, subject_bytes_by_id={proposal_a["artifact_id"]: raw_a},
+            receipt_bytes_by_id={other_parent["receipt_id"]: CI.canonical_bytes(other_parent)})
+        changed = _remint(c8_input, lambda body: body.__setitem__(
+            "frozen_positive_family", other_resolved.manifest_reference()))
+        rejects(lambda: DOMAIN.build_solution_domain_family_input(
+            request, bundle, other_resolved, coverage_candidate_bytes=coverage_raw,
+            disposition_receipts_by_proposal_id={proposal_a["artifact_id"]: receipt_a,
+                                                proposal_b["artifact_id"]: receipt_b}),
+            "a positive family bound to different parent receipts or propositions")
+        rejects(lambda: DOMAIN.resolve_solution_domain_family_input(
+            changed, **dict(resolver_inputs, resolved_positive_family=other_resolved)),
+            "a persisted family whose parent receipt or proposition disagrees with its dispositions")
 
     rejects(
         lambda: DOMAIN.loads_exact_solution_domain_family_input(
@@ -374,23 +396,7 @@ def declared_domain_controls():
     assert external_input["body"]["coverage_candidate_binding"] == (
         DOMAIN.POST_ARCHIVE_CANDIDATE)
     external_resolved = DOMAIN.resolve_solution_domain_family_input(
-        external_input,
-        request_bytes=CI.canonical_bytes(request),
-        bundle_bytes=CI.canonical_bytes(external_bundle),
-        resolved_positive_family=resolved_family,
-        coverage_candidate_bytes=coverage_raw,
-        proposal_bytes_by_id={
-            proposal_a["artifact_id"]: raw_a,
-            proposal_b["artifact_id"]: raw_b,
-        },
-        receipt_bytes_by_id={
-            receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
-            receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
-        },
-        request_domain_bytes_by_id={
-            "domain-input-ring": input_ring_raw,
-            "declared-coordinate-domain": coordinate_domain_raw,
-        })
+        external_input, **dict(resolver_inputs, bundle_bytes=CI.canonical_bytes(external_bundle)))
     assert external_resolved.document == external_input
     rejects(
         lambda: DOMAIN.build_solution_domain_family_input(
@@ -423,65 +429,16 @@ def declared_domain_controls():
             lambda body: body["positive_subject_ids"].append(
                 proposal_b["artifact_id"]))),
         "a refuted proposal in the positive family")
-    rejects(
-        lambda: DOMAIN.resolve_solution_domain_family_input(
-            c8_input,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            resolved_positive_family=resolved_family,
-            coverage_candidate_bytes=coverage_raw,
-            proposal_bytes_by_id={
-                proposal_a["artifact_id"]: raw_a,
-                proposal_b["artifact_id"]: raw_b,
-                "ambient": b"ambient",
-            },
-            receipt_bytes_by_id={
-                receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
-                receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
-            },
-            request_domain_bytes_by_id={
-                "domain-input-ring": input_ring_raw,
-                "declared-coordinate-domain": coordinate_domain_raw,
-            }),
+    rejects(lambda: DOMAIN.resolve_solution_domain_family_input(
+        c8_input, **dict(resolver_inputs, proposal_bytes_by_id={**resolver_inputs["proposal_bytes_by_id"], "ambient": b"ambient"})),
         "ambient proposal bytes")
-    rejects(
-        lambda: DOMAIN.resolve_solution_domain_family_input(
-            c8_input,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            resolved_positive_family=resolved_family,
-            coverage_candidate_bytes=coverage_raw,
-            proposal_bytes_by_id={
-                proposal_a["artifact_id"]: raw_a,
-                proposal_b["artifact_id"]: raw_b,
-            },
-            receipt_bytes_by_id={
-                receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
-                receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
-            },
-            request_domain_bytes_by_id={
-                "domain-input-ring": input_ring_raw,
-            }),
+    rejects(lambda: DOMAIN.resolve_solution_domain_family_input(
+        c8_input, **dict(resolver_inputs, request_domain_bytes_by_id={"domain-input-ring": input_ring_raw})),
         "a missing exact coordinate-domain artifact")
-    rejects(
-        lambda: DOMAIN.resolve_solution_domain_family_input(
-            c8_input,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            resolved_positive_family=resolved_family,
-            coverage_candidate_bytes=coverage_raw,
-            proposal_bytes_by_id={
-                proposal_a["artifact_id"]: raw_a,
-                proposal_b["artifact_id"]: raw_b,
-            },
-            receipt_bytes_by_id={
-                receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
-                receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
-            },
-            request_domain_bytes_by_id={
+    rejects(lambda: DOMAIN.resolve_solution_domain_family_input(
+        c8_input, **dict(resolver_inputs, request_domain_bytes_by_id={
                 "domain-input-ring": input_ring_raw,
-                "declared-coordinate-domain": coordinate_domain_raw + b"x",
-            }),
+                "declared-coordinate-domain": coordinate_domain_raw + b"x"})),
         "tampered exact coordinate-domain bytes")
 
     unresolved_b = _receipt(proposal_b, "b-unresolved", "UNRESOLVED")

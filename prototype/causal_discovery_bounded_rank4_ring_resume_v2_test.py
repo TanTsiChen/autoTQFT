@@ -465,6 +465,34 @@ def main():
         direct_result = RESUME._result_document(old_validity, [])
         root_marker = RESUME._root_complete_document(
             campaign, stopped_completes, old_validity, direct_result, [])
+        topology = {
+            "frozen_manifest_use": "input_denominator_not_execution_topology",
+            "proposer_sessions": "per_ring", "request_ordinals": "ring_local",
+            "final_verification": "fresh_shared_c4_c5",
+            "final_identity": "single_atomic_sp2_batch",
+        }
+        assert root_marker["body"]["execution_topology"] == topology
+        resumed_marker = RESUME._root_complete_document(
+            campaign, stopped_completes, old_validity, direct_result,
+            list(RANK4.cohort_ids))
+        assert resumed_marker["body"]["execution_topology"] == topology
+        assert resumed_marker["body"]["operational_resume"]["mode"] == "SAME_CAMPAIGN_RESUME"
+        for field in topology:
+            changed = copy.deepcopy(root_marker["body"])
+            changed["execution_topology"][field] = "not_the_executed_route"
+            _must_reject(lambda: RESUME._mint(RESUME.ROOT_COMPLETE_SCHEMA, changed))
+        # The optional declaration does not remint or reinterpret an original
+        # completed marker. Reopen its entire old-format archive unchanged.
+        legacy_body = copy.deepcopy(root_marker["body"])
+        del legacy_body["execution_topology"]
+        legacy = RESUME._mint(RESUME.ROOT_COMPLETE_SCHEMA, legacy_body)
+        legacy_root = root / "historical-root"
+        RESUME._publish_archive(legacy, legacy_root,
+            (campaign, *stopped_completes, old_validity, direct_result))
+        original_files = RESUME._inventory_tree(legacy_root)
+        with patch("subprocess.Popen", side_effect=AssertionError("historical read launched a process")):
+            assert RESUME._load_archive(legacy_root) == legacy
+        assert RESUME._inventory_tree(legacy_root) == original_files
         for document in (
                 campaign, *stopped_completes, old_validity, direct_result,
                 root_marker):

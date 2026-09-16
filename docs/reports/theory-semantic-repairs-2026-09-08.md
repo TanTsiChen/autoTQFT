@@ -49,3 +49,32 @@ This is focused qualification, not a full release gate or a new mathematical
 assurance claim. Remaining work follows the current roadmap: complete matrix
 consumer contraction, the exact R4 unit-coordinate experiment, and selection
 of a genuinely non-exhausted search question.
+
+## Follow-up: rank-four recovery topology, 2026-09-15
+
+Issue 11 remains a declaration defect, not evidence of unsound F/R checking.
+The v2 whole-ring recovery route uses the frozen v1 manifest's ten-ring input
+denominator while running per-ring proposer sessions and ring-local request
+ordinals. Its final verification is a fresh shared C4/C5 pass, followed by one
+atomic SP2 batch. Independent ring units preserve the inputs and scientific
+joins; they do not satisfy the v1 manifest's different execution topology.
+
+New final completion markers now carry that exact `execution_topology` in the
+existing output contract. The field is optional for original completed-marker
+reads; omission supplies no v1 topology-conformance claim. The historical
+manifest, completed data, schemas' version names, conservative whole-ring
+reuse boundary and mathematical predicates remain unchanged. There is no new
+route-checking framework, source lock, recovery stage or R4 calculation.
+
+The full existing recovery suite passes, including interrupted/uninterrupted
+complete-state equality, complete-prefix reuse, incomplete-unit restart,
+source/runtime drift, tampering, fresh C4/C5 disagreement and operational
+failure controls. New controls check fresh and resumed declarations, all five
+individual false topology fields, and the complete physical reopening of an
+old-format synthetic archive without algebra or changed bytes. Synthetic
+prepublication controls still cannot publish scientific final results.
+
+A read-only issue review also finds issue 25's core classification repair
+already present in local commit `e6658d453`; it is not reimplemented. The nine
+remote open issues retain their shared status. Local qualification does not
+close an issue or authorize a remote comment/publication.

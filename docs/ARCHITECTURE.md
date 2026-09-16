@@ -318,6 +318,14 @@ admission readiness. `numerical_program.plan` and `method_request` retain method
 estimates and unavailable sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
+`matrix_free.compile_local_products` exposes the same finite physical sum
+without full-vector addressability. The optional `mps` adapter consumes it
+through TeNPy's MPO, two-site DMRG, contractions and native HDF5 persistence.
+It owns no second physical compiler, convergence policy or scheduling layer.
+ED retains full-vector indexing checks. MPS measurements currently cover
+ordered products and physical-chain prefixes; sweep stability is a native
+diagnostic. This method API is not yet a numerical-study tool route.
+
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
 uses row-contiguous blocks and disjoint row workers within the numerical thread

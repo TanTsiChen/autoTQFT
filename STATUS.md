@@ -960,9 +960,19 @@ The [full-chain receiving review](docs/reports/numerical-ed-p1-receiving-2026-09
 accepts `eb85e947` on the PR #41 baseline; PR #42 publishes that receiving.
 Five original role records
 reopen with solves disabled, preserving 547 files and the interrupted/restored
-research boundary. The next authorized numerical
-development is DMRG through small-ED qualification; lattice-proposer research
-continues through the accepted ED interface.
+research boundary. Lattice proposer research continues through the accepted
+ED interface while the numerical owner selects its further benchmark and
+method work.
+
+Finite MPS delivery `5194f114` now passes
+[full-chain receiving](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md):
+the optional TeNPy method shares physical local-product compilation with ED,
+retains original MPS states and supports ordered products and chain-prefix
+entanglement. Ten MPS groups, 181 affected ED controls, base-only dense
+execution and unchanged historical MPS reopening pass. This is a method API;
+automatic DMRG study planning, full-path memory estimates, C execution and
+observable convergence qualification remain numerical-owner work. Sweep
+stability supplies no ground-space or phase verdict.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

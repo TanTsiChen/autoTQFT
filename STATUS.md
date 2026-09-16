@@ -24,13 +24,14 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **560 executable files /251,690 lines**: 165 live-core
-/62,799, 394 claim-scoped /188,774 and one historical /117.
+The last qualified source has **559 executable files /251,518 lines**: 165 live-core
+/62,799, 393 claim-scoped /188,602 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
 Superseded execution and constructor-replay facades, closed equation-target/S1
-launchers and R6/R7 fixture writers are retired; their original evidence, required readers and
+launchers, the duplicate native NOCAT contract and R6/R7 fixture writers are
+retired; their original evidence, required readers and
 mathematical capabilities remain. Moving files, shortening prose, receiving
 other work or passing gates does not close P1-R.
 
@@ -45,6 +46,9 @@ resume. Complete native/causal consumers and original matrix, low-rank and
 R4 reads pass. Retiring pointed/TY/stacked current-source replay leaves all
 1,100 selected complete constructions unchanged; actual parameter, exact
 verification and saved-evidence boundaries retain their respective controls.
+Native NOCAT returns now use the existing Python completion contract, retaining
+separate find-one/global-emptiness queries, all siblings and unchanged exact
+proofs. Whole native, independent replay, C8/quotient and G0/G1 controls pass.
 
 The [current execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records full comparisons, failed experiments and costs. Qualified scoped
@@ -205,6 +209,12 @@ uses the existing isolated local transport; authentication and command selection
 stay machine-local. Direct API deployment is separately unqualified.
 Constructor-backed programs and proposal-only programs remain distinct; DSH
 accounting does not grant scientific or product authority.
+
+The [fixed S3-double question](docs/reports/bounded-structural-selection-2026-09-13.md#fixed-s3-double-self-centralizing-complete-children)
+now closes all eight embedded subcategories against a full 256-subset check.
+Two self-centralizing rank-three children pass complete N/F/R, SP2, independent
+C6 and actual lattice-input receiving; they share one identity. Original parent
+bytes remain unchanged. This is neither model advantage nor category novelty.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

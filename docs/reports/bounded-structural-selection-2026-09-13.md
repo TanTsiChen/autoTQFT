@@ -461,3 +461,67 @@ can receive the qualified five-file source unit and the typed
 old-view controls. Its owner must record the accepting commit and qualify its
 consumer on that source; local sender tests are not that acceptance. Broader
 category proposer usefulness, physical P1-R and publication remain separate.
+
+## Fixed S3 double: self-centralizing complete children
+
+This bounded question uses the existing complete retained untwisted S3
+double from `WORK/theory-representation-basis-reB0gwlI/public`, not a new parent
+solve or an external DB answer. Work `WORK/theory-s3-centralizers-B9ExuXwv`
+freezes source `994b5b18`. It asks for **every proper nontrivial full fusion
+subcategory equal to its ambient centralizer**, then complete child
+verification, scoped identity and actual category-input receiving. Different
+embeddings need not yield different categories.
+
+The deterministic floor traverses every embedded fusion subcategory through
+the existing public query. Independent exhaustive traversal of all 256 subsets
+checks the complete rank-eight denominator; independent exact products check
+every ordered braiding channel and every centralizer. A positive dimension
+character is computed from the full fusion table, checked against every product,
+and used to check the centralizer dimension relation for every subcategory.
+The mathematical premises are [EGNO, Definition 8.20.1 and Theorem 8.21.5](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+Symmetric or nondegenerate braiding does not assign pivotal/ribbon data,
+microscopic symmetry, a Hamiltonian or a physical TQFT.
+
+All selected children must pass ordinary complete N/F/R verification, SP2,
+retention, independent C6 and the existing lattice-input consumer. Keep every
+failure, duplicate identity and whole-path cost. Original parent bytes remain
+unchanged and old reads launch no construction. There is no new model
+allocation, blind-comparison claim, generic rank coverage, novel-category
+claim or receiving-owner acceptance. A finite deterministic result can close
+this question without pretending to establish broader model usefulness.
+
+### Complete result
+
+The whole 256-subset cross-check agrees with the public query's **eight full
+fusion subcategories**. Independent ordered-channel monodromy gives ambient
+transparent set `{A}`. The exact positive dimension character, in the retained
+`A,...,H` basis, is `(1,1,2,3,3,2,2,2)`; all fusion products satisfy it. All
+eight centralizer dimension identities hold, with ambient FP dimension 36.
+
+Exactly two proper nontrivial embedded children are self-centralizing:
+`{A,B,C}` and `{A,B,F}`. Each has dimension 6 and complete **11 N /24 F /6 R**.
+Both finish ordinary verification, retention and independent C6's complete
+fusion and braided checks. Both have the same qualified braided SP2 identity:
+**two retained occurrences, one distinct identity**, not two new categories.
+The embedded-subcategory denominator is not an identity quotient or a census
+of other categories.
+
+Both children pass actual lattice-task preparation, worker proposal and
+read-only reopening, with physical interpretation explicitly `not_assessed`.
+The mechanical lattice fixture is not a microscopic construction of either
+child. All **13 original parent files /63,041,965 bytes** remain unchanged.
+Whole execution takes **54.71 seconds**, peak RSS **1,178,107,904 bytes**, zero
+swaps; concurrent NOCAT qualification prevents treating this as a latency
+comparison. The worker and watcher are closed after terminal success.
+
+Existing portable tests, extended at `f754b6eb`, now include this parent in
+both full ordered-channel arithmetic and full subset/reordered-basis controls.
+They keep all eight centralizers, both complete verified children and the
+dimension relation: **two affected tests pass in 39.640 seconds**. No new test
+file or production abstraction is added. These controls add 17 executable
+lines; combined with the NOCAT retirement, the unit removes one file and 172
+net lines, leaving **559 /251,518**. G0/G1 passes on unchanged production source
+`994b5b18`; its final retry takes 325.55 seconds, with the later test-only change
+checked separately. This finite deterministic question is closed. It establishes
+neither model advantage nor whole P1-A/P1-R closure, new receiving-owner
+acceptance or publication.

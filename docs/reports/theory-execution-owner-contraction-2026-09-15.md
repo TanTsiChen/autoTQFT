@@ -720,3 +720,61 @@ bounded retirement, not whole P1-R closure, broader proposer usefulness,
 receiving-owner acceptance or publication. The native enumeration consumer
 remains the next whole-owner review; direct F emptiness is not interchangeable
 with per-F empty braiding domains.
+
+## Native NOCAT accounting returns to the Python contract owner
+
+Baseline `2f4422f5`; production source `994b5b18`.
+Work: `WORK/theory-nocat-boundary-AjAafUgD`.
+
+The native one-ring calculation no longer owns a second request/bundle
+implementation. Its deleted `SolverVerifierContract.jl` duplicated validation,
+identities, reference construction, file copies and partial-bundle state.
+The existing Python proposal adapter now collects a completed native return
+through `completion.contract`. The native side writes the entire raw
+materialization list before any sibling check, keeping find-one and global
+empty-domain queries distinct. A list from an interrupted calculation has no
+normal-return, resume, validity or empty-domain authority. Existing internal
+progress remains; no replacement supervisor or compatibility wrapper is added.
+
+All mathematical solver, certificate, verifier, quotient and runtime-dependency
+sources are unchanged. Direct F emptiness, failed main-slice admission and
+atlas fallback remain native capabilities. One positive complete F defeats
+the asserted absence of any fusion category without running R. Empty lists
+and a producer `EMPTY` still supply no standalone scientific verdict.
+Supplied F/F/R inputs and their inability to establish global coverage are
+unchanged. Historical `ring_result@v2` readers and completed DBs are untouched;
+the new collector is a fresh normal-return boundary, not a reader for old DBs.
+
+The complete differential uses Vec(Z2), R4_010 and rank one: **25 documents**,
+including both query types, every extracted sibling and every proof witness.
+All mathematical content/accounting agrees. **20 files /25,166 bytes**,
+including all full N/F proposals, original request bytes and both R4_010
+witnesses, agree byte-for-byte. Proof-envelope timings and their containing
+fresh references are excluded from mathematical equality, not removed from
+either saved result. Each full bundle/reference is checked against its bytes.
+The baseline takes **76.75 seconds** and candidate **77.70 seconds**; this
+contraction does not demonstrate solver speedup.
+
+- Actual two-query, omitted-sibling, bad-origin/path/query and repeated-byte
+  accounting controls: **61.41 seconds**. A repeated presentation keeps both
+  origin and occurrence count without claiming another category.
+- Rank-one and supplied-F/F/R controls, including actual independent full
+  braided replay and malformed-result rejection: **139.19 seconds**.
+- Whole Vec(Z2) atlas, C8 and global quotient controls: **100.81 seconds**.
+- Final G0/G1: **325.55 seconds**, peak RSS **2,714,468,352 bytes**, zero swaps.
+
+An initial Python boundary check rejected floating diagnostic timings inside
+the legacy NOCAT proof envelope. Its source-JSON encoder now preserves that
+metadata; the exact-coordinate encoder remains unchanged. The initial G0/G1
+attempt stopped before scientific tests because `git archive` lacked metadata
+needed by the existing source inventory. An immutable clone of the same
+commit passes the retry. No scientific guard is relaxed and the already-passed
+native stages are not rerun. Failed evidence remains in the work root.
+
+This retirement removes **one file /189 net executable lines**. The concurrent
+complete S3 centralizer controls add 17 lines, so the combined qualified census
+is **559 /251,518**: 165 live-core /62,799; 393 claim-scoped /188,602; one
+historical /117. The own worker/watcher are closed; no R4 enumeration, model
+allocation, DB rewrite or remote mutation occurs. Remaining native one-ring
+coverage/classifier/result orchestration still needs a whole-consumer cutover;
+this single accounting retirement does not close physical P1-R.

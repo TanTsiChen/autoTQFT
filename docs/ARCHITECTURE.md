@@ -557,6 +557,11 @@ complete materialization and all raw-candidate origins. The single-direct-return
 v2 wire projection belongs to the existing normal-return archive, not a generic
 v2 completion framework. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
+The claim-scoped native NOCAT entry likewise returns raw query-separated
+materializations to the existing Python proposal adapter and completion owner;
+its duplicate Julia request/bundle module is retired. Direct global F-emptiness
+proofs, main-slice/atlas fallback and all unselected siblings remain available.
+This fresh-return collector neither reads old DBs nor resumes partial work.
 `verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`
 and the recorded-kernel join. Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling

@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as BATCH
@@ -78,6 +78,14 @@ def _scientific_signature(execution, kernel_schema):
                            ("parent or child", "exact parent/child presentation contract failure"))
         kernel["detail"] = "the " + subject + " failed the exact closed-presentation contract"
         kernel["contract"]["detail"] = detail
+    python_zero = "R^{aa}_b = 0: a degenerate (non-invertible) braiding eigenvalue, not a braiding"
+    if kernel_schema == CHILD.CHILD_KERNEL_SCHEMA and kernel["detail"] == python_zero:
+        # Exact native/Python diagnostic pair for this supplied Z3 zero-R
+        # counterexample. Preserve the coordinate, full stage trace and every
+        # outcome/authority field; no generic diagnostic stripping.
+        assert kernel["outcome"] == "DISPROVED"
+        assert kernel["braided"] == {"outcome": "DISPROVED", "detail": python_zero}
+        kernel["detail"] = kernel["braided"]["detail"] = "degenerate R-symbol (a|a|b)"
     return (execution.receipt["body"]["outcome"], kernel,
             tuple((row["predicate_id"], row["outcome"])
                   for row in execution.receipt["body"]["execution_trace"]))
@@ -266,6 +274,83 @@ end
         ],
         check=False, capture_output=True, text=True)
     assert completed.returncode == 0, (completed.stdout, completed.stderr)
+
+
+def check_python():
+    """Complete selected F/R consumers, no native or fabricated batch evidence."""
+    from unittest.mock import Mock, patch
+    from autotqft.completion import representations as REP
+    scalar = OBJECT.SCALAR
+    braided = REP.dihedral(3)
+    fusion = dict(braided, R={})
+
+    def item(name, spec, role):
+        raw = CI.canonical_bytes(spec)
+        return _reference(name, "complete-exact-n%s-presentation@v1" % role, raw), raw
+
+    parents = [item("python-f-" + str(i), fusion, "f") for i in range(2)]
+    positive = item("python-r", braided, "fr")
+    with patch("subprocess.Popen", side_effect=AssertionError("selected batch launched native")):
+        executions = BATCH.execute_primary_batch(parents, environment={})
+        assert len(executions) == 2
+        _public_roundtrip(executions)
+        for execution in executions:
+            body = execution.receipt["body"]
+            assert body["outcome"] == "PROVED" and body["fresh_process"] is False
+            assert body["verification_route_profile"] == "exact-scalar-closed-object@v1"
+            assert _kernel(execution, OBJECT.KERNEL_SCHEMA)["braided"] is None
+            assert not any(ref["artifact_schema"] == BATCH.BATCH_SCHEMA
+                for stage in body["execution_trace"] for ref in stage["evidence_artifacts"])
+        bad = copy.deepcopy(braided)
+        bad["R"][sorted(bad["R"])[0]] = {"rat": [0, 1]}
+        changed = copy.deepcopy(braided)
+        changed["F"][sorted(changed["F"])[0]] = {"rat": [2, 1]}
+        zero = copy.deepcopy(braided)
+        nonunit = next(label for label in braided["labels"] if label != braided["unit"])
+        zero["N"].append([braided["unit"], braided["unit"], nonunit, 0])
+        children = [positive, item("zero-r", bad, "fr"),
+                    item("changed-f", changed, "fr"), item("explicit-zero-n", zero, "fr")]
+        with patch.object(scalar, "check", side_effect=AssertionError("dependent R repeated C4")):
+            verified = BATCH.execute_braided_child_batch(executions[0], children, environment={})
+        assert [row.receipt["body"]["outcome"] for row in verified] == [
+            "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INVALID"]
+        for row in verified:
+            body = row.receipt["body"]
+            assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
+            assert body["fresh_process"] is False
+            assert _kernel(row, CHILD.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+        with patch.object(BATCH.sys, "stderr", Mock(write=Mock(side_effect=OSError("observer")))):
+            observed = BATCH.execute_braided_child_batch(executions[0], [positive], environment={})
+        assert observed[0].receipt == verified[0].receipt
+        assert observed[0].artifact_ids == verified[0].artifact_ids
+        assert all(observed[0].artifact_bytes(key) == verified[0].artifact_bytes(key)
+                   for key in verified[0].artifact_ids)
+        # A route name does not replace complete N/F versus N/F/R typing.
+        import solver_verifier_causal_category_attempt as ATTEMPT
+        nfr_primary = OBJECT.execute_closed_presentation(*positive,
+            "braided_fusion_category", environment={}, scalar_only=True)
+        wrongly_typed = dict(role="fusion", proposal_ids=[positive[0]["artifact_id"]],
+            all_archived_proposals_locally_verified=True,
+            verification_rows=[dict(proposal_reference=positive[0], receipt=nfr_primary.receipt)])
+        rejects(lambda: ATTEMPT.validate_verification_summary(wrongly_typed, "fusion"),
+                "a braided primary receipt relabelled as a fusion-batch receipt")
+        with patch.object(scalar, "check", side_effect=ValueError("injected predicate failure")):
+            rejects(lambda: BATCH.execute_primary_batch(parents, environment={}),
+                    "partial Python batch after implementation failure")
+
+    # Selection is whole-batch, not a hidden omitted item or a partial result.
+    missing = copy.deepcopy(fusion)
+    del missing["F"][sorted(missing["F"])[0]]
+    mixed = [parents[0], item("missing-f", missing, "f")]
+    with patch.object(BATCH, "_common_execution_state", side_effect=RuntimeError("native fallback")) as native, \
+            patch.object(BATCH, "_python_batch", side_effect=AssertionError("part of mixed batch ran")):
+        rejects(lambda: BATCH.execute_primary_batch(mixed), "native fallback unavailable")
+        assert len(native.call_args.args[1]) == 2
+    failure = Mock(receipt={"body": {"outcome": "IMPLEMENTATION_FAILURE"}})
+    verify = Mock(return_value=failure)
+    rejects(lambda: BATCH._python_batch(parents, "F", verify), "partial result tuple")
+    assert verify.call_count == 1
+    print("PYTHON_COMPLETE_BATCH_PASS full_F=true parent_bound_R=true native_fallback=true observer_inert=true")
 
 
 def check_one_shot():
@@ -536,10 +621,10 @@ def check_one_shot():
         CHILD.execute_braided_child_presentation(parent, reference, raw)
         for reference, raw in child_items)
     new_child_signatures = [
-        _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
         for row in children]
     old_child_signatures = [
-        _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
         for row in child_oracles]
     assert new_child_signatures == old_child_signatures, (
         new_child_signatures, old_child_signatures)
@@ -597,7 +682,9 @@ def check_one_shot():
     BATCH._launch_kernel_process = (
         lambda _arguments, *, environment: Stopped())
     try:
-        stopped = BATCH.execute_primary_batch(primary_items[:2])
+        # Genuine multiplicity inputs still require the native process.
+        # A failed unused backend must not stop qualified Python scalar work.
+        stopped = BATCH.execute_primary_batch(matrix_items)
     finally:
         BATCH._launch_kernel_process = original_launch
     assert len(stopped) == 2
@@ -619,7 +706,7 @@ def check_one_shot():
 
     BATCH._launch_kernel_process = could_not_start
     try:
-        unstarted = BATCH.execute_primary_batch(primary_items[:2])
+        unstarted = BATCH.execute_primary_batch(matrix_items)
     finally:
         BATCH._launch_kernel_process = original_launch
     assert len(unstarted) == 2
@@ -973,10 +1060,10 @@ def check_persistent():
         one_shot_children = BATCH.execute_braided_child_batch(
             primary_fusion[0], [braided_item, bad_braided_item])
         assert [
-            _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
             for row in (*child_good, *child_bad)
         ] == [
-            _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
             for row in one_shot_children
         ]
 
@@ -1044,6 +1131,7 @@ def check_persistent():
 
 
 if __name__ == "__main__":
+    check_python()
     print("local_batch_test: one-shot complete controls START", flush=True)
     check_one_shot()
     print("local_batch_test: persistent complete controls START", flush=True)

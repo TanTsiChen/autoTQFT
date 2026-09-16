@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.evidence import files as FILES
 
 def _roots(worker):
     candidates = []
@@ -30,18 +31,29 @@ def _roots(worker):
                 yield child
 
 
-def retained_roots(worker):
-    """Return retained roots as dicts sorted by identity id, then result id."""
+def retained_roots(worker, *, result_ids=None):
+    """Read allowed roots, optionally selecting exact result IDs before proof reads.
+
+    A raw header is only a routing hint. Every selected result still crosses
+    the complete evidence boundary, and its checked ID must match the request.
+    No path/version cache can hide damage or a repaired result on a later call.
+    """
     rows = []
     for directory in _roots(worker):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
+            if result_ids is not None:
+                header = json.loads(FILES.read_regular(directory / "RESULT.json"))
+                if not isinstance(header, dict) or header.get("result_id") not in result_ids:
+                    continue
             summary = BRIDGE.reopen(directory)
             if summary.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
                 continue
             inspected = BRIDGE.inspect_retained_result(directory, summary)
             result = inspected["result"]
+            if result_ids is not None and result.get("result_id") not in result_ids:
+                continue
             spec = json.loads(inspected["complete_spec_raw"])
         except Exception:
             # A failed read skips this directory; it is not a category verdict.

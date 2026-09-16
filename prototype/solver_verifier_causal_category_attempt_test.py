@@ -7,6 +7,8 @@ from dataclasses import replace
 import os
 import pickle
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
@@ -105,7 +107,7 @@ def scientific_receipt_signature(verification):
 
 
 def exact_kernel_bytes(execution):
-    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.KERNEL_SCHEMA}
+    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.CHILD_KERNEL_SCHEMA}
     return frozenset(execution.artifact_bytes(reference["artifact_id"])
         for row in execution.receipt["body"]["execution_trace"]
         for reference in row["evidence_artifacts"]
@@ -207,7 +209,123 @@ def check_recorded_verifications(attempt, verifications, role, base):
     return summary
 
 
+def check_braided_search():
+    """Preserve ordered existence search, complete batches and nonterminals."""
+    from autotqft.verification import environment as ENVIRONMENT
+    import causal_discovery_positive_test as FIXTURE
+
+    raw = CI.canonical_bytes(FIXTURE._vec_z2())
+    reference = CONTRACT.artifact_reference(
+        "direct-braided-search-input", "complete-exact-n-presentation@v1", raw)
+    forbidden = ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT | ENVIRONMENT.PRIOR_PRODUCT_ENVIRONMENT
+    hostile = dict(os.environ, **{name: "forbidden-answer-key" for name in forbidden})
+    with tempfile.TemporaryDirectory() as root:
+        def search(stem):
+            return ATTEMPT.find_braided_positive(reference, raw,
+                base_directory=os.path.join(root, stem), attempt_nonce=stem,
+                environment=hostile)
+
+        # Control-only doubles: no mathematical result is qualified here.
+        negative = SimpleNamespace(receipt={"body": {"outcome": "DISPROVED"}})
+        parents = [SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
+                   for _ in range(3)]
+        positive = SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
+        fusion = SimpleNamespace(verify_many=Mock(return_value=(negative, *parents)))
+        children = [SimpleNamespace(verify_many=Mock(return_value=rows))
+                    for rows in ((negative,), (negative, positive, negative))]
+        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, 'CausalProposalCampaignSession') as proposer, \
+                patch.object(ATTEMPT.LOCAL_CAMPAIGN, 'LocalVerificationCampaignSession') as verifier, \
+                patch.object(ATTEMPT, 'supervise_scalar_fusion', return_value=fusion) as f, \
+                patch.object(ATTEMPT, 'supervise_scalar_braiding', side_effect=children) as r:
+            result = search('ordered')
+            assert result['selected'] == (parents[1], positive)
+            assert result['fusion_verifications'] == (negative, *parents)
+            assert [x['parent_verification_ordinal'] for x in result['braiding_attempts']] == [2, 3]
+            assert [len(x['verifications']) for x in result['braiding_attempts']] == [1, 3]
+            assert [call.args[0] for call in r.call_args_list] == parents[:2]
+            for call in [f.call_args, *r.call_args_list]:
+                assert not forbidden.intersection(call.kwargs['environment'])
+            assert proposer.return_value.__exit__.call_count == 1
+            assert verifier.return_value.__exit__.call_count == 1
+            # No returned F witnesses is not an empty-locus theorem.
+            fusion.verify_many.return_value = ()
+            r.reset_mock()
+            empty = search('empty')
+            assert empty['selected'] is None and empty['braiding_attempts'] == []
+            r.assert_not_called()
+            failure = ATTEMPT.CausalCategoryAttemptNonterminal('interrupted', 'intent', 'manifest')
+            f.side_effect = failure
+            reject(lambda: search('nonterminal'), 'interruption as a search result',
+                   (ATTEMPT.CausalCategoryAttemptNonterminal,))
+            assert failure.scientific_verdict is None
+            assert proposer.return_value.__exit__.call_count == 3
+            assert verifier.return_value.__exit__.call_count == 3
+
+        if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):
+            return
+        launches = []
+        original = ATTEMPT.PROPOSAL_CAMPAIGN._launch_worker
+        def launch(*args, **kwargs):
+            assert not forbidden.intersection(kwargs['environment'])
+            launches.append(True)
+            return original(*args, **kwargs)
+        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, '_launch_worker', side_effect=launch):
+            result = search('real')
+        assert len(launches) == 1
+        parent, child = result['selected']
+        assert parent.receipt['body']['outcome'] == child.receipt['body']['outcome'] == 'PROVED'
+        assert child.receipt['body']['parent_receipt_ids'] == [parent.receipt['receipt_id']]
+        assert len(result['fusion_verifications']) == 2
+        assert len(result['braiding_attempts']) == 1
+        assert len(result['braiding_attempts'][0]['verifications']) == 2
+        batches = [(result['fusion_attempt'], result['fusion_verifications'], 'fusion')]
+        batches += [(x['attempt'], x['verifications'], 'braiding') for x in result['braiding_attempts']]
+        with patch('subprocess.Popen', side_effect=AssertionError('old read ran mathematics')):
+            for attempt, verifications, role in batches:
+                raws, summary = ATTEMPT.summarize_verified_attempt(attempt, verifications, role)
+                ATTEMPT.validate_verification_summary(summary, role)
+                _, reopened = ATTEMPT.reopen_recorded_verifications(summary, os.path.join(root, 'real'), role)
+                assert raws == reopened
+                for mutation in ('omit', 'reorder', 'duplicate', 'role'):
+                    changed = copy.deepcopy(summary)
+                    rows = changed['verification_rows']
+                    if mutation == 'omit':
+                        rows.pop()
+                    elif mutation == 'reorder':
+                        rows.reverse()
+                    elif mutation == 'duplicate':
+                        changed['proposal_ids'][1] = changed['proposal_ids'][0]
+                    else:
+                        changed['role'] = 'not-a-verification-role'
+                    reject(lambda: ATTEMPT.validate_verification_summary(changed, role), mutation)
+                bad = copy.deepcopy(summary)
+                bad['verification_rows'][0]['selection_qualification'] = {}
+                reject(lambda: ATTEMPT.reopen_recorded_verifications(bad, os.path.join(root, 'real'), role),
+                       'altered archived membership')
+        reject(lambda: search('real'), 'reuse of completed search output')
+
+        execute = ATTEMPT.PROPOSAL_CAMPAIGN.CausalProposalCampaignSession.execute
+        def interrupt(self, mode, raw, *, dispatch_observer=None, progress_observer=None):
+            if mode == 'fusion':
+                return execute(self, mode, raw, dispatch_observer=dispatch_observer,
+                               progress_observer=progress_observer)
+            self._request_ordinal += 1
+            dispatch_observer()
+            self._poison('synthetic dependent R interruption after intent')
+        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN.CausalProposalCampaignSession, 'execute', interrupt):
+            try:
+                search('interrupted')
+            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+                assert exc.scientific_verdict is None
+                intent, batch, terminal = attempt_layout(os.path.join(root, 'interrupted'), exc.attempt_id)
+                assert intent and not batch and not terminal
+            else:
+                raise AssertionError('R interruption was promoted to a completed search')
+    print('DIRECT_BRAIDED_SEARCH_PASS ordered_whole_batches_parent_binding_nonterminal_original_reads')
+
+
 def main():
+    check_braided_search()
     # A locator may outlive any of its physical roots, even before first use.
     # Never let a cached initial state or a copied locator bypass the
     # three-root join.  No verifier may launch on these corrupted attempts.
@@ -349,9 +467,10 @@ def main():
         reject(
             lambda: ATTEMPT.reopen_completed_attempt_proposal_batch(object()),
             "a forged completed-attempt proposal batch")
-        if (
-                os.environ.get("JULIA_BIN") and
-                os.environ.get("JULIA_VERIFY_PROJECT")):
+        # This complete rational N/F input uses the qualified Python checker;
+        # archive coalescing must not retain an unused native batch launch.
+        with patch("subprocess.Popen", side_effect=AssertionError(
+                "selected archived N/F launched a native verifier")):
             coalesced_batch, counts = counted_local_batch(
                 lambda: completed.verify_many())
             assert len(coalesced_batch) == 1
@@ -359,7 +478,7 @@ def main():
                 "selected_origin_count"] == 2
             assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
             assert counts == {
-                "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
+                "snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
         copied = pickle.loads(pickle.dumps(completed))
         assert copied.terminal == completed.terminal
         assert copied.reopen_intent() == completed.reopen_intent()
@@ -368,10 +487,10 @@ def main():
         reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
                expected=(AttributeError,))
 
-        with patch.object(ATTEMPT.BATCH_ARCHIVE.REPLAY, "replay_normal_return",
-                wraps=ATTEMPT.BATCH_ARCHIVE.REPLAY.replay_normal_return) as replay, \
-                patch.object(ATTEMPT.ARCHIVE.DurableClosureArchiveSession, "load",
-                autospec=True, side_effect=ATTEMPT.ARCHIVE.DurableClosureArchiveSession.load) as load:
+        with patch.object(ATTEMPT.BATCH_ARCHIVE, "replay_normal_return",
+                wraps=ATTEMPT.BATCH_ARCHIVE.replay_normal_return) as replay, \
+                patch.object(ATTEMPT.CLOSURE, "load_archive",
+                wraps=ATTEMPT.CLOSURE.load_archive) as load:
             reopened = ATTEMPT.load_completed_attempt(
                 temporary, completed.attempt_id, completed.terminal_manifest_id)
             assert replay.call_count == 1
@@ -617,7 +736,7 @@ def main():
                     fusion_verification)
             assert fusion_batch[0].receipt["body"][
                 "verification_route_profile"] == (
-                    "shared-process-local-batch-exact-scalar-closed-object@v1")
+                    "exact-scalar-closed-object@v1")
             assert real.verify_many([]) == ()
 
             def forbidden_open(*_arguments, **_keywords):
@@ -712,8 +831,7 @@ def main():
                     braided_verification)
             assert braided_batch[0].receipt["body"][
                 "verification_route_profile"] == (
-                    "shared-process-local-batch-parent-dependent-scalar-or-"
-                    "matrix-hexagon@v1")
+                    "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1")
             assert braided_batch[0].receipt["body"]["fresh_process"] is False
 
             class ForgedVerification(

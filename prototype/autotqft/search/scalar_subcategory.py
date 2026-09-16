@@ -16,6 +16,7 @@ from pathlib import Path
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.identity import spine as FUSION
 
 FAMILY = "full-fusion-subcategory-of-scalar-braided-presentation@v1"
 CONSTRUCTOR_ROUTE = "scalar-full-fusion-subcategory-constructor@v1"
@@ -68,6 +69,33 @@ def braiding_transparency(parent, *, allow_native=True):
     }
 
 
+def subcategory_structure(parent):
+    """Complete embedded-subcategory selection floor, conditional on validity.
+
+    The existing closure algorithm accounts for every unit/dual/tensor-closed
+    simple set. One ambient monodromy computation supplies all centralizers;
+    the center of D is D intersect D', not necessarily the ambient center.
+    EGNO Corollary 8.20.10 identifies trivial center with non-degeneracy.
+    No child is constructed, verified, identified or assigned ribbon data here.
+    """
+    # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
+    subsets = FUSION.full_fusion_subcategories(parent)
+    view = braiding_transparency(parent)
+    relation = {a: set(row) for a, row in view["centralizing_simple_objects"].items()}
+    rows = []
+    for labels in subsets:
+        centralizer = set.intersection(*(relation[a] for a in labels))
+        center = [a for a in labels if a in centralizer]
+        rows.append({"simple_labels": labels, "rank": len(labels),
+                     "centralizer_simple_labels": [a for a in parent["labels"] if a in centralizer],
+                     "transparent_simple_labels": center,
+                     "nondegenerate": center == [parent["unit"]]})
+    return {"subcategories": rows, "total_subcategory_count": len(rows),
+            "ambient_transparent_simple_labels": view["transparent_simple_objects"],
+            "evaluated_nonunit_channel_products": view["evaluated_nonunit_channel_products"],
+            "scope": "all embedded full fusion subcategories of this separately verified scalar braided parent; conditional exact N/R structure, not child verification, identity quotient, ribbon/modular TQFT, physical symmetry or ambient category coverage"}
+
+
 def _selected_labels(parent, simple_labels):
     SPEC.validate_complete(parent)
     if (type(simple_labels) is not list or not simple_labels or
@@ -90,8 +118,12 @@ def _selected_labels(parent, simple_labels):
     return [label for label in parent["labels"] if label in selected]
 
 
-def restrict_spec(parent, simple_labels):
-    """Materialize all coordinates of one full child, not a partial parent."""
+def restrict_spec(parent, simple_labels, *, label_map=None):
+    """Materialize a full child, optionally in a specified bijective simple basis.
+
+    Relabelling transports every N/F/R index and the unit. It supplies no
+    equivalence to another input, validity or coverage by itself.
+    """
     labels = _selected_labels(parent, simple_labels)
     selected = set(labels)
     spec = CI.loads_canonical_document(CI.canonical_bytes(parent))
@@ -100,6 +132,17 @@ def restrict_spec(parent, simple_labels):
     for name in ("F", "R"):
         spec[name] = {key: value for key, value in spec[name].items()
                       if set(key.split("|")) <= selected}
+    if label_map is not None:
+        if (type(label_map) is not dict or set(label_map) != selected or
+                any(type(a) is not str or not a for a in label_map.values()) or
+                len(set(label_map.values())) != len(labels)):
+            raise ValueError("full-subcategory label transport requires an exact simple-label bijection")
+        spec["labels"] = [label_map[a] for a in labels]
+        spec["unit"] = label_map[spec["unit"]]
+        spec["N"] = [[label_map[a], label_map[b], label_map[c], n] for a, b, c, n in spec["N"]]
+        for name in ("F", "R"):
+            spec[name] = {"|".join(label_map[a] for a in key.split("|")): value
+                          for key, value in spec[name].items()}
     for name in ("ring", "cat"):
         spec[name] = "full-subcategory(" + spec[name] + ")"
     SPEC.validate_complete(spec)

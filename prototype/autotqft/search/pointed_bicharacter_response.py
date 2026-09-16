@@ -14,7 +14,7 @@ from pathlib import Path
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from . import pointed_bicharacter as CONSTRUCTOR
+from .pointed_quadratic import BICHARACTER as CONSTRUCTOR
 
 
 SCHEMA = "symmetry-pointed-bicharacter-proposal-response@v1-candidate"

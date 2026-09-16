@@ -11,11 +11,11 @@
 # contributor still runs the focused tests for the changed surface before the
 # coherent commit; those tests are selected by the changed proposition, not by
 # requiring every historical candidate to keep the same digest.  The fixed
-# kernel keeps one real proposal -> N/F/R -> CR-1 vertical and the public KB
-# no-mint boundary. Standalone object/dependent-R/CR-1 regressions remain
+# kernel keeps one real proposal -> N/F/R -> CR-1 vertical.
+# Standalone object/dependent-R/CR-1 regressions remain
 # affected-semantics tests: their expensive propositions are represented here
-# by the fixed kernel. The unactivated native/debug KB candidate transaction
-# implementation and its exclusive fault-injection suite have been retired.
+# by the fixed kernel. The unavailable native/debug KB command, transaction
+# implementation and their exclusive tests have been retired.
 # Proposal-v2 LRAT and canonicalization-integration suites likewise remain
 # affected-semantics tests until their immutable rule, writer, and product
 # consumers are activated. The SAT differential stays in this kernel because
@@ -82,8 +82,7 @@ echo "suite: scientific_reference_check.py"
 echo "suite: anyonwiki_sl2_source_semantics_test.py"
 "$PY" prototype/anyonwiki_sl2_source_semantics_test.py
 cd prototype
-for t in kb_legacy_writer_boundary_test.py \
-         fusion_rings_test.py \
+for t in fusion_rings_test.py \
          fusion_realization_test.py \
          mult_control_test.py \
          matrix_fusion_scheme_artifact_test.py \
@@ -92,16 +91,13 @@ for t in kb_legacy_writer_boundary_test.py \
          resource_semantics_test.py \
          autotqft/evidence/exact_json_test.py \
          identity_domain_registry_test.py \
-         kb_identity_v2_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \
-         solver_verifier_frozen_family_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          closed_artifact_closure_test.py \
          theory_boundary_registry_test.py \
-         theory_boundary_gate_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
          autotqft/search/finite_symmetry_task_control_test.py \

@@ -2,7 +2,8 @@
 
 This current verification boundary transports complete exact scalar ``N/F``
 and ``N/F/R`` presentations to a separate Julia implementation.  It checks
-each F parent once, then checks both complete hexagons for each R child only
+each distinct complete N/F transport once within the batch, retains every
+original F result, then checks both complete hexagons for each R child only
 after that independent F result is positive.  It owns no family package,
 archive, solver, identity, admission, release, writer, or product semantics.
 """
@@ -450,11 +451,11 @@ def validate_kernel(document, input_document):
             len(fusion) != len(fusion_input) or
             not isinstance(braided, list) or
             len(braided) != len(braided_input) or
-            document["fusion_execution_count"] != len(fusion) or
             document["braided_presentation_count"] != len(braided)):
         raise IndependentScalarC6Rejected(
             "independent C6 kernel changed its presentation domain")
     fusion_stages = {}
+    exact_parents = {}
     for source, result in zip(fusion_input, fusion):
         if (
                 not isinstance(result, dict) or
@@ -464,6 +465,17 @@ def validate_kernel(document, input_document):
                 "independent C6 kernel changed an F binding")
         fusion_stages[result["presentation_id"]] = _validate_stage(
             result["fusion"], "independent C6 fusion")
+        key = CI.canonical_bytes(source["transport"])
+        previous = exact_parents.setdefault(key, result["fusion"])
+        if (document["fusion_execution_count"] != len(fusion) and
+                result["fusion"] != previous):
+            raise IndependentScalarC6Rejected(
+                "independent C6 shared a parent with unequal exact results")
+    # Recorded occurrence-by-occurrence kernels remain valid. Fresh grouped
+    # execution preserves all original IDs and reports the actual proof count.
+    if document["fusion_execution_count"] not in {len(fusion), len(exact_parents)}:
+        raise IndependentScalarC6Rejected(
+            "independent C6 changed its complete F execution accounting")
     attempted_r = 0
     executed_r = 0
     for source, result in zip(braided_input, braided):

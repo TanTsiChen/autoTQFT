@@ -271,14 +271,15 @@ argument for each verdict, is
   implementation-independent negative compiler. Process separation is
   established when the CLI is launched in a new process; the receipt does not
   attest launch history, producer/search provenance, or caller isolation.
-- `prototype/solver_verifier_category_v2_matrix_pair_adapter.py` — its atomic
-  `replay_terminal_pair` call checks exact inputs, launches persisted replay,
-  validates the native receipt and assembles the unclassified category-v2 pair.
-  Standalone and proved-parent assurance remain distinct. Supplied positive
-  parent receipts must match the exact subjects, profile and any bound pair
-  before C7 starts. There is no intermediate observation capability or public
-  serialized-receipt-to-terminal path. Historical readers do not attest a fresh
-  launch; this Python control boundary adds no independent mathematical assurance.
+- `replay_proved_pair` in the existing matrix executor — takes exact pair,
+  subject, result and positive-parent bytes, checks their common proposition,
+  launches the unchanged persisted checker in a private input directory, and
+  validates its full returned certificate contract. The existing category-v2
+  handoff then assembles the pair and selected partition. There is no separate
+  Python adapter, mutable caller-file observation or serialized-verdict-to-
+  terminal path. Recorded receipt readers remain with this executor; standalone
+  native replay retains its complete-parent checks and differential controls.
+  No mathematical independence or new schema follows from the Python ownership.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
@@ -307,10 +308,10 @@ argument for each verdict, is
   `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
   scope is not added to every ordinary gate. Canonical pair/receipt and matrix
   controls remain with their existing owners.
-- `prototype/matrix_equivalence_test.py` — pre-push structural gate
-  (proposal markers, reference bindings, released-adapter fail-closed);
-  the pre-push suite invokes `--julia`, so the exact battery is mandatory under
-  the pinned environment rather than being replaced by the structural checks.
+- `prototype/matrix_equivalence_test.py` — ordinary structural gate for
+  proposal markers, reference bindings and the released-adapter boundary.
+  Its `--julia` battery is selected for affected C7 mathematical claims; it is
+  not an automatic repeated full C7 solve in every development gate.
 
 ## 6. Literature validation (the known example)
 

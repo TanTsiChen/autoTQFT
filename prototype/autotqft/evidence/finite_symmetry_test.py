@@ -20,7 +20,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
@@ -519,6 +519,24 @@ def main():
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
 
+        from autotqft.search.programs import validate as VALIDATE
+        for stage, owner, method, failure in (
+                ("verification", RESULT, "_production_verify", ValueError("parameter proof failed")),
+                ("identity", IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                 ValueError("candidate identity failed")),
+                ("retention", RESULT, "_document",
+                 RESULT.FiniteSymmetryVerifiedCategoryRejected("parameter result schema failed"))):
+            output = parent / (stage + "-failure")
+            with _patched_operations(operations), patch.object(owner, method, side_effect=failure):
+                try:
+                    RESULT.run_real(control_file, source_root=source, output_directory=output)
+                except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
+                    assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
+                    assert VALIDATE.classify(exc)[0] == "unresolved"
+                else:
+                    raise AssertionError("failed owning stage became a positive result")
+            assert not output.exists()
+
         for stem, candidate_file in (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json")):
             real_output = parent / (stem + "-production-output")
@@ -538,14 +556,17 @@ def main():
                     inventory = RETAINED.retained_roots(None)
                     assert len(inventory) == 1
                     assert inventory[0]["result_id"] == real["result_id"]
+                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
                     leaf = real_output / RESULT._SPEC_FILE
                     original = leaf.read_bytes()
                     try:
                         leaf.write_bytes(original + b" ")
                         assert RETAINED.retained_roots(None) == []
+                        assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == []
                     finally:
                         leaf.write_bytes(original)
                     assert RETAINED.retained_roots(None) == inventory
+                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             identity_kernel = CI.loads_exact_json(

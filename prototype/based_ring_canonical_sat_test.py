@@ -1,5 +1,6 @@
 """Differential controls for proposal-only SAT based-ring canonicalization."""
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import itertools
@@ -13,7 +14,6 @@ import tempfile
 import based_ring_canonical_sat as SAT
 from autotqft.evidence import exact_json as CI
 import jsonschema
-import kb_identity_v2 as K2
 from autotqft.completion import quantum_group as A1
 from autotqft.identity.spine_canonical_layout_test import exhaustive_layout
 
@@ -153,7 +153,7 @@ def _audit_primary_and_automorphisms(
 def _check_against_exhaustive(labels, unit, rows):
     problem = SAT.prepare_problem(labels, unit, rows)
     exhaustive = exhaustive_layout(labels, unit, rows)
-    assert K2.canonical_based_ring(labels, unit, rows) == exhaustive
+    assert SPINE.canonical_based_ring(labels, unit, rows) == exhaustive
 
     # The original direct encoding remains the finite-domain oracle.  The
     # shared-circuit encoding must reproduce its complete scientific output;
@@ -814,7 +814,7 @@ def main():
     assert validated is not certificate
     assert validated["source_presentation"] is not certificate[
         "source_presentation"]
-    assert certificate["canonical_payload"] == K2.canonical_based_ring(
+    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
     with open(
             os.path.join(

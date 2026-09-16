@@ -205,14 +205,14 @@ count cannot replace those projections.
 
 ## 4. Write mechanics
 
-- **Committed narrow writers:** `kb_ingest` retains limited historical
-  S2/R4/family-grade and C4 registry commands. Native category and braiding-log
-  intake are non-writable; their unreachable candidate transaction and log
-  parser implementations are removed. They do not provide a released writer
-  or attempt-resume service. Historical records remain readable through their
+- **Historical write boundary:** the unavailable legacy ingestion command,
+  snapshot assembler and their exclusive refusal/fixture tests are retired.
+  There is no current S2/R4/family-grade, C4 registry or native category
+  ingestion service. Historical records remain readable through their
   actual payload, validity, spine and source-universe consumers.
   Evidence-validity corrections use `kb_validity`; they append a payload- and
   evidence-byte-bound assessment without rewriting the historical object.
+  `kb_index` rebuilds only the derived query index; it is not a category writer.
   A future successor writer must consume current complete scientific evidence
   and the selected immutable claim/assembled-revision contract, not reactivate
   the retired debug transaction framework. Neither canon depends on the index.

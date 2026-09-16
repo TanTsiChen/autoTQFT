@@ -28,6 +28,34 @@ def phase_values_24():
         2 * sympy.pi * sympy.I * sympy.Rational(k, 24))) for k in range(24))
     return tuple((CI.canonical_json(serialize(value)), value) for value in values)
 
+
+def eisenstein_values(values):
+    """Decode canonical literals in Q(sqrt(-3)), or return None outside it.
+
+    An irreducible quadratic over Q belongs to this field exactly when its
+    discriminant is -3 times a rational square (here an integer square).
+    The existing decoder still checks every selected literal and root index.
+    This selects arithmetic only, not category validity or identity.
+    """
+    decoded = {}
+    for value in values:
+        key = CI.canonical_json(value)
+        if key in decoded:
+            continue
+        if set(value) != {"rat"}:
+            coefficients = value.get("coeffs", ())
+            if len(coefficients) != 3:
+                return None
+            c, b, a = coefficients
+            discriminant = b*b - 4*a*c
+            if discriminant >= 0 or (-discriminant) % 3:
+                return None
+            square = (-discriminant) // 3
+            if math.isqrt(square)**2 != square:
+                return None
+        decoded[key] = decode(value)
+    return decoded
+
 # Compiled exact-arithmetic backend (Sage QQbar), used by `is_zero` when available. QQbar decides
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
@@ -746,7 +774,21 @@ def canonical_exact_roots(polynomial: sympy.Poly) -> list[Any]:
     return ordered
 
 
-def decode(value: dict[str, Any]) -> sympy.Expr:
+@functools.lru_cache(maxsize=None)
+def _irreducible_literal_polynomial(coefficients):
+    return bool(sympy.Poly(
+        list(reversed(coefficients)), _X, domain=sympy.ZZ).is_irreducible)
+
+
+def validate_literal(value):
+    """Check canonical rational/indexed-root syntax without isolating roots.
+
+    An irreducible polynomial over Q has exactly its degree many distinct
+    complex roots. Its primitive positive-leading integer representative and
+    one in-range canonical index specify a value; decoding still establishes
+    the exact selected embedding. This is not a category or identity proof.
+    The input is returned unchanged, never reduced or repaired.
+    """
     if not isinstance(value, dict):
         _reject("exact algebraic value is not an object")
     if set(value) == {"rat"}:
@@ -756,7 +798,7 @@ def decode(value: dict[str, Any]) -> sympy.Expr:
                 not all(_is_int(item) for item in pair) or pair[1] <= 0 or
                 math.gcd(abs(pair[0]), pair[1]) != 1):
             _reject("exact rational value is not canonical")
-        return sympy.Rational(pair[0], pair[1])
+        return value
     if set(value) != {"coeffs", "root_order", "root_index"}:
         _reject("exact algebraic value has an unknown field set")
     coefficients = value["coeffs"]
@@ -769,14 +811,21 @@ def decode(value: dict[str, Any]) -> sympy.Expr:
             value["root_order"] != ROOT_ORDER or
             not _is_int(value["root_index"])):
         _reject("indexed exact algebraic value is not canonical")
-    polynomial = sympy.Poly(
-        list(reversed(coefficients)), _X, domain=sympy.ZZ)
-    if polynomial.is_irreducible is not True:
+    if not _irreducible_literal_polynomial(tuple(coefficients)):
         _reject("indexed exact polynomial is reducible")
+    if not 1 <= value["root_index"] < len(coefficients):
+        _reject("exact algebraic root index is out of range")
+    return value
+
+
+def decode(value: dict[str, Any]) -> sympy.Expr:
+    validate_literal(value)
+    if "rat" in value:
+        return sympy.Rational(*value["rat"])
+    polynomial = sympy.Poly(
+        list(reversed(value["coeffs"])), _X, domain=sympy.ZZ)
     roots = canonical_exact_roots(polynomial)
     index = value["root_index"]
-    if not 1 <= index <= len(roots):
-        _reject("exact algebraic root index is out of range")
     selected = roots[index - 1]
     if serialize(selected) != value:
         _reject("exact algebraic value is not canonically indexed")

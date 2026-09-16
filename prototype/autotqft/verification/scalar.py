@@ -78,6 +78,15 @@ def _singular_over_K(rows, K):
     return False
 
 
+def _fusion_supports(labels, Nc):
+    """Ordered product and right-input supports of the checked fusion tensor."""
+    products = {(a, b): tuple(c for c in labels if Nc(a, b, c))
+                for a in labels for b in labels}
+    right_inputs = {(a, c): tuple(b for b in labels if Nc(a, b, c))
+                    for a in labels for c in labels}
+    return products, right_inputs
+
+
 def _noninvertible_F(labels, unit, Nc, FK, K):
     """The associator of a fusion category is an ISOMORPHISM, so every F-matrix
     [F^{abc}_d]_{ef} (a,b,c non-unit) must be invertible -- a necessary condition the
@@ -270,27 +279,24 @@ def check(spec):
     # The intermediate path additionally requires N(b,c,h), N(a,h,g),
     # N(h,d,k); omitted summands are exactly zero. Keep label order so even
     # the first-failure coordinates and full symbolic residue are unchanged.
+    products, right_inputs = _fusion_supports(labels, Nc)
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
                     for e in labels:
-                        for f in labels:
-                            if not Nc(a, b, f):
-                                continue
-                            for g in labels:
-                                if not Nc(g, d, e) or not Nc(f, c, g):
+                        for f in products[a, b]:
+                            for g in products[f, c]:
+                                if not Nc(g, d, e):
                                     continue
-                                for k in labels:
-                                    if not Nc(a, k, e):
-                                        continue
-                                    for l in labels:
-                                        if not Nc(c, d, l) or not Nc(b, l, k):
+                                for k in right_inputs[a, e]:
+                                    for l in products[c, d]:
+                                        if not Nc(b, l, k):
                                             continue
                                         lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
                                         rhs = K.zero
-                                        for h in labels:
-                                            if not (Nc(b, c, h) and Nc(a, h, g) and Nc(h, d, k)):
+                                        for h in products[b, c]:
+                                            if not (Nc(a, h, g) and Nc(h, d, k)):
                                                 continue
                                             rhs = rhs + (FK(a, b, c, g, f, h)
                                                          * FK(a, h, d, e, g, k)
@@ -386,11 +392,11 @@ def check_braided(spec):
 def check_stages(spec):
     """Check full fusion once, then its braiding; retain both stage outcomes."""
     fusion = check(spec)
-    return fusion, _check_braiding(spec) if fusion["outcome"] == PROVED else None
+    return fusion, check_braiding_after_fusion(spec) if fusion["outcome"] == PROVED else None
 
 
-def selected_presentation(raw):
-    """Select complete small rational/pointed-phase input, or defer to native.
+def selected_presentation(raw, *, braided=True):
+    """Select complete small rational/pointed-phase/quadratic input, or native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
     still needs all based-ring, rigidity, invertibility, pentagon and hexagon
@@ -403,22 +409,26 @@ def selected_presentation(raw):
                 or not 1 <= len(spec["labels"]) <= 9
                 or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))):
             return None
-        SPEC.validate_complete(spec)
+        (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
         positive_rows = [row for row in spec["N"] if row[3]]
         atoms = {CI.canonical_json(value):value
                  for table in ("F", "R") for value in spec[table].values()}
-        if len(spec["labels"]) <= 6 and all(set(value) == {"rat"}
+        if all(set(value) == {"rat"}
                 for table in ("F", "R") for value in spec[table].values()):
             decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
-        elif (len(positive_rows) == len(spec["labels"]) ** 2
-                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
-                and all(row[3] == 1 for row in positive_rows)):
-            phases = dict(NF.phase_values_24())
-            if not atoms.keys() <= phases.keys():
-                return None
-            decoded = phases
         else:
-            return None
+            pointed = (len(positive_rows) == len(spec["labels"]) ** 2
+                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
+                and all(row[3] == 1 for row in positive_rows))
+            phases = dict(NF.phase_values_24()) if pointed else {}
+            if atoms.keys() <= phases.keys():
+                decoded = phases
+            elif len(spec["labels"]) <= 8:
+                decoded = NF.eisenstein_values(atoms.values())
+                if decoded is None:
+                    return None
+            else:
+                return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
         dual = {}
         for a in spec["labels"]:
@@ -426,19 +436,28 @@ def selected_presentation(raw):
             if len(partners) != 1:
                 return None
             dual[a] = partners[0]
-        return dict(
+        selected = dict(
             schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
             convention_version="autotqft-braided-conventions@v0-draft",
             basis_labels=spec["labels"], unit_label=spec["unit"], dual=dual,
             fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in positive_rows],
             f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
             r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
+        if not braided:
+            selected.pop("r_symbols")
+            selected = as_fusion_spec(selected)
+        return selected
     except (UnicodeError, ValueError):
         return None
 
 
-def _check_braiding(spec):
-    """Both hexagons after this owner has proved complete fusion validity."""
+def check_braiding_after_fusion(spec):
+    """Both hexagons, requiring the caller's exact positive N/F parent binding.
+
+    This mathematical predicate does not validate a receipt or prove N/F. The
+    full checker calls it after its own positive fusion result; a dependent
+    executor must first bind every N/F coordinate to a proved fusion parent.
+    """
     if spec["schema_version"] != "BraidedFusionCategoryPresentationSpec@v1-draft":
         return _braided_res(
             INPUT_INVALID, "version",
@@ -569,25 +588,27 @@ def _check_braiding(spec):
         RIK = lambda *args: inverses[R(*args)]
 
     # ---- hexagon equations ----
-    # Both sides carry the factor F(a,c,b,d,e,g), and the rhs the factors
-    # F(c,a,b,d,e,f) / F(a,b,c,d,f,g), so N(e,b,d) and N(a,g,d) are necessary for a
-    # non-trivial equation; pruning the rest removes only identically 0 = 0
-    # equations. The surviving denominator and first-failure order are unchanged.
+    # Both sides require N(c,a,e), N(c,b,g), N(e,b,d), N(a,g,d), and
+    # each rhs term requires N(a,b,f). Fusion validity/support and braiding
+    # commutativity were checked above, so absent factors mean identically
+    # zero equations/terms, not a fitted cancellation. Ordered supports keep
+    # the first-failure coordinates and complete symbolic residue unchanged.
+    products, _ = _fusion_supports(labels, Nc)
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
-                    for e in labels:
+                    for e in products[c, a]:
                         if not Nc(e, b, d):
                             continue
-                        for g in labels:
+                        for g in products[c, b]:
                             if not Nc(a, g, d):
                                 continue
                             F0 = FK(a, c, b, d, e, g)
                             lhs1 = RK(c, a, e) * F0 * RK(c, b, g)
                             lhs2 = RIK(a, c, e) * F0 * RIK(b, c, g)
                             rhs1 = rhs2 = zero
-                            for f in labels:
+                            for f in products[a, b]:
                                 fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
                                 if fac == zero:
                                     continue

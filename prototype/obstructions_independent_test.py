@@ -10,7 +10,7 @@ from itertools import product
 
 from autotqft.backends import julia_process as BACKEND
 import obstructions as PRIMARY
-import spine_origin as ORIGIN
+import category_l0_release as L0
 
 ROOT = Path(__file__).resolve().parent.parent
 DRIVER = ROOT / "prototype" / "jl" / "obstructions.jl"
@@ -163,7 +163,7 @@ def main(argv=None):
     specs = []
     for rank in range(1, 8):
         doc = json.loads((ROOT / "rings" / ("rings_rank%d.json" % rank)).read_text())
-        specs.extend(ORIGIN.based_ring_spec_from_l0_leaf(leaf) for leaf in doc["replay"]["rings"])
+        specs.extend(L0.based_ring_spec_from_l0_leaf(leaf) for leaf in doc["replay"]["rings"])
     for multiplicity in range(11):
         spec = copy.deepcopy(specs[1])
         x = next(a for a in spec["basis_labels"] if a != spec["unit_label"])

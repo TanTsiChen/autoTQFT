@@ -7,6 +7,7 @@ calling the primary C7 orbit implementation.  It consumes one already valid
 complete logical presentation and does not rerun category algebra.
 """
 
+from autotqft.identity import spine as SPINE
 import hashlib
 import itertools
 import os
@@ -16,12 +17,11 @@ import tempfile
 from time import perf_counter
 
 from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
-from autotqft.evidence.matrix_artifact import validate_algebraic_value
+from autotqft.backends.exact_algebraic import validate_literal
 from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
-import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
-import kb_identity_v2 as K2
+from autotqft.backends import exact_runtime as EXECUTION_RUNTIME
 
 
 MATH_SCHEMA = "scientific-cr1-independent-c7-math@v1-candidate"
@@ -245,8 +245,8 @@ def _canonical_ring_and_minimizers(labels, unit, tensor):
             tensor, primary[a - 1], primary[b - 1], primary[c - 1])) > 0
     ]
     payload = {
-        "schema": K2.BASED_RING_KEY_SCHEMA,
-        "canonicalization": K2.BASED_RING_CANONICALIZATION,
+        "schema": SPINE.BASED_RING_KEY_SCHEMA,
+        "canonicalization": SPINE.BASED_RING_CANONICALIZATION,
         "rank": rank,
         "labels": canonical_labels,
         "unit": "1",
@@ -308,7 +308,7 @@ def _coordinate_data(labels, unit, tensor):
 
 
 def _is_exact_zero(value):
-    validate_algebraic_value(value)
+    validate_literal(value)
     return value == {"rat": [0, 1]}
 
 
@@ -437,7 +437,8 @@ def _run_evaluator(document, *, julia_bin=None, julia_project=None):
     environment["JULIA_VERIFY_PROJECT"] = project
     try:
         runtime_attestation = EXECUTION_RUNTIME.observe(
-            environment, operational_timeout_seconds=None, repo=_REPO)
+            environment, operational_timeout_seconds=None, repo=_REPO,
+            observation_context=EXECUTION_RUNTIME.INDEPENDENT_C7_CONTEXT)
     except (OSError, TypeError, ValueError) as exc:
         raise IndependentC7Unavailable(
             "independent C7 exact runtime attestation failed") from exc
@@ -518,7 +519,7 @@ def _complete_signatures(metadata, evaluator_output):
             raise IndependentC7Disagreement(
                 "independent C7 evaluator changed the invariant dimension")
         for value in invariants:
-            validate_algebraic_value(value)
+            validate_literal(value)
         signature_document = {
             "schema": GAUGE_SIGNATURE_SCHEMA,
             "lattice_canonicalization": LATTICE_CANONICALIZATION,
@@ -564,7 +565,7 @@ def replay_category_identity(
         F_ARTIFACT.validate_logical_presentation_identity(logical_f)
         n_logical = logical_f["payload"]["n_logical_presentation"]
     try:
-        K2.validate_spine_identity(expected_subject, expected_level=level)
+        SPINE.validate_spine_identity(expected_subject, expected_level=level)
     except (KeyError, TypeError, ValueError) as exc:
         raise IndependentC7Rejected(
             "primary C7 subject is not a complete expected SP2") from exc
@@ -578,7 +579,7 @@ def replay_category_identity(
         labels, unit, tensor)
     observe("CANONICAL_MINIMIZER_ATLAS", "RETURNED")
     primary_based_ring = expected_subject["payload"]["based_ring_identity"]
-    K2.validate_based_ring_identity(primary_based_ring)
+    SPINE.validate_based_ring_identity(primary_based_ring)
     if canonical_payload != primary_based_ring["payload"]:
         raise IndependentC7Disagreement(
             "independent C7 canonical N differs from primary SP2")
@@ -613,6 +614,7 @@ def replay_category_identity(
     def kernel_observer(candidate_id):
         def report(phase, state, *, rows, columns, elapsed_seconds=None):
             mapped = {
+                "UNIT_PIVOT_KERNEL": "GAUGE_KERNEL_UNIT_ELIMINATION",
                 "GRAPH_LATTICE_HNF": "GAUGE_KERNEL_GRAPH_HNF",
                 "KERNEL_EXTRACTION": "GAUGE_KERNEL_EXTRACTION",
                 "COMPLETE_KERNEL_VALIDATION": "GAUGE_KERNEL_VALIDATION",
@@ -691,17 +693,17 @@ def replay_category_identity(
 
     observe("SP2_RECONSTRUCTION", "STARTED")
     sparse_n = _sparse_n(labels, tensor)
-    fusion_subject = K2.mint_spine_identity(
+    fusion_subject = SPINE.mint_spine_identity(
         "F", labels, unit, sparse_n,
         canonical_f_orbit_signature=f_signature)
     if level == "F":
         independent_subject = fusion_subject
     else:
-        independent_subject = K2.mint_spine_identity(
+        independent_subject = SPINE.mint_spine_identity(
             "R", labels, unit, sparse_n,
             canonical_f_orbit_signature=f_signature,
             canonical_joint_fr_orbit_signature=joint_signature)
-        expected_f_parent = K2.expected_f_parent_identity(expected_subject)
+        expected_f_parent = SPINE.expected_f_parent_identity(expected_subject)
         if not _same_identity(fusion_subject, expected_f_parent):
             raise IndependentC7Disagreement(
                 "independent joint C7 reconstructed a different F parent")
@@ -766,7 +768,8 @@ def validate_replay(
         julia_bin=None, julia_project=None):
     try:
         recorded_runtime = document["body"]["exact_runtime_attestation"]
-        EXECUTION_RUNTIME.validate_recorded(recorded_runtime, repo=_REPO)
+        EXECUTION_RUNTIME.validate_recorded(recorded_runtime, repo=_REPO,
+            expected_context=EXECUTION_RUNTIME.INDEPENDENT_C7_CONTEXT)
     except (KeyError, TypeError, ValueError) as exc:
         raise IndependentC7Disagreement(
             "independent C7 replay lacks a valid recorded runtime") from exc

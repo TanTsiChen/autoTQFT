@@ -31,7 +31,7 @@ import jsonschema
 import db_anyonwiki as ANYONWIKI
 import gen_sources_manifest as SOURCE_MANIFEST
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 UNIVERSE_DEFINITION_ID = "anyonwiki-public-record-universe-v1"
@@ -70,7 +70,7 @@ def _read(path):
 
 def _load_contract(path=CONTRACT_PATH):
     raw = _read(path)
-    contract = CANDIDATE._load_json_bytes(
+    contract = CI.loads_source_json(
         raw, "AnyonWiki source-universe manifest", allow_float=False)
     with open(CONTRACT_SCHEMA_PATH, encoding="utf-8") as handle:
         schema = json.load(handle)

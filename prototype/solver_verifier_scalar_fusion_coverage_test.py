@@ -8,16 +8,16 @@ import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
-from closed_artifact_archive_test import archive_quotient_fixture
+from autotqft.identity import scalar_quotient as QUOTIENT
+from closed_artifact_closure_test import archive_quotient_fixture
+import closed_artifact_closure as CLOSURE
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from solver_verifier_contract_test import changed_kernel_evidence
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_scalar_fusion_coverage as COVERAGE
-import solver_verifier_scalar_fusion_quotient as QUOTIENT
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -90,7 +90,7 @@ def main():
         "route": "trivial",
         "reason": "the unique rank-one associator is the complete exact locus",
     }
-    candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+    candidate = COVERAGE.build_candidate(
         request, [subject], coverage_claim, {})
     candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = COVERAGE.candidate_reference(candidate)
@@ -118,13 +118,13 @@ def main():
         subject, subject_raw, "fusion_category")
     object_receipt = object_execution.receipt
     assert object_receipt["body"]["outcome"] == "PROVED"
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "fusion-category-validity@v1", [{
             "subject_reference": subject,
             "subject_bytes": subject_raw,
             "receipt": object_receipt,
         }])
-    resolved_family = FAMILY.resolve_frozen_parent_family(
+    resolved_family = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={subject["artifact_id"]: subject_raw},
         receipt_bytes_by_id={
@@ -152,7 +152,7 @@ def main():
             subject["artifact_id"]: subject_raw,
         })
     execution = (
-        COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        COVERAGE.execute_family_coverage(
             resolved_input, witness_bytes_by_logical_name={}))
     receipt = execution.receipt
     CONTRACT.validate_verification_receipt(receipt)
@@ -188,11 +188,11 @@ def main():
             lambda value: value.update(coverage_route="UNKNOWN"),
             lambda value: value.update(solution_family_coverage_replayed=False)):
         changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
-        rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, changed),
+        rejects(lambda: QUOTIENT.validate_fusion_coverage_dependency(resolved_input, changed),
             "hash-consistent coverage evidence contradicting its kernel")
     primary_evidence = ReceiptEvidence(object_receipt,
         ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
-    rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, primary_evidence),
+    rejects(lambda: QUOTIENT.validate_fusion_coverage_dependency(resolved_input, primary_evidence),
         "primary object evidence substituted for family coverage")
 
     proposed_quotient = (
@@ -200,12 +200,11 @@ def main():
             resolved_input, execution))
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-f-quotient-candidate-") as temporary:
-        archive, manifest_id, reference = archive_quotient_fixture(
-            proposed_quotient, temporary, owner=QUOTIENT, kind="fusion")
-        assert archive.scientific_authority is False
-        loaded = archive.load(temporary, manifest_id)
+        registry, manifest_id, reference = archive_quotient_fixture(
+            proposed_quotient, temporary, kind="fusion")
+        loaded = CLOSURE.load_archive(temporary, manifest_id, registry)
         assert set(loaded.root_ids) == {reference["artifact_id"]}
-        quotient_candidate = QUOTIENT.loads_exact_scalar_fusion_quotient_candidate(
+        quotient_candidate = QUOTIENT.loads_candidate("fusion",
             loaded.artifact_bytes(reference["artifact_id"]))
         assert quotient_candidate["body"]["exact_equivalence_authority"] is False
         object_directory = os.path.join(temporary, "objects")
@@ -221,7 +220,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archive.load(temporary, manifest_id),
+            lambda: CLOSURE.load_archive(temporary, manifest_id, registry),
             "a corrupt fusion-quotient candidate archive")
     assert quotient_candidate == proposed_quotient
     assert quotient_candidate["body"]["quotient_claim"] == {
@@ -261,18 +260,18 @@ def main():
     assert quotient_kernel["category_identity_computed"] is False
 
     rejects(
-        lambda: COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.loads_candidate(
             candidate_raw + b"\n"),
         "noncanonical candidate bytes")
     rejects(
-        lambda: COVERAGE.validate_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.validate_candidate(
             _remint_candidate(
                 candidate,
                 lambda body: body.__setitem__(
                     "global_quotient_authority", True))),
         "global quotient authority")
     rejects(
-        lambda: COVERAGE.validate_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.validate_candidate(
             _remint_candidate(
                 candidate,
                 lambda body: body.__setitem__(
@@ -280,7 +279,7 @@ def main():
                     "full_ideal_child_chart_atlas"))),
         "a route/certificate mismatch")
     rejects(
-        lambda: COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        lambda: COVERAGE.execute_family_coverage(
             resolved_input,
             witness_bytes_by_logical_name={"ambient.json": b"ambient"}),
         "ambient witness bytes")
@@ -310,7 +309,7 @@ def main():
             "evidence_artifacts": [negative_subject],
         }],
         outcome="DISPROVED")
-    mixed_candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+    mixed_candidate = COVERAGE.build_candidate(
         request, [subject, negative_subject], coverage_claim, {})
     mixed_candidate_raw = CI.canonical_bytes(mixed_candidate)
     mixed_proposals = [{
@@ -362,7 +361,7 @@ def main():
         request_domain_bytes_by_id={subject["artifact_id"]: subject_raw})
     assert mixed_resolved.c8_replay_readiness == DOMAIN.READY
     rejects(
-        lambda: COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        lambda: COVERAGE.execute_family_coverage(
             mixed_resolved, witness_bytes_by_logical_name={}),
         "a non-positive algebraic member in scalar-F family coverage")
     print(

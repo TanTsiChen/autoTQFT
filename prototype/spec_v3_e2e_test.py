@@ -17,7 +17,7 @@ import db_schema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import independent_scalar_c6 as C6
 
@@ -160,7 +160,11 @@ def main():
 
             # Preserve the independent F assurance formerly hidden inside KB
             # preflight, using its current whole-batch scientific owner.
-            independent_input = C6.build_input("ising-four-f-tables", fusion, [])
+            aliases = [dict(row, presentation=REFERENCE.build(
+                "duplicate-" + row["presentation"]["artifact_id"], "spec@v3",
+                CI.canonical_bytes(row["spec"]))) for row in fusion]
+            independent_input = C6.build_input(
+                "ising-four-f-tables", fusion + aliases, [])
             implementation, _raw, _reference, _closure, _sources = (
                 C6.implementation_snapshot())
             assert implementation["body"]["primary_verify_jl_imported"] is False
@@ -169,9 +173,22 @@ def main():
             kernel, raw = C6.run_kernel(independent_input, runtime, clean)
             assert raw == CI.canonical_bytes(kernel)
             assert kernel["fusion_execution_count"] == 4
+            assert len(kernel["fusion_results"]) == 8
             assert kernel["braided_kernel_execution_count"] == 0
             assert all(row["fusion"]["outcome"] == "PROVED"
                        for row in kernel["fusion_results"])
+            # Same N with different F stays distinct; aliases keep every
+            # original result. Recorded per-occurrence kernels still reopen.
+            C6.validate_kernel(dict(kernel, fusion_execution_count=8),
+                               independent_input["document"])
+            for count in (0, 3, 5, 7, 9):
+                _c6_reject(lambda: C6.validate_kernel(
+                    dict(kernel, fusion_execution_count=count),
+                    independent_input["document"]))
+            changed = C6.copy_exact(kernel)
+            changed["fusion_results"][0]["fusion"]["outcome"] = "DISPROVED"
+            _c6_reject(lambda: C6.validate_kernel(
+                changed, independent_input["document"]))
             for field in ("fusion_execution_count", "braided_presentation_count",
                           "braided_attempt_count", "braided_kernel_execution_count"):
                 for value in (float(kernel[field]), bool(kernel[field]), -1):

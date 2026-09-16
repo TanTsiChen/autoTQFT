@@ -166,16 +166,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-kb-unavailable-writer-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_legacy_writer_boundary_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Unavailable public KB writer paths stop before candidate category mathematics and cannot mint scientific state.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-fusion-ring-window-semantics",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -266,16 +256,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-kb-identity-v2-shape",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_identity_v2_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Full-spine and event identities retain their proposal production shape, content binding, and fail-closed collision behavior without acquiring release authority.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-based-ring-sat-canonicalization",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -296,16 +276,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-frozen-family-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_frozen_family_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "A supplied frozen solution family is distinct from a complete solution-domain or census claim and cannot gain missing-family authority from verifier success.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-equivalence-executor",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -321,7 +291,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "Supplied-family validity, C8 finite-domain exhaustion, and global quotient closure remain distinct propositions with explicit typed operational residuals.",
+      "exact_proposition": "Complete supplied-parent membership/receipt binding, C7 pair equivalence, C8 finite-domain exhaustion and global quotient remain distinct. Every proposal disposition and exact input is accounted; malformed, missing, nonterminal and hidden-authority controls fail closed.",
       "owner": "qualification",
       "composite_components": []
     },
@@ -353,16 +323,6 @@
       "current_execution_class": "G0",
       "exact_proposition": "Every registered finite theory boundary and truncation has a typed semantic role, declared owner, and fail-closed unknown-boundary disposition.",
       "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-theory-boundary-phase-gate",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"theory_boundary_gate_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "The theory-boundary phase gate rejects undeclared, hidden, or semantically misclassified bounds and does not convert operational limits into mathematical scope.",
-      "owner": "qualification",
       "composite_components": []
     },
     {
@@ -401,7 +361,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"autotqft/identity/spine_canonical_layout_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "The pruned canonical based-ring layout of the Python identity re-derivation returns the same payload as the retained exhaustive search on abelian, non-abelian, multiplicity-free, and multiplicity-two based rings in several label orders, and finishes the rank-16 Z2^4 group ring with automorphism order 20160 independent of label order.",
+      "exact_proposition": "The pruned canonical based-ring layout of the Python identity re-derivation returns the same payload as the retained exhaustive search on abelian, non-abelian, multiplicity-free, and multiplicity-two based rings in several label orders, and finishes the rank-16 Z2^4 group ring with automorphism order 20160 independent of label order. Full BR/SP2/NOCAT envelopes, exact F parents, typed references and collisions retain their original bytes; independent Smith/HNF, saturation and sparse-annihilation controls qualify the existing gauge lattice. These identities grant no category validity or product authority.",
       "owner": "qualification",
       "composite_components": []
     },

@@ -11,6 +11,7 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import solver_verifier_contract as CONTRACT
@@ -50,6 +51,47 @@ def _production_source_binding_control():
     bad_bindings = copy.deepcopy(bindings)
     bad_bindings["verifier_components"][0]["media_type"] = "image/png"
     _must_reject(lambda: RESUME.build_campaign(cohort, bad_bindings))
+
+
+def _production_adapter_controls():
+    """Exercise production routing with typed summaries; physical reads are separate."""
+    import causal_discovery_bounded_multi_n_runner_core_test as FIX
+    parent = FIX._Verification("R4_001", 1, "PROVED", "fusion")
+    child = FIX._Verification("R4_001", 1, "PROVED", "braiding", parent)
+    fusion = FIX._summary(FIX._Attempt("f", "fusion", [parent], None), [parent], "fusion")[1]
+    braided = FIX._summary(FIX._Attempt("r", "braiding", [child], None), [child], "braiding")[1]
+    row = {"status": "COMPLETED", "nonterminal_attempt": None, "request_ordinal": 2,
+           "parent_verification_ordinal": 1, "parent_proposal_reference": parent.reference,
+           "parent_receipt_id": parent.receipt["receipt_id"], "attempt": braided}
+    complete = {"body": {"ring_run": {"fusion_attempt": fusion, "braiding_attempts": [row]},
+                         "proposer_session_binding": _reference("production-adapter-session")}}
+    ring = {"input_reference": _reference("production-adapter-N")}
+    adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
+    state = {"intent": {"body": {"input_artifacts": [parent.reference,
+                                                   CONTRACT.document_reference(parent.receipt)]}}}
+    with patch.object(RESUME, "_validate_complete_join"), \
+            patch.object(RESUME.RANK4, "_validate_archive_state", return_value=state) as reopened:
+        adapter.validate_ring(Path("fixture"), complete, {}, ring)
+        assert [call.args[1:4] for call in reopened.call_args_list] == [
+            ("fusion", "fixture/attempts", 1), ("braiding", "fixture/attempts", 2)]
+        for key, value in (("status", "UNSUPPORTED"), ("nonterminal_attempt", {}),
+                ("request_ordinal", 3), ("parent_verification_ordinal", True),
+                ("parent_verification_ordinal", 0), ("parent_receipt_id", "different"),
+                ("parent_proposal_reference", _reference("different-parent"))):
+            bad = copy.deepcopy(complete)
+            bad["body"]["ring_run"]["braiding_attempts"][0][key] = value
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), bad, {}, ring))
+        missing = copy.deepcopy(complete)
+        missing["body"]["ring_run"]["braiding_attempts"] = []
+        _must_reject(lambda: adapter.validate_ring(Path("fixture"), missing, {}, ring))
+        # An opened empty R batch remains a recorded return, not an emptiness proof.
+        empty = copy.deepcopy(complete)
+        empty["body"]["ring_run"]["braiding_attempts"][0]["attempt"].update(
+            proposal_ids=[], verification_rows=[])
+        adapter.validate_ring(Path("fixture"), empty, {}, ring)
+        with patch.object(RESUME.RANK4, "_validate_archive_state", side_effect=MemoryError):
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), complete, {}, ring), MemoryError)
+    print("rank4 real-adapter routing: PASS full parent, empty-return, omitted-parent and operational controls")
 
 
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
@@ -98,15 +140,15 @@ class _FakeAdapter:
         self.producer_calls.append(ring_id)
         attempt = destination / RESUME.ATTEMPTS_DIRECTORY / (
             "attempt-" + ring_id.lower())
-        RESUME.ARCHIVE._ensure_directory(os.fspath(attempt / "terminal"))
+        RESUME.CLOSURE._ensure_directory(os.fspath(attempt / "terminal"))
         raw = CI.canonical_bytes({
             "campaign_id": campaign["campaign_id"],
             "ring_id": ring_id,
             "producer_result": "DETERMINISTIC",
         })
-        RESUME.ARCHIVE._write_new_fsynced(
+        RESUME.EVIDENCE_FILES.write_bytes_new(
             os.fspath(attempt / "terminal" / "root.json"), raw)
-        RESUME.ARCHIVE._fsync_directory(os.fspath(attempt / "terminal"))
+        RESUME.EVIDENCE_FILES.fsync_directory(os.fspath(attempt / "terminal"))
         session_raw = CI.canonical_bytes({
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
         session = CONTRACT.artifact_reference(
@@ -162,8 +204,8 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     rings = campaign["body"]["cohort"]["rings"]
     for ring in rings[:prefix_count]:
         destination = output / RESUME.RINGS_DIRECTORY / ring["ring_id"]
-        RESUME.ARCHIVE._ensure_directory(os.fspath(destination))
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(destination))
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             destination / RESUME.ATTEMPTS_DIRECTORY))
         run, session = producer.run_ring(destination, campaign, ring, {})
         complete = RESUME._ring_complete_document(
@@ -177,9 +219,9 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     if prefix_count < len(rings):
         incomplete = (
             output / RESUME.RINGS_DIRECTORY / rings[prefix_count]["ring_id"])
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me"))
-        RESUME.ARCHIVE._write_new_fsynced(os.fspath(
+        RESUME.EVIDENCE_FILES.write_bytes_new(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me" /
             "partial.bin"), b"must-not-be-imported")
     return output
@@ -236,7 +278,7 @@ def main():
         runtime_depot.mkdir()
         hostile = {
             key: "/must-not-survive"
-            for key in COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
+            for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT
         }
         hostile.update({
             "KB_DIR": "/must-not-survive",
@@ -246,7 +288,7 @@ def main():
         })
         clean = RESUME._source_blind_runtime_environment(hostile, COHORT.REPO)
         assert not (
-            set(COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) |
+            set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) |
             {"KB_DIR"}).intersection(clean)
         assert clean["JULIA_VERIFY_PROJECT"] == os.path.realpath(
             os.path.join(COHORT.REPO, "prototype", "jl"))
@@ -272,6 +314,21 @@ def main():
         assert fresh["reused_ring_ids"] == []
 
         prior = _prepare_interrupted(root / "prior", campaign, 3)
+        # Failure to finish checking a prior is not evidence that it changed.
+        # The outer scan must preserve exhaustion from both the physical read
+        # and complete-ring validation, without starting a replacement run.
+        prior_bytes = RESUME._inventory_tree(prior)
+        for archive_read in (True, False):
+            probe = _FakeAdapter()
+            destination = root / ("exhausted-archive" if archive_read else "exhausted-ring")
+            owner, name = ((RESUME, "_load_archive") if archive_read else
+                           (probe, "validate_ring"))
+            with patch.object(owner, name, side_effect=MemoryError):
+                _must_reject(lambda: RESUME._execute_prepublication(
+                    campaign=campaign, environment={}, output=destination,
+                    prior=prior, adapter=probe), MemoryError)
+            assert not destination.exists() and probe.producer_calls == []
+            assert RESUME._inventory_tree(prior) == prior_bytes
         resume_adapter = _FakeAdapter()
         resumed = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "resumed",
@@ -331,10 +388,10 @@ def main():
             prior / RESUME.RINGS_DIRECTORY / RANK4.cohort_ids[0] /
             RESUME.RING_COMPLETE_DIRECTORY)
         manifest_id, _raw = RESUME._strict_archive_manifest(first_complete)
-        closure = RESUME.ARCHIVE.open_archive_session(
-            RESUME._archive_registry()).load(os.fspath(first_complete), manifest_id)
+        closure = RESUME.CLOSURE.load_archive(
+            os.fspath(first_complete), manifest_id, RESUME._archive_registry())
         root_id = closure.root_ids[0]
-        object_path = RESUME.ARCHIVE._object_path(
+        object_path = RESUME.CLOSURE._object_path(
             os.fspath(first_complete / "objects"), root_id)
         with open(object_path, "r+b") as handle:
             first = handle.read(1)
@@ -441,4 +498,5 @@ def main():
 
 if __name__ == "__main__":
     _production_source_binding_control()
+    _production_adapter_controls()
     main()

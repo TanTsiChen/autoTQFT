@@ -275,9 +275,10 @@ def main():
     for result in (rank_one, semion, anti, z3, gauged, relabeled):
         body = result["body"]
         INDEPENDENT.EXECUTION_RUNTIME.validate_recorded(
-            body["exact_runtime_attestation"])
+            body["exact_runtime_attestation"],
+            expected_context=INDEPENDENT.EXECUTION_RUNTIME.INDEPENDENT_C7_CONTEXT)
         assert body["exact_runtime_attestation"]["schema"] == (
-            INDEPENDENT.EXECUTION_RUNTIME.SCHEMA)
+            INDEPENDENT.EXECUTION_RUNTIME.INDEPENDENT_C7_SCHEMA)
         assert body["exact_runtime_attestation"]["body"][
             "resource_controls"]["wall_time_seconds"] == "DISABLED"
         assert body["category_algebra_recomputed"] is False

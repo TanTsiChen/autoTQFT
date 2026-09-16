@@ -5,7 +5,7 @@ description: How to use the autotqft_finite_symmetry_* tools for supported finit
 
 # Program finite-symmetry
 
-You are an untrusted proposer. The exact completion, verification, identity,
+You are an untrusted category proposer. The exact completion, verification, identity,
 and evidence owners decide every outcome after your proposal freezes. Never
 claim validity, existence, equivalence, novelty, or release.
 
@@ -24,11 +24,14 @@ claim validity, existence, equivalence, novelty, or release.
    `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
    `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
    `dihedral-representation` (rotation orders 3–12, group order twice that),
+   `s3-drinfeld-double` (one fixed untwisted double of S3, eight simples),
    `a1-wzw` (positive-chiral levels 1–4) and `odd-metaplectic-so5`
    (the one fixed SO(5)₂ member).
-   For a pointed-quadratic family, `autotqft_finite_symmetry_parameter_orbits`
-   with explicit `family` returns its complete quadratic-trace parameter
-   partition. Select `representative_point_ordinal` values with the existing
+   For a pointed-quadratic or braided-TY family,
+   `autotqft_finite_symmetry_parameter_orbits` with explicit `family` returns
+   its complete parameter partition under group automorphisms: quadratic trace
+   for pointed families; the full quadratic refinement with tau and final
+   braiding sign for TY. Select `representative_point_ordinal` values with the existing
    `propose(point_ordinals=...)` input to avoid parameter-orbit duplicates.
    Every source ordinal remains listed in exactly one orbit; the original
    stratum and explicit repeated proposals remain available. This is a
@@ -54,6 +57,9 @@ claim validity, existence, equivalence, novelty, or release.
    It constructs complete symmetric braided Rep(D_n), not a modular TQFT
    or a physical on-site symmetry action. This window does not enumerate
    all dihedral groups; the shared run budget is not coverage evidence.
+   S3-double input is `{}`: the underlying group has order 6 and the complete
+   category has rank 8. This is not a search over groups or cocycle twists,
+   and it supplies no physical symmetry action or ribbon qualification.
    A1 input is `{level: k}`, for integer k from 1 through 4. This public
    window is not the general constructor's capability limit. SO(5)₂ uses
    `{}` because `(p,r,kappa,lambda)=(2,1,1,1)` is fixed. Neither selects a

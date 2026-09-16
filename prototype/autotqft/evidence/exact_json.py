@@ -17,6 +17,7 @@ _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 _STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
+_INTEGER_ARRAY_ENCODER = json.JSONEncoder(separators=(",", ":"))
 
 
 class IdentityCollisionError(ValueError):
@@ -43,6 +44,11 @@ def canonical_json(value):
     if isinstance(value, str):
         return _canonical_string(value)
     if isinstance(value, (list, tuple)):
+        # Exact character lattices contain large dense integer rows. The
+        # standard encoder gives identical bytes for plain ints; every other
+        # type still follows the exact-value and Unicode checks below.
+        if all(type(item) is int for item in value):
+            return _INTEGER_ARRAY_ENCODER.encode(value)
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):
@@ -56,6 +62,57 @@ def canonical_json(value):
 
 def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
+
+
+def _source_json_object(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError("duplicate JSON key in source JSON input")
+        out[key] = value
+    return out
+
+
+def loads_source_json(raw, label="source JSON", *, allow_float=False):
+    """Decode historical/source bytes, not canonical scientific evidence.
+
+    Preserve source Unicode and optional floating metadata exactly as supplied.
+    Duplicate keys and non-finite JSON tokens are refused. The exact/canonical
+    readers retain their stronger coordinate and normalization requirements.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("%s is not UTF-8" % label) from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_source_json_object,
+            parse_float=(
+                float if allow_float else
+                lambda _value: (
+                    (_ for _ in ()).throw(
+                        ValueError(
+                            "%s contains a floating-point JSON value" %
+                            label)))),
+            parse_constant=lambda _value: (
+                (_ for _ in ()).throw(
+                    ValueError(
+                        "%s contains a non-finite JSON value" % label))),
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError("%s is not valid JSON" % label) from exc
+
+
+def reject_floats(value):
+    if isinstance(value, float):
+        raise ValueError("source JSON record contains a floating value")
+    if isinstance(value, list):
+        for item in value:
+            reject_floats(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            reject_floats(item)
 
 
 def loads_canonical_document(raw, label="exact document"):

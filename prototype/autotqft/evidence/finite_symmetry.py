@@ -850,6 +850,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     staging = Path(tempfile.mkdtemp(
         prefix=".autotqft-finite-symmetry-v3-",
         dir=os.fspath(target.parent)))
+    stage = "verification"
     try:
         proof = _observed(
             "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
@@ -864,14 +865,17 @@ def run_real(source_candidate_file, *, source_root, output_directory,
             if (not isinstance(execution, CLOSED.ClosedObjectExecution) or
                     CI.canonical_bytes(execution.receipt) != proof["receipt_raw"]):
                 _reject("complete verification output changed its category proof")
+            stage = "retention"
             _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
                       CLOSED.persist_closed_execution, execution, proof_target)
+        stage = "identity"
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
             IDENTITY.compute_complete_scalar_braided_identity_kernel,
             resolved["spec_raw"], configured)
         # Construction checks its output; the retained-data boundary below
         # checks the complete serialized proof before publication.
+        stage = "retention"
         identity_raw = CI.canonical_bytes(identity_kernel)
         for name, raw, label in (
                 (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],
@@ -910,13 +914,15 @@ def run_real(source_candidate_file, *, source_root, output_directory,
             "ATOMIC_RESULT_PUBLICATION", "RETURNED",
             "root-last result publication returned")
         return reopened
-    except FiniteSymmetryVerifiedCategoryRejected:
+    except FiniteSymmetryVerifiedCategoryRejected as exc:
+        exc.stage_reached = stage
         raise
     except (KeyError, OSError, RuntimeError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
-        raise FiniteSymmetryVerifiedCategoryRejected(
-            "finite-symmetry candidate did not reach one verified result") \
-            from exc
+        failure = FiniteSymmetryVerifiedCategoryRejected(
+            "finite-symmetry candidate did not reach one verified result")
+        failure.stage_reached = stage
+        raise failure from exc
     finally:
         if staging.exists():
             shutil.rmtree(os.fspath(staging), ignore_errors=True)

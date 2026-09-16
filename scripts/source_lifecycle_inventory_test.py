@@ -28,7 +28,7 @@ def main():
         inventory, sources | {"unreviewed_source.py"}))
 
     invalid = copy.copy(inventory)
-    invalid["prototype/kb_identity_v2.py"] = "live-core"
+    invalid["prototype/category_l0_release.py"] = "live-core"
     _must_fail(lambda: INVENTORY.validate_inventory(invalid, sources))
 
     crossed = copy.copy(inventory)

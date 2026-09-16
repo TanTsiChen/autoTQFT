@@ -9,9 +9,8 @@
 # Usage: julia --project=<env> ring_runner.jl <intake-spec.json> <out_dir>
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
-include(joinpath(@__DIR__, "src", "SolverVerifierContract.jl"))
 include(joinpath(@__DIR__, "src", "RingRunnerV2Contract.jl"))
-using .Solve, .GaugeClasses, .SolverVerifierContract, .RingRunnerV2Contract
+using .Solve, .GaugeClasses, .RingRunnerV2Contract
 import JSON
 
 const PROFILE_DATA_FIELDS = (
@@ -25,13 +24,6 @@ const PROFILE_DATA_FIELDS = (
 
 const OUTPUT_AUTHORITY =
     "fusion_and_braided_parents_only_no_refinement_children"
-const NOCAT_FIND_REQUEST_FILE = "find_one_request.json"
-const NOCAT_EMPTY_REQUEST_FILE = "empty_domain_request.json"
-const NOCAT_FIND_BUNDLE_FILE = "find_one_proposal_bundle.json"
-const NOCAT_EMPTY_BUNDLE_FILE = "empty_domain_proposal_bundle.json"
-const NOCAT_PROPOSAL_SCHEMA = "complete-exact-scalar-presentation@v1"
-const NOCAT_EMPTY_CANDIDATE_SCHEMA =
-    "nocat-empty-locus-certificate-candidate@v1"
 
 profile_data(data) = Dict{String,Any}(
     field => data[field] for field in PROFILE_DATA_FIELDS if haskey(data, field))
@@ -52,7 +44,7 @@ function producer_materialization_origins(chart_origins)
     result
 end
 
-function main(specpath, outdir, nocat_contract_dir = nothing)
+function main(specpath, outdir)
     t0 = time()
     # The result is written separately; keep long exact Singular calls visible
     # on the operational streams of this human-narrated driver.
@@ -79,34 +71,14 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         nocat_audit_mode in ("0", "1")
     request_nocat_audit =
         nocat_audit_mode == "1"
-    find_tracker = nothing
-    empty_tracker = nothing
-    if request_nocat_audit
-        nocat_contract_dir === nothing &&
-            error("NOCAT audit requires its two scientific solver requests")
-        isdir(nocat_contract_dir) ||
-            error("NOCAT scientific solver contract directory is absent")
-        find_request = SolverVerifierContract.load_request(
-            joinpath(nocat_contract_dir, NOCAT_FIND_REQUEST_FILE),
-            "find_one_presentation", "external_validation_no_ingest")
-        empty_request = SolverVerifierContract.load_request(
-            joinpath(nocat_contract_dir, NOCAT_EMPTY_REQUEST_FILE),
-            "propose_empty_domain_certificate",
-            "external_validation_no_ingest")
-        find_tracker = SolverVerifierContract.new_tracker(
-            find_request,
-            joinpath(nocat_contract_dir, NOCAT_FIND_BUNDLE_FILE),
-            joinpath(nocat_contract_dir, "find_one_proposals"),
-            joinpath(nocat_contract_dir, "find_one_certificate_candidates"),
-            "nocat-find-proposal-sha256-")
-        empty_tracker = SolverVerifierContract.new_tracker(
-            empty_request,
-            joinpath(nocat_contract_dir, NOCAT_EMPTY_BUNDLE_FILE),
-            joinpath(nocat_contract_dir, "empty_domain_proposals"),
-            joinpath(nocat_contract_dir, "empty_domain_certificate_candidates"),
-            "nocat-empty-query-proposal-sha256-")
-    elseif nocat_contract_dir !== nothing
-        error("scientific NOCAT solver requests reached a non-NOCAT route")
+    # Untrusted normal-return materializations only. Python owns requests and
+    # proposal bundles; this list has neither verifier nor resume authority.
+    nocat_materializations = Dict{String,Any}()
+    function record_nocat(query, rows = Any[])
+        append!(get!(nocat_materializations, query, Any[]), rows)
+        open(joinpath(outdir, "nocat_materializations.json"), "w") do io
+            write(io, Solve.canonical_json(nocat_materializations))
+        end
     end
     res = Dict{String,Any}(
         "schema" => "ring_result@v2", "ring" => ring,
@@ -134,10 +106,6 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         "budget_s" => tryparse(Float64, get(ENV, "RING_BUDGET_S", "")),   # window stamp source
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
-        find_tracker === nothing ||
-            SolverVerifierContract.finish!(find_tracker)
-        empty_tracker === nothing ||
-            SolverVerifierContract.finish!(empty_tracker)
         res["pipeline_status"] = status
         res["timings"] = Dict("total_seconds" => round(time() - t0, digits = 2))
         open(joinpath(outdir, "ring_result.json"), "w") do fh
@@ -245,10 +213,8 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         println("stage: pentagon solve start"); flush(stdout)
         hb("pentagon_solve", "start";
            engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular"))
-        request_nocat_audit &&
-            SolverVerifierContract.mark_invoked!(find_tracker)
-        solution_contract_tracker =
-            request_nocat_audit ? find_tracker : nothing
+        request_nocat_audit && record_nocat("find_one_presentation")
+        solution_query = "find_one_presentation"
         ts = @elapsed outcome = Solve.solve_pentagon(labels, unit, Nc)
         precomputed_atlas = nothing
         main_solution_count_override = nothing
@@ -264,8 +230,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
             return emit("UNRESOLVED")
         elseif outcome isa Solve.PentagonEmptyCandidate
             if request_nocat_audit
-                SolverVerifierContract.finish!(find_tracker)
-                SolverVerifierContract.mark_invoked!(empty_tracker)
+                record_nocat("propose_empty_domain_certificate")
             end
             proofdir = joinpath(outdir, "nocat")
             function c4progress(stage, event; extra...)
@@ -277,23 +242,6 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
             hb("nocat_certificate", "done";
                admitted = admitted isa Solve.PentagonProvedEmpty)
             if admitted isa Solve.PentagonProvedEmpty
-                if request_nocat_audit
-                    candidate_document = Dict{String,Any}(
-                        "schema" => NOCAT_EMPTY_CANDIDATE_SCHEMA,
-                        "authority" =>
-                            "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
-                        "request_id" => empty_tracker[
-                            "request"]["request_id"],
-                        "proof" => admitted.proof)
-                    SolverVerifierContract.retain_certificate_document!(
-                        empty_tracker, candidate_document;
-                        certificate_kind = "empty_locus",
-                        artifact_schema =
-                            NOCAT_EMPTY_CANDIDATE_SCHEMA,
-                        artifact_prefix =
-                            "nocat-empty-candidate-sha256-",
-                        all_raw_candidate_dispositions_accounted = true)
-                end
                 res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
                                        "seconds" => round(ts, digits = 2),
                                        "certificate_seconds" => round(tc, digits = 2),
@@ -361,8 +309,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                                 candidate.evidence),
                         candidate.proof_context)
                     main_solution_count_override = 0
-                    solution_contract_tracker =
-                        request_nocat_audit ? empty_tracker : nothing
+                    solution_query = "propose_empty_domain_certificate"
                     ts += tc + ta
                 else
                     atlas_reason =
@@ -398,21 +345,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
             end
         elseif outcome isa Solve.PentagonProvedEmpty
             if request_nocat_audit
-                SolverVerifierContract.finish!(find_tracker)
-                SolverVerifierContract.mark_invoked!(empty_tracker)
-                candidate_document = Dict{String,Any}(
-                    "schema" => NOCAT_EMPTY_CANDIDATE_SCHEMA,
-                    "authority" =>
-                        "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
-                    "request_id" => empty_tracker[
-                        "request"]["request_id"],
-                    "proof" => outcome.proof)
-                SolverVerifierContract.retain_certificate_document!(
-                    empty_tracker, candidate_document;
-                    certificate_kind = "empty_locus",
-                    artifact_schema = NOCAT_EMPTY_CANDIDATE_SCHEMA,
-                    artifact_prefix = "nocat-empty-candidate-sha256-",
-                    all_raw_candidate_dispositions_accounted = true)
+                record_nocat("propose_empty_domain_certificate")
             end
             res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
                                    "seconds" => round(ts, digits = 2), "proof" => outcome.proof)
@@ -429,7 +362,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                 producer_materialization_origins(
                     precomputed_atlas.origins) : String[]
             origin_prefix =
-                solution_contract_tracker === find_tracker ?
+                solution_query == "find_one_presentation" ?
                 "main-slice" : "empty-fallback-atlas"
             for (k, ft) in enumerate(sols)
                 p = joinpath(outdir, "solved_$(ring)_$k.json")
@@ -439,15 +372,11 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                 materialization_origin =
                     precomputed_atlas isa Solve.FullIdealAtlasSolved ?
                     precomputed_materialization_origins[k] : "$k"
-                push!(materialized_rows, (
-                    origin_id =
-                        "$origin_prefix/$materialization_origin",
-                    path = p))
+                push!(materialized_rows, Dict(
+                    "origin_id" => "$origin_prefix/$materialization_origin",
+                    "path" => basename(p)))
             end
-            SolverVerifierContract.retain_batch!(
-                solution_contract_tracker, materialized_rows;
-                artifact_schema = NOCAT_PROPOSAL_SCHEMA)
-            SolverVerifierContract.finish!(solution_contract_tracker)
+            record_nocat(solution_query, materialized_rows)
         end
         ncert = 0
         nchecked = 0
@@ -511,10 +440,11 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         request_atlas =
             (request_coverage && fconfig_valid) ||
             request_nocat_audit
-        if request_nocat_audit && !Bool(empty_tracker["invoked"])
+        if request_nocat_audit && !haskey(
+                nocat_materializations, "propose_empty_domain_certificate")
             # The witness-search request is complete at this point.  Global
             # coverage/emptiness work belongs to a distinct set-level query.
-            SolverVerifierContract.mark_invoked!(empty_tracker)
+            record_nocat("propose_empty_domain_certificate")
         end
         if ncert == 0 && !request_atlas
             res["pentagon"]["status"] = "UNRESOLVED"
@@ -682,16 +612,13 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                                 ring = ring,
                                 cat = "atlas_$k")
                             push!(atlas_solution_paths, p)
-                            push!(atlas_materialized_rows, (
-                                origin_id =
-                                    "full-ideal-atlas/" *
+                            push!(atlas_materialized_rows, Dict(
+                                "origin_id" => "full-ideal-atlas/" *
                                     atlas_materialization_origins[k],
-                                path = p))
+                                "path" => basename(p)))
                         end
-                        SolverVerifierContract.retain_batch!(
-                            empty_tracker, atlas_materialized_rows;
-                            artifact_schema = NOCAT_PROPOSAL_SCHEMA)
-                        SolverVerifierContract.finish!(empty_tracker)
+                        record_nocat(
+                            "propose_empty_domain_certificate", atlas_materialized_rows)
                     end
                     res["f_classes"] = Any[]
                     empty!(verified_fusion_parents)
@@ -1170,8 +1097,6 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
     emit("OK")
 end
 
-length(ARGS) in (2, 3) ||
-    (println(
-        "usage: ring_runner.jl <intake-spec.json> <out_dir> " *
-        "[nocat-contract-attempt-dir]"); exit(2))
-main(ARGS[1], ARGS[2], length(ARGS) == 3 ? ARGS[3] : nothing)
+length(ARGS) == 2 ||
+    (println("usage: ring_runner.jl <intake-spec.json> <out_dir>"); exit(2))
+main(ARGS[1], ARGS[2])

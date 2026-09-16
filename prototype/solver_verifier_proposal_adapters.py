@@ -11,7 +11,9 @@ admission, writer, or product authority.
 
 from autotqft.completion import contract as COMPLETION
 import hashlib
+import json
 import os
+from pathlib import Path
 import subprocess
 import tempfile
 
@@ -457,6 +459,117 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
         retained_auxiliary_bytes=[
             (row["artifact"], witness_bytes[row["logical_name"]])
             for row in witnesses])
+
+
+def collect_native_nocat_return(requests, n_raw, run_directory):
+    """Account a completed native NOCAT return using the existing Python contract.
+
+    This does not execute or verify a solver, resume an attempt, or read a DB.
+    Every emitted sibling is retained, even after the first fusion witness.
+    A native EMPTY is only an untrusted certificate candidate in this bundle.
+    """
+    queries = ("find_one_presentation", "propose_empty_domain_certificate")
+    if len(requests) != 2:
+        raise ProposalAdapterRejected("NOCAT requires two distinct scientific requests")
+    subject = _exact_spec(n_raw, "NOCAT input")
+    if subject["indexing"] != "scalar@v1" or subject["F"] or subject["R"]:
+        raise ProposalAdapterRejected("NOCAT requires an N-only scalar input")
+    for request, query in zip(requests, queries):
+        COMPLETION.validate_request(request)
+        body = request["body"]
+        if (body["query_kind"] != query or
+                body["source_mode"] != "external_validation_no_ingest" or
+                body["presentation_profile"] != "complete-exact-scalar-presentation@v1" or
+                body["input_artifacts"] != [body["exact_coordinate_domain"]]):
+            raise ProposalAdapterRejected("NOCAT request quantifier or input scope changed")
+        _artifact_bytes_match(body["exact_coordinate_domain"], n_raw, "NOCAT input")
+    root = Path(run_directory)
+    result = db_schema.validate_ring_result(CI.loads_source_json(
+        (root / "ring_result.json").read_bytes(), "native NOCAT return", allow_float=True))
+    if (result["env"].get("nocat_audit_requested") is not True or
+            result["object"] != {"rank": len(subject["labels"]),
+                                 "labels": subject["labels"], "unit": subject["unit"],
+                                 "N": sorted(subject["N"])}):
+        raise ProposalAdapterRejected("NOCAT normal return changed its scientific subject")
+    manifest = CI.loads_exact_json((root / "nocat_materializations.json").read_text())
+    if not isinstance(manifest, dict) or not set(manifest) <= set(queries) or queries[0] not in manifest:
+        raise ProposalAdapterRejected("NOCAT normal return changed its executed queries")
+    outputs, emitted_paths = {}, set()
+    for request, query, stem, prefix in zip(
+            requests, queries, ("find_one", "empty_domain"),
+            ("nocat-find-proposal-sha256-", "nocat-empty-query-proposal-sha256-")):
+        if query not in manifest:
+            continue
+        materializations = manifest[query]
+        if not isinstance(materializations, list):
+            raise ProposalAdapterRejected("NOCAT materializations are not a complete list")
+        proposals, artifacts, origins = {}, {}, set()
+        for row in materializations:
+            if (not isinstance(row, dict) or set(row) != {"origin_id", "path"} or
+                    not isinstance(row["origin_id"], str) or not row["origin_id"] or
+                    row["origin_id"] in origins or not isinstance(row["path"], str) or
+                    Path(row["path"]).name != row["path"] or row["path"] in emitted_paths):
+                raise ProposalAdapterRejected("NOCAT materialization origin/path is invalid")
+            path = root / row["path"]
+            if not path.is_file() or path.is_symlink():
+                raise ProposalAdapterRejected("NOCAT materialized presentation is unavailable")
+            raw = path.read_bytes()
+            presentation = _exact_spec(raw, "NOCAT complete presentation")
+            if (presentation["labels"] != subject["labels"] or
+                    presentation["unit"] != subject["unit"] or
+                    sorted(presentation["N"]) != sorted(subject["N"]) or
+                    presentation["R"] or presentation["indexing"] != "scalar@v1"):
+                raise ProposalAdapterRejected("NOCAT materialized presentation changed its N parent")
+            reference = REFERENCE.build(
+                prefix + _sha256(raw), request["body"]["presentation_profile"], raw)
+            artifact_id = reference["artifact_id"]
+            artifacts[stem + "_proposals/" + artifact_id + ".json"] = raw
+            proposal = proposals.setdefault(artifact_id, {
+                "proposal_artifact": reference, "origin_ids": [],
+                "coordinate_closure": "solver_asserted_complete_unverified",
+                "verification_state": "NOT_YET_VERIFIED",
+                "source_mode": "external_validation_no_ingest"})
+            proposal["origin_ids"].append(row["origin_id"])
+            origins.add(row["origin_id"])
+            emitted_paths.add(row["path"])
+        certificates = []
+        empty = query == queries[1] and result["pipeline_status"] == "EMPTY"
+        if empty:
+            candidate = {
+                "schema": "nocat-empty-locus-certificate-candidate@v1",
+                "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
+                "request_id": request["request_id"], "proof": result["pentagon"]["proof"]}
+            # The historical proof envelope also contains floating operational
+            # timings. Preserve that metadata; do not weaken exact JSON for
+            # mathematical coordinates or reinterpret timings as exact values.
+            raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+            reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
+                                        candidate["schema"], raw)
+            certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
+                             "scientific_authority": False}]
+            artifacts[stem + "_certificate_candidates/" + reference["artifact_id"] + ".json"] = raw
+        for proposal in proposals.values():
+            proposal["origin_ids"].sort()
+        bundle = COMPLETION.build_bundle(
+            request, "COMPLETED", [proposals[key] for key in sorted(proposals)],
+            len(materializations), len(materializations), empty,
+            certificate_candidates=certificates)
+        outputs[stem] = (bundle, artifacts)
+    physical = {path.name for path in root.iterdir()
+                if path.suffix == ".json" and any(path.name.startswith(prefix + subject["ring"] + "_")
+                                                  for prefix in ("solved_", "atlas_"))}
+    if emitted_paths != physical:
+        raise ProposalAdapterRejected("NOCAT normal return omitted materialized siblings")
+    if result["pipeline_status"] == "EMPTY" and (queries[1] not in manifest or emitted_paths):
+        raise ProposalAdapterRejected("NOCAT empty candidate contradicts its query/materialization record")
+    if result["pipeline_status"] == "COUNTEREXAMPLE":
+        last_query = queries[1] if queries[1] in manifest else queries[0]
+        if (len(manifest[last_query]) != result["pentagon"]["n_solutions"] or
+                result["pentagon"]["counterexample_spec"] not in
+                {row["path"] for row in manifest[last_query]}):
+            raise ProposalAdapterRejected("NOCAT counterexample lost its complete originating batch")
+    return outputs
 
 
 def propose_scalar_fusion_children(

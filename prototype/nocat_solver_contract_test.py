@@ -8,6 +8,7 @@ from autotqft.completion import contract as COMPLETION
 from autotqft.evidence import exact_json as canonical
 from autotqft.verification.environment import scrub_source_blind
 import hashlib
+import copy
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import tempfile
 
 import db_schema
 from autotqft.evidence import reference as REFERENCE
+import solver_verifier_proposal_adapters as ADAPTERS
 
 
 HERE = Path(__file__).resolve().parent
@@ -102,9 +104,15 @@ def _run_native(spec, root, environment):
     completed = subprocess.run(
         [environment["JULIA_BIN"], "--startup-file=no", "--history-file=no",
          "--project=" + environment["JULIA_VERIFY_PROJECT"], str(HERE / "jl/ring_runner.jl"),
-         str(specpath), str(outdir), str(attempt)],
+         str(specpath), str(outdir)],
         cwd=REPO, env=environment, capture_output=True, text=True, check=True)
     (outdir / "runner.log").write_text(completed.stdout + completed.stderr)
+    for stem, (bundle, artifacts) in ADAPTERS.collect_native_nocat_return(requests, raw, outdir).items():
+        (attempt / (stem + "_proposal_bundle.json")).write_bytes(canonical.canonical_bytes(bundle))
+        for name, data in artifacts.items():
+            target = attempt / name
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(data)
     result = db_schema.validate_ring_result(json.loads((outdir / "ring_result.json").read_text()))
     print("NATIVE_NOCAT_COMPLETE", spec["ring"], result["pipeline_status"], flush=True)
     return outdir, attempt, result, requests
@@ -134,6 +142,63 @@ def _read_bundle(attempt, stem, request):
     return bundle, raw_by_id
 
 
+def _check_return_boundary(outdir, requests):
+    """Exercise the actual reader, including omitted and repeated siblings."""
+    raw = (outdir / "input.json").read_bytes()
+    manifest_path = outdir / "nocat_materializations.json"
+    manifest_raw = manifest_path.read_bytes()
+    manifest = _load(manifest_path)
+    query = "find_one_presentation"
+
+    def reject(changed, selected_requests=requests):
+        manifest_path.write_bytes(canonical.canonical_bytes(changed))
+        try:
+            ADAPTERS.collect_native_nocat_return(selected_requests, raw, outdir)
+        except (ValueError, OSError):
+            pass
+        else:
+            raise AssertionError("malformed NOCAT return gained a complete bundle")
+        finally:
+            manifest_path.write_bytes(manifest_raw)
+
+    reject(manifest, list(reversed(requests)))
+    reject({"propose_empty_domain_certificate": manifest[query]})
+    reject({**manifest, "enumerate_declared_finite_solution_domain": []})
+    reject({query: manifest[query][:-1]})
+    changed = copy.deepcopy(manifest)
+    changed[query][1]["origin_id"] = changed[query][0]["origin_id"]
+    reject(changed)
+    changed = copy.deepcopy(manifest)
+    changed[query][1]["path"] = "../input.json"
+    reject(changed)
+    changed = copy.deepcopy(manifest)
+    changed[query][1]["path"] = changed[query][0]["path"]
+    reject(changed)
+    # A repeated materialization is not another category, but neither its
+    # origin nor its occurrence count may disappear through byte deduplication.
+    duplicate = outdir / ("solved_" + _vec_z2()["ring"] + "_3.json")
+    duplicate.write_bytes((outdir / manifest[query][0]["path"]).read_bytes())
+    result_path = outdir / "ring_result.json"
+    result_raw = result_path.read_bytes()
+    result = json.loads(result_raw)
+    result["pentagon"]["n_solutions"] += 1
+    result_path.write_text(json.dumps(result))
+    changed = copy.deepcopy(manifest)
+    changed[query].append({"origin_id": "main-slice/repeated", "path": duplicate.name})
+    manifest_path.write_bytes(canonical.canonical_bytes(changed))
+    try:
+        bundle, _ = ADAPTERS.collect_native_nocat_return(requests, raw, outdir)["find_one"]
+        counts = bundle["body"]["materialization_accounting"]
+        assert counts["complete_presentations_materialized"] == 3
+        assert counts["distinct_complete_presentations"] == 2
+        assert counts["byte_duplicate_materializations"] == 1
+        assert sum(len(row["origin_ids"]) for row in bundle["body"]["proposals"]) == 3
+    finally:
+        duplicate.unlink()
+        result_path.write_bytes(result_raw)
+        manifest_path.write_bytes(manifest_raw)
+
+
 def main():
     environment = _environment()
     with tempfile.TemporaryDirectory(prefix="autotqft-native-nocat-controls-") as temporary:
@@ -151,6 +216,7 @@ def main():
         assert accounting["all_materialized_complete_presentations_accounted"] is True
         assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in bundle["body"]["proposals"])
         assert (outdir / result["pentagon"]["counterexample_spec"]).read_bytes() in artifacts.values()
+        _check_return_boundary(outdir, requests)
         # Every unselected sibling still belongs to this completed normal return.
         sibling = sorted((attempt / "find_one_proposals").iterdir())[-1]
         original = sibling.read_bytes()

@@ -418,7 +418,6 @@ prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingRunnerV2Contract.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
-prototype/jl/src/SolverVerifierContract.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
 prototype/jl/src/Spine.jl,claim-scoped

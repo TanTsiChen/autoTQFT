@@ -771,6 +771,13 @@ Counts from separate scopes cannot be added into a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+PRs #41 and #42 are merged; the shared published baseline is `cc8cf0a6`.
+The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
+distinguishes actual open construction research from the separate known-model
+numerical calibration. The latter completes checking, three ED runs, six
+measurements, comparison and lattice proposer feedback. Open S3 research
+produces checked construction progress but selects no numerical candidate.
+
 Three context-bearing development sessions own theory, full-chain integration
 and numerical methods under the [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md).
 Full-chain owns lattice proposer research, shared numerical consumers,
@@ -873,8 +880,8 @@ selector and fixes full-coordinate region-memory admission. Its original
 three 512 MB refusals replay successfully. The numerical owner records 219
 affected Python tests, 16 DSH controls and G0/G1. Combined receiving additionally
 passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
-reopening, preserving the setup failures recorded in its report. Publication
-remains separate. C only adds the required source files to its
+reopening, preserving the setup failures recorded in its report. This delivery
+is included in the merged baseline. C only adds the required source files to its
 numerical closure; no scheduler or management layer is introduced.
 
 The subsequent [numerical autonomy qualification](docs/reports/numerical-autonomy-qualification-2026-09-15.md)
@@ -944,9 +951,10 @@ G0/G1; fresh base installation and original/new evidence reopening also pass.
 No solver or research-controller increment is introduced. Finite coverage,
 measurement applicability and general-agent reliability limits remain explicit.
 The [full-chain receiving review](docs/reports/numerical-ed-p1-receiving-2026-09-15.md)
-accepts `eb85e947` locally on the PR #41 baseline. Five original role records
+accepts `eb85e947` on the PR #41 baseline; PR #42 publishes that receiving.
+Five original role records
 reopen with solves disabled, preserving 547 files and the interrupted/restored
-research boundary. Publication remains separate. The next authorized numerical
+research boundary. The next authorized numerical
 development is DMRG through small-ED qualification; lattice-proposer research
 continues through the accepted ED interface.
 

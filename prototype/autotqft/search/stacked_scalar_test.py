@@ -17,6 +17,7 @@ from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.verification import scalar as SCALAR
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.evidence import exact_json as CI
 
@@ -415,7 +416,6 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(spec["R"]["e12*e12|e12*e12|0*0"]["rat"][0], left["R"]["e12|e12|0"]["rat"][0] * right["R"]["e12|e12|0"]["rat"][0])
         # Deterministic: same inputs give the same construction id.
         self.assertEqual(STACKED.construct(parameter)["construction_id"], construction["construction_id"])
-        STACKED.validate_construction(construction, parameter=parameter)
 
     def test_malformed_or_incomplete_factor_is_refused(self):
         left = _v4(0)
@@ -524,13 +524,12 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual((len(spec["N"]), len(spec["F"]), len(spec["R"])), (16, 27, 9))
         self.assertEqual(spec["R"]["x*x|x*x|1*1"], {"rat": [-1, 1]})
         self.assertFalse(construction["body"]["structural_checks"]["all_coordinates_exact_rational"])
-        STACKED.validate_construction(construction, parameter=parameter)
-        changed = copy.deepcopy(construction)
-        changed["body"]["spec"]["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
-        changed["construction_id"] = STACKED._content_id(
-            STACKED._CONSTRUCTION_PREFIX, "CONSTRUCTION", changed["body"])
-        with self.assertRaises(ValueError):
-            STACKED.validate_construction(changed, parameter=parameter)
+        changed = copy.deepcopy(spec)
+        changed["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
+        for value, expected in ((spec, "PROVED"), (changed, "DISPROVED")):
+            selected = SCALAR.selected_presentation(CI.canonical_bytes(value))
+            self.assertIsNotNone(selected)
+            self.assertEqual(SCALAR.check_braided(selected)["outcome"], expected)
 
     def test_old_rational_parameter_remains_readable_without_reconstruction(self):
         parameter = STACKED.build_parameter("a", _z2(), "b", _z2())

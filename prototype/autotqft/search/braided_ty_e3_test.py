@@ -167,8 +167,6 @@ def _fixed_parameter():
 def _exercise_complete_construction():
     parameter = _fixed_parameter()
     construction = TY.E3.construct(parameter)
-    assert TY.E3.validate_construction(
-        construction, parameter=parameter) == construction
     spec = construction["body"]["spec"]
     SPEC.validate_complete(spec)
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (

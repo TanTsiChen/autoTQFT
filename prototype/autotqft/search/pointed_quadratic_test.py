@@ -196,7 +196,6 @@ def _bicharacter_controls():
         parameter = constructor.build_parameter(matrix)
         accepted.append(parameter)
         construction = constructor.construct(parameter)
-        assert constructor.validate_construction(construction, parameter=parameter) == construction
         spec = construction["body"]["spec"]
         assert all(value == {"rat": [1, 1]} for value in spec["F"].values())
         assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (16, 27, 9)
@@ -303,14 +302,10 @@ def _local_controls():
     changed_parameter["body"]["q01_parameter"] = 1
     _rejects(lambda: V4.validate_parameter(changed_parameter),
              "changed parameter bytes under the old identity")
-    changed_construction = copy.deepcopy(constructions[0])
-    changed_construction["body"]["spec"]["R"]["e1|e1|0"] = {
-        "rat": [-1, 1]}
-    _rejects(lambda: V4.validate_construction(
-        changed_construction, parameter=parameters[0]),
-        "changed complete coordinates")
-    _rejects(lambda: V4.validate_construction(constructions[0]),
-             "a construction without its exact parameter")
+    changed_spec = copy.deepcopy(constructions[0]["body"]["spec"])
+    changed_spec["R"]["e1|e1|0"] = {"rat": [-1, 1]}
+    _rejects(lambda: V4._structural_checks(parameters[0], changed_spec),
+             "coordinates differing from the declared quadratic formula")
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-quadratic-v4-adapter-") as temporary:

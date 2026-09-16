@@ -331,19 +331,6 @@ def construct(parameter):
     return _construction_document(exact)
 
 
-def validate_construction(document, *, parameter=None):
-    exact = _copy_exact(document)
-    if (type(exact) is not dict or set(exact) != {"schema", "construction_id", "body"} or
-            exact.get("schema") != CONSTRUCTION_SCHEMA or
-            exact["construction_id"] != _content_id(_CONSTRUCTION_PREFIX, "CONSTRUCTION", exact["body"])):
-        _reject("stacked scalar construction identity changed")
-    if parameter is None:
-        _reject("construction validation requires its exact parameter")
-    if exact != _construction_document(validate_parameter(parameter)):
-        _reject("stacked scalar construction changed")
-    return exact
-
-
 def parameter_reference(parameter):
     return _reference(validate_parameter(parameter), "parameter_id", PARAMETER_SCHEMA)
 
@@ -354,7 +341,3 @@ def stratum_reference():
 
 def ruleset_reference():
     return _reference(ruleset_document(), "ruleset_id", RULESET_SCHEMA)
-
-
-def construction_reference(construction, *, parameter):
-    return _reference(validate_construction(construction, parameter=parameter), "construction_id", CONSTRUCTION_SCHEMA)

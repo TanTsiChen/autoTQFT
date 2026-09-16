@@ -428,3 +428,34 @@ the retained controls and explicit direct imports are included in that count.
 The census is **560 files /251,587 lines**: 165 live /62,892;
 394 claim-scoped /188,578; one historical /117. This removes a real ownership
 detour, but is a small reduction and does not close the whole P1-R target.
+
+## Quotient proposal observation through the actual caller
+
+The 2026-09-16 continuation qualifies `cb82e39e` in
+`WORK/theory-quotient-observation-4PWQfGAN`. The untrusted scalar F and joint
+F/R quotient proposer had not passed the existing GaugeClasses callbacks;
+its Python adapter also discarded stderr unless debug was enabled. Both
+boundaries now carry the existing progress stream. No logger, monitor,
+authority format, resume mechanism or mathematical algorithm is added.
+
+Events expose exact-value/member reconstruction, gauge matrices, support
+kernels and signatures, full ring automorphisms, proposed orbit edges and
+membership replay. Finite totals are retained; unknown native work remains
+unknown. The existing cadence and stderr encoder are reused. Opaque native
+kernel calls still have entry/return observations, not a claimed internal ETA.
+Whole proposal failures emit failure without becoming category refutations.
+
+The existing native fusion and braided suites pass **46 and 43 controls** in
+16.22 and 15.85 seconds. Each compares the complete proposal with observation
+absent, present and throwing; the actual CLI emits typed, authority-false
+events and the unchanged whole output. Directory/count failure remains an
+implementation failure. All five complete C8/quotient controls pass in
+**270.23 seconds**; all **10 full mathematical calls** match the prior source.
+No candidate, equation, witness or returned kernel is sampled. Fresh source
+provenance is not required to match old code.
+
+G0/G1 passes in **318.35 seconds**, peak RSS **2,719,203,328 bytes**, zero swaps.
+The worker and watcher are terminal. Source plus the retained/new controls add
+**112 executable lines**, with no new file: **560 files /251,699 lines**.
+This repairs observability, not a measured speedup or repository contraction.
+The separate large nonblocking-native-pipe short-write limitation remains open.

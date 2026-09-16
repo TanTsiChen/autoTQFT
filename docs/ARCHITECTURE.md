@@ -792,9 +792,10 @@ runtime evidence, not today's pin.
 unit/nonzero localization, reversible elimination and completeness certificates.
 A hidden stratum cap, clipped equation set, finite sample or numeric fit is not
 a valid optimization. `GaugeClasses` constructs genuine complete family
-quotients. Its existing internal callbacks are used by the C7 replay; the
-scalar quotient proposer still needs to thread those callbacks before its next
-known-long launch. This observation gap is not solved by an outer watcher.
+quotients. Both the scalar quotient proposer and C7 replay thread its existing
+internal callbacks. The proposal process emits verdict-inert reconstruction,
+kernel/signature, automorphism and orbit-generation/replay phases; its Python
+caller preserves stderr. Observer failure leaves complete results unchanged.
 
 Cuntz/cyclic and noncyclic near-group work preserves source conditions, every
 required conjugate/value, faithful coefficient embeddings and complete exact F.
@@ -845,7 +846,8 @@ is control-only; diagnostics and typed progress use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
 A synthetic large native burst also exposed nonblocking-pipe short writes;
 the flush repair does not establish arbitrary-burst losslessness. That residual
-limitation and the quotient callback gap in section 6 remain explicit.
+limitation remains explicit. An opaque native call with only entry/return
+events is not claimed to expose its internal completion percentage.
 
 Python owns process lifetime, one bounded response reader and optional exit
 diagnostics beside raw stderr. Observation failure cannot fabricate a response,

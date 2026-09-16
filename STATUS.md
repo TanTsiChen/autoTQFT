@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-16. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -28,8 +28,8 @@ without changing any original archive format or mathematical predicate.
 Direct completion/receipt/reference consumers now remove the legacy execution
 facade (`2924b455`); complete coverage, causal/native consumers and original
 low-rank/R4 reads pass without changing scientific results or completed DBs.
-The last qualified source has **560 executable files /251,587 lines**: 165 live-core
-/62,892, 394 claim-scoped /188,578 and one historical /117. Closed equation-target
+The last qualified source has **560 executable files /251,699 lines**: 165 live-core
+/62,892, 394 claim-scoped /188,690 and one historical /117. Closed equation-target
 execution removes three files /530 lines while retaining all mathematical
 branches, source validation, complete Cuntz construction and original data.
 Integral-unit kernel optimization, narrow issue repairs and complete public-read
@@ -43,9 +43,10 @@ parent-receipt/proposition declaration (`4f6a9fe5`), closing a reproduced
 persisted-input gap and removing 105 executable lines. Neither changes a
 mathematical solver or starts another R4 search. The separate artificial
 native-pipe burst short-write observation is not claimed solved.
-The scalar quotient proposer still does not thread the existing internal
-GaugeClasses progress callbacks; its C7 replay does. This remains a known-long
-launch gap, not an additional monitor task.
+The scalar quotient proposer now threads the existing internal GaugeClasses
+callbacks and its Python caller preserves stderr. Complete native, observer
+failure, CLI and C8 controls plus G0/G1 pass; opaque native calls still have
+entry/return rather than an invented internal percentage.
 The named `symmetry` program now reaches the existing A1/SO(5)₂ constructors
 through their shared owners, without a new mathematical domain. All five
 complete outputs and actual lattice reads, 27 worker tests and G0/G1 pass.

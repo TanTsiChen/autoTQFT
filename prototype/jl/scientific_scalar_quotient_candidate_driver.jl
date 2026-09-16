@@ -10,7 +10,9 @@ driver does not issue a verdict, category identity or family-coverage claim.
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify, .GaugeClasses
+using .ScientificExactVerifierProgress
 import JSON
 
 # scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
@@ -30,14 +32,14 @@ function _result(kind, outcome, claim=nothing)
         "product_authority" => false)
 end
 
-function _load(path)
-    loaded = Verify._load_spec_v3_scalar_envelope(path)
+function _load(path; progress=nothing)
+    loaded = Verify._load_spec_v3_scalar_envelope(path; progress=progress)
     isempty(loaded.unrecognised) || throw(Verify.SpecificationInputError(
         "quotient input contains unrecognised coordinates"))
     loaded.data
 end
 
-function propose(kind, domain_path, root, count)
+function propose(kind, domain_path, root, count; progress=nothing)
     kind in ("fusion", "braiding") || error("unknown scalar quotient profile")
     count > 0 || throw(Verify.SpecificationInputError(
         "quotient requires a nonempty frozen family"))
@@ -45,7 +47,7 @@ function propose(kind, domain_path, root, count)
     domain = if joint
         nothing
     else
-        labels, unit, Nd, F, R = _load(domain_path)
+        labels, unit, Nd, F, R = _load(domain_path; progress=progress)
         isempty(F) && isempty(R) || throw(Verify.SpecificationInputError(
             "fusion quotient domain must be a closed scalar N-only presentation"))
         (labels, unit, Nd)
@@ -55,14 +57,17 @@ function propose(kind, domain_path, root, count)
     sort!(readdir(root)) == names || throw(Verify.SpecificationInputError(
         "quotient directory differs from its exact count"))
     members = Any[]
+    reconstruction = Verify.start_progress(progress, "QUOTIENT_MEMBER_RECONSTRUCTION", () -> count)
     for name in names
-        labels, unit, Nd, F, R = _load(joinpath(root, name))
+        labels, unit, Nd, F, R = _load(joinpath(root, name); progress=progress)
         domain === nothing && (domain = (labels, unit, Nd))
         (labels, unit, Nd) == domain && (joint || isempty(R)) ||
             throw(Verify.SpecificationInputError(
                 "quotient member belongs to another closed domain"))
         push!(members, joint ? (F,R) : F)
+        Verify.advance_progress!(reconstruction, length(members))
     end
+    Verify.finish_progress!(reconstruction)
     for i in eachindex(members), j in 1:i-1
         members[i] == members[j] && throw(Verify.SpecificationInputError(
             "quotient family repeats one exact presentation"))
@@ -70,8 +75,8 @@ function propose(kind, domain_path, root, count)
     labels, unit, Nd = domain
     fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(labels, unit, Nd)
     partition = joint ?
-        GaugeClasses.classify_braided_orbits(members,fkeys,rkeys,labels,unit,Nd) :
-        GaugeClasses.classify_orbits(members,fkeys,labels,unit,Nd)
+        GaugeClasses.classify_braided_orbits(members,fkeys,rkeys,labels,unit,Nd; progress=progress) :
+        GaugeClasses.classify_orbits(members,fkeys,labels,unit,Nd; progress=progress)
     get(partition,"certified",false) === true || return _result(kind,"UNRESOLVED")
     claim = Dict{String,Any}(
         "certified" => true,
@@ -86,17 +91,24 @@ function propose(kind, domain_path, root, count)
     _result(kind,"COMPLETED",claim)
 end
 
-function main()
-    length(ARGS) in (4,5) || error(
+function main(args=ARGS)
+    length(args) in (4,5) || error(
         "usage: scalar quotient proposer fusion N_DOMAIN DIRECTORY COUNT OUTPUT | braiding DIRECTORY COUNT OUTPUT")
-    kind = first(ARGS)
-    ((kind == "fusion" && length(ARGS) == 5) ||
-     (kind == "braiding" && length(ARGS) == 4)) || error("invalid scalar quotient arguments")
-    root, count_text, output_path = ARGS[end-2:end]
+    kind = first(args)
+    ((kind == "fusion" && length(args) == 5) ||
+     (kind == "braiding" && length(args) == 4)) || error("invalid scalar quotient arguments")
+    root, count_text, output_path = args[end-2:end]
     count = parse(Int,count_text)
+    progress = verifier_progress_callback("scalar_$(kind)_quotient_proposal",
+        "UNTRUSTED_QUOTIENT_PROPOSAL", "scalar-$kind-quotient"; unit_kind="QUOTIENT_WORK_ITEM")
+    operation = Verify.start_progress(progress, "QUOTIENT_PROPOSAL", () -> 1)
     result = try
-        propose(kind,kind == "fusion" ? ARGS[2] : nothing,root,count)
+        value = propose(kind,kind == "fusion" ? args[2] : nothing,root,count; progress=progress)
+        Verify.advance_progress!(operation, count)
+        Verify.finish_progress!(operation)
+        value
     catch error
+        Verify.fail_progress!(operation, nothing)
         (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
         _result(kind,"IMPLEMENTATION_FAILURE")
     end

@@ -721,10 +721,7 @@ def _run_quotient(kind, arguments, environment):
                     repo=_REPO),
                 cwd=_REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                stderr=(
-                    None if scientific_environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
-                    subprocess.DEVNULL),
+                stderr=None,
                 check=False)
         except (
                 BACKEND.ExactBackendProcessConfigurationError,

@@ -166,6 +166,46 @@ end
         open(io->JSON.print(io,other),second_path,"w")
         full_family = Proposal.propose("braiding",nothing,pair_root,2)
         @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+
+        proposed_events = Any[]
+        @test Proposal.propose("braiding",nothing,pair_root,2;
+            progress=event -> push!(proposed_events,event)) == full_family
+        observer_failures = Ref(0)
+        @test Proposal.propose("braiding",nothing,pair_root,2; progress=event -> begin
+            observer_failures[] += 1
+            error("failed proposal observer")
+        end) == full_family
+        @test observer_failures[] > 0
+        @test Set(["QUOTIENT_MEMBER_RECONSTRUCTION","EXACT_SPEC_VALUE_RECONSTRUCTION",
+            "JOINT_GAUGE_MATRIX","JOINT_GAUGE_KERNEL","JOINT_GAUGE_SIGNATURE",
+            "JOINT_GAUGE_INVARIANT","RING_AUTOMORPHISM_SEARCH",
+            "JOINT_ORBIT_PROPOSAL","JOINT_ORBIT_MEMBERSHIP"]) <=
+            Set(event.phase for event in proposed_events)
+        orbit_events = filter(event -> event.phase == "JOINT_ORBIT_PROPOSAL",proposed_events)
+        @test first(orbit_events).state == "STARTED" && last(orbit_events).state == "RETURNED"
+        @test last(orbit_events).completed == last(orbit_events).total ==
+            length(full_family["quotient_claim"]["membership_witnesses"])
+        output_path, log_path = joinpath(root,"proposed.json"), joinpath(root,"proposal.log")
+        args = ["braiding",pair_root,"2",output_path]
+        open(log_path,"w") do io
+            redirect_stderr(io) do
+                Proposal.main(args)
+            end
+        end
+        @test JSON.parsefile(output_path) == full_family
+        logged = [JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end])
+            for line in eachline(log_path) if startswith(line,"AUTOTQFT_PROGRESS ")]
+        @test any(row["phase"] == "JOINT_ORBIT_PROPOSAL" for row in logged)
+        @test all(row[field] === false for row in logged for field in
+            ("scientific_authority","execution_authority","resume_authority","standalone_authority"))
+        args[end-1] = "1" # The complete directory still contains two members.
+        open(log_path,"w") do io
+            redirect_stderr(io) do
+                Proposal.main(args)
+            end
+        end
+        @test JSON.parsefile(output_path)["execution_outcome"] == "IMPLEMENTATION_FAILURE"
+        @test occursin("\"state\":\"FAILED\"",read(log_path,String))
         candidate["body"]["pair_bindings"] = [Dict("pair_index"=>i) for i in 1:2]
         candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
         open(io->JSON.print(io,candidate),candidate_path,"w")

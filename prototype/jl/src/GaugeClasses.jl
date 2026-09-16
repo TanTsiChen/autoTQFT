@@ -906,7 +906,7 @@ end
 Every automorphism image is looked up by its complete exact gauge signature.  A missing image
 fails closed: it means the supplied table set is not closed under the declared equivalence, so no
 quotient-completeness claim is available.  Returned classes/orbits use 1-based input indices."""
-function classify_orbits(tabs, keys, labels, unit, Nd)
+function classify_orbits(tabs, keys, labels, unit, Nd; progress=nothing)
     expected_fkeys, _ =
         _scalar_parent_key_universe(
             labels, unit, Nd)
@@ -925,12 +925,13 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
                 "declared F keys or a supplied table do not equal the complete scalar coordinate universe determined by N")
     keys = expected_fkeys
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    classes, signatures, M, kcache = _classify(tabs, keys, labels, unit, Nc)
+    classes, signatures, M, kcache = _classify(
+        tabs, keys, labels, unit, Nc; progress=progress)
     class_of = Dict{Any,Int}()
     for (ci, members) in enumerate(classes)
         class_of[signatures[first(members)]] = ci
     end
-    automorphisms = ring_automorphisms(labels, unit, Nd)
+    automorphisms = ring_automorphisms(labels, unit, Nd; progress=progress)
     parent = collect(eachindex(classes))
     function root(i)
         while parent[i] != i
@@ -945,16 +946,26 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
     end
     missing = Any[]
     membership_edges = Dict{String,Any}[]
+    edge_total = length(classes) * length(automorphisms)
+    edge_cadence = max(1, cld(edge_total, 100))
+    _notify_progress(progress, "FUSION_ORBIT_PROPOSAL", "STARTED", 0, edge_total)
     for (ci, members) in enumerate(classes)
         representative = tabs[first(members)]
         for (ai, sigma) in enumerate(automorphisms)
+            edge_index = (ci - 1) * length(automorphisms) + ai
+            report_edge = edge_index == 1 || edge_index == edge_total ||
+                (edge_index - 1) % edge_cadence == 0
+            report_edge && _notify_progress(progress, "FUSION_ORBIT_PROPOSAL",
+                "PROGRESS", edge_index - 1, edge_total, (ci, ai))
             image = relabel_table(representative, keys, sigma)
             if length(image) != length(keys)
                 push!(missing, Dict("class" => ci, "automorphism" => ai,
                                     "reason" => "relabelled table is incomplete"))
                 continue
             end
-            signature = _signature(image, keys, M, kcache)
+            signature = _signature(image, keys, M, kcache;
+                progress=progress, coordinate=("PROPOSED_EDGE", edge_index),
+                report_invariants=report_edge)
             target = get(class_of, signature, 0)
             if target == 0
                 push!(missing, Dict("class" => ci, "automorphism" => ai,
@@ -973,6 +984,7 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
             end
         end
     end
+    _notify_progress(progress, "FUSION_ORBIT_PROPOSAL", "RETURNED", edge_total, edge_total)
     byroot = Dict{Int,Vector{Int}}()
     class_index = zeros(Int, length(tabs))
     for (ci, members) in enumerate(classes), i in members
@@ -985,7 +997,7 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
     membership_replay = isempty(missing) ?
         replay_orbit_memberships(
             tabs, keys, labels, unit, Nd,
-            classes, orbits, membership_edges) :
+            classes, orbits, membership_edges; progress=progress) :
         Dict{String,Any}(
             "replayed" => false,
             "checks" => Dict{String,Any}(
@@ -1245,7 +1257,7 @@ Every relabelled image must occur among the supplied exact solutions; otherwise
 the result fails closed and cannot support an exactly-once catalogue claim.
 Returned classes/orbits use 1-based input indices.
 """
-function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
+function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd; progress=nothing)
     expected_fkeys, expected_rkeys =
         _scalar_parent_key_universe(
             labels, unit, Nd)
@@ -1272,12 +1284,12 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
     rkeys = expected_rkeys
     classes, signatures, M, kcache, vals =
         _classify_braided(
-            pairs, fkeys, rkeys, labels, unit, Nd)
+            pairs, fkeys, rkeys, labels, unit, Nd; progress=progress)
     class_of = Dict{Any,Int}()
     for (ci, members) in enumerate(classes)
         class_of[signatures[first(members)]] = ci
     end
-    automorphisms = ring_automorphisms(labels, unit, Nd)
+    automorphisms = ring_automorphisms(labels, unit, Nd; progress=progress)
     membership_edges = Vector{Dict{String,Any}}()
     parent = collect(eachindex(classes))
     function root(i)
@@ -1292,9 +1304,17 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
         ri == rj || (parent[max(ri, rj)] = min(ri, rj))
     end
     missing = Any[]
+    edge_total = length(classes) * length(automorphisms)
+    edge_cadence = max(1, cld(edge_total, 100))
+    _notify_progress(progress, "JOINT_ORBIT_PROPOSAL", "STARTED", 0, edge_total)
     for (ci, members) in enumerate(classes)
         F, R = pairs[first(members)]
         for (ai, sigma) in enumerate(automorphisms)
+            edge_index = (ci - 1) * length(automorphisms) + ai
+            report_edge = edge_index == 1 || edge_index == edge_total ||
+                (edge_index - 1) % edge_cadence == 0
+            report_edge && _notify_progress(progress, "JOINT_ORBIT_PROPOSAL",
+                "PROGRESS", edge_index - 1, edge_total, (ci, ai))
             Fp = relabel_table(F, fkeys, sigma)
             Rp = relabel_r_table(R, rkeys, sigma)
             if length(Fp) != length(fkeys) || length(Rp) != length(rkeys)
@@ -1303,7 +1323,9 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
                     "reason" => "relabelled F/R pair is incomplete"))
                 continue
             end
-            signature = _value_signature(vals(Fp, Rp), M, kcache)
+            signature = _value_signature(vals(Fp, Rp), M, kcache;
+                progress=progress, coordinate=("PROPOSED_EDGE", edge_index),
+                report_invariants=report_edge)
             target = get(class_of, signature, 0)
             if target == 0
                 push!(missing, Dict(
@@ -1323,6 +1345,7 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
             end
         end
     end
+    _notify_progress(progress, "JOINT_ORBIT_PROPOSAL", "RETURNED", edge_total, edge_total)
     byroot = Dict{Int,Vector{Int}}()
     class_index = zeros(Int, length(pairs))
     for (ci, members) in enumerate(classes), i in members
@@ -1335,7 +1358,7 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
     membership_replay = isempty(missing) ?
         replay_braided_orbit_memberships(
             pairs, fkeys, rkeys, labels, unit, Nd,
-            classes, orbits, membership_edges) :
+            classes, orbits, membership_edges; progress=progress) :
         Dict{String,Any}(
             "replayed" => false,
             "checks" => Dict{String,Any}(

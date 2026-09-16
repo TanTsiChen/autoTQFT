@@ -120,9 +120,10 @@ The active sequence is:
    does not justify the slower rank-nine Python cutover. Keep the justified
    native fallback and independent C6/C7. No generic proof cache,
    partial-algebra resume, source lock or second language framework is needed.
-   Before another known-long scalar quotient proposal, connect its existing
-   internal GaugeClasses callbacks and qualify normal/failed observation
-   against complete output; the C7 verifier's separate progress is not enough.
+   The scalar quotient proposer now shares the existing internal GaugeClasses
+   observation path, qualified against complete output and failed observation.
+   Its C7 verifier remains separate; opaque native calls and the observed
+   large nonblocking-pipe short-write limitation retain their actual scope.
 5. **Obtain actual downstream acceptance.** Deliver typed complete N/F versus
    N/F/R, basis/gauge, identity and construction information; the receiving
    owner records its accepting commit. Optional double-braiding and fixed S3

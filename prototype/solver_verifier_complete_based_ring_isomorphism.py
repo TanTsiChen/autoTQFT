@@ -9,6 +9,7 @@ agreement nor a based-ring isomorphism is promoted to category equivalence.
 from __future__ import annotations
 
 from collections import Counter
+from copy import deepcopy
 import math
 from typing import Any, Callable
 
@@ -29,13 +30,6 @@ def _reject(message: str) -> None:
     raise CompleteBasedRingIsomorphismRejected(message)
 
 
-def _parsed(value: Any) -> dict[str, Any]:
-    try:
-        return INDEPENDENT._subject(value)
-    except INDEPENDENT.CompleteBasedRingIndependentRejected as exc:
-        raise CompleteBasedRingIsomorphismRejected(str(exc)) from exc
-
-
 def _colour(parsed: dict[str, Any], label: str) -> tuple[Any, ...]:
     labels = parsed["labels"]
     n = parsed["tensor"]
@@ -51,11 +45,10 @@ def _colour(parsed: dict[str, Any], label: str) -> tuple[Any, ...]:
 
 
 def _complete_primary(
-        source_value: Any, product_value: Any, *,
+        source: dict[str, Any], product: dict[str, Any], *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
         ) -> dict[str, Any]:
-    source = _parsed(source_value)
-    product = _parsed(product_value)
+    """Primary search on the two inputs checked by the public fibre boundary."""
     source_labels = source["labels"]
     product_labels = product["labels"]
     solutions: list[dict[str, str]] = []
@@ -192,13 +185,22 @@ def _complete_primary(
 def enumerate_complete_fibre(
         source_subject: Any, product_subject: Any, *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
-        ) -> dict[str, Any]:
-    """Require exact equality of two complete enumeration implementations."""
-    primary = _complete_primary(
-        source_subject, product_subject, progress=progress)
+        with_duals: bool = False,
+        ) -> dict[str, Any] | tuple[dict[str, Any], dict[str, dict[str, str]]]:
+    """Check both inputs once, then require both complete searches to agree.
+
+    The two searches already share the exact N-axiom validator. Reusing its
+    checked values inside this call is not independent algorithmic evidence
+    or a persistent cache. The searches receive separate mutable copies.
+    Optional dual maps come from the original checked inputs;
+    ordinary callers still receive the unchanged complete fibre result.
+    """
     try:
-        independent = INDEPENDENT.reconstruct(
-            source_subject, product_subject, progress=progress)
+        source = INDEPENDENT._subject(source_subject)
+        product = INDEPENDENT._subject(product_subject)
+        duals = {"source": dict(source["dual"]), "product": dict(product["dual"])} if with_duals else None
+        primary = _complete_primary(deepcopy(source), deepcopy(product), progress=progress)
+        independent = INDEPENDENT._reconstruct(source, product, progress=progress)
     except INDEPENDENT.CompleteBasedRingIndependentRejected as exc:
         raise CompleteBasedRingIsomorphismRejected(str(exc)) from exc
     # Candidate-count telemetry is algorithm-specific; every scientific field
@@ -216,7 +218,10 @@ def enumerate_complete_fibre(
     result["enumerated_candidate_bijection_count"] = primary_count
     result["independent_enumerated_candidate_bijection_count"] = independent_count
     result["primary_independent_exact_fibre_equal"] = True
-    return validate_result(result)
+    result = validate_result(result)
+    if with_duals:
+        return result, duals
+    return result
 
 
 def validate_result(value: Any) -> dict[str, Any]:

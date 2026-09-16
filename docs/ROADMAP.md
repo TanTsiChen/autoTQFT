@@ -143,8 +143,12 @@ Do not repeat them after a refactor. The active order is:
    and its exclusive controls, together with the qualified N-fibre reduction,
    remove two files and 985 executable lines; all original records and full
    fibres remain. The [complete comparison](reports/theory-direct-reference-query-2026-09-15.md)
-   identifies repeated same-call N-axiom validation as the next measured
-   consumer issue, not a reason to restart external reproduction or R4.
+   also closes repeated same-call N-axiom validation: both search bodies remain
+   separate, their checked inputs are isolated, and the modular consumer reuses
+   checked dual maps. The full 342-case median falls from 4.712 to 2.646 seconds;
+   ordinary-input and full-consumer controls pass. This bounded gain adds 41
+   lines and is not physical contraction or a reason to restart external
+   reproduction or R4. Continue the coupled execution/result ownership review.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    After the two source-evidence/rank-window units, this is the next scientific

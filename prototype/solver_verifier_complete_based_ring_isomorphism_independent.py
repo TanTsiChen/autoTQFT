@@ -164,9 +164,15 @@ def reconstruct(
         source_value: Any, product_value: Any, *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
         ) -> dict[str, Any]:
-    """Enumerate the complete exact fibre by fixed-order exact backtracking."""
-    source = _subject(source_value)
-    product = _subject(product_value)
+    """Check arbitrary inputs and run the independent fixed-order search."""
+    return _reconstruct(_subject(source_value), _subject(product_value), progress=progress)
+
+
+def _reconstruct(
+        source: dict[str, Any], product: dict[str, Any], *,
+        progress: Callable[[dict[str, Any]], Any] | None = None,
+        ) -> dict[str, Any]:
+    """Independent search on inputs checked within this fibre operation."""
     source_labels = source["labels"]
     product_labels = product["labels"]
     mappings: list[dict] = []

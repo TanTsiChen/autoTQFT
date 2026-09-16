@@ -75,6 +75,34 @@ def main():
             for row in fibre["complete_mapping_fibre"]] == [
                 ["u", "y", "x"], ["u", "x", "y"]]
     assert fibre["primary_independent_exact_fibre_equal"] is True
+    with patch.object(INDEPENDENT, "_subject", wraps=INDEPENDENT._subject) as parse:
+        result, duals = FIBRE.enumerate_complete_fibre(z3, renamed, with_duals=True)
+    assert parse.call_count == 2 and result == fibre
+    assert duals == {"source":{"1":"1","a":"b","b":"a"},
+                     "product":{"u":"u","y":"x","x":"y"}}
+    duals["product"]["y"] = "wrong"
+    assert FIBRE.enumerate_complete_fibre(z3,renamed,with_duals=True)[1]["product"]["y"] == "x"
+    # Both algorithms consume the copied inputs checked at call entry. A
+    # progress callback cannot mutate them by changing the caller's raw data;
+    # a later separate call must still reject that malformed raw input.
+    raw_source, raw_product = copy.deepcopy(z3), copy.deepcopy(renamed)
+    def mutate_raw(_event):
+        raw_source["N"][0][3] = True
+        raw_product["unit"] = "absent"
+    assert FIBRE.enumerate_complete_fibre(raw_source,raw_product,progress=mutate_raw) == fibre
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(raw_source,renamed))
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(z3,raw_product))
+    _rejects(lambda: INDEPENDENT.reconstruct(raw_source,renamed))
+    _rejects(lambda: INDEPENDENT.reconstruct(z3,raw_product))
+    primary = FIBRE._complete_primary
+    def mutating_primary(source, product, **kwargs):
+        result = primary(source, product, **kwargs)
+        source["tensor"]["1","1","1"] = 999
+        product["dual"]["y"] = "wrong"
+        return result
+    with patch.object(FIBRE, "_complete_primary", side_effect=mutating_primary):
+        isolated, isolated_duals = FIBRE.enumerate_complete_fibre(z3,renamed,with_duals=True)
+    assert isolated == fibre and isolated_duals["product"]["y"] == "x"
 
     progress = []
     observed_fibre = FIBRE.enumerate_complete_fibre(
@@ -144,7 +172,7 @@ def main():
     s3 = _group(labels, tuple(tuple(permutations.index(tuple(a[b[i]] for i in range(3)))
                                    for b in permutations) for a in permutations))
     with patch.object(FIBRE, "_colour", wraps=FIBRE._colour) as colour:
-        primary = FIBRE._complete_primary(s3, s3)
+        primary = FIBRE._complete_primary(INDEPENDENT._subject(s3), INDEPENDENT._subject(s3))
     assert colour.call_count == 2*len(labels)
     s3_fibre = FIBRE.enumerate_complete_fibre(s3, s3)
     assert s3_fibre["mapping_count"] == 6

@@ -1584,8 +1584,13 @@ the retired reader's report-format tests are replaced by actual query controls.
 Booleans/floats cannot disappear in rank deduplication. Ambiguous mappings,
 changed capabilities, substituted universes or records and altered bound
 bytes are rejected. Noncanonical but exactly bound invariant JSON remains
-valid. The complete primary/independent unit-fixing fibre algorithms are
-unchanged. Original scope reports and source-specific results remain immutable
+valid. The complete primary/independent unit-fixing fibre algorithms retain
+their separate searches. The public fibre entry checks each input once with
+their existing shared N-axiom validator, then supplies isolated mutable copies
+to the searches. Its optional checked dual-map output serves the exact
+modular-datum consumer without another product parse. The independent public
+entry still validates arbitrary inputs; no prepared-input bypass or persistent
+cache is exposed. Original scope reports and source-specific results remain immutable
 and may be replayed with their preserved producing source; they are not
 rewritten into this query. This is not fresh external-source authentication,
 a new reference policy, category equivalence or a novelty/release verdict.

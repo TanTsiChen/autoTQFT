@@ -154,12 +154,12 @@ def prepare_complete_fibre(
         product_subject: Any) -> PreparedCompleteBasedRingFibre:
     """Run both complete fibre implementations once for an immutable pair."""
     try:
-        fibre = FIBRE.enumerate_complete_fibre(source_subject, product_subject)
-        product_ring = FIBRE._parsed(product_subject)
+        fibre, duals = FIBRE.enumerate_complete_fibre(
+            source_subject, product_subject, with_duals=True)
     except FIBRE.CompleteBasedRingIsomorphismRejected as exc:
         raise ExactModularDatumComparisonRejected(str(exc)) from exc
     return PreparedCompleteBasedRingFibre(
-        fibre, product_ring["dual"], _factory=_PREPARED_FIBRE_FACTORY)
+        fibre, duals["product"], _factory=_PREPARED_FIBRE_FACTORY)
 
 
 def compare_prepared(

@@ -21,9 +21,9 @@ for useful complete-category search or lattice research.
 The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
 remote main `9d568e8f` and theory `fabf7833`, preserving both histories.
 Representation-input delivery `461230b2` is committed locally. The subsequent
-direct-reference/fibre unit passes final qualification. The current source has
-**568 executable files /253,315 lines**: 166 live-core /63,663,
-401 claim-scoped /189,535 and one historical /117. The latest contraction
+direct-reference/fibre and same-operation input-check units pass final qualification.
+The current source has **568 executable files /253,356 lines**:
+166 live-core /63,663, 401 claim-scoped /189,576 and one historical /117. The latest contraction
 removes two files and 985 net executable lines, including its mathematical
 change and controls. The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
@@ -53,7 +53,14 @@ controls pass. An initially unclassified CLI option is repaired; final G0/G1
 passes in 310.96 seconds with zero swaps. This is bounded query/algorithm improvement,
 not category equivalence, a new R4 result or external correctness. The
 [work report](docs/reports/theory-direct-reference-query-2026-09-15.md) retains
-full costs and both failed qualification attempts.
+full costs and failed qualification attempts. The subsequent input-check unit
+preserves both search algorithms, checks each ordinary input once and isolates
+their mutable values. All complete outputs still agree; the matched corpus
+median falls from 4.712 to 2.646 seconds, and the 28-fibre stage takes 0.515
+seconds. Exact modular preparation reuses the checked dual-map output.
+Mutation, malformed-input and full consumer controls pass; G0/G1 passes in
+303.60 seconds with zero swaps. This follow-up adds 41 lines of implementation
+and controls, not repository contraction or a category-search speed claim.
 
 The live path is method-labelled proposal → one complete construction → exact
 N/F or N/F/R verification → scoped identity → retained evidence → public read.
@@ -102,7 +109,7 @@ maximum. Source-native assertions, exact N, complete category validity,
 category mapping and external-error claims remain separate.
 
 Known-long qualification runs from persistent frozen source in tmux, with one
-passive watcher per worker. Direct-reference/math and representation-input
+passive watcher per worker. Direct-reference/math, input-check and representation-input
 qualification workers/watchers are closed. The approximately 32-GB memory budget is time-first with aggregate
 headroom. Other owners' worktrees and numerical responsibilities are unchanged;
 this theory work grants no physical phase or thermodynamic conclusion.

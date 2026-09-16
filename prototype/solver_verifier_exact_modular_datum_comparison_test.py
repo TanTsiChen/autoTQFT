@@ -297,19 +297,21 @@ def main():
     assert all(result[key] is False for key in result
                if key.endswith("_authority"))
 
-    prepared = COMPARISON.prepare_complete_fibre(
-        source_subject, product_subject)
+    with patch.object(COMPARISON.FIBRE.INDEPENDENT, "_subject",
+                      wraps=COMPARISON.FIBRE.INDEPENDENT._subject) as parse:
+        prepared = COMPARISON.prepare_complete_fibre(source_subject, product_subject)
+    assert parse.call_count == 2
     prepared_source = COMPARISON.prepare_source_datum(source)
     prepared_product = COMPARISON.prepare_product_datum(product)
     original_enumerator = COMPARISON.FIBRE.enumerate_complete_fibre
-    original_parser = COMPARISON.FIBRE._parsed
+    original_parser = COMPARISON.FIBRE.INDEPENDENT._subject
     original_fibre_validator = COMPARISON.FIBRE.validate_result
 
     def no_reenumeration(*_args, **_kwargs):
         raise AssertionError("prepared comparison repeated ring mathematics")
 
     COMPARISON.FIBRE.enumerate_complete_fibre = no_reenumeration
-    COMPARISON.FIBRE._parsed = no_reenumeration
+    COMPARISON.FIBRE.INDEPENDENT._subject = no_reenumeration
     COMPARISON.FIBRE.validate_result = no_reenumeration
     COMPARISON.INDEPENDENT.validate_source_datum = no_reenumeration
     COMPARISON.PRODUCT.validate_kernel = no_reenumeration
@@ -320,7 +322,7 @@ def main():
             prepared_product_datum=prepared_product)) == CI.canonical_bytes(result)
     finally:
         COMPARISON.FIBRE.enumerate_complete_fibre = original_enumerator
-        COMPARISON.FIBRE._parsed = original_parser
+        COMPARISON.FIBRE.INDEPENDENT._subject = original_parser
         COMPARISON.FIBRE.validate_result = original_fibre_validator
         COMPARISON.INDEPENDENT.validate_source_datum = original_source_validator
         COMPARISON.PRODUCT.validate_kernel = original_product_validator

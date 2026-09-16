@@ -98,9 +98,8 @@ to 4.753 seconds**. The gain is modest. A separate profiler run over the same
 three full repetitions records 4,104 input-axiom validations for 1,026 fibre
 calls: 54.661 of 60.348 profiled seconds occur inside the shared input validator.
 Profiling overhead is not a throughput measurement. This identifies repeated
-same-operation input validation as the next measured consumer issue; removing
-it must preserve both separate search algorithms and every ordinary-input
-check, not add a bypass or persistent cache. These are full fibres for selected N tensors, not new
+same-operation input validation as the next measured consumer issue, addressed
+below without changing either search algorithm. These are full fibres for selected N tensors, not new
 fusion categories or an extended category enumeration theorem.
 
 ## Architecture, cost and remaining work
@@ -124,8 +123,46 @@ deduplication, sampling, omitted mapping or bounded fibre shortcut was used.
 
 The current-code section of STATUS is condensed without changing its later
 scientific-state, full-chain or known-gap sections. The document falls from
-875 to 713 lines by referring historical execution detail to its reports.
+875 to 712 lines by referring historical execution detail to its reports.
 This is documentation maintenance, not part of the executable reduction.
+
+## Follow-up: one input check per complete fibre operation
+
+The public fibre boundary now validates each input once and gives the two
+search algorithms separate mutable copies of those checked values. Both
+algorithms already used the same exact N-axiom parser; executing that parser
+twice was not independent mathematical evidence. The primary search body,
+independent search body and full input-axiom validator are unchanged. The
+standalone independent public entry still checks arbitrary inputs itself.
+There is no public prepared-input bypass or cross-call cache.
+
+An optional output supplies copies of the checked dual maps. The exact modular
+datum consumer uses those maps instead of parsing its product N a third time.
+Thus an ordinary full fibre performs two input checks instead of four, and
+the modular-datum preparation performs two instead of five. Controls cover
+malformed subsequent calls, caller mutation during progress callbacks,
+primary-search mutation, dual-output mutation and exact validation counts.
+The initial local modular test used the removed private parser as its mock
+hook; updating that hook to the unchanged validator restores the test without
+altering its no-reenumeration assertion.
+
+Frozen source `03596b30` at `WORK/theory-fibre-input-once-gCwG5ZOc` passes all
+342 complete cases /555,859 bytes against `fd02b2ce`. Three-run corpus median
+falls from **4.712 to 2.646 seconds**, about **44% less time**. All 3,848
+reference inputs/rank actions and 28 complete fibres also agree; the latter
+take 0.515 seconds, versus 0.996 in the earlier qualification. Reference-query
+median is 5.558 seconds. These observations concern the complete selected
+N-fibre workload, not whole category-search speed. Seven original ring files
+and 3,906 external-input files /47,357,335 bytes remain unchanged.
+
+Full fibre and exact modular-datum controls, the actual R4_005 A1 construction
+consumer and G0/G1 pass. The final gate takes **303.60 seconds**, peak RSS
+2,694,103,040 bytes, zero swaps. `run.log` records scientific controls, all
+stages and driver exit zero. The completed worker and watcher are closed.
+This follow-up adds 41 executable lines of implementation and controls, with
+no file retirement: **568 files /253,356 lines**, comprising 166 live-core
+/63,663, 401 claim-scoped /189,576 and one historical /117. It is a measured
+same-operation performance improvement, not physical P1-R contraction.
 
 Next scientific work remains P1-A plus material whole-consumer P1-R, not a
 new external-report protocol. Full-chain acceptance of the representation

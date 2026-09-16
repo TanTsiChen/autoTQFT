@@ -85,10 +85,28 @@ def _column(matrix):
 
 
 def _basis_change(right, left):
-    pivots = right.transpose().rref()[1]
-    assert len(pivots) == right.shape[1]
+    # A row supported in one column is an exact pivot witness. If every
+    # column has one, the selected square system is diagonal and needs no
+    # elimination. Keep ordinary exact RREF for overlapping supports, and
+    # check the complete original equation on BOTH routes below.
+    right, left = right.to_sparse(), left.to_sparse()
+    pivots = {}
+    for i, row in right.rep.items():
+        if len(row) == 1:
+            j, value = next(iter(row.items()))
+            if value:
+                pivots.setdefault(j, (i,value))
     columns = list(range(right.shape[1]))
-    change = right.extract(list(pivots), columns).inv()*left.extract(list(pivots), list(range(left.shape[1])))
+    if len(pivots) == len(columns):
+        rows = left.rep
+        change = DM.from_dok({(j,k): v/pivots[j][1] for j in columns
+                              for k,v in rows.get(pivots[j][0], {}).items()},
+                             (len(columns),left.shape[1]),right.domain)
+    else:
+        independent = right.transpose().rref()[1]
+        assert len(independent) == len(columns)
+        change = right.extract(list(independent), columns).inv()*left.extract(
+            list(independent), list(range(left.shape[1])))
     assert right*change == left
     return change
 

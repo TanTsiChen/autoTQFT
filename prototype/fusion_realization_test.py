@@ -8,6 +8,46 @@ from unittest.mock import patch
 import fusion_realization as FR
 
 
+def _basis_change_controls():
+    """Structural pivots propose all coefficients; every row still has to match."""
+    import sympy as S
+    from sympy.polys.matrices import DomainMatrix as DM
+    for field in (S.QQ, S.QQ.algebraic_field(S.sqrt(-3))):
+        def matrix(rows):
+            return DM.from_Matrix(S.Matrix(rows)).convert_to(field).to_sparse()
+        scalar = 2 if field == S.QQ else S.sqrt(-3)
+        expected = matrix([[scalar,-1],[3,0]])
+        for rows, structural in (([[scalar,0],[0,3],[scalar,6],[0,0]], True),
+                                 ([[1,1],[1,2],[2,3],[0,0]], False)):
+            right = matrix(rows)
+            left = right*expected
+            original = DM.rref
+            calls = []
+            def observed(value, *args, **kwargs):
+                calls.append(value.shape)
+                return original(value, *args, **kwargs)
+            with patch.object(DM, "rref", observed):
+                assert FR.REP._basis_change(right, left) == expected
+            assert bool(calls) is not structural
+            # The changed row is not used to determine any coefficient.
+            # A check of pivot rows alone would accept this false equation.
+            bad = left + matrix([[0,0],[0,0],[0,0],[1,0]])
+            try:
+                FR.REP._basis_change(right, bad)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("basis change omitted a non-pivot equation")
+        singular = matrix([[1,1],[2,2]])
+        try:
+            FR.REP._basis_change(singular, matrix([[1,0],[0,1]]))
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("dependent intertwiners were accepted as a basis")
+    print("COMPLETE_BASIS_CHANGE_PASS structural and overlapping supports; every row checked", flush=True)
+
+
 def _recorded_representation_controls():
     """Decode every supplied module and test its whole finite group action.
 
@@ -364,6 +404,7 @@ def _double_complete_controls():
 
 
 def main():
+    _basis_change_controls()
     _recorded_representation_controls()
     _dihedral_complete_controls()
     _double_complete_controls()

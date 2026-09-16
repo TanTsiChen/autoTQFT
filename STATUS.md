@@ -1003,8 +1003,15 @@ fixed-filling comparison. Same-state contractions and Schmidt probabilities
 agree within 1e-15. A near-degenerate low pair exposes slow MPS convergence:
 native Lanczos and dense local solves agree closely while both states remain
 inaccurate against full ED. The failed precision targets and original trials
-are retained; no bulk scaling or solver defect is inferred. Actual cost-aware
-agent research and joint lifecycle qualification remain pending.
+are retained; no bulk scaling or solver defect is inferred. Public
+[ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
+now expose this distinction to the research role, retaining selected ED
+prefixes, rank/Gram diagnostics and original coverage evidence under an
+explicit full-ket memory estimate. Five original Hu MPS are compared without
+new solves. All 25 MPS tests, final focused checks and one scripted-model DSH
+history control pass. The actual-role continuation fails at model transport
+before scientific tool use; this does not qualify autonomous judgment.
+Actual cost-aware agent research and joint lifecycle qualification remain pending.
 C exposes total configured capacity and immediate availability
 separately. The integration accepts qualified fixed-charge/filling MPS requests;
 translation-sector MPS remains unsupported. It must preserve the capacity distinction, carry forward small-system ED

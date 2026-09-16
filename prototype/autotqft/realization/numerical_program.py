@@ -1440,7 +1440,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap"]}, "qs": COUNTS,
        "other_plan": TEXT,
        "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
        "observable_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
@@ -1488,7 +1488,7 @@ def measure(params, session):
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     if selected.request['method'] == 'finite_mps':
         return _measure_mps(params, session)
-    if 'qs' not in params or any(k in params for k in ('other_plan', 'energy_tolerance', 'observable_tolerance')) or params['kind'] == 'mps_comparison':
+    if 'qs' not in params or any(k in params for k in ('other_plan', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap'}:
         raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
@@ -1613,7 +1613,7 @@ def measure(params, session):
 
 def _mps_measurement_request(params):
     common = {'plan', 'kind', 'memory_bytes', 'reason'}
-    selections = {'products': {'products'}, 'entanglement': set(),
+    selections = {'products': {'products'}, 'entanglement': set(), 'ed_overlap': {'other_plan', 'qs'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
     kind = params['kind']
     if kind not in selections or set(params) - common - selections[kind]:
@@ -1621,6 +1621,8 @@ def _mps_measurement_request(params):
     if kind == 'products' and 'products' not in params or kind == 'mps_comparison' and not {
             'other_plan', 'energy_tolerance', 'observable_tolerance'} <= set(params):
         raise ValueError('Declare the selected MPS products or comparison state and tolerances.')
+    if kind == 'ed_overlap' and not {'other_plan', 'qs'} <= set(params):
+        raise ValueError('ED overlap needs the retained ED plan and its selected prefixes.')
     if any('connected_split' in word for word in params.get('products', [])):
         raise ValueError('MPS products currently expose ordered expectations; request the factors separately for a connected contrast.')
     if params.get('other_plan') == params['plan']:
@@ -1644,6 +1646,8 @@ def _mps_contractions(params, session):
     """Contract retained variational states; never construct an ED frame."""
     from autotqft.realization import mps, observables
     _mps_measurement_request(params)
+    if params['kind'] == 'ed_overlap':
+        return _mps_ed_overlap(params, session)
     budget, kind = params['memory_bytes'], params['kind']
     if budget > session.policy.get('memory_bytes', budget):
         raise ValueError('The observation exceeds the research memory allocation.')
@@ -1701,6 +1705,62 @@ def _mps_contractions(params, session):
         except Exception:
             log_failure()
             output.update(status='implementation_failure', reason='MPS observation failed; inspect the trusted worker log.')
+    if 'status' not in output:
+        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
+    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    session.ledger.setdefault('measurements', []).append(ref)
+    return {**ref, 'status': output['status'], 'request': deepcopy(params),
+            'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
+
+
+def _mps_ed_overlap(params, session):
+    """Compare one retained MPS with an original ED frame under a full-ket budget."""
+    from autotqft.realization import mps
+    from autotqft.realization.study_handoff import read_file
+    budget = params['memory_bytes']
+    if budget > session.policy.get('memory_bytes', budget):
+        raise ValueError('The observation exceeds the research memory allocation.')
+    selected, _, load_bytes = mps_source(session, params['plan'])
+    reference = experiment(session, params['other_plan'])
+    if (reference.request['method'] == 'finite_mps' or reference.record is None or
+            reference.record['status'] != 'computed' or reference.document != selected.document):
+        raise ValueError('Select a computed ED frame of the identical Hamiltonian and geometry.')
+    ed_summary = json.loads(read_file(reference.root, reference.record['summary']['resource'], reference.record['summary']))
+    if max(params['qs']) > len(ed_summary['energies']):
+        raise ValueError('ED overlap prefixes exceed the retained frame.')
+    sources = []
+    for key, experiment_value in ((params['plan'], selected), (params['other_plan'], reference)):
+        record = experiment_value.record
+        row = {'plan': key, 'source_run': experiment_reference(key,
+            {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
+            'state_reference': experiment_reference(key, record['arrays']),
+            'summary_reference': experiment_reference(key, record['summary'])}
+        if key == params['other_plan']:
+            row['spectral_evidence_reference'] = experiment_reference(key, record['prefixes'])
+        sources.append(row)
+    overhead = sum(len(raw) for raw in session.resources.values()) + sum(session.workspace_reserve.values())
+    loaded = load_bytes + 3*_retained_frame_bytes(session, params['other_plan'])
+    estimate = {'estimated_peak_bytes': mps.RUNTIME_ALLOWANCE_BYTES+loaded+overhead,
+                'retained_load_bytes': loaded, 'resident_overhead_bytes': overhead, 'allocated_bytes': budget}
+    output = {'method': 'finite_mps', 'request': deepcopy(params), 'source_run': sources[0]['source_run'],
+              'source_trials': sources[:1], 'reference_ed': sources[1],
+              'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
+              'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
+    if estimate['estimated_peak_bytes'] <= budget:
+        try:
+            state = retained_mps(session, params['plan'], budget)
+            frame = retained_frame(session, params['other_plan'], budget)
+            contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
+            estimate['contraction'] = contraction
+            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)
+            if estimate['estimated_peak_bytes'] <= budget:
+                measured = mps.ed_overlap(state, frame, qs=params['qs'], memory_bytes=budget-overhead)
+                output.update(status='computed', result=measured)
+        except dense_reference.ReferenceUnavailable as exc:
+            output.update(status='unavailable', reason=str(exc))
+        except Exception:
+            log_failure()
+            output.update(status='implementation_failure', reason='ED/MPS comparison failed; inspect the trusted worker log.')
     if 'status' not in output:
         output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
     ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
@@ -2361,6 +2421,35 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                            s.get('physical_binding') != summaries[0].get('physical_binding') or
                            s.get('sector') != summaries[0].get('sector') for s in summaries):
                         raise ValueError('MPS trials changed their physical subject or sector.')
+                    if result['request']['kind'] == 'ed_overlap':
+                        if not jsonschema.Draft202012Validator(measure.parameters).is_valid(result['request']):
+                            raise ValueError('ED/MPS overlap changed its declared request.')
+                        ed = result.get('reference_ed', {})
+                        ed_ref = ed.get('source_run', {})
+                        key = result['request']['other_plan']
+                        if known.get(ed_ref.get('resource')) != ed_ref:
+                            raise ValueError('ED/MPS overlap lost its original ED source.')
+                        original = read(ed_ref)
+                        qualify = lambda ref: experiment_reference(ed_ref['resource'], ref)
+                        if (original['status'] != 'computed' or 'prefixes' not in original or ed.get('plan') != key or
+                                qualify({'resource': original['plan']})['resource'] != key or
+                                ed.get('state_reference') != qualify(original['arrays']) or
+                                ed.get('summary_reference') != qualify(original['summary']) or
+                                ed.get('spectral_evidence_reference') != qualify(original['prefixes'])):
+                            raise ValueError('ED/MPS overlap changed its original ED state, summary or coverage.')
+                        ed_plan = read(known[qualify({'resource': 'plans/'+original['plan']+'/request.json'})['resource']])
+                        mps_plan = read(known[source_reference({'resource': 'plans/'+source['plan']+'/request.json'})['resource']])
+                        if (ed_plan['method'] == 'finite_mps' or
+                                read(qualify(ed_plan['model'])) != read(source_reference(mps_plan['model']))):
+                            raise ValueError('ED/MPS overlap changed its physical subject.')
+                        if ed_ref['resource'].startswith('history/'):
+                            read(ed['state_reference'])
+                        ed_summary = read(ed['summary_reference'])
+                        read(ed['spectral_evidence_reference'])
+                        if max(result['request']['qs']) > len(ed_summary['energies']):
+                            raise ValueError('ED/MPS overlap changed its selected prefix count.')
+                    elif 'reference_ed' in result:
+                        raise ValueError('Only an ED-overlap measurement may bind an ED reference.')
                     known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
                     continue
                 if "spectral_evidence_reference" in result:

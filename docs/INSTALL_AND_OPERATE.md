@@ -1397,8 +1397,17 @@ assumes trusted host code and is not an OS sandbox for arbitrary programs.
 
 Install `requirements-mps.txt` for the finite TeNPy method; ordinary ED does
 not require it. Configure each job's standard numerical thread environment
-before importing its libraries, as for ED. This is currently a method API;
-the numerical research tools do not dispatch DMRG automatically.
+before importing its libraries, as for ED. The numerical research tools select
+finite DMRG explicitly; they do not switch methods automatically.
+
+For a retained small-system benchmark, the existing `measure` tool accepts
+`kind: "ed_overlap"`, an MPS `plan`, an ED `other_plan`, and prefix counts
+`qs`. It checks matching physical models/geometries and keeps both original
+state bindings and the ED spectral evidence. The result reports normalized
+overlaps and distances to the selected ED spans. This optional comparison
+expands the full physical MPS ket; its separate memory estimate may refuse it
+even when sector ED and tensor-network calculations themselves fit. It does
+not turn an MPS into an ED spectrum or certify the selected manifold.
 
 ```python
 from autotqft.realization import mps

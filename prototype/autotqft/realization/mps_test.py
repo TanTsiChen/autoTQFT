@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import shutil
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -185,6 +186,10 @@ class MPSControls(unittest.TestCase):
         self.assertLess(abs(result.energy-energies[0]), 2e-10)
         ground = frame[:, energies-energies[0] < 1e-9]
         self.assertLess(np.linalg.norm(vector[mask]-ground@(ground.conj().T@vector[mask])), 2e-6)
+        overlap = mps.ed_overlap(result, SimpleNamespace(model=result.model, energies=energies,
+            states=frame, physical_indices=indices), qs=[ground.shape[1]], memory_bytes=MEMORY)
+        self.assertLess(overlap['prefixes'][0]['distance_to_span'], 2e-6)
+        self.assertAlmostEqual(overlap['reference_coordinate_weight'], 1., places=12)
         self.assertLess(np.linalg.norm(reference @ vector - result.energy*vector), 2e-6)
         self.assertEqual(result.diagnostics['sector'], sector)
         self.assertTrue(all(c['status'] == 'exact' for c in result.diagnostics['sector_invariance']))
@@ -289,6 +294,10 @@ class MPSControls(unittest.TestCase):
         self.assertLess(abs(result.energy-energies[0]), 2e-9)
         ground = frame[:, energies-energies[0] < 1e-9]
         self.assertLess(np.linalg.norm(vector - ground @ (ground.conj().T @ vector)), 3e-6)
+        overlap = mps.ed_overlap(result, SimpleNamespace(model=result.model, energies=energies,
+            states=frame), qs=[ground.shape[1]], memory_bytes=MEMORY)
+        self.assertLess(overlap['prefixes'][0]['distance_to_span'], 3e-6)
+        self.assertEqual(overlap['prefixes'][0]['rank'], ground.shape[1])
         self.assertLess(np.linalg.norm(reference @ vector - result.energy*vector), 3e-6)
         ent = result.bond_entanglement()
         for i, actual in enumerate(ent['probabilities'], 1):
@@ -485,6 +494,40 @@ class MPSControls(unittest.TestCase):
                           observer=messages.append)
         self.assertEqual(messages[-1]['phase'], 'dmrg_failure')
 
+    def test_ed_overlap_keeps_rank_coordinates_and_full_ket_cost_explicit(self):
+        result = mps.solve(document('spin_half', n=3, complex_action=True), options=OPTIONS, memory_bytes=MEMORY)
+        vector = ket(result.state); vector /= np.linalg.norm(vector)
+        # Coordinate-space projectors isolate comparison mathematics from
+        # eigensolver accuracy, with nonzero omitted physical amplitudes.
+        indices = np.arange(0, len(vector), 2)
+        frame = SimpleNamespace(model=result.model, energies=np.zeros(len(indices)),
+                                states=np.eye(len(indices), dtype=np.complex128), physical_indices=indices)
+        first = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        expected = float(np.linalg.norm(vector[indices])**2)
+        self.assertGreater(expected, 0.01)
+        self.assertLess(expected, 0.99)
+        self.assertAlmostEqual(first['reference_coordinate_weight'], expected, places=13)
+        self.assertAlmostEqual(first['prefixes'][0]['projected_weight'], expected, places=13)
+        self.assertAlmostEqual(first['prefixes'][0]['distance_to_span'], np.linalg.norm(vector[1::2]), places=13)
+        # A nonsingular, nonorthogonal change keeps the span but its Gram
+        # defect remains visible; a duplicated column reduces the reported rank.
+        frame.states[:, 1] += 0.3j*frame.states[:, 0]
+        changed = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        self.assertGreater(changed['prefixes'][0]['reference_gram_defect'], 0.1)
+        self.assertAlmostEqual(changed['prefixes'][0]['projected_weight'], expected, places=13)
+        frame.states[:, 1] = frame.states[:, 0]
+        deficient = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        self.assertEqual(deficient['prefixes'][0]['rank'], len(indices)-1)
+        cost = mps.ed_overlap_estimate(result, frame, [1])
+        with patch.object(type(result.state), 'get_theta', side_effect=AssertionError('No full ket after cost refusal')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.ed_overlap(result, frame, qs=[1], memory_bytes=cost['estimated_peak_bytes']-1)
+        with self.assertRaisesRegex(ValueError, 'identical physical'):
+            mps.ed_overlap_estimate(result, SimpleNamespace(model=interpret(document('spin_half', n=4))), [1])
+        frame.states = frame.states.astype(np.complex64)
+        with self.assertRaises(PrecisionError):
+            mps.ed_overlap_estimate(result, frame, [1])
+
     def test_mpo_does_not_require_an_addressable_full_ket(self):
         doc = document('spin_half', n=64)
         # Local fields alone suffice to test the representation boundary.
@@ -500,6 +543,16 @@ class MPSControls(unittest.TestCase):
         products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=charges)
         self.assertEqual(products.model.dimension, 2**64)
         self.assertEqual(native.H_MPO.sites[0].leg.chinfo.qnumber, 1)
+        from tenpy.networks.mps import MPS
+        state = MPS.from_product_state(native.H_MPO.sites, [0]*64, bc='finite', dtype=np.float64)
+        trial = mps.MPSResult(products.model, state, 0., {})
+        reference = SimpleNamespace(model=products.model, energies=np.zeros(1),
+            states=np.ones((1, 1)), physical_indices=np.array([0], dtype=np.int64))
+        # One ED coordinate is cheap, while a full physical ket is not.
+        self.assertGreater(mps.ed_overlap_estimate(trial, reference, [1])['estimated_peak_bytes'], MEMORY)
+        with patch.object(type(state), 'get_theta', side_effect=AssertionError('No inaccessible full ket')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.ed_overlap(trial, reference, qs=[1], memory_bytes=MEMORY)
 
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
@@ -538,6 +591,30 @@ class MPSPublicControls(unittest.TestCase):
         self.assertNotIn('energies', summary)
         self.assertTrue(result['arrays']['resource'].endswith('.h5'))
         self.assertNotIn(result['arrays']['resource'], session.resources)
+        comparison = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+            qs=[1, 2], memory_bytes=MEMORY, reason='Compare the MPS with selected complete-ED spans.')
+        self.assertEqual(comparison['status'], 'computed')
+        compared = json.loads(session.resources[comparison['resource']])
+        self.assertLess(compared['result']['prefixes'][0]['distance_to_span'], 3e-6)
+        self.assertNotIn('ground_state_count', compared['result'])
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No loading before memory refusal')):
+            limited = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+                qs=[1], memory_bytes=128*2**20, reason='Check pre-load memory refusal.')
+            self.assertEqual(limited['status'], 'unavailable')
+        with patch.object(mps, 'ed_overlap', side_effect=RuntimeError('comparison contraction failure')):
+            failed = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+                qs=[1], memory_bytes=MEMORY, reason='Retain both original sources after a comparison failure.')
+            self.assertEqual(failed['status'], 'implementation_failure')
+        tampered = deepcopy(compared)
+        tampered['reference_ed']['spectral_evidence_reference'] = compared['reference_ed']['summary_reference']
+        def changed_read(ref):
+            return tampered if ref['resource'] == comparison['resource'] else json.loads(session.resources[ref['resource']])
+        with self.assertRaisesRegex(ValueError, 'coverage'):
+            numerical.read_derived(None, session.ledger, changed_read, session.ledger['input_bindings'])
+        tampered = deepcopy(compared)
+        tampered['request']['qs'] = [0]
+        with self.assertRaisesRegex(ValueError, 'declared request'):
+            numerical.read_derived(None, session.ledger, changed_read, session.ledger['input_bindings'])
         for verb, args in (
                 ('measure', {'plan': selected['plan'], 'kind': 'products', 'qs': [1],
                              'products': [{'operators': [{'factor_index': 0, 'operator': 'o0'}]}],
@@ -557,6 +634,10 @@ class MPSPublicControls(unittest.TestCase):
                 history=history, history_run=self.worker.run_root)
             continued = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
             self.assertTrue((continued.numerical_session.root/'history/s0001'/result['arrays']['resource']).is_file())
+            measured = continued.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+selected['plan'],
+                'kind': 'ed_overlap', 'other_plan': 'history/s0001/'+exact['plan'], 'qs': [1, 2],
+                'memory_bytes': MEMORY, 'reason': 'Reuse both original methods without solving again.'})
+            self.assertEqual(measured['status'], 'computed')
             continued.dispatch('numerical-study.analyze', {'observations': 'Retained ED and MPS evidence read.',
                 'limitations': 'No new numerical experiment.', 'next_questions': 'Refine if useful.'})
             continued.checkpoint()

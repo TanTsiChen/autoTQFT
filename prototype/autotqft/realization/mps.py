@@ -546,6 +546,92 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
             'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher-energy result; agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
 
 
+def ed_overlap_estimate(result, reference, qs):
+    """Bound a small-system comparison, including a full physical MPS ket.
+
+    A small charge sector does not make this full-ket route inexpensive.
+    Ordinary MPS contractions and DMRG do not use this representation.
+    """
+    if result.model.document != reference.model.document:
+        raise ValueError('ED overlap requires the identical physical Hamiltonian and geometry.')
+    require_double_dtype(result.state.dtype, 'MPS overlap input')
+    if not qs or any(type(q) is not int or not 1 <= q <= len(reference.energies) for q in qs):
+        raise ValueError('Select nonempty prefixes of the retained ED states.')
+    require_double_dtype(reference.states.dtype, 'Reference ED states')
+    require_double_dtype(reference.energies.dtype, 'Reference ED energies', real=True)
+    dimensions = [int(site.dim) for site in result.state.sites]
+    full = math.prod(dimensions)
+    indices = getattr(reference, 'physical_indices', None)
+    rows = full if indices is None else len(indices)
+    if not 0 < len(reference.energies) <= rows or reference.states.shape != (rows, len(reference.energies)):
+        raise ValueError('ED states do not use the declared physical coordinates.')
+    if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
+            len(np.unique(indices)) != len(indices) or np.any(indices < 0) or np.any(indices >= full)):
+        raise ValueError('Invalid ED physical coordinates.')
+    # Native sequential contraction retains an intermediate prefix and its
+    # right bond. Use actual bond dimensions, including redundant native legs.
+    prefix, largest = 1, full
+    for dimension, bond in zip(dimensions, list(result.state.chi)+[1]):
+        prefix *= dimension
+        largest = max(largest, prefix*int(bond))
+    item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
+    retained = _state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
+    if indices is not None:
+        retained += indices.nbytes
+    q = max(qs)
+    ket_bytes = item*(8*largest+4*full)
+    svd_bytes = item*(12*rows*q+8*q*q+8*rows)
+    peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + ket_bytes + svd_bytes
+    headroom = (peak+3)//4
+    return {'estimated_peak_bytes': int(peak+headroom), 'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES,
+        'retained_state_bytes': int(retained), 'full_ket_workspace_bytes': int(ket_bytes),
+        'svd_workspace_bytes': int(svd_bytes), 'allocator_headroom_bytes': int(headroom),
+        'full_dimension': full, 'reference_coordinate_count': rows,
+        'scope': 'Full physical MPS ket, original ED frame and sequential standard SVD prefix projections. Not a scalable large-MPS overlap route.'}
+
+
+def ed_overlap(result, reference, *, qs, memory_bytes):
+    """Compare a normalized MPS with selected retained ED spans, not GSD labels."""
+    from scipy.linalg import svd
+    from autotqft.realization.observables import matrix_record
+
+    estimate = ed_overlap_estimate(result, reference, qs)
+    if memory_bytes is None or estimate['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('The full-ket ED/MPS overlap exceeds its memory allocation.')
+    tensor = result.state.get_theta(0, result.state.L)
+    labels = ['vL']+[f'p{i}' for i in range(result.state.L)]+['vR']
+    vector = tensor.transpose(labels).to_ndarray().reshape(-1)
+    require_double_dtype(vector.dtype, 'Expanded MPS state')
+    norm = float(np.linalg.norm(vector))
+    if vector.size != result.model.dimension or not math.isfinite(norm) or norm <= 0:
+        raise FloatingPointError('Invalid full MPS state.')
+    vector = vector/norm
+    indices = getattr(reference, 'physical_indices', None)
+    selected = vector if indices is None else vector[indices]
+    prefixes = []
+    for q in sorted(set(qs)):
+        states = reference.states[:, :q]
+        u, singular, _ = svd(states, full_matrices=False, check_finite=True, lapack_driver='gesdd')
+        threshold = np.finfo(np.float64).eps*max(states.shape)*singular[0]
+        rank = int(np.count_nonzero(singular > threshold))
+        basis = u[:, :rank]
+        coordinates = basis.conj().T @ selected
+        projection = basis @ coordinates
+        residual = np.array(vector, dtype=np.result_type(vector.dtype, states.dtype), copy=True)
+        if indices is None:
+            residual -= projection
+        else:
+            residual[indices] -= projection
+        prefixes.append({'q': q, 'rank': rank, 'energies': reference.energies[:q].tolist(),
+            'reference_gram_defect': float(np.linalg.norm(states.conj().T @ states-np.eye(q))),
+            'overlaps': matrix_record((states.conj().T @ selected)[:, None]),
+            'projected_weight': float(np.linalg.norm(coordinates)**2),
+            'distance_to_span': float(np.linalg.norm(residual))})
+    return {'mps_energy': result.energy, 'normalized_state': True,
+        'reference_coordinate_weight': float(np.linalg.norm(selected)**2), 'prefixes': prefixes,
+        'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
+
+
 def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None):
     """One explicit finite DMRG experiment using native TeNPy options.
 

@@ -177,6 +177,17 @@ reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
 Finite-bond comparisons require the identical Hamiltonian, geometry and sector;
 different sizes belong to a separate physical analysis.
 
+Small-system cross-method comparisons can request `measure(kind="ed_overlap")`
+on a retained MPS and an original ED frame of the identical physical model and
+geometry. Explicit prefix counts select mathematical spans, not prescribed GSD.
+The comparison reports normalized overlaps, span distances and reference
+rank/Gram diagnostics while preserving the ED source's quality, sector and
+coverage evidence. Standard SVD determines the projector without replacing the
+original eigenvectors. The current route expands the full physical MPS ket,
+with load and contraction memory checks; a small ED charge sector does not
+remove that cost. It is an optional affordable reference comparison, not a
+required full-ket operation on every larger DMRG result.
+
 ## Mandatory numerical arithmetic
 
 All approximate physical numerical data and computations use IEEE double

@@ -127,7 +127,19 @@ For MPS, `measure` accepts `products` (ordered local/string expectations),
 these are individual variational states, not ED prefixes. Comparisons retain
 energy differences, normalized overlap, fidelity and selected-observable
 changes; disagreement is evidence to investigate, and agreement is not a
-global-ground-state certificate. `compare_sizes` and `compare_sectors` retain
+global-ground-state certificate.
+
+For a small-system ED/DMRG comparison, use `kind: "ed_overlap"` with an MPS
+`plan`, an ED `other_plan`, and explicit ED prefix counts `qs`. It returns
+normalized overlaps, distance to each selected span, projected weight and
+reference rank/Gram diagnostics. Both states use the identical physical
+Hamiltonian and geometry; original ED sector/coverage evidence remains bound.
+Membership in a selected span does not identify that span as the physical
+ground manifold. This comparison expands the full physical MPS ket under its
+own memory estimate, including when ED used a small sector. An unavailable
+full-ket comparison does not make the underlying DMRG calculation unavailable.
+
+`compare_sizes` and `compare_sectors` retain
 their ED spectral meaning. Begin method choices
 from affordable ED or compatible retained evidence where available; a larger
 DMRG state does not independently establish a phase.

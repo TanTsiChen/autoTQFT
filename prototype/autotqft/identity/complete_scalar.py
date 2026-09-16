@@ -66,13 +66,15 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-def _python_kernel(spec, *, fusion_only=False):
+def _python_kernel(spec, *, fusion_only=False, single_input=False):
     """Full SP2 with exact phase or support-stratified field coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=8 and selected Q(sqrt(-3))/Q(zeta_16) alphabets additionally use every zero-support
+    scalar rank <=8 and selected Q(sqrt(-3))/Q(zeta_16) alphabets use every zero-support
     stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
+    A single nonrational field input may use rank nine; the measured native
+    grouped path remains faster for the corresponding batch consumer.
     """
     labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
     if len(labels) > 9:
@@ -92,13 +94,15 @@ def _python_kernel(spec, *, fusion_only=False):
     serialized_values = {}
     powers = {}
     if phases is None:
-        if len(labels) > 8:
-            return None
         if all(set(value) == {"rat"}
                 for level in selected_levels for value in spec[level].values()):
+            if len(labels) > 8:
+                return None  # The measured rational rank-nine cutover was slower.
             coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
                                    for key, value in spec[level].items()} for level in selected_levels}
         else:
+            if len(labels) > 8 and not single_input:
+                return None
             decoded = EXACT.scalar_field_values(
                 value for level in selected_levels for value in spec[level].values())
             if decoded is None:
@@ -243,7 +247,7 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     # An explicit interruptible deadline uses the existing process executor.
     # Do not introduce a Python supervisor or silently ignore its wall budget.
     if budget is None:
-        kernel = _python_kernel(spec, fusion_only=fusion_only)
+        kernel = _python_kernel(spec, fusion_only=fusion_only, single_input=True)
         if kernel is not None:
             return kernel
     with tempfile.TemporaryDirectory(

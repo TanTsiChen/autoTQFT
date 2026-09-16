@@ -1653,3 +1653,50 @@ The successful worker and passive watcher are closed. Net contraction is
 larger P1-R target. No model, new R4 computation, completed-data rewrite or
 downstream acceptance is claimed. The independent fixed rank-nine TY probe
 supports further qualification, not automatic arithmetic-domain expansion.
+
+## Rank-nine TY: qualify the single and grouped consumers separately
+
+Baseline `adc5743e`; work `WORK/theory-ty9-field-y2ABSMPX`, final frozen
+source `after-02`. Existing complete TY(E3) has 88 N, 722 F and 71 R entries.
+The public proposal, completion, full verification, SP2, retention, category
+export, task preparation and actual paginated lattice-worker read improve
+from **19.750 to 7.391 seconds**. All SPEC, verifier and identity kernels are
+byte-identical; scientific export fields agree and all **13 original files
+/5,543,515 bytes** remain unchanged. The completed original reopens without
+constructors or native subprocesses.
+
+The whole sixteen-representative parameter-orbit cohort exposes an important
+selection difference. Baseline complete verification and grouped identity take
+**132.658 seconds**. An all-Python candidate takes **84.727 seconds**, but a
+separate native grouped-identity observation takes only **26.396 seconds**.
+The accepted combination therefore uses Python verification and keeps the
+existing native grouped identity: **31.494 seconds** total, including 6.299
+seconds verification and 25.195 seconds identity. Every complete specification,
+verifier kernel and identity kernel agrees with baseline. This does not rerun
+or enlarge the previously established 896-parameter orbit denominator, and
+does not assert general model usefulness or new category coverage.
+
+The verifier's selected nonrational alphabet extends to rank nine. SP2 extends
+only its single-input nonrational selector; rational rank-nine remains native,
+including single inputs, and explicit interruptible budgets retain native
+execution. Pointed-phase selection is unchanged. A1 and TY controls reuse one
+complete test body for nontrivial gauge transport, opposite braiding, F-only
+parents, invalid F/R, subprocess-free Python selection and full native
+comparison. They pass in **143.06 seconds**, RSS **1,373,454,336 B**.
+The final all-sixteen cohort peaks at **3,472,752,640 B**. The additional
+single-input rational-native assertion was checked separately after freezing;
+both production files remain identical to the final snapshot.
+
+The superseded broad-batch candidate completed its scientific controls and
+original low-rank/R4 reads, then its ordinary gate was stopped when the batch
+cost evidence changed the selection policy. It is not reported as the accepted
+gate. Final G0/G1 passes in **433.08 seconds**, RSS **2,716,942,336 B**, zero
+swaps. All workers and their passive watchers are closed. No old database is
+rewritten, no model or R4 search is started, and actual downstream-owner
+acceptance remains separate.
+
+This arithmetic follow-up adds **21 executable lines**, no files:
+**553 /249,172** (165 live /62,879; 387 claim-scoped /186,176; one historical
+/117). Whole P1-R remains far above its physical ceilings. The next review
+returns to the complete attempt/archive/read consumer rather than treating
+another small helper cut as material whole-repository contraction.

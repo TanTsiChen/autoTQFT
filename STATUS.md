@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **553 executable files /249,151 lines**:
-165 live-core /62,877, 387 claim-scoped /186,157 and one historical /117.
+The last qualified source has **553 executable files /249,172 lines**:
+165 live-core /62,879, 387 claim-scoped /186,176 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -40,9 +40,10 @@ denominator. Closed exposed model questions are not rerun after refactoring.
 See [architecture](docs/ARCHITECTURE.md) for current module ownership.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
-domains include rational scalar rank ≤9 and complete Q(sqrt(-3)) rank ≤8;
-scalar SP2 includes rational and complete Q(sqrt(-3)) rank ≤8. Selected
-Q(zeta_16) alphabets also use both Python owners at rank ≤8. Selected pointed
+domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets
+at rank ≤9. Scalar SP2 keeps rational rank ≤8; those nonrational fields use
+rank ≤9 for single inputs and rank ≤8 for batches, where the measured native
+rank-nine batch remains faster. Selected pointed
 rank ≤9 inputs with nonzero 24th-root coordinates also use Python. Complete
 equations, support strata, integer-kernel checks, native fallback and independent
 C6/C7 mathematics remain. Parent-bound R-only batches check every parent
@@ -89,6 +90,12 @@ and timings. The maintained capabilities are:
   17.146 to 0.361 seconds, with unchanged N/F/R, verifier and identity kernels.
   Rep(D8) remains an unchanged rational control. This arithmetic unit adds
   93 executable lines; it is not P1-R contraction or new model usefulness.
+  Rank-nine TY(E3) now takes 7.391 rather than 19.750 seconds through the full
+  public consumer. Its sixteen parameter-orbit representatives retain identical
+  complete kernels in 31.494 rather than 132.658 seconds, using Python
+  verification and native grouped identity. The slower all-Python batch
+  alternative is not adopted. These are paired observations, not new coverage
+  or a statistical benchmark; this follow-up adds 21 executable lines.
   Resource paging keeps one immutable
   text/digest view, with per-request role authorization and JSON validation;
   there is no parsed-proof/verdict cache. All 6,506 D(S3) pages are identical;

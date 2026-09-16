@@ -427,12 +427,10 @@ def selected_presentation(raw, *, braided=True):
             phases = dict(NF.phase_values_24()) if pointed else {}
             if atoms.keys() <= phases.keys():
                 decoded = phases
-            elif len(spec["labels"]) <= 8:
+            else:
                 decoded = NF.scalar_field_values(atoms.values())
                 if decoded is None:
                     return None
-            else:
-                return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
         dual = {}
         for a in spec["labels"]:

@@ -856,8 +856,8 @@ solver experiments precede canonical-verifier migration.
 | Selected Python domain | Primary exact verification | Complete scalar identity (SP2) |
 |---|---|---|
 | Rational scalar | Rank ≤9 | Rank ≤8 |
-| Q(sqrt(-3)) scalar | Rank ≤8 | Rank ≤8 |
-| Selected Q(zeta_16) scalar alphabets | Rank ≤8 | Rank ≤8 |
+| Selected Q(sqrt(-3)) scalar alphabet | Rank ≤9 | Rank ≤9 single input; ≤8 batch |
+| Selected Q(zeta_16) scalar alphabets | Rank ≤9 | Rank ≤9 single input; ≤8 batch |
 | Selected pointed, nonzero 24th-root coordinates | Rank ≤9 | Rank ≤9 |
 
 These domains are explicit selection rules, not heuristic fallback acceptance.
@@ -868,6 +868,11 @@ native. This is not a general Q(zeta_16) membership test. SP2 serializes reduced
 number-field coordinates directly, without expanding and rediscovering their
 minimal polynomials. Complete coherence, zero-support and gauge-lattice checks
 remain unchanged.
+The complete TY(E3) comparison selects Python field arithmetic for verification
+and single-input SP2, but keeps grouped rank-nine identity native: amortized
+native startup is faster than separate Python identities over the full sixteen
+parameter-orbit representatives. This dispatch distinction changes neither
+the scientific workload nor the resulting identity.
 Unselected scalar/matrix domains and explicit interruptible identity budgets
 retain native execution. Rank-nine Rep(D12) Python identity remains unselected
 after a slower measured complete path. Selected complete S3-double SP2 uses

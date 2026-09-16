@@ -169,6 +169,13 @@ receive numerical-owner qualification. No special-case solver is introduced.
 This control was not delivered to the scientific roles and cannot be credited
 as their chosen numerical feedback.
 
+The subsequent [size-domain review](spin-orbital-size-domain-review-2026-09-16.md)
+finds a scientific role for the retained `L1,L2>=3` restriction: avoiding
+next-neighbor identifications and sector-specific chiral-hopping cancellation
+on shorter tori. The resource estimate is not a reason to relax that domain.
+The original lattice proposer did not explicitly record this rationale; the
+follow-up review distinguishes independent reconstruction from recorded intent.
+
 ## P1-4 decision and next unit
 
 Keep the complete category input, optional general algebra/action tools,

@@ -178,13 +178,16 @@ The propagation source/tests add 116 lines. The subsequent coverage/quotient
 contraction preserves all scientific outputs, but current physical reduction
 is still insufficient for the whole-repository size ceiling.
 
-Full-chain supplies a concrete P1-A mathematical co-review at `002a0152`:
-the original complete A1 level 2 input has a negative self-dual
-Frobenius--Schur indicator. The accepted positive-cup interpreter declines it;
-this is not failed category verification. The proposed bounded unitary
-positive-ribbon extension is unapplied, pending review of duality, the positive
-trace and braid conventions. Running research inputs and the accepted
-physical interpreter remain unchanged.
+The [negative-indicator theory co-review](docs/reports/theory-self-dual-indicator-coreview-2026-09-16.md)
+qualifies full-chain's `002a0152` candidate's bounded mathematical domain:
+complete verified self-dual scalar N/F/R with normalized units and checked
+identity-metric F/R unitarity suffices for the canonical positive-ribbon
+interpretation. Exact gauge, oriented-duality and alternate-indicator controls
+pass in 35.53 seconds; all thirteen original files stay unchanged. A deliberate
+incoherent but unitary table confirms why prior complete category verification
+is indispensable. No new profile is installed here. Full-chain implementation
+and receiving remain separate; running research inputs keep their original
+unavailable interpretation.
 
 Current reference comparisons read the three original source universes through
 the existing policy/source owners, without an intermediate frozen-scope report.

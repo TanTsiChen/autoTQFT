@@ -115,10 +115,11 @@ The active sequence is:
    connects existing A1/SO(5)₂ capabilities through the shared verb/verification
    path; five supported inputs remain five inputs, not new identities or
    evidence of improved model usefulness.
-   The current actual consumer question is full-chain's negative-indicator
-   A1 level 2 co-review: establish the sufficient normalized self-dual unitary
-   domain and its positive ribbon conventions before accepting its unapplied
-   interpretation candidate. This is a concrete P1-A dependency, not a general
+   The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
+   now establishes the sufficient normalized self-dual unitary domain and
+   positive ribbon conventions. Full-chain owns the candidate's implementation
+   and actual receiving; it remains unapplied in this theory tree. Do not
+   confuse that concrete dependency with broader model usefulness, a general
    metric/profile expansion or permission to alter a running research input.
 4. **Review mathematics, performance and Python–Julia ownership in the same
    unit.** Prefer exact selection rules, integral elimination, coefficient-field

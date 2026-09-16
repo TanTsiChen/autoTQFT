@@ -8,8 +8,8 @@ The historical bridge envelope remains an unchanged wire artifact, not a
 second process-local wrapper or an authority token. The v2 wire projection is
 rebuilt here for one complete direct return; no generic multi-invocation
 proposal protocol is needed by completion or archive readers. Public archive/load calls
-return the complete state after a fresh physical reload. The current operation
-uses that checked state directly. A new standalone selection or validation
+return the complete state after physical byte confirmation. Publication reuses
+its already checked reconstruction. A new standalone selection or validation
 opens the supplied archive path and manifest once, builds one root-bound owner
 index and derives every requested complete owner set. No locator class, cached
 proof, caller-supplied origin list or completed-data migration is involved.
@@ -1105,12 +1105,10 @@ def _state_from_batch(batch):
         if batch.artifact_ids != artifact_ids:
             raise NormalReturnBatchArchiveRejected(
                 "batch artifact inventory changed during snapshot")
-        for document, reference in (
-                (request, COMPLETION.document_reference(request)),
-                (v1_bundle, COMPLETION.bundle_reference(v1_bundle, request))):
-            raw = resolver[reference["artifact_id"]]
-            _reference_matches_raw(reference, raw, "retained request/v1 bundle")
-            if raw != CI.canonical_bytes(document):
+        for document, address in ((request, "request_id"), (v1_bundle, "bundle_id")):
+            # The complete request/bundle was validated above. Compare its
+            # retained bytes directly, without rebuilding/rechecking a digest.
+            if resolver[document[address]] != CI.canonical_bytes(document):
                 raise NormalReturnBatchArchiveRejected(
                     "batch did not retain its exact request/v1 bundle")
         outcome = v1_bundle["body"]["execution_outcome"]
@@ -1208,13 +1206,8 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
 
 
 def _derive_state(request, v1_bundle, v2_bundle, resolver):
-    try:
-        # The original v1 accounting is independent of the v2 return replay.
-        # Each owns its full linked validation; do not repeat the v2 pass here.
-        COMPLETION.validate_bundle(v1_bundle, request)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            "archived v1/v2 normal-return documents failed validation") from exc
+    # Both owning entry paths validate the complete request/v1 pair before
+    # calling here. Reconstruct the distinct v2 return accounting once.
     if not isinstance(resolver, dict) or any(
             not isinstance(key, str) or not isinstance(raw, bytes)
             for key, raw in resolver.items()):
@@ -1626,7 +1619,7 @@ def load_archive_state(archive_directory, manifest_id):
 
 
 def archive_batch(batch, archive_directory, quarantine_directory=None):
-    """Publish through the existing archive owner, then physically reopen."""
+    """Publish checked return semantics with complete physical-byte confirmation."""
     state = _state_from_batch(batch)
     unsupported = {reference["artifact_schema"]
         for reference in state["references"].values()
@@ -1650,6 +1643,8 @@ def archive_batch(batch, archive_directory, quarantine_directory=None):
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "normal-return archive transaction failed closed") from exc
-    # Reconstruct the whole return from the actual post-publication snapshot.
-    # Later public reads open the disk again; this is only one transaction.
-    return _state_from_loaded_closure(loaded)
+    # The publisher has compared every physical byte with these inputs, before
+    # and after root publication. Do not repeat the same producer reconstruction.
+    # A later public load still reopens and reconstructs the entire return.
+    state.update(root=root, root_reference=root_reference, manifest_id=loaded.manifest_id)
+    return state

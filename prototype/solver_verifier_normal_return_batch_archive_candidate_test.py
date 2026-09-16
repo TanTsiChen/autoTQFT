@@ -542,9 +542,11 @@ def checked_native_batch(batch, lane, query, equivalence, *, certificate=False):
     accounting = bundle["body"]["materialization_accounting"]
     assert len(seen) == accounting["complete_presentations_materialized"] == accounting["raw_engine_candidates_seen"]
     original = CI.canonical_bytes(bundle)
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory() as directory, patch.object(
+            BATCH_ARCHIVE, "replay_normal_return", wraps=BATCH_ARCHIVE.replay_normal_return) as reconstruction:
         archive = os.path.join(directory, "archive")
         state = BATCH_ARCHIVE.archive_batch(batch, archive)
+        assert reconstruction.call_count == 1
         assert_authority_boundary(state, batch)
         assert state["v1_bundle"] == bundle
         assert state["v2_bundle"]["body"]["proposals"] == bundle["body"]["proposals"]
@@ -552,6 +554,7 @@ def checked_native_batch(batch, lane, query, equivalence, *, certificate=False):
         assert BATCH_ARCHIVE.source_artifact_bytes(state) == {
             key: batch.artifact_bytes(key) for key in batch.artifact_ids}
         assert BATCH_ARCHIVE.load_archive_state(archive, state["manifest_id"]) == state
+        assert reconstruction.call_count == 2
         assert BATCH_ARCHIVE.qualify_archived_proposals(archive, state["manifest_id"]) == (
             BATCH_ARCHIVE.selection_qualifications_from_state(state))
     assert CI.canonical_bytes(batch.bundle) == original
@@ -673,11 +676,15 @@ def archive_controls():
                            (ADAPTER.A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
             stack.enter_context(patch.object(owner,name,fatal))
         stack.enter_context(patch.dict(sys.modules,{c7_module_name:fake_c7}))
+        reconstruction = stack.enter_context(patch.object(
+            BATCH_ARCHIVE, "replay_normal_return", wraps=BATCH_ARCHIVE.replay_normal_return))
         state = BATCH_ARCHIVE.archive_batch(batch, archive)
+        assert reconstruction.call_count == 1
         assert set(row["artifact_id"] for row in state["proposal_artifacts"]) == {a_id,b_id}
         manifest_id = state["manifest_id"]
         reloaded = BATCH_ARCHIVE.load_archive_state(archive,manifest_id)
         assert reloaded == state
+        assert reconstruction.call_count == 2
     select = lambda ids=None: BATCH_ARCHIVE.qualify_archived_proposals(archive,manifest_id,ids)
     validate = lambda rows: BATCH_ARCHIVE.validate_selection_qualifications_with_archive(rows,archive,manifest_id)
     qa, = select([a_id])

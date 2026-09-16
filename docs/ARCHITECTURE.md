@@ -579,6 +579,10 @@ The complete atlas/C8/quotient control uses the current causal archive owner.
 Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;
 reopening never invokes a solver or supplies validity authority.
+Their scalar F/R supervisors select the existing prepared executor with an
+explicit `full_domain` argument. Full-domain requests remain one-shot; a
+persistent session cannot silently change the query quantifier. Complete
+cohort traversal remains separate from stopping at one verified positive.
 `verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`
 and the recorded-kernel join. Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling

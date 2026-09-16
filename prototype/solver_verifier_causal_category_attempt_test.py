@@ -326,6 +326,12 @@ def check_braided_search():
 
 
 def main():
+    for function, args in ((ATTEMPT.supervise_scalar_fusion, (None, b"")),
+                           (ATTEMPT.supervise_scalar_braiding, (object(),))):
+        for full_domain, session in ((None, None), (1, None), ("true", None), (True, object())):
+            reject(lambda: function(*args, base_directory="unused", attempt_nonce="guard",
+                invocation_ordinal=1, full_domain=full_domain, proposal_session=session),
+                "invalid finite-domain selection/topology", (ATTEMPT.CausalCategoryAttemptRejected,))
     check_braided_search()
     # A locator may outlive any of its physical roots, even before first use.
     # Never let a cached initial state or a copied locator bypass the

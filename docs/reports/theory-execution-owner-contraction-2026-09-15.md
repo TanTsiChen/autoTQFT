@@ -1141,3 +1141,30 @@ are closed. The unit removes **118 executable lines**, with no file relabelling:
 /117). It retires one whole obsolete producer, not the larger P1-R backlog or
 broader category-proposer usefulness. No completed DB, public profile or remote
 state is changed.
+
+## One scalar supervision owner for direct and complete-domain requests
+
+Baseline `9ad050dd`; frozen source
+`WORK/theory-scalar-supervision-4mxkZlAV/after-01`. Two duplicate full-domain
+supervisors are removed. The existing F/R functions take an explicit Boolean
+`full_domain`; persistent full-domain requests remain rejected before launch.
+The prepared request owner still determines distinct query quantifiers and
+the existing executor retains every return, origin and proved-F-parent binding.
+Whole-cohort traversal is not replaced by first-positive search.
+
+All **thirteen complete atlas/coverage/quotient observations** equal the
+previously qualified stderr-fix baseline. That baseline is reused because the
+intervening A1 retirement changes neither these F/R paths nor their scientific
+projections; it separately qualified all three complete F/R/A1 returns.
+The full atlas run takes 144.94 seconds. Empty R takes 77.72 seconds, native
+causal/persistent controls 93.61 seconds and whole-cohort controls 14.98 seconds.
+Original-result reads take 29.82 seconds: all sixteen full projections
+/1,827,168 bytes and 266 low-rank plus 15,974 R4 original files remain unchanged,
+including the complete selected ten-ring join. Final G0/G1 passes in 345.31
+seconds, peak RSS 2,757,443,584 bytes, zero swaps. Compute and watcher are closed.
+
+The net reduction is **20 executable lines**, no files: **557 /250,097**
+(165 live /62,921; 391 claim-scoped /187,059; one historical /117).
+This is a small execution simplification, not a mathematical performance result,
+a new coverage claim or whole P1-R closure. The next review must not substitute
+a succession of small interface cuts for the required complete-owner contraction.

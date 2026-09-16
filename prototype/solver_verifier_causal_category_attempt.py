@@ -1880,8 +1880,11 @@ def _supervise_prepared(
 def supervise_scalar_fusion(
         n_reference, n_raw, *, base_directory, attempt_nonce,
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
-        source_mode="source_blind_discovery", proposal_session=None):
-    """Supervise one direct scalar-F producer invocation and archive it."""
+        source_mode="source_blind_discovery", proposal_session=None, full_domain=False):
+    """Archive one find-one F return or the explicitly requested complete atlas."""
+    if type(full_domain) is not bool or (full_domain and proposal_session is not None):
+        raise CausalCategoryAttemptRejected(
+            "full F-domain selection is Boolean and requires a one-shot producer")
     if (
             proposal_session is not None and
             type(proposal_session) is not
@@ -1889,30 +1892,21 @@ def supervise_scalar_fusion(
         raise CausalCategoryAttemptRejected(
             "ordinary scalar F requires the ordinary persistent session")
     prepared = ADAPTER._prepare_scalar_fusion(
-        n_reference, n_raw, environment=environment, source_mode=source_mode)
+        n_reference, n_raw, full_domain=full_domain,
+        environment=environment, source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, proposal_session=proposal_session)
 
 
-def supervise_scalar_fusion_atlas(
-        n_reference, n_raw, *, base_directory, attempt_nonce,
-        invocation_ordinal, retry_of_attempt_id=None, environment=None,
-        source_mode="source_blind_discovery"):
-    """Supervise one full-ideal F-atlas producer and archive every return."""
-    prepared = ADAPTER._prepare_scalar_fusion(
-        n_reference, n_raw, full_domain=True, environment=environment,
-        source_mode=source_mode)
-    return _supervise_prepared(
-        prepared, base_directory, attempt_nonce, invocation_ordinal,
-        retry_of_attempt_id)
-
-
 def supervise_scalar_braiding(
         parent_verification, *, base_directory, attempt_nonce,
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
-        source_mode="source_blind_discovery", proposal_session=None):
-    """Supervise one direct scalar-R producer invocation and archive it."""
+        source_mode="source_blind_discovery", proposal_session=None, full_domain=False):
+    """Archive one parent-bound R return, optionally over its full finite domain."""
+    if type(full_domain) is not bool or (full_domain and proposal_session is not None):
+        raise CausalCategoryAttemptRejected(
+            "full R-domain selection is Boolean and requires a one-shot producer")
     if (
             proposal_session is not None and
             type(proposal_session) is not
@@ -1921,7 +1915,7 @@ def supervise_scalar_braiding(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
     prepared = ADAPTER._prepare_scalar_braiding(
-        upstream_parent["execution"], environment=environment,
+        upstream_parent["execution"], full_domain=full_domain, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
     if prepared["input_artifacts"] != [
@@ -1933,26 +1927,6 @@ def supervise_scalar_braiding(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, upstream_parent=upstream_parent,
         proposal_session=proposal_session)
-
-
-def supervise_scalar_braiding_family(
-        parent_verification, *, base_directory, attempt_nonce,
-        invocation_ordinal, retry_of_attempt_id=None, environment=None,
-        source_mode="source_blind_discovery"):
-    """Supervise one predeclared finite per-F R enumeration batch."""
-    upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding(
-        upstream_parent["execution"], full_domain=True, environment=environment,
-        source_mode=source_mode)
-    binding = upstream_parent["binding"]
-    if prepared["input_artifacts"] != [
-            binding["parent_presentation"],
-            binding["positive_parent_receipt"]]:
-        raise CausalCategoryAttemptRejected(
-            "R-family producer request differs from its archived parent")
-    return _supervise_prepared(
-        prepared, base_directory, attempt_nonce, invocation_ordinal,
-        retry_of_attempt_id, upstream_parent=upstream_parent)
 
 
 def find_braided_positive(

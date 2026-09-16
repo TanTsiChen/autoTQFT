@@ -356,10 +356,10 @@ def main():
             causal_parent_attempt.proposal_ids[0])
         assert causal_parent.receipt["body"]["outcome"] == "PROVED"
 
-        causal_r_attempt = ATTEMPT.supervise_scalar_braiding_family(
+        causal_r_attempt = ATTEMPT.supervise_scalar_braiding(
             causal_parent, base_directory=causal_directory,
             attempt_nonce="vec-s3-r-family-0001", invocation_ordinal=2,
-            source_mode="synthetic_regression")
+            source_mode="synthetic_regression", full_domain=True)
         assert causal_r_attempt.proposal_ids == ()
         causal_r_state = ATTEMPT._open_completed_attempt_state(
             causal_directory, causal_r_attempt.attempt_id,

@@ -84,10 +84,10 @@ def main():
             prefix="autotqft-vec-z2-c8-atlas-") as run_directory:
         # The actual current consumer owns the full archive and every sibling;
         # no legacy ring result is manufactured as a test-only intermediate.
-        f_attempt = ATTEMPT.supervise_scalar_fusion_atlas(
+        f_attempt = ATTEMPT.supervise_scalar_fusion(
             domain_reference, domain_raw, base_directory=run_directory,
             attempt_nonce="vec-z2-full-atlas", invocation_ordinal=1,
-            environment=environment, source_mode="synthetic_regression")
+            environment=environment, source_mode="synthetic_regression", full_domain=True)
         with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
             f_batch = f_attempt.reopen_proposal_batch()
         request, bundle = f_batch.request, f_batch.bundle
@@ -260,10 +260,10 @@ def main():
             parent_execution = object_executions[
                 parent_reference["artifact_id"]]
             parent_receipt = parent_execution.receipt
-            r_attempt = ATTEMPT.supervise_scalar_braiding_family(
+            r_attempt = ATTEMPT.supervise_scalar_braiding(
                 f_verified[parent_reference["artifact_id"]], base_directory=run_directory,
                 attempt_nonce="vec-z2-r-%d" % f_k, invocation_ordinal=f_k + 1,
-                environment=environment, source_mode="synthetic_regression")
+                environment=environment, source_mode="synthetic_regression", full_domain=True)
             with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
                 r_batch = r_attempt.reopen_proposal_batch()
             r_request, r_bundle = r_batch.request, r_batch.bundle

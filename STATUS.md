@@ -24,8 +24,8 @@ preserves theory and remote histories. Local merge `ae3fcfc8` receives
 while retaining all subsequent local theory changes. Incoming production
 source is unchanged after resolving the older representation-test helper.
 
-The last qualified source has **557 executable files /250,117 lines**: 165 live-core
-/62,921, 391 claim-scoped /187,079 and one historical /117.
+The last qualified source has **557 executable files /250,097 lines**: 165 live-core
+/62,921, 391 claim-scoped /187,059 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Direct
 completion/receipt/reference owners, C8 execution and input declarations,
 normal-return accounting and the complete public reader are qualified.
@@ -99,6 +99,12 @@ return projections remain byte-identical, as do the five public quantum-group
 SPEC/verifier/identity outputs and their actual lattice reads. Original archived
 data remains unchanged. This removes 118 executable lines, not a mathematical
 capability or a general family domain, and does not establish a speedup.
+Direct and complete-domain F/R supervision now share the existing prepared
+executor. Request quantifiers, one-shot versus persistent topology, every
+returned sibling, parent binding and full-cohort traversal remain distinct.
+All thirteen complete atlas/quotient observations and original low-rank/R4
+reads agree; empty-domain, native causal and ordinary gates pass. The net
+20-line cut removes two duplicate functions, not the larger execution chain.
 The SP2 integer-kernel checker now uses a finite-prime rank lower bound when
 it matches the upper bound proved by full HNF independence and annihilation;
 otherwise complete rational elimination remains. Saturation and all support

@@ -31,8 +31,8 @@ without changing any original archive format or mathematical predicate.
 Direct completion/receipt/reference consumers now remove the legacy execution
 facade (`2924b455`); complete coverage, causal/native consumers and original
 low-rank/R4 reads pass without changing scientific results or completed DBs.
-The last qualified source has **560 executable files /251,847 lines**: 165 live-core
-/62,892, 394 claim-scoped /188,838 and one historical /117. Closed equation-target
+The last qualified source has **560 executable files /251,849 lines**: 165 live-core
+/62,892, 394 claim-scoped /188,840 and one historical /117. Closed equation-target
 execution removes three files /530 lines while retaining all mathematical
 branches, source validation, complete Cuntz construction and original data.
 Integral-unit kernel optimization, narrow issue repairs and complete public-read
@@ -62,6 +62,13 @@ A hash-consistent opposite-conclusion counterexample is reproduced and rejected
 by `4554c323`. Complete native controls, original matrix/Z5 reads and G0/G1 pass;
 no DB is rewritten. This correctness repair adds 148 lines, not physical
 contraction; it also removes a duplicate same-operation semantic replay.
+Normal-return publication now reconstructs its complete producer return once,
+reusing that checked value only after the publisher confirms all stored bytes.
+Fresh readers retain full reconstruction. Complete native/causal controls,
+original low-rank/R4 reads and G0/G1 qualify `ce6f1feb`. Seven complete small
+archive/selection comparisons preserve every byte; median cost is 0.076040 to
+0.042218 seconds. This is a bounded publication improvement, not solver speed
+or physical contraction; implementation and tests add two net lines.
 The **300-file /120,000-line P1-R ceilings remain far
 unmet**; receiving, file moves, shorter prose and passed gates do not close them.
 

@@ -501,3 +501,43 @@ gap; it is not physical P1-R contraction, a new category, improved model yield
 or whole-search speedup. The next review follows the complete normal-return
 publication/selection consumer, where repeated same-operation reconstruction
 remains measurable. No closed R4 or exposed model experiment is restarted.
+
+## One complete normal-return reconstruction at publication (2026-09-16)
+
+Source `ce6f1feb` over `4bc01fb5` removes the second reconstruction of the same
+complete producer return during publication. The owning boundary still checks
+the request, both bundle projections, every producer artifact, presentation,
+origin and witness. The common publisher checks physical bytes before and
+after writing the root. Only that operation reuses the already-checked state;
+each later read performs its complete graph check and semantic reconstruction.
+No cache, new handle, schema successor, source lock or database rewrite is added.
+
+All seven complete archive/selection repetitions preserve **15 files /53,938
+bytes** and **11,633 selection bytes** each. Reconstruction calls fall from two
+to one; graph checking remains once. Median complete cost is **0.076039833 to
+0.042218417 seconds**. The independent old-result read still performs one graph
+check and one full reconstruction. These are small publication measurements,
+not algebra, search throughput or model-utility results.
+
+The frozen candidate passes:
+
+- complete native F/R, atlas and A1 return controls: **71.14 seconds**;
+- causal and persistent F-to-R consumers: **93.51 and 48.39 seconds**;
+- all **16 original projections /1,827,168 bytes**, preserving **266 low-rank
+  and 15,974 selected R4 original files**, without a solver: **29.98 seconds**;
+- the complete seven-repeat differential and corruption/failure controls; and
+- ordinary G0/G1: **311.75 seconds**, peak RSS **2,744,369,152 bytes**, zero swaps.
+
+An initial test-only instrumentation placement raised `NameError`; correcting
+its context-manager scope preserved every scientific assertion. The focused
+rerun and final frozen qualification both pass. Evidence remains under
+`WORK/theory-return-publication-hbNYEYWT`; its worker and watcher are closed.
+Implementation plus controls add **two executable lines**, no files:
+**560 /251,849**. Full P1-A usefulness and physical P1-R remain open.
+
+The next contraction review follows the retained native one-ring consumer.
+It still has unique supplied-data/completeness, NOCAT and independent replay
+obligations; static non-use is insufficient to remove it. Cut over concrete
+consumers to existing completion/verification/quotient owners first, preserving
+all positive, negative, origin and coverage accounting. This is not permission
+to merge independent kernels or repeat closed model/R4 experiments.

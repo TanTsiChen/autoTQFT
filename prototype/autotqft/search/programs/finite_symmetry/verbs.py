@@ -33,6 +33,10 @@ FAMILIES = {
     "a1-wzw": QUANTUM_GROUP.A1,
     "odd-metaplectic-so5": QUANTUM_GROUP.SO5,
 }
+_PROGRAM_FAMILIES = {
+    "extension": ("pointed-quadratic-z2-z4",),
+    "symmetry": ("a1-wzw", "odd-metaplectic-so5"),
+}
 
 
 def _refuse(cls, reason):
@@ -41,11 +45,15 @@ def _refuse(cls, reason):
 
 
 def _family(params, program):
-    extension = program.manifest["name"] == "extension"
-    default = "pointed-quadratic-z2-z4" if extension else "pointed-bicharacter-v4"
+    program_name = program.manifest["name"]
+    extension = program_name == "extension"
+    allowed = _PROGRAM_FAMILIES.get(program_name, FAMILIES)
+    default = next(iter(allowed))
     name = params.get("family", default)
-    if not isinstance(name, str) or name not in FAMILIES or (extension and name != default):
+    if not isinstance(name, str) or name not in allowed:
         _refuse("unsupported", "family is outside this program's constructor domain")
+    if program_name == "symmetry" and any(key in params for key in ("sketch", "root_datum", "global_form")):
+        _refuse("unsupported", "use the declared A1 level or fixed SO(5)2 parameters; general root data/global forms are not implemented")
     if "extension_group" in params:
         group = params["extension_group"]
         if not extension or not isinstance(group, str) or group.replace(" ", "").lower() != "z2xz4":
@@ -82,7 +90,7 @@ def describe(params, worker, program):
         "family": constructor.FAMILY, "family_key": name,
         "constructor_route": constructor.CONSTRUCTOR_ROUTE,
         "parameter_schema": constructor.PARAMETER_SCHEMA,
-        "supported_families": [name] if m["name"] == "extension" else list(FAMILIES),
+        "supported_families": list(_PROGRAM_FAMILIES.get(m["name"], FAMILIES)),
         "how": "Propose compact constructor parameters, or read stratum(family, start, limit) for a bounded page and select point_ordinals. Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
     }
     if m["name"] == "extension":

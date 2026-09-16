@@ -71,10 +71,11 @@ stays; delete it yourself when it is no longer evidence you want.
 | program | constructor | ask for | typical outcome |
 |---|---|---|---|
 | `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂ and untwisted S3 double | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
+| `symmetry` | the same A1 levels 1–4 and fixed SO(5)₂, without a second implementation | "Read program-symmetry, describe, propose one a1-wzw slot with parameters [{level: 1}], validate, and report the typed outcome and retained reference." | complete N/F/R plus applicable identity or explicit nonresult; general root data/global forms remain unsupported |
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
 | `free-exploration` | union plus `propose_program` | "List the programs, propose one finite-symmetry slot and validate it, then propose a new program named `<name>` into quarantine using the manifest template from describe." | a retained root plus `program-proposals/<name>/` |
-| `rings`, `symmetry`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
+| `rings`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
 
 For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
 another integer through 12. The group order is twice the rotation order.

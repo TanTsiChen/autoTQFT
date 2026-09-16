@@ -344,3 +344,40 @@ Compute and watcher are closed. The two existing implementation/test files
 remove **105 executable lines**, including repeated test setup, with no new
 owner, compatibility wrapper, schema or code-version lock. This is a complete
 input-boundary repair/contraction, not whole P1-R or broader P1-A closure.
+
+## Named symmetry entry uses the existing complete construction path
+
+The public `symmetry` program previously advertised only an unsupported sketch,
+despite the existing finite-symmetry constructors for A1 levels 1–4 and the fixed
+SO(5)₂ input. Candidate `d1be22aa` binds this named entry to the same parameter
+verbs and complete validation/identity/retention owner. It creates no second
+constructor, mathematical profile or physical symmetry claim. General root
+data, global forms and other parameters remain unsupported; a proposal alone
+does not construct or verify a category. The runtime skill now describes this
+actual bounded interface, and free exploration advertises it.
+
+All 27 worker controls pass in 5.38 seconds. All five complete public results
+pass in 87.45 seconds, peak RSS 1,369,374,720 bytes. Their full SPEC, verification
+kernel and identity kernel bytes equal the earlier results, as do complete
+category views, conventions and construction context. All five reach the actual
+lattice task and worker readers. The 65 original files /6,524,177 bytes remain
+unchanged. These are five checked inputs, not five new categories. G0/G1 passes
+in 305.38 seconds, peak RSS 2,685,403,136 bytes, zero swaps.
+
+Final candidate `c19a00ba` adds the actual-host named-entry control without
+changing that scientific source. The built DSH selector passes 58 tests with
+one optional PDF skip in 103.02 seconds, peak RSS 1,179,680,768 bytes, zero swaps.
+Its 17 actual-host cases include complete A1 retention through the named
+`symmetry` tools, correct unresolved/proposed slot accounting, worker disposal
+and the existing full-chain/numerical consumers. The model is scripted; no real
+model request or personal credential read occurs. The interactive real-model E2E plan
+is updated but not executed. Both edited skills pass their skill validator
+using an isolated local validation dependency, not a new project dependency.
+
+Work and logs remain in `WORK/theory-symmetry-entry-1wPZP3EH`; compute and watcher
+are closed. The classified executable census is now 561 files /251,656 lines
+(165 live /62,837; 395 claim-scoped /188,702; one historical /117): this usable
+entry repair adds 62 classified lines and is not physical contraction. The
+small existing scripted-model JavaScript fixture also changes and is outside
+that inventory's source selection. Broader model usefulness, receiving-owner
+acceptance and whole P1-A/P1-R remain open.

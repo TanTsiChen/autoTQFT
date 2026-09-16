@@ -12,6 +12,7 @@ const HIGH = ReasoningEffortId('high')
 const MAX = ReasoningEffortId('max')
 const CODES = (process.env.AUTOTQFT_MOCK_CODES ?? '0010,1101').split(',')
 const PARAMETERS = process.env.AUTOTQFT_MOCK_PARAMETERS ? JSON.parse(process.env.AUTOTQFT_MOCK_PARAMETERS) : null
+const PREFIX = process.env.AUTOTQFT_PROGRAM === 'symmetry' ? 'autotqft_symmetry' : 'autotqft_finite_symmetry'
 
 function toolCall(id, name, args) {
   const text = JSON.stringify(args)
@@ -49,14 +50,14 @@ class AutotqftMockAdapter extends LlmAdapter {
     if (results.length === 0) {
       yield* callBlocks([
         toolCall('mock-canary', 'autotqft_policy_canary', {}),
-        toolCall('mock-propose', 'autotqft_finite_symmetry_propose', PARAMETERS
+        toolCall('mock-propose', PREFIX + '_propose', PARAMETERS
           ? { slots: PARAMETERS.length, parameters: PARAMETERS } : { slots: CODES.length, matrix_codes: CODES }),
       ], 0)
       return
     }
     const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
     if (process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)) {
-      yield* callBlocks([toolCall('mock-validate', 'autotqft_finite_symmetry_validate', { candidate_record_id: record[0] })], 0)
+      yield* callBlocks([toolCall('mock-validate', PREFIX + '_validate', { candidate_record_id: record[0] })], 0)
       return
     }
     yield* textBlocks(`mock proposer done: ${text.slice(0, 400)}`)

@@ -42,8 +42,111 @@ def ed_frame(doc, columns):
                            quality={'tolerance': 1e-10})
 
 
+def values(record):
+    """Decode scalar/vector records; the public matrix reader requires 2D."""
+    return np.asarray(record['real'], np.float64)+1j*np.asarray(record['imaginary'], np.float64)
+
+
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_candidate_operator_matrices_match_ed_for_all_local_spaces(self):
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc = document(family, complex_action=True)
+                _, columns = linalg.eigh(dense(doc))
+                columns = columns[:, :3].astype(np.complex128)
+                columns[:, 1] = .2*columns[:, 0]+math.sqrt(.96)*columns[:, 1]
+                columns[:, 2] *= np.exp(.31j)
+                results = from_columns(doc, columns)
+                results[1].state.norm = 2.5
+                if family.startswith('spin_'):
+                    one, lower, upper = 'z', 'minus', 'plus'
+                else:
+                    one, lower, upper = ('nu', 'u', 'ud') if family == 'spinful_fermion' else ('n', 'a', 'ad')
+                words = [[(one, 0)], [(lower, 0)], [(lower, 0), (upper, 0)],
+                         [(upper, 3), (lower, 0)], [(one, 0), (one, 3)]]
+                products = [{'operators': [{'operator': name, 'factor_index': i} for name, i in word]}
+                            for word in words]
+                products[-1]['connected_split'] = 1
+                answer = measured.product_diagnostics(results, products=products, memory_bytes=MEMORY)
+                reference = obs.product_diagnostics(ed_frame(doc, columns), [3], products=products, memory_bytes=MEMORY)
+                gram = columns.conj().T @ columns
+                np.testing.assert_allclose(obs.matrix_from_record(answer['candidate_gram_matrix']), gram, atol=3e-12)
+                c = obs.matrix_from_record(answer['orthonormal_frame_coefficients'])
+                normalized = ed_frame(doc, columns @ c)
+                orthogonal = obs.product_diagnostics(normalized, [3], products=products, memory_bytes=MEMORY)
+                for row, exact, ortho in zip(answer['products'], reference['products'], orthogonal['products']):
+                    np.testing.assert_allclose(obs.matrix_from_record(row['candidate_matrix']),
+                        obs.matrix_from_record(exact['prefixes'][0]['projected_matrix']), atol=3e-12)
+                    np.testing.assert_allclose(obs.matrix_from_record(row['orthonormal_span_matrix']),
+                        obs.matrix_from_record(ortho['prefixes'][0]['projected_matrix']), atol=3e-12)
+                self.assertAlmostEqual(values(answer['products'][-1]['connected_over_span']).item(),
+                    values(orthogonal['products'][-1]['prefixes'][0]['connected_over_subspace']).item(), places=11)
+                self.assertEqual(results[1].state.norm, 2.5)
+
+    def test_off_diagonal_local_contrast_and_dependent_candidates(self):
+        doc = document('spin_half')
+        product = np.eye(16, dtype=np.float64)[:, [0, 15]]
+        cats = product @ (np.array([[1., 1.], [1., -1.]])/math.sqrt(2))
+        words = [{'operators': [{'factor_index': 0, 'operator': 'z'}]}]
+        a = measured.product_diagnostics(from_columns(doc, product), products=words, memory_bytes=MEMORY)
+        b = measured.product_diagnostics(from_columns(doc, cats), products=words, memory_bytes=MEMORY)
+        row = b['products'][0]
+        np.testing.assert_allclose(values(row['candidate_expectations']), 0, atol=1e-14)
+        self.assertAlmostEqual(row['scalar_deviation_frobenius'], math.sqrt(.5), places=12)
+        self.assertAlmostEqual(row['scalar_deviation_frobenius'], a['products'][0]['scalar_deviation_frobenius'], places=12)
+        trial = from_columns(doc, product[:, :1])[0]
+        unresolved = measured.product_diagnostics([trial, trial], products=words, memory_bytes=MEMORY)
+        self.assertEqual(unresolved['status'], 'candidate_span_unresolved')
+        self.assertIsNone(unresolved['products'][0]['mean_over_span'])
+        np.testing.assert_allclose(obs.matrix_from_record(unresolved['products'][0]['candidate_matrix']), .5, atol=1e-14)
+        fermion = from_columns(document('spinless_fermion'), np.eye(16, dtype=np.float64)[:, :1])
+        word = [{'operators': [{'factor_index': 0, 'operator': 'a'}, {'factor_index': 0, 'operator': 'ad'}],
+                 'connected_split': 1}]
+        contrast = measured.product_diagnostics(fermion, products=word, memory_bytes=MEMORY)['products'][0]
+        self.assertAlmostEqual(values(contrast['connected_over_span']).item(), 1., places=12)
+
+    def test_candidate_operator_progress_cost_and_no_dense_ket(self):
+        from tenpy.networks.mps import MPS, MPSEnvironment
+        results = from_columns(document('spin_half'), np.eye(16, dtype=np.float64)[:, [0, 15]])
+        word = [{'factor_index': i, 'operator': 'x'} for i in range(4)]
+        events = []
+        with patch.object(MPS, 'overlap', side_effect=RuntimeError('controlled Gram failure')):
+            with self.assertRaises(RuntimeError):
+                measured.product_diagnostics(results, products=[{'operators': word}],
+                    memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['mps_gram_start', 'mps_gram_failure'])
+        events = []
+        with patch.object(MPSEnvironment, 'expectation_value_term', side_effect=RuntimeError('controlled failure')):
+            with self.assertRaises(RuntimeError):
+                mps.operator_matrix(results, word, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['mps_operator_start', 'mps_operator_failure'])
+        with patch.object(MPSEnvironment, '__init__', side_effect=AssertionError('Plan before contraction')):
+            with self.assertRaises(ReferenceUnavailable):
+                mps.operator_matrix(results, word, memory_bytes=1000)
+        native = MPS.get_theta
+        def bounded(state, i, n=2, **kwargs):
+            if n > 2:
+                raise AssertionError('No full ket in native string transitions.')
+            return native(state, i, n=n, **kwargs)
+        def broken_observer(event):
+            raise RuntimeError('passive observer')
+        ordinary, _ = mps.operator_matrix(results, word, memory_bytes=MEMORY)
+        with patch.object(MPS, 'get_theta', bounded):
+            observed, _ = mps.operator_matrix(results, word, memory_bytes=MEMORY, observer=broken_observer)
+        np.testing.assert_array_equal(ordinary, observed)
+        np.testing.assert_allclose(ordinary, [[0., 1/16], [1/16, 0.]], atol=1e-14)
+        products = [{'operators': word}]
+        ordinary = measured.product_diagnostics(results, products=products, memory_bytes=MEMORY)
+        observed = measured.product_diagnostics(results, products=products, memory_bytes=MEMORY,
+                                                observer=broken_observer)
+        self.assertEqual(ordinary, observed)
+        events = []
+        measured.product_diagnostics(results, products=products, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual([e['completed'] for e in events if e['phase'] == 'mps_gram_progress'], [1, 2, 3, 4])
+        from autotqft.realization.numerical_program import progress_event
+        self.assertTrue(all(progress_event(e) == e for e in events))
+
     def test_physical_regions_match_full_ed_for_all_seven_local_spaces(self):
         for family in FAMILIES:
             with self.subTest(family=family):
@@ -285,6 +388,24 @@ class MPSObservableControls(unittest.TestCase):
         doc, charges = model_for('spinless_fermion', complex_hopping=True)
         result = mps.solve(doc, options=OPTIONS, sector={'charges': charges, 'label': [1]}, memory_bytes=MEMORY)
         vector = ket(result.state)
+        # Charge-changing factors have zero expectation, but their neutral
+        # ordered product need not. Keep this true for native cross states.
+        other = mps.solve(doc, options=OPTIONS, sector={'charges': charges, 'label': [1]},
+                          memory_bytes=MEMORY, seed=3)
+        columns = np.column_stack([vector, ket(other.state)])
+        products = [{'operators': [{'factor_index': 0, 'operator': 'a'},
+                                  {'factor_index': 0, 'operator': 'ad'}], 'connected_split': 1},
+                    {'operators': [{'factor_index': 2, 'operator': 'ad'},
+                                   {'factor_index': 0, 'operator': 'a'}]},
+                    {'operators': [{'factor_index': 0, 'operator': 'a'}]}]
+        matrix = measured.product_diagnostics([result, other], products=products, memory_bytes=MEMORY)
+        reference = obs.product_diagnostics(ed_frame(doc, columns), [2], products=products, memory_bytes=MEMORY)
+        for actual, exact in zip(matrix['products'], reference['products']):
+            np.testing.assert_allclose(obs.matrix_from_record(actual['candidate_matrix']),
+                obs.matrix_from_record(exact['prefixes'][0]['projected_matrix']), atol=2e-12)
+        np.testing.assert_allclose(values(matrix['products'][0]['connected_per_candidate']),
+            np.diag(obs.matrix_from_record(matrix['products'][0]['candidate_matrix'])), atol=2e-12)
+        np.testing.assert_array_equal(obs.matrix_from_record(matrix['products'][2]['candidate_matrix']), 0.)
         answer = measured.entanglement(result, regions=[[0, 2]], memory_bytes=MEMORY)
         expected = obs.schmidt_data(obs.subsystem_columns(result.model, vector[:, None], [0, 2])[:, :, 0], tolerance=1e-9)
         self.assertAlmostEqual(answer['regions'][0]['entropy_nats'], expected['entropy_nats'], places=12)
@@ -336,6 +457,9 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             numerical.prepare_task(source, root/'input', policy)
             worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
             call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
+            space = next(iter(interpret(worker.numerical_session.document).spaces.values()))
+            z = next(name for name in space.definitions if np.array_equal(
+                np.asarray(space.matrix(name), np.float64), np.diag([.5, -.5])))
             selected = call('plan', method='dmrg', mps_options=OPTIONS, seed=0)
             run = call('run', plan=selected['plan'])
             self.assertEqual(run['status'], 'computed')
@@ -343,6 +467,10 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             self.assertEqual(call('run', plan=other['plan'])['status'], 'computed')
             candidates = [selected['plan'], other['plan']]
             base = {'plan': selected['plan'], 'memory_bytes': MEMORY, 'reason': 'Qualify a finite physical MPS measurement.'}
+            transitions = call('measure', **base, kind='products', candidate_plans=candidates,
+                products=[{'operators': [{'factor_index': 0, 'operator': z}, {'factor_index': 2, 'operator': z}],
+                           'connected_split': 1}])
+            self.assertEqual(transitions['status'], 'computed')
             for kind, args in [('entanglement', {'regions': [[0, 2]]}),
                                ('tee', {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'})]:
                 self.assertEqual(call('measure', **base, kind=kind, **args)['status'], 'computed')
@@ -370,6 +498,10 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]], framing='same identity')
             with patch.object(mps, 'solve', side_effect=AssertionError('Completed measurements do not rerun DMRG')):
                 self.assertEqual(restored.dispatch('numerical-study.measure', args)['status'], 'computed')
+                historical = restored.dispatch('numerical-study.measure', dict(
+                    base, plan=args['plan'], kind='products', candidate_plans=args['candidate_plans'],
+                    products=[{'operators': [{'factor_index': 0, 'operator': z}]}]))
+                self.assertEqual(historical['status'], 'computed')
             restored.dispatch('numerical-study.analyze', {'observations': 'Original candidates and MES reused.', 'limitations': 'No new states.', 'next_questions': 'None for this control.'})
             restored.checkpoint()
             reopen_numerical(restored.run_root, restored.numerical_session.document)

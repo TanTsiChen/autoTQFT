@@ -141,7 +141,7 @@ def _check_sector(state, sector):
         raise ValueError('The MPS physical charge differs from the explicitly requested sector.')
 
 
-def compile_mpo(document, *, memory_bytes, charges=None, observer=None):
+def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogonal_projection=False):
     """Return checked local products and their finite, untruncated native MPO.
 
     All geometry, winding, operator order and JW strings are already explicit
@@ -149,7 +149,8 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None):
     sum/product convention as ED, after exact conservation checks. Native sites
     preserve the physical basis order and add no grading. A periodic physical
     Hamiltonian still has a finite open MPS; its
-    boundary-crossing interactions remain in the MPO.
+    boundary-crossing interactions remain in the MPO. For explicit orthogonal
+    projection only, the MPO includes the recorded scalar energy shift below.
     """
     from tenpy.models.lattice import TrivialLattice
     from tenpy.models.model import MPOModel
@@ -172,6 +173,32 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None):
                 term.append((name, i))
             terms.append(term or [('Id', 0)])
             strengths.append(coefficient)
+        # Native orthogonal DMRG diagonalizes P H P. Excluded directions have
+        # eigenvalue zero, so the allowed spectrum must be strictly negative,
+        # for both native dense and Lanczos local solves. Shift the MPO before
+        # projection, never the physical document or a returned physical energy.
+        products.projection_energy_shift = 0.0
+        products.projection_norm_upper_estimate = None
+        if orthogonal_projection:
+            # Frobenius bounds grow even for Pauli/JW parity strings. Induced
+            # norms keep these signed-permutation factors at norm one and
+            # avoid an unnecessarily huge energy shift.
+            bound = 0.0
+            for coefficient, factors in products.terms:
+                term = abs(coefficient)
+                for _, matrix in factors:
+                    term *= min(float(np.linalg.norm(matrix, 'fro')),
+                        math.sqrt(float(np.linalg.norm(matrix, 1)))*
+                        math.sqrt(float(np.linalg.norm(matrix, np.inf))))
+                bound += term
+            products.projection_norm_upper_estimate = bound
+            # Preserve the physical energy scale also when ||H|| << 1. An
+            # absolute unit-sized floor would destroy small energy splittings.
+            products.projection_energy_shift = -2*bound if bound else -1.0
+            if not math.isfinite(products.projection_energy_shift):
+                raise FloatingPointError('Nonfinite orthogonal-projection energy shift.')
+            terms.append([('Id', 0)])
+            strengths.append(products.projection_energy_shift)
         # Keep the exact zero Hamiltonian representable as well.
         if not terms:
             terms, strengths = [[('Id', 0)]], [0.0]
@@ -246,7 +273,7 @@ def _sector(sector, options):
     return sector
 
 
-def _storage_estimate(products, native, options, initial, sector):
+def _storage_estimate(products, native, options, initial, sector, orthogonal_to=()):
     """Count the supported native workspaces from physical/MPO/bond dimensions.
 
     Dense bond counts bound unknown charge populations. They are deliberately
@@ -290,6 +317,20 @@ def _storage_estimate(products, native, options, initial, sector):
         bonds[i] = min(bonds[i], dimensions[i]*bonds[i+1])
     mpo_bonds = list(map(int, native.H_MPO.chi))
     item = products.dtype.itemsize
+    constraint_bytes = constraint_envs = 0
+    constraint_bonds = []
+    for result in orthogonal_to:
+        if (not isinstance(result, MPSResult) or result.model.document != products.model.document or
+                result.diagnostics.get('sector') != sector):
+            raise ValueError('Orthogonality constraints require the identical physical model and native sector.')
+        _check_state(result.state, products.model, real=products.dtype.kind == 'f')
+        _check_sector(result.state, sector)
+        # Preserve originals and give the native engine independent copies.
+        constraint_bytes += 2*state_bytes(result.state)
+        constraint_bytes += result.diagnostics.get('resource_estimate', {}).get('native_statistics_bytes', 0)
+        other_bonds = [1]+list(map(int, result.state.chi))+[1]
+        constraint_bonds.append(other_bonds)
+        constraint_envs += 2*item*sum(b*c for b, c in zip(bonds, other_bonds))
     mps_bytes = item*sum(d*bonds[i]*bonds[i+1] for i, d in enumerate(dimensions))
     schmidt = 8*sum(bonds) + (item*sum(b*b for b in bonds) if mixer else 0)
     mpo_bytes = sum(_tensor_bytes(native.H_MPO.get_W(i)) for i in range(len(dimensions)))
@@ -319,22 +360,31 @@ def _storage_estimate(products, native, options, initial, sector):
         decomposition = item*(5*n+6*rank*rank)+8*(8*rank*rank+10*rank)
         if mixer:
             decomposition = max(decomposition, 12*item*(left*left+right*right)+contraction)
+        # Contract each reference into the local frame, native Gram-Schmidt,
+        # and P H P application. Dense projection also retains its projector.
+        reference_theta = max((4*item*dimensions[i]*dimensions[i+1]*
+            (other[i]*other[i+2]+bonds[i]*other[i+2]+bonds[i]*bonds[i+2])
+            for other in constraint_bonds), default=0)
+        projection = (4*item*n*len(orthogonal_to) + reference_theta +
+                      (4*item*dense_n*dense_n if orthogonal_to else 0))
         local.append({'sites': [i, i+1], 'dimension_upper_bound': n,
             'effective_action_bytes': heff, 'lanczos_bytes': lanczos,
             'dense_local_bytes': dense, 'decomposition_bytes': decomposition,
-            'peak_bytes': heff+max(lanczos, dense, decomposition)})
+            'orthogonal_projection_bytes': projection,
+            'peak_bytes': heff+projection+max(lanczos, dense, decomposition)})
     # Native update/sweep histories remain resident through serialization.
     checks = options['N_sweeps_check']
     if type(checks) is not int or checks < 1:
         raise ValueError('N_sweeps_check must be a positive integer.')
     stats = 4096*(len(dimensions)-1)*(options['max_sweeps']+checks+1)
     local_peak = max(row['peak_bytes'] for row in local)
-    resident = products.compiler_storage_bytes+mpo_bytes+mps_bytes+schmidt+environments+retained+stats
+    resident = (products.compiler_storage_bytes+mpo_bytes+mps_bytes+schmidt+environments+retained+stats+
+                constraint_bytes+constraint_envs)
     # Prefix spectra, norm/overlap contraction, final energy and HDF5 streaming.
     # Arbitrary-region RDMs, TEE/MES/S/T or H^2 variance need a separate request.
     measurement = max(3*mps_bytes+schmidt, 4*item*max(b*b for b in bonds)*max(dimensions)**2)
     runtime = RUNTIME_ALLOWANCE_BYTES
-    before_allowance = max(products.mpo_compile_peak_bytes+retained,
+    before_allowance = max(products.mpo_compile_peak_bytes+retained+constraint_bytes,
                            runtime+resident+max(local_peak, measurement))
     headroom = (before_allowance+3)//4
     return {'estimated_peak_bytes': before_allowance+headroom,
@@ -344,20 +394,23 @@ def _storage_estimate(products, native, options, initial, sector):
         'mpo_bytes': mpo_bytes, 'mps_bytes_upper_bound': mps_bytes,
         'schmidt_bytes_upper_bound': schmidt, 'environment_bytes_upper_bound': environments,
         'retained_initial_bytes': retained, 'native_statistics_bytes': stats,
+        'orthogonal_state_count': len(orthogonal_to), 'orthogonal_state_bytes': constraint_bytes,
+        'orthogonal_environment_bytes': constraint_envs,
         'local_solve_peak_bytes': local_peak, 'result_workspace_bytes': measurement,
         'bond_dimensions_upper_bound': bonds, 'mpo_bond_dimensions': mpo_bonds,
         'local_workspaces': local, 'scalar_dtype': products.dtype.name,
         'planned_bond_cap': cap, 'lanczos_cached_vectors': min(steps, cache),
-        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start, final energy/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Additional states/measurements require their own allocation.'}
+        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start and explicit orthogonality references, final energy/overlaps/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Additional states/measurements require their own allocation.'}
 
 
-def storage_estimate(document, *, options, memory_bytes, sector=None, initial=None, observer=None):
+def storage_estimate(document, *, options, memory_bytes, sector=None, initial=None, observer=None, orthogonal_to=()):
     """Plan one finite MPS experiment without running sweeps or allocating a ket."""
     options = _options(options)
     sector = _sector(sector, options)
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
-        charges=None if sector is None else sector['charges'], observer=observer)
-    return _storage_estimate(products, native, options, initial, sector)
+        charges=None if sector is None else sector['charges'], observer=observer,
+        orthogonal_projection=bool(orthogonal_to))
+    return _storage_estimate(products, native, options, initial, sector, orthogonal_to)
 
 
 def measurement_estimate(result, *, memory_bytes, operands=None, other=None):
@@ -412,6 +465,62 @@ def _check_state(state, model, *, real=False):
             raise FloatingPointError('Nonfinite Schmidt values.')
     if not math.isfinite(state.norm) or state.norm <= 0:
         raise FloatingPointError('Invalid retained MPS norm.')
+
+
+def operator_matrix(results, operands, *, memory_bytes, observer=None):
+    """Normalized <candidate_i|word|candidate_j> from native environments.
+
+    Compile the full ordered physical word once, including its JW strings and
+    repeated sites. No intermediate projection or full ket is constructed.
+    The current route requires identical native sectors; charge-changing terms
+    have zero matrix elements within that sector, including off-diagonal ones.
+    """
+    from tenpy.networks.mps import MPSEnvironment
+
+    if not results or any(r.model.document != results[0].model.document or
+            r.diagnostics.get('sector') != results[0].diagnostics.get('sector') for r in results):
+        raise ValueError('Operator matrices require candidates of the same physical model and native sector.')
+    for r in results:
+        require_double_dtype(r.state.dtype, 'MPS operator-matrix candidate')
+    products = compile_local_products(product_document(results[0].model, operands), memory_bytes=memory_bytes)
+    terms = list(_neutral_products(products, results[0].state.sites))
+    dtype = np.result_type(products.dtype, *(r.state.dtype for r in results))
+    resident = sum(state_bytes(r.state) for r in results)
+    bond = max(max(r.state.chi) for r in results)
+    dimension = max(site.dim for site in results[0].state.sites)
+    compiler = max(products.compilation_peak[0]-128*2**20,
+                   getattr(products, 'charge_component_bytes', 0))
+    q = len(results)
+    workspace = 4*dtype.itemsize*int(bond)**2*int(dimension)**2+2*resident+8*dtype.itemsize*q*q
+    peak = RUNTIME_ALLOWANCE_BYTES+resident+compiler+workspace
+    cost = {'estimated_peak_bytes': (5*peak+3)//4, 'retained_state_bytes': resident,
+            'compiler_workspace_bytes': compiler, 'contraction_workspace_bytes': workspace,
+            'scalar_dtype': dtype.name,
+            'scope': 'One compiled physical word and sequential native MPS cross environments; no full ket or intermediate subspace projection.'}
+    if cost['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('Native MPS operator matrix exceeds the measurement allocation.')
+    started = time.monotonic()
+    _emit(observer, 'mps_operator_start', total=q*q)
+    try:
+        norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
+        if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+            raise FloatingPointError('Invalid MPS operator-matrix normalization.')
+        matrix = np.empty((q, q), dtype=dtype)
+        for i, bra in enumerate(results):
+            for j, ket in enumerate(results):
+                env = MPSEnvironment(bra.state, ket.state)
+                value = sum(coefficient*(env.expectation_value_term(term, autoJW=False)
+                    if term else env.full_contraction(0)) for coefficient, term in terms)
+                matrix[i, j] = value/math.sqrt(norms[i]*norms[j])
+                _emit(observer, 'mps_operator_progress', completed=i*q+j+1, total=q*q)
+        if not np.all(np.isfinite(matrix)):
+            raise FloatingPointError('Nonfinite MPS operator matrix.')
+    except Exception:
+        _emit(observer, 'mps_operator_failure', elapsed_seconds=time.monotonic()-started)
+        raise
+    _emit(observer, 'mps_operator_return', completed=q*q, total=q*q,
+          elapsed_seconds=time.monotonic()-started)
+    return matrix, cost
 
 
 @dataclass
@@ -671,7 +780,7 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
         'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
 
 
-def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None):
+def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None, orthogonal_to=()):
     """One explicit finite DMRG experiment using native TeNPy options.
 
     Require a bond cap and sweep allocation. Native precision tolerances remain
@@ -681,6 +790,9 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     Otherwise the recorded seed generates normalized real product amplitudes,
     or one exact basis product in the requested diagonal-charge sector. Sector
     charges/labels have the same definition as ED and are enforced natively.
+    ``orthogonal_to`` supplies explicit retained same-model/sector MPS to the
+    native engine. Approximate references and finite bonds can bias the result;
+    this is not a lowest-index or ground-manifold completeness certificate.
 
     ``memory_bytes`` is a planning allocation, never a task kill threshold.
     Complete-path and native RAM estimates are returned as diagnostics; the
@@ -692,8 +804,9 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     options = _options(options)
     sector = _sector(sector, options)
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
-        charges=None if sector is None else sector['charges'], observer=observer)
-    cost = _storage_estimate(products, native, options, initial, sector)
+        charges=None if sector is None else sector['charges'], observer=observer,
+        orthogonal_projection=bool(orthogonal_to))
+    cost = _storage_estimate(products, native, options, initial, sector, orthogonal_to)
     _emit(observer, 'dmrg_resource_estimate', **cost)
     if len(products.dimensions) < 3:
         raise ValueError('This native two-site sweep needs at least three physical factors; use ED below that.')
@@ -735,13 +848,17 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     start = time.monotonic()
     _emit(observer, 'dmrg_initialize_start', dimension=products.model.dimension, options=deepcopy(options))
     try:
-        engine = TwoSiteDMRGEngine(state, native, options)
+        constraints = [r.state.copy() for r in orthogonal_to]
+        engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
         estimate = float(engine.estimate_RAM(mem_saving_factor=1.0))
         _emit(observer, 'dmrg_initialize_return', native_ram_estimate_MB=estimate)
 
         def progress(current):
             # Native checkpoint events are between sweeps. Observation is passive.
-            _emit(observer, 'dmrg_sweep', **{k: v[-1] for k, v in current.sweep_stats.items() if v})
+            values = {k: v[-1] for k, v in current.sweep_stats.items() if v}
+            if 'E' in values:
+                values['E'] -= products.projection_energy_shift
+            _emit(observer, 'dmrg_sweep', **values)
 
         engine.checkpoint.connect(progress)
         _emit(observer, 'dmrg_solve_start')
@@ -749,7 +866,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
         progress(engine)
         _check_state(state, products.model, real=products.dtype.kind == 'f')
         _check_sector(state, sector)
-        energy = native.H_MPO.expectation_value(state)
+        shift = products.projection_energy_shift
+        energy = native.H_MPO.expectation_value(state)-shift
         if not np.isfinite(energy) or abs(np.imag(energy)) > 1e-10*max(1., abs(energy)):
             raise FloatingPointError('Invalid Hermitian MPS energy expectation.')
         diagnostics = {'backend': 'TeNPy TwoSiteDMRGEngine',
@@ -766,10 +884,28 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'options': engine.options.as_dict(), 'sweep_stats': deepcopy(engine.sweep_stats),
             'update_stats': deepcopy(engine.update_stats),
             'native_sweep_stable': bool(engine.is_converged()),
-            'native_local_energy': float(np.real(native_energy)),
+            'native_local_energy': float(np.real(native_energy))-shift,
+            'projection_energy_shift': shift,
+            'projection_norm_upper_estimate': products.projection_norm_upper_estimate,
+            'sweep_energy_convention': 'native shifted MPO' if constraints else 'physical Hamiltonian',
             'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
             'elapsed_seconds': time.monotonic()-start,
             'scope': 'One variational MPS. Sweep stability does not certify its ground-state or observable accuracy.'}
+        if constraints:
+            from autotqft.realization.observables import matrix_record
+            result = MPSResult(products.model, state, float(np.real(energy)), diagnostics)
+            _emit(observer, 'dmrg_orthogonality_start', total=len(constraints))
+            overlaps = []
+            for i, reference in enumerate(orthogonal_to):
+                overlaps.append(result.overlap(reference))
+                _emit(observer, 'dmrg_orthogonality_progress', completed=i+1, total=len(constraints))
+            diagnostics['orthogonality'] = {'reference_count': len(constraints),
+                'reference_energies': [r.energy for r in orthogonal_to],
+                'normalized_overlaps': matrix_record(np.asarray(overlaps)[:, None]),
+                'maximum_absolute_overlap': float(max(abs(x) for x in overlaps)),
+                'scope': 'Overlap with explicit variational references, not an eigenvalue index, gap or complete manifold. Inaccurate references may exclude physical low-energy components.'}
+            _emit(observer, 'dmrg_orthogonality_return', completed=len(constraints), total=len(constraints))
+        diagnostics['elapsed_seconds'] = time.monotonic()-start
     except Exception as exc:
         _emit(observer, 'dmrg_failure', reason=str(exc), elapsed_seconds=time.monotonic()-start)
         raise

@@ -1135,6 +1135,13 @@ method/scale/stopping choices remain with the numerical research role.
 This closes the bounded basic ED/DMRG method and research-tool qualification
 locally. Full-chain has accepted the basic `5d2532e8` increment at `e63da693`
 and separately received the finite MPS measurement increment `ab399411`.
+The [candidate-operation receiving](docs/reports/fullchain-mps-candidate-receiving-2026-09-17.md)
+also accepts `b67e7961` and `e8700593`: full candidate operator matrices and
+explicit native orthogonality constraints with original frozen reference inputs.
+All 356 actual focused tests, original 13-run reopening, public matrix feedback
+and frozen-source G0/G1 pass. No receiving solve is repeated. Candidate
+completeness, eigenvalue indices and physical phase claims retain their original
+limits. Subsequent numerical benchmark development remains with its owner.
 Publication remains separate. Literal
 paper-size reproduction is not a release prerequisite.
 

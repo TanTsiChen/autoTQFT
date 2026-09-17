@@ -532,11 +532,15 @@ Complete ribbon proof and a favorable candidate remain optional outcomes.
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
 Execute P0-1, the public-input receiving relevant to the next inquiry, then
-repeat **P1-1 -> P1-3 -> P1-2**, with P1-4 at complete boundaries. Review numerical
+execute the next allocation as **P1-1 -> P1-2 -> P1-3**, with P1-4 at its complete
+boundary. Prior criticism informs method revision and use in the fresh inquiry;
+the next independent results feed subsequent iterations. Review numerical
 deliveries there without serializing construction behind another method release.
-The committed numerical `b67e7961` candidate-operator increment has completed
-read-only review; qualify its combined public consumers and original research
-records next. Later uncommitted constrained-MPS work remains with its owner.
+The committed numerical `b67e7961` candidate-operator and `e8700593`
+constrained-MPS increments pass [combined receiving](reports/fullchain-mps-candidate-receiving-2026-09-17.md),
+including original jobs, candidate-matrix feedback and ordinary G0/G1.
+Continue the next construction allocation. Later numerical benchmark research remains
+with its owner and does not serialize construction research.
 The lattice proposer may choose exact constructions, interacting mechanisms,
 analytic work, a numerical hypothesis or another justified approach. Complete
 analytic TQFT proof is not a submission gate. Use existing recall/read and

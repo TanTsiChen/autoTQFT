@@ -120,14 +120,39 @@ new native settings. It copies the completed state and preserves the original.
 It does not resume a partial sweep or continue an environment cache. Use a
 fresh `seed` in a separate plan when an independent product start is informative.
 
-For MPS, `measure` accepts `products` (ordered local/string expectations),
-`entanglement` (all chain prefixes, no arbitrary region selection), or
-`mps_comparison` with `other_plan`, `energy_tolerance` and
-`observable_tolerance`. A comparison may also select `products`. Omit `qs`:
-these are individual variational states, not ED prefixes. Comparisons retain
-energy differences, normalized overlap, fidelity and selected-observable
-changes; disagreement is evidence to investigate, and agreement is not a
-global-ground-state certificate.
+`plan.orthogonal_plans` optionally supplies current or historical MPS of the
+identical physical model and native sector as explicit orthogonality references.
+These are frozen job inputs, separately from an optional `initial_plan`.
+The native engine projects against them; a recorded scalar energy shift keeps
+excluded zero modes above the allowed spectrum for dense and Lanczos local
+solves. Reported physical energies and progress undo that shift. Raw native
+sweep statistics retain their documented shifted convention. Costs include all
+references and overlap environments. Final normalized overlaps are diagnostics,
+not proof of an eigenvalue index or complete low-energy manifold: inaccurate
+references can bias an otherwise well-converged constrained result.
+
+For MPS, `measure` accepts ordinary `products`, `entanglement` (all chain
+prefixes or explicit physical `regions`), and `mps_comparison` with
+`other_plan`, `energy_tolerance` and `observable_tolerance`. A comparison may
+also select `products`. Omit ED `qs`. Adding ordered `candidate_plans` to
+`products` measures all transition matrix elements, the actual candidate Gram
+metric and scalar deviations within a resolved span. `connected_split` then
+measures the complete physical product and its factors; intermediate
+subspace projections are not inserted. Dependent candidates retain raw
+matrices without an invented full-rank ensemble. The first candidate must be
+`plan`, and all candidates must share a physical model and native sector.
+
+Separate finite MPS routes also support `tee` with three disjoint physical
+regions and a KP/LW `construction`; `mes` with one region, `mes_options` and
+explicit `candidate_plans`; and conditional `modular_s`/`mapping_class` using
+retained MES bases or an explicitly justified physical circuit. A torus-cut
+`boundary_cycle` is needed for later MES interferometry. The current gate
+route requires contiguous, parity-even, native-charge-preserving unitaries;
+general adiabatic MPS transport is unavailable. Region rearrangement and
+candidate sums can increase bonds; memory estimates include this added work.
+These tools retain finite-state, candidate-span, geometry and operation
+limitations. Their availability does not establish complete ground-space
+coverage, observable convergence or a physical modular interpretation.
 
 For a small-system ED/DMRG comparison, use `kind: "ed_overlap"` with an MPS
 `plan`, an ED `other_plan`, and explicit ED prefix counts `qs`. It returns

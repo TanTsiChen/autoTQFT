@@ -1352,11 +1352,11 @@ product_nonunits = Solve.Presolve.sp_from_terms(
 @assert isempty(Solve.Presolve.presolve(
     [product_nonunits]; units = Set([1]))[2])
 @assert iszero(only(Solve.Witness._trace_candidates(
-    localized_zero, 3, Set([1]))))
+    Solve.Witness._sp_to_lpoly(localized_zero), 3, Set([1]))))
 @assert isempty(Solve.Witness._trace_candidates(
-    powered_nonunit, 3, Set([1])))
+    Solve.Witness._sp_to_lpoly(powered_nonunit), 3, Set([1])))
 @assert isempty(Solve.Witness._trace_candidates(
-    product_nonunits, 3, Set([1])))
+    Solve.Witness._sp_to_lpoly(product_nonunits), 3, Set([1])))
 
 localized_zero_laurent = Solve.Witness.LPoly{Q}(
     4, Dict{Solve.Witness.LMono,Q}(
@@ -2477,6 +2477,22 @@ try
         @assert toric_checks[check] === true
     end
     @assert toric_checks["trace_denominator_clear_boundaries"] >= 1
+
+    # Both complete witness routes share sparse trace replay, not the
+    # presolver. Progress is observable and has no effect on the proof.
+    toric_progress = Any[]
+    observed_toric = Solve.Witness.replay_pentagon(
+        toric_path, labels, unit, Nc;
+        progress = (event, details) -> push!(toric_progress, (event, details)))
+    @assert observed_toric["checks"] == toric_checks
+    @assert Solve.Witness.replay_pentagon(
+        toric_path, labels, unit, Nc;
+        progress = (_args...) -> error("broken toric replay observer")) == observed_toric
+    for event in ("trace_replay_start", "trace_replay_progress", "trace_replay_done")
+        @assert event in first.(toric_progress)
+    end
+    completed_trace = last(filter(row -> first(row) == "trace_replay_progress", toric_progress))[2]
+    @assert completed_trace.completed == completed_trace.total == length(toric_doc["context"]["trace"])
 
     # The cached proposer document is not trusted: changing even one analysis
     # field is rejected by the independent reconstruction.

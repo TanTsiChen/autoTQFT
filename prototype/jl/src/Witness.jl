@@ -3958,101 +3958,6 @@ function _replay_empty_laurent(doc, gens::Vector{LPoly{Rational{BigInt}}};
     out(checks["cofactor_identity_bub_s"])
 end
 
-_spterm(nv::Int, e::Vector{Int}, c::T) where {T} =
-    iszero(c) ? spzero(T, nv) : SPoly{T}(nv, Dict{Vector{Int},T}(copy(e) => c))
-
-function _lpow(p::SPoly{T}, n::Int) where {T}
-    n >= 0 || error("negative polynomial power in localized trace replay")
-    out = spconst(p.nv, one(T))
-    base = p
-    k = n
-    while k > 0
-        isodd(k) && (out *= base)
-        k >>= 1
-        k > 0 && (base *= base)
-    end
-    out
-end
-
-"""All mathematically admissible expressions `x_i = q` exposed by one current generator under
-the presolve rules.  Engineering guards and greedy order are deliberately absent: replay
-checks the exact transformation, not the proposal strategy."""
-function _trace_candidates(p::SPoly{T}, i::Int, units::Set{Int}) where {T}
-    ts = collect(p.terms)
-    out = SPoly{T}[]
-    # Rule 0: c*x_i*u = 0, with u supported only on independently known
-    # units, gives x_i = 0 in the localization.  A power of x_i or a second
-    # nonunit factor is not an admissible trace step.
-    if length(ts) == 1
-        e, _ = only(ts)
-        if e[i] == 1 &&
-           all(v == i || e[v] == 0 || v in units for v in eachindex(e))
-            push!(out, spzero(T, p.nv))
-        end
-    end
-    # Rule 1: c*x_i + rest = 0, with x_i absent from rest.
-    for (j, (e, c)) in enumerate(ts)
-        (e[i] == 1 && count(!iszero, e) == 1) || continue
-        all(k == j || ts[k][1][i] == 0 for k in eachindex(ts)) || continue
-        rest = spzero(T, p.nv)
-        for (k, (er, cr)) in enumerate(ts)
-            k == j || (rest += _spterm(p.nv, er, cr))
-        end
-        push!(out, spconst(p.nv, -inv(c)) * rest)
-    end
-    # Rule 2: c1*x_i*u + c2*v = 0, with u a Laurent monomial in M1 units.
-    if length(ts) == 2
-        for j in 1:2
-            e1, c1 = ts[j]; e2, c2 = ts[3 - j]
-            (e1[i] == 1 && e2[i] == 0) || continue
-            all(v == i || e1[v] == 0 || v in units for v in eachindex(e1)) || continue
-            er = e2 .- e1
-            er[i] += 1
-            push!(out, _spterm(p.nv, er, -c2 / c1))
-        end
-    end
-    unique(out)
-end
-
-"Exact Laurent substitution x_i := q; a negative occurrence of x_i is not an admissible step."
-function _lsubst(p::SPoly{T}, i::Int, q::SPoly{T}) where {T}
-    out = spzero(T, p.nv)
-    for (e, c) in p.terms
-        e[i] >= 0 || return nothing
-        rest = copy(e); k = rest[i]; rest[i] = 0
-        out += _spterm(p.nv, rest, c) * _lpow(q, k)
-    end
-    out
-end
-
-"Clear every negative exponent by one monomial multiplication, matching Presolve._clear_denoms."
-function _clear_laurent(p::SPoly{T}) where {T}
-    iszero(p) && return p
-    shift = zeros(Int, p.nv)
-    for e in keys(p.terms), i in eachindex(e)
-        e[i] < 0 && (shift[i] = max(shift[i], -e[i]))
-    end
-    all(iszero, shift) && return p
-    _spterm(p.nv, shift, one(T)) * p
-end
-
-function _compact(p::SPoly{T}, kept::Vector{Int}) where {T}
-    gone = setdiff(1:p.nv, kept)
-    all(all(e[i] == 0 for i in gone) for e in keys(p.terms)) || return nothing
-    d = Dict{Vector{Int},T}()
-    for (e, c) in p.terms
-        d[e[kept]] = c
-    end
-    SPoly{T}(length(kept), d)
-end
-
-function _dense_vars(p::SPoly)
-    out = Set{Int}()
-    for e in Base.keys(p.terms), i in eachindex(e)
-        e[i] == 0 || push!(out, i)
-    end
-    out
-end
 
 _lmexp(m::LMono, i::Int) = begin
     for (v, k) in m
@@ -4062,6 +3967,7 @@ _lmexp(m::LMono, i::Int) = begin
     0
 end
 
+"""All admissible exact pivot expressions, independent of proposer guards and order."""
 function _trace_candidates(p::LPoly{T}, i::Int, units::Set{Int}) where {T}
     ts = collect(p.terms)
     out = LPoly{T}[]
@@ -4926,97 +4832,20 @@ function _replay_toric_branch_pentagon(
     checks["binding_trace_denominators"] = denominators_ok
     denominators_ok || return out(false)
 
-    # Validate every proposed elimination against an independently rebuilt
-    # current generator and update only its exact occurrence component.
-    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(
-        undef, length(generators))
-    occurrence = [Set{Int}() for _ in 1:original_nvars]
-    for (generator_index, generator) in enumerate(generators)
-        if iszero(generator)
-            current[generator_index] = nothing
-        else
-            current[generator_index] = generator
-            for variable in _dense_vars(generator)
-                push!(occurrence[variable], generator_index)
-            end
-        end
-    end
+    # The same independent sparse replay owns every trace substitution.
+    # Toric-specific full-determinant and branch premises remain below.
     report(
         "trace_replay_start",
         (steps = length(trace), generators = length(generators)))
-    trace_exact = true
-    denominator_clear_boundaries = 0
-    for (trace_index, (variable, expression)) in enumerate(trace)
-        if !(1 <= variable <= original_nvars) ||
-           any(_lmexp(monomial, variable) != 0
-               for monomial in Base.keys(expression.terms))
-            trace_exact = false
-            break
-        end
-        pivot_index, normalized, normalization_valid =
-            _trace_replay_pivot!(
-                current, occurrence, variable, expression,
-                mathematical_units)
-        normalization_valid || (trace_exact = false; break)
-        normalized && (denominator_clear_boundaries += 1)
-        if pivot_index === nothing
-            trace_exact = false
-            break
-        end
-        pivot = current[pivot_index]
-        for v in _dense_vars(pivot)
-            delete!(occurrence[v], pivot_index)
-        end
-        current[pivot_index] = nothing
-        for generator_index in sort!(
-                collect(occurrence[variable]))
-            generator = current[generator_index]
-            generator === nothing && continue
-            old_variables = _dense_vars(generator)
-            substituted = _lsubst(
-                generator, variable, expression)
-            if substituted === nothing
-                trace_exact = false
-                break
-            end
-            new_variables = iszero(substituted) ?
-                            Set{Int}() :
-                            _dense_vars(substituted)
-            for v in setdiff(old_variables, new_variables)
-                delete!(occurrence[v], generator_index)
-            end
-            for v in setdiff(new_variables, old_variables)
-                push!(occurrence[v], generator_index)
-            end
-            current[generator_index] =
-                iszero(substituted) ? nothing : substituted
-        end
-        trace_exact || break
-        empty!(occurrence[variable])
-        if trace_index % 100 == 0 ||
-           trace_index == length(trace)
-            report(
-                "trace_replay_progress",
-                (completed = trace_index, total = length(trace)))
-        end
-    end
-    checks["trace_exact"] = trace_exact
-    checks["trace_denominator_clear_boundaries"] =
-        denominator_clear_boundaries
-    trace_exact || return out(false)
+    trace_replay = _replay_localized_trace(
+        generators, trace, kept, original_nvars, mathematical_units;
+        progress = (event, details) -> event == "trace_progress" &&
+            report("trace_replay_progress",
+                   (completed = details.completed, total = details.total)))
+    merge!(checks, trace_replay.checks)
+    trace_replay.generators === nothing && return out(false)
     report("trace_replay_done", (steps = length(trace),))
-
-    compact_laurent = LPoly{Rational{BigInt}}[]
-    for generator in current
-        generator === nothing && continue
-        compact_generator = _compact(
-            _clear_laurent(generator), kept)
-        compact_generator === nothing &&
-            return out(false)
-        iszero(compact_generator) ||
-            push!(compact_laurent, compact_generator)
-    end
-    compact = _lpoly_to_presolve.(compact_laurent)
+    compact = _lpoly_to_presolve.(trace_replay.generators)
     report(
         "compact_reduced_done",
         (generators = length(compact),

@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-16. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-17. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -92,8 +92,18 @@ and consistently transformed fusion injections. Object/module metrics remain
 unchanged. The low-level original basis and historical records keep their
 behavior. Full mathematics, 108 affected tests and actual public
 category/interpretation/lattice-worker/comparison receiving pass; all 14
-original roots and 182 files remain unchanged. No new physical model or
-construction-usefulness claim follows from this interface qualification.
+original roots and 182 files remain unchanged. Interface qualification alone
+does not establish construction usefulness. The subsequent
+[positive-filter S3 inquiry](docs/reports/lattice-positive-filter-research-2026-09-16.md)
+uses that input in five actual research/check/feedback roles. It develops a
+noncommuting, frustration-free deformation within a recalled quantum-double/RK
+lineage, with scoped all-orbit gap and boundary arguments. Two independent-context
+reports support their declared claims without phase assessment or general
+checker qualification. Final feedback pauses without a mechanical model
+submission or numerical candidate; its new limit-state arguments remain
+unchecked author research. Public receiving preserves all 1,939 prior files
+and matches 223 delivered selections. This closes the allocated research cycle,
+not general construction capability, a new framework or a causal yield gain.
 
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a

@@ -508,10 +508,15 @@ interpretation and research-input boundaries.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.
-Use the qualified output in the next substantive construction inquiry rather
-than repeating its metric reconstruction. Experience from the S3 and interacting
-spin-orbital lineages may be used or rejected on scientific grounds; no specific
-transfer, complete ribbon proof or favorable candidate is a required outcome.
+The [positive-filter inquiry](reports/lattice-positive-filter-research-2026-09-16.md)
+now uses the qualified output and both earlier research lineages through five
+actual roles. It retains scoped gap/boundary mechanisms and consequential
+criticism, then pauses without selecting a numerical candidate. The allocated
+cycle and its P1-4 review are closed. Next address a useful remaining microscopic
+correspondence question or consider a testable candidate; do not repeat the
+closed finite tables or metric reconstruction. Method recall and within-inquiry
+revision are not yet qualified program transfer or a causal construction gain.
+Complete ribbon proof and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
@@ -529,6 +534,9 @@ transfer, complete ribbon proof or favorable candidate is a required outcome.
 Execute P0-1, the public-input receiving relevant to the next inquiry, then
 repeat **P1-1 -> P1-3 -> P1-2**, with P1-4 at complete boundaries. Review numerical
 deliveries there without serializing construction behind another method release.
+The committed numerical `b67e7961` candidate-operator increment has completed
+read-only review; qualify its combined public consumers and original research
+records next. Later uncommitted constrained-MPS work remains with its owner.
 The lattice proposer may choose exact constructions, interacting mechanisms,
 analytic work, a numerical hypothesis or another justified approach. Complete
 analytic TQFT proof is not a submission gate. Use existing recall/read and

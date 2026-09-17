@@ -169,7 +169,29 @@ def _primary_receipt():
     )
 
 
+def direct_request_controls():
+    """Every direct route keeps its quantifier/profile/parent; no dispatch occurs."""
+    for route, fields in COMPLETION.DIRECT_REQUEST_FIELDS.items():
+        parent = _reference("direct-parent")
+        inputs = ([parent] if fields["presentation_profile"] == "complete-exact-nf-presentation@v1"
+                  else [parent, _reference("direct-second-input")])
+        arguments = dict(fields, solver_route_profile=route, input_artifacts=inputs,
+                         exact_coordinate_domain=parent, source_mode="synthetic_regression")
+        request = COMPLETION.build_request(**arguments)
+        assert COMPLETION.validate_direct_request(request) == request
+        mutations = dict(target_profile="other-target@v1", presentation_profile="other-presentation@v1",
+                         equivalence_profile="other-equivalence@v1", solver_route_profile="unknown-route@v1",
+                         query_kind="complete_partial_presentation" if fields["query_kind"] == "find_one_presentation"
+                         else "find_one_presentation", exact_coordinate_domain=_reference("other-parent"),
+                         input_artifacts=inputs + [_reference("extra-input")])
+        for key, value in mutations.items():
+            changed = COMPLETION.build_request(**{**arguments, key: value})
+            rejects(lambda: COMPLETION.validate_direct_request(changed), "direct route changed " + key)
+    print("direct-request controls: all supported routes and reminted quantifier/profile/parent mutations pass")
+
+
 def main():
+    direct_request_controls()
     # Every query kind carries a distinct, mechanically checked quantifier.
     for query_kind, expected_scope in COMPLETION.QUERY_SCOPE.items():
         request = _request(query_kind)

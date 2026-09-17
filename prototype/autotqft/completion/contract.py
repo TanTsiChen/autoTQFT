@@ -32,6 +32,25 @@ QUERY_SCOPE = {
     "enumerate_declared_finite_solution_domain": "declared_finite_solution_domain_exhaustion",
     "propose_empty_domain_certificate": "declared_finite_solution_domain_emptiness",
 }
+# Fixed scientific request fields, not a backend/plugin registry. Generic
+# requests remain open; only these existing direct consumers select this table.
+DIRECT_REQUEST_FIELDS = {
+    route: dict(query_kind=query, target_profile=target + "-category-validity@v1",
+                presentation_profile="complete-exact-" + profile + "-presentation@v1",
+                equivalence_profile="no-equivalence-claim@v1" if equivalence == "no"
+                else equivalence + "-equivalence@v1")
+    for route, query, target, profile, equivalence in (
+        ("scalar-pentagon-normal-return-batch@v1", "find_one_presentation", "fusion", "nf", "no"),
+        ("scalar-pentagon-full-ideal-atlas-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "fusion", "nf", "fusion"),
+        ("scalar-hexagon-normal-return-batch@v1", "complete_partial_presentation", "braided-fusion", "nfr", "no"),
+        ("scalar-hexagon-enumeration-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "braided-fusion", "nfr", "joint-fr"),
+        ("exact-scalar-hexagon-emptiness@v1", "propose_empty_domain_certificate", "braided-fusion", "nfr", "joint-fr"),
+        ("a1-wzw-q6j-fr-constructor@v1", "complete_partial_presentation", "braided-fusion", "nfr", "no"),
+    )
+}
+DIRECT_REQUEST_FIELDS["scalar-pentagon-global-empty-locus@v1"] = dict(
+    query_kind="propose_empty_domain_certificate", target_profile="scalar-fusion-category-empty-locus@v1",
+    presentation_profile="complete-exact-nf-presentation@v1", equivalence_profile="no-equivalence-claim@v1")
 SOURCE_MODES = {
     "source_blind_discovery", "source_blind_production",
     "external_validation_no_ingest", "synthetic_regression",
@@ -196,6 +215,25 @@ def validate_request(document):
         raise CompletionContractRejected("completion request changed")
     _artifact_ids(body["input_artifacts"], "completion input artifacts")
     REFERENCE.validate(body["exact_coordinate_domain"])
+    return document
+
+
+def validate_direct_request(document):
+    """Check route semantics after ordinary request structure/identity checks.
+
+    Every selected route fixes its quantifier, proposition and input arity.
+    This neither launches a backend nor grants validity or set authority.
+    """
+    try:
+        body = document["body"]
+        expected = DIRECT_REQUEST_FIELDS[body["solver_route_profile"]]
+        inputs = body["input_artifacts"]
+        arity = 1 if expected["presentation_profile"] == "complete-exact-nf-presentation@v1" else 2
+        if (any(body[key] != value for key, value in expected.items()) or
+                len(inputs) != arity or body["exact_coordinate_domain"] != inputs[0]):
+            raise ValueError("direct request fields differ")
+    except (KeyError, TypeError, ValueError, IndexError) as exc:
+        raise CompletionContractRejected("direct request changed its route, quantifier or parent") from exc
     return document
 
 

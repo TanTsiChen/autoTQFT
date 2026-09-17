@@ -1664,50 +1664,28 @@ def verify_many_archived_proposals(
     request = state["request"]
     body = request["body"]
     route = body["solver_route_profile"]
+    # The same fresh archive transaction has checked the full direct request.
+    # Dispatch still binds every selected presentation and the exact F parent.
+    items = [(reference, raw) for _qualification, reference, raw in selections]
+    backend = LOCAL_BATCH if verifier_session is None else verifier_session
+    options = {"environment": environment} if verifier_session is None else {}
     upstream_parent = None
     if route in {
             "scalar-pentagon-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
-        expected_query = (
-            "enumerate_declared_finite_solution_domain"
-            if route ==
-                "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"
-            else "find_one_presentation")
         if (
                 parent_verification is not None or
-                body["query_kind"] != expected_query or
-                body["target_profile"] != "fusion-category-validity@v1" or
-                body["presentation_profile"] !=
-                    ADAPTER.FUSION_PRESENTATION_PROFILE or
                 any(reference["artifact_schema"] !=
                     ADAPTER.FUSION_PRESENTATION_PROFILE
                     for _qualification, reference, _raw in selections)):
             raise CausalCategoryAttemptRejected(
                 "archived scalar F batch has the wrong verifier binding")
-        items = [
-            (reference, raw)
-            for _qualification, reference, raw in selections]
-        executions = (
-            LOCAL_BATCH.execute_primary_batch(
-                items, "fusion_category", environment=environment)
-            if verifier_session is None else
-            verifier_session.execute_primary_batch(
-                items, "fusion_category"))
+        executions = backend.execute_primary_batch(items, "fusion_category", **options)
     elif route in {
             "scalar-hexagon-normal-return-batch@v1",
             "scalar-hexagon-enumeration-normal-return-batch@v1"}:
-        expected_query = (
-            "enumerate_declared_finite_solution_domain"
-            if route ==
-                "scalar-hexagon-enumeration-normal-return-batch@v1"
-            else "complete_partial_presentation")
         if (
                 parent_verification is None or
-                body["query_kind"] != expected_query or
-                body["target_profile"] !=
-                    "braided-fusion-category-validity@v1" or
-                body["presentation_profile"] !=
-                    ADAPTER.BRAIDED_PRESENTATION_PROFILE or
                 any(reference["artifact_schema"] !=
                     ADAPTER.BRAIDED_PRESENTATION_PROFILE
                     for _qualification, reference, _raw in selections)):
@@ -1721,16 +1699,7 @@ def verify_many_archived_proposals(
                 "R verifier parent differs from the prelaunch parent binding")
         _validate_parent_matches_request(
             upstream_parent["execution"], request)
-        items = [
-            (reference, raw)
-            for _qualification, reference, raw in selections]
-        executions = (
-            LOCAL_BATCH.execute_braided_child_batch(
-                upstream_parent["execution"], items,
-                environment=environment)
-            if verifier_session is None else
-            verifier_session.execute_braided_child_batch(
-                upstream_parent["execution"], items))
+        executions = backend.execute_braided_child_batch(upstream_parent["execution"], items, **options)
     else:
         raise CausalCategoryAttemptRejected(
             "completed causal attempt has no registered batch verifier dispatch")

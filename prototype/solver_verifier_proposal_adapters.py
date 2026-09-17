@@ -302,21 +302,14 @@ def _prepare_scalar_fusion(
     if (input_document["indexing"] != "scalar@v1" or
             input_document["F"] or input_document["R"]):
         raise ProposalAdapterRejected("fusion proposal requires exact scalar N-only spec@v3")
+    route = ("scalar-pentagon-global-empty-locus@v1" if empty_domain else
+             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1" if full_domain
+             else "scalar-pentagon-normal-return-batch@v1")
     request = COMPLETION.build_request(
-        query_kind=("propose_empty_domain_certificate" if empty_domain else
-                    "enumerate_declared_finite_solution_domain" if full_domain
-                    else "find_one_presentation"),
-        target_profile=("scalar-fusion-category-empty-locus@v1" if empty_domain
-                        else "fusion-category-validity@v1"),
-        presentation_profile=FUSION_PRESENTATION_PROFILE,
+        **COMPLETION.DIRECT_REQUEST_FIELDS[route],
         input_artifacts=[n_reference],
         exact_coordinate_domain=n_reference,
-        solver_route_profile=(
-            "scalar-pentagon-global-empty-locus@v1" if empty_domain else
-            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1" if full_domain
-            else "scalar-pentagon-normal-return-batch@v1"),
-        equivalence_profile=("fusion-equivalence@v1" if full_domain
-                             else "no-equivalence-claim@v1"),
+        solver_route_profile=route,
         source_mode=source_mode)
     return _prepared_scalar(request, "fusion_empty" if empty_domain else
                             "fusion_atlas" if full_domain else "fusion",
@@ -338,18 +331,13 @@ def _prepare_scalar_braiding(
     input_document = _exact_spec(parent_raw, "category F parent")
     if input_document["indexing"] != "scalar@v1" or input_document["R"]:
         raise ProposalAdapterRejected("R proposal requires scalar N/F with no supplied R")
+    route = ("scalar-hexagon-enumeration-normal-return-batch@v1" if full_domain
+             else "scalar-hexagon-normal-return-batch@v1")
     request = COMPLETION.build_request(
-        query_kind=("enumerate_declared_finite_solution_domain" if full_domain
-                    else "complete_partial_presentation"),
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
+        **COMPLETION.DIRECT_REQUEST_FIELDS[route],
         input_artifacts=[parent_reference, parent_receipt_reference],
         exact_coordinate_domain=parent_reference,
-        solver_route_profile=(
-            "scalar-hexagon-enumeration-normal-return-batch@v1" if full_domain
-            else "scalar-hexagon-normal-return-batch@v1"),
-        equivalence_profile=("joint-fr-equivalence@v1" if full_domain
-                             else "no-equivalence-claim@v1"),
+        solver_route_profile=route,
         source_mode=source_mode)
     return _prepared_scalar(
         request, "braiding", input_document,
@@ -596,44 +584,29 @@ def verify_one_proposal(
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     route = body["solver_route_profile"]
-    fusion_queries = {
-        "scalar-pentagon-normal-return-batch@v1": "find_one_presentation",
-        "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1": "enumerate_declared_finite_solution_domain",
-        "scalar-pentagon-global-empty-locus@v1": "propose_empty_domain_certificate"}
-    if route in fusion_queries:
-        expected_query = fusion_queries[route]
-        target = ("scalar-fusion-category-empty-locus@v1" if expected_query ==
-                  "propose_empty_domain_certificate" else "fusion-category-validity@v1")
-        if (parent_execution is not None or body["query_kind"] != expected_query or
-                body["target_profile"] != target or
-                body["presentation_profile"] != FUSION_PRESENTATION_PROFILE):
+    if route in COMPLETION.DIRECT_REQUEST_FIELDS:
+        try:
+            COMPLETION.validate_direct_request(request)
+        except COMPLETION.CompletionContractRejected as exc:
+            raise ProposalAdapterRejected("proposal has the wrong direct verifier binding") from exc
+    if route in {
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-pentagon-global-empty-locus@v1"}:
+        if parent_execution is not None:
             raise ProposalAdapterRejected("scalar F proposal has the wrong verifier dispatch binding")
         return OBJECT.execute_closed_presentation(
             reference, raw, "fusion_category", environment=environment)
     if route in {
             "scalar-hexagon-normal-return-batch@v1",
             "scalar-hexagon-enumeration-normal-return-batch@v1"}:
-        expected_query = (
-            "enumerate_declared_finite_solution_domain"
-            if route ==
-                "scalar-hexagon-enumeration-normal-return-batch@v1"
-            else "complete_partial_presentation")
-        if (
-                parent_execution is None or
-                body["query_kind"] != expected_query or
-                body["target_profile"] !=
-                    "braided-fusion-category-validity@v1" or
-                body["presentation_profile"] != BRAIDED_PRESENTATION_PROFILE):
+        if parent_execution is None:
             raise ProposalAdapterRejected(
                 "scalar R proposal has the wrong verifier dispatch binding")
         return CHILD.execute_braided_child_presentation(
             parent_execution, reference, raw, environment=environment)
     if route == "a1-wzw-q6j-fr-constructor@v1":
-        if (
-                parent_execution is not None or
-                body["target_profile"] !=
-                    "braided-fusion-category-validity@v1" or
-                body["presentation_profile"] != BRAIDED_PRESENTATION_PROFILE):
+        if parent_execution is not None:
             raise ProposalAdapterRejected(
                 "A1 proposal has the wrong verifier dispatch binding")
         return OBJECT.execute_closed_presentation(

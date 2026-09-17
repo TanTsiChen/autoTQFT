@@ -663,6 +663,12 @@ original result formats and atomic occurrence-SP2 accounting are not general
 rank coverage. Whole-ring R4 recovery is an attempt boundary; completed-result
 reads are not resume operations. This consumer is still a P1-R contraction
 target, not a hidden second live framework.
+The completion contract owns the fixed request fields of the seven existing
+direct routes, not a plugin registry. Their producer, individual verifier and
+normal-return reader use that definition; causal batches reuse the same freshly
+checked request while retaining selected-presentation and exact-parent joins.
+The general request language remains extensible, and each execution boundary
+still limits its own supported routes.
 Within one identity batch, the causal-attempt owner opens every distinct
 physical archive completely once, then checks every occurrence against that
 state. Repeated occurrences remain separate identity outputs; terminal,

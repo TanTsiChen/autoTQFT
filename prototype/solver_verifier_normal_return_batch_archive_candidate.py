@@ -551,35 +551,6 @@ class _ExactResolver:
         return self._cache[artifact_id]
 
 
-def _validate_return_request(request, route):
-    # The route fixes its quantifier, input arity and completeness profile.
-    query, target, profile, equivalence, arity = {
-        FUSION_ROUTE: ("find_one_presentation", "fusion", "nf", "no", 1),
-        FUSION_ATLAS_ROUTE: (
-            "enumerate_declared_finite_solution_domain", "fusion", "nf",
-            "fusion", 1),
-        BRAIDING_ROUTE: (
-            "complete_partial_presentation", "braided-fusion", "nfr", "no", 2),
-        BRAIDING_ENUMERATION_ROUTE: (
-            "enumerate_declared_finite_solution_domain", "braided-fusion",
-            "nfr", "joint-fr", 2),
-        A1_ROUTE: (
-            "complete_partial_presentation", "braided-fusion", "nfr", "no", 2),
-    }[route]
-    body = request["body"]
-    inputs = body["input_artifacts"]
-    if (body["query_kind"] != query or
-            body["target_profile"] != target + "-category-validity@v1" or
-            body["presentation_profile"] !=
-                "complete-exact-" + profile + "-presentation@v1" or
-            body["equivalence_profile"] != (
-                "no-equivalence-claim@v1" if equivalence == "no" else
-                equivalence + "-equivalence@v1") or
-            len(inputs) != arity or body["exact_coordinate_domain"] != inputs[0]):
-        raise NormalReturnReplayRejected(
-            "normal-return request changed its route quantifier or parent")
-
-
 def _a1_parameter_documents(level):
     """Reconstruct the recorded A1 wire contract without running a constructor."""
     if isinstance(level, bool) or not isinstance(level, int) or level <= 0:
@@ -784,7 +755,11 @@ def _common_context(request, bundle, artifact_resolver):
     if route not in SUPPORTED_ROUTES:
         raise NormalReturnReplayUnsupported(
             "solver route has no producer-specific single-invocation replay")
-    _validate_return_request(request, route)
+    try:
+        COMPLETION.validate_direct_request(request)
+    except COMPLETION.CompletionContractRejected as exc:
+        raise NormalReturnReplayRejected(
+            "normal-return request changed its route quantifier or parent") from exc
     if (
             invocation["invocation_ordinal"] != 1 or
             invocation["boundary_outcome"] != NORMAL_RETURN):

@@ -1736,3 +1736,42 @@ scientific boundary and does not count as whole P1-R contraction. No completed
 data, R4 computation, model trial, mathematical profile or downstream-owner
 acceptance changes. The next unit qualifies shared direct-request semantics
 across preparation, verification, normal-return reopening and causal batches.
+
+## One scientific request definition across complete direct consumers
+
+Baseline `b6f2c97d`; work `WORK/theory-direct-request-owner-EmsZxBAz`,
+frozen candidate `after-01`. The completion contract owns the fixed query,
+proposition, presentation and equivalence fields for seven existing direct
+routes. Their preparation, individual verification and normal-return reader
+share this definition. Causal batch dispatch uses the request already checked
+by the same fresh archive transaction, retaining every selected subject and
+exact upstream F binding. The generic request validator stays open; the
+normal-return and batch consumers keep their narrower supported route sets.
+
+Paired actual N-to-F-to-R, full F/R domains, recorded A1, positive witnesses
+against F-emptiness and direct F-empty/nonterminal controls preserve all
+**12 complete batches and eight full verification observations** byte for
+byte, including requests, bundles and every retained artifact. They take
+**131.75 /135.95 seconds**, RSS **2,233,942,016 /2,232,598,528 bytes**; this is
+not a speedup. All seven routes additionally reject reminted quantifier,
+profile, coordinate-parent, arity and unknown-route mutations. Complete causal
+one-shot controls pass in **89.93 seconds**, persistent controls in **48.18
+seconds**, and the existing bounded multi-N controls in **13.31 seconds**.
+All 266 low-rank and 15,974 R4 original files and sixteen full projections
+reopen unchanged in **25.45 seconds**.
+
+G0/G1 passes in **296.93 seconds**, RSS **2,699,214,848 bytes**, zero swaps.
+These detached frozen checkouts use the existing shared Git privacy frontier;
+no gate is bypassed. The previous unborn snapshots caused cold rescans, not
+scientific work. All five changed executable files match the frozen candidate;
+the worker and passive watcher are closed.
+
+Net contraction is **23 executable lines**, no files: **553 /249,208**
+(165 live /62,919; 387 claim-scoped /186,172; one historical /117). This
+aligns one whole request responsibility but is not material closure of the
+much larger P1-R target. Static review found no large exact Python function
+clone outside test/numerical owners; that limited check neither proves the
+absence of semantic duplication nor authorizes deletion of independent math.
+The next concrete cost question is the ordinary complete braided search's
+forced native verification, despite the existing qualified Python selector.
+No new model run, open R4 restart, data rewrite or receiving acceptance follows.

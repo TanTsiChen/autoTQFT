@@ -969,6 +969,86 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_saved_mps_entropy_refinement_and_tee_region_comparison(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical
+        # Merely declaring an unused fermion space does not make a spin state
+        # parity-graded or invalidate its native prefix entropies.
+        doc = document('spin_half')
+        doc['local_spaces']['unused'] = standard_local_space('spinless_fermion')
+        source = self.root/'unused-space.json'
+        source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(source, self.root/'unused-space-input', self.policy)
+        self.worker = Worker(self.root/'unused-space-run', 'numerical-study', numerical_task=self.root/'unused-space-input')
+        session = self.worker.numerical_session
+        samples = []
+        for chi in (1, 4):
+            p = self.call('plan', method='dmrg', mps_options={**OPTIONS, 'trunc_params': {'chi_max': chi}})['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            m = self.call('measure', plan=p, kind='entanglement', memory_bytes=MEMORY,
+                          reason='Compare actual retained prefix entropy under bond refinement.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        physical = self.call('measure', plan=p, kind='entanglement', regions=[[0]], memory_bytes=MEMORY,
+                             reason='The same region through the explicit physical-cut implementation.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No native state load')), \
+             patch.object(mps, 'solve', side_effect=AssertionError('No DMRG')):
+            options = dict(quantity='entropy_nats', comparison='refinement', tolerance=1e-8,
+                           correspondence='Same finite model, sector and physical cut; compare selected variational trials.',
+                           reason='Agreement is empirical, not a ground-state certificate.')
+            ref = self.call('compare_measurements', samples=samples, **options)
+            family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+            self.assertFalse(family['within_tolerance'])
+            self.assertGreater(family['observed_spread_nats'], 1e-3)
+            self.assertEqual([r['mps_options']['trunc_params']['chi_max'] for r in family['points']], [1, 4])
+            self.assertTrue(all(r['quality']['status'] == 'variational_state_returned' for r in family['points']))
+            same = self.call('compare_measurements', samples=[samples[1], {**samples[1], 'measurement': physical['resource']}], **options)
+            self.assertTrue(json.loads(session.resources[same['resource']])['result']['families'][0]['within_tolerance'])
+            with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                self.call('compare_measurements', samples=samples, **{**options, 'comparison': 'region'})
+            with self.assertRaisesRegex(WorkerRefused, 'state_index=1'):
+                self.call('compare_measurements', samples=[samples[0], {**samples[1], 'state_index': 2}], **options)
+        # A second partition of one saved MPS is a region experiment, not
+        # another bond/size sample or a measurement of thermodynamic gamma.
+        tees = [self.call('measure', plan=p, kind='tee', construction='kitaev_preskill', regions=regions,
+                         memory_bytes=MEMORY, reason='Finite subtraction control on explicit small regions.')
+                for regions in ([[0], [1], [2]], [[0], [2], [3]])]
+        self.assertTrue(all(t['status'] == 'computed' for t in tees))
+        ref = self.call('compare_measurements', samples=[{'measurement': t['resource'], 'state_index': 1} for t in tees],
+                        quantity='gamma_estimate_nats', comparison='region',
+                        correspondence='Different triples of regions in the identical retained MPS.',
+                        reason='Expose region dependence without assigning a topological constant.')
+        value = json.loads(session.resources[ref['resource']])
+        self.assertIsNone(value['result']['thermodynamic_gamma'])
+        self.assertTrue(all(r['state_error_allowance_nats'] is None for r in value['result']['families'][0]['points']))
+        self.call('analyze', observations='Bond refinement changes the cut entropy; region contrasts retain raw subtractions.',
+                  limitations='No global ground state or asymptotic constant is certified.', next_questions='Choose consequential further checks.')
+        self.worker.checkpoint()
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No load to reopen comparison')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened['size_analyses']), 3)
+
+    def test_entropy_comparison_preserves_missing_fermion_prefix_parity_check(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        source = self.root/'fermion.json'
+        source.write_bytes(numerical.encoded(document('spinless_fermion')))
+        numerical.prepare_task(source, self.root/'fermion-input', self.policy)
+        self.worker = Worker(self.root/'fermion-run', 'numerical-study', numerical_task=self.root/'fermion-input')
+        p = self.call('plan', method='dmrg', mps_options=OPTIONS)['plan']
+        self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+        a = self.call('measure', plan=p, kind='entanglement', memory_bytes=MEMORY, reason='Native prefix diagnostic.')
+        b = self.call('measure', plan=p, kind='entanglement', regions=[[0]], memory_bytes=MEMORY,
+                      reason='Physical region with the explicit parity check.')
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0} for r in (a, b)],
+            quantity='entropy_nats', comparison='refinement', tolerance=1e-8,
+            correspondence='Same state and cut, different retained parity evidence.', reason='Missing parity is not a zero entropy.')
+        family = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']['families'][0]
+        self.assertEqual(family['points'][0]['status'], 'physical_parity_not_recorded')
+        self.assertIsNone(family['points'][0]['value_nats'])
+        self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])
+        self.assertIsNone(family['within_tolerance'])
+
     def test_large_local_space_retained_loads_reserve_site_operators(self):
         from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical

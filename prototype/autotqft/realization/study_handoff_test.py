@@ -674,6 +674,25 @@ class StudyHandoffTest(unittest.TestCase):
         unresolved = {**summary, "quality": {**summary["quality"], "ordered_energy_error_estimate": .5}}
         self.assertFalse(view(spectral_prefixes(unresolved), unresolved)["finite_gap_resolved"])
 
+    def test_entropy_comparison_reaches_shared_reader_without_becoming_a_spectrum(self):
+        numerical = Worker(self.root/'entropy-run', 'numerical-study', numerical_task=self.root/'numerical-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        p = call('plan', shape=[2, 1], reason='Small shared-consumer entropy control.')['plan']
+        call('run', plan=p)
+        m = call('measure', plan=p, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
+                 memory_bytes=2**28, reason='Two finite cuts.')
+        ref = call('compare_measurements', quantity='entropy_nats', comparison='region',
+                   samples=[{'measurement': m['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
+                   correspondence='Same saved state, different physical regions.', reason='Do not infer a ground-space dimension.')
+        call('analyze', observations='Retained finite entropies.', limitations='No spectrum or TEE from this comparison.',
+             next_questions='Inspect geometry dependence.')
+        numerical.checkpoint()
+        worker = self.quantity_worker(numerical_run=numerical.run_root)
+        key = 'inputs/'+worker.comparison_session.index['numerical_resources'][ref['resource']]['name']
+        with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):
+            worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
+                'prediction': 'inputs/interpretation.json', 'observation': key})
+
     def test_legacy_single_and_size_comparison_use_bound_summaries(self):
         from autotqft.realization.dense_reference import spectral_prefixes
         numerical = Worker(self.root / "legacy-run", "numerical-study", numerical_task=self.root / "numerical-input")

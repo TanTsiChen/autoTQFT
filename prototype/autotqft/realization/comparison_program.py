@@ -350,6 +350,8 @@ def compare_quantity(params, session):
                    {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]]
     if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
         study = read_numerical(size_matches[0])
+        if 'samples' in study['request']:
+            raise ValueError('An entropy comparison is not ED spectral evidence for a closed-surface dimension.')
         dependencies = {"size_analysis": size_matches[0]}
         points, family, identities = [], None, set()
         for original_key in study["request"]["plans"]:

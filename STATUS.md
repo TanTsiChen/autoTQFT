@@ -18,14 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `c900ad57` includes PR #49's retained-MPS load accounting,
+Published main `cd85b398` includes PR #49's retained-MPS load accounting,
 PR #48's native stdout repair, PR #46's received method-development loop and
 corrected validation-cost accounting, and PR #50's scoped theory issue repairs.
 The optional web operator passes its
 [combined receiving](docs/reports/operator-receiving-2026-09-17.md):
 142 Python controls, 25 host controls, and all seven actual category-result
 handoffs to lattice-proposer tasks. These are interface and evidence checks;
-operator publication remains separate in PR #44.
+the operator is published through PR #44.
 
 Earlier published baseline `cc8cf0a6` contains PR #41's
 [theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
@@ -1242,6 +1242,19 @@ original files remain unchanged. The compact MPO lowers this matched native
 variance estimate from 3.787 GB to 0.484 GB, with signed roundoff and scientific
 quality limits preserved. Combined ordinary G0/G1 passes with the coherent
 native environment; shared receiving and publication remain separate.
+
+The [retained entropy increment](docs/reports/numerical-entropy-series-2026-09-17.md)
+adds ED/MPS measurement comparisons for numerical refinement, region changes
+and distinct geometry families. It preserves failed observations, original
+state/sector evidence and the distinction between empirical agreement and
+thermodynamic TEE. All 215 affected tests pass. An actual Hu fermion role
+recovers retained work after provider interruption, selects fifteen measurements
+and six comparisons with zero new solves, and distinguishes region and pure-state
+dependence from numerical accuracy. Sixty independent occupation-coordinate
+entropy checks agree within 1.12e-15 nats. The complete episode still costs
+about twenty minutes despite four seconds of tool time; causal learning and
+lower feedback latency are unproven. Final ordinary G0/G1 passes; shared
+receiving and publication remain separate.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

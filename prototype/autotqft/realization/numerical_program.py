@@ -938,7 +938,7 @@ def guide(params, session):
     return {"next": None, "analysis_frozen": session.frozen,
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
-            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "compare_sizes", "compare_sectors", "analyze"],
+            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
             "scope": "The numerical agent selects experiments and observations; a nonresult does not end independent research."}
 
 
@@ -2209,6 +2209,189 @@ def _retained_mes_bases(params, session, source):
     return bases, cycles, refs
 
 
+def _entropy_sample(sample, quantity, known, read):
+    """Select an original scalar and its physical context without loading a state."""
+    ref = known.get(sample['measurement'])
+    if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
+        raise ValueError('Select a retained measurement from this study or its bound history.')
+    measured = read(ref)
+    qualify = lambda r: experiment_reference(ref['resource'], r)
+    request = measured['request']
+    expected_kind = 'entanglement' if quantity == 'entropy_nats' else 'tee'
+    if request['kind'] != expected_kind or (quantity == 'entropy_nats') != ('region_index' in sample):
+        raise ValueError('Select an entropy region or a TEE state with the matching quantity.')
+    source = qualify(measured['source_run'])
+    if known.get(source['resource']) != source:
+        raise ValueError('The measurement lost its original source run.')
+    run = read(source)
+    key = experiment_reference(source['resource'], {'resource': run['plan']})['resource']
+    plan_ref = known.get(experiment_reference(key,
+        {'resource': 'plans/'+run['plan']+'/request.json'})['resource'])
+    if plan_ref is None or qualify({'resource': request['plan']})['resource'] != key or run['status'] != 'computed':
+        raise ValueError('The measurement does not belong to its original computed plan.')
+    plan = read(plan_ref)
+    qualify_run = lambda r: experiment_reference(source['resource'], r)
+    document = read(qualify_run(plan['model']))
+    summary_ref = qualify_run(run['summary'])
+    summary = read(summary_ref)
+    mps = plan['method'] == 'finite_mps'
+    if mps and sample['state_index'] != 1:
+        raise ValueError('A single retained MPS has only state_index=1.')
+    state_count = (measured.get('state_selection', {}).get('selected_count') or max(request.get('qs', [1])))
+    if sample['state_index'] > state_count:
+        raise ValueError('Select an actually measured pure state, not an unmeasured prefix or ensemble.')
+    data = measured.get('result', {})
+    regions = request.get('regions')
+    if quantity == 'entropy_nats':
+        # Default native prefix entropies and ED default cuts are resolved from
+        # the original output, never from today's geometry or contraction code.
+        if 'regions' in data:
+            rows = data['regions']
+            if sample['region_index'] >= len(rows):
+                raise ValueError('Select an original measured region index.')
+            region = rows[sample['region_index']]
+            regions = [region['factor_indices']]
+            row = region if mps else region['states'][sample['state_index']-1]
+        elif mps and 'entropy' in data:
+            i = sample['region_index']
+            if i >= len(data['entropy']):
+                raise ValueError('Select an original measured chain prefix.')
+            regions, row = [list(range(data['prefix_lengths'][i]))], {'entropy_nats': data['entropy'][i]}
+        else:
+            if regions is None or sample['region_index'] >= len(regions):
+                raise ValueError('An unavailable measurement needs an explicitly requested region.')
+            regions, row = [regions[sample['region_index']]], {}
+    else:
+        rows = data.get('states', [])
+        row = rows[sample['state_index']-1] if rows else {}
+    status = row.get('status', measured['status'])
+    if mps and data.get('parity', {}).get('status') == 'mixed':
+        status = 'diagnostic_only_parity_mixed'
+    assignment = document['assignment']
+    spaces = set(assignment.values()) if isinstance(assignment, dict) else {r['space'] for r in assignment}
+    if mps and quantity == 'entropy_nats' and 'entropy' in data and any(
+            -1 in document['local_spaces'][s].get('parity', []) for s in spaces):
+        # Historical chain-prefix diagnostics do not record a physical parity
+        # check. Do not silently strengthen them into qualified fermion EE.
+        status = 'physical_parity_not_recorded'
+    value = row.get(quantity) if measured['status'] == 'computed' and status == 'computed' else None
+    if value is not None and (type(value) not in {float, int} or not math.isfinite(value)):
+        raise ValueError('A retained entropy value must be a finite double-precision scalar.')
+    scope = {k: deepcopy(measured[k]) for k in ('state_selection', 'spectral_evidence', 'sector_prefix_evidence') if k in measured}
+    for k in ('spectral_evidence_reference', 'source_sector_analysis'):
+        if k in measured:
+            scope[k] = qualify(measured[k])
+    sector = deepcopy(plan.get('sector'))
+    refs = [ref, source, plan_ref]
+    if 'source_sector_analysis' in scope:
+        union_ref = scope['source_sector_analysis']
+        if known.get(union_ref['resource']) != union_ref:
+            raise ValueError('The entropy measurement lost its original sector union.')
+        union = read(union_ref)['result']
+        # A union's search space is not its anchor momentum block. Compare a
+        # fully accounted partition with the same unsplit physical domain;
+        # returned-state coverage/precision remain in the original evidence.
+        if union['observed_sector_dimension'] == union['full_dimension']:
+            label = union.get('charge_label')
+            sector = {'charges': sector['charges'], 'label': label} if label else None
+        else:
+            sector = {'selected_sector_union': union_ref}
+    point = {'selection': deepcopy(sample), 'measurement': ref, 'plan': key,
+        'source_run': source, 'source_plan': plan_ref, 'summary_reference': summary_ref,
+        'method': plan['method'], 'instance': document['instance'], 'sector': sector,
+        'source_plan_sector': plan.get('sector'),
+        'state_index': sample['state_index'], 'state_context': scope,
+        'regions': regions, 'construction': request.get('construction'),
+        'status': status, 'value_nats': value, 'quality': summary.get('quality'),
+        'energy': summary.get('energy', row.get('energy')), 'mps_options': plan.get('solver_options', {}).get('options') if mps else None,
+        'initial_plan': qualify_run({'resource': plan['initial_state']['plan']})['resource'] if plan.get('initial_state') else None,
+        'diagnostic_value_nats': row.get(quantity) if value is None else None,
+        'state_error_allowance_nats': row.get('state_error_allowance_nats')}
+    # Same indices across independently chosen bases do not identify the same
+    # physical pure state. Preserve that obligation even for complete ED.
+    return point, document, refs
+
+
+@verb({'samples': {'type': 'array', 'minItems': 2, 'uniqueItems': True, 'items': {
+           'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'state_index'],
+           'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
+                          'region_index': {'type': 'integer', 'minimum': 0}}}},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats']},
+       'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
+       'correspondence': TEXT, 'sector_sequence': TEXT,
+       'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
+      ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
+def compare_measurements(params, session):
+    """Compare retained EE/TEE values, not spectra or thermodynamic invariants.
+
+    Refinement holds model, sector and regions fixed. A region contrast holds
+    the actual source state fixed. A size contrast preserves geometry families
+    and declared region/state/sector correspondence. No state is deserialized.
+    """
+    session.mutable()
+    known = evidence_sources(session.ledger, session.history)
+    known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
+    points, documents, sources = [], [], []
+    for sample in params['samples']:
+        point, document, refs = _entropy_sample(sample, params['quantity'], known, lambda r: _read_evidence(session, r))
+        points.append(point)
+        documents.append(document)
+        sources.extend(r for r in refs if r not in sources)
+    family = []
+    for document in documents:
+        current = deepcopy(document)
+        current['instance'].pop('shape')
+        current['instance'].pop('periodic')
+        family.append(current)
+    if any(d != family[0] for d in family[1:]) or any(p['construction'] != points[0]['construction'] for p in points[1:]):
+        raise ValueError('Compare the same physical definition, couplings and entropy construction.')
+    mode = params['comparison']
+    if mode != 'size' and any(d != documents[0] for d in documents[1:]):
+        raise ValueError('Refinement and region comparisons require the identical physical geometry.')
+    if mode == 'refinement' and any(p['sector'] != points[0]['sector'] or p['regions'] != points[0]['regions'] for p in points[1:]):
+        raise ValueError('Refinement must hold the physical regions and sector fixed.')
+    if mode == 'region' and any((p['plan'], p['state_index'], p['state_context']) !=
+            (points[0]['plan'], points[0]['state_index'], points[0]['state_context']) for p in points[1:]):
+        raise ValueError('A region comparison must hold the actual measured state fixed.')
+    if mode == 'size' and any(p['sector'] is not None or 'source_sector_analysis' in p['state_context'] for p in points):
+        if not params.get('sector_sequence'):
+            raise ValueError('Declare sector_sequence, including charge/filling and sector correspondence across sizes.')
+    tolerance = params.get('tolerance')
+    if tolerance is not None and not math.isfinite(tolerance):
+        raise ValueError('The empirical comparison tolerance must be finite.')
+    # Distinct boundaries never enter a common spread. Repeated shapes remain
+    # distinct trials in the points but count only once as a geometric size.
+    groups = {}
+    for point, document in zip(points, documents):
+        boundary = tuple(document['instance']['periodic'])
+        group = groups.setdefault(boundary, {'points': [], 'document': document, 'schedule': {}})
+        group['points'].append(point)
+        shape = tuple(document['instance']['shape'])
+        group['schedule'][shape] = {'instance': document['instance'], 'size_role': 'measurement', 'availability': 'retained_measurement'}
+    families = []
+    for boundary, group in groups.items():
+        rows = group['points']
+        values = [p['value_nats'] for p in rows if p['value_nats'] is not None]
+        spread = float(max(values)-min(values)) if len(values) >= 2 else None
+        families.append({'periodic': list(boundary), 'points': rows,
+            'observed_spread_nats': spread, 'complete_selected_values': len(values) == len(rows),
+            'within_tolerance': spread <= tolerance if tolerance is not None and spread is not None and len(values) == len(rows) else None,
+            'geometry': finite_size.geometry_comparison(group['document'], list(group['schedule'].values()),
+                {tuple(p['instance']['shape']) for p in rows if p['value_nats'] is not None}, observation='measurement')})
+    result = {'status': 'retained_measurements_compared', 'quantity': params['quantity'],
+        'comparison': mode, 'families': families, 'tolerance': tolerance,
+        'correspondence': params['correspondence'], 'sector_sequence': params.get('sector_sequence'),
+        'physical_correspondence': 'caller_declared_not_verified', 'filling_and_sector_correspondence': 'not_verified',
+        'convergence': 'not_certified',
+        'thermodynamic_gamma': None, 'scaling_assessment': 'not_performed',
+        'scope': 'Finite empirical differences only. Same state index is not state or anyon-sector identification; numerical agreement does not establish ground selection, region/width convergence or separation from correlation lengths.'}
+    output = {'request': deepcopy(params), 'sources': sources, 'result': result,
+              'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
+    session.ledger.setdefault('size_analyses', []).append(ref)
+    return {**ref, 'status': result['status'], 'scaling_assessment': result['scaling_assessment']}
+
+
 @verb({"plans": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA,
        'sector_analyses': {'type': 'object', 'additionalProperties': TEXT},
@@ -2528,6 +2711,22 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 _, _, _, expected, spectra, _ = _sector_inputs(result['request'], known, read)
                 if sources != expected or result.get('source_spectra') != spectra:
                     raise ValueError('Sector comparison dropped or changed an original plan or spectral source.')
+            if field == 'size_analyses' and 'samples' in result['request']:
+                if not jsonschema.Draft202012Validator(compare_measurements.parameters).is_valid(result['request']):
+                    raise ValueError('Retained measurement comparison changed its declared selection.')
+                expected, points = [], []
+                for sample in result['request']['samples']:
+                    point, _, refs = _entropy_sample(sample, result['request']['quantity'], known, read)
+                    points.append(point)
+                    expected.extend(r for r in refs if r not in expected)
+                retained = [p for family in result['result']['families'] for p in family['points']]
+                if all('source_plan_sector' not in p for p in retained):
+                    # The initial consumer recorded the anchor sector only.
+                    # Keep those completed views, without upgrading their scope.
+                    for point in points:
+                        point['sector'] = point.pop('source_plan_sector')
+                if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
+                    raise ValueError('Retained measurement comparison changed its original values or physical context.')
             if field == 'size_analyses' and 'sector_analyses' in result['request']:
                 selected = result['request']['sector_analyses']
                 retained = result.get('source_sector_analyses', {})

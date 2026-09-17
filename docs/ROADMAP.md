@@ -889,14 +889,28 @@ The next development order is:
    together with the general MPO repair below. Their
    [combined numerical consumers](reports/numerical-mps-combined-delivery-2026-09-17.md)
    now pass on accepted main, including retained-operator load accounting.
-   Full-chain receiving and publication retain their own ownership.
+   The [retained entropy increment](reports/numerical-entropy-series-2026-09-17.md)
+   adds finite ED/MPS refinement, region and size comparisons and an actual
+   region/state-interpretation evaluation. Its final qualification is complete.
+   Full-chain receiving and publication retain their own ownership and do not
+   gate independent numerical development.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.
-3. Select a P2 tool extension only when an actual research consumer is blocked.
-   For agent capability, evaluate a specific missing decision or consequential
-   transfer; use matched controls if claiming improvement, rather than adding
-   instructions or treating a favorable result as learning.
+3. The entropy episode identifies a concrete next need: general correlation
+   and structure-factor analysis that helps assess physical length scales and
+   competing order. Reuse retained local/product measurements, state the
+   finite-geometry and estimator assumptions, and qualify representative
+   small-size references before evaluating actual choices. A few correlators
+   or a fit on a thin strip do not establish a two-dimensional correlation length.
+4. Evaluate complete decision cost and consequential experience transfer with
+   matched controls. The entropy episode spends most walltime outside its
+   numerical tools; repeated evidence reads and restored-context inspection
+   warrant assessment, not an assumed causal diagnosis. Inspect existing bound
+   JSON selections before adding tools or instructions. A favorable conclusion is
+   not evidence of learning or lower latency.
+5. Select other P2 tool extensions only for a concrete blocked research
+   consumer, preserving the demand-driven scope below.
 
 The observable increment qualifies one such missing decision: a cold Hu
 finite-MPS study without matching ED input chooses useful rank limits and

@@ -137,6 +137,8 @@ def main():
             x*x-x-1, x*x+x-1, 2*x*x+3*x+4, 2*x*x+3*x-4, x*x+2,
             x**4+3*x*x+1, x**4-5*x*x+5, x**4+x*x-1,
             2*x**4+3*x*x-1, 2*x**4+7*x*x+2,
+            16*x**4+12*x*x+9, 4*x**4+2*x*x+1,
+            4*x**4-2*x*x+1, 81*x**4+18*x*x+4, 9*x**4+3*x*x+1,
             x**4+x+1, x**4+x*x+2)}
     polynomials = set(roundtrips)
     for degree in (2, 4):
@@ -147,8 +149,6 @@ def main():
                         a*x**degree+b*x**(degree//2)+c, x,
                         domain=sympy.ZZ).primitive()[1]
                     if not polynomial.is_irreducible:
-                        continue
-                    if degree == 4 and b*b-4*a*c <= 0:
                         continue
                     polynomials.add(tuple(polynomial.all_coeffs()))
     root_count = 0

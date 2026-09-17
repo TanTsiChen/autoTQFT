@@ -708,8 +708,8 @@ def _compare_roots(
 def _quadratic_tower_roots(polynomial: sympy.Poly) -> list[Any] | None:
     """Exact ordered radicals avoid repeated RootOf isolation in common fields.
 
-    For an even quartic, solve the quadratic in x^2. When its discriminant
-    is positive, exact signs distinguish real, imaginary and mixed roots;
+    For an even quartic, solve the quadratic in x^2. Its discriminant and
+    exact signs distinguish real, imaginary, mixed and off-axis roots;
     each returned list is in the same real/imaginary lexicographic order.
     An undecided sign leaves the complete generic isolating-root path intact.
     """
@@ -726,8 +726,17 @@ def _quadratic_tower_roots(polynomial: sympy.Poly) -> list[Any] | None:
         return [center-delta, center+delta]
     a, odd3, b, odd1, c = polynomial.all_coeffs()
     discriminant = b*b - 4*a*c
-    if odd3 or odd1 or discriminant <= 0:
+    if odd3 or odd1 or discriminant == 0:
         return None
+    if discriminant < 0:
+        # ac>0 and sqrt(c/a)>abs(b/(2a)), so both squared magnitudes
+        # are strictly positive. For z=u+iv they give u^2-v^2=-b/(2a)
+        # and (u^2+v^2)^2=c/a. Thus these are all four distinct roots,
+        # ordered first by real part (-u,+u), then by imaginary part.
+        radius, center = sympy.sqrt(c/a), -b/(2*a)
+        u = sympy.sqrtdenest(sympy.sqrt((radius+center)/2))
+        v = sympy.sqrtdenest(sympy.sqrt((radius-center)/2))
+        return [-u-sympy.I*v, -u+sympy.I*v, u-sympy.I*v, u+sympy.I*v]
     center, delta = -b/(2*a), sympy.sqrt(discriminant)/(2*abs(a))
     lower, upper = center-delta, center+delta
     signs = (exact_sign(lower), exact_sign(upper))

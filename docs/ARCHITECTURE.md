@@ -649,7 +649,12 @@ integer kernel.
 
 `identity.complete_scalar` keeps full nonzero-support/gauge and relabeling
 accounting. Its selected Python domains and independent native checks are
-listed in section 6. `identity.scalar_quotient` consumes a complete declared
+listed in section 6. Within one native exact-N operation, `ScalarIdentity`
+reuses saturated integer kernels only for the same character matrix and selected
+nonzero support. F and joint F/R have separate tables. Every presentation still
+evaluates its own exact coordinates, invariant values and complete orbit
+minimum; no identity, validity proof or state survives the operation.
+`identity.scalar_quotient` consumes a complete declared
 family and its evidence; pair identity, a selected partition and global family
 coverage remain separate claims. Every class requires its complete distinct
 anchors and spanning evidence. An absent pair edge proves neither distinctness
@@ -712,6 +717,11 @@ unselected sibling bytes.
 root-last. First publication and idempotent retry share one flow and final
 physical read; missing or changed members beneath an existing root cannot be
 repaired by that operation. Later reads use recorded bytes, not a current-source lock.
+Each fresh read validates its manifest and physical payloads once, then
+interprets every profile and dependency through the shared resolver. Its
+read-only configuration and byte snapshots are ordinary data, not uncopyable
+authority tokens; copying one does not replace fresh public reads or raw-input
+publication. Recorded manifest and registry formats remain unchanged.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are

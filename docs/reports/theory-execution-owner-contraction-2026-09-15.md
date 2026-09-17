@@ -2669,3 +2669,83 @@ every exact intertwiner and basis, units/duals, and every F recoupling and R
 flip equality in the stored gauge. Start with ordinary Rep(D_n); D(S3) needs
 different graded/Hopf premises. Existing full verification and generic fallback
 remain unchanged while proof completeness and complete-path cost are reviewed.
+
+## Single-pass complete archive reads — 2026-09-17
+
+The fixed-cohort review did not establish a safe whole producer retirement:
+the rings DSH endpoint is still proposal-only, production/replay already share
+the complete F-to-R loop, and the persistent native protocol retains its
+measured cost justification. Neither a closed experiment nor an absent static
+caller is sufficient to delete those scientific responsibilities.
+
+Its concrete archive dependency did repeat work. From `d9e5851d`, candidate
+`f92afc85`, committed as `822ca7d0`, gives each fresh physical read one manifest
+validation and one content check per object. Both raw-input and disk paths
+then use the same complete profile/dependency interpreter. The already compiled
+registry is matched by exact bytes, not reparsed as if unchanged bytes were new
+input. Read-only dataclasses replace custom sealing and copy/pickle barriers;
+these snapshots are not validity tokens. No format, completed bytes, independent
+mathematics or public fresh-read requirement changes.
+
+`WORK/theory-archive-read-tsCVOQto/qualification.log` ends in
+`COMPLETE_ARCHIVE_READ_QUALIFICATION_ALL_PASS`. Its paired complete checks preserve:
+
+- three fresh and three idempotent theorem archives, each 83 objects and
+  84 files /2,645,833 bytes, including actual complete partition reads;
+- all published-corruption/collision dispositions and seven complete
+  normal-return archives, their selections and unselected siblings;
+- all sixteen cohort scientific projections /1,827,168 bytes and the original
+  ten-ring R4 join, with all 266 low-rank and 15,974 R4 files unchanged; and
+- five native return routes, full attempt/coverage/resume controls, root-last
+  crashes, and G0/G1 (320.71 seconds, RSS 2,681,864,192 bytes, zero swaps).
+
+The theorem publication/read observation is 2.88/2.81 seconds; complete original
+cohort reads are 25.35/23.59 seconds. These are not general speedup estimates.
+The committed source matches the frozen comparison; compute exited zero and
+its watcher is closed. The unit removes 42 executable lines, no files.
+
+## Operation-local character kernels — 2026-09-17
+
+For a fixed exact labelled N, the canonical F and joint F/R character matrices
+are fixed. Their saturated integer kernels depend on the selected nonzero
+support, not on the values of the supported coordinates. Native `ScalarIdentity`
+already shares the canonical ring context across the batch; it now keeps
+separate support-to-kernel tables for these two matrices in that same operation.
+Every occurrence still evaluates its exact coordinates, invariant vector,
+automorphism minimum and complete output. No candidate is deduplicated, no
+equation or support is omitted, and no validity/identity cache crosses calls.
+
+Candidate `2b3108a2` against `d9e5851d`, committed as `5e979184`, is qualified in
+`WORK/theory-character-batch-RzUh56jV/qualification.log`, ending in
+`COMPLETE_CHARACTER_BATCH_COMPARISON_ALL_PASS`. All 119 original R4 native
+identity kernels agree. All sixteen TY(E3) parameter-orbit representatives
+retain their complete 88-N/722-F/71-R presentations, ordinary verification and
+full identity kernels, byte-for-byte against both baseline and prior results.
+This is reuse on already supported complete inputs, not new enumeration.
+
+| Complete workload | Before, seconds | After, seconds | Peak RSS before/after, bytes |
+| --- | ---: | ---: | ---: |
+| 119 R4 native identities, including public decoding/checking | 16.546 | 15.514 | 1,619,410,944 /1,370,324,992 |
+| All 16 TY(E3), complete verification plus batch identity | 30.958 | 26.015 | 2,996,649,984 /2,278,850,560 |
+
+The latter identity stage is 24.378/19.469 seconds; verification is
+6.580/6.546 seconds. These are paired observations, not universal or statistical
+speedup claims. The full support/value grid checks all sixteen combinations,
+including zero and altered F/R values, against the uncached reference; changed
+values must produce their actual invariants. Singleton/batch, exact layout,
+occurrence isolation and public failure/progress controls pass. A fresh context
+has empty tables. The paired worker and watcher are closed.
+
+The mathematical change adds eleven implementation and thirty test lines.
+Together with the archive unit it removes only one executable line, no files:
+543 files /246,871 lines (165 live /63,123; 377 claim-scoped /183,631;
+one historical /117). It advances measured mathematics, not material whole
+P1-R contraction, broader model usefulness, receiving acceptance or publication.
+Combined-source G0/G1 and the actual TY category-to-lattice consumer pass at
+`5e979184` in the same work root's `final.log`, ending in
+`COMPLETE_CHARACTER_AND_ARCHIVE_COMBINED_ALL_PASS`: G0/G1 takes 315.40 seconds,
+RSS 2,715,795,456 bytes, zero swaps; actual proposal/verification/identity/
+retention/lattice-task/worker read takes 6.891 seconds. Its worker exits zero;
+the final watcher is closed. This is local qualification, not the receiving
+owner's acceptance of pending deliveries. Broader irregular-support batches
+have no new universal time or memory guarantee.

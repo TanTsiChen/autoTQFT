@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **543 executable files /246,872 lines**:
-165 live-core /63,112, 377 claim-scoped /183,643 and one historical /117.
+The current source has **543 executable files /246,871 lines**:
+165 live-core /63,123, 377 claim-scoped /183,631 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -59,42 +59,35 @@ This is re-verification, not another enumeration or a universal speedup. The
 The completed [batch qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-fusion-parent-reuse-in-the-complete-batch-classifier-2026-09-17)
 also preserves original low-rank/R4 reads and full error/progress controls.
 
-The normal-return reader now reconstructs the entire direct v1/v2 accounting.
-It rejects consistently reminted counts that disagree with the original
-producer return, while preserving valid archive bytes and all original reads.
-The generic solver count convention is unchanged. This qualified correction
-removes 13 net lines, no files; it is not material whole-repository contraction.
-G0/G1 passes on `7ab4b4e5`; two final declaration controls also pass on the
-unchanged runtime, committed as `679ea116`. Its worker/watcher is closed. See
-the [whole-return qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reconstruct-the-whole-direct-return-accounting-2026-09-17).
-The earlier unified archive publisher and identity-domain retirement remain
-qualified, including root-last ordering and refusal to repair completed archives.
+The normal-return reader reconstructs the entire direct v1/v2 accounting,
+rejecting reminted counts inconsistent with the original producer return.
+Root-last archive publication refuses to repair corrupted completed results;
+fresh reads check each manifest and payload once before interpreting the full
+graph. Custom process-sealing/copy barriers are removed, not byte or scientific
+checks. Full original low-rank/R4 reads, native routes and G0/G1 pass at
+`822ca7d0`. The [complete archive qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-pass-complete-archive-reads--2026-09-17)
+records the exact scope and 42-line reduction.
 
-Native scalar/refinement identities now use the existing `CanonicalIdentity`
-owner's immutable, once-checked domain table. Its generic mutable registry and
-two duplicate test entrypoints are retired; both original tables, all 144 full
-identity outputs and all 18 full native refinement outputs remain unchanged.
-G0/G1 passes at `a264b0c1`, committed as `715e8705`; original low-rank/R4 reads
-also pass. This removes three files and 484 net executable lines, without a
-significant whole-refinement speedup. See the [complete native consumer
-qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-native-identity-domain-consumer-2026-09-17).
+Native identity/refinement consumers share the once-checked domain table and
+complete monomial core, retaining distinct F/joint character matrices and
+independent mathematics. Within one exact-N batch they now reuse only the
+saturated integer kernel for an unchanged matrix/support, never coordinates,
+invariants or verdicts. All 119 R4 native identity outputs agree. All sixteen
+TY(E3) representatives retain complete verification/identity outputs; the
+paired complete cost is 30.958/26.015 seconds. This mathematical improvement
+adds 41 source/test lines; combined with the archive unit it removes only one
+line and no files. It is not material whole P1-R contraction or model usefulness.
+The [complete character-kernel comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#operation-local-character-kernels--2026-09-17)
+records qualification; combined-source G0/G1 and actual lattice-task/worker
+reads pass at `5e979184`. All qualification workers and watchers are closed.
+Receiving-owner acceptance and publication remain separate.
 
-Native F and joint F/R classification now share their complete monomial core,
-retaining distinct character matrices and independent verification. All selected
-38 F parents, 119 R children and 18 full refinements preserve complete outputs
-and progress; G0/G1 passes, committed as `4c4a9b2d`. This removes 57 net lines,
-not files, with no significant whole-path speedup. The [qualification and
-mathematical review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-native-gauge-class-core-2026-09-17)
-also records why fusion metrics alone cannot replace coherence verification.
-The representation-certificate cost review is now closed without a runtime
-cutover: its subsecond saving does not address the multi-second whole chain.
-Existing supplied-basis controls now check every intertwiner, complete tensor
-decomposition, F recoupling and actual R map, including graded S3 braiding.
-Metric-preserving wrong phases are rejected and a coherent gauge is accepted.
-Full affected controls and G0/G1 pass at `66648f4a`, committed as `9c2c1929`.
-This adds 88 test lines, no production code or file; it is a scientific-data
-qualification improvement, not P1-R contraction or new receiving acceptance.
-See the [full basis qualification](docs/reports/theory-representation-basis-delivery-2026-09-15.md#full-supplied-basis-and-fr-consistency-2026-09-17).
+Supplied-basis controls check every intertwiner, complete tensor decomposition,
+F recoupling and actual R map, including graded S3 braiding. Metric-preserving
+wrong phases are rejected and a coherent gauge is accepted. The alternate
+representation-proof runtime route remains rejected: its subsecond saving
+does not address complete-path cost. The [full basis qualification](docs/reports/theory-representation-basis-delivery-2026-09-15.md#full-supplied-basis-and-fr-consistency-2026-09-17)
+preserves ordinary category verification; it is not new receiving acceptance.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

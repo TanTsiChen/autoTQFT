@@ -121,6 +121,14 @@ export default class AutotqftWorker extends Service {
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_CONTEXT === undefined ? {} : { AUTOTQFT_NUMERICAL_CONTEXT: process.env.AUTOTQFT_NUMERICAL_CONTEXT },
       ...this.config.program !== 'proposal-check' || process.env.AUTOTQFT_CHECK_TASK === undefined ? {} : { AUTOTQFT_CHECK_TASK: process.env.AUTOTQFT_CHECK_TASK },
       ...this.config.program !== 'target-comparison' || process.env.AUTOTQFT_COMPARISON_TASK === undefined ? {} : { AUTOTQFT_COMPARISON_TASK: process.env.AUTOTQFT_COMPARISON_TASK },
+      // The operator reads scanned roots and catalogues, and dispatches with the
+      // launch's own model selection; provider credentials are not forwarded here
+      // (the dispatched tmux command sources the machine-local environment itself).
+      ...this.config.program !== 'operator' ? {} : Object.fromEntries(
+        ['AUTOTQFT_OPERATOR_ROOTS', 'AUTOTQFT_OPERATOR_BRIEFS', 'AUTOTQFT_OPERATOR_POLICIES',
+          'AUTOTQFT_DSH_ROUTE', 'AUTOTQFT_DSH_MODEL', 'AUTOTQFT_DSH_EFFORT', 'AUTOTQFT_DSH_BIN', 'AUTOTQFT_DSH_PATCH',
+          'AUTOTQFT_NUMERICAL_POOL', 'AUTOTQFT_JOB_THREADS', 'AUTOTQFT_JOB_MEMORY_BYTES', 'AUTOTQFT_JOB_REVIEW_SECONDS']
+          .filter(key => process.env[key] !== undefined).map(key => [key, process.env[key] as string])),
       ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
       ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },
     }

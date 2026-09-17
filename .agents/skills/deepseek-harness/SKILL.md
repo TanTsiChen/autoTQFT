@@ -104,6 +104,15 @@ re-run the autoTQFT dsh integration checks.
   research withholds target answers. Explicit informed studies retain original
   exposure; no disclosure stage is required. Target comparison remains
   downstream of frozen results.
+- `autotqft-operator` serves only the web-only `operator` role: a current-format
+  inventory over directories of run roots, a fixed transition table that prepares
+  the next role's input through the existing prepared-task writers, and a
+  `dispatch` verb that the policy always routes to the approval panel (`ask`);
+  after Allow once it starts `launch.js` for that role in a fresh tmux session.
+  It composes only in ask mode, writes no run manifest, passes no free text to a
+  blind role, and dispatched roles inherit the launch's route/model/effort and
+  `--patch` overlay. The pinned tool DSL refuses an `enum` parameter without a
+  declared `type`; `operator-role.smoke.test.ts` compiles the operator verbs.
 - `--route openai-codex` optionally mounts a read-only local Codex login source
   for the existing pi-ai provider. Home selection stays in the local environment;
   this imports no Codex agent context and copies no auth into DSH. Model/effort

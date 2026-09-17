@@ -38,6 +38,7 @@ depends on a small named set of `autotqft` packages.
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
+| `operator` | separate web-only role | operations helper: inventory of run roots, fixed transitions through the existing prepared-task writers, human-approved tmux dispatch; no constructor, no science | `describe`, `inventory`, `inspect`, `prepare`, `dispatch` (approval-gated), `status` |
 
 The normal category path is `propose → validate`: validation owns complete
 construction, exact verification, identity and retention. The separate
@@ -107,6 +108,21 @@ Importing research grants no program-installation or scientific-admission author
   [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
   checks original model/study correspondence and gives a fresh lattice proposer both
   the unchanged numerical analysis and comparison. Phase admission is separate.
+- **`autotqft-operator`** (browser, unaccounted): selected by `--mode web --program
+  operator --operator-roots <dir:dir>`. The `autoTQFT operator` preset sees the
+  `autotqft_operator_*` tools only. `inventory` and `inspect` read run roots,
+  prepared tasks, numerical tasks, execution receipts and retained categories in
+  their current formats and list everything else as `unreadable`; `prepare`
+  writes the next role's input under `<run root>/operator/tasks/` through the
+  existing `lattice_task`, `proposal_check_program` and `study_handoff` writers
+  from catalogued briefs (`--operator-briefs`) and numerical policies
+  (`--operator-policies`); `dispatch` always stops at the approval panel and,
+  once a human clicks **Allow once**, starts `launch.js` for that role in a fresh
+  tmux session (`compute` and `progress` windows) whose run root lies under
+  `<run root>/operator/runs/`. Records live in `<run root>/operator/` and the
+  worker ledger; no run manifest is written and no free text reaches a role.
+  The policy refuses to compose the operator outside `ask` mode. See the
+  [operator guide](docs/OPERATOR_GUIDE.md#24-the-operator-surface).
 
 These surfaces use one Python worker per process over stdio JSON-RPC, an
 empty scratch workspace, model routes selected through local settings,
@@ -165,6 +181,20 @@ node packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
   --retained-roots "<dir of retained roots>:<another>" \
   --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%Y%m%d-%H%M%S)"
 ```
+
+The operator surface over an existing directory of run roots:
+
+```sh
+node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
+  --operator-roots "$AUTOTQFT_WORK/dsh-runs" --operator-policies "$AUTOTQFT_WORK/operator-policies" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)"
+```
+
+Its dispatches inherit the launch's route, model and effort; the tmux command
+sources `.autotqft/env.local` itself, so credentials never pass through the
+worker. `AUTOTQFT_NUMERICAL_POOL` with `AUTOTQFT_JOB_MEMORY_BYTES` (and
+optional `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_REVIEW_SECONDS`) connects
+numerical dispatches to the shared local pool through `numerical_jobs.prepare`.
 
 It prints the tokenized `dsh web:` URL; open it, start a session in the
 `autoTQFT scratch` workspace, and talk to the `autoTQFT proposer` preset.
@@ -265,6 +295,7 @@ ordinary gate because it spends real model calls and verifier CPU.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py       # G1 entry of the ordinary gate
+(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)  # G1: operator inventory, confinement, dispatch argv
 (cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/search/finite_symmetry_task_control_test.py)  # G1: S1 byte-equality control
 "$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py           # G0 entry of the ordinary gate
 "$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py  # G0 entry of the ordinary gate

@@ -975,6 +975,29 @@ root without `autotqft-dsh-run.json` is a failed attempt. Nothing produced on
 this surface carries scientific, execution, resume, writer, or product
 authority.
 
+### Operator surface
+
+The web-only `operator` role shows every run root, prepared task and retained
+category under the scanned directories, prepares the next role's input through
+the existing writers, and starts that role only after a human clicks **Allow
+once** in the browser. It is an operations helper with no scientific authority.
+
+```sh
+mkdir -p "$AUTOTQFT_WORK/operator-policies"      # numerical-side policy JSON files, chosen by name
+node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
+  --operator-roots "$AUTOTQFT_WORK/dsh-runs" --operator-policies "$AUTOTQFT_WORK/operator-policies" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)"
+```
+
+Dispatched roles run `launch.js` in their own tmux sessions
+(`autotqft-<program>-<stamp>-NNNN`, windows `compute` and `progress`) with the
+operator launch's route, model and effort, under
+`<run root>/operator/runs/`. Set `AUTOTQFT_NUMERICAL_POOL` and
+`AUTOTQFT_JOB_MEMORY_BYTES` (optionally `AUTOTQFT_JOB_THREADS`,
+`AUTOTQFT_JOB_REVIEW_SECONDS`) so numerical dispatches connect to the shared
+pool. The inventory reads current formats only; older run roots are listed as
+`unreadable`. See the [operator guide](../integrations/dsh/docs/OPERATOR_GUIDE.md#24-the-operator-surface).
+
 ### Category-program handoff
 
 Inspect a category program's actual run before explicitly selecting one of its

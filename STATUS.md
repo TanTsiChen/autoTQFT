@@ -28,6 +28,30 @@ The native publication gate remains a separate check of the final commit.
 Later numerical development is outside this receiving; broader category
 proposer usefulness and lattice construction research remain open.
 
+The dsh integration gains a web-only `operator` role
+([report](docs/reports/dsh-operator-surface-2026-09-16.md)): a current-format
+inventory over directories of run roots, a fixed transition table that prepares
+the next role's input through the existing prepared-task writers from
+catalogued briefs and policies, and an approval-gated `dispatch` that starts one
+role in a fresh tmux session. Keyless controls pass, and a browser smoke with a
+scripted model reached the approval panel, dispatched an accounted
+finite-symmetry run and reopened its manifest. It is an operations helper with
+no scientific authority and writes no run manifest. One real-route episode
+([episode report](docs/reports/dsh-operator-episode-2026-09-16.md)) then ran
+through the surface from category search to the proposer's feedback response,
+eight dispatches in all, every role writing its manifest; its approvals were
+scripted clicks, not a human's, so the human decision step is still
+unqualified. The episode's science is all nonresult (known category, one
+paused candidate, a failed check set, no admissible numerical instance under
+the small policy, insufficient comparison data). It exposed four real-model
+interface defects, now fixed with tests: a model that fills every optional
+parameter no longer turns operator `prepare`, lattice `propose`, comparison
+`assess` or lattice `respond` into a refusal loop. The local venv had been missing the declared `python-flint` and
+`psutil` requirements, which made every category validation on this machine
+end `unresolved` and three numerical composition smokes fail; both are now
+installed and a direct validation probe returns a positive terminal. These were
+environment facts, not code defects.
+
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
 finite shape contrasts and conditional modular measurements. Shared numerical

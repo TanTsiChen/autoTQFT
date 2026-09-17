@@ -20,6 +20,18 @@ REGISTERED_ANALYSES = {**REFS, "description":
     "Omit if unused. Other observations belong in evidence_resources. Selection does not establish prospective registration or independence."}
 
 
+def _omit_empty(params):
+    """Drop null/empty optional values at the top level and inside list entries."""
+    def clean(mapping):
+        return {key: value for key, value in mapping.items() if value not in (None, "", [])}
+    cleaned = clean(params) if isinstance(params, dict) else params
+    if isinstance(cleaned, dict):
+        for key, value in list(cleaned.items()):
+            if isinstance(value, list) and value and all(isinstance(item, dict) for item in value):
+                cleaned[key] = [clean(item) for item in value]
+    return cleaned
+
+
 def verb(properties=None, required=()):
     def decorate(function):
         schema = {"type": "object", "properties": properties or {},
@@ -27,8 +39,14 @@ def verb(properties=None, required=()):
 
         def call(params, worker, program):
             from autotqft.dshworker import AUTHORITY, WorkerRefused
-            if not jsonschema.Draft202012Validator(schema).is_valid(params):
-                raise WorkerRefused("invalid_request", "Invalid comparison arguments.")
+            # A model that fills every advertised field sends null, empty strings and
+            # empty lists for optional parameters; those mean "omitted". The first
+            # validation message is returned so the caller can correct its arguments.
+            params = _omit_empty(params)
+            error = next(jsonschema.Draft202012Validator(schema).iter_errors(params), None)
+            if error is not None:
+                raise WorkerRefused("invalid_request", "Invalid comparison arguments: " +
+                                    ("/".join(str(p) for p in error.absolute_path) or "<root>") + ": " + error.message[:240])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.comparison_session)}
             except (ValueError, KeyError) as exc:

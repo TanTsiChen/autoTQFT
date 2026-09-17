@@ -44,7 +44,8 @@
     "lattice",
     "numerical",
     "comparison",
-    "check"
+    "check",
+    "operator"
    ]
   },
   "firewall_class": {
@@ -139,7 +140,8 @@
     "lattice-model@v2",
     "finite-numerical-study",
     "target-comparison",
-    "scoped-proposal-check"
+    "scoped-proposal-check",
+    "operator-dispatch"
    ]
   },
   "theorem_dependencies": {
@@ -189,7 +191,8 @@
        "plan",
        "execute",
        "analyze",
-       "assess"
+       "assess",
+       "dispatch"
       ]
      },
      "firewall_class": {
@@ -252,7 +255,8 @@
        "enum": [
         "numerical",
         "comparison",
-        "check"
+        "check",
+        "operator"
        ]
       }
      }
@@ -499,7 +503,8 @@
       "not": {
        "enum": [
         "lattice",
-        "check"
+        "check",
+        "operator"
        ]
       }
      }
@@ -667,6 +672,78 @@
           "none",
           "prepared_context"
          ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "operator"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "literature_informed"
+     },
+     "output_profile": {
+      "const": "operator-dispatch"
+     },
+     "constructor_state": {
+      "const": "proposal_only"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "dispatch"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "none",
+          "literature_informed"
+         ]
+        }
+       }
+      },
+      "contains": {
+       "properties": {
+        "role": {
+         "const": "dispatch"
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "operator-dispatch"
+      }
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "const": "dispatch"
+         }
         }
        }
       }

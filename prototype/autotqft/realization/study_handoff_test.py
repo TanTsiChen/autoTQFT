@@ -948,7 +948,12 @@ class StudyHandoffTest(unittest.TestCase):
             else: args["summary"]["assessment"].pop("data_adequacy")
             with self.subTest(change=change), self.assertRaises(WorkerRefused):
                 worker.dispatch("target-comparison.assess", args)
-        worker.dispatch("target-comparison.assess", comparison_args(worker)); worker.checkpoint()
+        # A refused call names its validation error; empty optional lists and
+        # strings count as omitted, as a model filling every field sends them.
+        with self.assertRaisesRegex(WorkerRefused, "summary"):
+            worker.dispatch("target-comparison.assess", {k: v for k, v in comparison_args(worker).items() if k != "summary"})
+        tolerant = comparison_args(worker); tolerant["registered_analyses"] = []; tolerant["tested_alternatives"] = []
+        worker.dispatch("target-comparison.assess", tolerant); worker.checkpoint()
         record = handoff.reopen_comparison(self.root / "comparison")
         self.assertEqual(record["assessment"]["summary"], comparison_args()["summary"])
         # A synthetic historical record, produced before summaries existed.
@@ -1291,8 +1296,10 @@ class EpisodeHandoffTest(unittest.TestCase):
             episode = handoff.inspect_episode(**self.sources)
             self.assertEqual(episode["candidate_summary"], original)
             self.assertEqual(episode["feedback"]["responses"][-1]["stop_kind"], kind)
-        with self.assertRaisesRegex(WorkerRefused, "stop_kind"):
-            self.author.dispatch("lattice-proposal.respond", {**args, "decision": "continue", "stop_kind": "pause"})
+        # A stop qualifier on a non-stop decision is ignored and recorded, not refused.
+        tolerated = self.author.dispatch("lattice-proposal.respond", {**args, "decision": "continue", "stop_kind": "pause"})
+        self.assertEqual((tolerated["decision"], tolerated["ignored_inputs"]), ("continue", ["stop_kind"]))
+        self.assertNotIn("stop_kind", tolerated)
 
     def loop_launcher(self, decisions, calls, *, failure=None, execution=None, initial=False, research=None):
         decisions = iter(decisions)

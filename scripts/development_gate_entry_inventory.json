@@ -366,6 +366,16 @@
       "composite_components": []
     },
     {
+      "entry_id": "g1-dsh-operator-surface",
+      "shell_group": "prototype_python_loop",
+      "working_directory": "prototype",
+      "exact_command": "\"$PY\" \"autotqft/realization/operator_program_test.py\"",
+      "current_execution_class": "G1",
+      "exact_proposition": "The dsh operator role reads only current-format run roots and prepared tasks, lists everything else as unreadable, prepares next-role inputs solely through the existing prepared-task writers from catalogued briefs and policies, confines every model-supplied path to its scanned roots, and dispatches only a code-assembled launcher command into a fresh tmux session; it grants no scientific, execution or resume authority.",
+      "owner": "production",
+      "composite_components": []
+    },
+    {
       "entry_id": "g1-dsh-worker-bridge",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",

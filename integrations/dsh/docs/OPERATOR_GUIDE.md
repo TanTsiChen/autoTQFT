@@ -137,6 +137,67 @@ thirteen-minute run; the older 240-second probe remains unresolved at its
 own budget. This is not a prediction for every product. Unset means no limit;
 use the known-long frozen-copy/tmux procedure and a declared experiment budget.
 
+### 2.4 The operator surface
+
+The operator is an operations helper over a directory of existing run roots.
+It shows what each run reached, prepares the next role's input through the
+repository's existing writers, and starts that role only after you approve.
+It is not a scientific role: nothing it says or prepares is evidence.
+
+```sh
+tmux new-session -d -s autotqft-dsh-operator -n compute \
+  "source .autotqft/env.local && cd integrations/dsh && \
+   node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
+   --operator-roots \"$AUTOTQFT_WORK/dsh-runs\" \
+   --operator-policies \"$AUTOTQFT_WORK/operator-policies\" \
+   --run-root \"$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)\" \
+   2>&1 | tee \"$AUTOTQFT_WORK/dsh-runs/logs/operator.log\"; sleep 86400"
+```
+
+Open the printed URL. The session uses the **autoTQFT operator** preset. Ask
+for the inventory; the model calls `autotqft_operator_inventory` and reports
+rows: dsh run roots with program, mode, terminal state and recorded stage,
+prepared tasks, numerical tasks, execution receipts, retained categories, and
+`unreadable` entries (older formats, foreign directories, damaged files) with
+their reason. Rows sharing one category input share a `thread`.
+
+Ask it to prepare a step. `autotqft_operator_prepare` takes a transition name
+and inventory paths, a revision id, or a catalogue name. Briefs come from the
+repository example plus `--operator-briefs`; numerical policies come from
+`--operator-policies`, where the numerical side places policy files. There is
+no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
+and appears in the inventory.
+
+Ask it to dispatch. `autotqft_operator_dispatch` stops at the orange
+**Waiting for approval** panel with the reason "autoTQFT dispatch starts a role
+session in tmux with real model and compute spend". **Allow once** starts the
+role: a tmux session `autotqft-<program>-<stamp>-NNNN` with a `compute` window
+running `launch.js` (run mode, the launch's own route/model/effort, a fixed task
+sentence) and a `progress` window tailing the role's `worker.log`. The role's
+run root is `<run root>/operator/runs/NNNN-<program>/`. **Reject** records
+nothing and starts nothing. Closing the operator page or its tmux session does
+not stop a dispatched role. When the role exits, its `compute` window prints
+`autotqft dispatch <session> finished` and the session stays open for
+inspection; close it yourself with `tmux kill-session -t <session>` after
+reading the pane and the run root.
+
+`autotqft_operator_status` reports whether the dispatched tmux session is still
+alive, whether its run root has `launch.json` and `autotqft-dsh-run.json`, the
+terminal state and a bounded log tail. Attach with `tmux attach -t <session>`
+to watch or intervene yourself; the operator has no stop, retry or resume tool.
+
+Records: `<run root>/operator/tasks/NNNN-<transition>.json` (what was prepared
+from which inputs), `<run root>/operator/dispatches/NNNN.json` (the exact argv,
+environment keys, tmux session and spawn observation), and the `operator` field
+of `worker/ledger.json`. The approval itself is in the dsh session log. No run
+manifest is written for the operator session.
+
+Numerical dispatches connect to the shared local pool when
+`AUTOTQFT_NUMERICAL_POOL` and `AUTOTQFT_JOB_MEMORY_BYTES` are set (optional
+`AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_REVIEW_SECONDS`); the receipt is written
+next to the prepared task and passed as `AUTOTQFT_NUMERICAL_EXECUTION`.
+Without a pool the numerical role runs its in-process dense pilots only.
+
 ## 3. Accounted runs (`--mode run`)
 
 An accounted run is one agent turn over one program with the policy in
@@ -253,6 +314,8 @@ matches `e2e-reports`.
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | colon-separated directories of retained roots for stacking |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
+| `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |
+| `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool and per-job allocation the operator passes to `numerical_jobs.prepare` for numerical dispatches |
 | `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
 | `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |
 

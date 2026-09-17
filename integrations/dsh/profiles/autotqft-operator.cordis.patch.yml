@@ -1,0 +1,27 @@
+# Profile patch for autotqft-operator: the browser surface over
+# @deepseek-ai/dsh-base + @deepseek-ai/dsh-web-app + @autotqft/dsh-bundle, serving
+# only the `operator` program. The session composes from the `autotqft-operator`
+# agent preset (skills and todo only). The policy runs in `ask` mode, so every
+# `dispatch` call stops at the approval panel until a human clicks Allow once.
+# Nothing here is accounted and no run manifest is written; the operator keeps
+# its own records under <run root>/operator/ and each dispatched role writes
+# its own run root.
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- id: agent-presets
+  config:
+    default: autotqft-operator
+
+- id: autotqft-policy
+  config:
+    mode: ask
+
+- insert:
+    - id: autotqft-web-workspace
+      name: '@autotqft/dsh-bundle/web-workspace'
+      config:
+        path: !!js process.env.AUTOTQFT_WORKSPACE ?? process.cwd()
+        title: autoTQFT operator scratch

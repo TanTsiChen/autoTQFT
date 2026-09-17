@@ -159,7 +159,7 @@ description.
 
 | manifest field | meaning |
 |---|---|
-| `coordinate` | `category`, `symmetry`, `lattice`, `numerical` or `comparison`; realization roles run separately |
+| `coordinate` | `category`, `symmetry`, `lattice`, `numerical`, `comparison`, `check` or `operator`; realization roles and the operator run separately |
 | `firewall_class` | `source_blind` or `literature_informed` for category/proposal methods; `target_blind` for numerics and `target_aware` for comparison. Numerical/comparison verbs accept only their own class or `none`, not another role's equally ranked class |
 | `constructor_state` | `exists` for a supplied constructor/consumer; `proposal_only` for unsupported category programs or lattice authoring without a fixed constructor |
 | `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses plan/execute/analyze, comparison uses assess, and category verification remains separate |
@@ -228,6 +228,36 @@ program cannot interpret a definition-valid proposal as a verified category
 or phase. The [lattice design](../../../docs/design/lattice-proposer.md#executable-authoring-connection)
 states remaining research and role-isolation qualification.
 
+`operator` (`integrations/dsh/programs/operator`, owner
+`autotqft.realization.operator_program`) is the web-only operations helper.
+The contract fixes its coordinate `operator`, class `literature_informed`,
+output profile `operator-dispatch`, roles `describe`/`knowledge`/`author`/
+`dispatch`, and forbids the `dispatch` role everywhere else. `Session`
+scans `AUTOTQFT_OPERATOR_ROOTS` (colon-separated) plus its own
+`operator/tasks` and `operator/runs`; `scan()` classifies immediate children as
+`dsh_run` (`launch.json`, optional `autotqft-dsh-run@v1` manifest, worker
+ledger), `prepared_task` (`inputs.json`), `numerical_task`, `execution_receipt`,
+`retained_category` (`RESULT.json` + `SPEC.json`) or `unreadable`. Threads
+group rows by the sha256 of their bound `category.json`. `TRANSITIONS` is the
+fixed table; `prepare` calls only `lattice_task.prepare_lattice_task`,
+`proposal_check_program.prepare_check_task`, `study_handoff.prepare_*` and
+`numerical_jobs.prepare`, with briefs and policies chosen by catalogue name.
+Every model-supplied path passes `confine()`. `dispatch` assembles the
+`launch.js` argv in code (fixed task sentences, the launch's own route/model/
+effort) and hands it to `tmux_spawn`, which sources `.autotqft/env.local`
+inside the new tmux session; the worker environment carries no credentials.
+Records: `operator/tasks/NNNN-<transition>.json`, `operator/dispatches/NNNN.json`
+and the `operator` ledger field. No run manifest is written.
+
+Real-model tolerance (from the 2026-09-16 episode): a real model tends to
+fill every advertised optional parameter. The verb decorators in
+`lattice_program`, `comparison_program` and `operator_program` therefore drop
+null, empty-string and, for comparison rows, empty-list values before schema
+validation; operator `prepare` and lattice `respond` ignore inputs that do not
+apply to the chosen transition or decision and record them as
+`ignored_inputs`; a comparison refusal names the failing path. A required
+argument is never inferred, and `stop` still requires its `stop_kind`.
+
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
 the `free-exploration` manifest itself (`describe`, `propose_program`).
@@ -285,6 +315,10 @@ tool), then:
   `budget_exhausted`, recording the refused candidate id;
 - in `ask` mode (browser surface) returns `ask` for `validate`, which dsh
   routes to the approval panel;
+- returns `ask` for every `dispatch`-role tool and refuses to compose the
+  `operator` coordinate at all outside `ask` mode, so a dispatch can only
+  happen after a human's Allow once (the runtime turns an unanswered `ask`
+  into a denial);
 - checkpoints `policy/budget.json` after every change and provides
   `ctx.autotqftPolicy {budget, maxValidations, slots, allowed, allocation}`.
 
@@ -365,6 +399,8 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 |---|---|---|
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
 | S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from the repository root, with `PYTHONPATH=prototype`) | G1 entry |
+| operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
+| operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |

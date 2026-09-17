@@ -565,6 +565,44 @@ class DshWorkerTest(unittest.TestCase):
                     {"parent_id": row["result_id"], "simple_labels": chosen}]})
             self.assertEqual(worker.ledger["validations"], [])
 
+    def test_stacking_direct_product_subcategory_keeps_each_selection_and_failure(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import stacked_scalar as STACKED
+        from autotqft.search.stacked_scalar_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.backends import algebraic_products as PRODUCTS
+        rows = [{"result_id": "left", "spec": _z2()},
+                {"result_id": "right", "spec": _z2(semion=True)}]
+        valid = {"left_id": "left", "right_id": "right", "simple_pairs": [["1", "1"], ["x", "x"]]}
+        selections = [valid, valid, dict(valid, simple_pairs=[]), dict(valid, simple_pairs=None),
+                      dict(valid, simple_pairs=[["1", "1"], ["x", "1"], ["1", "x"]]),
+                      dict(valid, simple_pairs=[["x", "x"]]), dict(valid, left_id="unknown")]
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(RETAINED, "retained_roots", return_value=rows) as retained, \
+                patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+            worker = WORKER.Worker(root, "stacking")
+            out = worker.dispatch("stacking.propose", {"slots": len(selections), "product_subcategories": selections})
+            self.assertEqual([r["outcome"] for r in out["candidates"]],
+                             ["proposed"] * 2 + ["malformed_or_off_stratum"] * 5)
+            retained.assert_called_with(worker, result_ids={"left", "right", "unknown"},
+                                        unavailable=[], include_representation=False)
+            self.assertEqual(len(worker.ledger["candidates"]), len(selections))
+            self.assertNotEqual(out["candidates"][0]["candidate_record_id"], out["candidates"][1]["candidate_record_id"])
+            self.assertEqual((Path(root)/"candidates/0001-parameter.json").read_bytes(),
+                             (Path(root)/"candidates/0002-parameter.json").read_bytes())
+            for row, choice in zip(out["candidates"], selections):
+                self.assertEqual(row["product_subcategory"], choice)
+                self.assertEqual(row["producer_kind"], "untrusted_worker")
+            parameter = CI.loads_exact_json((Path(root)/"candidates/0001-parameter.json").read_text())
+            self.assertEqual(parameter, STACKED.build_parameter("left", rows[0]["spec"], "right", rows[1]["spec"],
+                                                               simple_pairs=valid["simple_pairs"]))
+            for extra in ({"pairs": []}, {"subcategories": []}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [valid], **extra})
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": None})
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_stacking_backend_failures_are_not_parameter_refutations(self):
         from autotqft.backends import algebraic_products as PRODUCTS
         from autotqft.search.programs import retained as RETAINED

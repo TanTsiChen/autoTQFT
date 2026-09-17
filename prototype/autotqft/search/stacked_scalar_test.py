@@ -338,6 +338,8 @@ class StackedScalarTest(unittest.TestCase):
                     with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
                         with self.assertRaises(STACKED.StackedScalarRejected):
                             STACKED.product_spec(left, right, simple_pairs=chosen)
+                        with self.assertRaises(STACKED.StackedScalarRejected):
+                            STACKED.build_parameter("left", left, "right", right, simple_pairs=chosen)
                     continue
                 actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
                 expected = copy.deepcopy(whole)
@@ -350,6 +352,13 @@ class StackedScalarTest(unittest.TestCase):
                     for field in ("ring", "cat"):
                         expected[field] = "tensor-closed(" + expected[field] + ")"
                 self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
+                with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+                    selected_parameter = STACKED.build_parameter("left", left, "right", right,
+                                                                simple_pairs=list(reversed(chosen)))
+                selected_construction = STACKED.construct(selected_parameter)["body"]
+                self.assertEqual(selected_construction["spec"], expected)
+                self.assertEqual(selected_construction["stratum"], STACKED.stratum_reference(tensor_closed=True)[0])
+                self.assertFalse(selected_construction["structural_checks"]["ambient_product_verified"])
                 # The public parent-restriction constructor retains the very
                 # same complete child, including unit-output coordinates.
                 restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
@@ -626,6 +635,16 @@ class StackedScalarTest(unittest.TestCase):
         tampered = dict(parameter); tampered["body"] = dict(parameter["body"]); tampered["body"]["pair_code"] = "0" * 64
         with self.assertRaises(ValueError):
             STACKED.validate_parameter(tampered)
+
+    def test_selected_product_cannot_borrow_whole_or_legacy_domain(self):
+        parameter = STACKED.build_parameter("a", _z2(), "b", _z2(),
+                                           simple_pairs=[["1", "1"], ["x", "x"]])
+        for rational in (False, True):
+            changed = copy.deepcopy(parameter)
+            changed["body"]["stratum_id"] = STACKED.stratum_document(rational_only=rational)["stratum_id"]
+            changed["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", changed["body"])
+            with self.assertRaises(STACKED.StackedScalarRejected):
+                STACKED.validate_parameter(changed)
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ FAMILIES = MappingProxyType({
          "one frozen Z2 x Z4 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
         (STACKED_SCALAR, "stacked scalar",
          lambda p: "pair-" + p["body"]["pair_code"][:16],
-         "one frozen pair of retained scalar presentations materialized one complete unverified exact Deligne-product N/F/R presentation"),
+         "one frozen pair of retained scalar presentations materialized complete unverified exact N/F/R for their Deligne product or explicitly selected full tensor subcategory"),
         (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
          lambda _p: "full-subcategory",
          "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
@@ -136,7 +136,10 @@ def complete_candidate(
     if expected_parameter_raw != parameter_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " parameter bytes changed during validation")
-    stratum_reference, stratum_raw = constructor.stratum_reference()
+    stratum_reference, stratum_raw = (
+        constructor.stratum_reference(tensor_closed=True)
+        if constructor is STACKED_SCALAR and "simple_pairs" in parameter["body"]
+        else constructor.stratum_reference())
     ruleset_reference, ruleset_raw = constructor.ruleset_reference()
     request = CONTRACT.build_request(
         target_profile="braided-fusion-category-validity@v1",

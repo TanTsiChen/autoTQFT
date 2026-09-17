@@ -26,16 +26,17 @@ def _refuse(cls, reason):
 
 @parameters({"type": "object", "properties": {}})
 def describe(params, worker, program):
-    """Describe whole Deligne products and complete full-subcategory selection from retained roots."""
+    """Describe complete products and full tensor subcategories selected from retained factors."""
     del params, worker
     m = program.manifest
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
             "denominator": m["denominator"], "output_profile": m["output_profile"],
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-            "operations": ["whole_deligne_product", "full_fusion_subcategory"],
+            "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
+            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F/R directly; do not first validate a larger ambient product or infer its validity from the child.",
             "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, its ambient centralizer and its internal transparent center. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
-            "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and either pairs or subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit both selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
+            "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
 
 @parameters({"type": "object", "properties": {
@@ -103,6 +104,11 @@ def list_subcategories(params, worker, program):
     "properties": {
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many pairs to propose."},
         "pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "Optional [left_result_id, right_result_id] pairs from list_retained; omit for deterministic enumeration."},
+        "product_subcategories": {"type": "array", "description": "Instead of pairs or subcategories, select complete full tensor subcategories directly from two permitted retained factors, without constructing the ambient F/R tables.",
+                                  "items": {"type": "object", "properties": {
+                                      "left_id": {"type": "string"}, "right_id": {"type": "string"},
+                                      "simple_pairs": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}}},
+                                      "required": ["left_id", "right_id", "simple_pairs"], "additionalProperties": False}},
         "subcategories": {"type": "array", "description": "Instead of pairs, one complete full fusion subcategory per slot. Labels must contain the unit and be dual/tensor closed; no automatic closure or partial output.",
                           "items": {"type": "object", "properties": {
                               "parent_id": {"type": "string"},
@@ -112,15 +118,28 @@ def list_subcategories(params, worker, program):
     "required": ["slots"],
 })
 def propose(params, worker, program):
-    """Propose whole Deligne products or complete full fusion subcategories, never partial categories."""
+    """Propose complete products or tensor-closed children, never partial ambient categories."""
     program_name = program.manifest["name"]
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
     pairs = params.get("pairs")
     subcategories = params.get("subcategories")
+    product_subcategories = params.get("product_subcategories")
+    if "product_subcategories" in params and product_subcategories is None:
+        _refuse("invalid_request", "product_subcategories must be an explicit list")
+    if sum(key in params for key in ("pairs", "subcategories", "product_subcategories")) > 1:
+        _refuse("invalid_request", "choose only one of pairs, subcategories or product_subcategories")
     selected_ids = None
-    if subcategories is not None:
+    if product_subcategories is not None:
+        if (type(product_subcategories) is not list or len(product_subcategories) != slots or
+                any(type(item) is not dict or set(item) != {"left_id", "right_id", "simple_pairs"} or
+                    type(item["left_id"]) is not str or type(item["right_id"]) is not str
+                    for item in product_subcategories)):
+            _refuse("invalid_request", "product_subcategories must name two factors and simple pairs for every slot")
+        ruleset, kind = "dsh-tools-on-retained-tensor-closed-product-selection@v1", "untrusted_worker"
+        selected_ids = {item[key] for item in product_subcategories for key in ("left_id", "right_id")}
+    elif subcategories is not None:
         if ("pairs" in params or type(subcategories) is not list or len(subcategories) != slots or
                 any(type(item) is not dict or set(item) != {"parent_id", "simple_labels"} or
                     type(item["parent_id"]) is not str for item in subcategories)):
@@ -138,7 +157,7 @@ def propose(params, worker, program):
     rows = {r["result_id"]: r for r in RETAINED.retained_roots(
         worker, result_ids=selected_ids, unavailable=unavailable,
         include_representation=subcategories is not None)}
-    if subcategories is None and (pairs is None or pairs == []):
+    if subcategories is None and product_subcategories is None and (pairs is None or pairs == []):
         pairs = [list(pair) for pair in islice(combinations_with_replacement(rows, 2), slots)]
         if len(pairs) < slots:
             if unavailable:
@@ -151,14 +170,22 @@ def propose(params, worker, program):
     ordinal = len(worker.ledger["candidates"])
     out = []
     constructor = SUBCATEGORY if subcategories is not None else CONSTRUCTOR
-    selections = subcategories if subcategories is not None else pairs
+    selections = (product_subcategories if product_subcategories is not None else
+                  subcategories if subcategories is not None else pairs)
     for selection in selections:
         ordinal += 1
-        subject = {"subcategory": selection} if subcategories is not None else {"pair": selection}
+        subject = ({"product_subcategory": selection} if product_subcategories is not None else
+                   {"subcategory": selection} if subcategories is not None else {"pair": selection})
         record = {"ordinal": ordinal, "program": program_name, **subject,
                   "ruleset": ruleset, "producer_kind": kind}
         try:
-            if subcategories is not None:
+            if product_subcategories is not None:
+                if selection["simple_pairs"] is None:
+                    raise ValueError("a product subcategory requires explicit simple pairs")
+                left_id, right_id = selection["left_id"], selection["right_id"]
+                parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"],
+                                                        simple_pairs=selection["simple_pairs"])
+            elif subcategories is not None:
                 parent = rows[selection["parent_id"]]
                 parameter = constructor.build_parameter(
                     selection["parent_id"], parent["spec"], selection["simple_labels"],

@@ -7,8 +7,9 @@ multiplicities multiply, and every associator and braiding coordinate is the
 product of the factor coordinates (a factor coordinate with a unit input is 1).
 Rational and canonically indexed algebraic coordinates use exact products.
 Construction is complete coordinate materialization, never validity.
-The coordinate entrypoint also accepts a tensor-closed set of simple pairs;
-the existing parameter/program contract continues to mean the whole product.
+An explicit tensor-closed set of simple pairs selects a complete full
+subcategory directly. Omitting that selection continues to mean the whole
+product, including for all historical parameters.
 # scientific-ref: EGNO_reverse_braiding_deligne_product@tensor_categories_2015
 """
 
@@ -104,7 +105,7 @@ def _parameter_validator():
     return jsonschema.Draft202012Validator(CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8")))
 
 
-def stratum_document(*, rational_only=False):
+def stratum_document(*, rational_only=False, tensor_closed=False):
     body = {
         "authority": "frozen_stratum_description_no_verdict",
         "family": FAMILY,
@@ -118,6 +119,9 @@ def stratum_document(*, rational_only=False):
         "scientific_verdict": "NONE",
         "authorities": dict(_FALSE_AUTHORITIES),
     }
+    if tensor_closed:
+        body["parameter_rule"] = (
+            "two complete scalar braided presentations and an explicit unit-, dual- and tensor-closed set of simple pairs; construct the complete full subcategory, not the ambient product")
     return {"schema": STRATUM_SCHEMA, "stratum_id": _content_id(_STRATUM_PREFIX, "STRATUM", body), "body": body}
 
 
@@ -132,7 +136,7 @@ def ruleset_document():
         "constructor_route": CONSTRUCTOR_ROUTE, "family": FAMILY,
         "parameter_schema": PARAMETER_SCHEMA,
         "output_profile": "complete-exact-nfr-presentation@v1",
-        "object_rule": "labels injectively encode ordered left/right pairs; unit is the pair of units",
+        "object_rule": "labels injectively encode ordered left/right pairs; unit is the pair of units; an explicit simple_pairs selection must be unit-, dual- and tensor-closed and selects the complete full subcategory",
         "fusion_rule": "N((a1,a2),(b1,b2),(c1,c2)) = N1(a1,b1,c1) * N2(a2,b2,c2)",
         "associator_formula": "F = F1 * F2 with unit-input factor coordinates equal to 1",
         "braiding_formula": "R = R1 * R2 with unit-input factor coordinates equal to 1",
@@ -154,12 +158,12 @@ def _factor_spec(spec, where):
     return exact
 
 
-def build_parameter(left_id, left_spec, right_id, right_spec):
+def build_parameter(left_id, left_spec, right_id, right_spec, *, simple_pairs=None):
     left = _factor_spec(left_spec, "left")
     right = _factor_spec(right_spec, "right")
     body = {
         "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
-        "stratum_id": stratum_document()["stratum_id"],
+        "stratum_id": stratum_document(tensor_closed=simple_pairs is not None)["stratum_id"],
         "family": FAMILY,
         "pair_code": _sha256(CI.canonical_bytes([left_id, right_id])),
         "left": {"retained_root_id": left_id, "spec": left},
@@ -168,6 +172,8 @@ def build_parameter(left_id, left_spec, right_id, right_spec):
         "scientific_verdict": "NONE",
         "authorities": dict(_FALSE_AUTHORITIES),
     }
+    if simple_pairs is not None:
+        body["simple_pairs"] = _copy_exact(simple_pairs)
     document = {"schema": PARAMETER_SCHEMA, "parameter_id": _content_id(_PARAMETER_PREFIX, "PARAMETER", body), "body": body}
     return validate_parameter(document)
 
@@ -182,7 +188,9 @@ def validate_parameter(document):
     if exact["parameter_id"] != _content_id(_PARAMETER_PREFIX, "PARAMETER", body):
         _reject("stacked scalar parameter identity changed")
     legacy = body["stratum_id"] == stratum_document(rational_only=True)["stratum_id"]
-    if not legacy and body["stratum_id"] != stratum_document()["stratum_id"]:
+    restricted = "simple_pairs" in body
+    if ((legacy and restricted) or
+            (not legacy and body["stratum_id"] != stratum_document(tensor_closed=restricted)["stratum_id"])):
         _reject("stacked scalar parameter stratum changed")
     if body["pair_code"] != _sha256(CI.canonical_bytes([body["left"]["retained_root_id"], body["right"]["retained_root_id"]])):
         _reject("stacked scalar pair code changed")
@@ -190,18 +198,13 @@ def validate_parameter(document):
         spec = _factor_spec(body[side]["spec"], side)
         if legacy and any(set(v) != {"rat"} for table in (spec["F"], spec["R"]) for v in table.values()):
             _reject("historical rational-only parameter has nonrational coordinates")
+    if restricted:
+        _product_structure(body["left"]["spec"], body["right"]["spec"], body["simple_pairs"])
     return exact
 
 
-def product_spec(left, right, *, simple_pairs=None):
-    """Materialize a complete product or its specified full tensor subcategory.
-
-    A restriction must contain the unit and be closed under every positive
-    fusion output and dual. Only its own complete F/R universe is constructed;
-    this is not a clipped verification of the ambient product. Factors and
-    output are structurally complete, but still require exact verification.
-    """
-    left, right = _factor_spec(left, "left"), _factor_spec(right, "right")
+def _product_structure(left, right, simple_pairs):
+    """Exact shared selection boundary; no associator/braiding construction."""
     l_unit, r_unit = left["unit"], right["unit"]
     # Preserve the old simple labels, but never parse them to recover a pair.
     # Delimiters in an input (in particular nested products) need an injective
@@ -238,6 +241,18 @@ def product_spec(left, right, *, simple_pairs=None):
             _reject("selected simple pairs are not dual closed")
         restricted = len(selected) != len(labels)
         labels = [label for label in labels if label in selected]
+    return labels, unit, n, components, restricted
+
+
+def product_spec(left, right, *, simple_pairs=None):
+    """Materialize the complete product or selected full tensor subcategory.
+
+    Only the selected category's complete F/R universe is constructed. This
+    is not a clipped ambient verification; every child equation is still owed.
+    """
+    left, right = _factor_spec(left, "left"), _factor_spec(right, "right")
+    l_unit, r_unit = left["unit"], right["unit"]
+    labels, unit, n, components, restricted = _product_structure(left, right, simple_pairs)
     fusion = {}
     for a, b, c, m in n:
         fusion.setdefault((a, b), []).append(c)
@@ -309,9 +324,10 @@ def _structural_checks(parameter, spec):
 
 def _construction_document(parameter):
     body_p = parameter["body"]
-    spec = product_spec(body_p["left"]["spec"], body_p["right"]["spec"])
+    spec = product_spec(body_p["left"]["spec"], body_p["right"]["spec"],
+                        simple_pairs=body_p.get("simple_pairs"))
     parameter_reference, _ = _reference(parameter, "parameter_id", PARAMETER_SCHEMA)
-    stratum_reference, _ = _reference(stratum_document(), "stratum_id", STRATUM_SCHEMA)
+    stratum_reference, _ = _reference(stratum_document(tensor_closed="simple_pairs" in body_p), "stratum_id", STRATUM_SCHEMA)
     ruleset_reference, _ = _reference(ruleset_document(), "ruleset_id", RULESET_SCHEMA)
     body = {
         "authority": "deterministic_complete_coordinate_materialization_no_verdict",
@@ -323,6 +339,11 @@ def _construction_document(parameter):
         "scientific_verdict": "NONE",
         "authorities": dict(_FALSE_AUTHORITIES),
     }
+    if "simple_pairs" in body_p:
+        body["structural_checks"].update(
+            ambient_product_rank=len(body_p["left"]["spec"]["labels"]) * len(body_p["right"]["spec"]["labels"]),
+            output_scope="complete_full_tensor_subcategory_of_product",
+            ambient_product_verified=False)
     return {"schema": CONSTRUCTION_SCHEMA, "construction_id": _content_id(_CONSTRUCTION_PREFIX, "CONSTRUCTION", body), "body": body}
 
 
@@ -335,8 +356,8 @@ def parameter_reference(parameter):
     return _reference(validate_parameter(parameter), "parameter_id", PARAMETER_SCHEMA)
 
 
-def stratum_reference():
-    return _reference(stratum_document(), "stratum_id", STRATUM_SCHEMA)
+def stratum_reference(*, tensor_closed=False):
+    return _reference(stratum_document(tensor_closed=tensor_closed), "stratum_id", STRATUM_SCHEMA)
 
 
 def ruleset_reference():

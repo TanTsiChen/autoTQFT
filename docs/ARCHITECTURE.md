@@ -685,6 +685,11 @@ normal-return reader use that definition; causal batches reuse the same freshly
 checked request while retaining selected-presentation and exact-parent joins.
 The general request language remains extensible, and each execution boundary
 still limits its own supported routes.
+One scalar-return assembler retains ordinary F/R, full-atlas and global F-empty
+outputs with their distinct premises and complete witness/accounting closure.
+The causal executor uses that checked result before archive publication;
+historical readers independently reconstruct their recorded bytes. Shared
+assembly neither widens causal resume to F-empty queries nor merges quantifiers.
 Within one identity batch, the causal-attempt owner opens every distinct
 physical archive completely once, then checks every occurrence against that
 state. Repeated occurrences remain separate identity outputs; terminal,

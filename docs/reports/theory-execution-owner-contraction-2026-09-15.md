@@ -2136,3 +2136,49 @@ The candidate census is **548 /248,325** (165 live /62,974;
 does not retire the whole attempt/normal-return layer or meet the physical
 P1-R ceiling. Further complete consumer contraction, broader model usefulness,
 generic enumeration, external checks and separate receiving remain open.
+
+## Complete scalar-return assembly (2026-09-17)
+
+Baseline `ed1f9c72`, frozen candidate `65d30d81`, work
+`WORK/theory-scalar-return-unit-6fEJytVt`. Ordinary F/R, full F-atlas and global
+F-empty queries share one complete return assembler at the existing adapter.
+It removes three repeated batch-construction paths and redundant prepared
+request fields. Causal execution uses the public assembler and validates the
+producer return once before the distinct archive replay. No solver, verifier,
+quantifier, witness, source schema or completed-result format changes.
+
+The assembler retains every returned presentation, duplicate origin,
+certificate and auxiliary byte, including F-empty diagnostic evidence from
+nonterminal returns. Empty-locus proofs remain different from full-atlas
+coverage and per-parent R coverage. Unsupported and malformed returns do not
+publish causal terminal roots. The causal path acquires neither a new F-empty
+route nor a broader resume boundary.
+
+The complete paired run captures **twelve batches and eight exact verification
+observations**. Every request, bundle, artifact, scientific receipt signature
+and exact kernel byte agrees. Cases include positive Vec(Z2), rank one,
+R4_010 global F emptiness, full F/R domains and original A1-return reading.
+Elapsed time is **142.25 /150.75 seconds**, peak RSS
+**2,225,291,264 /2,214,510,592 bytes**, zero swaps. No speedup is established;
+Python shares assembly while the same qualified native mathematics executes.
+
+Complete causal one-shot, persistent and bounded-cohort controls pass in
+59.65, 52.44 and 14.43 seconds. The pre-archive control counts exactly one
+producer-output validation; later fresh reads still validate fully.
+All sixteen original projections /1,827,168 bytes, 266 low-rank files and
+15,974 original R4 files remain unchanged in 28.07 seconds, with no solver
+launch during original reads. The complete historical ten-ring join retains
+its full coverage and quotient; no new R4 enumeration is claimed.
+
+Ordinary G0/G1 passes in **357.43 seconds**, peak RSS **2,705,047,552 bytes**,
+zero swaps. `qualification-01.log` ends with
+`COMPLETE_SCALAR_RETURN_UNIT_ALL_PASS`; compute exits zero and its watcher is
+closed. All three changed executable files match the frozen candidate.
+
+This removes **49 net executable lines**, no files: **548 /248,276**
+(165 live /62,974; 382 claim-scoped /185,185; one historical /117).
+It is a qualified local contraction, not material whole-repository closeout.
+The next complete consumer unit removes the redundant proposal-only registry
+dependency from N/F/R decoding, subject to full mathematical and original-read
+qualification. Broader category proposer usefulness and all remaining P1-A/P1-R
+obligations remain open; no database rewrite or remote publication occurs.

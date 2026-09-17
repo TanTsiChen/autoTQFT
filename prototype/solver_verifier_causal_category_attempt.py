@@ -736,12 +736,12 @@ def _build_intent(
         "attempt_nonce": attempt_nonce,
         "invocation_ordinal": invocation_ordinal,
         "retry_of_attempt_id": retry_of_attempt_id,
-        "lane": prepared["lane"],
+        "lane": "category_coordinates",
         "mode": prepared["mode"],
-        "solver_route_profile": prepared["route"],
-        "source_mode": prepared["source_mode"],
+        "solver_route_profile": request["body"]["solver_route_profile"],
+        "source_mode": request["body"]["source_mode"],
         "request_reference": request_reference,
-        "input_artifacts": CI.copy_exact(prepared["input_artifacts"]),
+        "input_artifacts": CI.copy_exact(request["body"]["input_artifacts"]),
         "upstream_parent_binding": (
             None if upstream_parent is None else
             CI.copy_exact(upstream_parent["binding"])),
@@ -1788,12 +1788,7 @@ def _supervise_prepared(
             "producer returned without a supervisor launch observation",
             intent["attempt_id"], intent_manifest_id)
     try:
-        if prepared["mode"] == "fusion_atlas":
-            ADAPTER.validate_atlas_output(
-                output, prepared["input_document"], witness_bytes)
-        else:
-            ADAPTER.validate_category_output(
-                output, prepared["mode"], prepared["input_document"])
+        batch = ADAPTER.complete_scalar_return(prepared, output, witness_bytes)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptNonterminal(
             "producer return failed exact boundary validation",
@@ -1803,17 +1798,6 @@ def _supervise_prepared(
             "producer declared " + output["execution_outcome"] +
             "; no normal-return batch root is eligible",
             intent["attempt_id"], intent_manifest_id)
-    try:
-        batch = (
-            ADAPTER._complete_scalar_fusion_atlas(
-                prepared, output, witness_bytes)
-            if prepared["mode"] == "fusion_atlas" else
-            ADAPTER._complete_scalar_category_children(prepared, output))
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptNonterminal(
-            "completed producer return could not form an exact proposal batch",
-            intent["attempt_id"], intent_manifest_id) from exc
-
     try:
         batch_state = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
@@ -1877,7 +1861,7 @@ def supervise_scalar_braiding(
         upstream_parent["execution"], full_domain=full_domain, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
-    if prepared["input_artifacts"] != [
+    if prepared["request"]["body"]["input_artifacts"] != [
             binding["parent_presentation"],
             binding["positive_parent_receipt"]]:
         raise CausalCategoryAttemptRejected(

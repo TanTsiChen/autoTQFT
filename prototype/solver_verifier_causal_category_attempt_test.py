@@ -8,8 +8,7 @@ import os
 import pickle
 import tempfile
 from types import SimpleNamespace
-from unittest.mock import Mock
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -389,6 +388,8 @@ def main():
         original_terminal = ATTEMPT._publish_terminal
         original_object = ADAPTER.OBJECT.execute_closed_presentation
         original_child = ADAPTER.CHILD.execute_braided_child_presentation
+        original_validate = ADAPTER.validate_category_output
+        checked_return = Mock(wraps=original_validate)
 
         def traced_intent(*args, **kwargs):
             result = original_intent(*args, **kwargs)
@@ -402,6 +403,7 @@ def main():
             return scalar_output()
 
         def traced_archive(*args, **kwargs):
+            assert checked_return.call_count == 1
             result = original_archive(*args, **kwargs)
             order.append("batch")
             return result
@@ -421,6 +423,7 @@ def main():
         ATTEMPT._publish_terminal = traced_terminal
         ADAPTER.OBJECT.execute_closed_presentation = verifier_forbidden
         ADAPTER.CHILD.execute_braided_child_presentation = verifier_forbidden
+        ADAPTER.validate_category_output = checked_return
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
             n_reference = REFERENCE.build(
@@ -438,6 +441,7 @@ def main():
             ATTEMPT._publish_terminal = original_terminal
             ADAPTER.OBJECT.execute_closed_presentation = original_object
             ADAPTER.CHILD.execute_braided_child_presentation = original_child
+            ADAPTER.validate_category_output = original_validate
 
         assert order == ["intent", "launch", "batch", "terminal"]
         assert tuple(len(values) for values in attempt_layout(

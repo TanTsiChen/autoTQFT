@@ -273,18 +273,12 @@ def _run_category_driver(mode, input_raw, environment, *, launch_observer=None):
 
 
 def _prepared_scalar(request, mode, input_document, retained, environment):
-    body = request["body"]
     return {
         "mode": mode,
         "request": request,
         "input_document": input_document,
         "driver_input_raw": retained[0][1],
         "environment": VERIFY_ENVIRONMENT.scrub_source_blind(environment),
-        "lane": "category_coordinates",
-        "route": body["solver_route_profile"],
-        "source_mode": body["source_mode"],
-        "presentation_profile": body["presentation_profile"],
-        "input_artifacts": [reference for reference, _raw in retained],
         "retained_input_bytes": retained,
     }
 
@@ -345,32 +339,93 @@ def _prepare_scalar_braiding(
         environment)
 
 
-def _complete_scalar_category_children(prepared, output):
-    """Interpret one exact producer return without invoking the producer."""
+def complete_scalar_return(prepared, output, witness_bytes=None):
+    """Materialize one entire scalar return, preserving its declared quantifier.
+
+    Ordinary F/R, full-atlas and global F-empty outputs share assembly, not
+    mathematical authority. No solver, verifier or archive is invoked here.
+    """
     required = {
         "mode", "request", "input_document", "driver_input_raw",
-        "environment", "lane", "route", "source_mode",
-        "presentation_profile", "input_artifacts", "retained_input_bytes",
+        "environment", "retained_input_bytes",
     }
     if not isinstance(prepared, dict) or set(prepared) != required:
         raise ProposalAdapterRejected(
             "prepared scalar category invocation changed shape")
-    validate_category_output(
-        output, prepared["mode"], prepared["input_document"])
+    mode, request = prepared["mode"], prepared["request"]
+    body = request["body"]
+    certificates, retained_certificates, auxiliary = [], [], []
+    if (witness_bytes is not None or mode in {"fusion_atlas", "fusion_empty"}) and (
+            not isinstance(witness_bytes, dict) or any(
+                not isinstance(name, str) or not isinstance(raw, bytes)
+                for name, raw in witness_bytes.items())):
+        raise ProposalAdapterRejected("scalar witness closure is not an exact byte map")
+    if mode == "fusion_atlas":
+        certificates, retained_certificates, witnesses = atlas_evidence(
+            prepared["request"], output, prepared["input_document"], witness_bytes)
+        auxiliary = [(row["artifact"], witness_bytes[row["logical_name"]]) for row in witnesses]
+    else:
+        validate_category_output(output, mode, prepared["input_document"])
+        if mode == "fusion_empty":
+            witnesses = witness_bytes
+            proof_ref = output["empty_locus_proof"]
+            proof_name = "nocat/empty_proof.json"
+            if proof_ref is not None:
+                if (output["execution_outcome"] != "COMPLETED" or output["complete_presentations"] or
+                        not isinstance(proof_ref, dict) or set(proof_ref) != {"file", "sha256"} or
+                        proof_ref["file"] != proof_name or proof_name not in witnesses or
+                        proof_ref["sha256"] != _sha256(witnesses[proof_name])):
+                    raise ProposalAdapterRejected("global F-empty proof return is inconsistent")
+                proof = CI.loads_source_json(
+                    witnesses[proof_name], "global F-empty proof diagnostics", allow_float=True)
+                proof_schema = db_schema.schema("ring_result_v2.schema.json")
+                jsonschema.validate(proof, {"$ref": "#/$defs/nocat_proof", "$defs": proof_schema["$defs"]})
+                for ref in db_schema.nocat_proof_witnesses(proof):
+                    raw = witnesses.get(ref["file"])
+                    if raw is None or _sha256(raw) != ref["sha256"]:
+                        raise ProposalAdapterRejected("global F-empty proof omitted or changed a witness")
+                    CI.loads_exact_json(raw.decode("utf-8"))
+                candidate = {
+                    "schema": "nocat-empty-locus-certificate-candidate@v1",
+                    "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
+                    "request_id": prepared["request"]["request_id"], "proof": proof}
+                raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
+                                 separators=(",", ":"), allow_nan=False).encode("utf-8")
+                reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
+                                            candidate["schema"], raw)
+                certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
+                                 "scientific_authority": False}]
+                retained_certificates = [(reference, raw)]
+            elif proof_name in witnesses:
+                raise ProposalAdapterRejected("global F-empty return omitted its proof binding")
+            # Keep all returned witnesses, including nonterminal attempts. References
+            # identify recorded bytes only; no current-code lock or proof cache.
+            for name, raw in sorted(witnesses.items()):
+                reference = REFERENCE.build(
+                    "nocat-evidence-sha256-" + _sha256(raw),
+                    "nocat-proof-diagnostics@v1" if name == proof_name else "exact-polynomial-witness@v1",
+                    raw)
+                auxiliary.append((reference, raw))
+        elif witness_bytes:
+            raise ProposalAdapterRejected("ordinary scalar return has undeclared witness bytes")
     output_raw = CI.canonical_bytes(output)
     output_reference = REFERENCE.build(
-        "category-producer-output-sha256-" + _sha256(output_raw),
-        CATEGORY_OUTPUT_SCHEMA, output_raw)
+        ("category-atlas-producer-output-sha256-" if mode == "fusion_atlas" else
+         "category-producer-output-sha256-") + _sha256(output_raw),
+        CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else CATEGORY_OUTPUT_SCHEMA,
+        output_raw)
     return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
         output["execution_outcome"], output["raw_engine_candidates_seen"],
-        output["detail"], lane=prepared["lane"], route=prepared["route"],
-        source_mode=prepared["source_mode"],
-        presentation_profile=prepared["presentation_profile"],
-        input_artifacts=prepared["input_artifacts"],
+        output["detail"], lane="category_coordinates", route=body["solver_route_profile"],
+        source_mode=body["source_mode"],
+        presentation_profile=body["presentation_profile"],
+        input_artifacts=body["input_artifacts"],
         retained_input_bytes=prepared["retained_input_bytes"],
         producer_artifacts=[output_reference],
-        retained_producer_bytes=[(output_reference, output_raw)])
+        retained_producer_bytes=[(output_reference, output_raw)],
+        certificate_candidates=certificates, retained_certificate_bytes=retained_certificates,
+        retained_auxiliary_bytes=auxiliary)
 
 
 def atlas_evidence(request, output, input_document, witness_bytes):
@@ -411,45 +466,6 @@ def atlas_evidence(request, output, input_document, witness_bytes):
     return certificates, retained_certificates, witnesses
 
 
-def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
-    """Freeze one returned atlas, its coverage candidate, and all witnesses."""
-    required = {
-        "mode", "request", "input_document", "driver_input_raw",
-        "environment", "lane", "route", "source_mode",
-        "presentation_profile", "input_artifacts", "retained_input_bytes",
-    }
-    if not isinstance(prepared, dict) or set(prepared) != required or (
-            prepared["mode"] != "fusion_atlas"):
-        raise ProposalAdapterRejected(
-            "prepared scalar fusion-atlas invocation changed shape")
-    if not isinstance(witness_bytes, dict) or any(
-            not isinstance(name, str) or not isinstance(raw, bytes)
-            for name, raw in witness_bytes.items()):
-        raise ProposalAdapterRejected(
-            "full-atlas witness closure is not an exact byte map")
-    certificates, retained_certificates, witnesses = atlas_evidence(
-        prepared["request"], output, prepared["input_document"], witness_bytes)
-    output_raw = CI.canonical_bytes(output)
-    output_reference = REFERENCE.build(
-        "category-atlas-producer-output-sha256-" + _sha256(output_raw),
-        CATEGORY_ATLAS_OUTPUT_SCHEMA, output_raw)
-    return COMPLETION.materialize_batch(
-        prepared["request"], output["complete_presentations"],
-        output["execution_outcome"], output["raw_engine_candidates_seen"],
-        output["detail"], lane=prepared["lane"], route=prepared["route"],
-        source_mode=prepared["source_mode"],
-        presentation_profile=prepared["presentation_profile"],
-        input_artifacts=prepared["input_artifacts"],
-        retained_input_bytes=prepared["retained_input_bytes"],
-        producer_artifacts=[output_reference],
-        retained_producer_bytes=[(output_reference, output_raw)],
-        certificate_candidates=certificates,
-        retained_certificate_bytes=retained_certificates,
-        retained_auxiliary_bytes=[
-            (row["artifact"], witness_bytes[row["logical_name"]])
-            for row in witnesses])
-
-
 def propose_scalar_fusion_empty(
         n_reference, n_raw, *, environment=None, source_mode="source_blind_discovery"):
     """Propose global F emptiness, retaining full C4 evidence without authority.
@@ -463,60 +479,7 @@ def propose_scalar_fusion_empty(
         environment=environment, source_mode=source_mode)
     output, witnesses = _run_category_driver(
         prepared["mode"], n_raw, prepared["environment"])
-    validate_category_output(output, prepared["mode"], prepared["input_document"])
-    proof_ref = output["empty_locus_proof"]
-    proof_name = "nocat/empty_proof.json"
-    certificates, retained_certificates = [], []
-    if proof_ref is not None:
-        if (output["execution_outcome"] != "COMPLETED" or output["complete_presentations"] or
-                not isinstance(proof_ref, dict) or set(proof_ref) != {"file", "sha256"} or
-                proof_ref["file"] != proof_name or proof_name not in witnesses or
-                proof_ref["sha256"] != _sha256(witnesses[proof_name])):
-            raise ProposalAdapterRejected("global F-empty proof return is inconsistent")
-        proof = CI.loads_source_json(
-            witnesses[proof_name], "global F-empty proof diagnostics", allow_float=True)
-        proof_schema = db_schema.schema("ring_result_v2.schema.json")
-        jsonschema.validate(proof, {"$ref": "#/$defs/nocat_proof", "$defs": proof_schema["$defs"]})
-        for ref in db_schema.nocat_proof_witnesses(proof):
-            raw = witnesses.get(ref["file"])
-            if raw is None or _sha256(raw) != ref["sha256"]:
-                raise ProposalAdapterRejected("global F-empty proof omitted or changed a witness")
-            CI.loads_exact_json(raw.decode("utf-8"))
-        candidate = {
-            "schema": "nocat-empty-locus-certificate-candidate@v1",
-            "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
-            "request_id": prepared["request"]["request_id"], "proof": proof}
-        raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
-                         separators=(",", ":"), allow_nan=False).encode("utf-8")
-        reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
-                                    candidate["schema"], raw)
-        certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
-                         "scientific_authority": False}]
-        retained_certificates = [(reference, raw)]
-    elif proof_name in witnesses:
-        raise ProposalAdapterRejected("global F-empty return omitted its proof binding")
-    output_raw = CI.canonical_bytes(output)
-    output_reference = REFERENCE.build(
-        "category-producer-output-sha256-" + _sha256(output_raw), CATEGORY_OUTPUT_SCHEMA, output_raw)
-    # Keep all returned witnesses, including nonterminal attempts. References
-    # identify recorded bytes only; no current-code lock or proof cache.
-    auxiliary = []
-    for name, raw in sorted(witnesses.items()):
-        reference = REFERENCE.build(
-            "nocat-evidence-sha256-" + _sha256(raw),
-            "nocat-proof-diagnostics@v1" if name == proof_name else "exact-polynomial-witness@v1",
-            raw)
-        auxiliary.append((reference, raw))
-    return COMPLETION.materialize_batch(
-        prepared["request"], output["complete_presentations"], output["execution_outcome"],
-        output["raw_engine_candidates_seen"], output["detail"],
-        lane=prepared["lane"], route=prepared["route"], source_mode=source_mode,
-        presentation_profile=prepared["presentation_profile"],
-        input_artifacts=prepared["input_artifacts"],
-        retained_input_bytes=prepared["retained_input_bytes"],
-        producer_artifacts=[output_reference], retained_producer_bytes=[(output_reference, output_raw)],
-        certificate_candidates=certificates, retained_certificate_bytes=retained_certificates,
-        retained_auxiliary_bytes=auxiliary)
+    return complete_scalar_return(prepared, output, witnesses)
 
 
 def propose_scalar_fusion_children(
@@ -527,7 +490,7 @@ def propose_scalar_fusion_children(
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
         prepared["environment"])
-    return _complete_scalar_category_children(prepared, output)
+    return complete_scalar_return(prepared, output)
 
 
 def propose_scalar_fusion_atlas(
@@ -539,7 +502,7 @@ def propose_scalar_fusion_atlas(
         source_mode=source_mode)
     output, witness_bytes = _run_category_driver(
         "fusion_atlas", prepared["driver_input_raw"], prepared["environment"])
-    return _complete_scalar_fusion_atlas(prepared, output, witness_bytes)
+    return complete_scalar_return(prepared, output, witness_bytes)
 
 
 def propose_scalar_braiding_children(
@@ -551,7 +514,7 @@ def propose_scalar_braiding_children(
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
         prepared["environment"])
-    return _complete_scalar_category_children(prepared, output)
+    return complete_scalar_return(prepared, output)
 
 
 def propose_scalar_braiding_family(
@@ -564,7 +527,7 @@ def propose_scalar_braiding_family(
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
         prepared["environment"])
-    return _complete_scalar_category_children(prepared, output)
+    return complete_scalar_return(prepared, output)
 
 
 def verify_one_proposal(

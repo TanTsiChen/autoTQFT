@@ -98,7 +98,7 @@ The active sequence is:
    and obsolete operational protocols; an old test is not by itself a reason
    to retain an obsolete protocol. Conversely, do not merge independent
    mathematics or unique progress controls to lower the count. The current
-   public-read, C8 input and direct completion/receipt/reference units are
+   public-read, C8 input and complete direct-return/receipt/reference units are
    qualified. The legacy contract facade is removed; full historical readers
    remain. C8 shares the complete generation/read declaration, preserving every
    parent and disposition join. Whole P1-R still requires the

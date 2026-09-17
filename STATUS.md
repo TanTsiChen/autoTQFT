@@ -994,7 +994,7 @@ rank-three collection of four accurate toric MPS, obtains a fourth direction,
 qualifies MES after a retained failed search and tests a physical quarter-turn
 against the incomplete span. Independent full-state receiving checks its
 operator, entropy and rotation results. This is one finite research case;
-thermodynamic TEE, general T extraction and autonomous reliability remain open.
+thermodynamic TEE, general T extraction and broad autonomous reliability remain open.
 The [constrained-candidate increment](docs/reports/numerical-mps-constrained-candidates-2026-09-17.md)
 adds explicit retained MPS orthogonality references to native DMRG, with
 energy-origin handling, final overlaps and complete input/cost accounting.
@@ -1010,8 +1010,26 @@ repairs the observed chi=64 non-mixer DMRG underestimate and exposes complete
 C-job costs separately from method storage. Native replay tensors are
 bit-identical; two actual retained-state jobs fit the corrected estimates,
 and 48 native plus 205 public/history/execution tests pass. The subsequent
-four-model Hu autonomy qualification is in progress; stable-version acceptance
-and shared receiving are not inferred from these cost checks.
+[stable capability qualification](docs/reports/numerical-stable-capability-2026-09-17.md)
+closes the seven ordered numerical P0/P1 deliveries at their supported scope.
+Four cold Hu-model cases and two targeted actual-role cases exercise useful
+ED/MPS decisions, finite geometry/coverage analysis, candidate accuracy,
+separate TEE/MES/physical-action judgments, conditional experience use and
+startup/progress/refinement/recovery/stopping through minimal C. Thirty of
+31 unique jobs return numerical results; the original initialization failure
+remains retained. All jobs are collected, all reservations released and all
+sampled peaks fit the complete estimates. Initial provider failures remain
+failed records rather than being rewritten as successful runs.
+
+The qualification fixes native finite-chain admission (`59b52942`) and uses
+the standard SDK to finish the numerical turn after analysis freezes
+(`6df46d92`). Fresh actual roles verify both repairs; independent references
+check all six analyses and selected state/measurement results. The combined
+source passes G0/G1, and the shared consumer at `927cc43c` reopens all six
+without solves or changes to 791 original files. This is a local stable
+finite ED/MPS capability boundary with scoped actual-agent evidence. General
+phase recognition, causal learning and receipt/publication of these new fixes
+remain separate claims.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
@@ -1061,8 +1079,10 @@ learning. C exposes maximum capacity separately from current availability;
 method/scale/stopping choices remain with the numerical research role.
 This closes the bounded basic ED/DMRG method and research-tool qualification
 locally. Full-chain has received the basic and finite-MPS estimator increments
-at the commits recorded above. Publication and
-receiving of the newer candidate-space increments remain separate. Literal
+at the commits recorded above, and the candidate/constraint increments
+`b67e7961`/`e8700593` at `927cc43c`. The subsequent native/job cost,
+finite-chain admission and turn-completion fixes await separate owner
+receiving. Publication remains separate. Literal
 paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience

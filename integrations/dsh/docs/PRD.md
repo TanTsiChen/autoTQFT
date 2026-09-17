@@ -390,3 +390,18 @@ Known limits, recorded honestly:
    about 35 s; the identity kernel's automorphism census and Python
    re-derivation dominate); the e2e stacking step keeps a 240 s identity
    budget and so ends as the typed nonresult by design.
+
+### Operator surface (2026-09-16)
+
+Decisions 86 to 90 add the web-only `operator` role: a read-only inventory over
+directories of run roots, a fixed transition table that prepares the next
+role's input through the existing prepared-task writers, and an approval-gated
+`dispatch` that starts one role in a fresh tmux session. Keyless controls
+(`operator_program_test.py`, the worker operator case, the policy ask/deny
+cases) and the composition smokes pass on this checkout. One real-route
+episode dispatched from the inventory through feedback is recorded in
+`docs/reports/dsh-operator-episode-2026-09-16.md`: eight dispatches, every
+role manifest written, approvals scripted rather than human. The surface is
+qualified for its mechanism; the human-approved decision step is not yet
+exercised. The same episode fixed four real-model interface tolerances in the
+lattice, comparison and operator verbs.

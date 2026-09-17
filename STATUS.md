@@ -18,7 +18,16 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `cc8cf0a6` contains PR #41's
+Published main `c900ad57` includes PR #49's retained-MPS load accounting,
+PR #48's native stdout repair, PR #46's received method-development loop and
+corrected validation-cost accounting, and PR #50's scoped theory issue repairs.
+The optional web operator passes its
+[combined receiving](docs/reports/operator-receiving-2026-09-17.md):
+142 Python controls, 25 host controls, and all seven actual category-result
+handoffs to lattice-proposer tasks. These are interface and evidence checks;
+operator publication remains separate in PR #44.
+
+Earlier published baseline `cc8cf0a6` contains PR #41's
 [theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
 PR #42's [finite ED receiving](docs/reports/numerical-ed-p1-receiving-2026-09-15.md),
 with original histories preserved. Publication and the separate actual E2E
@@ -55,6 +64,30 @@ Completed-evidence reading checks the full proof once per inspection and keeps
 unreadable inputs distinct from absent categories. This adds construction
 context and reliable failure reporting, without expanding physical interpretation.
 The receiving source passes ordinary G0/G1 in 308.437 seconds.
+
+The dsh integration gains a web-only `operator` role
+([report](docs/reports/dsh-operator-surface-2026-09-16.md)): a current-format
+inventory over directories of run roots, a fixed transition table that prepares
+the next role's input through the existing prepared-task writers from
+catalogued briefs and policies, and an approval-gated `dispatch` that starts one
+role in a fresh tmux session. Keyless controls pass, and a browser smoke with a
+scripted model reached the approval panel, dispatched an accounted
+finite-symmetry run and reopened its manifest. It is an operations helper with
+no scientific authority and writes no run manifest. One real-route episode
+([episode report](docs/reports/dsh-operator-episode-2026-09-16.md)) then ran
+through the surface from category search to the proposer's feedback response,
+eight dispatches in all, every role writing its manifest; its approvals were
+scripted clicks, not a human's, so the human decision step is still
+unqualified. The episode's science is all nonresult (known category, one
+paused candidate, a failed check set, no admissible numerical instance under
+the small policy, insufficient comparison data). It exposed four real-model
+interface defects, now fixed with tests: a model that fills every optional
+parameter no longer turns operator `prepare`, lattice `propose`, comparison
+`assess` or lattice `respond` into a refusal loop. The local venv had been missing the declared `python-flint` and
+`psutil` requirements, which made every category validation on this machine
+end `unresolved` and three numerical composition smokes fail; both are now
+installed and a direct validation probe returns a positive terminal. These were
+environment facts, not code defects.
 
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,

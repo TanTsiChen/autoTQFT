@@ -1,0 +1,85 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "operator",
+ "version": "0.1.0",
+ "coordinate": "operator",
+ "firewall_class": "literature_informed",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "Operations helper over existing run roots: read-only inventory, fixed prepared-task transitions through the existing writers, and human-approved tmux dispatch of one role session. No scientific selection, grading or free text to blind roles.",
+ "verbs": [
+  {
+   "name": "describe",
+   "role": "describe",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "describe",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "inventory",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "inventory",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "inspect",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "inspect",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "prepare",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "prepare",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "dispatch",
+   "role": "dispatch",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "dispatch",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "status",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.operator_program",
+   "function": "status",
+   "output_schema": {
+    "type": "object"
+   }
+  }
+ ],
+ "allowed_dsh_tools": [
+  "skill",
+  "todo_write"
+ ],
+ "skill": ".agents/skills/program-operator/SKILL.md",
+ "backends": [],
+ "denominator": {
+  "kind": "budget"
+ },
+ "output_profile": "operator-dispatch",
+ "theorem_dependencies": [],
+ "constructor_state": "proposal_only"
+}

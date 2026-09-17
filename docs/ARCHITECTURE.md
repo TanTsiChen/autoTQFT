@@ -1873,7 +1873,12 @@ accepted complete tensor still passes ordinary N verification and canonical
 isomorphism deduplication; this is not a category-completion shortcut.
 
 The DeepSeek Harness proposal host (ADR 0054; `integrations/dsh/`) is the
-tools-on model arm and the interactive exploration surface. Its live Python
+tools-on model arm and the interactive exploration surface. The web-only
+`operator` role (`autotqft.realization.operator_program`) is an operations
+helper over directories of run roots: a current-format inventory, a fixed
+transition table over the existing prepared-task writers, and an
+approval-gated tmux dispatch of one role; it owns no science and writes no run
+manifest. Its live Python
 owners are `autotqft.dshworker` (one worker per harness process over stdio
 JSON-RPC), `autotqft.search.programs` (program manifests and verbs: the
 constructor-backed `finite-symmetry`, `extension`, and `stacking`, the

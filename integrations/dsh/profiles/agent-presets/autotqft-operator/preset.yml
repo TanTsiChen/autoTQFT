@@ -1,0 +1,3 @@
+name: autoTQFT operator
+description: Operations helper over the autotqft_operator_* tools with skills and todo; dispatch waits for human approval; no shell, filesystem, web, or delegation.
+order: 0

@@ -7,7 +7,8 @@ degradation everywhere: a collector that cannot run reports UNAVAILABLE (never g
 red) with the command that would repair it -- the no-verdict-collapse rule applied to a view.
 
 Panels (each names its source): NO-LEAK coverage (prototype/coverage_audit.py -- the hero
-number is the leak count), execution (tasks/ledger.jsonl + tasks/checkpoint.json), KB
+number is the leak count), execution (tasks/ledger.jsonl + tasks/checkpoint.json), agent
+lane (proposals/ agent-run@v1 manifests + ledger agent-run/HUMAN-GATE notes), KB
 (kb/ counts, events tail, registry rule-set), released L0 canon
 (rings/category_l0_canon_v1.json plus its bound rank files), repo (git).
 
@@ -172,18 +173,85 @@ def collect_rings():
     }
 
 
+def collect_agent():
+    """The AI lane, as recorded: proposals/ inbox run manifests + ledger agent notes.
+
+    Every verdict shown was issued by the named mechanical adjudicator, never by the
+    model (advisory-only contracts).  This is a view of the recorded lane; the kernel
+    surface is `python3 prototype/ops.py agent state|gate` and the machine-local
+    transcripts under $AUTOTQFT_WORK/agent_runs/ are recorded, not rendered here.
+    """
+    runs, unparseable = [], []
+    for dirpath, _dirs, files in os.walk(os.path.join(ROOT, "proposals")):
+        for name in sorted(files):
+            if not name.endswith(".run.json"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, name), ROOT)
+            try:
+                doc = json.load(open(os.path.join(ROOT, rel)))
+            except (OSError, ValueError):
+                unparseable.append(rel)
+                continue
+            runs.append({"started": time.strftime(
+                             "%Y-%m-%d %H:%M", time.localtime(doc.get("started", 0))),
+                         "task": doc.get("task"), "kind": doc.get("kind"),
+                         "profile": doc.get("profile"), "backend": doc.get("backend"),
+                         "model": doc.get("model"), "verdict": doc.get("verdict"),
+                         "seconds": doc.get("seconds"), "artifact": doc.get("artifact"),
+                         "adjudicator": doc.get("adjudicator")})
+    runs.sort(key=lambda r: r["started"], reverse=True)
+
+    sys.path.insert(0, _HERE)
+    import task_ledger                                     # the ledger CLI owns fold semantics
+    try:
+        tasks = task_ledger._fold(task_ledger._events())
+    except SystemExit as exc:
+        return {"status": "UNAVAILABLE", "why": str(exc),
+                "repair": "python3 scripts/task_ledger.py validate",
+                "runs": runs, "unparseable": unparseable,
+                "exec_tasks": [], "gate": [], "verdicts": {}}
+    exec_tasks, gate, verdicts = [], [], {}
+    for t in tasks.values():
+        notes = t["notes"]
+        directive = next((n[len("exec: "):] for n in reversed(notes)
+                          if n.startswith("exec: ")), None)
+        if directive is not None:
+            try:
+                kind = json.loads(directive).get("kind")
+            except ValueError:
+                kind = "(unparseable directive)"
+            exec_tasks.append({"task": t["task"], "state": t["state"], "kind": kind})
+        # "agent-run <run>: VERDICT ..." -- rejections land as notes, acceptances as the
+        # evidence of the done transition; tally both.
+        for n in notes + t["evidence"]:
+            if n.startswith("agent-run ") and ": " in n:
+                v = n.split(": ", 1)[1].split(" ", 1)[0].rstrip(";")
+                verdicts[v] = verdicts.get(v, 0) + 1
+        if t["state"] == "blocked" and any(n.startswith("HUMAN-GATE:") for n in notes):
+            gate.append({"task": t["task"], "title": t["title"],
+                         "note": next(n for n in reversed(notes)
+                                      if n.startswith("HUMAN-GATE:"))})
+    order = {"in_progress": 0, "blocked": 1, "queued": 2, "done": 3, "superseded": 4}
+    exec_tasks.sort(key=lambda t: (order.get(t["state"], 9), t["task"]))
+    return {"status": "OK", "runs": runs, "unparseable": unparseable,
+            "exec_tasks": exec_tasks, "gate": gate, "verdicts": verdicts}
+
+
 def collect_state():
     return {"schema": "dashboard-state@v0",
             "generated": time.strftime("%Y-%m-%d %H:%M:%S %Z"),
             "repo": collect_repo(), "coverage": collect_coverage(),
-            "ledger": collect_ledger(), "kb": collect_kb(), "rings": collect_rings(),
+            "ledger": collect_ledger(), "agent": collect_agent(),
+            "kb": collect_kb(), "rings": collect_rings(),
             "covers": ("committed repo state + the derived coverage audit (committed fixtures "
                        "scope unless PROD_RUN/S2_RESULTS are set). NOT covered: live campaign "
                        "run directories, external corpora (env-located), suite results (run "
-                       "them: see CLAUDE.md commands)."),
+                       "them: see CLAUDE.md commands), machine-local agent transcripts "
+                       "($AUTOTQFT_WORK/agent_runs/)."),
             "canon": {"coverage": "prototype/coverage_audit.py", "ledger": "tasks/ledger.jsonl",
                       "checkpoint": "tasks/checkpoint.json", "kb": "kb/ (objects, events.jsonl,"
-                      " index.json, registry/)", "rings": "rings/rings_rank*.json"}}
+                      " index.json, registry/)", "rings": "rings/rings_rank*.json",
+                      "agent": "proposals/**/*.run.json + tasks/ledger.jsonl agent notes"}}
 
 
 # ---- the page: one render path (client-side) fed by STATE; snapshot inlines it, serve fetches ----
@@ -232,11 +300,14 @@ let STATE = __STATE__;
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const chip = st => { const g = {GREEN:"✓", OK:"✓", RED:"✗", UNAVAILABLE:"⚠"}[st] || "◌";
   return `<span class="chip ${esc(st)}">${g} ${esc(st)}</span>`; };
+const vchip = v => {                       // adjudicator verdicts: never collapsed, only colored
+  const cls = v==="ACCEPTED" ? "GREEN" : (v==="TIMEOUT_BUDGET"||v==="NOOP") ? "UNAVAILABLE" : "RED";
+  return `<span class="chip ${cls}">${{GREEN:"✓",UNAVAILABLE:"⚠",RED:"✗"}[cls]} ${esc(v)}</span>`; };
 function table(head, rows){ return `<table><tr>${head.map(h =>
     `<th class="${h.n?"num":""}">${esc(h.t)}</th>`).join("")}</tr>` + rows.map(r =>
     `<tr>${r.map((c,i) => `<td class="${head[i].n?"num":""}">${c}</td>`).join("")}</tr>`).join("") + `</table>`; }
 function render(s){
-  const cov = s.coverage, led = s.ledger, kb = s.kb, rg = s.rings, rp = s.repo;
+  const cov = s.coverage, led = s.ledger, ag = s.agent, kb = s.kb, rg = s.rings, rp = s.repo;
   const heroN = cov.status === "UNAVAILABLE" ? "—" : cov.leaks_total;
   document.getElementById("app").innerHTML = `
   <header><div><h1>autoTQFT dashboard</h1>
@@ -273,6 +344,29 @@ function render(s){
   <div class="small meta">checkpoint: ${led.checkpoint && led.checkpoint.task ?
     esc(led.checkpoint.task)+" @ "+esc(led.checkpoint.base_commit)+" — remaining: "+esc((led.checkpoint.remaining||[]).join("; "))
     : "none in flight"}</div>
+
+  <h2>Agent lane (AI) — <span class="muted small">source: <code>${esc(s.canon.agent)}</code> ·
+    kernel surface: <code>python3 prototype/ops.py agent state|gate</code></span></h2>
+  ${ag.status!=="OK" ? chip("UNAVAILABLE")+" "+esc(ag.why)+" · repair: <code>"+esc(ag.repair)+"</code>" : ""}
+  <div class="small meta">adjudication history (ledger): ${Object.entries(ag.verdicts||{})
+      .map(([k,n]) => vchip(k)+" ×"+n).join(" ") || "none recorded"} ·
+    HUMAN-GATE queue: ${(ag.gate||[]).length ? `<strong>${ag.gate.length} blocked</strong>` : "empty"}</div>
+  ${(ag.gate||[]).length ? table([{t:"task"},{t:"title"},{t:"HUMAN-GATE note"}],
+    ag.gate.map(g => [`<code>${esc(g.task)}</code>`, esc(g.title),
+      `<span class="small">${esc(g.note)}</span>`])) : ""}
+  ${(ag.runs||[]).length ? table([{t:"started"},{t:"task"},{t:"kind"},{t:"backend · model"},
+      {t:"verdict (mechanical)"},{t:"s",n:1},{t:"accepted artifact"}],
+    ag.runs.map(r => [esc(r.started), `<code>${esc(r.task)}</code>`, esc(r.kind),
+      `<span class="small">${esc(r.backend)} · ${esc(r.model)}</span>`, vchip(r.verdict),
+      esc(r.seconds), `<code class="small">${esc(r.artifact)}</code>`]))
+    : `<div class="small muted">no run manifests in proposals/</div>`}
+  ${(ag.exec_tasks||[]).length ? `<div class="small meta">exec-directive tasks: ${ag.exec_tasks
+      .map(t => `<code>${esc(t.task)}</code> ${esc(t.kind)} (${esc(t.state)})`).join(" · ")}</div>` : ""}
+  ${(ag.unparseable||[]).length ? chip("UNAVAILABLE")+` <span class="small">unparseable run manifests:
+      ${ag.unparseable.map(esc).join(", ")}</span>` : ""}
+  <div class="small muted">Artifacts are advisory proposals in a non-canonical inbox; every verdict above
+    was issued by the named mechanical adjudicator, never the model. Transcripts stay machine-local
+    (recorded, not replayed); promotion into canonical trees is a separate guarded step.</div>
 
   <h2>KB events (last ${kb.events_tail.length} of ${esc(kb.events_total)}) —
     <span class="muted small">canonical: <code>kb/events.jsonl</code></span></h2>

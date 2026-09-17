@@ -571,6 +571,10 @@ The [receiving review](docs/reports/method-development-receiving-2026-09-17.md)
 preserves the already served `symmetry` program and corrects method reports to
 include Python-parent validation CPU alongside child CPU. Its first integrated
 source passes 45 Python controls, the TypeScript build and 23 host tests.
+Two actual `gpt-6-astra`/`max` sessions on `a3aa12a7` produce six complete
+verified presentations and reuse the exact method on one fresh input. All
+seven retained roots reopen without processes; 393 original files are unchanged.
+These known-family controls qualify the joined mechanism, not general discovery.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

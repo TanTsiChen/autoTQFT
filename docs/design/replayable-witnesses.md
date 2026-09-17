@@ -335,7 +335,9 @@ search-tree exhaustion is a different proof obligation.
   another positive control independent of the pentagon-search route. The exact `R6_026` F-table
   fixture is a third control: the solver found positive candidates before a downstream
   completeness timeout, and the exact fusion-category verifier must preserve that existential
-  evidence rather than allowing any NOCAT fallback. `witness_roundtrip.jl` regenerates the
-  round-trip fixture.
+  evidence rather than allowing any NOCAT fallback. The maintained
+  `positive_completeness_test.jl` owns the Ising/Fibonacci round trips and the
+  forged-saturation/dimension refusal controls; the historical round-trip
+  fixture remains unchanged and is not regenerated during ordinary tests.
   The certificate campaign has since reached 353/353 engine-free replays
   (docs/reports/stage1-standard-audit-2026-07-22.md).

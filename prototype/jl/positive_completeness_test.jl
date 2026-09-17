@@ -662,6 +662,57 @@ strata = coverage_cert["strata"]
 @assert strata["strata_pivots"] == 1
 @assert all(row["replay"]["replayed"] === true for row in strata["strata"])
 
+# A correct cofactor identity for a different saturation locus proves nothing
+# about this category. Keep the historical forged-bubble refusal on a real
+# Fibonacci pivot witness, not only on a synthetic polynomial system.
+forged_bub = JSON.parsefile(joinpath(work, only(strata["strata"])["witness"]["file"]))
+nv = Int(forged_bub["nvars"])
+forged_bub["bub"] = [Any["1/1", [i == 1 ? 1 : 0 for i in 1:nv]]]
+forged_bub_path = joinpath(work, "forged_bub.json")
+open(io -> write(io, Solve.canonical_json(forged_bub)), forged_bub_path, "w")
+forged_replay = Solve.Witness.replay_pentagon(forged_bub_path, labels, unit, Nc)
+@assert forged_replay["replayed"] === false
+@assert forged_replay["checks"]["binding_bub"] === false
+
+# Preserve the retired fixture producer's nonabelian cyclotomic round trip:
+# all Ising F solutions, its main slice and every residual pivot stratum,
+# followed by the first F parent's complete R domain over Q(zeta_8).
+let ilabels = ["1", "psi", "sigma"]
+    iN = Dict(("1","1","1")=>1, ("1","psi","psi")=>1, ("1","sigma","sigma")=>1,
+              ("psi","1","psi")=>1, ("psi","psi","1")=>1, ("psi","sigma","sigma")=>1,
+              ("sigma","1","sigma")=>1, ("sigma","psi","sigma")=>1,
+              ("sigma","sigma","1")=>1, ("sigma","sigma","psi")=>1)
+    iNc(a, b, c) = get(iN, (a, b, c), 0) > 0
+    iout = Solve.solve_pentagon(ilabels, "1", iNc)
+    @assert iout isa Solve.PentagonSolved && length(iout.solutions) == 4
+    idir = joinpath(work, "ising_roundtrip"); mkpath(idir)
+    ipath = joinpath(idir, "slice.json")
+    icert = Solve.pentagon_completeness(ilabels, "1", iNc, 4; witness=ipath)
+    @assert icert["replay"]["replayed"] === true
+    istrata = Solve.pentagon_strata_certificate(ilabels, "1", iNc; witness_dir=idir)
+    @assert istrata["certified"] === true
+    for row in istrata["strata"]
+        @assert Solve.Witness.replay_pentagon(
+            joinpath(idir, row["witness"]["file"]), ilabels, "1", iNc)["replayed"] === true
+    end
+    ih = Solve.solve_hexagon(ilabels, "1", iN, first(iout.solutions))
+    @assert ih isa Vector && length(ih) == 4
+    ihpath = joinpath(idir, "hexagon.json")
+    ihcert = Solve.hexagon_completeness(ilabels, "1", iN, first(iout.solutions), 4; witness=ihpath)
+    @assert ihcert["replay"]["replayed"] === true
+    @assert JSON.parsefile(ihpath)["coeff_field"] == Dict("cyclotomic"=>8)
+    tampered = JSON.parsefile(ipath)
+    tampered["claim"]["vdim"] += 1
+    bad = joinpath(idir, "tampered_claim.json")
+    open(io -> write(io, Solve.canonical_json(tampered)), bad, "w")
+    refused = Solve.Witness.replay_pentagon(bad, ilabels, "1", iNc)
+    @assert refused["replayed"] === false && refused["checks"]["claim_vdim"] === false
+end
+fib_cyclotomic = Solve.hexagon_completeness(labels, unit, Nd, first(sols), 2;
+    witness=joinpath(work, "fib_hex_cyclotomic.json"))
+@assert fib_cyclotomic["replay"]["replayed"] === true
+@assert JSON.parsefile(joinpath(work, "fib_hex_cyclotomic.json"))["coeff_field"] == Dict("cyclotomic"=>5)
+
 # The complete full-ideal atlas is an independent route, not an inference from
 # the empty-strata fast path.  It localizes every F-block determinant, replays
 # every chart count, and proves the rank-deficient residual empty.

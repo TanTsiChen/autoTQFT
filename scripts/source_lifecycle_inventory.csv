@@ -332,7 +332,6 @@ prototype/jl/enum_rings.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
 prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
-prototype/jl/hexagon_driver.jl,claim-scoped
 prototype/jl/l0_exhaustion_campaign.jl,claim-scoped
 prototype/jl/l0_exhaustion_test.jl,claim-scoped
 prototype/jl/l0_incremental_associativity_candidate_test.jl,claim-scoped
@@ -419,7 +418,6 @@ prototype/jl/v2_checker_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
 prototype/jl/witness_replay.jl,claim-scoped
-prototype/jl/witness_roundtrip.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped

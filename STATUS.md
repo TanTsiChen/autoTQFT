@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The current source has **543 executable files /246,871 lines**:
-165 live-core /63,123, 377 claim-scoped /183,631 and one historical /117.
+The current source has **543 executable files /246,716 lines**:
+165 live-core /63,123, 377 claim-scoped /183,476 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -81,6 +81,13 @@ The [complete character-kernel comparison](docs/reports/theory-execution-owner-c
 records qualification; combined-source G0/G1 and actual lattice-task/worker
 reads pass at `5e979184`. All qualification workers and watchers are closed.
 Receiving-owner acceptance and publication remain separate.
+
+Localized and toric certificates now share the complete independent sparse
+trace replayer; unused dense-Laurent trace methods are retired. The qualified
+[witness contraction](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-sparse-witness-trace--2026-09-17)
+at `2860733e` preserves all eight selected original proof results, original
+low-rank/R4 reads, adverse controls and G0/G1. It removes 155 lines, no files,
+and establishes no general speedup. Its workers/watchers are closed.
 
 Supplied-basis controls check every intertwiner, complete tensor decomposition,
 F recoupling and actual R map, including graded S3 braiding. Metric-preserving

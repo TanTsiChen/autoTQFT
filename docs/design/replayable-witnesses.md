@@ -175,6 +175,13 @@ search-tree exhaustion is a different proof obligation.
   A cost-aware C4 chart records its exact non-M1 gauge complement in both the slice and every
   stratum witness. The replayer reconstructs and rank-validates that complement from `N`;
   resume also checks system kind and pivot/product scope before reusing existing bytes.
+  Localized and toric consumers use one complete sparse Laurent trace replay.
+  It remains independent of the presolver and checks every pivot, affected
+  generator and denominator-clear boundary. Toric determinant reconstruction,
+  branch coverage and cofactor premises are still checked separately; sharing
+  the trace does not merge their mathematical scopes. Dense witness encodings
+  remain readable, but no second dense-Laurent elimination implementation is
+  maintained. Internal completed/total observations remain verdict-inert.
 - **Full-determinant toric EMPTY witnesses**:
   `toric-branch-witness@v1`, `toric-branch-witness@v2`, and
   `toric-branch-witness@v3` cover the full fusion-category

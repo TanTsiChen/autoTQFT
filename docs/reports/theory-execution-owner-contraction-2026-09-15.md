@@ -2749,3 +2749,47 @@ retention/lattice-task/worker read takes 6.891 seconds. Its worker exits zero;
 the final watcher is closed. This is local qualification, not the receiving
 owner's acceptance of pending deliveries. Broader irregular-support batches
 have no new universal time or memory guarantee.
+
+## One complete sparse witness trace — 2026-09-17
+
+The exact-strategy review found actual consumers and historical cost evidence
+for the retained lift routes; a failure on one ring is not enough to retire a
+strategy. It did identify duplicate verifier ownership. Localized and toric
+witnesses independently maintained the same complete elimination loop, while
+unused dense-Laurent trace methods survived only in direct controls. Both now
+use the existing sparse trace interpreter. This does not share mathematics
+with the untrusted presolver, remove a solver branch, or change determinant,
+localization, finite-torsion, full-partition or cofactor proof obligations.
+
+Candidate `e3dfba93` from `c1328cac`, committed as `2860733e`, is qualified in
+`WORK/theory-witness-trace-L3NonE8H/qualification.log`, ending in
+`COMPLETE_SPARSE_WITNESS_TRACE_ALL_PASS`:
+
+- complete C4 controls pass before/after in 61.42/62.81 seconds;
+- complete positive-completeness controls pass in 40.18/42.80 seconds;
+- all five original R5/R6 witness results agree, with five engineering profiles
+  still refused as proofs and original inputs unchanged (15.03/15.84 seconds);
+- all sixteen original cohort projections and complete low-rank/R4 reads agree
+  without new algebra or writes to their 266/15,974 original files; and
+- G0/G1 passes in 337.78 seconds, RSS 2,724,282,368 bytes, zero swaps.
+
+The additional `retained.log` binds the R6_003 slice and both required strata
+to the exact references in the existing KB record. All three replay before
+and after, with identical full results (20.85/19.98 seconds). Together the
+eight original proof results occupy 5,105 identical bytes. Complete toric
+progress and an observer that throws preserve the same scientific checks.
+These timings include concurrent qualification and are not speedup estimates.
+
+An earlier extra probe incorrectly assumed that a different R6_003 scratch
+witness was the retained one. That file, using complement [116,324], fails
+`binding_analysis` already on the baseline. The actual recorded proof uses
+[109,351] and passes. The failure log is retained; neither the old file nor the
+verifier was changed to make it pass. This does not invalidate the separately
+recorded proof or establish a mathematical refutation of the scratch claim.
+
+Source matches the frozen qualification, and all workers/watchers are closed.
+The implementation removes 171 lines; controls add sixteen, for 155 net lines
+and no files removed. Census: 543 /246,716 (165 live /63,123;
+377 claim-scoped /183,476; one historical /117). This is a complete duplicate
+replay retirement, not whole P1-R closure, new model usefulness, new category
+coverage, downstream acceptance or publication.

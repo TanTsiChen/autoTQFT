@@ -760,28 +760,9 @@ def _common_context(request, bundle, artifact_resolver):
     except COMPLETION.CompletionContractRejected as exc:
         raise NormalReturnReplayRejected(
             "normal-return request changed its route quantifier or parent") from exc
-    if (
-            invocation["invocation_ordinal"] != 1 or
-            invocation["boundary_outcome"] != NORMAL_RETURN):
-        raise NormalReturnReplayRejected(
-            "direct replay requires one completed NORMAL_RETURN invocation")
     if len(invocation["return_batch_artifacts"]) != 1:
         raise NormalReturnReplayRejected(
             "direct producer replay requires exactly one unsplit return artifact")
-    certificates = bundle["body"]["certificate_candidates"]
-    frontiers = bundle["body"]["resume_frontiers"]
-    if route == FUSION_ATLAS_ROUTE:
-        if frontiers or len(certificates) > 1 or (
-                certificates and (
-                    certificates[0]["certificate_kind"] !=
-                        "solution_family_coverage" or
-                    certificates[0]["scientific_authority"] is not False)):
-            raise NormalReturnReplayRejected(
-                "full-atlas return has an invalid coverage-candidate/frontier "
-                "shape")
-    elif certificates or frontiers:
-        raise NormalReturnReplayRejected(
-            "direct proposal adapter replay cannot consume set certificates or frontiers")
     resolver = _ExactResolver(artifact_resolver)
     request_reference = COMPLETION.document_reference(request)
     bundle_reference = _bundle_reference(bundle)
@@ -821,16 +802,13 @@ def _category_reconstruction(request, bundle, context):
             (fusion and parent["F"])):
         raise NormalReturnReplayRejected(
             "scalar return requires its exact N-only or N/F parent")
-    accounting = bundle["body"]["proposal_accounting"]["raw_candidate_accounting"]
     if output["execution_outcome"] != bundle["body"]["execution_outcome"]:
         raise NormalReturnReplayRejected("scalar return and bundle outcomes differ")
+    certificates = []
     if atlas:
-        if (output["execution_outcome"] != "COMPLETED" or
-                accounting["state"] != RAW_DISPOSITION_MANIFEST_BOUND or
-                accounting["disposition_manifest"] != reference or
-                accounting["manifest_validation_authority"] is not False):
+        if output["execution_outcome"] != "COMPLETED":
             raise NormalReturnReplayRejected(
-                "atlas return changed its outcome or complete raw accounting")
+                "atlas replay requires a complete producer return")
         witnesses = {
             name: resolver.get_by_content_address(
                 F_COVERAGE.witness_artifact_id(name, digest),
@@ -839,9 +817,6 @@ def _category_reconstruction(request, bundle, context):
                 output["coverage_candidate_payload"])}
         certificates, retained, witness_rows = ADAPTER.atlas_evidence(
             request, output, parent, witnesses)
-        if bundle["body"]["certificate_candidates"] != certificates:
-            raise NormalReturnReplayRejected(
-                "atlas candidate differs from its complete return and witnesses")
         for candidate_ref, expected_raw in retained:
             if resolver.get(candidate_ref, "atlas coverage candidate") != expected_raw:
                 raise NormalReturnReplayRejected(
@@ -857,9 +832,6 @@ def _category_reconstruction(request, bundle, context):
             "coverage_replayed": False, "c8_set_claim_authority": False,
         }
     else:
-        if accounting["state"] != RAW_NOT_EXPOSED:
-            raise NormalReturnReplayRejected(
-                "scalar normal return does not expose internal CAS candidates")
         ADAPTER.validate_category_output(output, mode, parent)
         enumeration = route == BRAIDING_ENUMERATION_ROUTE
         route_replay = {
@@ -880,6 +852,7 @@ def _category_reconstruction(request, bundle, context):
     reconstruction = COMPLETION.project_materializations(
         request, output["complete_presentations"], lane="category_coordinates",
         producer_artifacts=[reference])
+    reconstruction["certificate_candidates"] = certificates
     if atlas:
         reconstruction["route_replay_artifacts"] = tuple(
             [row["artifact"] for row in certificates] +
@@ -891,22 +864,12 @@ def _a1_reconstruction(request, bundle, context):
     if bundle["body"]["execution_outcome"] != "COMPLETED":
         raise NormalReturnReplayRejected(
             "A1 constructor normal return must be completed")
-    accounting = bundle["body"]["proposal_accounting"]
-    raw_accounting = accounting["raw_candidate_accounting"]
-    if raw_accounting["state"] != (
-            RAW_NOT_APPLICABLE_CONSTRUCTOR):
-        raise NormalReturnReplayRejected(
-            "A1 return lacks non-enumerative constructor accounting")
     parameter_reference, ruleset_reference = request["body"]["input_artifacts"]
     if (
             parameter_reference["artifact_schema"] !=
                 "symmetry-constructor-parameter@v1-candidate" or
             ruleset_reference["artifact_schema"] !=
-                "symmetry-construction-ruleset@v1-candidate" or
-            raw_accounting["constructor_parameter_artifacts"] !=
-                [parameter_reference] or
-            raw_accounting["construction_ruleset_artifacts"] !=
-                [ruleset_reference]):
+                "symmetry-construction-ruleset@v1-candidate"):
         raise NormalReturnReplayRejected(
             "A1 constructor accounting changed parameter/ruleset ownership")
     parameter_raw = context["resolver"].get(
@@ -944,6 +907,7 @@ def _a1_reconstruction(request, bundle, context):
     reconstruction = COMPLETION.project_materializations(
         request, rows, lane="symmetry_coordinates",
         producer_artifacts=[return_reference])
+    reconstruction["certificate_candidates"] = []
     if len(reconstruction["proposals"]) != 1:
         raise NormalReturnReplayRejected(
             "one A1 parameter did not reconstruct exactly one return proposal")
@@ -1026,7 +990,7 @@ def replay_normal_return(request, bundle, artifact_resolver):
         expected_bundle = _return_bundle(
             request, reconstruction["proposals"], context["return_reference"],
             execution_outcome=bundle["body"]["execution_outcome"],
-            certificate_candidates=bundle["body"]["certificate_candidates"])
+            certificate_candidates=reconstruction["certificate_candidates"])
         if CI.canonical_bytes(bundle) != CI.canonical_bytes(expected_bundle):
             raise NormalReturnReplayRejected(
                 "v2 bundle differs from the complete direct-return reconstruction")
@@ -1102,7 +1066,6 @@ def _state_from_batch(batch):
             "archive input must be ResolvedProposalBatch")
     try:
         request, v1_bundle = batch.request, batch.bundle
-        COMPLETION.validate_bundle(v1_bundle, request)
         artifact_ids = batch.artifact_ids
         resolver = {key: batch.artifact_bytes(key) for key in artifact_ids}
         if batch.artifact_ids != artifact_ids:
@@ -1209,8 +1172,8 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
 
 
 def _derive_state(request, v1_bundle, v2_bundle, resolver):
-    # Both owning entry paths validate the complete request/v1 pair before
-    # calling here. Reconstruct the distinct v2 return accounting once.
+    # Both owning entry paths validate the request/v1 shape. Reconstruct every
+    # v1 and v2 field from the whole producer return, not selected declarations.
     if not isinstance(resolver, dict) or any(
             not isinstance(key, str) or not isinstance(raw, bytes)
             for key, raw in resolver.items()):
@@ -1225,11 +1188,16 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
         raise NormalReturnBatchArchiveRejected(
             "archived producer-specific normal-return replay failed") from exc
     invocation = v2_bundle["body"]["proposal_accounting"]["invocations"][0]
-    if any(v1_bundle["body"][key] != v2_bundle["body"][key] for key in (
-            "execution_outcome", "proposals", "certificate_candidates",
-            "resume_frontiers")):
+    count = replay_receipt["body"]["authenticated_normal_return_presentation_count"]
+    # All supported direct scalar returns expose complete-row counts (not
+    # internal CAS counts); the A1 constructor contributes exactly one row.
+    expected_v1 = COMPLETION.build_bundle(
+        request, v2_bundle["body"]["execution_outcome"],
+        v2_bundle["body"]["proposals"], count, count, True,
+        certificate_candidates=v2_bundle["body"]["certificate_candidates"])
+    if CI.canonical_bytes(v1_bundle) != CI.canonical_bytes(expected_v1):
         raise NormalReturnBatchArchiveRejected(
-            "v1 and v2 outcome/proposal/certificate/frontier projections differ")
+            "v1 bundle differs from the complete direct-return reconstruction")
     envelope = _build_envelope(request, v1_bundle, v2_bundle, replay_receipt)
     for document, key in ((replay_receipt, "receipt_id"), (envelope, "bridge_id")):
         raw = CI.canonical_bytes(document)

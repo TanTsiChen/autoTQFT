@@ -354,6 +354,21 @@ def source_batch_controls(batch):
                        "extra or misidentified producer return")
     reject_archive(clone_batch(batch, bundle_raw=CI.canonical_bytes(bundle) + b" "),
                    "noncanonical v1 bundle")
+    # Valid generic v1 accounting is not necessarily the recorded direct
+    # producer's accounting. Recompute its identity and retain the changed
+    # bytes so these controls cannot pass by noticing only a stale digest.
+    for field, value in (("raw_engine_candidates_seen", 10),
+                         ("all_raw_candidate_dispositions_accounted", False)):
+        body = copy.deepcopy(bundle["body"])
+        body["materialization_accounting"][field] = value
+        changed_bundle = mint_document_body(COMPLETION.BUNDLE_SCHEMA, body)
+        COMPLETION.validate_bundle(changed_bundle, request)
+        changed = {key: raw for key, raw in artifacts.items()
+                   if key != bundle["bundle_id"]}
+        changed_raw = CI.canonical_bytes(changed_bundle)
+        changed[changed_bundle["bundle_id"]] = changed_raw
+        reject_archive(clone_batch(batch, bundle_raw=changed_raw, artifacts=changed),
+                       "self-consistent v1 with changed direct-return " + field)
     unsupported(lambda: BATCH_ARCHIVE._state_from_batch((batch, batch)),
                 "multiple direct batches")
 
@@ -1148,6 +1163,10 @@ def direct_accounting_controls(case):
         "category_identity_authority": True,
         "admission_authority": True, "writer_authority": True,
         "product_authority": True,
+        "certificate_candidates": [{"certificate_kind": "solution_family_coverage",
+                                    "artifact": case["return_reference"],
+                                    "scientific_authority": False}],
+        "resume_frontiers": [case["return_reference"]],
         "undeclared": False,
     }
     accounting_changes = {

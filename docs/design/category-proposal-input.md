@@ -216,16 +216,29 @@ the already-computed intertwiners rather than reconstructing the category:
 - `object_gram_matrices` supplies the module inner products. If
   `J^dagger (H_a tensor H_b) J = lambda H_c`, the compatible fusion-coordinate
   metric in the stored convention is **G = 1/lambda**, not lambda. All values
-  retain the existing exact encoding; no square-root gauge change is made.
+  retain the existing exact encoding and belong to the supplied F/R basis.
 - These are supplied witness candidates, not a verdict. Complete F/R isometry
   checks are separate. Qualification against the existing independent native
   checker covers Rep(D_n), n=3..12, and the full untwisted S3 double. A missing,
   indefinite or incompatible supplied metric is rejected; it is not a proof
   that the category admits no other metric.
 
-This adds no categorical/physical action, ribbon structure or microscopic
-realization. An identity-metric physical profile remains inapplicable when
-that profile's own premises fail; receiving candidate Grams does not change it.
+The fixed public S3-double constructor now chooses normalized scalar fusion
+bases: with positive u = sqrt(G), it supplies J' = u J and G' = 1, and changes
+every F/R coordinate by the corresponding exact basis factors. Object/module
+bases and their Grams are unchanged. Its low-level `double_s3` API retains
+the original basis by default and selects normalization with
+`orthonormal=True`. This is a presentation choice for the same category, not
+a new family parameter or a new identity. Completed results are never regauged
+while reading. Subcategory construction restricts whichever basis was actually
+retained by its parent.
+
+Receiving those coordinates does not itself qualify a physical interpretation.
+The existing self-dual positive-cup profile independently checks all its
+premises and now accepts the fully verified normalized fixed S3 double.
+Original nonorthonormal records retain their original interpretation status.
+No new physical profile, categorical/physical action or microscopic realization
+is introduced by this basis change.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched

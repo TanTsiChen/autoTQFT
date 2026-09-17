@@ -116,7 +116,7 @@ class RepresentationConstructor:
             "parameter_schema": self.PARAMETER_SCHEMA,
             "rule": ("complete rational rotation-charge/reflection intertwiner bases in the retained row-major gauge"
                      if self._dihedral else
-                     "complete graded S3 modules and grading-compatible Reynolds images in the retained exact gauge"),
+                     "complete graded S3 modules and grading-compatible Reynolds images, with positive scalar fusion metrics normalized to identity"),
             "scope": ("one unverified complete symmetric braided presentation; no census or modular claim"
                       if self._dihedral else
                       "one unverified complete braided presentation; no census, ribbon or physical claim"),
@@ -131,7 +131,7 @@ class RepresentationConstructor:
             checks = {"rotation_order": n, "group_order": 2*n,
                       "rank": len(spec["labels"]), "symmetric_braiding": True}
         else:
-            spec, data = REP.double_s3(with_construction_data=True)
+            spec, data = REP.double_s3(with_construction_data=True, orthonormal=True)
             checks = {"construction": "Rep(D(S3))", "group_order": 6,
                       "rank": len(spec["labels"])}
         return self._document("construction", {

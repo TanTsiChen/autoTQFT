@@ -505,6 +505,13 @@ Weighted metrics, non-self-duals and broader physical profiles remain separate
 needs when an actual input requires them. Their absence neither invalidates
 the category nor blocks construction research. Reuse the existing
 interpretation and research-input boundaries.
+The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
+makes fresh public output usable by the existing positive-cup interpretation.
+Its receiving is closed; historical S3 research retains its original inputs.
+Use the qualified output in the next substantive construction inquiry rather
+than repeating its metric reconstruction. Experience from the S3 and interacting
+spin-orbital lineages may be used or rejected on scientific grounds; no specific
+transfer, complete ribbon proof or favorable candidate is a required outcome.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |

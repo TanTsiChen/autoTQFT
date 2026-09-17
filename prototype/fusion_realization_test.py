@@ -169,14 +169,14 @@ def _multiplicities(fusion, left, right):
     }
 
 
-def _check_fusion_basis(spec, data):
+def _check_fusion_basis(spec, data, field=None):
     """Check every exported embedding and weighted F/R block, not just a norm sample."""
     from itertools import product
     import sympy as S
     from sympy.polys.matrices import DomainMatrix as DM
     from autotqft.backends import exact_algebraic as EXACT
     from autotqft.evidence import exact_json as CI
-    field = S.QQ.algebraic_field(S.sqrt(3)*S.I)
+    field = S.QQ.algebraic_field(S.sqrt(3)*S.I) if field is None else field
     decoded = {}
     def value(raw):
         key = CI.canonical_json(raw)
@@ -363,10 +363,44 @@ def _double_complete_controls():
             raise AssertionError("invalid or nonclosed double S3 subset was accepted")
 
 
+def _orthonormal_double_controls():
+    import sympy as S
+    from autotqft.search.representation import S3_DOUBLE
+    original, old_data = FR.REP.double_s3(with_construction_data=True)
+    events = []
+    normalized, data = FR.REP.double_s3(with_construction_data=True, orthonormal=True,
+                                      stage_observer=lambda *row: events.append(row))
+    assert normalized["N"] == original["N"] and normalized["F"] != original["F"]
+    assert (len(normalized["F"]), len(normalized["R"])) == (2623, 101)
+    assert data["simple_modules"] == old_data["simple_modules"]
+    assert data["fusion_basis"]["object_gram_matrices"] == old_data["fusion_basis"]["object_gram_matrices"]
+    assert all(row["coordinate_metric"] == {"rat": [1,1]} for row in data["fusion_basis"]["channels"])
+    _check_fusion_basis(normalized, data, S.QQ.algebraic_field(S.sqrt(2), S.sqrt(3), S.I))
+    rows = [row for row in events if row[0] == "ORTHONORMAL_FUSION_BASIS"]
+    assert rows == [("ORTHONORMAL_FUSION_BASIS", 0, 2840), ("ORTHONORMAL_FUSION_BASIS", 2840, 2840)]
+    def broken(*_):
+        raise RuntimeError("observer failed")
+    assert FR.REP.double_s3(orthonormal=True, stage_observer=broken) == normalized
+    with patch.object(FR.REP, "double_s3", wraps=FR.REP.double_s3) as constructor:
+        public = S3_DOUBLE.construct(S3_DOUBLE.build_parameter())["body"]
+    assert constructor.call_count == 1
+    assert public["spec"] == normalized and public["representation_data"] == data
+    assert FR.REP.double_s3(with_construction_data=True) == (original, old_data)
+    for invalid in (None, 0, 1, "true"):
+        try:
+            FR.REP.double_s3(orthonormal=invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-Boolean fusion-basis choice accepted")
+    print("COMPLETE_ORTHONORMAL_DOUBLE_PASS full embeddings and F/R isometries; original gauge retained", flush=True)
+
+
 def main():
     _recorded_representation_controls()
     _dihedral_complete_controls()
     _double_complete_controls()
+    _orthonormal_double_controls()
     fusion = FR.REP.double_s3_fusion()
     # Full published D(S3) fusion table (Cui--Hong--Wang, Quantum
     # Information Processing 14 (2015), Table 2).  The implementation does

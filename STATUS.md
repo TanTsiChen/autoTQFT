@@ -85,6 +85,16 @@ correspondence, separate check qualification and construction-efficiency gains
 remain open. Optional mechanism research is not a numerical eligibility gate;
 two existing routing controls and the trial's physical/budget boundary pass.
 
+The later [normalized fusion-basis receiving](docs/reports/s3-normalized-fusion-receiving-2026-09-16.md)
+accepts the isolated theory increment `f0538dbb`. Fresh public D(S3) output
+reaches the existing positive-cup TQFT interpreter with complete 116-N/2,623-F/101-R
+and consistently transformed fusion injections. Object/module metrics remain
+unchanged. The low-level original basis and historical records keep their
+behavior. Full mathematics, 108 affected tests and actual public
+category/interpretation/lattice-worker/comparison receiving pass; all 14
+original roots and 182 files remain unchanged. No new physical model or
+construction-usefulness claim follows from this interface qualification.
+
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
 generality defect in exact scalar zero decisions. All 179 affected controls and
@@ -463,7 +473,7 @@ interpretations:
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
 | Ordinary and coherent three-fermion/S3 S4 constructions | Both complete 43-N/566-F/34-R, full verification and scalar identity; two F/joint classes match the two exact source counterparts |
-| Untwisted D(S3) through the public category proposer | Two complete 116-N/2,623-F/101-R outputs from default/explicit parameter selection, one exact identity, ordinary/C6 proofs and two actual lattice receiving controls; 231.36 seconds overall. A conditional trivial double-braiding center is not ribbon or physical qualification |
+| Untwisted D(S3) through the public category proposer | Complete 116-N/2,623-F/101-R, ordinary/C6 proofs and one exact identity. The received constructor increment selects normalized fusion bases for fresh public output; the existing self-dual positive-cup interpreter checks applicability separately. Original retained presentations and the low-level original-gauge default remain unchanged. |
 | D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
 The [construction and receiving evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md)

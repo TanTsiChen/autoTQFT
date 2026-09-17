@@ -32,6 +32,13 @@ The claim-scoped `identity.py` retains independent ring, modular-data and
 supplied-gauge checks, not its obsolete heuristic gauge solver or a second
 profile-guessing category-comparison entrypoint.
 
+Claim-scoped `characterize.py` retains exact modular invariants, type flags,
+fusion-subcategory factorization and twist-vector Galois information. External
+Kac checks use the source-capture/validation-derived separation and source-local
+comparison owners, not the retired mixed-layer corroboration oracle. Its old
+reference file remains readable by the historical audit; catalogue matches do
+not establish category identity, novelty or an assurance upgrade.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

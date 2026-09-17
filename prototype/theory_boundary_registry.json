@@ -324,11 +324,11 @@
       "id": "named_family_and_novelty_catalogue_scope",
       "semantic_class": "diagnostic_scope",
       "status": "open_gap",
-      "summary": "The current named-family classifier and corroboration oracle compare against finite catalogues. Their NOVEL, C_NOVEL, and UNCATALOGUED outcomes are proposal or diagnostic labels, not proofs that a category is scientifically new.",
-      "current_scope": "a small intrinsic-pattern catalogue, a finite Kac-derived reference index, and two secondary literature controls; characterization/lineage migration remains open",
+      "summary": "The named-family classifier compares against a finite intrinsic-pattern catalogue. NOVEL is a diagnostic no-match label, not proof that a category is scientifically new. Current external comparisons retain source-local records and separate exact datum agreement from category equivalence and novelty.",
+      "current_scope": "a small intrinsic-pattern catalogue and source-local external comparisons; characterization/lineage migration remains open. The obsolete mixed-layer Kac corroboration facade is retired; original source captures, exact derivations, independent comparisons and historical reference audits remain.",
       "locations": [
         "prototype/characterize.py",
-        "prototype/oracle.py",
+        "prototype/solver_verifier_exact_modular_datum_comparison.py",
         "docs/design/characterization-and-construction-lineage.md",
         "docs/ROADMAP.md"
       ],
@@ -338,8 +338,8 @@
           "token": "a small catalogue; NOVEL means 'not catalogued', not 'provably new'"
         },
         {
-          "path": "prototype/oracle.py",
-          "token": "This is NEVER a verification dependency"
+          "path": "prototype/solver_verifier_exact_modular_datum_comparison.py",
+          "token": "\"category_equivalence_authority\": False"
         }
       ],
       "controls": [],

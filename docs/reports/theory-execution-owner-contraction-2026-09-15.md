@@ -1898,3 +1898,53 @@ completed DB is changed by this test-consumer cut.
 Net contraction is **one executable file /76 lines**: **549 /248,459**
 (165 live /62,917; 383 claim-scoped /185,425; one historical /117).
 The retired file is recoverable from Git. Full P1-A/P1-R remain open.
+
+## Retiring the mixed-layer catalogue corroboration producer
+
+Baseline `90a2cc2a`; work `WORK/theory-oracle-retirement-EWZ4N33A`, frozen
+`before` and `after-01`. The old `oracle.py` is an unused diagnostic producer,
+not a category verifier or a recorded-result reader. Its only executable
+import is a synthetic unknown-equality control. Whole tracked-source review
+finds no dynamic driver, source-component closure or stored output consumer;
+the lifecycle and semantic-boundary registry references are updated with the
+retirement. The historical reference and every current Kac capture, derivation,
+source-replay and exact comparison owner remain.
+
+This removes the old producer, not independent mathematics. In particular,
+`characterize.py` retains modular invariants, type flags, modular-subcategory
+factorization and twist-vector Galois information. Its full four-category
+controls preserve the semion, Fibonacci, Ising and toric-code facts, including
+the two former literature checks. The current exact modular comparison still
+refuses undecidable equality as distinctness; the deleted control exercised
+only the retired oracle's private permutation helper. No existing historical
+corroboration label is promoted to a current validity or assurance claim.
+
+The baseline oracle's complete four-example control passes before deletion.
+Before/after qualification compares every characterization output for those
+four complete N/F/R fixtures and regenerates the entire current
+426-record Kac derived layer from the retained source capture. All forty
+legacy entries' exact central charges and twist multisets modulo one agree
+with their current source-local derived records. All **2,022,514 output bytes**
+agree. The seven original fixture/source files /42,451,131 bytes are unchanged.
+This is not a new exactness claim for Kac's finite-decimal S or an external
+category-equivalence proof. Characterization totals are 1.045 /1.055 seconds;
+the complete Kac derivation is 0.766 /0.780 seconds. No speedup is claimed.
+
+Current external receiving separately preserves all 3,848 source occurrences,
+nine rank routes and 28 complete rank-eight N fibres. Full prepared input
+bytes agree with the retained reference; median query cost is 5.689 seconds,
+fibre cost 0.064 seconds. All 3,906 source files /47,357,335 bytes are unchanged.
+The existing recognition, Kac source-replay and semantic-boundary controls pass.
+The first external harness failed only when serializing floating-point timing
+diagnostics through exact JSON, after its mathematical comparison completed.
+The corrected diagnostics use ordinary JSON; both logs are retained.
+
+Net executable contraction is **one file /209 lines**: **548 /248,351**
+(165 live /62,970; 382 claim-scoped /185,264; one historical /117).
+This retires one complete obsolete owner but is still small relative to the
+300-file /120,000-line goal. No constructor, native kernel, schema, completed
+DB, model allocation or scientific profile is changed. Whole P1-A/P1-R remain
+open. Ordinary G0/G1 passes in **345.04 seconds**, peak RSS **2,686,713,856
+bytes**, zero swaps. The three remaining affected source/registry paths match
+the frozen candidate; the obsolete file is absent in both. Its completed
+worker and passive watcher are closed; logs and original evidence remain.

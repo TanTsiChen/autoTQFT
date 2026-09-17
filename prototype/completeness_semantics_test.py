@@ -19,7 +19,6 @@ import solver_verifier_exact_modular_datum_comparison as MODULAR_COMPARISON
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
-import oracle as OR
 import negative_test as NEGATIVE
 from autotqft.verification import scalar as FC
 import verify_modular as MOD
@@ -362,15 +361,6 @@ def main():
     exact_large_order = CH._exact_root_of_unity_order(
         sympy.exp(2 * sympy.pi * sympy.I / 841))
     assert exact_large_order == (841, None)
-
-    # A secondary-oracle equality miss that is exact-decision-unknown is not a
-    # scientific disagreement or novelty claim.
-    original_oracle_zero_status = OR.NF.zero_status
-    OR.NF.zero_status = lambda _x: "unknown"
-    try:
-        assert OR._exact_multiset_match([1], [1]) == "unknown"
-    finally:
-        OR.NF.zero_status = original_oracle_zero_status
 
     # A failed exact minimal-polynomial computation is an unresolved obstruction,
     # never permission to substitute a heuristic algebraic reconstruction.

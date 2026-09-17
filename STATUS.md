@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **549 executable files /248,560 lines**:
-165 live-core /62,970, 383 claim-scoped /185,473 and one historical /117.
+The last qualified source has **548 executable files /248,351 lines**:
+165 live-core /62,970, 382 claim-scoped /185,264 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -95,6 +95,12 @@ and timings. The maintained capabilities are:
   are retired. Complete verifier-to-SP2 controls preserve gauge invariance and
   distinguish contrasting braidings; independent supplied-gauge, ring and
   modular-data checks remain. This is ownership contraction, not a speedup.
+  The obsolete mixed-layer Kac corroboration producer is also retired.
+  All four complete standard characterizations and 426 current Kac derived
+  records remain identical, including all forty legacy central-charge/twist
+  entries. Current source-local checks, independent mathematics and the
+  historical reference audit remain. This removes one file and 209 lines;
+  it does not claim improved runtime or complete external reproduction.
 - Complete retained reads use recorded bytes, not today's constructor or source
   lock. Publication reuses checked reconstruction only after physical byte
   confirmation. Batch identity opens each distinct archive once per operation,

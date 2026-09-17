@@ -445,7 +445,6 @@ prototype/nocat_solver_contract_test.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
-prototype/oracle.py,claim-scoped
 prototype/rank_one_braided_replay_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
 prototype/report_contracts.py,claim-scoped

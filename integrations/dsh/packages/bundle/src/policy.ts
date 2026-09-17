@@ -103,8 +103,17 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const numerical = worker.programs.some(p => p.coordinate === 'numerical')
   const comparison = worker.programs.some(p => p.coordinate === 'comparison')
   const checking = worker.programs.some(p => p.coordinate === 'check')
+  const operating = worker.programs.some(p => p.coordinate === 'operator')
   if (checking && (worker.programs.length !== 1 || worker.config.program !== 'proposal-check')) {
     throw new Error('proposal checks must run as their own role, never in a program union')
+  }
+  if (operating && (worker.programs.length !== 1 || worker.config.program !== 'operator')) {
+    throw new Error('the operator must run as its own role, never in a program union')
+  }
+  // Dispatch starts a role session; only the approval panel may allow it, so the
+  // operator never composes in the accounted deny-mode surface.
+  if (operating && config.mode !== 'ask') {
+    throw new Error('the operator composes only in ask mode: every dispatch needs a human approval')
   }
   if (lattice && (worker.programs.length !== 1 || worker.config.program !== 'lattice-proposal')) {
     throw new Error('lattice proposal must run as its own role, never in a program union')
@@ -115,11 +124,12 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if (comparison && (worker.programs.length !== 1 || worker.config.program !== 'target-comparison')) {
     throw new Error('target comparison must run as its own role, never in a program union')
   }
-  if ((lattice || numerical || comparison || checking) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
-    throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study or target comparison')
+  if ((lattice || numerical || comparison || checking || operating) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
+    throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study, target comparison or the operator')
   }
   const allowed = new Set<string>([LIST_PROGRAMS_TOOL])
   const validateTools = new Set<string>()
+  const dispatchTools = new Set<string>()
   const proposeTools = new Set<string>()
   const overClass = new Map<string, string>()
   let verbMax = 0
@@ -137,7 +147,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       }
       allowed.add(tool)
       if (verb.role === 'validate') validateTools.add(tool)
-      if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking) {
+      if (verb.role === 'dispatch') dispatchTools.add(tool)
+      if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking && !operating) {
         proposeTools.add(tool)
         const max = (verb.parameters.properties as Record<string, { maximum?: number }> | undefined)?.slots?.maximum
         if (typeof max === 'number') verbMax = Math.max(verbMax, max)
@@ -243,6 +254,11 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       budget.validation_requests += 1
       checkpoint()
       if (config.mode === 'ask') return { kind: 'ask', reason: 'autoTQFT validation spends exact-verifier CPU' }
+    }
+    // A dispatch is never admitted silently: the human's Allow is the decision.
+    if (dispatchTools.has(exec.name)) {
+      if (config.mode !== 'ask') return { kind: 'deny', reason: 'autoTQFT dispatch requires the approval panel (ask mode)' }
+      return { kind: 'ask', reason: 'autoTQFT dispatch starts a role session in tmux with real model and compute spend' }
     }
     return next()
   })

@@ -208,4 +208,44 @@ describe('autotqft policy and tools', () => {
     await expect(policy.apply(ctx, { mode: 'deny', slots: 4, maxValidationRequests: null, allocation: '' })).rejects.toThrow('do not apply to lattice authoring')
     rmSync(root, { recursive: true, force: true })
   })
+
+  it('composes the operator only in ask mode and routes every dispatch through approval', async () => {
+    const operator = {
+      ...PROGRAM, name: 'operator', coordinate: 'operator' as const, firewall_class: 'literature_informed' as const,
+      constructor_state: 'proposal_only' as const, verbs: [
+        { ...PROGRAM.verbs[0]!, name: 'inventory', role: 'knowledge' as const, firewall_class: 'literature_informed' as const },
+        { ...PROGRAM.verbs[0]!, name: 'prepare', role: 'author' as const, firewall_class: 'literature_informed' as const },
+        { ...PROGRAM.verbs[0]!, name: 'dispatch', role: 'dispatch' as const, firewall_class: 'literature_informed' as const },
+      ],
+    }
+    const denied = mkdtempSync(join(tmpdir(), 'autotqft-operator-deny-'))
+    const deniedCtx = new Context()
+    deniedCtx.provide('autotqftWorker', fakeWorker(denied, operator).service)
+    await deniedCtx.plugin(SystemPrompt)
+    await deniedCtx.plugin(ToolRuntime, {})
+    await deniedCtx.plugin(tools)
+    await expect(policy.apply(deniedCtx, { mode: 'deny', slots: null, maxValidationRequests: null, allocation: '' })).rejects.toThrow('only in ask mode')
+    await expect(policy.apply(deniedCtx, { mode: 'ask', slots: 2, maxValidationRequests: null, allocation: '' })).rejects.toThrow('do not apply')
+    rmSync(denied, { recursive: true, force: true })
+
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-operator-ask-'))
+    const ctx = new Context()
+    const { service, calls } = fakeWorker(root, operator)
+    ctx.provide('autotqftWorker', service)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime, {})
+    await ctx.plugin(tools)
+    await policy.apply(ctx, { mode: 'ask', slots: null, maxValidationRequests: null, allocation: '' })
+    const execute = (name: string) => ctx.tools.execute({ callId: brandString<ToolCallId>(`operator-${name}-${String(Math.random())}`), name, arguments: {}, signal: new AbortController().signal })
+    for (const verb of ['inventory', 'prepare']) {
+      expect((await execute(`autotqft_operator_${verb}`)).isError).not.toBe(true)
+    }
+    // Without an approval service the runtime turns `ask` into a denial carrying our reason: the worker is never reached.
+    const dispatch = await execute('autotqft_operator_dispatch')
+    expect(dispatch.isError).toBe(true)
+    expect(text(dispatch)).toContain('autoTQFT dispatch starts a role session')
+    expect(calls.map(c => c[0])).toEqual(['operator.inventory', 'operator.prepare'])
+    expect(ctx.autotqftPolicy.budget).toMatchObject({ proposal_slots_used: 0, validation_requests: 0 })
+    rmSync(root, { recursive: true, force: true })
+  })
 })

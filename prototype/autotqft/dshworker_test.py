@@ -35,6 +35,41 @@ def _serve(run_root, program, frames):
 
 
 class DshWorkerTest(unittest.TestCase):
+    def test_operator_is_served_alone_and_confines_paths(self):
+        with tempfile.TemporaryDirectory() as root:
+            roots = Path(root) / "roots"
+            (roots / "foreign").mkdir(parents=True)
+            previous = os.environ.get("AUTOTQFT_OPERATOR_ROOTS")
+            os.environ["AUTOTQFT_OPERATOR_ROOTS"] = os.fspath(roots)
+            try:
+                replies = _serve(os.fspath(Path(root) / "run"), "operator", [
+                    {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
+                    {"jsonrpc": "2.0", "id": 2, "method": "operator.inventory", "params": {}},
+                    {"jsonrpc": "2.0", "id": 3, "method": "operator.inspect", "params": {"path": root}},
+                    {"jsonrpc": "2.0", "id": 4, "method": "operator.dispatch", "params": {"prepared": 1}},
+                    {"jsonrpc": "2.0", "id": 5, "method": "finite-symmetry.propose", "params": {"slots": 1}},
+                    {"jsonrpc": "2.0", "id": 6, "method": "operator.prepare", "params": {"transition": "lattice_task", "category_root": root, "brief": "x", "note": "free text"}},
+                    {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
+                ])
+            finally:
+                if previous is None:
+                    os.environ.pop("AUTOTQFT_OPERATOR_ROOTS", None)
+                else:
+                    os.environ["AUTOTQFT_OPERATOR_ROOTS"] = previous
+            hello = replies[1]["result"]
+            self.assertEqual([p["name"] for p in hello["programs"]], ["operator"])
+            self.assertEqual({v["role"] for v in hello["programs"][0]["verbs"]}, {"describe", "knowledge", "author", "dispatch"})
+            rows = replies[2]["result"]["rows"]
+            self.assertEqual([(r["name"], r["kind"]) for r in rows], [("foreign", "unreadable")])
+            self.assertEqual(replies[3]["error"]["data"]["class"], "invalid_request")
+            self.assertIn("outside", replies[3]["error"]["data"]["reason"])
+            self.assertEqual(replies[4]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
+            self.assertEqual(replies[6]["error"]["data"]["class"], "invalid_request")
+            on_disk = json.loads((Path(root) / "run" / "worker" / "ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual(on_disk["operator"]["dispatches"], [])
+            self.assertTrue((Path(root) / "run" / "operator" / "dispatches").is_dir())
+
     def test_hello_propose_validate_and_refusals(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, "finite-symmetry", [

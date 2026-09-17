@@ -1,0 +1,10 @@
+# Keyless fixture for the operator surface: a scripted model that reads the
+# inventory, prepares one category search and requests one dispatch. The
+# approval panel decides; the fixture never bypasses it.
+- insert:
+    - id: autotqft-mock-operator
+      name: ./mock-operator.js
+- id: agent-default-model
+  config:
+    provider: autotqft-mock
+    model: mock

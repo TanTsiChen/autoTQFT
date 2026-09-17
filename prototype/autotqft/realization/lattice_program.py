@@ -37,6 +37,9 @@ def verb(properties=None, required=()):
 
         def call(params, worker, program):
             from autotqft.dshworker import WorkerRefused
+            # A null or empty-string argument is "not supplied": a model that fills
+            # every advertised field sends them for optional parameters.
+            params = {key: value for key, value in params.items() if value not in (None, "")}
             errors = list(jsonschema.Draft202012Validator(schema).iter_errors(params))
             if errors:
                 raise WorkerRefused("invalid_request", errors[0].message[:300])
@@ -535,7 +538,8 @@ def check(params, session):
 @verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or an exact registered resource ID, including a calculation output."},
        "source": {**TEXT, "description": "Source draft name, drafts/NAME, or an exact registered resource ID. Reusing the described predecessor source_resource requires predecessor=previous."},
        "assembly_notes": {"type": "array", "minItems": 1, "items": TEXT},
-       "predecessor": TEXT, "change_reason": TEXT},
+       "predecessor": {**TEXT, "description": "Only for a revision: the revision id it replaces (rNNNN) or previous. Omit it for an initial submission; there is no placeholder value."},
+       "change_reason": {**TEXT, "description": "Only with predecessor: what changed and why."}},
       ("model", "source", "assembly_notes"))
 def propose(params, session):
     """Freeze formula/model/notes and return their exact read identifiers.
@@ -625,11 +629,16 @@ def respond(params, session):
         if kinds.get(key) == "proposal_check":
             read_proposal_check(session.resources[key], subject)
         references.append({"resource": key, **binding(session.resources[key])})
-    if (params["decision"] == "stop") != ("stop_kind" in params):
-        raise ValueError("Specify stop_kind exactly when decision is stop; explain the cause in reason.")
+    if params["decision"] == "stop" and "stop_kind" not in params:
+        raise ValueError("Specify stop_kind (pause, abandon_candidate or complete_episode) when decision is stop; explain the cause in reason.")
+    # A model that fills every advertised field sends a stop_kind with a
+    # non-stop decision; the decision governs and the qualifier is recorded as
+    # ignored rather than turning a continue into a refusal.
+    ignored = ["stop_kind"] if params["decision"] != "stop" and "stop_kind" in params else []
     record = {"revision": params["revision"], "decision": params["decision"],
               "reason": params["reason"], "feedback": references,
-              **({"stop_kind": params["stop_kind"]} if "stop_kind" in params else {}),
+              **({"stop_kind": params["stop_kind"]} if params["decision"] == "stop" else {}),
+              **({"ignored_inputs": ignored} if ignored else {}),
               "subject": {"model_binding": subject["model_binding"], "source_binding": subject["source_binding"],
                           **({"origin": subject["origin"]} if "origin" in subject else {})},
               "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}

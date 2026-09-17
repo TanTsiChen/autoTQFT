@@ -708,6 +708,12 @@ independent native check; complete input is derived once per owning operation,
 not repeatedly behind wrappers. Source occurrence, exact parse, datum validity,
 category equivalence, reproduction, external error and union/novelty are
 different claims. Full external reproduction does not gate trial search.
+Complete N-fibre consumers reuse `verification.based_ring.check` for their
+common input axioms, with a bijective temporary label transport for the
+legacy codec. They retain independent minimum-domain and fixed-order mapping
+searches, not duplicate dense input-axiom loops. Original input labels,
+multiplicities, complete mappings and historical result bytes are preserved;
+the shared input check is not independent mathematical assurance.
 
 Detailed measured cutovers and retired predecessors belong in
 [the contraction report](reports/theory-execution-owner-contraction-2026-09-15.md)

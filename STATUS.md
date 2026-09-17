@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **549 executable files /248,546 lines**:
-165 live-core /62,970, 383 claim-scoped /185,459 and one historical /117.
+The last qualified source has **549 executable files /248,560 lines**:
+165 live-core /62,970, 383 claim-scoped /185,473 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -136,7 +136,14 @@ and timings. The maintained capabilities are:
   unresolved. No percentage is invented.
 - Current reference owners preserve 3,848 prepared source occurrences, nine
   rank routes, 28 complete N fibres and 342 complete comparison cases, with
-  independent enumeration and fresh source checks. The unused GH numerical
+  independent enumeration and fresh source checks. Their common input boundary
+  now uses the existing canonical sparse N-axiom checker, preserving arbitrary
+  labels and multiplicities. Complete fibre corpus median falls from 2.622 to
+  0.663 seconds; all result bytes and 1,764 input decisions agree. The slower
+  canonical-form/automorphism replacement is rejected. The two mapping
+  algorithms remain separate; shared input checking is not independent N
+  assurance. This unit adds 14 net executable lines, not physical contraction.
+  The unused GH numerical
   helper is retired; both current exact S/h kernels cover all 40,320 supplied
   synthetic bijections with the only match last. This does not upgrade the
   original 85 diagnostic observations to exact validity/equivalence.

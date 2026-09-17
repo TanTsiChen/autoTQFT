@@ -65,6 +65,22 @@ def _brute_mapping_rows(source, product):
 
 
 def main():
+    # The consumer's shared input check must preserve the complete integer
+    # domain. These 625 rank-three tables have an independent one-polynomial
+    # associativity criterion, including multiplicities and exact negatives.
+    from completeness_semantics_test import rank_three_ring_controls
+    for spec, associative in rank_three_ring_controls():
+        labels = spec["basis_labels"]
+        subject = dict(labels=labels, unit=spec["unit_label"],
+            N=sorted([[row[k] for k in ("a", "b", "c", "n")]
+                      for row in spec["fusion_coefficients"]],
+                     key=lambda row: tuple(labels.index(x) for x in row[:3])),
+            zero_coefficients_implicit=True)
+        if associative:
+            assert INDEPENDENT._subject(subject)["document"] == subject
+        else:
+            _rejects(lambda: INDEPENDENT._subject(subject))
+
     z3 = _group(("1", "a", "b"), (
         (0, 1, 2), (1, 2, 0), (2, 0, 1)))
     renamed = _group(("u", "y", "x"), (
@@ -75,6 +91,14 @@ def main():
             for row in fibre["complete_mapping_fibre"]] == [
                 ["u", "y", "x"], ["u", "x", "y"]]
     assert fibre["primary_independent_exact_fibre_equal"] is True
+    # Temporary input-codec labels never narrow the original fibre domain.
+    unusual = _group(("unit|label", "0", "0|"), (
+        (0, 1, 2), (1, 2, 0), (2, 0, 1)))
+    unusual_fibre, unusual_duals = FIBRE.enumerate_complete_fibre(
+        z3, unusual, with_duals=True)
+    assert unusual_fibre["mapping_count"] == 2
+    assert unusual_fibre["product_labels"] == unusual["labels"]
+    assert unusual_duals["product"] == {"unit|label":"unit|label", "0":"0|", "0|":"0"}
     with patch.object(INDEPENDENT, "_subject", wraps=INDEPENDENT._subject) as parse:
         result, duals = FIBRE.enumerate_complete_fibre(z3, renamed, with_duals=True)
     assert parse.call_count == 2 and result == fibre

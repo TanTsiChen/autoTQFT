@@ -169,3 +169,68 @@ new external-report protocol. Full-chain acceptance of the representation
 fusion-basis delivery is separate and still open. No raw-source correctness,
 external error, category novelty, unrestricted enumeration, release or remote
 publication is established by this refactor.
+
+## Complete fibre input axioms share the canonical checker
+
+Baseline `f0538dbb`; work key `theory-fibre-axiom-owner-Z9j5Voaq` retains
+the frozen source and complete comparisons. This unit changes the common
+input boundary, not either mapping-search algorithm or any result format.
+
+The preceding canonical-N/automorphism replacement is **not adopted**.
+At `WORK/theory-canonical-fibre-xq2hOwPU`, all 342 complete outputs and
+algorithm counts agree, but three-run median cost rises from 2.686 to
+2.956 seconds. Retaining the necessary colour rejection and reusing identical
+input contexts still costs 2.817 versus 2.655 seconds. Fewer lines do not
+justify that slower complete consumer. Its full profiled workload instead
+locates 25.082 of 32.469 seconds in the common input-axiom parser; these
+instrumented times are not ordinary throughput measurements.
+
+That parser now calls the existing public `verification.based_ring.check`
+after its unchanged exact-subject and canonical-row intake. It derives a
+candidate dual from unit coefficients; the canonical checker still verifies
+the entire simple-unit pairing, both unit laws, involution, associativity,
+dual anti-involution and Frobenius reciprocity. A temporary bijective label
+map accommodates the legacy checker's delimiter restriction without narrowing
+the fibre's arbitrary nonempty-label domain. Original labels, duals, tensor,
+subject digests, all mappings and result bytes remain unchanged. Malformed
+inputs still raise the same typed rejection; diagnostic details may now name
+the canonical predicate. No current-source binding, schema, cache or prepared
+input bypass is added.
+
+The reused checker already multiplies nonzero fusion supports. For every
+ordered triple `(a,b,c)` it compares the complete coefficient vectors of
+`(a*b)*c` and `a*(b*c)`. Positivity and exact integers mean an absent key is
+exactly zero. No `d` equation, multiplicity, noncommutative product or zero
+stratum is omitted. The old dense parser's rank-fifth-order zero products
+are eliminated; pointed inputs need only the rank-cubed products. Canonical
+checker mathematics and the separate minimum-domain/fixed-order mapping
+searches are unchanged. They share input qualification, not an independent
+proof of the input axioms. Other independent ring verifiers are untouched.
+
+All **342 complete fibres /555,859 bytes** agree; three-repeat corpus median
+falls from **2.622 to 0.663 seconds**, about 75% less time. All **3,848 source
+occurrences**, nine rank routings and **28 complete rank-eight fibres** agree.
+The latter stage takes **0.510 to 0.064 seconds**; source-query medians are
+5.712 and 5.828 seconds, with no claimed query improvement. All seven original
+ring files and **3,906 source files /47,357,335 bytes** remain unchanged.
+
+The dense old parser and current consumer agree on **1,764 complete input
+decisions: 62 accepted and 1,702 rejected**. Controls include the full
+625-table rank-three polynomial box, every single-coordinate increment and
+available decrement of the retained rank-one-through-four rings, malformed
+input, delimiter-bearing labels and multiplicity `10^80`. The ordinary
+noncommutative S3/full-permutation oracle, rank-15 fibre, observer-failure,
+mutation-isolation and exact modular-data controls also pass. Complete
+downstream R4_005 A1 construction passes in 51.52 seconds; it is a fixed
+control, not an enumeration restart. G0/G1 passes in **355.70 seconds**, peak
+RSS **2,689,597,440 bytes**, zero swaps. Both changed scientific files match
+the frozen qualification source. The compute exits zero and its watcher is
+closed; no replacement background calculation remains for this unit.
+
+This removes ten implementation lines but adds 24 lines of regression
+controls: **14 net executable lines added, no file removed**, for **549 files
+/248,560 lines** (165 live /62,970; 383 claim-scoped /185,473; one historical
+/117). It is ownership
+and complete-path performance improvement, not physical P1-R contraction or
+broader model usefulness. Whole P1-A/P1-R and the advertised maintenance
+ceilings remain open.

@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **548 executable files /248,276 lines**:
-165 live-core /62,974, 382 claim-scoped /185,185 and one historical /117.
+The last qualified source has **546 executable files /247,638 lines**:
+165 live-core /62,974, 380 claim-scoped /184,547 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -95,6 +95,10 @@ and timings. The maintained capabilities are:
   assembly; causal execution checks the returned producer output once before
   archive replay. All twelve matched batches and eight kernel observations
   retain their exact bytes. This removes 49 lines, without a measured speedup.
+  N/F/R codecs no longer load the obsolete proposal-only subject/artifact
+  registry. Actual coordinate, identity and mathematical checks remain;
+  all 184 complete decoding/validity observations and original DB reads agree.
+  This retires two executable files and 638 lines; historical JSON is unchanged.
 - The unused legacy heuristic gauge solver and profile-guessing identity ladder
   are retired. Complete verifier-to-SP2 controls preserve gauge invariance and
   distinguish contrasting braidings; independent supplied-gauge, ring and

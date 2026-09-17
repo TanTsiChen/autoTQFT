@@ -13,7 +13,6 @@ import jsonschema
 from autotqft.evidence.matrix_artifact import F, R
 import atlas_n_primary_artifact as N
 import atlas_n_primary_artifact_test as N_TEST
-import atlas_subject_artifact_current_candidate as SUBJECTS
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import identity_domain_registry as IDENTITIES
@@ -320,27 +319,6 @@ def check_f():
         lambda: IDENTITIES.loads_current_identity_registry(
             IDENTITIES.registry_file_bytes(changed_identity_registry)),
         "registered F identity entry semantics were mutable")
-    subject_registry = (
-        SUBJECTS.open_default_current_subject_artifact_registry())
-    subject_binding = subject_registry.resolve_artifact_binding(
-        "f_coordinates")
-    assert subject_binding["artifact_subject_binding_profile"] == (
-        "local-validity-plus-claim-required-scalar-equivalence@v2")
-    assert subject_binding["semantic_subject_resolution"][0]["status"] == (
-        "content_bound_candidate_available_not_released")
-    assert subject_binding["semantic_subject_resolution"][1]["status"] == (
-        "unresolved_general_equivalence_v2")
-    assert subject_registry.release_authority is False
-    changed_subject_registry = subject_registry.document
-    changed_subject_registry["artifact_bindings"][3][
-        "logical_presentation_identity_profile"] = copy.deepcopy(
-            changed_subject_registry["artifact_bindings"][3][
-                "physical_blob_identity_profile"])
-    rejects(
-        lambda: SUBJECTS.loads_current_subject_artifact_registry(
-            CI.canonical_bytes(changed_subject_registry) + b"\n"),
-        "registered F artifact identity profiles were interchangeable")
-
     z2_parent, z2_parent_proposition = _pointed_n(2)
     compact_document = _compact_blob(
         z2_parent, _pointed_entries(2, lambda _a, _b, _c: _rat(1)))
@@ -745,18 +723,6 @@ def check_r():
         lambda: IDENTITIES.loads_current_identity_registry(
             IDENTITIES.registry_file_bytes(changed_identity_registry)),
         "registered R identity entry semantics were mutable")
-
-    subject_registry = (
-        SUBJECTS.open_default_current_subject_artifact_registry())
-    subject_binding = subject_registry.resolve_artifact_binding(
-        "r_coordinates")
-    assert subject_binding["artifact_subject_binding_profile"] == (
-        "local-validity-plus-claim-required-scalar-joint-fr-equivalence@v2")
-    assert subject_binding["semantic_subject_resolution"][0]["status"] == (
-        "content_bound_candidate_available_not_released")
-    assert subject_binding["semantic_subject_resolution"][1]["status"] == (
-        "unresolved_general_matrix_equivalence_v2")
-    assert subject_registry.release_authority is False
 
     # The semion supplies a non-rational exact R root.  Dense and strict-unit
     # encodings are physically distinct but decode to the same complete

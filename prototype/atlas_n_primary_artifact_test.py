@@ -6,7 +6,6 @@ import itertools
 import jsonschema
 
 import atlas_n_primary_artifact as N
-import atlas_subject_artifact_current_candidate as SUBJECTS
 from autotqft.evidence import exact_json as CI
 import identity_domain_registry as IDENTITIES
 
@@ -107,6 +106,10 @@ def _dense_s3_group_ring():
 
 def assert_decoding_boundary(owner, raw, decoding):
     """Shared N/F/R controls: exact types and the whole logical envelope."""
+    rejects(lambda: owner.validate_logical_presentation_identity(decoding["physical_blob"]),
+            "physical blob substituted for logical coordinates")
+    rejects(lambda: owner.validate_blob_identity(decoding["logical_presentation"]),
+            "logical coordinates substituted for physical blob")
     for field in ("profile_validity_established", "semantic_subject_minted",
                   "released_authority", "product_authority"):
         for value in (0, 0.0, True):
@@ -138,14 +141,6 @@ def main():
     assert registry.entry_count == 125
     assert registry.product_authority is False
     assert registry.release_authority is False
-    subject_registry = (
-        SUBJECTS.open_default_current_subject_artifact_registry())
-    assert subject_registry.resolve_artifact_binding("n_coordinates")[
-        "artifact_subject_binding_profile"] == (
-            "matching-positive-n-validity-v2-and-complete-canonicalization-"
-            "resolve-unchanged-based-ring@v3")
-    assert subject_registry.release_authority is False
-
     dense_raw = _raw(_dense_fibonacci())
     sparse_raw = _raw(_sparse_fibonacci())
     dense = N.decode_n_blob(dense_raw)

@@ -15,7 +15,6 @@ import tempfile
 import jsonschema
 
 import atlas_n_primary_artifact as N_ARTIFACT
-import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as EXACT
 import db_schema as DBS
@@ -26,8 +25,6 @@ _HERE = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 _REPO = os.path.dirname(_HERE)
 _IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
-_ARTIFACT_REGISTRY = (
-    ARTIFACT_CONTRACT.open_default_current_subject_artifact_registry())
 
 
 def _same_identity(left, right):
@@ -291,27 +288,6 @@ class _FArtifact(_MatrixArtifact):
         "equivalence_ruleset":
             "exact-parent-bound-f-presentation-validity-proof-body-equality@v1",
     }
-
-    _F_BINDING = _ARTIFACT_REGISTRY.resolve_artifact_binding("f_coordinates")
-    if (
-            _F_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
-            _F_BINDING["logical_presentation_identity_profile"] !=
-                _LOGICAL_PROFILE or
-            _F_BINDING["validity_proposition_identity_profile"] !=
-                _PROPOSITION_PROFILE or
-            _F_BINDING["encoding_profiles"] != [
-                STRICT_UNIT_ENCODING, DENSE_ENCODING] or
-            _F_BINDING["indexing_profile"] != INDEXING_PROFILE or
-            _F_BINDING["fusion_space_basis_profile"] != FUSION_SPACE_BASIS or
-            _F_BINDING["source_path_order"] != SOURCE_PATH_ORDER or
-            _F_BINDING["target_path_order"] != TARGET_PATH_ORDER or
-            _F_BINDING["associator_direction"] != ASSOCIATOR_DIRECTION or
-            _F_BINDING["unit_reconstruction"] != UNIT_RECONSTRUCTION or
-            _F_BINDING["duality_rigidity_convention"] != DUALITY_RIGIDITY or
-            _F_BINDING["gauge_action"] != GAUGE_ACTION or
-            _F_BINDING["value_language"] != VALUE_LANGUAGE or
-            _F_BINDING["coordinate_order"] != COORDINATE_ORDER):
-        raise RuntimeError("F implementation differs from its bound artifact contract")
 
     def _parent_data(self, identity):
         N_ARTIFACT.validate_logical_presentation_identity(identity)
@@ -684,26 +660,6 @@ class _RArtifact(_MatrixArtifact):
             "exact-f-parent-bound-r-presentation-validity-proof-body-"
             "equality@v1"),
     }
-
-    _R_BINDING = _ARTIFACT_REGISTRY.resolve_artifact_binding("r_coordinates")
-    if (
-            _R_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
-            _R_BINDING["logical_presentation_identity_profile"] !=
-                _LOGICAL_PROFILE or
-            _R_BINDING["validity_proposition_identity_profile"] !=
-                _PROPOSITION_PROFILE or
-            _R_BINDING["encoding_profiles"] != [
-                STRICT_UNIT_ENCODING, DENSE_ENCODING] or
-            _R_BINDING["indexing_profile"] != INDEXING_PROFILE or
-            _R_BINDING["fusion_space_basis_profile"] != FUSION_SPACE_BASIS or
-            _R_BINDING["source_basis_profile"] != SOURCE_BASIS or
-            _R_BINDING["target_basis_profile"] != TARGET_BASIS or
-            _R_BINDING["braiding_direction"] != BRAIDING_DIRECTION or
-            _R_BINDING["unit_reconstruction"] != UNIT_RECONSTRUCTION or
-            _R_BINDING["gauge_action"] != GAUGE_ACTION or
-            _R_BINDING["value_language"] != VALUE_LANGUAGE or
-            _R_BINDING["coordinate_order"] != COORDINATE_ORDER):
-        raise RuntimeError("R implementation differs from its bound artifact contract")
 
     def _parent_data(self, f_identity):
         F.validate_logical_presentation_identity(f_identity)

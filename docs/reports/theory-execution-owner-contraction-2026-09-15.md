@@ -2178,6 +2178,49 @@ closed. All three changed executable files match the frozen candidate.
 This removes **49 net executable lines**, no files: **548 /248,276**
 (165 live /62,974; 382 claim-scoped /185,185; one historical /117).
 It is a qualified local contraction, not material whole-repository closeout.
+
+## Complete coordinate-consumer registry retirement (2026-09-17)
+
+Baseline `65d30d81`, frozen candidate `b2241bce`, work
+`WORK/theory-coordinate-contract-cut-a5QlFcNN`. The proposal-only
+subject/artifact registry runtime and its dedicated test are retired.
+Their only remaining production uses were duplicate import-time declarations
+in the N/F/R codecs. Actual schema, complete coordinate, parent, identity and
+ordinary/independent mathematical checks remain. The existing identity-domain
+registry is not removed. New actual-decoder controls reject substitution of
+physical blobs for logical coordinates and the converse. No new registry,
+schema, code lock, resume mechanism or mathematical domain is introduced.
+
+The old registry's own controls pass on the baseline. Static review covers
+all executable imports, dynamic source references and five historical runtime
+descriptors; those descriptors and the original registry JSON remain unchanged.
+The descriptors' obsolete executable consumers were already retired.
+
+The paired full N/F/R tests retain **184 decoding/validity observations**,
+including all successful results of calls exercised by negative controls.
+All **2,023,959 captured bytes** agree. Cases retain dense/strict-unit decoding,
+noncommutative N and the exhaustive 6,561-tensor differential, exact roots,
+genuine matrix F/R, the nonsymmetric A4 GL2 R control, parent mismatches and
+complete ordinary/independent pentagon and hexagon checks. These are repeated
+observations, not 184 distinct categories.
+
+Elapsed time is **542.19 /547.04 seconds**, peak RSS
+**1,737,392,128 /1,739,456,512 bytes**, zero swaps: no speedup is established.
+All sixteen original cohort projections /1,827,168 bytes, 266 low-rank files
+and 15,974 R4 files remain unchanged in 26.73 seconds. Original reads launch
+no solver and retain the complete historical ten-ring coverage/quotient join.
+Ordinary G0/G1 passes in **372.34 seconds**, peak RSS **2,689,564,672 bytes**,
+zero swaps. The log ends `COMPLETE_COORDINATE_CONTRACT_CUT_ALL_PASS`; compute
+exits zero and its passive watcher is closed. The five retained changed files
+match the frozen source and the two retired files are absent.
+
+The qualified source removes **two executable files /638 net source lines**:
+**546 /247,638** (165 live /62,974; 380 claim-scoped /184,547;
+one historical /117). This is a complete redundant-layer retirement, not
+whole P1-R closeout. The next P1-A dependency is correct per-occurrence method
+attribution for failed parameter/composition requests, not another exposed
+model experiment. Whole consumer contraction, broader model usefulness and
+pending actual receiving remain open.
 The next complete consumer unit removes the redundant proposal-only registry
 dependency from N/F/R decoding, subject to full mathematical and original-read
 qualification. Broader category proposer usefulness and all remaining P1-A/P1-R

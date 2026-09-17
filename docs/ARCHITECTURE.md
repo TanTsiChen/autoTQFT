@@ -703,7 +703,11 @@ root-last. Later reads use recorded bytes, not a current-source lock.
 indexed view; detached lookup results remain checked without factory tokens
 or process sealing. `evidence.matrix_artifact` shares exact F/R decoding,
 complete coordinate checks and replay transport. N retains its Atlas owner.
-Decoding complete matrices does not prove their pentagons or hexagons.
+These codecs enforce their actual coordinate schemas and registered identity
+domains directly; the obsolete proposal-only subject/artifact registry has no
+runtime consumer. Physical bytes, logical coordinates, validity and category
+identity remain distinct. Decoding complete matrices does not prove their
+pentagons or hexagons; ordinary and independent mathematics remain separate.
 
 The Python matrix-fusion-scheme artifact owner and native
 `MatrixFusionScheme.jl` independently reconstruct the full polynomial problem.

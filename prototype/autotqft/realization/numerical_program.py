@@ -1387,6 +1387,7 @@ def mps_input_path(session, request, name, reference):
 
 def mps_source(session, plan):
     """Read the scoped metadata and load estimate of a declared MPS artifact."""
+    from autotqft.realization import mps
     from autotqft.realization.study_handoff import read_file
     selected = experiment(session, plan)
     record = selected.record
@@ -1395,6 +1396,7 @@ def mps_source(session, plan):
     summary = json.loads(read_file(selected.root, record['summary']['resource'], record['summary']))
     estimate = summary['costs']['estimate']
     retained = sum(estimate[k] for k in ('mps_bytes_upper_bound', 'schmidt_bytes_upper_bound', 'native_statistics_bytes'))
+    retained += mps.retained_site_operator_bytes(selected.root / record['arrays']['resource'])
     return selected, summary, 3*retained
 
 

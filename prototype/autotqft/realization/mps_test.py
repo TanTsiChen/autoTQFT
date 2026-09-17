@@ -532,6 +532,58 @@ class MPSControls(unittest.TestCase):
             self.assertEqual(reopened.expectation(op, memory_bytes=MEMORY),
                              improved.expectation(op, memory_bytes=MEMORY))
 
+    def test_retained_operator_storage_counts_aliases_and_compressed_charge_blocks(self):
+        import h5py
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import Site
+
+        for charged, dtype in ((False, np.float64), (True, np.complex128)):
+            with self.subTest(charged=charged), tempfile.TemporaryDirectory() as tmp:
+                leg = (npc.LegCharge.from_qflat(npc.ChargeInfo([1]), [[0], [1]])
+                       if charged else npc.LegCharge.from_trivial(2))
+                site = Site(leg, sort_charge=False)
+                matrix = np.diag(np.array([1, 2], dtype=dtype))
+                if charged:
+                    matrix *= 1j
+                site.add_op('diagonal', matrix)
+                site.add_op('alias', site.get_op('diagonal'))
+                state = MPS.from_product_state([site]*3, [0, 1, 0], bc='finite', dtype=np.float64)
+                doc = document('spin_half', n=3)
+                doc['terms'], doc['domains'] = [], {}
+                for i in range(3):
+                    add(doc, 1, [('z', i)])
+                sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*3}], 'label': [1]} if charged else None
+                result = mps.MPSResult(interpret(doc), state, .5, {'sector': sector})
+                path = Path(tmp)/'state.h5'
+                result.save(path)
+                # Exercise native hard links, block charges and logical sizes;
+                # the HDF5 byte count/compression ratio is not the RAM estimate.
+                with h5py.File(path, 'r+') as handle:
+                    for name in site.opnames:
+                        blocks = handle['state/sites/0/'+name+'/blocks']
+                        for key in list(blocks):
+                            data, attrs = blocks[key][()], dict(blocks[key].attrs)
+                            del blocks[key]
+                            saved = blocks.create_dataset(key, data=data, compression='gzip')
+                            saved.attrs.update(attrs)
+                payload = sum(block.nbytes for native in state.sites for name in native.opnames
+                              for block in native.get_op(name)._data)
+                getitem = h5py.Dataset.__getitem__
+                def names_only(dataset, selection, **kwargs):
+                    if dataset.dtype.kind not in 'OSU':
+                        raise AssertionError('Preflight read a numeric tensor payload')
+                    return getitem(dataset, selection, **kwargs)
+                with patch.object(h5py.Dataset, '__getitem__', names_only), \
+                        patch('tenpy.tools.hdf5_io.load_from_hdf5', side_effect=AssertionError('Native load')):
+                    estimate = mps.retained_site_operator_bytes(path)
+                self.assertGreaterEqual(estimate, payload)
+                reopened = mps.load_result(path)
+                np.testing.assert_array_equal(ket(reopened.state), ket(state))
+                for name in site.opnames:
+                    np.testing.assert_array_equal(reopened.state.sites[0].get_op(name).to_ndarray(),
+                                                  site.get_op(name).to_ndarray())
+
     def test_long_diagnostics_persist_completely_without_per_scalar_hdf5_objects(self):
         import h5py
         from tenpy.tools import hdf5_io
@@ -547,6 +599,7 @@ class MPSControls(unittest.TestCase):
                 hdf5_io.save_to_hdf5(handle, {'document': result.model.document,
                     'state': result.state, 'energy': result.energy, 'diagnostics': result.diagnostics})
             reopened = mps.load_result(legacy)
+            self.assertGreater(mps.retained_site_operator_bytes(legacy), 0)
             self.assertEqual(json.loads(json.dumps(reopened.summary())),
                              json.loads(json.dumps(result.summary())))
             np.testing.assert_array_equal(ket(reopened.state), original)
@@ -562,6 +615,8 @@ class MPSControls(unittest.TestCase):
             path = Path(tmp)/'long.h5'
             events = []
             result.save(path, observer=events.append)
+            self.assertEqual(mps.retained_site_operator_bytes(path),
+                             mps.retained_site_operator_bytes(legacy))
             with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('no solve')):
                 reopened = mps.load_result(path)
             self.assertEqual(json.loads(json.dumps(reopened.summary())), expected)
@@ -765,6 +820,83 @@ class MPSPublicControls(unittest.TestCase):
 
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
+
+    def test_large_local_space_retained_loads_reserve_site_operators(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+
+        # A tiny product MPS can carry far larger native site operators.
+        doc = document('spin_half', n=3)
+        doc['terms'], doc['domains'] = [], {}
+        doc['local_spaces']['Q'] = {'basis': {'states': list(range(128))},
+            'operators': {'n': {'matrix': [[i if i == j else 0 for j in range(128)]
+                                         for i in range(128)]}}}
+        for i in range(3):
+            add(doc, 1, [('n', i)])
+        source = self.root/'large-local.json'
+        source.write_bytes(numerical.encoded(doc))
+        memory = 2*MEMORY  # Includes the public session's retained solve-workspace reserve.
+        numerical.prepare_task(source, self.root/'large-input', {**self.policy, 'memory_bytes': memory})
+        self.worker = Worker(self.root/'large-run', 'numerical-study', numerical_task=self.root/'large-input')
+        options = {**OPTIONS, 'trunc_params': {'chi_max': 1}, 'max_sweeps': 1, 'diag_method': 'lanczos'}
+        plans, snapshots, loads, old_loads = [], {}, [], []
+        session = self.worker.numerical_session
+        for seed in (1, 2):
+            plan = self.call('plan', method='dmrg', mps_options=options, seed=seed)['plan']
+            record = self.call('run', plan=plan)
+            self.assertEqual(record['status'], 'computed', record)
+            plans.append(plan)
+            path = session.root/record['arrays']['resource']
+            snapshots[path] = path.read_bytes()
+            result = mps.load_result(path)
+            _, summary, load = numerical.mps_source(session, plan)
+            estimate = summary['costs']['estimate']
+            old = 3*sum(estimate[k] for k in ('mps_bytes_upper_bound',
+                'schmidt_bytes_upper_bound', 'native_statistics_bytes'))
+            self.assertGreater(mps.state_bytes(result.state), 10*old)
+            self.assertGreater(load, mps.state_bytes(result.state))
+            loads.append(load)
+            old_loads.append(old)
+
+        runtime = mps.RUNTIME_ALLOWANCE_BYTES
+        overhead = sum(map(len, session.resources.values())) + sum(session.workspace_reserve.values())
+        # The old estimate would admit each request. Every repaired consumer
+        # must reject before loading even its first native state.
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Load before admission')) as loader:
+            with self.assertRaisesRegex(mps.ReferenceUnavailable, 'retained MPS load'):
+                numerical.retained_mps(session, plans[0], runtime+old_loads[0])
+            single = self.call('measure', plan=plans[0], kind='entanglement',
+                memory_bytes=runtime+old_loads[0]+overhead,
+                reason='Check operator storage before native state loading.')
+            self.assertEqual(single['status'], 'unavailable')
+            # Each individual load fits; their simultaneous sum does not.
+            budget = runtime+max(loads)+overhead
+            self.assertLess(runtime+sum(old_loads)+overhead, budget)
+            combined = self.call('measure', plan=plans[0], other_plan=plans[1], kind='mps_comparison',
+                energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=budget,
+                reason='Check simultaneous retained operator storage.')
+            self.assertEqual(combined['status'], 'unavailable')
+            for references in ({'initial_plan': plans[0]}, {'orthogonal_plans': [plans[0]]},
+                               {'initial_plan': plans[0], 'orthogonal_plans': [plans[1]]}):
+                allocation = runtime+old_loads[0] if len(references) == 1 else runtime+max(loads)
+                with self.subTest(references=references), self.assertRaises(WorkerRefused):
+                    self.call('plan', method='dmrg', mps_options=options, memory_bytes=allocation, **references)
+            loader.assert_not_called()
+
+        with patch.object(mps, 'compile_mpo', side_effect=AssertionError('No recompile to load')):
+            loaded = numerical.retained_mps(session, plans[0], memory)
+            self.assertAlmostEqual(loaded.energy, 0., places=12)
+            operator = next(iter(loaded.model.spaces[loaded.model.assignment[0]].definitions))
+            self.assertAlmostEqual(loaded.expectation([{'factor_index': 0, 'operator': operator}],
+                                                     memory_bytes=memory), 0.)
+            measured = self.call('measure', plan=plans[0], other_plan=plans[1], kind='mps_comparison',
+                energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=memory,
+                reason='Reopen both states under a sufficient allocation.')
+            self.assertEqual(measured['status'], 'computed', measured)
+            pair = json.loads(session.resources[measured['resource']])['result']['pairs'][0]
+            self.assertAlmostEqual(pair['fidelity'], 1.)
+        for path, original in snapshots.items():
+            self.assertEqual(path.read_bytes(), original)
 
     def test_ed_and_mps_keep_distinct_evidence_and_reopen_history(self):
         from autotqft.dshworker import Worker, WorkerRefused

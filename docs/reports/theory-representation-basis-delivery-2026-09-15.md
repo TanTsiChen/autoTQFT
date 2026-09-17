@@ -288,3 +288,50 @@ the separate S4/module/pagination handoffs, model usefulness or microscopic
 construction. The receiver makes no model calls in this receiving test.
 Local acceptance and remote publication remain different claims. No source
 or original data in the receiving worktree was changed by this review.
+
+## Full supplied-basis and F/R consistency (2026-09-17)
+
+Baseline `26fe7e7a`, qualified test source `66648f4a`, code commit `9c2c1929`;
+work `WORK/theory-fusion-basis-coherence-SMH1Mr6B`. The existing
+`fusion_realization_test.py` now checks all supplied splitting bases against
+the actual stored F/R, not only their positive metrics. It verifies every
+intertwiner, full tensor-basis rank, unit channel, associator recoupling and
+braiding map. Ordinary Rep(D_n) uses the factor flip; D(S3) uses the supplied
+grade acting on the other factor. Its three closed subsets and normalized
+full basis retain those distinct premises. Group/simple-module controls and
+direct category verifiers remain separate.
+
+All fourteen existing complete presentation controls pass: ten Rep(D_n)
+orders 3 through 12, three S3-double subsets and the normalized full double.
+Three new metric-preserving wrong-phase controls are rejected specifically
+at F recoupling or R intertwining. Applying the same channel gauge to the
+injection and all affected F coordinates is accepted. Thus a valid category
+with inconsistent supplied construction data is distinguished from a valid
+coherent gauge change; a metadata refusal is not a category nonexistence claim.
+
+The complete affected suite takes **20.91/26.36 seconds** before/after, with
+108,691,456-byte candidate peak RSS. The added checks cost time; no performance
+gain is claimed. Combined G0/G1 passes in **314.06 seconds**, peak RSS
+**2,797,092,864 bytes**, zero swaps. The committed test is identical to the
+qualified source, and worker/watcher are closed. No production source,
+schema, scientific profile, original DB, receiving-owner tree or remote state
+is changed. Physical delta: **+88 executable test lines, no files**;
+**543 /246,872** remains far above the P1-R ceiling.
+
+The preceding mathematical review used complete ordinary dihedral
+representations, character orthogonality, all splitting/unit/dual conditions,
+and every F/R reconstruction to test a possible alternate proof route.
+`WORK/theory-representation-coherence-review-ITz7np1t/qualification-02.log`
+records ten original positive cases, two coherent scalar/module gauges,
+nine refused certificates, and fourteen whole native outcomes: twelve
+`PROVED`, two phase-corrupted `DISPROVED`. The full research run takes
+26.76 seconds, peak RSS 1,831,616,512 bytes. A text-versus-bytes error in the
+first launcher stopped before mathematics and is retained separately.
+
+On Rep(D12), complete supplied-certificate checking takes 0.139844 seconds
+versus 0.236778 for the current automatic full verifier. This is not an
+end-to-end identity/retention comparison. The absolute saving does not justify
+adding a runtime evidence path to the existing multi-second chain. **No
+canonical cutover is selected.** The review closes by strengthening the real
+supplied-data qualification above, not by installing a new verifier, caching
+proofs, extending the family window or rerunning a model question.

@@ -78,7 +78,7 @@ describe('autotqft policy and tools', () => {
   it('registers one tool per verb and forwards to the worker', async () => {
     const { ctx, calls, execute } = await compose()
     const names = ctx.tools.schemas().map(s => s.name).filter(n => n !== CANARY_TOOL).sort()
-    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_lookup', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs'])
+    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_lookup', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs'])
     const result = await execute('autotqft_finite_symmetry_propose', { slots: 2 })
     expect(result.isError).not.toBe(true)
     expect(calls).toContainEqual(['finite-symmetry.propose', { slots: 2 }])
@@ -125,6 +125,20 @@ describe('autotqft policy and tools', () => {
     expect(calls.filter(c => c[0] === 'finite-symmetry.propose')).toHaveLength(2)
     const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')) as { slots: number; proposal_slots_used: number; proposal_denials: number; max_validation_requests: number; verb_slot_maximum: number }
     expect(budget).toMatchObject({ slots: 3, proposal_slots_used: 3, proposal_denials: 1, max_validation_requests: 3, verb_slot_maximum: 4 })
+  })
+
+  it('charges every admitted experiment a propose verb declares through slots_charged, even without candidates', async () => {
+    const { ctx, execute, runRoot } = await compose('deny', { slots: 3 })
+    const failed = await execute('autotqft_finite_symmetry_run_method', { slots: 2 })
+    expect(failed.isError).not.toBe(true)
+    expect(JSON.parse(text(failed)).candidates).toEqual([])
+    expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(2)
+    const over = await execute('autotqft_finite_symmetry_run_method', { slots: 2 })
+    expect(over.isError).toBe(true)
+    expect(text(over)).toContain('budget_exhausted: 3 proposal slots allowed in this run, 1 left')
+    expect((await execute('autotqft_finite_symmetry_run_method', { slots: 1 })).isError).not.toBe(true)
+    const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')) as { proposal_slots_used: number; proposal_denials: number }
+    expect(budget).toMatchObject({ proposal_slots_used: 3, proposal_denials: 1 })
   })
 
   it('falls back to the largest verb slot maximum when no task slot count is configured', async () => {

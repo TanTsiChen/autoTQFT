@@ -1425,6 +1425,226 @@
        }
       }
      }
+    },
+    "method_development": {
+     "description": "Summary of the method-development program's worker ledger (methods proposed, versions frozen, confined experiments by class, worker-qualified versions, reuses from authorized method roots, explicit conclusions). The full record is worker/ledger.json and the run root's method-experiments directory. No validity, novelty or release authority follows.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ledger_artifact",
+      "method_count",
+      "version_count",
+      "experiment_count",
+      "experiment_classes",
+      "versions",
+      "qualified",
+      "revoked",
+      "reuses",
+      "concluded"
+     ],
+     "properties": {
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "method_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "version_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "experiment_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "experiment_classes": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "versions": {
+       "description": "One row per frozen method version of this run: its candidate ruleset label, experiments by class, candidates written and whether the worker qualified or later revoked it.",
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "version",
+         "version_id",
+         "source_sha256",
+         "ruleset",
+         "experiment_classes",
+         "candidates",
+         "qualified",
+         "revoked"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+         },
+         "version": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "version_id": {
+          "type": "string",
+          "pattern": "^method-version-sha256-[0-9a-f]{64}$"
+         },
+         "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "ruleset": {
+          "type": "string",
+          "pattern": "^dsh-generated-method@v1:[a-z][a-z0-9]*(-[a-z0-9]+)*@v[1-9][0-9]*$"
+         },
+         "experiment_classes": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "integer",
+           "minimum": 0
+          }
+         },
+         "candidates": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "qualified": {
+          "type": "boolean"
+         },
+         "revoked": {
+          "type": "boolean"
+         }
+        }
+       }
+      },
+      "qualified": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "version",
+         "version_id",
+         "source_sha256",
+         "qualified_input_count"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+         },
+         "version": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "version_id": {
+          "type": "string",
+          "pattern": "^method-version-sha256-[0-9a-f]{64}$"
+         },
+         "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "qualified_input_count": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      },
+      "revoked": {
+       "description": "Versions whose qualification the worker withdrew after a later blocking in-run experiment or validation; the qualification record stays as history.",
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "version",
+         "version_id"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+         },
+         "version": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "version_id": {
+          "type": "string",
+          "pattern": "^method-version-sha256-[0-9a-f]{64}$"
+         }
+        }
+       }
+      },
+      "reuses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "method_root",
+         "name",
+         "version",
+         "version_id",
+         "inputs"
+        ],
+        "properties": {
+         "method_root": {
+          "type": "string",
+          "minLength": 1
+         },
+         "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+         },
+         "version": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "version_id": {
+          "type": "string",
+          "pattern": "^method-version-sha256-[0-9a-f]{64}$"
+         },
+         "inputs": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      },
+      "concluded": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "outcome"
+        ],
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "outcome": {
+          "enum": [
+           "withdrawn",
+           "unresolved"
+          ]
+         }
+        }
+       }
+      }
+     }
     }
    },
    "allOf": [
@@ -1797,6 +2017,26 @@
       "not": {
        "required": [
         "symbolic_study"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "run_kind": {
+        "const": "proposing"
+       }
+      },
+      "required": [
+       "run_kind"
+      ]
+     },
+     "then": {},
+     "else": {
+      "not": {
+       "required": [
+        "method_development"
        ]
       }
      }

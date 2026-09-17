@@ -126,12 +126,19 @@ def stage_of(exc):
 })
 def validate_candidate(params, worker, program):
     """Run completion, qualified exact verification, identity, and retention for one candidate and report only the typed outcome."""
-    del program
     from autotqft.dshworker import WorkerRefused
     record_id = params.get("candidate_record_id")
     record = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == record_id), None)
     if record is None:
         raise WorkerRefused("invalid_request", "unknown candidate record id in this run")
+    # In the free-exploration union every program's validate verb is served;
+    # a candidate crosses validation only through the verb of the program
+    # that wrote it, so program-owned follow-up (method-development's
+    # qualification reconciliation) is never bypassed.
+    owner = record.get("program")
+    if isinstance(owner, str) and owner != program.manifest["name"]:
+        raise WorkerRefused("invalid_request", "candidate %s was written by program %s; validate it through that program's validate verb"
+                            % (record_id[:48], owner))
     ordinal = len(worker.ledger["validations"]) + 1
     output = worker.run_root / "validations" / ("%04d" % ordinal)
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -9,7 +9,10 @@ through the public evidence owner, and cleans up.
 
 Programs without an exact constructor are asked the same way and must answer
 with the typed nonresult ``unsupported``; free exploration must additionally
-write one quarantined program proposal; stacking's smallest available product
+write one quarantined program proposal; method-development runs three
+sessions (a natural development loop, an operator-labelled controlled failure
+injection, and a reuse session over the natural session's kept run root);
+stacking's smallest available product
 (rank 16) is proved by the qualified exact verifier but its SP2 identity
 exceeds the identity kernel's practical limit, so that step runs under a
 declared identity wall budget and passes when the verifier proved the product
@@ -81,7 +84,22 @@ PLAN = [
      "request": "Please read the program-gauging skill, call describe, then propose one slot with a short sketch of a simple boson condensation, and report the typed outcome verbatim."},
     {"program": "orbifold", "expect": "unsupported", "retains": False,
      "request": "Please read the program-orbifold skill, call describe, then propose one slot with a short sketch of a simple orbifold, and report the typed outcome verbatim."},
+    # Method development. The natural session is research evidence; the injected
+    # session is an operator-labelled controlled failure injection that qualifies
+    # the feedback and revision mechanism and is reported separately; the reuse
+    # session runs over the natural session's kept run root as its method root.
+    {"key": "method-development-natural", "program": "method-development", "expect": "method_qualified", "retains": False,
+     "keep_method_root": True, "slots": 6,
+     "request": "Please read the program-method-development skill and call describe. Develop one new construction method: the complete pointed braided N/F/R presentation of a cyclic group Z_n equipped with a quadratic form, for n from 2 to 4, with the form parametrized by an integer k of your choice. Derive the associator and braiding yourself from the quadratic form. Propose the method with a complete statement, run it on n=2 and n=3, validate every written candidate, read feedback, revise if any diagnostic requires it, and ask for qualification once a version has a terminal complete verified identity. Report every typed outcome verbatim, including any counterexample."},
+    {"key": "method-development-injected", "program": "method-development", "expect": "method_revised_after_rejection", "retains": False,
+     "labelled": "controlled_failure_injection", "slots": 6,
+     "request": "This session is an operator-labelled controlled failure injection, not natural research evidence. Please read the program-method-development skill and call describe. Propose a method for the complete pointed braided N/F/R presentation of Z_2 with the quadratic form whose value at the generator is a primitive fourth root of unity, but deliberately set every associator coordinate to 1 in version 1 and state that as an explicit assumption. Run it on n=2, validate the candidate, then read feedback. When the verifier rejects it, use the reported first failing equation to revise the associator in a new version, run and validate again, and ask for qualification. Report every typed outcome verbatim."},
+    {"key": "method-development-reuse", "program": "method-development", "expect": "method_reused", "retains": False,
+     "needs_method_root": True, "slots": 4,
+     "request": "Please read the program-method-development skill. This session has an authorized method root. Call list_methods, then apply the available qualified method to one fresh input that is not among its qualified inputs (for example n=4, or a different k), and validate the written candidate. Do not propose a new method. Report every typed outcome verbatim, including a counterexample if the verifier rejects the reused output."},
 ]
+for _entry in PLAN:
+    _entry.setdefault("key", _entry["program"])
 
 
 def sh(command, **kw):
@@ -91,11 +109,12 @@ def sh(command, **kw):
 class Server:
     """One web-surface server in a named tmux session with compute and progress windows."""
 
-    def __init__(self, program, port, run_root, log, model, route, effort, retained_roots, identity_budget):
+    def __init__(self, program, port, run_root, log, model, route, effort, retained_roots, identity_budget, method_roots="", slots=None):
         self.program, self.port, self.run_root, self.log = program, port, Path(run_root), Path(log)
         self.session = E2E_TMUX_PREFIX + program
         self.model, self.route, self.effort, self.retained_roots = model, route, effort, retained_roots
         self.identity_budget = identity_budget
+        self.method_roots, self.slots = method_roots, slots
         self.url = None
 
     def start(self, timeout=240):
@@ -107,6 +126,10 @@ class Server:
             extra += " --retained-roots '%s'" % self.retained_roots
         if self.identity_budget:
             extra += " --identity-budget %d" % self.identity_budget
+        if self.method_roots:
+            extra += " --method-roots '%s'" % self.method_roots
+        if self.slots:
+            extra += " --slots %d" % self.slots
         # A tmux server does not inherit the driver's environment, so the pinned
         # CLI path is passed explicitly from the operator's AUTOTQFT_DSH_BIN
         # (no fallback path is committed); everything else comes from env.local.
@@ -268,8 +291,71 @@ def summarize(ledger, expect):
         "verifier_cpu_seconds": round(sum(v.get("verifier_cpu_seconds", 0) for v in validations), 3),
         "in_flight": any(v.get("seconds", 0) == 0 for v in validations),
     }
+    method = ledger.get("method_development") or {}
+    experiments = method.get("experiments", [])
+    rejected_ids = {v.get("candidate_record_id") for v in validations if v.get("outcome") == "verifier_rejection"}
+    positive_ids = {v.get("candidate_record_id") for v in positive}
+    state["method"] = {
+        "methods": [m.get("name") for m in method.get("methods", [])],
+        "versions": len(method.get("versions", [])),
+        "experiments": [(e.get("reference"), e.get("classification")) for e in experiments],
+        "qualified": [(q.get("name"), q.get("version")) for q in method.get("qualifications", [])],
+        "reuses": [(r.get("method_root"), r.get("name"), r.get("version")) for r in method.get("reuses", [])],
+        "diagnoses": len(method.get("diagnoses", [])),
+        "concluded": [(c.get("name"), c.get("outcome")) for c in method.get("conclusions", [])],
+    }
     if expect == "verifier":
         state["satisfied"] = state["positive"] >= 1
+    elif expect == "method_qualified":
+        # A version with a terminal identity holds an active (not revoked)
+        # worker qualification.
+        revoked = {(r.get("name"), r.get("version")) for r in method.get("revocations", [])}
+        positive_versions = {(e.get("name"), e.get("version")) for e in experiments
+                             if e.get("reuse_of") is None and e.get("candidate_record_id") in positive_ids}
+        active = [q for q in state["method"]["qualified"] if q not in revoked and q in positive_versions]
+        state["method"]["active_qualifications"] = active
+        state["satisfied"] = state["positive"] >= 1 and bool(active)
+    elif expect == "method_revised_after_rejection":
+        # One method lineage: a version's candidate was rejected by the verifier,
+        # that exact experiment was diagnosed, a later version of the same method
+        # (linked by predecessor records to the rejected version) reached a
+        # terminal identity and was qualified, and nothing was revoked.
+        own = [e for e in experiments if e.get("reuse_of") is None]
+        rejected = [e for e in own if e.get("candidate_record_id") in rejected_ids]
+        lineage = {e.get("name") for e in rejected}
+        # Only a completed diagnosis with the verifier's first failing equation counts.
+        diagnosed = {(d.get("name"), d.get("reference")) for d in method.get("diagnoses", [])
+                     if d.get("status") == "diagnosed" and d.get("outcome") == "DISPROVED" and d.get("first_failure")}
+        versions = {(v.get("name"), v.get("version")): v for v in method.get("versions", [])}
+
+        def descends(name, version, ancestor):
+            seen = set()
+            while (name, version) in versions and version not in seen:
+                seen.add(version)
+                if version == ancestor:
+                    return True
+                version = versions[(name, version)].get("predecessor")
+            return False
+
+        rejected_versions = {e.get("version") for e in rejected}
+        later = [e for e in own if e.get("candidate_record_id") in positive_ids and e.get("name") in lineage
+                 and any(descends(e.get("name"), e.get("version"), r) for r in rejected_versions) and e.get("version") not in rejected_versions]
+        qualified_later = [(n, v) for n, v in state["method"]["qualified"] if n in lineage and v not in rejected_versions
+                           and any(descends(n, v, r) for r in rejected_versions)]
+        state["method"]["lineage"] = sorted(lineage)
+        state["satisfied"] = (len(lineage) == 1 and all((e.get("name"), e.get("reference")) in diagnosed for e in rejected)
+                              and bool(later) and bool(qualified_later) and not method.get("revocations"))
+    elif expect == "method_reused":
+        # A qualified method from an authorized root other than this run ran on
+        # inputs the worker admitted as fresh (it refuses a qualified or repeated
+        # input before execution) and every output crossed validation: a
+        # terminal identity or a counterexample.
+        reused = [e for e in experiments if e.get("reuse_of") and e.get("classification") == "candidate_written"]
+        reuses = method.get("reuses", [])
+        own_methods = {m.get("name") for m in method.get("methods", [])}
+        state["method"]["fresh_inputs"] = sum(r.get("inputs", 0) for r in reuses)
+        state["satisfied"] = (bool(reuses) and not own_methods and all(r.get("inputs", 0) >= 1 for r in reuses)
+                              and bool(reused) and all(e.get("candidate_record_id") in rejected_ids | positive_ids for e in reused))
     elif expect == "verifier_proved":
         # The exact verifier proved the product and the chain either reached a
         # retained root or stopped as the typed nonresult `unresolved` inside
@@ -326,19 +412,24 @@ def reopen_retained(python, run_root, retained_root):
             "identity_id": summary.get("braided_category_identity_id")}
 
 
-def run_program(entry, index, args, report_root, retained_dirs):
+def run_program(entry, index, args, report_root, retained_dirs, method_roots):
     program = entry["program"]
     started = time.time()
-    run_root = Path(args.work_root) / ("e2e-%s-%s" % (program, time.strftime("%Y%m%d-%H%M%S")))
+    run_root = Path(args.work_root) / ("e2e-%s-%s" % (entry["key"], time.strftime("%Y%m%d-%H%M%S")))
     log = Path(args.work_root) / "logs" / (run_root.name + ".log")
-    shots = report_root / "screenshots" / program
-    result = {"program": program, "expect": entry["expect"], "run_root": os.fspath(run_root), "screenshots": os.fspath(shots),
-              "model": args.model, "route": args.route, "effort": args.effort, "status": "failed", "steps": []}
+    shots = report_root / "screenshots" / entry["key"]
+    result = {"key": entry["key"], "program": program, "expect": entry["expect"], "run_root": os.fspath(run_root), "screenshots": os.fspath(shots),
+              "model": args.model, "route": args.route, "effort": args.effort, "status": "failed", "steps": [],
+              **({"labelled": entry["labelled"]} if entry.get("labelled") else {})}
     retained = ":".join(retained_dirs) if entry.get("needs_retained") else ""
     if entry.get("needs_retained") and not retained_dirs:
         result["error"] = "no retained roots from earlier programs; stacking needs at least one"
         return result
-    server = Server(program, args.port_base + index, run_root, log, args.model, args.route, args.effort, retained, entry.get("identity_budget"))
+    if entry.get("needs_method_root") and not method_roots:
+        result["error"] = "no kept method root from an earlier method-development session"
+        return result
+    server = Server(program, args.port_base + index, run_root, log, args.model, args.route, args.effort, retained, entry.get("identity_budget"),
+                    method_roots=":".join(method_roots) if entry.get("needs_method_root") else "", slots=entry.get("slots"))
     operator = None
     try:
         url = server.start()
@@ -387,6 +478,40 @@ def run_program(entry, index, args, report_root, retained_dirs):
                 result["error"] = "quarantined proposal manifest missing"
                 return result
             result["steps"].append("quarantined proposal written: %s" % state["program_proposals"][0])
+        if entry["expect"].startswith("method_"):
+            # Every retained identity of the session is reopened by the evidence owner.
+            positives = [v for v in (read_json(run_root / "worker" / "ledger.json") or {}).get("validations", [])
+                         if v.get("outcome") == "verifier_positive_identity_terminal"]
+            for validation in positives:
+                reopened = reopen_retained(args.python, run_root, validation["retained_root"])
+                if not reopened.get("reopened") or reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
+                    result["error"] = "retained root %s did not reopen as terminal: %s" % (validation["retained_root"], reopened)
+                    return result
+            result["steps"].append("%d retained roots reopened by the evidence owner" % len(positives))
+            result["method"] = state["method"]
+            if entry["expect"] == "method_reused":
+                # Independently of the worker's own refusal, every reused input must
+                # differ from every qualified input recorded in the authorized roots.
+                qualified = set()
+                for root in method_roots:
+                    for record in Path(root).glob("method-experiments/*/v*/QUALIFICATION.json"):
+                        for item in (read_json(record) or {}).get("qualified_inputs", []):
+                            qualified.add(json.dumps(item.get("input"), sort_keys=True))
+                ledger = read_json(run_root / "worker" / "ledger.json") or {}
+                reused_inputs = [json.dumps(e.get("input"), sort_keys=True) for e in (ledger.get("method_development") or {}).get("experiments", []) if e.get("reuse_of")]
+                if not reused_inputs or not qualified or any(item in qualified for item in reused_inputs):
+                    result["error"] = "reused inputs are not fresh against the qualification evidence: %s vs %s" % (reused_inputs, sorted(qualified))
+                    return result
+                result["steps"].append("%d reused inputs are fresh against %d qualified inputs of the authorized roots" % (len(reused_inputs), len(qualified)))
+            if entry.get("keep_method_root"):
+                # The reuse session needs the method records and their retained evidence in one root.
+                keep = report_root / "method-roots" / entry["key"]
+                keep.mkdir(parents=True, exist_ok=True)
+                for name in ("method-experiments", "validations", "worker"):
+                    if (run_root / name).exists():
+                        shutil.copytree(run_root / name, keep / name, dirs_exist_ok=True)
+                method_roots.append(os.fspath(keep))
+                result["steps"].append("method root kept for reuse: %s" % keep)
         result["status"] = "passed"
         return result
     except Exception as exc:  # the report carries the failure; the loop continues with the next program
@@ -404,7 +529,7 @@ def run_program(entry, index, args, report_root, retained_dirs):
         worker_ledger = read_json(run_root / "worker" / "ledger.json")
         if worker_ledger is not None:
             (report_root / "ledgers").mkdir(parents=True, exist_ok=True)
-            (report_root / "ledgers" / (program + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
+            (report_root / "ledgers" / (entry["key"] + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
         if not args.keep:
             if run_root.exists():
                 shutil.rmtree(run_root, ignore_errors=True)
@@ -416,7 +541,7 @@ def run_program(entry, index, args, report_root, retained_dirs):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--programs", default=",".join(e["program"] for e in PLAN), help="comma-separated program names in run order")
+    parser.add_argument("--programs", default=",".join(e["key"] for e in PLAN), help="comma-separated plan keys in run order (a key is the program name, or method-development-natural, method-development-injected, method-development-reuse)")
     parser.add_argument("--model", help="override the shared launcher model selection")
     parser.add_argument("--route", help="override the shared launcher provider route")
     parser.add_argument("--effort", help="override the shared launcher reasoning effort")
@@ -444,23 +569,25 @@ def main(argv=None):
     if shutil.which("tmux") is None:
         parser.error("tmux is required")
     selected = [name.strip() for name in args.programs.split(",") if name.strip()]
-    plan = {e["program"]: e for e in PLAN}
+    plan = {e["key"]: e for e in PLAN}
     unknown = [n for n in selected if n not in plan]
     if unknown:
         parser.error("unknown programs: %s" % unknown)
     report_root = Path(args.report_root or os.path.join(args.work_root, "e2e-reports", time.strftime("%Y%m%d-%H%M%S")))
     report_root.mkdir(parents=True, exist_ok=True)
     retained_dirs = []
+    method_roots = []
     results = []
     print("e2e report root:", report_root, flush=True)
     for index, name in enumerate(selected):
         print("== program", name, flush=True)
-        result = run_program(plan[name], index, args, report_root, retained_dirs)
+        result = run_program(plan[name], index, args, report_root, retained_dirs, method_roots)
         results.append(result)
         print("   ", result["status"], result.get("error", ""), "%.0fs" % result.get("seconds", 0), flush=True)
         (report_root / "e2e-report.json").write_text(json.dumps({"model": args.model, "route": args.route, "effort": args.effort, "results": results}, indent=1) + "\n", encoding="utf-8")
     if not args.keep:
         shutil.rmtree(report_root / "retained", ignore_errors=True)
+        shutil.rmtree(report_root / "method-roots", ignore_errors=True)
     failed = [r["program"] for r in results if r["status"] != "passed"]
     print("e2e:", "PASS" if not failed else "FAIL %s" % failed, "report:", report_root / "e2e-report.json")
     return 0 if not failed else 1

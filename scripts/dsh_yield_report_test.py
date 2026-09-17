@@ -94,6 +94,89 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(fs["feedback_round_count"], 1)
         self.assertIn("authority: none", table)
 
+    def test_generated_method_versions_are_attributed_from_the_worker_ledger(self):
+        module = _load_module()
+        positive = "verifier_positive_identity_terminal"
+        with tempfile.TemporaryDirectory() as root:
+            run = Path(root) / "run"
+            (run / "worker").mkdir(parents=True)
+            (run / module.MANIFEST).write_text(json.dumps(_manifest("method-development", "gpt-x", "high", [_validation(1, positive)], [_candidate(1, positive, "r1")], 1.0)), encoding="utf-8")
+            cid = lambda n: "theory-candidate-sha256:" + ("%064x" % n)
+            ledger = {
+                "candidates": [{"candidate_record_id": cid(1), "ruleset": "dsh-generated-method@v1:m@v1"},
+                               {"candidate_record_id": cid(2), "ruleset": "dsh-generated-method@v1:m@v1"},
+                               {"candidate_record_id": cid(3), "ruleset": "dsh-generated-method@v1:m@v2"},
+                               {"candidate_record_id": cid(4), "ruleset": "dsh-reused-generated-method@v1:m@v2"}],
+                "validations": [
+                    {"candidate_record_id": cid(1), "outcome": "verifier_rejection", "stage": "verification",
+                     "reason": "FiniteSymmetryVerificationRejected: not exactly proved (receipt outcome DISPROVED)", "cpu_seconds": 0.75, "verifier_cpu_seconds": 0.5},
+                    {"candidate_record_id": cid(2), "outcome": "verifier_rejection", "stage": "completion",
+                     "reason": "FiniteSymmetryCompletionRejected: parameter bytes changed", "cpu_seconds": 1.25, "verifier_cpu_seconds": 0.0},
+                    {"candidate_record_id": cid(3), "outcome": positive, "identity": {"id": "SP2-a"}, "cpu_seconds": 3.0, "verifier_cpu_seconds": 0.0},
+                    {"candidate_record_id": cid(4), "outcome": positive, "identity": {"id": "SP2-a"}, "verifier_cpu_seconds": 1.0}],
+                "method_development": {
+                    "versions": [{"name": "m", "version": 1, "version_id": "method-version-sha256-" + "a" * 64},
+                                 {"name": "m", "version": 2, "version_id": "method-version-sha256-" + "b" * 64}],
+                    "reuses": [{"reuse_of": "other:m@v2", "name": "m", "version": 2, "version_id": "method-version-sha256-" + "b" * 64, "method_root": "other", "inputs": 1},
+                               {"reuse_of": "third:m@v2", "name": "m", "version": 2, "version_id": "method-version-sha256-" + "e" * 64, "method_root": "third", "inputs": 1}],
+                    "experiments": [
+                        {"name": "m", "version": 1, "reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": cid(1), "reuse_of": None},
+                        {"name": "m", "version": 1, "reference": "v0001/0002", "classification": "candidate_written", "candidate_record_id": cid(2), "reuse_of": None},
+                        {"name": "m", "version": 1, "reference": "v0001/0003", "classification": "implementation_failure", "candidate_record_id": None, "reuse_of": None},
+                        {"name": "m", "version": 2, "reference": "v0002/0001", "classification": "candidate_written", "candidate_record_id": cid(3), "reuse_of": None},
+                        {"name": "m", "version": 2, "reference": "v0002/0002", "classification": "resource_stop", "candidate_record_id": None, "reuse_of": None},
+                        {"name": "m", "version": 2, "reference": "v0002/0001", "classification": "candidate_written", "candidate_record_id": cid(4), "reuse_of": "other:m@v2"},
+                        {"name": "m", "version": 2, "reference": "v0002/0001", "classification": "resource_stop", "candidate_record_id": None, "reuse_of": "third:m@v2"}],
+                    "diagnoses": [{"name": "m", "reference": "v0001/0001", "reuse_of": None, "cpu_seconds": 0.25}],
+                    "qualifications": [{"name": "m", "version": 1, "version_id": "x"}, {"name": "m", "version": 2, "version_id": "y"}],
+                    "revocations": [{"name": "m", "version": 1, "version_id": "x"}],
+                },
+            }
+            (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+            rows = module.method_report(list(module.find_manifests([root])))
+        by_ruleset = {(r["ruleset"], r["version_id"][-8:]): r for r in rows}
+        self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
+                                           ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
+        by_ruleset = {key[0]: row for key, row in by_ruleset.items() if key[1] != "e" * 8}
+        self.assertEqual(module._candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}]), "contract_rejections")
+        v1 = by_ruleset["dsh-generated-method@v1:m@v1"]
+        self.assertEqual((v1["experiments"], v1["failed_executions"], v1["candidates"]), (3, 1, 2))
+        self.assertEqual((v1["counterexamples"], v1["contract_rejections"], v1["terminal_positive"]), (1, 1, 0))
+        self.assertEqual(v1["experiment_classes"], {"candidate_written": 2, "implementation_failure": 1})
+        self.assertEqual(v1["diagnostic_cpu_seconds"], 0.25)
+        self.assertEqual(v1["validation_cpu_seconds"], 2.5)
+        self.assertEqual(v1["verifier_cpu_seconds"], 0.5)
+        self.assertEqual((v1["qualified_runs"], v1["revoked_runs"]), (0, 1))
+        self.assertEqual(v1["version_id"], "method-version-sha256-" + "a" * 64)
+        v2 = by_ruleset["dsh-generated-method@v1:m@v2"]
+        self.assertEqual(v2["validation_cpu_seconds"], 3.0)
+        self.assertEqual(v2["verifier_cpu_seconds"], 0.0)
+        reused = by_ruleset["dsh-reused-generated-method@v1:m@v2"]
+        self.assertEqual(reused["validation_cpu_seconds"], 1.0)
+        self.assertEqual(reused["verifier_cpu_seconds"], 1.0)
+        self.assertIn("validation_cpu_seconds", module.render_methods(rows))
+        self.assertEqual((v2["terminal_positive"], v2["distinct_identities"], v2["failed_executions"], v2["verifier_cpu_seconds"]), (1, 1, 1, 0.0))
+        self.assertEqual((v2["qualified_runs"], v2["revoked_runs"]), (1, 0))
+        reused = by_ruleset["dsh-reused-generated-method@v1:m@v2"]
+        self.assertEqual((reused["terminal_positive"], reused["distinct_identities"], reused["runs"]), (1, 1, 1))
+        self.assertEqual(reused["version_id"], v2["version_id"])
+        table = module.render_methods(rows)
+        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 2 | 0 | 1 | 1 |", table)
+        # A second run with a different implementation under the same name and number stays a separate row.
+        with tempfile.TemporaryDirectory() as root:
+            for run_name, version_id in (("one", "c" * 64), ("two", "d" * 64)):
+                run = Path(root) / run_name
+                (run / "worker").mkdir(parents=True)
+                (run / module.MANIFEST).write_text(json.dumps(_manifest("method-development", "gpt-x", "high", [], [], 0.0)), encoding="utf-8")
+                ledger = {"candidates": [], "validations": [],
+                          "method_development": {"versions": [{"name": "m", "version": 1, "version_id": "method-version-sha256-" + version_id}],
+                                                 "experiments": [{"name": "m", "version": 1, "reference": "v0001/0001", "classification": "resource_stop", "candidate_record_id": None, "reuse_of": None}],
+                                                 "qualifications": [], "revocations": []}}
+                (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+            rows = module.method_report(list(module.find_manifests([root])))
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({r["version_id"][-8:] for r in rows}, {"c" * 8, "d" * 8})
+
     def test_example_manifest_is_a_valid_input(self):
         module = _load_module()
         rows = module.report([EXAMPLE])

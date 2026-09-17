@@ -184,6 +184,21 @@ are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
 and identity class only. `propose_program` writes `program.json`, `SKILL.md`,
 and Python source under `program-proposals/` in the run root; dsh loads
 nothing from there and the dynamic Cordis toolset is not mounted.
+The `method-development` program (ADR 0057, decisions 88 to 94) is the one
+lane in which model-written code runs: `propose_method` freezes a statement
+and Python source as a version, `run_method` executes it inside the
+confined worker backend and writes a candidate for each complete emitted
+presentation through the presented-scalar passthrough family, the shared
+`validate` decides it, `feedback` returns typed diagnostics with the first
+failing equation, `revise_method`/`conclude_method` bound the loop,
+`qualify_method` is evaluated by the worker from reopened terminal evidence
+bound to the exact version and input (and revoked by a later blocking
+experiment of that version), every admitted experiment is one proposal slot,
+and `list_methods`/`apply_method` reuse a qualified version only from a run
+root named by `--method-roots` (never the run's own) on fresh inputs, after
+the worker re-checks the digests, recomputes the rule from that root's
+ledger and reopens the evidence. Generated code never becomes a tool,
+program or constructor.
 
 ## 9. Firewall and budgets (native)
 
@@ -278,6 +293,7 @@ authority flags.
 | FR-10 | Free-exploration manifest and `propose_program` quarantine | S |
 | FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
+| FR-13 | Method-development loop: confined experimental execution of a model-proposed method, typed feedback, bounded revision, worker-evaluated qualification for a declared experimental domain, scoped reuse from an authorized method root (ADR 0057) | S |
 | NFR-1 | Phase 1 TypeScript under roughly 1,500 lines in one package of subpath modules; Python worker under 400 lines; two contracts | M |
 | NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
 | NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |

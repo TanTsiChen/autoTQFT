@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **543 executable files /246,841 lines**:
-165 live-core /63,112, 377 claim-scoped /183,612 and one historical /117.
+The last qualified source has **543 executable files /246,784 lines**:
+165 live-core /63,112, 377 claim-scoped /183,555 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -78,6 +78,16 @@ G0/G1 passes at `a264b0c1`, committed as `715e8705`; original low-rank/R4 reads
 also pass. This removes three files and 484 net executable lines, without a
 significant whole-refinement speedup. See the [complete native consumer
 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-native-identity-domain-consumer-2026-09-17).
+
+Native F and joint F/R classification now share their complete monomial core,
+retaining distinct character matrices and independent verification. All selected
+38 F parents, 119 R children and 18 full refinements preserve complete outputs
+and progress; G0/G1 passes, committed as `4c4a9b2d`. This removes 57 net lines,
+not files, with no significant whole-path speedup. The [qualification and
+mathematical review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-native-gauge-class-core-2026-09-17)
+also records an exact control showing why fusion metrics alone cannot replace
+coherence verification. A representation-based proof route is under review,
+not a new accepted verifier or profile.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

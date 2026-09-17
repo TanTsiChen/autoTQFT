@@ -988,8 +988,13 @@ recorded topology, while fresh native receipts record the actual batch route.
 unit/nonzero localization, reversible elimination and completeness certificates.
 A hidden stratum cap, clipped equation set, finite sample or numeric fit is not
 a valid optimization. `GaugeClasses` constructs genuine complete family
-quotients. Both the scalar quotient proposer and C7 replay thread its existing
-internal callbacks. The proposal process emits verdict-inert reconstruction,
+quotients. Its F-only and joint F/R paths share the exact support-restricted
+integer-kernel monomial and classification loops. One operation reuses ordered
+nonzero exponent terms; no support stratum, invariant or orbit is discarded.
+Their character matrices and R sign convention remain distinct, as do the
+independent identity/verification implementations. Both the scalar quotient
+proposer and C7 replay thread its existing internal callbacks. The proposal
+process emits verdict-inert reconstruction,
 kernel/signature, automorphism and orbit-generation/replay phases; its Python
 caller preserves stderr. Observer failure leaves complete results unchanged.
 The existing C8 and R-count drivers forward witness callbacks through atlas

@@ -2611,3 +2611,61 @@ same native gauge-class owner, retaining all support strata, characters,
 orbits, refinement consumers and meaningful progress. Independent mathematics
 and complete original readers must not be merged away. No model trial, new
 profile, DB rewrite, downstream acceptance or remote publication is inferred.
+
+## Complete native gauge-class core (2026-09-17)
+
+Baseline `f818ccd1`; candidate `e95ec91e`, committed as `4c4a9b2d`;
+work `WORK/theory-gauge-class-core-u6REb6Uf`. F-only and joint F/R classification
+share one exact support-restricted integer-kernel monomial implementation and
+one classification loop. An operation-local cache retains the same ordered
+nonzero exponents instead of rescanning dense columns. Distinct character
+matrices, R signs, every zero support, automorphism, orbit and refinement
+obligation remain. Independent C6/C7 and SP2 mathematics are not merged.
+
+All selected 38 F parents, 119 R children and 18 empty R-return groups from
+the closed R4 reference preserve complete quotient outputs and every progress
+event: **6,121,235 identical bytes**. All nine positive rings close both quotient
+paths. This is a complete selected workload, not another enumeration or a claim
+to all 71 retained N/F presentations. All 18 full native refinements preserve
+**2,728,124 bytes**, including generation, loading, replay and the original Z3
+fixture. All 195 original input files remain unchanged.
+
+Whole quotient cost is **31.05/30.85 seconds**, and whole refinement cost is
+**27.29/27.94 seconds**. Neither establishes a significant performance gain.
+The dense reference checks all 256 four-coordinate combinations of zero,
+negative rational, positive rational and imaginary values, plus the empty
+rank-one case: 513 additional assertions pass. Existing full F/R progress and
+observer-failure, refinement, spine and actual pair-consumer controls pass.
+All sixteen original low-rank/R4 views are unchanged; all 266 low-rank and
+15,974 R4 files remain read-only. G0/G1 passes in **314.97 seconds**, peak RSS
+**2,682,814,464 bytes**, zero swaps. Both worker and watcher are closed.
+
+The physical change is **57 net executable lines, no files**. Census:
+**543 /246,784**, with 165 live /63,112, 377 claim-scoped /183,555 and one
+historical /117. Together with the preceding unit, this is three files and
+541 lines removed, far short of whole P1-R. No model trial, schema/profile
+expansion, original DB write, receiving acceptance or publication is inferred.
+
+### Scientific-focus review: representation certificates
+
+Two small ownership cuts without a whole-mathematics gain justify alternating
+to a concrete P1-A cost dependency. Review whether complete ordinary group
+representations and splitting bases can certify all recoupling/flip equations
+more cheaply than direct pentagon/hexagon checks. Ordinary representation
+categories and their symmetric flip are established constructions
+([EGNO, Examples 2.3.4 and 8.2.1](https://math.mit.edu/~etingof/egnobookfinal.pdf));
+applying them to our exact stored coordinates is a new implementation hypothesis,
+not an accepted shortcut. Coherence cannot be assumed to prove coherence.
+
+A complete Rep(D3) control at the unchanged baseline checks this boundary:
+negating all nine entries of its two-dimensional triple F block preserves
+every existing fusion-metric test, yet the exact category verifier changes
+from `PROVED` to `DISPROVED`. Both presentations contain all 24 F and six R
+entries. Work `WORK/theory-representation-coherence-review-ITz7np1t` retains the
+probe and successful output; earlier environment-setup failures establish no
+mathematical result. Metrics alone are not a coherence witness. Before any
+cutover, check group relations, irreducible/complete tensor decomposition,
+every exact intertwiner and basis, units/duals, and every F recoupling and R
+flip equality in the stored gauge. Start with ordinary Rep(D_n); D(S3) needs
+different graded/Hopf premises. Existing full verification and generic fallback
+remain unchanged while proof completeness and complete-path cost are reviewed.

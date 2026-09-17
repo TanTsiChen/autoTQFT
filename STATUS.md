@@ -105,6 +105,27 @@ unchecked author research. Public receiving preserves all 1,939 prior files
 and matches 223 delivered selections. This closes the allocated research cycle,
 not general construction capability, a new framework or a causal yield gain.
 
+The subsequent [construction and method-use allocation](docs/reports/lattice-method-evolution-2026-09-17.md)
+now closes P1-1 -> P1-2 -> P1-3 and its P1-4 scientific review. It defines and
+selects explicit S3 and qubit Hamiltonians; the changed-category inquiry
+executes a retained coefficient program, respects its domain refusal and
+derives a different expansion. Twenty actual roles complete, with one retained
+provider-overload failure and explicit completed-stage recovery. S3 numerical
+planning yields three representation/resource nonresults and feedback develops
+an unqualified tensor representation. Qubit numerical research independently
+selects conserved sectors and completes three small ED jobs plus seven
+measurements. The comparison finds limited, non-exclusive finite support for
+the original target, retaining incomplete global coverage, fixed-width sizes,
+real local distinguishability and nonorthogonal MES. Final feedback proposes
+a new local-algebra bound; both candidates reach their declared research-round
+limits with new questions pending, not scientific acceptance or rejection.
+Final public receiving at `0862dd1a` reopens both episodes and preserves all
+64,282 followthrough files. The generated programs remain research material;
+no extra symbolic framework, model-family menu or scheduler is introduced.
+Broader construction yield, useful two-dimensional scaling and TQFT
+identification remain open. PR #43 tracks publication separately from the
+frozen actual-role source `927cc43c`.
+
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
 generality defect in exact scalar zero decisions. All 179 affected controls and
@@ -1111,9 +1132,11 @@ without solves or changes to 791 original files. This is a local stable
 finite ED/MPS capability boundary with scoped actual-agent evidence. General
 phase recognition and causal learning remain separate claims.
 The [full-chain receiving](docs/reports/numerical-native-fixes-receiving-2026-09-17.md)
-accepts these fixes at `9a67cdc4` and receives the final qualification report
-`ca71b7e4`: 213 affected tests, nine runtime controls, six original role reads
-and combined G0/G1 pass. Publication remains separate.
+qualifies these fixes at `9a67cdc4` and integrates the final qualification
+report `ca71b7e4` at `0862dd1a`: 213 affected tests, nine runtime controls,
+six original role reads and combined G0/G1 pass. Implementation bytes are
+unchanged between the qualified and integrated cuts. Publication remains
+separate.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

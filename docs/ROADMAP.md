@@ -471,9 +471,13 @@ The earlier bounded P0 and P1-4/P1-5 interface increments are received.
 [Matched construction receiving](reports/matched-construction-experience-2026-09-14.md)
 retains the completed six-object episode and changed-category pair: both arms
 pause without selecting a candidate, and the treatment does not retrieve the
-added experience. Later research reads and revises prior reasoning but has not
-demonstrated consequential retained-program transfer or a causal yield gain.
-Those allocated experiments are complete; the capability objective remains open.
+added experience. The subsequent
+[construction and method-use allocation](reports/lattice-method-evolution-2026-09-17.md)
+does execute a retained coefficient program on a changed category, preserves
+its domain refusal and derives a different qubit construction. This is
+consequential program use and revision within a known construction lineage,
+not cross-framework transfer or a causal yield gain. Broader capability
+remains open.
 
 The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
@@ -492,7 +496,7 @@ an actual remaining physical premise or test a retained method in a distinct
 useful setting. Repeating the excluded maximal-spin study, completed rank audit
 or already checked perturbative bookkeeping will not establish improvement.
 Keep original H0 numerical evidence separate from either changed Hamiltonian.
-Historical-program transfer, broader construction yield and a new framework
+Broader historical-program transfer, construction yield and a new framework
 remain open. Neither exhaustive nonflat analysis nor
 complete analytic TQFT proof is a submission gate. Keep the reviewed size
 domain and test/production resource distinction; numerical methods owns
@@ -512,11 +516,21 @@ The [positive-filter inquiry](reports/lattice-positive-filter-research-2026-09-1
 now uses the qualified output and both earlier research lineages through five
 actual roles. It retains scoped gap/boundary mechanisms and consequential
 criticism, then pauses without selecting a numerical candidate. The allocated
-cycle and its P1-4 review are closed. Next address a useful remaining microscopic
-correspondence question or consider a testable candidate; do not repeat the
-closed finite tables or metric reconstruction. Method recall and within-inquiry
-revision are not yet qualified program transfer or a causal construction gain.
-Complete ribbon proof and a favorable candidate remain optional outcomes.
+cycle and its P1-4 review are closed. The subsequent
+[construction allocation](reports/lattice-method-evolution-2026-09-17.md)
+defines and selects explicit S3 and qubit candidates and independently checks
+their declared claims. S3 numerical planning yields three resource nonresults;
+comparison withholds a phase judgment and lattice feedback derives a new,
+still unqualified representation program. Qubit research completes three ED
+jobs and seven measurements, with limited, non-exclusive target support and
+honest finite-size/MES limitations. Consequential feedback proposes a separate
+local-algebra bound. Both allocations and their P1-4 scientific review are
+complete; the two new independent-check requests remain beyond their declared
+research allocation. Next test a useful retained argument or pursue another
+justified mechanism, rather than repeat closed finite tables or metric
+reconstruction. Literal program use is observed; general method qualification,
+cross-framework transfer and causal gain remain open. Complete ribbon proof
+and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
@@ -526,21 +540,26 @@ Complete ribbon proof and a favorable candidate remain optional outcomes.
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: numerical receiving complete for the declared increments | Delivery `5d2532e8` is accepted at `e63da693` through [original and actual E2E receiving](reports/fullchain-ed-dmrg-receiving-2026-09-16.md). The existing numerical role chooses and refines MPS trials, freezes its assessment, and reaches target comparison and lattice feedback. Later `ab399411` finite MPS measurements pass [separate original-state receiving](reports/fullchain-mps-topology-receiving-2026-09-16.md). Continue to receive later owner increments at complete boundaries. | The bounded basic ED/DMRG research tools and finite MPS estimators are accepted, with preserved original outcomes and no ground-space or general autonomous-reliability certificate. Actual scientific choices using the new measurements remain to be tested. Numerical methods retains solver/convergence/resource development; full-chain retains public joins and feedback. Investigate the observed non-mixer MPS memory underestimate through its method owner. C remains a minimal job tool. |
+| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, finite measurements, candidate operators and constrained states are received. The [latest receiving](reports/numerical-native-fixes-receiving-2026-09-17.md) accepts native cost, geometry and turn-completion fixes at `0862dd1a`, with the six-case actual-role qualification and unchanged original evidence. | Useful finite planning, candidate accuracy and measurement judgments are qualified at the reported scope; complete ground-manifold discovery, thermodynamic phase identification and causal learning remain open. Numerical methods owns the observed general MPO preflight cost/progress question, including its execution boundary. Full-chain owns shared joins and consequential feedback. C remains a minimal job tool. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-Execute P0-1, the public-input receiving relevant to the next inquiry, then
-execute the next allocation as **P1-1 -> P1-2 -> P1-3**, with P1-4 at its complete
-boundary. Prior criticism informs method revision and use in the fresh inquiry;
+The selected public inputs, numerical receiving and current ordered allocation
+are complete at their documented scopes. Subsequent allocations follow
+**P1-1 -> P1-2 -> P1-3**, with P1-4 at a complete boundary. Receive a further
+public-input change only when the next inquiry needs it.
+Prior criticism informs method revision and use in the fresh inquiry;
 the next independent results feed subsequent iterations. Review numerical
 deliveries there without serializing construction behind another method release.
 The committed numerical `b67e7961` candidate-operator and `e8700593`
 constrained-MPS increments pass [combined receiving](reports/fullchain-mps-candidate-receiving-2026-09-17.md),
 including original jobs, candidate-matrix feedback and ordinary G0/G1.
-Continue the next construction allocation. Later numerical benchmark research remains
-with its owner and does not serialize construction research.
+The [supported numerical capability delivery](reports/numerical-stable-capability-2026-09-17.md)
+is also received at `0862dd1a`. Do not repeat its completed benchmark questions
+merely for another publication. The next numerical-method question is the
+observed MPO preflight cost/progress boundary; further method development
+does not serialize independent construction research.
 The lattice proposer may choose exact constructions, interacting mechanisms,
 analytic work, a numerical hypothesis or another justified approach. Complete
 analytic TQFT proof is not a submission gate. Use existing recall/read and
@@ -1134,17 +1153,15 @@ quantum-double source, a 28-row check and an electric-string successor, with
 no selected numerical candidate. These increments are in the published baseline;
 their original research-only outcomes remain unchanged.
 
-The next P1-1 inquiry concerns useful microscopic construction and the choice
-between further analytic work, numerical screening and another mechanism.
-Use retained methods and actual evidence; an unresolved low-energy mechanism
-does not preclude a well-defined numerical candidate. Completing the known
-S3 ribbon network is an optional calibration, not a prerequisite for this
-mainline. P1-3 receives actual independent/numerical feedback, P1-2 evaluates
-method changes and transfer, and P1-4 reviews physical progress and full cost.
-The nonidentity fusion-metric interpretation question requires theory co-review
-if selected; it does not block research with unavailable predictions. Receive
-the numerical owner's independent autonomy qualification when a complete
-delivery is available, without waiting to advance lattice research.
+Current work follows the continuing section's **P1-1 -> P1-2 -> P1-3 -> P1-4**
+allocation. Use retained methods and actual evidence; an unresolved low-energy
+mechanism does not preclude a well-defined numerical candidate. Completing the
+known S3 ribbon network is an optional calibration, not a prerequisite.
+Selected normalized-basis and physical-profile deliveries are received;
+broader metric/profile changes still require theory co-review when needed.
+The numerical owner's supported finite capability qualification is received
+at `0862dd1a`. Subsequent compiler-cost and scientific-method questions keep
+their owners without blocking independent lattice construction research.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

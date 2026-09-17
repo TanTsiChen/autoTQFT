@@ -12,6 +12,11 @@ numerical capability qualification. Its [final report](numerical-stable-capabili
 is reviewed against the same original role evidence below; it changes none of
 the qualified implementation bytes. Publication remains separate.
 
+The full-chain integration branch accepts this qualified cut at `0862dd1a`,
+preserving both histories and replaying eight incoming task events through the
+canonical writer. Its implementation files match accepting cut `4a96a10a`;
+ongoing construction roles remain on their original frozen `927cc43c` source.
+
 The changes are confined to existing owners:
 
 - MPS planning includes two native operand-packing buffers in addition to

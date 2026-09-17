@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **550 executable files /248,535 lines**:
-165 live-core /62,917, 384 claim-scoped /185,501 and one historical /117.
+The last qualified source has **549 executable files /248,459 lines**:
+165 live-core /62,917, 383 claim-scoped /185,425 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -77,6 +77,9 @@ and timings. The maintained capabilities are:
   All 18 complete refinement outputs and historical KB projections agree.
   Historical short-ID and residual/edge mathematics remain, without admission
   authority. This removes three executable files and 675 lines, not old data.
+  The Ising end-to-end control also uses the public N-only completion and
+  ordinary verifier, retaining both full solves and independent C6. Its
+  private native producer is retired: one further file and 76 lines removed.
   Incremental Gröbner strategies share one dispatch table and complete test
   loop. All strategy names, algorithms, exact ideal checks and progress remain;
   the qualified contraction removes 151 lines, not a mathematical capability.

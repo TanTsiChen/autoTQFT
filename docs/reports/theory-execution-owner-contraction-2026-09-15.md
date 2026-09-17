@@ -1869,3 +1869,32 @@ Net contraction is **three executable files /675 lines**: **550 /248,535**
 (165 live /62,917; 384 claim-scoped /185,501; one historical /117). Deleted
 source remains recoverable from Git. The whole P1-R ceiling remains far unmet;
 no model usefulness, novel category or receiving-owner acceptance is claimed.
+
+## Ising end-to-end control through current public owners
+
+Baseline `58b2ce7e`; work `WORK/theory-ising-public-consumer-5KtDKj7G`,
+frozen candidate `after-01`. Retire the test-only native Ising producer.
+The test now uses the existing N-only completion entry and whole ordinary
+F-batch verifier. Its N comes from the existing based-ring fixture, with the
+same label order and exact coefficients; it consumes no F/R answer or external
+database. Python owns orchestration, not a replacement pentagon solver.
+
+Both independently launched native solves still return all four complete F
+tables. Canonical ordering/display names, exact nonrational-root controls,
+full fusion identities and independent C6 remain. The latter still checks
+every equation, duplicate occurrence and adverse input/accounting control.
+All **ten complete comparison files /19,231 bytes** agree, including eight
+emitted specs /7,696 bytes, all four identity subjects and the full C6 kernel.
+Whole execution takes **56.33 /37.46 seconds**, peak RSS
+**1,519,140,864 /2,149,564,416 bytes**. The public path uses its configured
+process image and qualified automatic verification; this is not an isolated
+solver-algorithm speedup or a general statistical benchmark.
+
+G0/G1 passes in **303.17 seconds**, peak RSS **2,741,305,344 bytes**, zero
+swaps. All three affected paths match the frozen candidate; its worker and
+passive watcher are closed. No production kernel, original evidence or
+completed DB is changed by this test-consumer cut.
+
+Net contraction is **one executable file /76 lines**: **549 /248,459**
+(165 live /62,917; 383 claim-scoped /185,425; one historical /117).
+The retired file is recoverable from Git. Full P1-A/P1-R remain open.

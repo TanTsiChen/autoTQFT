@@ -91,168 +91,119 @@ function joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
     vcat(MF, MR)
 end
 
-"""Exact gauge signature: zero pattern plus the ordered integer-left-kernel monomial invariants.
-`kcache` is keyed by the immutable support tuple, so repeated table patterns reuse one kernel."""
+"""F-table coordinates for the shared complete monomial-invariant core."""
 function _signature(
         F, keys, M, kcache; progress=nothing, coordinate=nothing,
         report_invariants=true)
-    QQBAR = Nemo.QQBarField()
-    support = Tuple(i for (i, k) in enumerate(keys) if haskey(F, k) && !iszero(F[k]))
-    K = get!(kcache, support) do
-        # Preserve the integer row-index type for the zero-coordinate
-        # category as well. `collect(())` has element type `Union{}` and makes
-        # Nemo's matrix slicing fail before it can compute the unique empty
-        # signature.
-        progress === nothing &&
-            return Nemo.kernel(M[Int[support...], :])
-        kernel_index = length(kcache) + 1
-        kernel_coordinate = (
-            coordinate, length(support), Nemo.nrows(M), Nemo.ncols(M))
-        _notify_progress(
-            progress, "FUSION_GAUGE_KERNEL", "STARTED",
-            kernel_index - 1, nothing, kernel_coordinate)
-        kernel = Nemo.kernel(M[Int[support...], :])
-        _notify_progress(
-            progress, "FUSION_GAUGE_KERNEL", "RETURNED",
-            kernel_index, nothing,
-            (kernel_coordinate, Nemo.nrows(kernel)))
-        kernel
-    end
-    invariant_total = Nemo.nrows(K)
-    report_invariants = progress !== nothing && report_invariants
-    invariant_cadence = report_invariants ?
-        max(1, cld(max(invariant_total, 1), 100)) : 1
-    if report_invariants
-        _notify_progress(
-            progress, "FUSION_GAUGE_INVARIANT", "STARTED",
-            0, invariant_total, coordinate)
-    end
-    invariants = Tuple(begin
-        acc = QQBAR(1)
-        for (s, ki) in enumerate(support)
-            e = Int(K[j, s])
-            e == 0 || (acc *= F[keys[ki]]^e)
-        end
-        if report_invariants &&
-           (j == invariant_total || j % invariant_cadence == 0)
-            _notify_progress(
-                progress, "FUSION_GAUGE_INVARIANT", "OBSERVED",
-                j, invariant_total, (coordinate, j))
-        end
-        acc
-    end for j in 1:Nemo.nrows(K))
-    if report_invariants
-        _notify_progress(
-            progress, "FUSION_GAUGE_INVARIANT", "RETURNED",
-            invariant_total, invariant_total, coordinate)
-    end
-    (Tuple(i in support for i in eachindex(keys)), invariants)
+    _value_signature([get(F, key, 0) for key in keys], M, kcache;
+        phase="FUSION_GAUGE", progress=progress, coordinate=coordinate,
+        report_invariants=report_invariants)
 end
 
-"""Exact torus-orbit signature for a value vector with the declared character
-matrix.  This is the table-independent core used by the joint `(F,R)` quotient."""
+"""Exact torus-orbit signature, including every zero-support stratum.
+
+For each support, compute the same complete integer-left-kernel basis once.
+Retain its ordered nonzero exponents, not a dense matrix scanned for every
+table and automorphism image. Omitting zero exponents changes no monomial.
+This operation-local algebra is shared by F-only and joint F/R quotients;
+their character matrices, sign convention and scientific premises stay distinct.
+"""
 function _value_signature(
-        values, M, kcache; progress=nothing, coordinate=nothing,
-        report_invariants=true)
+        values, M, kcache; phase="JOINT_GAUGE", progress=nothing,
+        coordinate=nothing, report_invariants=true)
     QQBAR = Nemo.QQBarField()
     support = Tuple(i for (i, value) in enumerate(values) if !iszero(value))
-    K = get!(kcache, support) do
-        progress === nothing &&
-            return Nemo.kernel(M[Int[support...], :])
+    monomials = get!(kcache, support) do
         kernel_index = length(kcache) + 1
         kernel_coordinate = (
             coordinate, length(support), Nemo.nrows(M), Nemo.ncols(M))
         _notify_progress(
-            progress, "JOINT_GAUGE_KERNEL", "STARTED",
+            progress, phase * "_KERNEL", "STARTED",
             kernel_index - 1, nothing, kernel_coordinate)
+        # Typed row indices also cover the rank-one empty-coordinate case.
         kernel = Nemo.kernel(M[Int[support...], :])
+        terms = [
+            [(support[s], Int(kernel[j, s])) for s in eachindex(support)
+             if !iszero(kernel[j, s])]
+            for j in 1:Nemo.nrows(kernel)]
         _notify_progress(
-            progress, "JOINT_GAUGE_KERNEL", "RETURNED",
-            kernel_index, nothing,
-            (kernel_coordinate, Nemo.nrows(kernel)))
-        kernel
+            progress, phase * "_KERNEL", "RETURNED",
+            kernel_index, nothing, (kernel_coordinate, length(terms)))
+        terms
     end
-    invariant_total = Nemo.nrows(K)
+    invariant_total = length(monomials)
     report_invariants = progress !== nothing && report_invariants
-    invariant_cadence = report_invariants ?
-        max(1, cld(max(invariant_total, 1), 100)) : 1
+    invariant_cadence = max(1, cld(max(invariant_total, 1), 100))
     if report_invariants
         _notify_progress(
-            progress, "JOINT_GAUGE_INVARIANT", "STARTED",
+            progress, phase * "_INVARIANT", "STARTED",
             0, invariant_total, coordinate)
     end
     invariants = Tuple(begin
         acc = QQBAR(1)
-        for (s, i) in enumerate(support)
-            e = Int(K[j, s])
-            e == 0 || (acc *= values[i]^e)
+        for (i, exponent) in terms
+            acc *= values[i]^exponent
         end
         if report_invariants &&
            (j == invariant_total || j % invariant_cadence == 0)
             _notify_progress(
-                progress, "JOINT_GAUGE_INVARIANT", "OBSERVED",
+                progress, phase * "_INVARIANT", "OBSERVED",
                 j, invariant_total, (coordinate, j))
         end
         acc
-    end for j in 1:Nemo.nrows(K))
+    end for (j, terms) in enumerate(monomials))
     if report_invariants
         _notify_progress(
-            progress, "JOINT_GAUGE_INVARIANT", "RETURNED",
+            progress, phase * "_INVARIANT", "RETURNED",
             invariant_total, invariant_total, coordinate)
     end
     (Tuple(i in support for i in eachindex(values)), invariants)
 end
 
-function _classify(tabs, keys, labels, unit, Nc; progress=nothing)
-    matrix_total = length(keys)
-    if progress !== nothing
-        _notify_progress(
-            progress, "FUSION_GAUGE_MATRIX", "STARTED",
-            0, matrix_total, matrix_total)
-    end
-    M = gauge_matrix(keys, labels, unit, Nc)
-    if progress !== nothing
-        _notify_progress(
-            progress, "FUSION_GAUGE_MATRIX", "RETURNED",
-            matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
-    end
+function _classify_values(value_rows, M, phase, kind; progress=nothing)
     kcache = Dict{Any,Any}()
-    signature_total = length(tabs)
-    signature_cadence = max(1, cld(max(signature_total, 1), 100))
+    signature_total = length(value_rows)
+    cadence = max(1, cld(max(signature_total, 1), 100))
     _notify_progress(
-        progress, "FUSION_GAUGE_SIGNATURE", "STARTED",
+        progress, phase * "_SIGNATURE", "STARTED",
         0, signature_total, nothing)
-    signatures = if progress === nothing
-        [_signature(F, keys, M, kcache) for F in tabs]
-    else
-        observed_signatures = [
-            begin
-                signature = _signature(
-                    F, keys, M, kcache;
-                    progress=progress, coordinate=("TABLE", table_index),
-                    report_invariants=(
-                        table_index == 1 || table_index == signature_total ||
-                        table_index % signature_cadence == 0))
-                if table_index == signature_total ||
-                   table_index % signature_cadence == 0
-                    _notify_progress(
-                        progress, "FUSION_GAUGE_SIGNATURE", "OBSERVED",
-                        table_index, signature_total, table_index)
-                end
-                signature
+    signatures = [
+        begin
+            signature = _value_signature(
+                row, M, kcache; phase=phase,
+                progress=progress, coordinate=(kind, index),
+                report_invariants=(index == 1 || index == signature_total || index % cadence == 0))
+            if index == signature_total || index % cadence == 0
+                _notify_progress(
+                    progress, phase * "_SIGNATURE", "OBSERVED",
+                    index, signature_total, index)
             end
-            for (table_index, F) in enumerate(tabs)]
-        _notify_progress(
-            progress, "FUSION_GAUGE_SIGNATURE", "RETURNED",
-            signature_total, signature_total, length(kcache))
-        observed_signatures
-    end
+            signature
+        end
+        for (index, row) in enumerate(value_rows)]
+    _notify_progress(
+        progress, phase * "_SIGNATURE", "RETURNED",
+        signature_total, signature_total, length(kcache))
     groups = Dict{Any,Vector{Int}}()
     for (i, signature) in enumerate(signatures)
         push!(get!(groups, signature, Int[]), i)
     end
-    classes = sort!(collect(values(groups)); by = minimum)
+    classes = sort!(collect(values(groups)); by=minimum)
     classes, signatures, M, kcache
+end
+
+function _classify(tabs, keys, labels, unit, Nc; progress=nothing)
+    matrix_total = length(keys)
+    _notify_progress(
+        progress, "FUSION_GAUGE_MATRIX", "STARTED",
+        0, matrix_total, matrix_total)
+    M = gauge_matrix(keys, labels, unit, Nc)
+    _notify_progress(
+        progress, "FUSION_GAUGE_MATRIX", "RETURNED",
+        matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
+    _classify_values(
+        ([get(F, key, 0) for key in keys] for F in tabs),
+        M, "FUSION_GAUGE", "TABLE"; progress=progress)
 end
 
 """Partition `tabs` into exact gauge classes.  Hash-indexing immutable exact signatures replaces
@@ -1035,43 +986,9 @@ function _classify_braided(
     vals(F, R) = vcat(
         Nemo.QQBarFieldElem[get(F, k, QQBAR(0)) for k in fkeys],
         Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys])
-    kcache = Dict{Any,Any}()
-    signature_total = length(pairs)
-    signature_cadence = max(1, cld(max(signature_total, 1), 100))
-    _notify_progress(
-        progress, "JOINT_GAUGE_SIGNATURE", "STARTED",
-        0, signature_total, nothing)
-    signatures = if progress === nothing
-        [_value_signature(vals(F, R), M, kcache) for (F, R) in pairs]
-    else
-        observed_signatures = [
-            begin
-                signature = _value_signature(
-                    vals(F, R), M, kcache;
-                    progress=progress, coordinate=("PAIR", pair_index),
-                    report_invariants=(
-                        pair_index == 1 || pair_index == signature_total ||
-                        pair_index % signature_cadence == 0))
-                if pair_index == signature_total ||
-                   pair_index % signature_cadence == 0
-                    _notify_progress(
-                        progress, "JOINT_GAUGE_SIGNATURE", "OBSERVED",
-                        pair_index, signature_total, pair_index)
-                end
-                signature
-            end
-            for (pair_index, (F, R)) in enumerate(pairs)]
-        _notify_progress(
-            progress, "JOINT_GAUGE_SIGNATURE", "RETURNED",
-            signature_total, signature_total, length(kcache))
-        observed_signatures
-    end
-    groups = Dict{Any,Vector{Int}}()
-    for (i, signature) in enumerate(signatures)
-        push!(get!(groups, signature, Int[]), i)
-    end
-    classes = sort!(collect(values(groups)); by = minimum)
-    classes, signatures, M, kcache, vals
+    (_classify_values(
+        (vals(F, R) for (F, R) in pairs),
+        M, "JOINT_GAUGE", "PAIR"; progress=progress)..., vals)
 end
 
 """Replay every Aut(N)-then-joint-gauge membership edge for `(F,R)` pairs.

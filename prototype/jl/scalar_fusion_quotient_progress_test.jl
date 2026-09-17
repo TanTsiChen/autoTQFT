@@ -8,6 +8,32 @@ module Proposal
     include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
 end
 
+@testset "complete support-restricted monomials agree with dense evaluation" begin
+    Q = Nemo.QQBarField()
+    matrix = Nemo.matrix(Nemo.ZZ, 4, 2, [1, 0, 0, 1, 1, 1, 2, -1])
+    alphabet = [Q(0), Q(-2), Q(1 // 2), sqrt(Q(-1))]
+    vector_cache, table_cache = Dict{Any,Any}(), Dict{Any,Any}()
+    for point in Iterators.product(ntuple(_ -> alphabet, 4)...)
+        values = collect(point)
+        support = Int[i for i in eachindex(values) if !iszero(values[i])]
+        kernel = Nemo.kernel(matrix[support, :])
+        invariants = Tuple(begin
+            product = Q(1)
+            for (s, i) in enumerate(support)
+                exponent = Int(kernel[j, s])
+                exponent == 0 || (product *= values[i]^exponent)
+            end
+            product
+        end for j in 1:Nemo.nrows(kernel))
+        expected = (Tuple(!iszero(value) for value in values), invariants)
+        @test GaugeClasses._value_signature(values, matrix, vector_cache) == expected
+        table = Dict(i => values[i] for i in support)
+        @test GaugeClasses._signature(table, 1:4, matrix, table_cache) == expected
+    end
+    @test GaugeClasses._value_signature(
+        Nemo.QQBarFieldElem[], Nemo.zero_matrix(Nemo.ZZ, 0, 1), Dict{Any,Any}()) == ((), ())
+end
+
 @testset "scalar fusion quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
     labels = ["0", "1"]

@@ -5,7 +5,6 @@ from dataclasses import replace
 import hashlib
 from functools import partial
 import json
-import pickle
 import os
 import tempfile
 from unittest.mock import patch
@@ -299,15 +298,10 @@ def main():
         "proof_validate": 4,
         "proof_extract": 4,
     }
-    rejects(lambda: copy.copy(resolved), "copyable resolved capability")
-    rejects(lambda: copy.deepcopy(resolved), "deep-copyable resolved capability")
-    rejects(lambda: pickle.dumps(resolved), "serializable resolved capability")
-    rejects(
-        lambda: copy.copy(fixture["registry"]),
-        "copyable compiled profile registry")
-    rejects(
-        lambda: pickle.dumps(fixture["registry"]),
-        "serializable compiled profile registry")
+    # Copying immutable transaction data does not create a validity proof.
+    # Public reads/publication still consume the full recorded/raw inputs.
+    assert copy.copy(resolved).manifest == resolved.manifest
+    assert copy.copy(fixture["registry"]).raw == fixture["registry"].raw
 
     def mutate_registry_profile_map():
         fixture["registry"]._profiles[NODE_SCHEMA] = None
@@ -668,6 +662,19 @@ def check_archive():
             assert fixture["counters"] == {
                 "node_validate": 3, "node_extract": 3,
                 "proof_validate": 2, "proof_extract": 2}
+
+        # One fresh archive read checks its complete manifest once and each
+        # physical payload once, then interprets every profile/dependency.
+        # No root/version cache is reused by the next public read.
+        with patch.object(CLOSURE, "loads_exact_closure_manifest",
+                          wraps=CLOSURE.loads_exact_closure_manifest) as parse, \
+                patch.object(CLOSURE, "_sha256", wraps=CLOSURE._sha256) as digest:
+            for count in (1, 2):
+                assert load(archive, resolved.manifest_id).manifest == resolved.manifest
+                assert parse.call_count == count
+                # Root address, complete manifest body, and one address plus
+                # one raw-content digest for every physical object.
+                assert digest.call_count == count * (2 + 2 * len(resolved.artifact_ids))
 
     # Every publication consumes raw materials, never a caller-supplied seal.
     # Missing, corrupt and contradictory inputs fail before a layout appears.

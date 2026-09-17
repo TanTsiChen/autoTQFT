@@ -259,37 +259,14 @@ def _normalize_profile(profile):
     }
 
 
+@dataclass(frozen=True, slots=True)
 class CompiledProfileRegistry:
-    """Nonserializable candidate binding of descriptors to local callbacks."""
+    """Read-only profile configuration, not a process-local authority token."""
 
-    __slots__ = (
-        "_profiles", "_descriptors", "_raw", "_reference_raw", "_sealed")
-
-    def __init__(self, profiles, descriptors, raw, reference):
-        object.__setattr__(self, "_profiles", MappingProxyType(dict(profiles)))
-        object.__setattr__(self, "_descriptors", MappingProxyType({
-            key: _freeze(value) for key, value in descriptors.items()}))
-        object.__setattr__(self, "_raw", raw)
-        object.__setattr__(
-            self, "_reference_raw", CI.canonical_bytes(reference))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        if getattr(self, "_sealed", False):
-            raise AttributeError("compiled profile registries are immutable")
-        object.__setattr__(self, _name, _value)
-
-    def __reduce__(self):
-        raise TypeError("compiled profile registries are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("compiled profile registries are process-local")
-
-    def __copy__(self):
-        raise TypeError("compiled profile registries cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("compiled profile registries cannot be copied")
+    _profiles: object
+    _descriptors: object
+    _raw: bytes
+    _reference_raw: bytes
 
     @property
     def document(self):
@@ -352,10 +329,11 @@ def compile_candidate_profile_registry(profiles):
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build(
         document["registry_id"], PROFILE_REGISTRY_SCHEMA, raw)
-    descriptor_map = {
-        row["artifact_schema"]: CI.copy_exact(row) for row in descriptors}
     return CompiledProfileRegistry(
-        implementations, descriptor_map, raw, reference)
+        MappingProxyType(implementations),
+        MappingProxyType({row["artifact_schema"]: _freeze(row)
+                          for row in descriptors}),
+        raw, CI.canonical_bytes(reference))
 
 
 def validate_profile_registry(document):
@@ -725,41 +703,25 @@ def build_closure_manifest(root_references, artifact_assignments, registry):
     return manifest, canonical_assignments
 
 
+@dataclass(frozen=True, slots=True, init=False)
 class ResolvedArtifactClosure:
-    """Process-local exact bytes proven to match one closed manifest."""
+    """Read-only bytes from one checked transaction, not scientific authority."""
 
-    __slots__ = (
-        "_manifest_raw", "_manifest_id", "_references", "_artifact_bytes",
-        "_root_ids", "_sealed")
+    _manifest_raw: bytes
+    _manifest_id: str
+    _references: object
+    _artifact_bytes: object
+    _root_ids: tuple
 
-    def __init__(self, manifest_raw, manifest_id, references, artifact_bytes,
-                 root_ids):
+    def __init__(self, manifest_raw, manifest, index):
         object.__setattr__(self, "_manifest_raw", manifest_raw)
-        object.__setattr__(self, "_manifest_id", manifest_id)
+        object.__setattr__(self, "_manifest_id", manifest["manifest_id"])
         object.__setattr__(self, "_references", MappingProxyType({
-            artifact_id: CI.canonical_bytes(reference)
-            for artifact_id, reference in references.items()}))
-        object.__setattr__(
-            self, "_artifact_bytes", MappingProxyType(dict(artifact_bytes)))
-        object.__setattr__(self, "_root_ids", tuple(root_ids))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        if getattr(self, "_sealed", False):
-            raise AttributeError("resolved artifact closures are immutable")
-        object.__setattr__(self, _name, _value)
-
-    def __reduce__(self):
-        raise TypeError("resolved artifact closures are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("resolved artifact closures are process-local")
-
-    def __copy__(self):
-        raise TypeError("resolved artifact closures cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("resolved artifact closures cannot be copied")
+            key: CI.canonical_bytes(value["reference"])
+            for key, value in index.items()}))
+        object.__setattr__(self, "_artifact_bytes", MappingProxyType({
+            key: value["raw"] for key, value in index.items()}))
+        object.__setattr__(self, "_root_ids", tuple(manifest["body"]["roots"]))
 
     @property
     def manifest_id(self):
@@ -813,14 +775,8 @@ def build_and_resolve_closure(
     """
     manifest, canonical_assignments, index = _build_closure(
         root_references, artifact_assignments, registry)
-    references = {
-        artifact_id: CI.copy_exact(index[artifact_id]["reference"])
-        for artifact_id in index}
-    artifact_bytes = {
-        artifact_id: index[artifact_id]["raw"] for artifact_id in index}
     resolved = ResolvedArtifactClosure(
-        CI.canonical_bytes(manifest), manifest["manifest_id"], references,
-        artifact_bytes, tuple(manifest["body"]["roots"]))
+        CI.canonical_bytes(manifest), manifest, index)
     return resolved, canonical_assignments
 
 
@@ -830,13 +786,18 @@ def resolve_closure(manifest_raw, artifact_assignments, registry):
         raise ArtifactClosureRejected(
             "closure resolver requires a compiled profile registry")
     manifest = loads_exact_closure_manifest(manifest_raw)
+    return _resolve_index(
+        manifest_raw, manifest, _index_assignments(artifact_assignments), registry)
+
+
+def _resolve_index(manifest_raw, manifest, index, registry):
+    """Interpret a checked manifest and byte index inside the same operation."""
     body = manifest["body"]
     registry_reference = registry.reference
     if body["profile_registry"] != registry_reference:
         raise ArtifactClosureRejected(
             "closure manifest names a different profile registry")
 
-    index = _index_assignments(artifact_assignments)
     expected = {
         reference["artifact_id"]: reference
         for reference in body["artifact_index"]}
@@ -857,24 +818,12 @@ def resolve_closure(manifest_raw, artifact_assignments, registry):
     if registry_assignment["raw"] != registry._raw:
         raise ArtifactClosureUnresolved(
             "profile registry bytes differ from the compiled registry")
-    loaded_registry = loads_exact_profile_registry(registry_assignment["raw"])
-    if loaded_registry != registry.document:
-        raise ArtifactClosureRejected(
-            "compiled profile descriptors differ from registry bytes")
-
     extracted = _extract_dependency_occurrences(index, registry)
     if extracted != body["dependency_occurrences"]:
         raise ArtifactClosureRejected(
             "manifest dependency graph differs from validated artifacts")
 
-    references = {
-        artifact_id: CI.copy_exact(index[artifact_id]["reference"])
-        for artifact_id in index}
-    artifact_bytes = {
-        artifact_id: index[artifact_id]["raw"] for artifact_id in index}
-    return ResolvedArtifactClosure(
-        manifest_raw, manifest["manifest_id"], references, artifact_bytes,
-        tuple(body["roots"]))
+    return ResolvedArtifactClosure(manifest_raw, manifest, index)
 
 
 def manifest_reference(document):
@@ -1131,9 +1080,11 @@ def _load_from_layout(
             registry.reference["artifact_id"]):
         raise DurableArchiveRejected(
             "archived manifest differs from the selected registry/root")
-    assignments = _read_assignments(manifest, objects_directory)
-    return resolve_closure(
-        root_raw, assignments, registry)
+    # The manifest and every physical payload were already checked in this
+    # read. Interpret their complete graph without parsing/hashing them again.
+    index = {reference["artifact_id"]: {"reference": reference, "raw": raw}
+             for reference, raw in _read_assignments(manifest, objects_directory)}
+    return _resolve_index(root_raw, manifest, index, registry)
 
 
 def load_archive(archive_directory, manifest_id, registry):

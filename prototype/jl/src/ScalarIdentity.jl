@@ -1018,7 +1018,12 @@ function _mint_based_ring_identity(payload)
 end
 
 function _orbit_context(labels, unit, Nrows)
-    layout = _canonical_based_ring_layout(labels, unit, Nrows)
+    _orbit_context(_canonical_based_ring_layout(labels, unit, Nrows))
+end
+
+# A caller with a checked canonical layout need not repeat its exact-N search.
+# Both entry paths share coordinate, gauge-matrix and support-kernel ownership.
+function _orbit_context(layout)
     payload = layout.payload
     canonical_labels = String.(payload["labels"])
     canonical_unit = String(payload["unit"])

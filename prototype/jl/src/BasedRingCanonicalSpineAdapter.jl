@@ -2,8 +2,9 @@
 
 This module is intentionally outside ``Spine.jl``.  It lets differential tests
 compare normalized exact evidence with the current exhaustive F/R context
-without changing any product load path or entrypoint.  It mints no identity
-and has no admission, writer, or product authority.
+without changing any product load path or entrypoint.  Reconstructing an
+existing based-ring identity does not certify a category; this bridge has no
+admission, writer, or product authority.
 """
 module BasedRingCanonicalSpineAdapter
 
@@ -90,53 +91,11 @@ function canonical_orbit_context_from_normalized(
         [String.(row) for row in canonical_label_image_permutations] ||
         error("normalized context does not contain complete Aut(N)")
 
-    canonical_Nd = Dict{Tuple{String,String,String},BigInt}()
-    for row in canonical_payload["N"]
-        canonical_Nd[(
-            String(row[1]), String(row[2]), String(row[3]))] =
-                BigInt(row[4])
-    end
-    canonical_Nc(a, b, c) = get(canonical_Nd, (a, b, c), 0) > 0
-    fkeys = Spine.Solve.pentagon_keys(canonical_labels, "1", canonical_Nc)
-    rkeys = NTuple{3,String}[
-        (a, b, c)
-        for a in canonical_labels if a != "1"
-        for b in canonical_labels if b != "1"
-        for c in canonical_labels
-        if canonical_Nc(a, b, c)
-    ]
-    commutative = all(
-        get(canonical_Nd, (a, b, c), 0) ==
-            get(canonical_Nd, (b, a, c), 0)
-        for a in canonical_labels,
-            b in canonical_labels,
-            c in canonical_labels)
-    automorphisms = [
-        Dict(
-            canonical_labels[index] => canonical_labels[sigma[index]]
-            for index in eachindex(canonical_labels))
-        for sigma in numeric_automorphisms
-    ]
-    (
-        layout = nothing,
-        labels = canonical_labels,
-        unit = "1",
-        Nd = canonical_Nd,
-        fkeys = fkeys,
-        rkeys = rkeys,
-        fmatrix = Spine.GaugeClasses.gauge_matrix(
-            fkeys, canonical_labels, "1", canonical_Nc),
-        joint_matrix =
-            commutative ?
-                Spine.GaugeClasses.joint_gauge_matrix(
-                    fkeys, rkeys, canonical_labels, "1", canonical_Nc) :
-                nothing,
-        automorphisms = automorphisms,
-        canonical_to_source = Dict(
-            canonical_labels[index] =>
-                String(canonical_to_source_labels[index])
-            for index in eachindex(canonical_labels)),
-    )
+    Spine.ScalarIdentity._orbit_context((
+        payload = canonical_payload,
+        canonical_to_source = String.(canonical_to_source_labels),
+        canonical_automorphisms = numeric_automorphisms,
+    ))
 end
 
 end

@@ -49,40 +49,8 @@ mapping = Int[
 mappings = sort([mapping, [mapping[1], mapping[3], mapping[2]]])
 @assert length(Set(Tuple.(mappings))) == 2
 @assert all(cell_vector(problem, item) == candidate for item in mappings)
-completeness = minimizer_completeness_clauses(
-    problem, candidate, mappings)
-@assert length(completeness) == 21
-completeness_proof = [
-    "-5 -9 0",
-    "d -1 -5 -9 0",
-    "-6 -8 0",
-    "d -1 -6 -8 0",
-    "9 0",
-    "0",
-]
-@assert check_drup_naive(completeness, completeness_proof)
-@assert check_drup(completeness, completeness_proof)
-
-# The lexicographic challenge and its variable numbering are reconstructed
-# independently from the Python proposer.  This exact count is a compact drift
-# tripwire; cross-language proof bytes are exercised by the Python harness.
-lex_challenge = strictly_smaller_clauses(problem, candidate)
-@assert length(lex_challenge) == 69
-lex_proof = [
-    "-5 11 0",
-    "d -5 -10 11 0",
-    "-6 11 0",
-    "d -6 -10 11 0",
-    "-19 0",
-    "5 0",
-    "0",
-]
-@assert check_drup_naive(lex_challenge, lex_proof)
-@assert check_drup(lex_challenge, lex_proof)
-
-# The shared-circuit proposition is logically identical but reuses each
-# relabeled tensor stage.  These Python/Glucose traces are replayed only after
-# Julia has independently rebuilt the compact clauses and variable numbering.
+# Python/Glucose traces are replayed only after Julia independently
+# rebuilds the shared-circuit clauses and variable numbering.
 compact_completeness = compact_minimizer_completeness_clauses(
     problem, candidate, mappings)
 @assert compact_minimizer_completeness_num_vars(
@@ -168,7 +136,7 @@ compact_lex_proof = [
 
 bad_candidate = copy(candidate)
 bad_candidate[end] += 1
-bad_challenge = strictly_smaller_clauses(problem, bad_candidate)
+bad_challenge = compact_strictly_smaller_clauses(problem, bad_candidate)
 try
     check_drup_naive(bad_challenge, ["0"])
     error("nonminimal Z3 candidate received a one-line proof")
@@ -189,7 +157,7 @@ for malformed in (
         ["0", "d 1 0"])
     for checker in (check_drup_naive, check_drup)
         try
-            checker(lex_challenge, malformed)
+            checker(compact_lex_challenge, malformed)
             error("malformed or out-of-scope DRUP trace was accepted")
         catch exception
             message = sprint(showerror, exception)

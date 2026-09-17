@@ -31,9 +31,16 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After complete coordinate-artifact qualification, current source has
-**548 executable files /254,192 lines**: 171 live-core /67,521,
-376 claim-scoped /186,554 and one historical /117.
+After canonical-SAT/context qualification, current source has
+**548 executable files /253,636 lines**: 171 live-core /67,526,
+376 claim-scoped /185,993 and one historical /117.
+The obsolete expanded SAT encoding is retired in Python and Julia; the
+retained shared-circuit certificate and independent proof checks preserve
+all 115 released ring inputs, every minimizer and original proof bytes.
+The same unit repairs a stale normalized-Spine adapter by sharing the exact
+context owner, with full LRAT and F/R identity controls. This removes 556
+net executable lines, not files or scientific capabilities; see the
+[complete comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-expanded-canonical-sat-and-share-the-complete-context--2026-09-17).
 N/F/R share their existing exact-byte artifact owner; the standalone N
 implementation and test predecessor are retired without merging their
 different mathematical predicates or independent checks. All 6,561 small

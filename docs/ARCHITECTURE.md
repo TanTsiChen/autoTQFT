@@ -32,6 +32,15 @@ The claim-scoped `identity.py` retains independent ring, modular-data and
 supplied-gauge checks, not its obsolete heuristic gauge solver or a second
 profile-guessing category-comparison entrypoint.
 
+Claim-scoped canonical-SAT evidence uses one shared-bit relabeling encoding,
+with separate Python and Julia CNF reconstruction and proof replay. Its old
+expanded encoding is retired; DRUP/LRAT evidence formats remain unchanged.
+The normalized proposal adapter checks the complete primary/automorphism
+layout, then uses the same exact context builder as `ScalarIdentity`, without
+repeating canonical search. Its computed based-ring identity is not category
+validity or admission. Per-operation F and joint support-kernel tables remain
+separate; independent proof mathematics is not merged with the proposer.
+
 Claim-scoped `characterize.py` retains exact modular invariants, type flags,
 fusion-subcategory factorization and twist-vector Galois information. External
 Kac checks use the source-capture/validation-derived separation and source-local

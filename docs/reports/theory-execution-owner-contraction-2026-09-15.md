@@ -2992,3 +2992,52 @@ bounded contraction examines the obsolete expanded SAT relabeling engine,
 whose current certificate producer already uses the shared bit circuit.
 Exhaustive mathematical oracles, all minimizers, independent CNF/proof replay
 and historical result meanings must survive; no deletion is qualified yet.
+
+## Retire expanded canonical SAT and share the complete context — 2026-09-17
+
+Baseline `928c4c89`, frozen candidate `f335b529`, evidence
+`WORK/theory-sat-encoding-bGb439UH`. The current certificate producer and
+LRAT consumer already use the compact shared-bit circuit. The unused expanded
+Python/Julia CNF and solver alternatives now retire, including their duplicate
+tests. Complete permutation oracles, naive/watched DRUP checks, independent
+Julia reconstruction, portable evidence and their adverse controls remain.
+No certificate schema, canonical identity or completed result changes.
+
+The baseline full integration exposed a pre-existing defect: the normalized
+Spine adapter duplicated the exact context and lacked the owner's current
+F/joint support-kernel tables. Its LRAT test failed before native proof
+generation. The adapter now delegates context construction after checking the
+complete canonical layout; it does not repeat the canonical search. The test
+compares every context field, independently owned mutable tables, legacy and
+v2 F/FR signatures, plus malformed pullback and incomplete-action refusals.
+This is not permission for an unchecked proposal to acquire category validity.
+
+- All **115 released rank-one-through-seven ring inputs**, in both label
+  orders, preserve **230 complete outputs /750 minimizers /472,646 bytes**.
+  The before run also compares expanded and compact algorithms; every
+  automorphism and legacy-primary control remains, not just their counts.
+- All **12 complete certificates and four blobs each /268,336 bytes** match
+  byte-for-byte. Rank one, moved units, dual pairs, noncommutative Vec(S3),
+  arbitrary-width coefficients and A1 controls pass. All 60 original files
+  reopen unchanged with SAT generation and solver calls forbidden.
+- Whole SAT differential/control runs take **27.61 /22.30 seconds**. Removing
+  obsolete duplicate test work is not a production canonicalization speedup.
+- The initial candidate LRAT run passes its independent Julia, context and
+  malformed-proof controls but explicitly lacks native tools. A separate
+  run uses the existing selected CaDiCaL/Lrat-Trim source versions built only
+  in the external work directory: **all complete native bundle generation,
+  Python/Julia replay, reference checks and mutations pass**, 38.88 seconds,
+  peak RSS 963,428,352 bytes, zero swaps. The rank-31 historical large-proof
+  experiment is not rerun or claimed by this qualification.
+- Full scalar-signature and SP2 controls pass, including support/value grids,
+  group-context reuse and document isolation. G0/G1 passes in **330.62
+  seconds**, peak RSS **2,776,514,560 bytes**, zero swaps. Main's seven changed
+  executable sources equal the frozen candidate. Both completed workers and
+  passive watchers are closed.
+
+Net reduction is **556 executable lines, zero files**, to **548 /253,636**
+(171 live /67,526; 376 claim-scoped /185,993; one historical /117). This
+repairs a real consumer and removes an obsolete algorithm, but does not close
+whole P1-R or broader P1-A usefulness. Self-review preserves all open
+obligations, generic completion/coverage, independent mathematics and original
+DB readers; another small helper cut is not a material contraction milestone.

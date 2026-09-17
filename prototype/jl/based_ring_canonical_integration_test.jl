@@ -100,6 +100,16 @@ normalized_spine_context =
         context["canonical_to_source_labels"],
         context["canonical_label_image_permutations"],
     )
+keys(normalized_spine_context) == keys(exhaustive_context) ||
+    error("normalized Spine context has drifted from the identity owner")
+for field in keys(exhaustive_context)
+    getproperty(normalized_spine_context, field) ==
+        getproperty(exhaustive_context, field) ||
+        error("normalized Spine context changed field $field")
+end
+normalized_spine_context.f_bases !== exhaustive_context.f_bases &&
+    normalized_spine_context.joint_bases !== exhaustive_context.joint_bases ||
+    error("independent exact-N operations share mutable kernel tables")
 normalized_spine_context.canonical_to_source ==
     exhaustive_context.canonical_to_source ||
     error("normalized Spine pullback differs from exhaustive context")

@@ -216,9 +216,9 @@ group/module and optional fusion-basis data into the selected original-gauge
 child. The same delivery report records complete parent/channel checks,
 unchanged child N/F/R and identity, independent metric checks and actual
 lattice worker receiving. No absent old field is backfilled. This propagation
-increment is sender-qualified and still needs its own receiving-owner
-acceptance; `fa732519` accepts parent construction data, not this later search
-consumer change. The retained group remains construction provenance rather
+increment is accepted locally by full-chain at `b0e3035e`; `fa732519` accepts
+the earlier parent construction data. Publication remains separate.
+The retained group remains construction provenance rather
 than an identification of the child's whole representation category.
 
 Theory delivery `078a9226` separately unifies retained-result reading:
@@ -227,18 +227,19 @@ itself; `reopen` remains the summary view and an old summary is only an optional
 comparison. Existing category-input and pointed-example consumers use one read.
 The [qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-retained-result-read-for-search-and-category-consumers)
 preserves all 12 original complete exports and actual lattice consumers,
-including the newer fusion-basis data, and 156 original files. This is sender
-qualification, not a new full-chain accepting commit.
+including the newer fusion-basis data, and 156 original files. Full-chain
+also accepts this single-read change locally at `b0e3035e`, with actual
+task/worker reads and 65 unchanged original files. That acceptance does not
+cover the newer normalized D(S3) fusion basis or the S4 public entry.
 
-The same complete-consumer check exposes a shared navigation cost:
-`realization.resource_read.text_page` decodes and hashes the entire resource on
-each page. Full-chain owns any correction and its role-consumer integration.
-Consider bounded reuse derived only from the immutable resource bytes; changed
-draft bytes must be observed, selections and UTF-8 character offsets must remain
-exact, and no cache may grant evidence or blind-history access. Complete
-qualification inputs here total about 86 MB; selected-value navigation remains
-available and its normal-workload cost should be measured separately. No shared
-pager implementation is changed by the theory delivery.
+The shared navigation correction is delivered at `4f2aa553`:
+`realization.resource_read.text_page` reuses one immutable text/digest view,
+while each request still checks role access and validates JSON selections.
+All 6,506 D(S3) pages agree; the measured complete proposal-through-lattice-read
+path improves from 103.838 to 42.653 seconds. There is no parsed-proof or
+verdict cache and no additional blind-history access. Full-chain's separate
+acceptance of this shared-consumer change remains pending, as recorded in
+[status](../STATUS.md).
 
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work

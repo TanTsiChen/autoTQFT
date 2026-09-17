@@ -1005,6 +1005,14 @@ its leakage test. Finite-overlap MES and sweep-stable inaccurate low-bond
 trials remain explicit. These are developer qualification results, not a new
 autonomous research episode or thermodynamic phase conclusion.
 
+The [native/job cost correction](docs/reports/numerical-native-job-cost-2026-09-17.md)
+repairs the observed chi=64 non-mixer DMRG underestimate and exposes complete
+C-job costs separately from method storage. Native replay tensors are
+bit-identical; two actual retained-state jobs fit the corrected estimates,
+and 48 native plus 205 public/history/execution tests pass. The subsequent
+four-model Hu autonomy qualification is in progress; stable-version acceptance
+and shared receiving are not inferred from these cost checks.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

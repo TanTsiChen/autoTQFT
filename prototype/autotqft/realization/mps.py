@@ -339,9 +339,16 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
     for i in range(len(dimensions)-1):
         left, right = bonds[i]*dimensions[i], dimensions[i+1]*bonds[i+2]
         n, rank = left*right, min(left, right)
-        # Uncombined and combined native matvecs retain one/two such intermediates;
-        # the mixer additionally keeps a conjugate. Count their largest phase.
-        contraction = 3*item*n*max(mpo_bonds[i:i+3])
+        # The native matvec contracts a theta-sized array with one MPO leg.
+        # Besides the contraction inputs/output, transposed charge blocks are
+        # packed into contiguous BLAS operands. Reserve both packed operands:
+        # their released allocations can remain resident across contractions
+        # with different shapes. A three-buffer count alone underestimated an
+        # actual non-mixer sweep. Keep this dimension-dependent reserve separate
+        # from the runtime and general allocator allowances.
+        intermediate = item*n*max(mpo_bonds[i:i+3])
+        packing = 2*intermediate
+        contraction = 3*intermediate+packing
         heff = (item*(left*left+right*right)*mpo_bonds[i+1]
                 if options.get('combine', False) or mixer else 0)
         lanczos = (item*(min(steps, cache)+5)*n + 8*(steps*steps+(steps+1)**2) + contraction
@@ -368,6 +375,8 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         projection = (4*item*n*len(orthogonal_to) + reference_theta +
                       (4*item*dense_n*dense_n if orthogonal_to else 0))
         local.append({'sites': [i, i+1], 'dimension_upper_bound': n,
+            'contraction_intermediate_bytes': intermediate,
+            'contraction_packing_reserve_bytes': packing,
             'effective_action_bytes': heff, 'lanczos_bytes': lanczos,
             'dense_local_bytes': dense, 'decomposition_bytes': decomposition,
             'orthogonal_projection_bytes': projection,

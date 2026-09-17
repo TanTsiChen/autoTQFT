@@ -625,6 +625,12 @@ candidate gets its required complete C4/C5 checks. One N check can serve the
 same exact N group within that operation; this is not a persistent proof cache.
 A poisoned batch cannot return a successful prefix. Persistence is execution
 reuse, not algorithmic independence.
+Both one-shot and persistent native verification resolve their executable,
+project and compatible package image through `backends.julia_process`.
+The selected complete R4 verification comparison retains the persistent
+protocol on measured whole-workload cost; automatic per-batch selection is
+not a universal replacement for a warm native worker. This does not change
+attempt lifetime, mathematical domains or recorded-result interpretation.
 
 `identity.spine` owns canonical N, its full automorphism group, invertible
 objects, adjoint structure and universal grading. These do not supply F/R,

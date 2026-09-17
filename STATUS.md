@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **546 executable files /247,328 lines**:
-166 live-core /63,275, 379 claim-scoped /183,936 and one historical /117.
+The last qualified source has **546 executable files /247,325 lines**:
+166 live-core /63,275, 379 claim-scoped /183,933 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -85,6 +85,17 @@ returned F/opened R batches and selected SP2 kernels; aggregate whole cost is
 257.177 /178.340 seconds in the paired observation. Native fallback is not
 uniformly faster. Explicit persistent native protocols remain distinct.
 This is not whole-project Julia removal.
+
+The complete 38-parent/119-child verifier comparison rules out replacing the
+persistent native protocol with ordinary automatic batches: all 157 proofs
+agree, but complete costs are 28.4–30.2 versus 157.3–161.6 seconds. The
+persistent worker now uses the existing configured Julia command owner,
+including its compatible package image. The same full workload takes
+22.0 seconds in both new observations, with unchanged mathematical output.
+Complete error-path, causal, original-read and G0/G1 qualification passes at
+`630761c8`, committed as `c76207fc`; its worker/watcher is closed. This removes
+three net source lines, not a whole protocol or material P1-R scope. See the
+[complete verifier comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-verifier-routing-and-configured-command-owner-2026-09-17).
 
 Current local/API proposal transport and the named `symmetry` program reach
 the existing A1/SO(5)₂ owners without fixed S1 prompt/response/hash machinery.

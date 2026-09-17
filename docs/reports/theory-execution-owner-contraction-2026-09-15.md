@@ -2497,3 +2497,70 @@ must still be reviewed as a unit, preserving generic completion, full
 coverage/quotient, exact F-to-R binding and original reads. A smaller count
 alone cannot justify deleting its distinct scientific obligations; conversely,
 historical readers do not automatically justify keeping obsolete producers.
+
+## Complete verifier routing and configured command owner (2026-09-17)
+
+Baseline `0a74415e`; whole execution comparison in
+`WORK/theory-complete-verifier-cutover-dW4F5NPo`. The workload contains all
+38 selected F parents and 119 R children of the closed R4 reference, with
+18 empty R-return groups still in its accounting. An empty group causes no
+C5 call and grants no emptiness verdict. This is neither new enumeration
+nor a replay of all 71 N/F presentations or the coverage proof.
+
+For every parent and child, the comparison retains its full mathematical
+kernel, subject and predicate/outcome signature: 157 proofs /243,199 bytes
+are identical across four complete passes. All 195 original files remain
+unchanged. Execution-specific receipt/provenance bytes are not asserted equal.
+
+| Complete execution mode | First observation | Second observation |
+| --- | ---: | ---: |
+| Persistent native verifier | 28.372 s | 30.190 s |
+| Ordinary automatic batches | 157.256 s | 161.551 s |
+
+The run order is persistent, automatic, automatic, persistent, including
+setup and close in every observation. The ordinary selector can use Python
+for 15 of the 38 F inputs and 77 of the 119 R inputs, but a batch containing
+an unselected field still needs native arithmetic. Repeated native launches
+make direct replacement slower here. The proposed persistent-protocol
+retirement is rejected; these results do not imply that Python is generally
+slower or that other consumers should force native execution.
+
+The callsite review finds a separate duplication: ordinary verification and
+runtime observation already use `backends.julia_process`, while the persistent
+worker builds its command manually and omits the selected package image.
+The worker now uses that same existing configured command owner. No new
+transport, process lifetime, mathematical algorithm, profile or saved proof
+cache is introduced. Incompatible or absent images retain the owner's plain
+Julia fallback; process-configuration controls cover both cases.
+
+Candidate `630761c8`, committed as `c76207fc`, is qualified in
+`WORK/theory-verifier-command-owner-3Te9J4pH`. The compatible configured image
+is selected. Two complete persistent runs preserve the original 243,199 bytes
+and all input files, in **21.957 and 21.995 seconds**. Setup returns in
+4.633/4.479 seconds; measured full cost is about 25% below the mean baseline
+persistent cost. This is a small two-observation workload result, not a
+general speedup or a changed scientific denominator.
+
+Complete one-shot/persistent adverse controls pass in 90.27 seconds, including
+scalar and matrix predicates, invalid items, exact parent binding, worker
+poisoning and observer failure. The persistent causal path passes in 41.36
+seconds. All sixteen original low-rank/R4 projections remain byte-identical
+in 25.28 seconds, with the original 266 low-rank and 15,974 R4 files unchanged.
+G0/G1 passes in **309.18 seconds**, peak RSS **2,686,713,856 bytes**, zero swaps.
+Both edited source files match the frozen qualification; compute exits zero,
+and compute plus its passive watcher are closed.
+
+Net physical contraction is **three lines, no files**: **546 /247,325**,
+166 live /63,275, 379 claim-scoped /183,933, one historical /117. Self-review
+keeps the measured persistent capability and rejects claiming substantial
+P1-R progress from this caller repair. The next selected contraction review
+is the complete native identity-domain consumer: its generic mutable registry
+API repeatedly validates the table, whereas actual scalar/refinement callers
+use bound tables. Any retirement must preserve both bound data artifacts,
+every identity preimage and original refinement read, and the independent
+native mathematics. This is a separate, not-yet-qualified unit, not permission
+to remove a registry or an independence check mechanically.
+
+Broader proposer usefulness, whole P1-R and separate downstream receiving
+remain open. No model question, R4 enumeration, completed DB, other worktree
+or remote state is changed by this unit.

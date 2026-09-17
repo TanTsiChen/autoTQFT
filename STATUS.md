@@ -1164,6 +1164,11 @@ Old archives now load each diagnostic entry through the native reader with
 a bounded handle-memo lifetime; the original long archive and full comparison
 peak at 473.334 MB. Complete records, tensors and original bytes are preserved.
 Method estimates and aggregate driver/history costs retain distinct scopes.
+The [retained-MPS load repair](docs/reports/numerical-retained-mps-load-memory-2026-09-17.md)
+counts native site operators from HDF5 metadata before single or simultaneous
+state loading. Existing archives remain unchanged; 215 affected native,
+public-entry, execution and history tests pass. This closes issue #47's
+implementation scope; remote publication and merge are tracked by its PR.
 
 One actual numerical-role episode reuses four completed runs and chooses six
 measurements, correctly distinguishing single-state precision, candidate-pair

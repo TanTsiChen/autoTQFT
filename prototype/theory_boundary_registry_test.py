@@ -2,8 +2,8 @@
 
 This does not prove that an arbitrary new numeric literal is harmless.  It
 does make the repository's explicit theory-control surfaces closed-world:
-every AUTOTQFT token in the production Julia core, governed strata driver,
-profiler, or witness replay must be classified either as an input control or
+every AUTOTQFT token in the production Julia core, retained campaign runners,
+or witness replay must be classified either as an input control or
 as a non-input output-protocol marker, and every boundary-like Python
 command-line option must acquire one semantic classification before the
 focused suites can pass.  In particular, adding progress telemetry must not
@@ -103,7 +103,6 @@ CRITICAL_ENTRIES = {
     "coefficient_field_route_conductor": "lossless_route_switch",
     "external_numeric_minpoly_recognition_windows": "diagnostic_scope",
     "finite_external_convention_variant_sweep": "diagnostic_scope",
-    "legacy_python_solver_oracle_scope": "diagnostic_scope",
     "nocat_content_replay_and_remint_boundary": "capability_boundary",
     "legacy_kb_positive_authority_and_spine_routing_boundary":
         "capability_boundary",
@@ -227,6 +226,9 @@ def main():
             relative = source_token["path"]
             token = source_token["token"]
             assert relative in location_set, (entry_id, relative)
+            # Document locations remain reviewed references. Their wording is
+            # not an executable control or evidence of scientific semantics.
+            assert not relative.endswith(".md"), (entry_id, relative)
             assert isinstance(token, str) and token
             content = open(_repo_path(relative), encoding="utf-8").read()
             assert token in content, (entry_id, relative, token)
@@ -360,11 +362,9 @@ def main():
         content = open(path, encoding="utf-8").read()
         assert not AMBIGUOUS_PUBLIC_BOUND.search(content), relative
 
-    # Profiling knobs must not leak into the production runner/core or the
-    # governed positive-strata executable.
+    # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [
         os.path.join(REPO, "prototype", "jl", "ring_runner.jl"),
-        os.path.join(REPO, "prototype", "jl", "s2_certify.jl"),
         *glob.glob(os.path.join(REPO, "prototype", "jl", "src", "*.jl")),
     ]
     production_text = "\n".join(
@@ -373,14 +373,14 @@ def main():
 
     # Historical semantic truncations have dedicated negative guards.
     gh_text = open(
-        os.path.join(HERE, "db_gannonhoehn.py"),
+        os.path.join(HERE, "gh_s_level.py"),
         encoding="utf-8").read()
     assert "MAX_MATCHINGS" not in gh_text
-    solve_text = open(
-        os.path.join(HERE, "jl", "src", "Solve.jl"),
+    coefficient_text = open(
+        os.path.join(HERE, "jl", "src", "CoefficientFields.jl"),
         encoding="utf-8").read()
-    assert "function primitive_coefficient_home(values;" in solve_text
-    assert "routing preference only" in solve_text
+    assert "function primitive_coefficient_home(values;" in coefficient_text
+    assert "routing preference only" in coefficient_text
     recognition_text = open(
         os.path.join(HERE, "db_numeric_categories.py"),
         encoding="utf-8").read()

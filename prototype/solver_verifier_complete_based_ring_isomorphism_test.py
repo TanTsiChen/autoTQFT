@@ -4,7 +4,7 @@
 import copy
 import itertools
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
 

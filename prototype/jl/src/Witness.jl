@@ -22,6 +22,7 @@ module Witness
 
 import Singular, Nemo, JSON, SHA
 import ..Solve
+import ..Solve: CoefficientFields
 using ..SparsePolys
 
 const GENERATOR_CORE_THRESHOLD = 4096
@@ -88,7 +89,7 @@ function gens_sha(gens_sp; encoding = "dense_exponents@v1")
                           lt = (a, b) -> mono_lt(:lex, a[1], b[1]))
             put("T$(length(terms))\n")
             for (e, c) in terms
-                cs = Solve._cjson(_ser_c(c))
+                cs = Solve.canonical_json(_ser_c(c))
                 put("C$(ncodeunits(cs)):")
                 put(cs)
                 pairs = [(i, k) for (i, k) in enumerate(e) if k != 0]
@@ -108,7 +109,7 @@ function gens_sha(gens_sp; encoding = "dense_exponents@v1")
     else
         error("unsupported generator-hash encoding")
     end
-    SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
 end
 
 """Hash Singular generators in the canonical sparse byte stream without materializing SPolys.
@@ -136,7 +137,7 @@ function singular_gens_sha(gens, conv; encoding = "sparse_stream@v1")
         sort!(terms; lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (m, c) in terms
-            cs = Solve._cjson(_ser_c(c))
+            cs = Solve.canonical_json(_ser_c(c))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(m))")
@@ -250,7 +251,7 @@ function file_sha256(path)
 end
 
 function _write(path, doc)
-    open(path, "w") do fh; write(fh, Solve._cjson(doc)); end
+    open(path, "w") do fh; write(fh, Solve.canonical_json(doc)); end
     Dict{String,Any}("file" => basename(path), "kind" => doc["claim"]["kind"],
                      "sha256" => file_sha256(path))
 end
@@ -2056,7 +2057,7 @@ function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
                               core_progress = nothing)
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
-    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    tsha = SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
     context = Dict{String,Any}(
         "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
         "kept_indices" => collect(Int, kept),
@@ -2104,7 +2105,7 @@ function _toric_sparse_generators_sha(generators)
         for (term_index, (monomial, coefficient)) in enumerate(terms)
             term_index == 1 || put(",")
             put("[")
-            put(Solve._cjson(_ser_c(coefficient)))
+            put(Solve.canonical_json(_ser_c(coefficient)))
             put(",[")
             for (pair_index, (variable, exponent)) in enumerate(monomial)
                 pair_index == 1 || put(",")
@@ -2140,7 +2141,7 @@ function _toric_sparse_stream_generators_sha(generators)
             lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (monomial, coefficient) in terms
-            cs = Solve._cjson(_ser_c(coefficient))
+            cs = Solve.canonical_json(_ser_c(coefficient))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(monomial))")
@@ -2757,7 +2758,7 @@ function emit_toric_branch_empty(
             "expression" => ser_trace_poly(expression))
         for (i, expression) in trace]
     trace_sha = SHA.bytes2hex(
-        SHA.sha256(Solve._cjson(rows)))
+        SHA.sha256(Solve.canonical_json(rows)))
     explicit_complement = !isempty(gauge_complement)
     context = Dict{String,Any}(
         "system" => "pentagon_toric_full_determinant",
@@ -2826,7 +2827,7 @@ function _localized_rabinowitsch_context(
         error("unsupported localized-generator normalization")
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
-    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    tsha = SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows)))
     explicit = gauge_complement !== nothing && !isempty(gauge_complement)
     context = Dict{String,Any}(
         "gauge_mode" => explicit ? "c4_m1_complement" :
@@ -2859,6 +2860,7 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
                              reduced_nvars::Int, localization_factor_count::Int,
                              anchor::Bool, gauge_complement = nothing,
                              generator_normalization::String = "none@v1",
+                             quotient_reductions = Any[], basis = nothing,
                              progress = nothing)
     context = _localized_rabinowitsch_context(
         trace, kept, trace_units;
@@ -2869,10 +2871,21 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
         anchor = anchor,
         gauge_complement = gauge_complement,
         generator_normalization = generator_normalization)
+    _record_quotient_reductions!(context, quotient_reductions)
     emit_gb(
         path, R, gens, claim; ordering = :degrevlex,
         system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
-        context_extra = context, progress = progress)
+        context_extra = context, basis = basis, progress = progress)
+end
+
+function _record_quotient_reductions!(context, reductions)
+    # Replay derives units, full ideals and inverse equations independently.
+    isempty(reductions) || (context["quotient_reductions"] = [Dict{String,Any}(
+        "kept_indices" => collect(Int, reduction.kept),
+        "trace" => [Dict{String,Any}(
+            "variable" => i, "expression" => ser_trace_poly(q))
+            for (i, q) in reduction.trace]) for reduction in reductions])
+    context
 end
 
 """Emit an EMPTY witness for the complete all-M1 Rabinowitsch presentation.
@@ -2888,6 +2901,7 @@ function emit_localized_rabinowitsch_empty(
         reduced_nvars::Int, localization_factor_count::Int,
         anchor::Bool, gauge_complement = nothing,
         generator_normalization::String = "none@v1",
+        stratum_pivot = nothing, quotient_reductions = Any[],
         degBound = nothing,
         generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
         generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
@@ -2903,10 +2917,19 @@ function emit_localized_rabinowitsch_empty(
         anchor = anchor,
         gauge_complement = gauge_complement,
         generator_normalization = generator_normalization)
+    system = "pentagon_localized_rabinowitsch"
+    if stratum_pivot !== nothing
+        gauge_complement !== nothing &&
+            stratum_pivot in gauge_complement || error("invalid localized stratum scope")
+        system = "strata"
+        context["gauge_mode"] = "m1_basis"
+        context["pivot_index"] = Int(stratum_pivot)
+    end
+    _record_quotient_reductions!(context, quotient_reductions)
     emit_empty(
         path, R, gens;
         bub = one(R), smax = 0,
-        system = "pentagon_localized_rabinowitsch",
+        system = system,
         gauge_fixed = gauge_fixed,
         degBound = degBound,
         generator_core_strategy = generator_core_strategy,
@@ -2972,11 +2995,11 @@ function _hexagon_sparse(labels, unit, Nd, Ftab;
         Ftab[key] for key in sort!(collect(keys(Ftab)))]
     home =
         field_descriptor === nothing ?
-        Solve.coefficient_home(
+        CoefficientFields.coefficient_home(
             field_values;
             cyclotomic_route_max_conductor =
                 cyclotomic_route_max_conductor) :
-        Solve.coefficient_home_from_descriptor(
+        CoefficientFields.coefficient_home_from_descriptor(
             field_values, field_descriptor)
     K = home.field
     val2K = home.val2field
@@ -3161,7 +3184,7 @@ function _hexagon_toric_analysis(gens::Vector{SPoly{T}}) where {T}
         for (k, row) in enumerate(rows)]
     rows_sha256 =
         SHA.bytes2hex(SHA.sha256(
-            Solve._cjson(row_document)))
+            Solve.canonical_json(row_document)))
     matrix = _hexagon_character_matrix(rows, nv)
     rank = Int(Nemo.rank(matrix))
 
@@ -3587,7 +3610,8 @@ function trace_form_rank_singular(
         sparse, ordering; progress = progress)
 end
 
-function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) where {T}
+function _replay(doc, gens_sp::Vector{SPoly{T}}, K;
+                 expected_bub = nothing, progress = nothing) where {T}
     nv = Int(doc["nvars"])
     ord = Symbol(doc["ordering"])
     checks = Dict{String,Any}()
@@ -3625,7 +3649,12 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
     # fields with a compatible shape.
     claim_kind == "vdim" || return out(false)
     G = [parse_poly(v, nv, K) for v in doc["G"]]
+    if length(doc["cofactors"]) != length(G)
+        checks["cofactor_identities"] = false
+        return out(false)
+    end
     ok = true
+    _emit_progress(progress, "cofactors_start", (completed = 0, total = length(G),))
     for (j, row) in enumerate(doc["cofactors"])            # 1. G subset I
         acc = spzero(T, nv)
         for (k, v) in row
@@ -3635,14 +3664,29 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
             ok = false
             break
         end
+        _emit_progress(progress, "cofactors_progress", (completed = j, total = length(G),))
     end
     checks["cofactor_identities"] = ok
+    _emit_progress(progress, ok ? "cofactors_returned" : "cofactors_failed", (total = length(G),))
     ok || return out(false)
-    checks["membership_reductions"] = all(iszero(reduce_full(f, G, ord)) for f in gens_sp)   # 2. I subset <G>
+    _emit_progress(progress, "membership_start", (completed = 0, total = length(gens_sp),))
+    for (i, f) in enumerate(gens_sp)                      # 2. I subset <G>
+        ok = iszero(reduce_full(f, G, ord))
+        ok || break
+        if i % 128 == 0 || i == length(gens_sp)
+            _emit_progress(progress, "membership_progress", (completed = i, total = length(gens_sp),))
+        end
+    end
+    checks["membership_reductions"] = ok
+    _emit_progress(progress, ok ? "membership_returned" : "membership_failed", (total = length(gens_sp),))
     checks["membership_reductions"] || return out(false)
+    _emit_progress(progress, "buchberger_start", (total = length(G),))
     checks["buchberger"] = buchberger_certified(G, ord)    # 3. G is a Groebner basis
+    _emit_progress(progress, checks["buchberger"] ? "buchberger_returned" : "buchberger_failed", (total = length(G),))
     checks["buchberger"] || return out(false)
+    _emit_progress(progress, "standard_monomials_start", (total = length(G),))
     smc = standard_monomial_count(G, ord)                  # 4. the claim, combinatorially
+    _emit_progress(progress, "standard_monomials_returned", (count = smc,))
     checks["standard_monomials"] = smc
     checks["claim_vdim"] =
         smc !== nothing && smc == Int(claim["vdim"])
@@ -3652,7 +3696,7 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
             get(claim, "point_count_method", nothing) ==
             "trace_form_rank_char0"
         checks["binding_point_count_method"] || return out(false)
-        trace_rank = _trace_form_rank(G, ord)
+        trace_rank = _trace_form_rank(G, ord; progress = progress)
         checks["trace_form_rank"] = trace_rank
         claimed = claim["distinct_points"]
         checks["claim_distinct_points"] =
@@ -3669,7 +3713,7 @@ function _field_of(doc)
         doc, "coeff_field", nothing)
     descriptor === nothing &&
         error("witness has no coefficient-field descriptor")
-    home = Solve.coefficient_home_from_descriptor(
+    home = CoefficientFields.coefficient_home_from_descriptor(
         Nemo.QQBarFieldElem[], descriptor)
     (home.field, home.descriptor)
 end
@@ -3837,7 +3881,7 @@ function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") wher
         terms = sort!(collect(g.terms); lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
         put("T$(length(terms))\n")
         for (m, c) in terms
-            cs = Solve._cjson(_ser_c(c))
+            cs = Solve.canonical_json(_ser_c(c))
             put("C$(ncodeunits(cs)):")
             put(cs)
             put("M$(length(m))")
@@ -4193,6 +4237,81 @@ function _trace_replay_pivot!(
     (pivot_index, normalized, true)
 end
 
+"Replay a whole sparse elimination trace independently, visiting every affected generator."
+function _replay_localized_trace(gens, trace, kept, nv, units; progress = nothing)
+    checks = Dict{String,Any}()
+    out(generators) = (generators = generators, checks = checks)
+    eliminated = first.(trace)
+    checks["binding_kept_indices"] =
+        all(i -> 1 <= i <= nv, eliminated) &&
+        length(unique(eliminated)) == length(eliminated) &&
+        kept == sort!(collect(setdiff(Set(1:nv), Set(eliminated))))
+    checks["binding_kept_indices"] || return out(nothing)
+    checks["binding_trace_denominators"] = all(
+        k >= 0 || j in units for (_, q) in trace for m in keys(q.terms) for (j, k) in m)
+    checks["binding_trace_denominators"] || return out(nothing)
+    # The occurrence index is only an acceleration. Every pivot relation and
+    # affected substitution is checked; this does not call the presolver.
+    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(undef, length(gens))
+    occ = [Set{Int}() for _ in 1:nv]
+    for (gi, g) in enumerate(gens)
+        current[gi] = iszero(g) ? nothing : g
+    end
+    _trace_replay_rebuild_occurrence!(occ, current)
+    steps_ok = true
+    denominator_clear_boundaries = 0
+    started = time_ns()
+    _emit_progress(progress, "trace_start", (completed = 0, total = length(trace),))
+    for (ordinal, (i, q)) in enumerate(trace)
+        all(_lmexp(m, i) == 0 for m in keys(q.terms)) ||
+            (steps_ok = false; break)
+        hit, normalized, normalization_valid =
+            _trace_replay_pivot!(current, occ, i, q, units)
+        normalization_valid || (steps_ok = false; break)
+        normalized && (denominator_clear_boundaries += 1)
+        hit === nothing && (steps_ok = false; break)
+        for v in _dense_vars(current[hit])
+            delete!(occ[v], hit)
+        end
+        current[hit] = nothing
+        for gi in sort!(collect(occ[i]))
+            p = current[gi]
+            p === nothing && continue
+            oldvars = _dense_vars(p)
+            p2 = _lsubst(p, i, q)
+            p2 === nothing && (steps_ok = false; break)
+            newvars = iszero(p2) ? Set{Int}() : _dense_vars(p2)
+            for v in setdiff(oldvars, newvars)
+                delete!(occ[v], gi)
+            end
+            for v in setdiff(newvars, oldvars)
+                push!(occ[v], gi)
+            end
+            current[gi] = iszero(p2) ? nothing : p2
+        end
+        steps_ok || break
+        empty!(occ[i])
+        if ordinal % 32 == 0 || ordinal == length(trace)
+            _emit_progress(progress, "trace_progress", (
+                completed = ordinal, total = length(trace),
+                duration_nanoseconds = time_ns() - started))
+        end
+    end
+    checks["trace_exact"] = steps_ok
+    checks["trace_denominator_clear_boundaries"] = denominator_clear_boundaries
+    _emit_progress(progress, steps_ok ? "trace_returned" : "trace_failed", (
+        total = length(trace), duration_nanoseconds = time_ns() - started))
+    steps_ok || return out(nothing)
+    compact = LPoly{Rational{BigInt}}[]
+    for p in current
+        p === nothing && continue
+        q = _compact(_clear_laurent(p), kept)
+        q === nothing && return out(nothing)
+        iszero(q) || push!(compact, q)
+    end
+    out(compact)
+end
+
 function _l_to_spoly(p::LPoly{T}) where {T}
     d = Dict{Vector{Int},T}()
     for (m, c) in p.terms
@@ -4274,25 +4393,31 @@ end
 The unit-content division can change the sparse-monomial ordering.  Normalize
 against the first term *after* that division, matching the mathematical
 scalar-equivalence relation without sharing the proposer implementation.
+A term-count-dependent Tuple makes Set membership compile a new huge native
+method for each polynomial shape. A complete, delimited string has the same
+exact equality relation without that compilation cost; this is not a hash.
 """
 function _localized_generator_signature(
         p::LPoly{Rational{BigInt}})
     terms = sort!(collect(p.terms); by = term -> term[1])
-    isempty(terms) && return ()
+    isempty(terms) && return ""
     first_coefficient = terms[1][2]
-    Tuple(
-        (
-            Tuple(monomial),
-            numerator(coefficient / first_coefficient),
-            denominator(coefficient / first_coefficient),
-        )
-        for (monomial, coefficient) in terms)
+    output = IOBuffer()
+    for (monomial, coefficient) in terms
+        print(output, length(monomial), ':')
+        for (variable, exponent) in monomial
+            print(output, variable, '^', exponent, ';')
+        end
+        scalar = coefficient / first_coefficient
+        print(output, '=', numerator(scalar), '/', denominator(scalar), '\n')
+    end
+    String(take!(output))
 end
 
 """Replay the exact localized presentation normalization without proposer helpers."""
 function _localized_compact_generators(
         generators, units::Set{Int})
-    seen = Set{Any}()
+    seen = Set{String}()
     out = LPoly{Rational{BigInt}}[]
     for generator in generators
         iszero(generator) && continue
@@ -4305,6 +4430,44 @@ function _localized_compact_generators(
         push!(out, normalized)
     end
     out
+end
+
+"""Rebuild quotient units independently from exact full-ideal relations.
+
+If a variable divides every term except one unit monomial, the relation gives
+its inverse. Precompute those support implications, then close from 1 only.
+The historical binomial-only mode and ordinary polynomial input restrictions
+remain explicit. No proposer-derived unit set or radical certificate is used.
+"""
+function _localized_quotient_units(generators; binomial_only::Bool = true)
+    implications = Tuple{Set{Int},Set{Int}}[]
+    for p in generators
+        all(c != 0 for c in values(p.terms)) || error("zero coefficient")
+        all(i >= 1 && k >= 1 for m in keys(p.terms) for (i, k) in m) ||
+            error("unit replay requires polynomial, not Laurent, generators")
+        (length(p.terms) == 2 || (!binomial_only && length(p.terms) > 2)) || continue
+        supports = [Set(i for (i, _) in m) for m in keys(p.terms)]
+        occurrences = Dict{Int,Tuple{Int,Int}}()
+        for (index, support) in enumerate(supports), variable in support
+            count, index_sum = get(occurrences, variable, (0, 0))
+            occurrences[variable] = (count + 1, index_sum + index)
+        end
+        n = length(supports)
+        for (variable, (count, index_sum)) in occurrences
+            count == n - 1 || continue
+            missing = n * (n + 1) ÷ 2 - index_sum
+            push!(implications, (supports[missing], Set([variable])))
+        end
+    end
+    known = Set{Int}()
+    while true
+        inferred = copy(known)
+        for (premise, conclusion) in implications
+            issubset(premise, known) && union!(inferred, conclusion)
+        end
+        inferred == known && return known
+        known = inferred
+    end
 end
 
 """Independent reconstruction of the final all-M1 nonvanishing factors.
@@ -4386,6 +4549,43 @@ function _localized_vdim_generators(compact, conditions, reduced_nvars::Int, anc
     end
     anchor && push!(gens, _lvar(total_nvars, total_nvars, one(T)))
     gens
+end
+
+"Reconstruct successive isomorphic quotient presentations, including nilpotents and all inverses."
+function _replay_quotient_reductions(gens, nv, rounds; progress = nothing)
+    checks = Any[]
+    out(ok) = (replayed = ok, generators = gens, nvars = nv, checks = checks)
+    for (ordinal, row) in enumerate(rounds)
+        _emit_progress(progress, "quotient_start", (
+            completed = ordinal - 1, total = length(rounds), input_count = length(gens),
+            original_variables = nv))
+        trace, kept = try
+            ([(Int(r["variable"]), _parse_ltrace_poly(
+                r["expression"], nv, "sparse_monomials@v1")) for r in row["trace"]],
+             Int.(row["kept_indices"]))
+        catch
+            push!(checks, Dict("binding_quotient_trace" => false))
+            return out(false)
+        end
+        units = _localized_quotient_units(gens; binomial_only = false)
+        replay = _replay_localized_trace(gens, trace, kept, nv, units; progress = progress)
+        push!(checks, replay.checks)
+        replay.generators === nothing && return out(false)
+        compact_units = Set(j for (j, i) in enumerate(kept) if i in units)
+        compact = _localized_compact_generators(replay.generators, compact_units)
+        # Transport ALL independently proved units, not just denominators
+        # appearing in a stored trace. Dropping one could add zero components.
+        conditions = _localized_m1_conditions(trace, kept, nv, units)
+        anchor = isempty(kept) && isempty(conditions)
+        gens = _localized_vdim_generators(compact, conditions, length(kept), anchor)
+        gens = _localized_compact_generators(gens,
+            _localized_quotient_units(gens; binomial_only = false))
+        nv = length(kept) + length(conditions) + (anchor ? 1 : 0)
+        _emit_progress(progress, "quotient_returned", (
+            completed = ordinal, total = length(rounds), input_count = length(gens),
+            retained_variables = nv))
+    end
+    out(true)
 end
 
 function _lpoly_to_presolve(p::LPoly{Rational{BigInt}})
@@ -4668,7 +4868,7 @@ function _replay_toric_branch_pentagon(
 
     rows = get(ctx, "trace", Any[])
     checks["binding_trace_sha256"] =
-        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) ==
+        SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows))) ==
         get(ctx, "trace_sha256", "")
     checks["binding_trace_encoding"] =
         get(ctx, "trace_encoding", "") ==
@@ -4911,8 +5111,8 @@ function _replay_toric_branch_pentagon(
         core, (determinants = determinant_data,))
     recomputed = _toric_analysis_document(analysis)
     checks["binding_analysis"] =
-        Solve._cjson(recomputed) ==
-        Solve._cjson(get(doc, "analysis", Dict()))
+        Solve.canonical_json(recomputed) ==
+        Solve.canonical_json(get(doc, "analysis", Dict()))
     checks["binding_analysis"] || return out(false)
     report("analysis_binding_done")
     branches = analysis.branches
@@ -4974,17 +5174,19 @@ function _replay_toric_branch_pentagon(
     out(checks["all_branches_closed"])
 end
 
-function _replay_localized_pentagon(doc, labels, unit, Nc)
+function _replay_localized_pentagon(doc, labels, unit, Nc; progress = nothing)
     ctx = doc["context"]
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
     system = String(get(ctx, "system", ""))
+    localized_stratum = system == "strata" &&
+        get(ctx, "localization_model", "") == "rabinowitsch_factors@v1"
     localized_rabinowitsch =
-        system in (
+        localized_stratum || system in (
             "pentagon_localized_vdim",
             "pentagon_localized_rabinowitsch")
     checks["binding_localized_system"] =
-        system in (
+        localized_stratum || system in (
             "pentagon_localized",
             "pentagon_localized_vdim",
             "pentagon_localized_rabinowitsch")
@@ -4997,9 +5199,28 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     catch
         Int[]
     end
-    keys, nv, _, _, gens = _pentagon_laurent(
+    _emit_progress(progress, "original_generators_start", (;))
+    started = time_ns()
+    keys, nv, vars, _, gens = _pentagon_laurent(
         labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode,
         gauge_complement = gauge_complement)
+    if localized_stratum
+        checks["binding_stratum_scope"] = try
+            Solve.c4_gauge_basis(keys, labels, unit, Nc, gauge_complement)
+            # _pentagon_laurent already binds gauge_fixed to the actual basis,
+            # including a valid empty M1 basis. Never invent a gauge equation.
+            gauge_mode == "m1_basis" &&
+                get(doc["claim"], "kind", "") == "empty" &&
+                Int(ctx["pivot_index"]) in gauge_complement
+        catch
+            false
+        end
+        checks["binding_stratum_scope"] || return out(false)
+        push!(gens, vars[Int(ctx["pivot_index"])])
+    end
+    _emit_progress(progress, "original_generators_returned", (
+        completed = length(gens), total = length(gens), original_variables = nv,
+        duration_nanoseconds = time_ns() - started))
     checks["binding_gauge_basis"] =
         gauge_mode != "c4_m1_complement" || !isempty(gauge_complement)
     checks["binding_gauge_basis"] || return out(false)
@@ -5011,7 +5232,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
 
     rows = ctx["trace"]
     checks["binding_trace_sha256"] =
-        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) == ctx["trace_sha256"]
+        SHA.bytes2hex(SHA.sha256(Solve.canonical_json(rows))) == ctx["trace_sha256"]
     checks["binding_trace_sha256"] || return out(false)
     encoding = get(ctx, "trace_encoding", "dense_exponents@v1")
     checks["binding_trace_encoding"] =
@@ -5019,96 +5240,16 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     checks["binding_trace_encoding"] || return out(false)
     trace = [(Int(r["variable"]),
               _parse_ltrace_poly(r["expression"], nv, encoding)) for r in rows]
-    eliminated = [i for (i, _) in trace]
     kept = Int.(ctx["kept_indices"])
-    checks["binding_kept_indices"] =
-        (length(unique(eliminated)) == length(eliminated) &&
-         kept == sort!(collect(setdiff(Set(1:nv), Set(eliminated)))))
-    checks["binding_kept_indices"] || return out(false)
 
     units = Set(Int.(ctx["unit_indices"]))
     mathematical_units = Solve.m1_unit_keys(keys)
     checks["binding_m1_units"] = issubset(units, mathematical_units)
     checks["binding_m1_units"] || return out(false)
-    # Every Laurent denominator in the stored trace must be an independently known M1 unit.
-    denoms_ok = true
-    for (_, q) in trace, m in Base.keys(q.terms), (j, k) in m
-        if k < 0 && !(j in units)
-            denoms_ok = false
-            break
-        end
-    end
-    checks["binding_trace_denominators"] = denoms_ok
-    checks["binding_trace_denominators"] || return out(false)
-
-    # Independent occurrence index for exact trace replay.  The old checker scanned and
-    # substituted the entire system at every elimination (R5_010: about 732 x 24k dense
-    # polynomial visits).  Only generators containing x_i can justify or change at step i.
-    # This is an implementation acceleration, not a trusted premise: every candidate pivot
-    # and every affected substitution is still recomputed by the replay code below.
-    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(undef, length(gens))
-    occ = [Set{Int}() for _ in 1:nv]
-    for (gi, g) in enumerate(gens)
-        if iszero(g)
-            current[gi] = nothing
-        else
-            current[gi] = g
-            for v in _dense_vars(g)
-                push!(occ[v], gi)
-            end
-        end
-    end
-    steps_ok = true
-    denominator_clear_boundaries = 0
-    for (i, q) in trace
-        (1 <= i <= nv && all(_lmexp(m, i) == 0 for m in Base.keys(q.terms))) ||
-            (steps_ok = false; break)
-        hit, normalized, normalization_valid =
-            _trace_replay_pivot!(current, occ, i, q, units)
-        normalization_valid || (steps_ok = false; break)
-        normalized && (denominator_clear_boundaries += 1)
-        if hit === nothing
-            steps_ok = false
-            break
-        end
-        pivot = current[hit]
-        for v in _dense_vars(pivot)
-            delete!(occ[v], hit)
-        end
-        current[hit] = nothing
-        for gi in sort!(collect(occ[i]))
-            p = current[gi]
-            p === nothing && continue
-            oldvars = _dense_vars(p)
-            p2 = _lsubst(p, i, q)
-            if p2 === nothing
-                steps_ok = false
-                break
-            end
-            newvars = iszero(p2) ? Set{Int}() : _dense_vars(p2)
-            for v in setdiff(oldvars, newvars)
-                delete!(occ[v], gi)
-            end
-            for v in setdiff(newvars, oldvars)
-                push!(occ[v], gi)
-            end
-            current[gi] = iszero(p2) ? nothing : p2
-        end
-        steps_ok || break
-        empty!(occ[i])
-    end
-    checks["trace_exact"] = steps_ok
-    checks["trace_denominator_clear_boundaries"] =
-        denominator_clear_boundaries
-    steps_ok || return out(false)
-
-    compact = LPoly{Rational{BigInt}}[]
-    for p in current
-        p === nothing && continue
-        q = _compact(_clear_laurent(p), kept)
-        q === nothing && return out(false)
-        iszero(q) || push!(compact, q)
-    end
+    trace_replay = _replay_localized_trace(gens, trace, kept, nv, units; progress = progress)
+    merge!(checks, trace_replay.checks)
+    trace_replay.generators === nothing && return out(false)
+    compact = trace_replay.generators
     generator_normalization = String(get(
         ctx, "generator_normalization", "none@v1"))
     checks["binding_generator_normalization"] =
@@ -5117,8 +5258,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         (localized_rabinowitsch ||
          generator_normalization == "none@v1")
     checks["binding_generator_normalization"] || return out(false)
-    if generator_normalization ==
-       "m1_unit_content_scalar_dedup@v1"
+    if generator_normalization != "none@v1"
         compact_units = Set(
             compact_index
             for (compact_index, original_index) in enumerate(kept)
@@ -5155,11 +5295,36 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
             anchor == (reduced_nv == 0 && factor_count == 0)
         checks["binding_zero_dimensional_anchor"] || return out(false)
         total_nvars = reduced_nv + factor_count + (anchor ? 1 : 0)
-        checks["binding_total_nvars"] = Int(doc["nvars"]) == total_nvars
-        checks["binding_total_nvars"] || return out(false)
         proof_gens = _localized_vdim_generators(
             compact, conditions, reduced_nv, anchor)
-        rep = _replay(doc, [_l_to_spoly(p) for p in proof_gens], nothing)
+        if generator_normalization in ("binomial_unit_content_scalar_dedup@v1",
+                                       "polynomial_unit_content_scalar_dedup@v1")
+            proof_gens = _localized_compact_generators(
+                proof_gens, _localized_quotient_units(proof_gens;
+                    binomial_only = generator_normalization ==
+                        "binomial_unit_content_scalar_dedup@v1"))
+        end
+        if haskey(ctx, "quotient_reductions")
+            rounds = ctx["quotient_reductions"]
+            checks["binding_quotient_scope"] =
+                (system == "pentagon_localized_vdim" || localized_stratum) &&
+                rounds isa AbstractVector
+            checks["binding_quotient_scope"] || return out(false)
+            quotient = _replay_quotient_reductions(
+                proof_gens, total_nvars, rounds; progress = progress)
+            checks["quotient_reductions"] = quotient.checks
+            quotient.replayed || return out(false)
+            proof_gens, total_nvars = quotient.generators, quotient.nvars
+        end
+        checks["binding_total_nvars"] = Int(doc["nvars"]) == total_nvars
+        checks["binding_total_nvars"] || return out(false)
+        _emit_progress(progress, "groebner_start", (
+            completed = 0, total = length(proof_gens),))
+        basis_started = time_ns()
+        rep = _replay(doc, [_l_to_spoly(p) for p in proof_gens], nothing; progress = progress)
+        _emit_progress(progress, rep["replayed"] ? "groebner_returned" : "groebner_failed", (
+            completed = length(proof_gens), total = length(proof_gens),
+            duration_nanoseconds = time_ns() - basis_started))
         merge!(checks, rep["checks"])
         return Dict{String,Any}(
             "replayed" => Bool(rep["replayed"]), "checks" => checks)
@@ -5287,7 +5452,8 @@ witness still checks its own full generator hash and cofactor identity; sharing 
 base system only removes repeated parsing and allocation."""
 function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc)
     docs = [JSON.parsefile(path) for path in paths]
-    all(get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
+    all(get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1" &&
+        !haskey(doc["context"], "localization_model")
         for doc in docs) ||
         return [replay_pentagon(path, labels, unit, Nc) for path in paths]
     _replay_strata_laurent_docs(docs, labels, unit, Nc)
@@ -5465,6 +5631,9 @@ function replay_pentagon(
         progress = (_event, _details) -> nothing)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
+    if get(ctx, "system", "") == "strata" && haskey(ctx, "localization_model")
+        return _replay_localized_pentagon(doc, labels, unit, Nc; progress = progress)
+    end
     get(ctx, "system", "") ==
         "pentagon_full_ideal_chart" &&
         return _replay_full_ideal_chart(
@@ -5476,7 +5645,7 @@ function replay_pentagon(
             "pentagon_localized",
             "pentagon_localized_vdim",
             "pentagon_localized_rabinowitsch") &&
-        return _replay_localized_pentagon(doc, labels, unit, Nc)
+        return _replay_localized_pentagon(doc, labels, unit, Nc; progress = progress)
     if get(ctx, "system", "") in ("strata", "strata_product") &&
        get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
         return _replay_strata_laurent_docs([doc], labels, unit, Nc)[1]
@@ -5687,7 +5856,7 @@ function _replay_hexagon_toric(doc, gens)
             for (k, row) in enumerate(rows)]
         rows_sha256 =
             SHA.bytes2hex(SHA.sha256(
-                Solve._cjson(row_document)))
+                Solve.canonical_json(row_document)))
         matrix = _hexagon_character_matrix(rows, nv)
         rank = Int(Nemo.rank(matrix))
         relation_rank = length(rows) - rank

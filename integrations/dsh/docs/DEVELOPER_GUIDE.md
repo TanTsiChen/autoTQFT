@@ -1,0 +1,393 @@
+# Developer guide: autoTQFT on DeepSeek Harness
+
+This guide explains how the integration is built so that a reviewer can
+trace one candidate from the model's tool call through the worker to the
+evidence owner and back into the run manifest, and so that a developer can
+add a program or change a plugin without breaking a contract. Requirements
+are in [PRD.md](PRD.md), decisions in [DECISIONS.md](DECISIONS.md),
+operation in [OPERATOR_GUIDE.md](OPERATOR_GUIDE.md), and dsh facts in the
+project skill `.agents/skills/deepseek-harness/`.
+
+## 1. Layout
+
+```text
+integrations/dsh/
+  package.json, pnpm-workspace.yaml, tsconfig*.json, vitest.config.ts
+  packages/bundle/                @autotqft/dsh-bundle (one npm package, subpath exports)
+    cordis.patch.yml              bundle patch: persona, disabled base rows, inserted autotqft rows
+    src/protocol.ts               shared vocabulary (authority literal, verb roles, tool naming)
+    src/worker.ts                 ctx.autotqftWorker: Python worker bridge (spawn, JSON-RPC, log, lifetime)
+    src/tools.ts                  one defineTool per served verb + autotqft_list_programs
+    src/policy.ts                 restrict/guard/pre-execute firewall, budget, canary
+    src/accounting.ts             session and tool-result ledger
+    src/run-startup.ts            command line for the accounted surface
+    src/run-surface.ts            the accounted one-shot surface and the run manifest
+    src/web-workspace.ts          pre-registers the scratch workspace on the browser surface
+    src/launch.ts                 the launcher (profile install, settings, run root, exec dsh)
+    src/codex-home-auth.ts        optional read-only local Codex credential source; no model tools
+    tests/                        vitest: policy/tools, drift, version pin, fake worker
+  profiles/
+    autotqft-run.cordis.patch.yml    profile patch for accounted runs
+    autotqft-web.cordis.patch.yml    profile patch for the browser surface
+    autotqft-lattice.cordis.patch.yml  fresh lattice proposer role
+    codex-home-auth.cordis.patch.yml  optional native Codex auth overlay
+    agent-presets/autotqft/          the browser session's agent preset (persona, skills, todo)
+  contracts/                      autotqft-program@v1, autotqft-dsh-run@v1 (+ examples)
+  programs/lattice-proposal/       lattice manifest, outside the category union
+  programs/numerical-study/        separate numerical manifest and capability
+  programs/target-comparison/      separate frozen-evidence comparison manifest
+  e2e/dsh_e2e.py                  interactive end-to-end driver
+  docs/                           PRD, decisions, guides
+prototype/autotqft/
+  dshworker.py                    the worker (live-core)
+  search/programs/                program registry, manifests, verbs, validate, retained inventory
+  realization/lattice_task.py     public-reader research input snapshots
+  realization/lattice_program.py scoped draft/check/submit/feedback tools
+  realization/comparison_program.py frozen target-aware interpretation tools
+  realization/study_handoff.py   proposal/study joins and continuation inputs
+scripts/dsh_yield_report.py       yield report over run manifests (G0 test entry)
+scripts/dsh_bundle_vitest.sh      G2 selector: tsc + vitest
+.agents/skills/program-*/         one skill per program (copied into each run's $DSH_HOME/skills)
+```
+
+Lifecycle: every `.ts` and `.py` above is classified in
+`scripts/source_lifecycle_inventory.csv` (`live-core` for owners,
+`claim-scoped` for tests and the e2e driver).
+
+## 2. How a session is composed
+
+dsh boots a plugin tree from ordered layers: the base bundle, then each
+installed bundle's patch, then the profile's patch. The launcher creates a
+fresh `$DSH_HOME` under the run root and installs the profile with
+`dsh plugin --profile <name> add <packages>`:
+
+| profile | bundles in order | profile patch adds |
+|---|---|---|
+| `autotqft-run` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | `agent-default-model` from env; `autotqft-run-startup`; `autotqft-run-surface` |
+| `autotqft-web` | `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `@autotqft/dsh-bundle` | `agent-default-model`; `agent-presets.default: autotqft`; policy `mode: ask`; `autotqft-web-workspace` |
+| `autotqft-lattice` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | lattice persona, selected model, existing run startup/surface; no category slot budget |
+
+The bundle patch replaces the base persona, disables every base row that
+could reach the shell, filesystem, web, subagents, workflows, goals, or the
+title model (`tool-bash`, `tool-pwsh`, `tool-fs`, `tool-fs-search`,
+`tool-str-replace-editor`, `web`, `web-search-deepseek`, `web-fetch-http`,
+`tool-web`, `tool-subagent`, `tool-subagent-fork`, `tool-workflow`,
+`tool-ralph`, `tool-goal`, `session-title-llm`), and inserts four rows:
+`autotqft-worker`, `autotqft-tools`, `autotqft-policy`, `autotqft-accounting`.
+Row configs read the launcher's environment (`AUTOTQFT_PYTHON`,
+`AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`,
+`AUTOTQFT_POLICY_MODE`). `patchReload` is forced to `startup`.
+
+Two dsh facts shape this: a non-insert patch row whose `name` differs from
+the target row is skipped with a warning (so a row is overridden by config
+or disabled, never renamed), and the whole `llm-pi-ai` settings section is
+refused without a diagnostic when any hand-declared route has an explicitly
+empty `models` list (so the launcher emits a route only when it has a
+model).
+
+On the browser surface, dsh composes each session's agent from a preset.
+The `autotqft` preset (`profiles/agent-presets/autotqft/agent.cordis.yml`)
+mounts the persona, `skill-filesystem`, `tool-skill`, and `tool-todo`; the
+`autotqft_*` tools are registered process-wide by the bundle and restricted
+per agent by the policy. The launcher copies the preset into
+`$DSH_HOME/.agent-presets/autotqft/` and only the selected program skill into
+`$DSH_HOME/skills/`. Category free exploration receives category program skills;
+the lattice role is excluded from that union.
+
+Settings written by the launcher (`$DSH_HOME/settings.yaml`): the servable
+relay routes under `llm-pi-ai.providers` (route `relay-anthropic`, protocol
+`anthropic-messages`; route `relay-openai`, protocol `openai-responses`
+with a model entry advertising `reasoningEfforts {low, medium, high}`),
+`agent-default-model` with the selected route, model, and reasoning effort,
+and on the browser surface `agent-presets.default`.
+
+## 3. The worker protocol
+
+`ctx.autotqftWorker` spawns one Python process per dsh process:
+
+```text
+<AUTOTQFT_PYTHON> -B -m autotqft.dshworker --run-root <run root>
+```
+
+The trailing marker is ignored by Python; it lets an operator find the
+process tree by run root. Environment: `PYTHONPATH=<checkout>/prototype`,
+`AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `PYTHONDONTWRITEBYTECODE=1`, and
+when set `AUTOTQFT_IDENTITY_WALL_SECONDS` and `AUTOTQFT_RETAINED_ROOTS`.
+For `lattice-proposal`, `AUTOTQFT_LATTICE_TASK` names the prepared resource
+snapshot; the launcher removes category retained-root/identity settings.
+
+Transport: newline-delimited JSON-RPC 2.0. The worker serves on a private
+duplicate of its original stdout and redirects ordinary stdout onto stderr,
+so a stray print never corrupts a frame; the bridge pipes stderr to
+`<run root>/worker.log`. The worker's reader reasserts blocking mode on its
+descriptors before every read because an exact backend child sharing a
+descriptor can flip it to non-blocking, which otherwise reads as a false
+end of input.
+
+| method | params | result |
+|---|---|---|
+| `hello` | none | module, module sha256, Python version, checkout commit, dirty flag, selected program, served programs with advertised verbs |
+| `list_programs` | none | every manifest: name, coordinate, constructor state, firewall class, verbs, served flag |
+| `<program>.<verb>` | the verb's JSON arguments | the verb's canonical result (always carries `authority`) |
+| `ledger` | none | candidates, validations, program proposals, typed errors (tracebacks omitted) |
+| `shutdown` | none | `{ok: true}`, then the process exits |
+
+Errors: `{code, message, data: {class, reason}}` with class one of
+`invalid_request`, `unsupported`, `unresolved`, `budget_exhausted`,
+`implementation_failure`; codes `-32010` (typed refusal) and `-32011`
+(implementation failure; the traceback stays in the on-disk ledger). The
+bridge adds `-32000` (worker exited or could not be spawned), `-32001`
+(request timer, default 3,600,000 ms), and `-32002` (the caller's
+cancellation signal). A refusal is raised in verbs as `WorkerRefused(cls,
+reason)`; the server recognizes it by shape so the class survives the
+`python -m` entry point (the module runs as `__main__` and re-enters through
+the package module).
+
+The worker checkpoints `worker/ledger.json` after every request and before
+each validation starts; the run surface reads the ledger over the protocol
+and falls back to that file.
+
+## 4. Programs
+
+A category program is a directory under `prototype/autotqft/search/programs/`
+holding `program.json` (`autotqft-program@v1`) and a verbs module. The
+registry reads every manifest at worker start, checks the schema literal
+and the authority literal, and binds each verb to its module function. A
+verb is a plain function `verb(params, worker, program)` decorated with
+`@parameters(<JSON Schema>)`; its first docstring line becomes the tool
+description.
+
+| manifest field | meaning |
+|---|---|
+| `coordinate` | `category`, `symmetry`, `lattice`, `numerical` or `comparison`; realization roles run separately |
+| `firewall_class` | `source_blind` or `literature_informed` for category/proposal methods; `target_blind` for numerics and `target_aware` for comparison. Numerical/comparison verbs accept only their own class or `none`, not another role's equally ranked class |
+| `constructor_state` | `exists` for a supplied constructor/consumer; `proposal_only` for unsupported category programs or lattice authoring without a fixed constructor |
+| `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses plan/execute/analyze, comparison uses assess, and category verification remains separate |
+| `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |
+| `skill` | `.agents/skills/program-<name>/SKILL.md` |
+| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; a heavy program refuses to run outside a frozen snapshot |
+
+Tool names: `autotqft_<program with dashes as underscores>_<verb>`, plus
+`autotqft_list_programs` and the policy canary `autotqft_policy_canary`.
+The tools plugin projects each verb's parameter schema onto the dsh value
+DSL (keys `type`, `description`, `title`, `enum`, `const`, `items`,
+`properties`, `additionalProperties`, `default`, `examples`; range and
+length constraints stay worker-side). Verb outputs are ids, run-root
+relative paths, typed outcomes, and identity status for category programs.
+The lattice role also returns prepared text, readable physical definitions and
+scoped authoring diagnostics.
+
+`lattice-proposal` reuses `Program` with the manifest under
+`integrations/dsh/programs/lattice-proposal`, binding verbs in the realization
+owner. It is served alone, not added to the category registry. Its decorator
+checks full RPC arguments as well as the tool projection; no arbitrary path
+argument reaches a filesystem reader. `lattice_task.prepare_lattice_task`
+reopens category evidence through the public exporter; session initialization
+copies bound task bytes. Draft writes and immutable submissions use distinct
+namespaces. Inputs and revisions cannot be overwritten through agent tools.
+
+`numerical-study` is another separately selected program, never a member of
+category free exploration. `AUTOTQFT_NUMERICAL_TASK` supplies only the prepared
+physical model and numeric policy. Its `plan`, `execute` and `analyze` verb
+roles bind complete dense pilots or selected matrix-free partial frames and
+frozen initial analysis. The shared result/history reader preserves the original
+partial archive and unresolved coverage without rerunning numerical checks. The
+`target_blind` class is distinct from answer-blind category search; only its
+own class and `none` are permitted. Its manifest output is
+`finite-numerical-study`, with separate `numerical_study` run accounting and
+zero category slots/validation requests. A completed host session is not a
+completed study, a phase verdict or scientific admission.
+
+`target-comparison` is also served alone. `AUTOTQFT_COMPARISON_TASK` supplies
+the catalogue prepared by `study_handoff`, reusing the existing research-input
+format with a distinct expected role. The `target_aware` class and `assess`
+verb role cannot enter a category or numerical union. The run's separate
+`target_comparison` record binds its input manifest and frozen assessment,
+with zero category slots or verifier calls. It exposes `describe`, `read` and
+`assess`, never a solver or arbitrary-file tool. Tests cover denied cross-role
+calls, bad citations and a second assessment, preservation of failed numerical
+attempts, and an unchanged original analysis returned to a fresh proposer.
+
+The continuation preparer adds one bound `predecessor` resource to the existing
+lattice input catalogue. The worker resolves it as `previous`, outside the new
+revision list. A response or successor binds its original model/source and
+origin; required feedback includes both the original blind analysis and separate
+assessment. It does not fabricate a new proposal when the model is unchanged.
+
+The bundle disables automatic AGENTS/CLAUDE instruction loading and default
+skill discovery. The filesystem skill provider sees only the fresh DSH home's
+explicitly copied role skills. User, project and bundled skill roots are not
+ambient inputs. Custom host overlays remain trusted configuration: enabling
+new loaders, tools or supplied-code execution requires fresh qualification.
+
+The existing run schema has a separate `lattice_proposal` field for input
+binding, revision summaries and response count, with the detailed worker
+ledger referenced. Lattice sessions must have empty category `candidates` and
+`validation_requests`, zero category slots and no category allocation. The
+program cannot interpret a definition-valid proposal as a verified category
+or phase. The [lattice design](../../../docs/design/lattice-proposer.md#executable-authoring-connection)
+states remaining research and role-isolation qualification.
+
+Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
+`free-exploration` serves every `constructor_state: exists` program plus
+the `free-exploration` manifest itself (`describe`, `propose_program`).
+
+### 4.1 Adding a program
+
+1. Create `prototype/autotqft/search/programs/<name>/` with `__init__.py`,
+   `program.json`, and `verbs.py` (or reuse `programs/unsupported.py` for a
+   proposal-only program). A constructor-backed program needs a constructor
+   under `autotqft.search` that the completion owner
+   (`autotqft.completion.finite_symmetry`) can complete, one family entry in
+   that owner's `FAMILIES` table, and
+   its parameter schema in
+   `prototype/schemas/finite_symmetry_verified_category_v2_candidate.schema.json`;
+   the evidence and verifier owners derive their bindings from the shared
+   table. Expose only the genuinely supported program subset; do not recreate
+   the deleted per-family completion wrappers or duplicate route tables.
+2. `propose` writes `candidates/NNNN-parameter.json` and the
+   `theory-candidate@v1` envelope `NNNN-candidate.json` through
+   `autotqft.search.candidate.build_parameter_candidate`, appends a record
+   with `ordinal`, `program`, `candidate_record_id`, `artifact`, and
+   `outcome: proposed` to `worker.ledger["candidates"]`, and returns the
+   records. There is no separate unverified `materialize` tool. `validate` is
+   shared: `autotqft.search.programs.validate.validate_candidate`.
+3. Write `.agents/skills/program-<name>/SKILL.md` with YAML front matter
+   (`name`, quoted `description`) that tells the model how to use the tools
+   and what it must not claim.
+4. Classify every new source in `scripts/source_lifecycle_inventory.csv`
+   (`live-core`), extend `prototype/autotqft/dshworker_test.py`, and add a
+   plan entry to `e2e/dsh_e2e.py` with the operator's request and the
+   expected outcome.
+5. Run `dshworker_test.py`, the evidence test, `./scripts/dsh_bundle_vitest.sh`,
+   the lifecycle and gate inventories, and one e2e program.
+
+## 5. Policy and budget
+
+`autotqft-policy` builds the allowlist from the served programs (their
+verbs within firewall class, their `allowed_dsh_tools`, and the listing
+tool), then:
+
+- restricts every agent's visible tool set on `agent/session-start`
+  (`agent.ctx.tools.restrict`); dsh forbids a context-global restriction;
+- installs `ctx.tools.guard` and a `tools/pre-execute` listener that deny
+  the canary, any tool outside the allowlist, and any verb above its
+  program's firewall class;
+- admits a `propose` call only within the run's remaining proposal slots
+  (`slots`, the task's slot count from `AUTOTQFT_SLOTS`; the largest verb
+  `slots` maximum is the fallback) and charges it on `tools/result` for the
+  candidates the worker wrote, so a refused or failed call spends nothing;
+  with an `autotqft-dsh-allocation@v1` document (`allocation`) it also caps
+  deterministic and model-selected proposals separately (a call is model
+  selection when any argument is an array);
+- charges `validate` calls against the validation budget
+  (`maxValidationRequests`, default one per slot) and denies beyond it as
+  `budget_exhausted`, recording the refused candidate id;
+- in `ask` mode (browser surface) returns `ask` for `validate`, which dsh
+  routes to the approval panel;
+- checkpoints `policy/budget.json` after every change and provides
+  `ctx.autotqftPolicy {budget, maxValidations, slots, allowed, allocation}`.
+
+The accounted surface executes the canary before the task and refuses to
+run unless it is denied.
+
+## 6. Accounting and the run manifest
+
+`autotqft-accounting` folds `session/event` and `tools/result` into a ledger
+(assistant messages, tool calls with seconds and policy decision, turn end
+kind, event count). `autotqft-run-surface` then:
+
+1. waits for the loader and the worker, checks the checkout commit is a
+   40-hex id and no served program is heavy, runs the canary;
+2. creates one agent with the default model selection (provider, model,
+   reasoning effort), sends the task, waits for idleness;
+3. exports the in-memory session log to `session/session.jsonl` (plus the
+   backend copy) and the tool ledger to `session/tool-ledger.json`;
+4. reads the worker ledger (protocol, else disk), digests the installed
+   bundle patches and the installed profile patch, compares them with the
+   checkout's, compares the allowed roster with the manifests, and compares
+   the registry's tool names (captured at canary time) with the roster plus
+   `permittedBaseTools` (`profileDrift`); then builds the
+   `autotqft-dsh-run@v1` body: driver, source, dsh (version, pin, profile,
+   bundle and profile-patch digests, roster, registered tools, route, model,
+   effort, worker facts), program and method label (feedback round count =
+   allowed validations), firewall, budget (slots, validations, proposal
+   counters, allocation), session counters with the task digest,
+   `validation_requests` (stage, `verification_proved`), `candidates` (with
+   within-run identity `distinct`/`duplicate`, producer ruleset and kind),
+   and `terminal` (`completed`, `failed`, `interrupted`, `profile_drift`,
+   `accounting_mismatch`; wall seconds, process CPU, peak RSS, verifier CPU
+   from the worker's child-process usage);
+5. asks the worker to check the body against the committed contract
+   (`validate_run_manifest`); a violation is written to
+   `session/contract-violations.json` and the terminal becomes
+   `accounting_mismatch`;
+6. writes `autotqft-dsh-run.json` last and exits 0 only for `completed`.
+
+The launcher deletes the per-run `DSH_HOME` after the manifest exists
+unless `--keep-home`.
+
+## 7. Validation outcomes
+
+`validate_candidate` calls the public bridge
+`autotqft.evidence.finite_symmetry.run_real` on the frozen candidate with
+`validations/NNNN` as the result directory and `verification/NNNN` for the
+whole closed-object proof. It constructs once. The bridge raises one rejection
+type for every non-terminal end, so the verb recovers the class and stage
+from the exception chain:
+
+| chain contains | outcome | stage |
+|---|---|---|
+| a domain refusal ("wrong finite-symmetry verifier binding", "family is unsupported") | `unsupported` | verification |
+| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | from the innermost owner exception (`CompleteScalarIdentity*` -> identity, `FiniteSymmetryVerification*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*` -> completion, result-root messages -> retention) |
+| a typed exact rejection: `FiniteSymmetryCompletionRejected`, or a verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
+| anything else (an untyped or contract failure) | `unresolved` | as above |
+| no exception | `verifier_positive_identity_terminal` | retention |
+
+On a failed terminal, `verification_proved` is established by independently
+reopening this attempt's newly written complete proof, not by its stage name
+or a pre-existing directory. `complete_verification_root` is retained in the
+worker and run manifests; it conveys neither identity nor a successful search
+terminal. The reason string is the deepest owner-typed message plus the
+foreign exception's class name; it never carries paths or commands. Verifier
+CPU is the delta of `RUSAGE_CHILDREN`. The identity wall budget is enforced
+by the identity owner (`subprocess.run(..., timeout=)` from
+`AUTOTQFT_IDENTITY_WALL_SECONDS`) and surfaces as
+`CompleteScalarIdentityUnavailable`.
+
+The retained-root inventory (`programs/retained.py`) lists a directory only
+after the evidence owner's `reopen` accepted it; Boolean tokens in
+`RESULT.json` grant nothing.
+
+## 8. Tests and gates
+
+| check | command | gate |
+|---|---|---|
+| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
+| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from the repository root, with `PYTHONPATH=prototype`) | G1 entry |
+| yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
+| allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
+| evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |
+| policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
+| lifecycle, entry inventory, gate policy | `scripts/source_lifecycle_inventory.py --check` and the other two `--check` scripts | G0 |
+| the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
+
+The version pin test reads `.agents/skills/deepseek-harness/references/pin.json`
+and checks the workspace's `@deepseek-ai/dsh-*` devDependencies, the
+launcher's install spec, the run surface's defaults, and, when
+`AUTOTQFT_DSH_BIN` is set, the installed CLI.
+
+## 9. Conventions
+
+- Names only: no credential, endpoint, base URL, personal path, or private
+  model alias enters a tracked file; the privacy scan runs before every
+  commit and the post-edit hook flags findings immediately.
+- `DSH_HOME`, run roots, and workspaces live outside the checkout.
+- Every canonical result carries the authority literal
+  `untrusted_proposal_only_no_verdict_no_writer`; no verb writes scientific
+  state; the evidence owner alone publishes retained roots.
+- A typed nonresult is never turned into acceptance or refutation; the
+  classification in section 7 is the only place outcomes are named.
+- Keep dsh facts in the project skill; when the pinned checkout and a
+  reference disagree, the checkout wins and the reference is updated in
+  the same change.

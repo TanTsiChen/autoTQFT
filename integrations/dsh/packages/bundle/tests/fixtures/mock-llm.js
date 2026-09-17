@@ -1,0 +1,71 @@
+/**
+ * Keyless scripted model for the composition smoke (NFR-5): a `LlmAdapter`
+ * that answers one accounted finite-symmetry turn with fixed tool calls.
+ * Step 1 calls the always-denied policy canary (a model-visible denial the
+ * session log keeps) and `autotqft_finite_symmetry_propose` for two slots;
+ * step 2 optionally validates the first record (`AUTOTQFT_MOCK_VALIDATE=1`);
+ * the last step answers with the tool text. Test infrastructure only.
+ */
+import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+const HIGH = ReasoningEffortId('high')
+const MAX = ReasoningEffortId('max')
+const CODES = (process.env.AUTOTQFT_MOCK_CODES ?? '0010,1101').split(',')
+const PARAMETERS = process.env.AUTOTQFT_MOCK_PARAMETERS ? JSON.parse(process.env.AUTOTQFT_MOCK_PARAMETERS) : null
+
+function toolCall(id, name, args) {
+  const text = JSON.stringify(args)
+  return { id: ToolCallId(id), name, text }
+}
+
+function* callBlocks(calls, first) {
+  let index = first
+  for (const call of calls) {
+    yield { type: 'block-start', index, blockType: 'tool-call' }
+    yield { type: 'tool-call-delta', index, id: call.id, name: call.name, argumentsDelta: call.text }
+    yield { type: 'block-end', index, block: { type: 'tool-call', id: call.id, name: call.name, arguments: call.text } }
+    index += 1
+  }
+  yield { type: 'usage', usage: { inputTokens: 10, outputTokens: 5 } }
+  yield { type: 'finish', reason: { kind: 'tool-calls' } }
+}
+
+function* textBlocks(text) {
+  yield { type: 'block-start', index: 0, blockType: 'text' }
+  yield { type: 'text-delta', index: 0, text }
+  yield { type: 'block-end', index: 0, block: { type: 'text', text } }
+  yield { type: 'usage', usage: { inputTokens: 7, outputTokens: 5 } }
+  yield { type: 'finish', reason: { kind: 'stop' } }
+}
+
+class AutotqftMockAdapter extends LlmAdapter {
+  async resolveModel(provider, model) {
+    return { provider, id: model, name: model, reasoning: { efforts: [{ id: HIGH, name: 'High' }, { id: MAX, name: 'Max' }], defaultEffort: HIGH } }
+  }
+
+  async * stream(options) {
+    const results = options.messages.flatMap(message => message.content.filter(block => block.type === 'tool-result'))
+    const text = results.map(block => block.content.filter(b => b.type === 'text').map(b => b.text).join('')).join('\n')
+    if (results.length === 0) {
+      yield* callBlocks([
+        toolCall('mock-canary', 'autotqft_policy_canary', {}),
+        toolCall('mock-propose', 'autotqft_finite_symmetry_propose', PARAMETERS
+          ? { slots: PARAMETERS.length, parameters: PARAMETERS } : { slots: CODES.length, matrix_codes: CODES }),
+      ], 0)
+      return
+    }
+    const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
+    if (process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)) {
+      yield* callBlocks([toolCall('mock-validate', 'autotqft_finite_symmetry_validate', { candidate_record_id: record[0] })], 0)
+      return
+    }
+    yield* textBlocks(`mock proposer done: ${text.slice(0, 400)}`)
+  }
+}
+
+export const name = 'autotqft-mock-llm'
+export const inject = ['llm']
+
+export function apply(ctx) {
+  ctx.llm.registerAdapter(['autotqft-mock'], new AutotqftMockAdapter())
+}

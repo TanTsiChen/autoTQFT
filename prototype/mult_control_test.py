@@ -1,48 +1,370 @@
-"""Reproduce the independently constructed braided Rep(A4) control."""
+"""Whole representation categories and the nontrivial V4 cocycle control.
 
-import json
+Restriction to an order-two subgroup gives omega(g,g,g)=-1, whereas the four
+formal normalized 2-cochain factors in every coboundary cancel there. This
+obstructs all U(1)-valued coboundaries, not just a finite cochain search.
+The optional native driver retains the independent exact matrix and pivotal
+checks alongside full legacy Rep(A4) reproduction and the S4 controls.
+"""
+from decimal import Decimal
+from itertools import product
+from pathlib import Path
+import argparse
+import copy
 import os
+import subprocess
+import json
 
+import sympy as S
 import db_schema
-import mult_control
+from autotqft.backends import exact_algebraic as ALGEBRAIC
+from autotqft.completion import representations as REP
+import solver_verifier_causal_product_modular_projection_independent as INDEPENDENT
+
+FIXTURE = Path(__file__).resolve().parent/"fixtures"/"mult_control_a4.spec.json"
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FIXTURE = os.path.join(HERE, "fixtures", "mult_control_a4.spec.json")
+ZERO = (0, 0)
+V4 = ((0,0),(1,0),(0,1),(1,1))
 
 
-def main():
-    generated = mult_control.build()
-    validated = db_schema.validate_spec_v2(generated)
-    with open(FIXTURE) as handle:
-        committed = json.load(handle)
-    assert validated == committed
+def v4_add(x, y):
+    return (x[0]^y[0], x[1]^y[1])
 
-    multiplicities = {
-        (a, b, c): n
-        for a, b, c, n in committed["N"]}
-    assert multiplicities[("3", "3", "3")] == 2
-    expected_r_entries = sum(
-        n * n
-        for (a, b, _), n in multiplicities.items()
-        if a != committed["unit"] and b != committed["unit"])
-    assert expected_r_entries == 15
-    assert len(committed["R"]) == expected_r_entries
-    assert {
-        key: value
-        for key, value in committed["R"].items()
-        if key.startswith("3|3|3|")
-    } == {
-        "3|3|3|1|1": {"rat": [0, 1]},
-        "3|3|3|1|2": {"rat": [1, 1]},
-        "3|3|3|2|1": {"rat": [1, 1]},
-        "3|3|3|2|2": {"rat": [0, 1]},
+
+def v4_action(x):
+    return (x[1], x[0]^x[1])
+
+
+EXPECTED_CHANGED_F_SIGNATURES = {
+    "3|3|3|1pp|3|3|1|1|1|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|1pp|3|3|2|1|2|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|1p|3|3|1|1|1|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|1p|3|3|2|1|2|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|1|3|3|1|1|1|1": ("rat", -1, 1),
+    "3|3|3|1|3|3|2|1|2|1": ("rat", -1, 1),
+    "3|3|3|3|1pp|1pp|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1pp|1p|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1pp|1|1|1|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|1pp|3|1|1|2|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|3|1p|1pp|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1p|1p|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1p|1|1|1|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|1p|3|1|1|2|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|3|1|1pp|1|1|1|1":
+        ("alg", (-1, 0, 3), -1, 0),
+    "3|3|3|3|1|1p|1|1|1|1":
+        ("alg", (-1, 0, 3), -1, 0),
+    "3|3|3|3|1|1|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1|3|1|1|2|1":
+        ("alg", (-3, 0, 1), -1, 0),
+    "3|3|3|3|3|1pp|1|2|1|1":
+        ("alg", (1, -3, 9), 1, -1),
+    "3|3|3|3|3|1p|1|2|1|1":
+        ("alg", (1, -3, 9), 1, 1),
+    "3|3|3|3|3|1|1|2|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|3|3|1|1|2|2": ("rat", -1, 1),
+}
+
+
+def _exact_selector_signature(value):
+    if "rat" in value:
+        return ("rat", *value["rat"])
+    exact = ALGEBRAIC.decode(value)
+    return ("alg", tuple(value["coeffs"]), int(S.sign(S.re(exact))), int(S.sign(S.im(exact))))
+
+
+def _normalized_delta2_formal_exponents(x, y, z):
+    """Formal exponent vector of d(beta)(x,y,z) for normalized beta."""
+    exponents = {}
+
+    def add(pair, exponent):
+        # A normalized 2-cochain is one on pairs containing the identity.
+        if ZERO in pair:
+            return
+        exponents[pair] = exponents.get(pair, 0) + exponent
+        if exponents[pair] == 0:
+            del exponents[pair]
+
+    add((y, z), 1)
+    add((x, v4_add(y, z)), 1)
+    add((v4_add(x, y), z), -1)
+    add((x, y), -1)
+    return exponents
+
+
+def _check_cocycle():
+    triples = product(V4, repeat=3)
+    assert all(
+        REP.a4_cocycle(x, y, z) == 1
+        for x, y, z in triples
+        if ZERO in (x, y, z))
+
+    for x, y, z, t in product(
+            V4, repeat=4):
+        delta = (
+            REP.a4_cocycle(y, z, t) *
+            REP.a4_cocycle(v4_add(x, y), z, t) *
+            REP.a4_cocycle(
+                x, v4_add(y, z), t) *
+            REP.a4_cocycle(
+                x, y, v4_add(z, t)) *
+            REP.a4_cocycle(x, y, z))
+        assert delta == 1
+
+    assert all(
+        v4_action(
+            v4_action(
+                v4_action(x))) == x
+        for x in V4)
+    assert all(
+        REP.a4_cocycle(
+            v4_action(x),
+            v4_action(y),
+            v4_action(z)) ==
+        REP.a4_cocycle(x, y, z)
+        for x, y, z in product(
+            V4, repeat=3))
+
+    generator = (1, 0)
+    assert REP.a4_cocycle(
+        generator, generator, generator) == -1
+    assert _normalized_delta2_formal_exponents(
+        generator, generator, generator) == {}
+
+
+def _check_exact_parent(ordinary):
+    generated = db_schema.validate_spec_v3(REP.alternating_four(twisted=True))
+
+    assert generated["labels"] == ordinary["labels"]
+    assert generated["unit"] == ordinary["unit"]
+    assert generated["N"] == ordinary["N"]
+    assert generated["R"] == {}
+    assert not generated["unrecognised"]
+    assert len(generated["F"]) == 123
+    assert set(generated["F"]) == set(ordinary["F"])
+
+    changed = {
+        key: _exact_selector_signature(value)
+        for key, value in generated["F"].items()
+        if _exact_selector_signature(value) !=
+        _exact_selector_signature(ordinary["F"][key])
     }
-    assert not committed["unrecognised"]
-    print(
-        "mult_control_test: exact committed Rep(A4) F/R control "
-        "reproduced (123 F, 15 R, N^33_3=2)")
+    assert changed == EXPECTED_CHANGED_F_SIGNATURES
+    return generated
+
+
+def _run_twisted_julia(generated):
+    from autotqft.backends import julia_process as BACKEND
+    runtime = BACKEND.JuliaProcessRuntime.from_environment(os.environ)
+    tampered = copy.deepcopy(generated)
+    tampered["F"]["3|3|3|3|1|1|1|1|1|1"] = {"rat": [1,3]}
+    # Keep the original exact input serialization and independent driver.
+    inputs = {"a4-twisted.json": json.dumps(generated,sort_keys=True).encode(),
+              "a4-twisted-tampered.json": json.dumps(tampered,sort_keys=True).encode()}
+    with BACKEND.staged_julia_inputs(inputs,prefix="a4-independent-") as root:
+        subprocess.run(runtime.command(
+            FIXTURE.parents[1]/"jl"/"a4_neargroup_classification_test.jl",
+            Path(root)/"a4-twisted.json", Path(root)/"a4-twisted-tampered.json"),
+            cwd=FIXTURE.parents[2],check=True)
+
+
+def legacy_exact(value):
+    """Independently select the unique nearest root for this frozen fixture."""
+    if "rat" in value:
+        return value
+    x = S.Symbol("x")
+    polynomial = S.Poly.from_list(list(reversed(value["coeffs"])), x, domain="ZZ")
+    roots = ALGEBRAIC.canonical_exact_roots(polynomial)
+    re, im = (S.Rational(str(value[part])) for part in ("re","im"))
+    distances = [S.simplify((S.re(root)-re)**2+(S.im(root)-im)**2) for root in roots]
+    selected = [root for i,root in enumerate(roots) if all(
+        S.simplify(distance-distances[i]).is_positive is True
+        for j,distance in enumerate(distances) if j != i)]
+    assert len(selected) == 1
+    return ALGEBRAIC.serialize(selected[0])
+
+
+def group_controls():
+    # Independent dense tensor products/row flattening qualify structural-zero
+    # omission over both rational and algebraic fields, with rectangular and
+    # all-zero factors. Matrix layout is not a change of vector or fusion basis.
+    for domain in (S.QQ, S.QQ.algebraic_field(S.I)):
+        scalar = domain.one if domain == S.QQ else domain.from_sympy(S.I)
+        rows = [[domain.zero, scalar, domain.one], [domain.one, domain.zero, -scalar]]
+        left = REP._dm(rows,domain)
+        for factor in ([[domain.zero],[scalar]], [[domain.zero],[domain.zero]]):
+            right = REP._dm(factor,domain)
+            expected = S.kronecker_product(left.to_Matrix(),right.to_Matrix())
+            assert REP._kron(left,right).to_Matrix() == expected
+            assert REP._column(REP._kron(left,right)).to_Matrix() == S.Matrix(list(expected))
+        assert REP._eye(3,domain).to_Matrix() == S.eye(3)
+    # Full Hom bases in both retained variable orders. In a one-dimensional
+    # nullspace the last nonzero free coordinate fixes the old exact gauge.
+    for n in range(3,13):
+        labels,dims,images,field,weights,rotation = REP._charge_modules("dihedral",n)
+        for column_major in (False,True):
+            maps,fusion = REP._generator_intertwiners(labels,dims,images,field,lambda *_:None,
+                                                     weights,rotation,column_major=column_major)
+            assert all(value in (0,1) for value in fusion.values())
+            for basis in maps.values():
+                entries = (basis[0].transpose() if column_major else basis[0]).to_list()
+                assert [v for row in entries for v in row if v][-1] == field.one
+    # Independent full matrix actions check the charge/Fourier reduction.
+    for n in range(2,7):
+        labels,dimensions,images,base,weights,order = REP._charge_modules("dicyclic",n)
+        field_order = int(S.ilcm(order,4))
+        primitive = S.exp(2*S.pi*S.I/field_order)
+        field = S.QQ.algebraic_field(primitive)
+        root = field.from_sympy(primitive)**(field_order//order)
+        elements = list(product(range(order),range(2)))
+        def multiply(g,h):
+            return ((g[0]+(-1)**g[1]*h[0]+n*g[1]*h[1])%order,g[1]^h[1])
+        inverse = {g:next(h for h in elements if multiply(g,h)==(0,0)) for g in elements}
+        characters = {}
+        for a in labels:
+            s = [[field.from_sympy(base.to_sympy(v)) for v in row] for row in images[a][0].to_list()]
+            group = {(k,e):REP._dm([[root**(k*weights[a][i])*(s[i][j] if e else field(int(i==j)))
+                     for j in range(dimensions[a])] for i in range(dimensions[a])],field)
+                     for k,e in elements}
+            assert all(group[g]*group[h]==group[multiply(g,h)] for g,h in product(elements,repeat=2))
+            characters[a] = {g:sum((m.to_list()[i][i] for i in range(dimensions[a])),field.zero)
+                             for g,m in group.items()}
+        assert all(sum((characters[a][g]*characters[b][inverse[g]] for g in elements),field.zero)
+                   == field(4*n*int(a==b)) for a,b in product(labels,repeat=2))
+    field = S.QQ.algebraic_field(S.I)
+    matrix = lambda rows: REP._dm([[field.from_sympy(S.sympify(v)) for v in row] for row in rows],field)
+    right,change = matrix([[0,1],[1,0],[1,2]]),matrix([[1,S.I],[0,-2]])
+    left = right*change
+    assert REP._basis_change(right,left)==change
+    off_span = left.to_list()
+    off_span[-1][1] += field.one
+    for r,l in ((right.extract([0,1,2],[0,0]),left),
+                (right,REP._dm(off_span,field)),(right,left.extract([0,1],[0,1]))):
+        try:
+            REP._basis_change(r,l)
+        except (AssertionError,IndexError):
+            pass
+        else:
+            raise AssertionError("rank, span or shape failure was accepted")
+    for kind,p in (("a4",2),("affine",2),("affine",4),("affine",True),
+                   ("dihedral",2),("dihedral",True),("dicyclic",1),("dicyclic",False),("unknown",None)):
+        try:
+            REP.group_representation(kind,p)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid representation source was accepted")
+    spec = REP.group_representation("dicyclic",2)
+    def broken(*_args):
+        raise RuntimeError("intentional observation failure")
+    assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
+
+
+def main(*, julia=False):
+    _check_cocycle()
+    group_controls()
+    raw = FIXTURE.read_bytes()
+    committed = json.loads(raw, parse_float=Decimal)
+    exact = dict(committed, schema="spec@v3", indexing="multiplicity@v2")
+    cache = {}
+    for part in ("F","R"):
+        exact[part] = {}
+        for coordinate,value in committed[part].items():
+            key = repr(value)
+            if key not in cache:
+                cache[key] = legacy_exact(value)
+            exact[part][coordinate] = cache[key]
+    events = []
+    generated = db_schema.validate_spec_v3(REP.alternating_four(
+        stage_observer=lambda *event: events.append(event)))
+    assert generated == exact
+    twisted = _check_exact_parent(generated)
+    if julia:
+        _run_twisted_julia(twisted)
+    assert events[0] == ("INTERTWINERS",0,16)
+    assert events[-1] == ("BRAIDING_PAIRS",9,9)
+    def broken_observer(*_event):
+        raise RuntimeError("observation is not mathematical input")
+    assert REP.alternating_four(stage_observer=broken_observer) == generated
+    multiplicities = {(a,b,c):n for a,b,c,n in generated["N"]}
+    assert multiplicities["3","3","3"] == 2
+    assert len(generated["F"]) == 123 and len(generated["R"]) == 15
+    assert {key:value for key,value in generated["R"].items()
+            if key.startswith("3|3|3|")} == {
+        "3|3|3|1|1":{"rat":[0,1]}, "3|3|3|1|2":{"rat":[1,1]},
+        "3|3|3|2|1":{"rat":[1,1]}, "3|3|3|2|2":{"rat":[0,1]}}
+    admitted = []
+    for bits in product(range(2),repeat=4):
+        try:
+            result = REP.alternating_four(bicharacter=bits)
+        except ValueError as exc:
+            assert "not Z3 invariant" in str(exc)
+            continue
+        db_schema.validate_spec_v3(result)
+        assert result["N"] == generated["N"] and result["F"] == generated["F"]
+        assert len(result["R"]) == 15
+        admitted.append(bits)
+    assert admitted == [(0,0,0,0),(0,1,1,0),(1,0,1,1),(1,1,0,1)]
+    for kwargs in ({"twisted":1},{"twisted":True,"bicharacter":(0,0,0,0)},
+                   {"bicharacter":[False,0,0,0]},{"bicharacter":[0]*3},{"bicharacter":[2]*4}):
+        try:
+            REP.alternating_four(**kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed or unsupported construction was accepted")
+    # A second finite-group representation consumer exercises the same Reynolds
+    # and basis-change mathematics in a rational nonorthonormal scalar gauge.
+    s4 = db_schema.validate_spec_v3(REP.symmetric_four())
+    assert [len(s4[key]) for key in ("N","F","R")] == [43,566,34]
+    assert all("rat" in value for part in ("F","R") for value in s4[part].values())
+    coherent = REP.symmetric_four(construction="three-fermion-equivariantization")
+    assert coherent["N"] == s4["N"] and coherent["F"] != s4["F"]
+    for mode,document in (("representation",s4),("three-fermion-equivariantization",coherent)):
+        assert REP.symmetric_four(construction=mode,stage_observer=broken_observer) == document
+        assert [len(document[k]) for k in ("N","F","R")] == [43,566,34]
+        central = [a for a in document["labels"] if all(
+            ALGEBRAIC.decode(value)*ALGEBRAIC.decode(document["R"]["|".join((b,a,c))]) == 1
+            for key,value in document["R"].items() for x,b,c in [key.split("|")] if x == a)]
+        assert central == (document["labels"] if mode == "representation" else ["A","B","C"])
+        try:
+            INDEPENDENT.project(document)
+        except INDEPENDENT.IndependentProductModularProjectionInapplicable as exc:
+            assert str(exc) == "valid braided category has nontrivial Müger centre"
+        else:
+            raise AssertionError("nontrivial transparent sector was lost")
+        for part in ("F","R"):
+            changed = copy.deepcopy(document)
+            changed[part][sorted(changed[part])[0]] = {"rat":[7,1]}
+            try:
+                INDEPENDENT.project(changed)
+            except INDEPENDENT.IndependentProductModularProjectionRejected:
+                pass
+            else:
+                raise AssertionError("changed complete S4 coordinates were accepted")
+    for invalid in (None,True,"three-fermion-braiding-on-unchanged-F"):
+        try:
+            REP.symmetric_four(construction=invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported S4 construction was accepted")
+    assert FIXTURE.read_bytes() == raw
+    print("mult_control_test: complete A4/S4 representations, exact nontrivial V4 cocycle and twisted parent, four A4 braidings, independent S4 equations and negative/observer controls pass")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--julia",action="store_true",
+                        help="also run the independent A4 classification checks")
+    main(julia=parser.parse_args().julia)

@@ -1,0 +1,259 @@
+# Operator guide: autoTQFT on DeepSeek Harness
+
+This guide is for a person who runs the integration: it explains the two
+surfaces, what to type for each program, what the typed outcomes mean, where
+results land, and how to clean up. Design and rationale live in
+[PRD.md](PRD.md) and [DECISIONS.md](DECISIONS.md); internals live in
+[DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md); failures in
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+Nothing you do here grants scientific authority. The model proposes; the
+exact completion, verification, identity, and evidence owners decide; you
+watch and approve.
+
+## 1. Prerequisites
+
+| Need | Where it comes from |
+|---|---|
+| repository environment | `source .autotqft/env.local` (`AUTOTQFT_PYTHON`, `AUTOTQFT_WORK`, Julia variables, relay variables) |
+| pinned dsh CLI | installed machine-locally (for example `npm install @deepseek-ai/dsh@0.1.2-rc.1` under the work root); export its path as `AUTOTQFT_DSH_BIN` |
+| built bundle | `cd integrations/dsh && corepack pnpm install && ./node_modules/.bin/tsc -b` |
+| `tmux` | required for accounted runs and by the end-to-end test |
+| a relay route | `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` (route `relay-anthropic`) or `AUTOTQFT_CODEX_BASE_URL` + `OPENAI_API_KEY` (route `relay-openai`, Responses protocol) |
+| browser automation (e2e only) | a Python interpreter with `playwright` and its Chromium (the repository uses the `instrMCPdev` conda environment) |
+
+Every command below runs from the repository root unless stated.
+
+## 2. The browser surface (`--mode web`)
+
+Start it inside a named tmux session so it survives your terminal:
+
+```sh
+tmux new-session -d -s autotqft-dsh-web -n compute \
+  "source .autotqft/env.local && export AUTOTQFT_DSH_BIN=<path to dsh> && \
+   cd integrations/dsh && node packages/bundle/lib/launch.js --mode web --port 3080 \
+   --program free-exploration --route relay-openai --model <model-id> --effort high \
+   --identity-budget 240 --run-root \"$AUTOTQFT_WORK/dsh-runs/web-$(date +%Y%m%d-%H%M%S)\" \
+   2>&1 | tee \"$AUTOTQFT_WORK/dsh-runs/logs/web.log\"; sleep 86400"
+```
+
+The launcher prints one `dsh web:` line holding the loopback URL with a
+one-time token; open that URL once (the token becomes a cookie). The page shows:
+
+- the **autoTQFT scratch** workspace already selected (an empty directory
+  under the run root);
+- the **autoTQFT proposer** agent preset (skills and todo only; no shell,
+  filesystem, web, or delegation tools);
+- the model and reasoning effort you launched with;
+- the composer, "Message or run a task...".
+
+Type a request and press the send arrow. When the model calls a `validate`
+tool, an orange **Waiting for approval** panel appears with the reason
+"autoTQFT validation spends exact-verifier CPU"; click **Allow once** to let
+the exact verifier run, or **Reject**. Tool calls, the skill load, and the
+assistant's report render in the transcript; **Session log** downloads the
+dsh session JSONL.
+
+Watch progress in the tmux session: `tmux attach -t autotqft-dsh-web`. The
+`compute` window shows the server; open a second window with
+`tail -F <run root>/worker.log` to see the owners' progress events
+(`AUTOTQFT_PROGRESS ...` lines for completion, verification, identity, and
+publication).
+
+Stop the surface with `tmux kill-session -t autotqft-dsh-web`. The run root
+stays; delete it yourself when it is no longer evidence you want.
+
+### 2.1 Programs and what to ask
+
+`--program` selects which program's tools the session serves;
+`free-exploration` serves every constructor-backed program at once.
+
+| program | constructor | ask for | typical outcome |
+|---|---|---|---|
+| `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂ and untwisted S3 double | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
+| `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
+| `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
+| `free-exploration` | union plus `propose_program` | "List the programs, propose one finite-symmetry slot and validate it, then propose a new program named `<name>` into quarantine using the manifest template from describe." | a retained root plus `program-proposals/<name>/` |
+| `rings`, `symmetry`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
+
+For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
+another integer through 12. The group order is twice the rotation order.
+The output has symmetric braiding, not modular TQFT data or a physical
+on-site group action. Its ten-parameter window is not a finite-group census.
+
+For `s3-drinfeld-double`, use `parameters: [{}]` and one slot, or select its
+only point ordinal, 1. This is the existing fixed complete `Rep(D(S3))`
+construction, not arbitrary groups or cocycles. Repeating it tests accounting
+and exact deduplication, not novelty. Its complete N/F/R and optional exact
+double-braiding summary are category input, not ribbon or physical symmetry
+qualification. `a1-wzw` accepts `parameters: [{level: 1}]` through level 4;
+`odd-metaplectic-so5` accepts `parameters: [{}]`.
+
+Stacking needs retained roots to stack. Pass `--retained-roots <dir>[:<dir>]`
+naming directories whose immediate subdirectories are retained roots (for
+example an earlier run's `validations/`); the current run's own
+`validations/` is always included, so a free-exploration session can
+validate a finite-symmetry slot and then stack it with itself.
+
+### 2.2 Reading a typed outcome
+
+`validate` returns one of:
+
+| outcome | meaning |
+|---|---|
+| `verifier_positive_identity_terminal` | the exact verifier proved the complete presentation, identity was computed, and the evidence owner retained a root under `validations/<n>/`; `retained_root_reference` is its result id |
+| `verifier_rejection` | the exact verifier disproved or refused the presentation itself (a real negative about that candidate) |
+| `unresolved` | a runtime, resource, or budget stop; `stage_reached` says where (`completion`, `verification`, `identity`, `retention`) and `verification_proved` says whether the exact verifier had already returned PROVED |
+| `unsupported` | the candidate's route or family is outside the verifier's declared domain |
+
+The redundant unverified `materialize` tool is retired. `validate` invokes
+completion once, then verification, identity and retention. `propose` returns
+`proposed` slots or `malformed_or_off_stratum` for a code outside the
+stratum. A retained root is evidence owned by autoTQFT; it is not novelty and
+not a census entry. A typed nonresult is not a statement about the object.
+
+Finite-symmetry and extension proposals accept exact constructor
+`parameters`, or their existing codes/point ordinals, never both. For example,
+`{"slots":1,"parameters":[{"matrix":[[0,0],[1,0]]}]}` selects one V4
+bicharacter. `stratum` returns an explicitly partial view: one-based `start`,
+default `limit:16`, maximum 32, unchanged full source metadata and
+`next_start`. Do not confuse a returned page with the full denominator or read
+all parameter points when direct mathematical input suffices. The optional
+frozen S1 `task` remains a separate calibration contract.
+
+`complete_verification_root`, when present, identifies this attempt's whole
+reopenable proof under `verification/NNNN`. It can survive a later identity
+failure; that does not make an unresolved slot a successful category search.
+An identity stage label by itself never establishes `verification_proved`.
+
+### 2.3 The identity budget
+
+`--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
+bounds the exact identity subprocess. Exhausting it ends the validation as
+`unresolved` at stage `identity` with `verification_proved: true` when the
+verifier had already proved the presentation and its proof can be reopened.
+The selected rank-16 V4 product has completed in a qualified roughly
+thirteen-minute run; the older 240-second probe remains unresolved at its
+own budget. This is not a prediction for every product. Unset means no limit;
+use the known-long frozen-copy/tmux procedure and a declared experiment budget.
+
+## 3. Accounted runs (`--mode run`)
+
+An accounted run is one agent turn over one program with the policy in
+`deny` mode and a run manifest written last. Run it inside tmux:
+
+```sh
+tmux new-session -s autotqft-dsh-run
+source .autotqft/env.local; export AUTOTQFT_DSH_BIN=<path to dsh>
+cd integrations/dsh
+node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
+  --route relay-openai --model <model-id> --effort high \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" \
+  "Read the program-finite-symmetry skill. Propose four slots with distinct codes and validate the first. Report the typed outcomes verbatim."
+```
+
+The process exits 0 when the manifest's terminal state is `completed` and
+1 otherwise. `--no-tmux-check` allows a bounded local probe outside tmux
+(never an evidence run); `--keep-home` keeps the per-run `DSH_HOME` (it is
+deleted after the manifest by default). `--slots N` is the run's proposal
+budget (default 4): `propose` calls are admitted within it and charged for
+the candidates actually written; the validation budget defaults to one per
+slot; a call beyond either is denied as `budget_exhausted`. `--s1-task`
+sends the frozen S1 calibration request as the task (finite-symmetry only;
+the manifest records `session.task_sha256`). `--allocation <file>` applies
+an `autotqft-dsh-allocation@v1` split between deterministic and
+model-selected proposals.
+
+Read the manifest with any JSON tool, or summarize many runs:
+
+```sh
+python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
+```
+
+The report groups by program, route, model, ruleset, and effort and counts
+runs, candidates, allowed and denied validations, terminal positives,
+verifier rejections, unresolved stops, distinct identities among the scanned
+runs, and verifier CPU per terminal positive.
+
+## 4. Run root layout
+
+```text
+<run root>/
+  launch.json                 launch parameters (mode, program, route, model, effort, budget, tmux session name)
+  candidates/NNNN-parameter.json, NNNN-candidate.json
+  validations/NNNN/           one retained root per positive validation (RESULT.json, SPEC.json, receipts, kernels)
+  verification/NNNN/          whole closed-object proof, also retained when later identity fails
+  worker/ledger.json          the worker's ledger, checkpointed after every request and before each validation
+  worker.log                  the owners' progress events and any traceback
+  policy/budget.json          proposal, validation, and denial counters (and the allocation, when one applies)
+  session/contract-violations.json   present only when the manifest violated its contract (terminal accounting_mismatch)
+  session/session.jsonl       the dsh session log (accounted runs); session/tool-ledger.json
+  autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
+  web.json                    workspace registration (browser surface only)
+  program-proposals/<name>/   quarantined program proposals (free exploration)
+  workspace/                  the empty scratch workspace
+  dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
+```
+
+`worker/ledger.json` is the quickest place to see what happened: candidates
+with their outcomes, validations with stage, seconds, verifier CPU, and
+identity id, program proposals, and typed errors.
+
+## 5. The interactive end-to-end test
+
+```sh
+source .autotqft/env.local; export AUTOTQFT_DSH_BIN=<path to dsh>
+conda activate instrMCPdev        # or any interpreter with playwright + Chromium
+python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --route relay-openai --effort high
+```
+
+For each program in order (`finite-symmetry`, `extension`, `stacking`,
+`free-exploration`, `rings`, `symmetry`, `gauging`, `orbifold`) the driver
+starts a web surface in tmux session `autotqft-dsh-e2e-<program>`, opens the
+URL in Chromium, checks the workspace, preset, and model labels, types the
+request from section 2.1, clicks **Allow once** whenever asked, waits for the
+expected typed outcome in the worker ledger and for the model to stop, checks
+that the assistant transcript shows the outcome, reopens any retained root
+through the evidence owner, and then closes the browser, kills the tmux
+session and the worker's process group, and deletes the run root and the
+server log.
+
+Useful flags: `--programs a,b` to select, `--headed --slow-ms 50` to watch
+the browser, `--keep` to retain run roots and logs, `--report-root DIR`,
+`--timeout` (default 1200 s per program), `--idle-grace` (default 90 s: the
+driver fails a program fast when the model stops without the outcome).
+
+The report root (`$AUTOTQFT_WORK/dsh-runs/e2e-reports/<stamp>` by default)
+holds `e2e-report.json`, `screenshots/<program>/*.png` (landing, typed, sent,
+approval, outcome, final), and `ledgers/<program>.json`. Exit code 0 means
+every program passed. Do not clean run roots with a glob such as `e2e-*`; it
+matches `e2e-reports`.
+
+## 6. Cleanup
+
+- Browser surface: `tmux kill-session -t <session>`; the run root stays.
+- Accounted run: nothing to stop; the run root is the evidence.
+- End-to-end test: everything except the report root is removed by the
+  driver; with `--keep`, delete `<work root>/dsh-runs/e2e-<program>-*` and
+  `<work root>/dsh-runs/logs/e2e-*.log` yourself (the logs carry the
+  tokenized URL).
+- If a session was killed mid-validation, check `pgrep -f autotqft.dshworker`
+  and the Julia processes it spawned; the driver kills the worker's process
+  group, a manual `tmux kill-session` does not.
+
+## 7. Environment variable reference
+
+| variable | who sets it | meaning |
+|---|---|---|
+| `AUTOTQFT_PYTHON`, `AUTOTQFT_WORK` | `.autotqft/env.local` | repository interpreter; writable work root for run roots |
+| `AUTOTQFT_DSH_BIN`, `AUTOTQFT_DSH_CHECKOUT` | `.autotqft/env.local` | the pinned `dsh` CLI executable; the pinned source clone |
+| `AUTOTQFT_SLOTS`, `AUTOTQFT_ALLOCATION` | operator (`--slots`, `--allocation`) | proposal budget; allocation document path |
+| `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `AUTOTQFT_ANTHROPIC_MODEL` | shell / env.local | route `relay-anthropic` (a model name is needed unless it is the selected route) |
+| `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
+| `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
+| `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | colon-separated directories of retained roots for stacking |
+| `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
+| `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
+| `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |
+
+Never commit any of their values; the repository holds names only.

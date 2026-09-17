@@ -88,6 +88,51 @@ function _toric_compact_localized_generators(
     out
 end
 
+"""Infer coordinate units in the quotient by the *complete* polynomial ideal.
+
+For a relation a*m+x*q, a known unit monomial m makes x a unit:
+x*(-q/(a*m)) = 1 in the quotient. Only variables common to every non-anchor
+term are inferred; a sum being a unit does not make its summands units.
+The default retains the historical binomial-only closure. With
+`binomial_only=false`, the same implication also uses longer polynomials.
+Start with the empty monomial (1), not assumed nonzero coordinates.
+The finite closure uses no radicals or extra inverse variables. Dividing
+generators by these proved units preserves the ideal, including nilpotents.
+Rabinowitsch equations must precede inference for a localized input; derived
+units are not assumptions of earlier presolve.
+"""
+function _localized_quotient_units(generators; binomial_only::Bool = true)
+    relations = Vector{Presolve.SM}[]
+    for p in generators
+        all(!iszero, values(p)) || error("zero coefficient in sparse polynomial")
+        all(v > 0 && e > 0 for m in keys(p) for (v, e) in m) ||
+            error("unit inference requires ordinary polynomial exponents")
+        (length(p) == 2 || (!binomial_only && length(p) > 2)) &&
+            push!(relations, collect(keys(p)))
+    end
+    units = Set{Int}()
+    changed = true
+    while changed
+        changed = false
+        for monomials in relations
+            anchors = findall(m -> all(v in units for (v, _) in m), monomials)
+            # Two known-unit terms prevent any unknown coordinate from
+            # dividing all the non-anchor terms.
+            length(anchors) == 1 || continue
+            rest = [m for (j, m) in enumerate(monomials) if j != only(anchors)]
+            common = Set(v for (v, _) in first(rest))
+            for m in Iterators.drop(rest, 1)
+                intersect!(common, Set(v for (v, _) in m))
+            end
+            for v in setdiff(common, units)
+                push!(units, v)
+                changed = true
+            end
+        end
+    end
+    units
+end
+
 function _toric_scaled_add!(out, p, scale)
     for (monomial, coefficient) in p
         Presolve._padd!(out, monomial, scale * coefficient)

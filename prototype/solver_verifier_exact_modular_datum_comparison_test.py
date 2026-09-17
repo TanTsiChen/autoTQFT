@@ -3,8 +3,12 @@
 
 import copy
 from pathlib import Path
+import functools
+from unittest.mock import patch
 
-import canonical_identity as CI
+import sympy
+
+from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_product_modular_projection_independent as PRODUCT
 import solver_verifier_exact_modular_datum_comparison as COMPARISON
 
@@ -66,11 +70,199 @@ def _rejects(action):
 
 
 def main():
+    labels = ("a", "b")
+    values = {(a, b): sympy.sqrt(2) if a == b else -sympy.sqrt(2)
+              for a in labels for b in labels}
+    with patch.object(PRODUCT.EXACT, "serialize", wraps=PRODUCT.EXACT.serialize) as serialized:
+        rows = PRODUCT._matrix_rows(labels, values)
+    assert serialized.call_count == 2 and len(rows) == 4
+    assert [(row["row_label"], row["column_label"]) for row in rows] == [
+        (a, b) for a in labels for b in labels]
+    original_last = copy.deepcopy(rows[-1]["exact_value"])
+    rows[0]["exact_value"]["coeffs"][0] += 1
+    assert rows[-1]["exact_value"] == original_last
+    # Compare every primitive root with the former generic isolating-root
+    # algorithm, not numerical phase sorting. All roots in each selected
+    # polynomial are included, with both conjugates and equal real parts.
+    exact = PRODUCT.EXACT
+    # Preserve embedded coordinates, including proper subfields, rational
+    # elements and both signs. No approximate conjugate selector is involved.
+    theta = sympy.sqrt(2) + sympy.sqrt(3)
+    original_cancel = sympy.cancel
+
+    def reject_coordinate_expansion(value, *args, **kwargs):
+        assert not getattr(value, "is_AlgebraicNumber", False)
+        return original_cancel(value, *args, **kwargs)
+
+    for coefficients in ([1, 0], [-1, 0], [1, 0, 0], [0], [2, 1]):
+        embedded = sympy.AlgebraicNumber(theta, coefficients)
+        expected = exact.serialize(embedded.as_expr())
+        with patch.object(sympy, "cancel", side_effect=reject_coordinate_expansion):
+            assert exact.serialize(embedded) == expected
+    unresolved = sympy.AlgebraicNumber(theta, [1, 1])
+    for failure in (False, NotImplementedError("missing exact root comparison")):
+        options = ({"side_effect": failure} if isinstance(failure, Exception)
+                   else {"return_value": failure})
+        with patch.object(sympy.Poly, "same_root", **options):
+            try:
+                exact.serialize(unresolved)
+            except exact.ProductExactAlgebraicOperationalUnavailable:
+                pass
+            else:
+                raise AssertionError("missing exact root identity acquired an index")
+
+    for order in (3, 4, 5, 6, 8, 10, 12, 16, 20, 24):
+        polynomial = sympy.Poly(sympy.cyclotomic_poly(order, exact._X), exact._X)
+        roots = exact._exact_root_objects(polynomial)
+        coefficients = tuple(int(v) for v in reversed(polynomial.all_coeffs()))
+        projection = exact._complex_realpart_polynomial(coefficients)
+        ordinals = {r: exact._complex_realpart_ordinal(projection, r) for r in roots}
+        reference = sorted(roots, key=functools.cmp_to_key(
+            lambda a, b: exact._compare_roots(polynomial, a, b, ordinals)))
+        actual = exact.canonical_exact_roots(polynomial)
+        assert len(actual) == len(reference) == polynomial.degree()
+        for index, (a, b) in enumerate(zip(actual, reference), 1):
+            assert polynomial.same_root(a, b)
+            literal = {"coeffs": list(coefficients), "root_index": index,
+                       "root_order": exact.ROOT_ORDER}
+            assert exact.serialize(a) == literal
+            assert exact.decode(literal) == a
+
+    # Complete bounded coefficient grid, not selected favourable roots. The
+    # reference disables only the new formula and uses the unchanged exact
+    # isolation/order algorithm. Explicit controls also retain full roundtrips.
+    x = exact._X
+    roundtrips = {
+        tuple(sympy.Poly(expression, x).all_coeffs()) for expression in (
+            x*x-x-1, x*x+x-1, 2*x*x+3*x+4, 2*x*x+3*x-4, x*x+2,
+            x**4+3*x*x+1, x**4-5*x*x+5, x**4+x*x-1,
+            2*x**4+3*x*x-1, 2*x**4+7*x*x+2,
+            x**4+x+1, x**4+x*x+2)}
+    polynomials = set(roundtrips)
+    for degree in (2, 4):
+        for a in (1, 2, 3):
+            for b in range(-4, 5):
+                for c in range(-4, 5):
+                    polynomial = sympy.Poly(
+                        a*x**degree+b*x**(degree//2)+c, x,
+                        domain=sympy.ZZ).primitive()[1]
+                    if not polynomial.is_irreducible:
+                        continue
+                    if degree == 4 and b*b-4*a*c <= 0:
+                        continue
+                    polynomials.add(tuple(polynomial.all_coeffs()))
+    root_count = 0
+    for coefficients in sorted(polynomials, key=lambda row: (len(row), row)):
+        polynomial = sympy.Poly.from_list(coefficients, x, domain=sympy.ZZ)
+        with patch.object(exact, "_quadratic_tower_roots", return_value=None):
+            reference = exact.canonical_exact_roots(polynomial)
+        actual = exact.canonical_exact_roots(polynomial)
+        assert len(actual) == len(reference) == polynomial.degree()
+        for index, (old, new) in enumerate(zip(reference, actual), 1):
+            assert polynomial.same_root(old, new)
+            root_count += 1
+            if coefficients in roundtrips:
+                literal = {"coeffs": list(map(int, reversed(coefficients))),
+                           "root_order": exact.ROOT_ORDER, "root_index": index}
+                assert exact.serialize(new) == literal
+                assert polynomial.same_root(exact.decode(literal), old)
+    polynomial = sympy.Poly(x**4+3*x*x+1, x, domain=sympy.ZZ)
+    with patch.object(exact, "_quadratic_tower_roots", return_value=None):
+        reference = exact.canonical_exact_roots(polynomial)
+    with patch.object(PRODUCT.NF, "exact_sign", return_value=None):
+        assert exact._quadratic_tower_roots(polynomial) is None
+        assert exact.canonical_exact_roots(polynomial) == reference
+
+    # S/T is not a substitute for the category axioms. This malformed semion
+    # leaves all derived modular identities unchanged but fails a hexagon.
+    a1 = CI.loads_exact_json((HERE.parent / "symmetry" /
+        "a1_s1_levels_1_4_release_v1/members/level-0001/artifact.json"
+    ).read_text(encoding="utf-8"))
+    a1_spec = a1["construction_replay_identity"]["payload"]["candidate"]["spec"]
+    PRODUCT.project(a1_spec)
+    # A backend's missing certificate must stay operationally unresolved,
+    # never become a mathematical profile exclusion or a false-category result.
+    def unavailable(action, detail):
+        try:
+            action()
+        except PRODUCT.IndependentProductModularProjectionOperationalUnavailable as error:
+            assert detail in str(error)
+        else:
+            raise AssertionError("missing exact certificate acquired a mathematical verdict")
+
+    with patch.object(PRODUCT.NF, "exact_sign", return_value=None):
+        unavailable(lambda: PRODUCT._perron_dimensions(("u",), "u", {("u", "u", "u"): 1}),
+                    "Perron-root sign")
+    with patch.object(sympy, "real_roots", return_value=[]):
+        unavailable(lambda: PRODUCT._perron_dimensions(("u",), "u", {("u", "u", "u"): 1}),
+                    "returned no real root")
+    # Preserve the two actual Perron sign results; fail at the first norm.
+    with patch.object(PRODUCT.NF, "exact_sign", side_effect=[1] * len(a1_spec["labels"]) + [None]):
+        unavailable(lambda: PRODUCT.project(a1_spec), "squared-norm sign")
+    with patch.object(PRODUCT.NF, "root_of_unity_data", return_value=None):
+        unavailable(lambda: PRODUCT.project(a1_spec), "twist torsion")
+    original_torsion = PRODUCT.NF.root_of_unity_data
+    calls = []
+
+    def no_gauss_certificate(value):
+        calls.append(value)
+        return None if len(calls) == len(a1_spec["labels"]) + 1 else original_torsion(value)
+
+    with patch.object(PRODUCT.NF, "root_of_unity_data", side_effect=no_gauss_certificate):
+        unavailable(lambda: PRODUCT.project(a1_spec), "Gauss torsion")
+    assert len(calls) == len(a1_spec["labels"]) + 1
+    wrong_associator = copy.deepcopy(a1_spec)
+    assert len(wrong_associator["F"]) == 1
+    wrong_associator["F"][next(iter(wrong_associator["F"]))] = {"rat": [1, 1]}
+    try:
+        PRODUCT.project(wrong_associator)
+    except PRODUCT.IndependentProductModularProjectionRejected as error:
+        assert "hex" in str(error)
+    else:
+        raise AssertionError("modular identities admitted a false braided category")
+    original_replay = PRODUCT.SCALAR.check_braided
+    PRODUCT.SCALAR.check_braided = lambda _spec: {"outcome": "UNRESOLVED", "predicate": "number_field"}
+    try:
+        try:
+            PRODUCT.project(a1_spec)
+        except PRODUCT.IndependentProductModularProjectionOperationalUnavailable:
+            pass
+        else:
+            raise AssertionError("unresolved category replay became a modular proof")
+    finally:
+        PRODUCT.SCALAR.check_braided = original_replay
+
     spec = CI.loads_exact_json((
         HERE / "fixtures" / "scalar_refinement_z3_parent.spec.json"
     ).read_text(encoding="utf-8"))
     product_subject = _subject(spec)
-    product = PRODUCT.project(spec)
+    original_spec = copy.deepcopy(spec)
+    expected_tables = {
+        table: {key: PRODUCT.EXACT.decode(value)
+                for key, value in spec[table].items()} for table in ("F", "R")}
+    atom_count = len({CI.canonical_json(value)
+                      for table in ("F", "R") for value in spec[table].values()})
+    assert atom_count < sum(len(spec[table]) for table in ("F", "R"))
+
+    def full_replay(document):
+        assert decoded.call_count == atom_count
+        assert document["f_symbols"] == expected_tables["F"]
+        assert document["r_symbols"] == expected_tables["R"]
+        return original_replay(document)
+
+    # Reuse exact atoms within this call, never the complete-category verdict.
+    for _ in range(2):
+        with patch.object(PRODUCT.EXACT, "decode", wraps=PRODUCT.EXACT.decode) as decoded:
+            with patch.object(PRODUCT.SCALAR, "check_braided", side_effect=full_replay) as replayed:
+                product = PRODUCT.project(spec)
+        assert replayed.call_count == 1 and spec == original_spec
+    # Explicit zero N rows and implicit zeros describe the same tensor; the
+    # legacy positive-row checker must receive the same mathematical data.
+    dense = copy.deepcopy(spec)
+    coefficients = {(a,b,c): n for a,b,c,n in spec["N"]}
+    dense["N"] = [[a,b,c,coefficients.get((a,b,c),0)]
+                  for a in spec["labels"] for b in spec["labels"] for c in spec["labels"]]
+    assert PRODUCT.project(dense) == product
     relabel = {"1": "u", "a": "x", "b": "y"}
     source_subject = _relabel_subject(product_subject, relabel)
     source = _source(product, relabel)
@@ -181,7 +373,8 @@ def main():
 
     print(
         "solver_verifier_exact_modular_datum_comparison_test=PASS "
-        "z3_complete_ring_maps=2 compatible_maps=2 exact-mismatch-control")
+        "z3_complete_ring_maps=2 compatible_maps=2 exact-mismatch-control "
+        f"quadratic_tower_polynomials={len(polynomials)} ordered_roots={root_count}")
 
 
 if __name__ == "__main__":

@@ -29,10 +29,10 @@ function _spec_document(source, Ftab, Rtab)
         "unit" => String(source["unit"]),
         "N" => source["N"],
         "F" => Dict(
-            join(key, "|") => Solve._serialize_qqbar(value)
+            join(key, "|") => Solve.Verify.Exact.serialize_qqbar(value)
             for (key, value) in Ftab),
         "R" => Dict(
-            join(key, "|") => Solve._serialize_qqbar(value)
+            join(key, "|") => Solve.Verify.Exact.serialize_qqbar(value)
             for (key, value) in Rtab),
         "unrecognised" => String[],
         "multiplicity_free" => true)
@@ -259,7 +259,100 @@ function proposal_request(mode, input_path, output_directory = nothing)
     end
 end
 
+const PROPOSAL_CAMPAIGN_COMMAND_SCHEMA =
+    "scientific-scalar-category-proposal-campaign-command@v1-candidate"
+
+function _campaign_path(root, value; must_exist)
+    value isa String && !isempty(value) ||
+        error("proposal campaign path is absent")
+    direct = abspath(value)
+    relative = relpath(direct, root)
+    (relative == ".." || startswith(relative, "../") ||
+     startswith(relative, "..\\")) &&
+        error("proposal campaign path escapes its session root")
+    if must_exist
+        isfile(direct) || error("proposal campaign input is absent")
+        realpath(direct) == direct ||
+            error("proposal campaign input traverses a symlink")
+    else
+        ispath(direct) && error("proposal campaign output already exists")
+        parent = dirname(direct)
+        isdir(parent) || error("proposal campaign output parent is absent")
+        realpath(parent) == parent ||
+            error("proposal campaign output parent traverses a symlink")
+    end
+    direct
+end
+
+function _campaign_command(line, root)
+    command = JSON.parse(line)
+    command isa AbstractDict || error("proposal campaign command is not an object")
+    Set(keys(command)) == Set([
+        "schema", "command", "request_id", "mode", "input_path",
+        "output_path"]) ||
+        error("proposal campaign command fields changed")
+    command["schema"] == PROPOSAL_CAMPAIGN_COMMAND_SCHEMA ||
+        error("unsupported proposal campaign command schema")
+    command["command"] in ("propose", "close") ||
+        error("unsupported proposal campaign command")
+    request_id = command["request_id"]
+    request_id isa String && occursin(r"^[a-z0-9-]+$", request_id) ||
+        error("proposal campaign request identity is invalid")
+    if command["command"] == "close"
+        command["mode"] === nothing ||
+            error("proposal campaign close command supplied a mode")
+        command["input_path"] === nothing ||
+            error("proposal campaign close command supplied an input")
+        command["output_path"] === nothing ||
+            error("proposal campaign close command supplied an output")
+        return command
+    end
+    command["mode"] in ("fusion", "braiding") ||
+        error("persistent proposal campaign supports direct F/R only")
+    command["input_path"] = _campaign_path(
+        root, command["input_path"]; must_exist = true)
+    command["output_path"] = _campaign_path(
+        root, command["output_path"]; must_exist = false)
+    command
+end
+
+"""Reuse the exact proposer in one process; stdout is control-only."""
+function proposal_session(session_root)
+    session_root = realpath(session_root)
+    isdir(session_root) || error("proposal campaign session root is absent")
+    Solve.C4_EXACT_GB_PROGRESS_IO[] = stderr
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    println("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
+    flush(stdout)
+    for line in eachline(stdin)
+        command = _campaign_command(line, session_root)
+        request_id = command["request_id"]
+        if command["command"] == "close"
+            println("AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED " * request_id)
+            flush(stdout)
+            return
+        end
+        # Redirect the native descriptor too, not only Julia println calls.
+        # A Singular protocol fragment need not end with a newline.
+        result = redirect_stdout(stderr) do
+            proposal_request(command["mode"], command["input_path"])
+        end
+        flush(stderr)
+        ispath(command["output_path"]) &&
+            error("proposal campaign output appeared before write")
+        open(command["output_path"], "w") do handle
+            write(handle, Solve.canonical_json(result))
+        end
+        println("AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " * request_id)
+        flush(stdout)
+    end
+    error("proposal campaign command stream ended without explicit close")
+end
+
 function main()
+    if length(ARGS) == 2 && ARGS[1] == "--session"
+        return proposal_session(ARGS[2])
+    end
     length(ARGS) in (2, 3) || error(
         "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
     mode, input_path = ARGS[1:2]
@@ -268,9 +361,7 @@ function main()
         error("only fusion_atlas accepts an output directory")
     # Reserve stdout for exactly one canonical science-result document.  Every
     # solver/progress diagnostic produced during the request is operational
-    # and therefore belongs on stderr.  The persistent campaign calls
-    # `proposal_request` directly and retains its separate controlled stdout
-    # multiplex protocol.
+    # and therefore belongs on stderr, just as in the persistent session.
     result = redirect_stdout(stderr) do
         try
             proposal_request(mode, input_path, output_directory)
@@ -294,7 +385,7 @@ function main()
             end
         end
     end
-    write(stdout, Solve._cjson(result))
+    write(stdout, Solve.canonical_json(result))
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

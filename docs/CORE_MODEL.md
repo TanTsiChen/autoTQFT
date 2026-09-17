@@ -932,10 +932,13 @@ Per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md), a
 *is* the (2+1)d TQFT object on the unitary branch (the classified deliverable
 spans unitary and non-unitary, ADR 0011/0013); the `TypedTQFTConstructionProfile` /
 `TQFTPresentation` below are its field-theory *presentation* layer, and a lattice
-model is its *realization* (the primary target, ADR 0004 §3 / ADR 0006 §6 —
-"primary" as the ultimate physical goal; the v1 DELIVERABLE is the catalogue and
-the realization track opens at the theory-complete gate per the ADR 0013 master
-ordering, with per-entry tier semantics in design/realization-protocol.md).
+model is its *realization*. Under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md),
+a realization study can consume one suitably qualified target while theory
+development continues. Global catalogue completion is a separate claim.
+The [realization design](design/realization-protocol.md) distinguishes
+confirmed scientific requirements from concrete interfaces and protocols
+that remain to be confirmed.
 
 The categorical DAG is not the lattice-entry gate. A separate static
 `TypedTQFTConstructionProfile@v1` requires a concrete `TQFTPresentation`, known
@@ -952,6 +955,11 @@ declared `TopologicalDataRequest` and coverage state, privacy/integrity gates,
 and backend applicability predicates, then emits an `AcceptanceRecord`.
 Admission is scoped authorization to enter that backend, not a scientific
 claim that the theory has a lattice realization.
+
+This target admission boundary is distinct from a numerical backend's ability
+to solve a specified Hamiltonian without a target comparison. Existing
+artifact names do not imply that their concrete realization schemas, evidence
+profiles, or writers have been implemented or qualified.
 
 A checked center construction is a construction relation
 

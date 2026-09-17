@@ -679,9 +679,28 @@ function resolve_root(configured::String)
 end
 
 function main()
-    length(ARGS) == 1 || fail("usage: anyonwiki_fp_dimensions_independent.jl ROOT")
+    isempty(ARGS) && fail(
+        "usage: anyonwiki_fp_dimensions_independent.jl ROOT [RECORD ...]")
     root = resolve_root(ARGS[1])
     records = listed_rings(root)
+    selected = length(ARGS) > 1
+    if selected
+        requested = ARGS[2:end]
+        length(unique(requested)) == length(requested) &&
+            all(ring -> ring in records, requested) || fail(
+                "selected records must be distinct listed rings")
+        records = sort(requested)
+    end
+    function report(completed, ring="none")
+        selected || return
+        try
+            println(stderr, "fp_independent completed=", completed,
+                "/", length(records), " next=", ring)
+            flush(stderr)
+        catch error
+            error isa Base.IOError || error isa EOFError || rethrow()
+        end
+    end
     counts = Dict(
         "records" => 0, "objects" => 0, "symbolic" => 0,
         "page_decimals" => 0, "csv_decimals" => 0,
@@ -691,6 +710,7 @@ function main()
     residuals = Vector{Dict{String,Any}}()
     record_results = Vector{Dict{String,Any}}()
     for ring in records
+        report(counts["records"], ring)
         result = validate_record(root, ring)
         counts["records"] += 1
         counts["objects"] += result["object_count"]
@@ -744,6 +764,10 @@ function main()
         "writer_authority_granted" => false,
         "product_authority_granted" => false,
     )
+    if selected
+        output["selected_records"] = records
+    end
+    report(counts["records"])
     println(JSON.json(output))
 end
 

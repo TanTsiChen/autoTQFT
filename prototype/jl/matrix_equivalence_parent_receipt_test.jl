@@ -3,6 +3,7 @@
 using Test
 import JSON
 import SHA
+import Nemo
 
 include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
@@ -14,6 +15,69 @@ const FIXTURE = joinpath(
 const CLASSIFICATION_CERTIFICATE = joinpath(
     @__DIR__, "..", "fixtures",
     "a4_neargroup_classification_certificate.json")
+
+@testset "ordinary factor boundary exposes native phases without changing factors" begin
+    CF = MatrixEquivalence.CoefficientFields
+    K,_ = Nemo.cyclotomic_field(5)
+    P,t = Nemo.polynomial_ring(Nemo.QQ, "t")
+    expected = CF.observed_field_factorization(K, t^2-2)
+    prior = CF.Hecke.get_verbosity_level(:PolyFactor)
+    mktempdir() do directory
+        open(joinpath(directory, "stdout"), "w+") do output
+            open(joinpath(directory, "stderr"), "w+") do diagnostics
+                events = String[]
+                observer = (phase,kind,id,ordinal,count,state;message=nothing) ->
+                    push!(events, state)
+                actual = redirect_stdout(output) do
+                    redirect_stderr(diagnostics) do
+                        CF.observed_field_factorization(K, t^2-2; progress=observer)
+                    end
+                end
+                @test Dict(actual) == Dict(expected)
+                @test events == ["STARTED", "RETURNED"]
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+                seekstart(output)
+                @test isempty(read(output, String))
+                seekstart(diagnostics)
+                @test occursin("Trager", read(diagnostics, String))
+                broken = CF.observed_field_factorization(K, t^2-2;
+                    progress=(args...;kwargs...) -> error("observer unavailable"))
+                @test Dict(broken) == Dict(expected)
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+                empty!(events)
+                @test_throws Exception CF.observed_field_factorization(
+                    K, zero(P); progress=observer)
+                @test events == ["STARTED", "FAILED"]
+                @test CF.Hecke.get_verbosity_level(:PolyFactor) == prior
+            end
+        end
+    end
+end
+
+@testset "complete matrix-pair coefficient descriptor roundtrip" begin
+    CF = MatrixEquivalence.CoefficientFields
+    # Use the actual pair value-selection owner, including the joint F/R case.
+    side = MatrixEquivalence._pair_side(FIXTURE,
+        MatrixEquivalence.Verify._load_matrix_spec_envelope(FIXTURE))
+    polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    for braided in (false, true)
+        values = MatrixEquivalence._pair_values(side, side, braided)
+        home = CF.relative_coefficient_home(values)
+        replay = CF.coefficient_home_from_descriptor(values, home.descriptor)
+        @test home.route == CF.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        @test replay.route == "embedded_primitive@v1"
+        @test home.descriptor == replay.descriptor
+        @test Set(keys(home.val2field)) == Set(keys(replay.val2field))
+        for value in Set(values), field in (home, replay)
+            coordinate = get(field.val2field, value, nothing)
+            if coordinate === nothing
+                @test Nemo.degree(Nemo.minpoly(polynomial_ring, value)) == 1
+            else
+                @test CF.embedded_value(field.field, field.embedding_root, coordinate) == value
+            end
+        end
+    end
+end
 
 function artifact_reference(identity, schema, raw)
     Dict{String,Any}(
@@ -164,7 +228,7 @@ end
 
         relative_routes = String[]
         relative_constructor = (values; progress = nothing) -> begin
-            home = MatrixEquivalence.Solve._relative_coefficient_home(
+            home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
                 values; progress = progress)
             push!(relative_routes, home.route)
             home
@@ -173,7 +237,7 @@ end
             candidate_path, twisted_path, "fusion_category",
             twisted_pair_path;
             coefficient_home_constructor = relative_constructor)
-        expected_relative_route = MatrixEquivalence.Solve.
+        expected_relative_route = MatrixEquivalence.CoefficientFields.
             COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
         @test relative_routes == [expected_relative_route]
         @test relative_distinct["outcome"] ==

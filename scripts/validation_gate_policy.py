@@ -19,11 +19,7 @@ PREPUSH_PATH = os.path.join(REPO, "scripts", "prepush_suites.sh")
 
 CURRENT_DEVELOPMENT_SENTINEL = (
     "autotqft/evidence/finite_symmetry_test.py")
-PREDECESSOR_DEVELOPMENT_SENTINEL = (
-    "source_blind_discover_own_canon_known_match_test.py")
 PREDECESSOR_PROPOSAL_ADAPTER = "solver_verifier_proposal_adapters_test.py"
-FULL_OWN_CANON_INTEGRATION = (
-    "solver_verifier_own_canon_scalar_reference_index_integration_test.py")
 
 TOP_LEVEL_KEYS = {"schema", "policy_authority", "selection_policy", "gates"}
 GATE_KEYS = {
@@ -94,8 +90,8 @@ EXPECTED_GATES = {
         "layers": ("G5",),
         "trigger": "explicit_scientific_milestone_closure",
         "phase": "before_named_milestone_closure",
-        "execution_status": "claim_selected_active",
-        "entrypoint": "scripts/scientific_milestone_suites.sh",
+        "execution_status": "selected_per_claim",
+        "entrypoint": None,
         "automatic_on_development_push": False,
         "requires_explicit_scope_declaration": True,
         "authority_ceiling": "declared_finite_milestone_claim_only",
@@ -209,8 +205,8 @@ def validate_policy(
     if automatic != ["development_push"]:
         raise ValueError("only the G0/G1 development gate may run automatically")
     if by_id["scientific_milestone"]["execution_status"] != (
-            "claim_selected_active"):
-        raise ValueError("current scientific-milestone execution state changed")
+            "selected_per_claim"):
+        raise ValueError("scientific milestones acquired a universal entrypoint")
     if by_id["production_activation"]["execution_status"] != "not_implemented":
         raise ValueError("production activation is represented as implemented")
 
@@ -279,20 +275,10 @@ def validate_policy(
         raise ValueError(
             "ordinary gate must retain the one current complete vertical")
     if any(
-            PREDECESSOR_DEVELOPMENT_SENTINEL in command
-            for command in inventory_commands):
-        raise ValueError(
-            "predecessor development sentinel returned to ordinary pre-push")
-    if any(
             PREDECESSOR_PROPOSAL_ADAPTER in command
             for command in inventory_commands):
         raise ValueError(
             "predecessor proposal adapter returned to ordinary pre-push")
-    if any(
-            FULL_OWN_CANON_INTEGRATION in command
-            for command in inventory_commands):
-        raise ValueError(
-            "full own-canon integration entered ordinary pre-push")
     for gate_id in (
             "scientific_milestone", "current_provenance",
             "compatibility_archive", "production_activation"):
@@ -313,7 +299,7 @@ def main(argv=None):
     validate_policy(load_policy())
     print(
         "validation_gate_policy: PASS (G0--G6 owners fixed; only G0/G1 "
-        "automatic; G5 claim-selected and explicit; G6 not implemented)")
+        "automatic; G5 selected per claim; G6 not implemented)")
 
 
 if __name__ == "__main__":

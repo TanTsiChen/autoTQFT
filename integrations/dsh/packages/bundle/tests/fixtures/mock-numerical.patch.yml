@@ -1,0 +1,7 @@
+- insert:
+    - id: autotqft-mock-numerical
+      name: ./mock-numerical.js
+- id: agent-default-model
+  config:
+    provider: autotqft-mock
+    model: mock

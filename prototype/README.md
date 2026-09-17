@@ -20,8 +20,8 @@ autotqft.search
   -> autotqft.evidence
 ```
 
-`autotqft.backends` supplies exact-runtime observation. It does not own a
-scientific proposition or a generic process framework.
+`autotqft.backends` supplies selected exact arithmetic, native process adapters
+and runtime observation. These do not themselves grant scientific authority.
 
 | Package | Responsibility |
 |---|---|
@@ -30,33 +30,71 @@ scientific proposition or a generic process framework.
 | `autotqft.verification` | complete-spec validation, exact verification, receipts |
 | `autotqft.identity` | exact based-ring/gauge/SP2 identity |
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
-| `autotqft.backends` | exact-runtime observation boundary |
+| `autotqft.backends` | shared exact arithmetic and native execution boundary |
 
 The current complete finite-symmetry entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; `reopen` validates its public
 result. A method-labelled candidate contributes only proposal provenance. The
 retained output is accepted only after complete exact `N/F/R`, qualified exact
 verification, identity computation, root-last publication, and public reopen.
+Its optional `verification_output_directory` retains the whole exact proof
+through the same closed-object writer, independently of later identity
+success. The worker supplies that destination by default; a saved proof alone
+is neither a successful search terminal nor general resume.
 
-`autotqft.search.finite_symmetry_campaign` is the single claim-scoped owner for
-a fixed supported family denominator. It delegates every member to the public
-entrypoint above and adds only a frozen plan, conservative whole-member
-continuation inside the identical incomplete campaign, and a root-last SP2
-partition.
+For a supplied complete exact cyclic near-group source,
+`autotqft.evidence.cyclic_near_group.run` and `reopen` join full matrix N/F,
+the same closed-object proof owner and Python Corollary-5 source identity.
+Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
+[operator commands](../docs/INSTALL_AND_OPERATE.md) and
+[consumer qualification](../docs/reports/cyclic-matrix-public-consumer-2026-09-08.md).
+This is also the fresh Z5 route. The old Z5 verification module only reads
+completed historical results and exports their positive parents; its fresh
+producer and native replay launcher are retired. General C7 and selected
+partition mathematics remain distinct from the Corollary-5 identity.
+
+`autotqft.search.pointed_quadratic` shares one exact finite-abelian
+implementation across the V4, `Z/2 x Z/4` and `Z/3 x Z/3` profiles. All 123
+complete parameter outputs are qualified; selected nontrivial inputs traverse
+the ordinary verification/identity/retention vertical. Parameter-orbit and SP2
+coverage remain separate claims; see [status](../STATUS.md) for each scope.
+
+The closed two-family terminal campaign is retired without a replacement
+aggregate or continuation wrapper. Its complete V4 and TY-V4 results remain
+at their original data/producing-source boundary. Current selection uses the
+common finite-symmetry worker, constructors and retained-category bridge.
+
+`autotqft.search.metaplectic` admits one fixed odd-metaplectic `so(5)_2`
+feasibility parameter and binds its published formula source and exact complete
+spec. It has no generic family or campaign surface. The common completion
+stage invokes the existing Julia process adapter for exact materialization;
+the common verifier, identity, retention, and reopen stages keep their existing
+authority.
 
 ## Exact Julia boundary
 
-The live scalar closure is intentionally small:
+Python owns qualified rational, pointed-phase and common quadratic scalar
+verification/identity domains. Other domains, explicit identity deadlines and
+selected independent assurance retain native execution. The Julia scalar core is:
 
-- `jl/scalar_closed_driver.jl`
+- `jl/scientific_local_verification_driver.jl` (selected scalar mode)
 - `jl/scalar_identity_driver.jl`
-- `jl/src/ScalarSpec.jl`
+- `jl/src/SpecIO.jl` (shared scalar/matrix bytes, exact values and proposal writers)
 - `jl/src/ClosedScalar.jl`
 - `jl/src/ScalarIdentity.jl`
 - the selected shared exact/identity substrate listed in
   [the architecture](../docs/ARCHITECTURE.md)
 
-Other Julia files in this directory are claim-scoped experiments,
+The shared quantum-group materializer uses:
+
+- `jl/quantum_group_generate.jl` (A1 and fixed SO(5)2 entry modes)
+- `jl/src/A1WZW.jl`
+- `jl/src/OddMetaplecticSO5.jl`
+
+The shared closed-object executor also owns the general/matrix `Verify.jl`
+kernel and its coefficient-field substrate; see the architecture for that
+complete closure. The cyclic Cuntz generator and its invariant/target modules
+also serve the qualified supplied-source matrix consumer. Other Julia files in this directory are claim-scoped experiments,
 qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).
@@ -97,15 +135,18 @@ The environment file is local configuration and must not be committed. See
 
 Run active Python tests as modules so package imports match real use:
 
+These tests cover finite mathematics and shared transport/complete-category
+consumers. Fixed aggregate launchers and closed S1 accounting/readers are
+retired; the original experiment remains readable at its producing source.
+These tests do not launch a model or establish new-category yield.
+
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
 Run the structural gates from the repository root:

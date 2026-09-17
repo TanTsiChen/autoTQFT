@@ -247,8 +247,8 @@ def release_admissible(document):
 
     This historical predicate does not replay any named source, proof,
     component, or runtime bytes.  A consumer must not use or persist this
-    Boolean as external-error evidence; the candidate admission boundary is a
-    separately content-bound independently replayed receipt.
+    Boolean as external-error evidence.  A future release admission must be a
+    minimum consumed, content-bound, independently replayed boundary.
     """
     validate(document)
     return (

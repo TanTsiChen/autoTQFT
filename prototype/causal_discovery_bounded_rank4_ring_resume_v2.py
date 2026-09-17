@@ -25,12 +25,14 @@ from typing import Any, Mapping
 
 import jsonschema
 
-import canonical_identity as CI
-import causal_discovery_bounded_rank4_runner as RANK4
-import closed_artifact_archive as ARCHIVE
+from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+import causal_discovery_bounded_multi_n_runner_core as COHORT
 import closed_artifact_closure as CLOSURE
-import exact_runtime_attestation as RUNTIME
+from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
+
+RANK4 = COHORT.BoundedCohortRunner(4)
 
 
 CAMPAIGN_SCHEMA = (
@@ -79,8 +81,8 @@ _DOCUMENT_ID_FIELDS = {
         "autotqft-rank4-ring-root-complete@v2"),
 }
 _FINAL_NAMES = {
-    RESULT_FILE, ROOT_COMPLETE_DIRECTORY, RANK4.VALIDITY_FILE,
-    RANK4.RESULT_FILE,
+    RESULT_FILE, ROOT_COMPLETE_DIRECTORY, RANK4.validity_file,
+    RANK4.result_file,
 }
 
 
@@ -270,14 +272,13 @@ def _publish_archive(
         raw = CI.canonical_bytes(row)
         assignments.append((_document_reference(row), raw))
     registry = _archive_registry()
-    resolved, _canonical = CLOSURE.build_and_resolve_closure(
-        (_document_reference(root),), assignments, registry)
     try:
-        result = ARCHIVE.open_archive_session(registry).archive(
-            resolved, os.fspath(directory))
+        result, _loaded = CLOSURE.publish_archive(
+            (_document_reference(root),), assignments, registry,
+            os.fspath(directory))
     except (OSError, CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "rank4 ring-resume closed archive could not publish") from exc
     if result["root_publication"] not in {"PUBLISHED", "IDEMPOTENT"}:
@@ -316,8 +317,8 @@ def _strict_archive_manifest(directory: Path) -> tuple[str, bytes]:
 def _load_archive(directory: Path) -> dict[str, Any]:
     manifest_id, _manifest_raw = _strict_archive_manifest(directory)
     try:
-        closure = ARCHIVE.open_archive_session(_archive_registry()).load(
-            os.fspath(directory), manifest_id)
+        closure = CLOSURE.load_archive(
+            os.fspath(directory), manifest_id, _archive_registry())
         if len(closure.root_ids) != 1:
             raise ValueError("archive root cardinality changed")
         raw = closure.artifact_bytes(closure.root_ids[0])
@@ -329,7 +330,7 @@ def _load_archive(directory: Path) -> dict[str, Any]:
     except (OSError, TypeError, ValueError,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeRejected(
             "rank4 ring-resume closed archive did not deeply reopen") from exc
 
@@ -347,7 +348,7 @@ def _ring_units(cohort: Mapping[str, Any]) -> list[dict[str, Any]]:
             "rank4 resume cohort is malformed") from exc
     if (
             len(units) != 10 or
-            [row["ring_id"] for row in units] != list(RANK4.COHORT_IDS) or
+            [row["ring_id"] for row in units] != list(RANK4.cohort_ids) or
             [row["cohort_ordinal"] for row in units] != list(range(1, 11))):
         raise BoundedRank4RingResumeRejected(
             "rank4 resume did not predeclare the exact ten natural rings")
@@ -356,7 +357,7 @@ def _ring_units(cohort: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 def build_campaign(
         cohort: Mapping[str, Any], bindings: Mapping[str, Any]) -> dict[str, Any]:
-    _require_production_callpoints()
+    RANK4._require_configuration()
     body = {
         "authority": (
             "operational_same_campaign_rank4_ring_checkpoint_plan_no_"
@@ -470,7 +471,7 @@ def _read_bound_file(path: Path, expected: Mapping[str, Any]) -> bytes:
 
 def _copy_inventory(source: Path, destination: Path, inventory) -> None:
     try:
-        ARCHIVE._ensure_directory(os.fspath(destination))
+        CLOSURE._ensure_directory(os.fspath(destination))
         for row in inventory:
             relative = row["relative_path"]
             if (not isinstance(relative, str) or not relative or
@@ -478,14 +479,14 @@ def _copy_inventory(source: Path, destination: Path, inventory) -> None:
                 raise ValueError("unsafe attempt inventory path")
             source_path = source / relative
             destination_path = destination / relative
-            ARCHIVE._ensure_directory(os.fspath(destination_path.parent))
+            CLOSURE._ensure_directory(os.fspath(destination_path.parent))
             raw = _read_bound_file(source_path, row)
-            ARCHIVE._write_new_fsynced(os.fspath(destination_path), raw)
+            EVIDENCE_FILES.write_bytes_new(os.fspath(destination_path), raw)
         for current, _directories, _files in os.walk(
                 destination, topdown=False, followlinks=False):
-            ARCHIVE._fsync_directory(current)
+            EVIDENCE_FILES.fsync_directory(current)
     except (OSError, KeyError, TypeError, ValueError,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "complete rank4 ring could not be imported content-bound") from exc
     if _inventory_tree(destination) != list(inventory):
@@ -504,9 +505,9 @@ def _require_fresh_output(output: Path) -> Path:
             "rank4 resume output parent is not a real directory")
     try:
         os.mkdir(output)
-        ARCHIVE._fsync_directory(os.fspath(parent))
-        ARCHIVE._ensure_directory(os.fspath(output / RINGS_DIRECTORY))
-    except (OSError, ARCHIVE.DurableArchiveRejected) as exc:
+        EVIDENCE_FILES.fsync_directory(os.fspath(parent))
+        CLOSURE._ensure_directory(os.fspath(output / RINGS_DIRECTORY))
+    except (OSError, CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "rank4 resume fresh output could not be initialized") from exc
     return output
@@ -605,7 +606,7 @@ def _scan_prior(
         if rings_root.is_symlink() or not rings_root.is_dir():
             raise ValueError("prior ring denominator is not real")
         ring_names = set(os.listdir(rings_root))
-        expected = set(RANK4.COHORT_IDS)
+        expected = set(RANK4.cohort_ids)
         if not ring_names.issubset(expected):
             raise ValueError("prior contains an unplanned ring")
         by_id = {row["ring_id"]: row for row in campaign["body"]["cohort"]["rings"]}
@@ -624,7 +625,7 @@ def _scan_prior(
                 ring_path, complete, campaign, by_id[ring_id])
             completed[ring_id] = (ring_path, complete)
         return completed
-    except BoundedRank4RingResumeIncompatible:
+    except (BoundedRank4RingResumeIncompatible, MemoryError):
         raise
     except Exception as exc:
         raise BoundedRank4RingResumeIncompatible(
@@ -729,8 +730,8 @@ def _root_complete_document(
 def _write_exact_document(path: Path, document: Mapping[str, Any]) -> None:
     raw = CI.canonical_bytes(_validate_document(document))
     try:
-        ARCHIVE._write_new_fsynced(os.fspath(path), raw)
-        ARCHIVE._fsync_directory(os.fspath(path.parent))
+        EVIDENCE_FILES.write_bytes_new(os.fspath(path), raw)
+        EVIDENCE_FILES.fsync_directory(os.fspath(path.parent))
         reopened = path.read_bytes()
     except OSError as exc:
         raise BoundedRank4RingResumeUnavailable(
@@ -768,7 +769,7 @@ def _execute_prepublication(
         destination = output_path / RINGS_DIRECTORY / ring_id
         if ring_id in completed:
             source, complete = completed[ring_id]
-            ARCHIVE._ensure_directory(os.fspath(destination))
+            CLOSURE._ensure_directory(os.fspath(destination))
             _copy_inventory(
                 source / ATTEMPTS_DIRECTORY,
                 destination / ATTEMPTS_DIRECTORY,
@@ -779,8 +780,8 @@ def _execute_prepublication(
                 (campaign,))
             reused.append(ring_id)
         else:
-            ARCHIVE._ensure_directory(os.fspath(destination))
-            ARCHIVE._ensure_directory(os.fspath(
+            CLOSURE._ensure_directory(os.fspath(destination))
+            CLOSURE._ensure_directory(os.fspath(
                 destination / ATTEMPTS_DIRECTORY))
             ring_run, session_binding = adapter.run_ring(
                 destination, campaign, ring, environment)
@@ -818,45 +819,6 @@ def _execute_prepublication(
     }
 
 
-def _run_prepared(
-        *, campaign: Mapping[str, Any], environment: Mapping[str, str],
-        output: str | Path, prior: str | Path | None,
-        adapter: Any) -> dict[str, Any]:
-    """Exercise resume, stopping before final validity/result/root publish."""
-    if type(adapter) is _ProductionAdapter:
-        raise BoundedRank4RingResumeRejected(
-            "production adapter is reserved for the sealed public run")
-    try:
-        state = _execute_prepublication(
-            campaign=campaign, environment=environment, output=output,
-            prior=prior, adapter=adapter)
-        projection = {
-            "campaign": _document_reference(state["campaign"]),
-            "ring_complete_references": [
-                _document_reference(row) for row in state["complete_rows"]],
-            "ring_runs": _copy_exact(state["ring_runs"]),
-            "survivor_locators": [
-                _copy_exact(row[0]) for row in state["live_survivors"]],
-        }
-        return {
-            "schema": (
-                "causal-discovery-bounded-rank4-ring-operational-"
-                "observation@v2-in-memory"),
-            "prepublication_projection_sha256": _sha256(
-                CI.canonical_bytes(projection)),
-            "reused_ring_ids": state["reused_ring_ids"],
-            "ring_count": len(state["ring_runs"]),
-            "survivor_count": len(state["live_survivors"]),
-            "final_scientific_publication_performed": False,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "identity_authority": False,
-            "result_authority": False,
-        }
-    finally:
-        adapter.close()
-
-
 class _ProductionAdapter:
     """Thin adapter over existing attempts, deep reopen, C4/C5, and SP2."""
 
@@ -867,7 +829,7 @@ class _ProductionAdapter:
 
     def _gate(self, environment):
         if self._gate_verifier is None:
-            self._gate_verifier = RANK4.BASE._PRODUCTION_VERIFIER_SESSION(
+            self._gate_verifier = COHORT.LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
                 environment=environment)
         return self._gate_verifier
 
@@ -875,14 +837,11 @@ class _ProductionAdapter:
         _guard_production_paths(
             output, prior, self._repo, environment)
 
-    def after_validity(self, _output_path, _validity):
-        pass
-
     def run_ring(self, destination, campaign, ring, environment):
         digest = campaign["campaign_id"].rsplit("-", 1)[-1][:16]
         proposer = None
         try:
-            proposer = RANK4.BASE._PRODUCTION_PROPOSER_SESSION(
+            proposer = COHORT.PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
                 session_nonce=(
                     "rank4-ring-v2-%s-%s" % (digest, ring["ring_id"].lower())),
                 environment=environment)
@@ -907,7 +866,7 @@ class _ProductionAdapter:
         base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
         session = body["proposer_session_binding"]
         try:
-            fusion_rows = RANK4.BASE._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
+            fusion_rows = COHORT.ATTEMPT.validate_verification_summary(
                 run["fusion_attempt"], "fusion")
             RANK4._validate_archive_state(
                 run["fusion_attempt"], "fusion", base, 1, session,
@@ -922,8 +881,7 @@ class _ProductionAdapter:
             for row in run["braiding_attempts"]:
                 if row["request_ordinal"] != expected_ordinal:
                     raise ValueError("ring-local request ordinal changed")
-                parent = RANK4.BASE._PRODUCTION_VALIDATE_PARENT_JOIN(
-                    row, run["fusion_attempt"], fusion_rows)
+                parent, _children = COHORT.ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
                 state = RANK4._validate_archive_state(
                     row["attempt"], "braiding", base, expected_ordinal,
                     session)
@@ -932,7 +890,7 @@ class _ProductionAdapter:
                         CONTRACT.document_reference(parent["receipt"])]:
                     raise ValueError("R request changed its F parent")
                 expected_ordinal += 1
-        except Exception as exc:
+        except (KeyError, TypeError, ValueError) as exc:
             raise BoundedRank4RingResumeRejected(
                 "rank4 COMPLETE ring attempt archives failed deep reopen") from exc
 
@@ -943,7 +901,7 @@ class _ProductionAdapter:
             verifier.close()
 
     def reverify_all(self, ring_paths, completes, campaign, environment):
-        verifier = RANK4.BASE._PRODUCTION_VERIFIER_SESSION(
+        verifier = COHORT.LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
             environment=environment)
         ring_runs = []
         live = []
@@ -952,13 +910,13 @@ class _ProductionAdapter:
                     ring_paths, completes, campaign["body"]["cohort"]["rings"]):
                 stored = complete["body"]["ring_run"]
                 base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
-                fusion = RANK4.BASE.ATTEMPT.load_completed_attempt(
+                fusion = COHORT.ATTEMPT.load_completed_attempt(
                     base, stored["fusion_attempt"]["attempt_id"],
                     stored["fusion_attempt"]["terminal_manifest_id"])
                 parents = tuple(fusion.verify_many(
                     environment=environment, verifier_session=verifier))
                 _raws, fusion_summary = (
-                    RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY(
+                    COHORT.ATTEMPT.summarize_verified_attempt(
                         fusion, parents, "fusion"))
                 if fusion_summary != stored["fusion_attempt"]:
                     raise BoundedRank4RingResumeRejected(
@@ -967,14 +925,14 @@ class _ProductionAdapter:
                 for braiding_ordinal, row in enumerate(
                         stored["braiding_attempts"], 1):
                     parent = parents[row["parent_verification_ordinal"] - 1]
-                    child_attempt = RANK4.BASE.ATTEMPT.load_completed_attempt(
+                    child_attempt = COHORT.ATTEMPT.load_completed_attempt(
                         base, row["attempt"]["attempt_id"],
                         row["attempt"]["terminal_manifest_id"])
                     children = tuple(child_attempt.verify_many(
                         parent_verification=parent, environment=environment,
                         verifier_session=verifier))
                     _raws, child_summary = (
-                        RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY(
+                        COHORT.ATTEMPT.summarize_verified_attempt(
                             child_attempt, children, "braiding"))
                     if child_summary != row["attempt"]:
                         raise BoundedRank4RingResumeRejected(
@@ -1016,10 +974,6 @@ class _ProductionAdapter:
             raise BoundedRank4RingResumeIncompatible(
                 "RESUME_INCOMPATIBLE: source/runtime binding drifted in-run")
 
-    def close(self):
-        self.finish_production()
-
-
 def _file_bindings(repo: str, relatives) -> list[dict[str, Any]]:
     rows = []
     for relative in sorted(set(relatives)):
@@ -1044,15 +998,15 @@ def _runtime_reference(document):
 
 def _production_bindings(
         repo: str, environment: Mapping[str, str], expected_commit: str):
-    proposer = RANK4.BASE.PROPOSER_CAMPAIGN
-    verifier = RANK4.BASE.LOCAL_CAMPAIGN
+    proposer = COHORT.PROPOSER_CAMPAIGN
+    verifier = COHORT.LOCAL_CAMPAIGN
     _sources, proposer_rows, proposer_digest = proposer._snapshot_sources()
     (_implementation, _implementation_raw, implementation_reference,
      verifier_components, _verifier_sources) = verifier._implementation_snapshot()
     runtime_contexts = (
         "first_positive_solver_process",
-        verifier.LOCAL.PRIMARY_CONTEXT,
-        verifier.LOCAL.CHILD_CONTEXT,
+        verifier.PRIMARY_CONTEXT,
+        verifier.CHILD_CONTEXT,
     )
     runtimes = []
     for context in runtime_contexts:
@@ -1066,9 +1020,10 @@ def _production_bindings(
         runtimes.append(_runtime_reference(observed))
     implementation_files = _file_bindings(repo, (
         _MODULE_RELATIVE, _SCHEMA_RELATIVE,
-        "prototype/causal_discovery_bounded_rank4_runner.py",
         "prototype/causal_discovery_bounded_multi_n_runner_core.py",
-        "prototype/causal_discovery_bounded_rank2_pilot.py",
+        "prototype/schemas/causal_discovery_bounded_rank4_manifest_v1_candidate.schema.json",
+        "prototype/category_l0_canon.py",
+        "prototype/schemas/causal_discovery_bounded_rank4_runner_v1_candidate.schema.json",
         "prototype/solver_verifier_causal_category_attempt.py",
         "prototype/solver_verifier_causal_survivor_identity.py",
     ))
@@ -1155,15 +1110,15 @@ def _source_blind_runtime_environment(environment, repo):
         "JULIA_PKG_OFFLINE": "true",
     })
     forbidden = set(
-        RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
+        VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
     if forbidden.intersection(clean):
         raise BoundedRank4RingResumeRejected(
             "rank4 resume source-blind runtime retained a forbidden source")
     return clean
 
 
-def prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
-    _require_production_callpoints()
+def prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
+    RANK4._require_configuration()
     root = RANK4._require_repository(repo)
     _require_clean_exact_commit(root, expected_commit)
     clean = _source_blind_runtime_environment(environment, root)
@@ -1177,233 +1132,30 @@ def prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
 
 
 def run(
-        *, output_dir, expected_commit, prior_dir=None, repo=RANK4.REPO,
+        *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
         environment=None):
-    raise BoundedRank4RingResumeRejected(
-        "unsealed rank4 ring-resume run implementation is not callable")
+    """Run the fixed production path; callers supply data, never a verifier.
 
-
-def _seal_production_routes(build_impl, prepare_impl, run_impl):
-    """Freeze public routes and their exact operational/scientific leaves."""
-    adapter_methods = (
-        _ProductionAdapter.guard_paths, _ProductionAdapter.after_validity,
-        _ProductionAdapter.run_ring, _ProductionAdapter.validate_ring,
-        _ProductionAdapter.finish_production, _ProductionAdapter.reverify_all,
-        _ProductionAdapter.run_sp2, _ProductionAdapter.check_current,
-        _ProductionAdapter.close, _ProductionAdapter._gate,
-    )
-    named_internal = (
-        ("_BUILD_IMPL", build_impl), ("_PREPARE_IMPL", prepare_impl),
-        ("_RUN_IMPL", run_impl),
-        ("_sha256", _sha256), ("_copy_exact", _copy_exact),
-        ("_schema_validator", _schema_validator),
-        ("_document_id", _document_id), ("_mint", _mint),
-        ("_validate_document", _validate_document),
-        ("_loads_document", _loads_document),
-        ("_document_reference", _document_reference),
-        ("_no_occurrences", _no_occurrences),
-        ("_occurrence", _occurrence),
-        ("_ring_complete_occurrences", _ring_complete_occurrences),
-        ("_validity_occurrences", _validity_occurrences),
-        ("_result_occurrences", _result_occurrences),
-        ("_root_complete_occurrences", _root_complete_occurrences),
-        ("_profile", _profile), ("_archive_registry", _archive_registry),
-        ("_strict_archive_manifest", _strict_archive_manifest),
-        ("_ring_units", _ring_units),
-        ("_execute_prepublication", _execute_prepublication),
-        ("_run_prepared", _run_prepared),
-        ("_publish_archive", _publish_archive),
-        ("_load_archive", _load_archive),
-        ("_ring_complete_document", _ring_complete_document),
-        ("_validity_document", _validity_document),
-        ("_result_document", _result_document),
-        ("_root_complete_document", _root_complete_document),
-        ("_inventory_tree", _inventory_tree),
-        ("_read_bound_file", _read_bound_file),
-        ("_copy_inventory", _copy_inventory),
-        ("_require_fresh_output", _require_fresh_output),
-        ("_commonpath_contains", _commonpath_contains),
-        ("_guard_production_paths", _guard_production_paths),
-        ("_validate_complete_join", _validate_complete_join),
-        ("_scan_prior", _scan_prior),
-        ("_write_exact_document", _write_exact_document),
-        ("_file_bindings", _file_bindings),
-        ("_runtime_reference", _runtime_reference),
-        ("_production_bindings", _production_bindings),
-        ("_require_clean_exact_commit", _require_clean_exact_commit),
-        ("_source_blind_runtime_environment",
-         _source_blind_runtime_environment),
-    )
-    internal_functions = tuple(
-        expected for _name, expected in named_internal) + adapter_methods
-
-    def function_contract(function):
-        wrapped = getattr(function, "__wrapped__", None)
-        return (
-            function, getattr(function, "__code__", None),
-            getattr(function, "__defaults__", None),
-            None if getattr(function, "__kwdefaults__", None) is None else
-            tuple(sorted(function.__kwdefaults__.items())),
-            wrapped, getattr(wrapped, "__code__", None),
-            getattr(wrapped, "__defaults__", None),
-            None if getattr(wrapped, "__kwdefaults__", None) is None else
-            tuple(sorted(wrapped.__kwdefaults__.items())),
-        )
-
-    def current_leaves():
-        return (
-            _ProductionAdapter.guard_paths, _ProductionAdapter.after_validity,
-            _ProductionAdapter.run_ring, _ProductionAdapter.validate_ring,
-            _ProductionAdapter.finish_production,
-            _ProductionAdapter.reverify_all, _ProductionAdapter.run_sp2,
-            _ProductionAdapter.check_current, _ProductionAdapter.close,
-            _ProductionAdapter._gate,
-            RANK4._require_production_callpoints, RANK4._require_repository,
-            RANK4.load_cohort, RANK4._search_phase, RANK4._identity_phase,
-            RANK4._validate_archive_state, RANK4._session_binding,
-            RANK4._survivor_locator,
-            RANK4.BASE._PRODUCTION_PROPOSER_SESSION,
-            RANK4.BASE._PRODUCTION_VERIFIER_SESSION,
-            RANK4.BASE.PROPOSER_CAMPAIGN._snapshot_sources,
-            RANK4.BASE.LOCAL_CAMPAIGN._implementation_snapshot,
-            RANK4.BASE.ATTEMPT.load_completed_attempt,
-            RANK4.BASE._PRODUCTION_ATTEMPT_SUMMARY,
-            RANK4.BASE._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
-            RANK4.BASE._PRODUCTION_VALIDATE_PARENT_JOIN,
-            ARCHIVE.open_archive_session, ARCHIVE._write_new_fsynced,
-            ARCHIVE._fsync_directory, ARCHIVE._ensure_directory,
-            CLOSURE.build_and_resolve_closure,
-            CLOSURE.loads_exact_closure_manifest,
-            CLOSURE.compile_candidate_profile_registry,
-            CLOSURE.DependencyOccurrence, CLOSURE.ArtifactProfile,
-            CI.canonical_bytes, CI.loads_exact_json, RUNTIME.observe,
-            CONTRACT.artifact_reference, CONTRACT.document_reference,
-            jsonschema.Draft202012Validator, os.open, os.fdopen, os.lstat,
-            os.listdir, os.mkdir, os.walk, os.fspath, os.path.abspath,
-            os.path.realpath, os.path.commonpath, os.path.islink,
-            os.path.isdir, os.access, subprocess.run, shutil.which,
-            hashlib.sha256, re.fullmatch, stat.S_ISREG, Path.read_bytes,
-            Path.resolve, Path.is_dir, Path.is_symlink, Path.relative_to,
-        )
-
-    expected_leaves = current_leaves()
-    expected_contracts = tuple(
-        function_contract(function) for function in internal_functions)
-    canonical = CI.canonical_bytes
-    expected_constants = canonical({
-        "repo": _REPO, "here": _HERE, "schema_path": _SCHEMA_PATH,
-        "schema_relative": _SCHEMA_RELATIVE,
-        "module_relative": _MODULE_RELATIVE,
-        "document_id_fields": _DOCUMENT_ID_FIELDS,
-        "final_names": sorted(_FINAL_NAMES),
-        "schemas": [CAMPAIGN_SCHEMA, RING_COMPLETE_SCHEMA, VALIDITY_SCHEMA,
-                    RESULT_SCHEMA, ROOT_COMPLETE_SCHEMA],
-        "topology": [CAMPAIGN_DIRECTORY, RINGS_DIRECTORY,
-                     ATTEMPTS_DIRECTORY, RING_COMPLETE_DIRECTORY,
-                     VALIDITY_FILE, RESULT_FILE, ROOT_COMPLETE_DIRECTORY],
-    })
-    sealed = {}
-    rank4_guard = RANK4._require_production_callpoints
-
-    def guard():
-        if any(globals().get(name) is not expected
-               for name, expected in named_internal):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume named internal binding changed")
-        if current_leaves() != expected_leaves:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume external callpoint binding changed")
-        current_contracts = tuple(
-            function_contract(function) for function in internal_functions)
-        if current_contracts != expected_contracts:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume internal/default binding changed")
-        current_public_contracts = tuple(
-            (function, function.__code__, function.__defaults__,
-             None if function.__kwdefaults__ is None else
-             tuple(sorted(function.__kwdefaults__.items())))
-            for function in public_functions)
-        if current_public_contracts != expected_public_contracts:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume public/default binding changed")
-        current_constants = canonical({
-            "repo": _REPO, "here": _HERE, "schema_path": _SCHEMA_PATH,
-            "schema_relative": _SCHEMA_RELATIVE,
-            "module_relative": _MODULE_RELATIVE,
-            "document_id_fields": _DOCUMENT_ID_FIELDS,
-            "final_names": sorted(_FINAL_NAMES),
-            "schemas": [CAMPAIGN_SCHEMA, RING_COMPLETE_SCHEMA,
-                        VALIDITY_SCHEMA, RESULT_SCHEMA, ROOT_COMPLETE_SCHEMA],
-            "topology": [CAMPAIGN_DIRECTORY, RINGS_DIRECTORY,
-                         ATTEMPTS_DIRECTORY, RING_COMPLETE_DIRECTORY,
-                         VALIDITY_FILE, RESULT_FILE, ROOT_COMPLETE_DIRECTORY],
-        })
-        if current_constants != expected_constants or any((
-                globals().get("_require_production_callpoints") is not guard,
-                globals().get("build_campaign") is not sealed["build"],
-                globals().get("prepare") is not sealed["prepare"],
-                globals().get("run") is not sealed["run"],
-                globals().get("_PRODUCTION_BUILD_CAMPAIGN") is not
-                    sealed["build"],
-                globals().get("_PRODUCTION_PREPARE") is not sealed["prepare"],
-                globals().get("_PRODUCTION_RUN") is not sealed["run"],
-                globals().get("_PRODUCTION_RUN_PREPARED") is not _run_prepared,
-                globals().get("_PRODUCTION_ADAPTER") is not _ProductionAdapter,
-                globals().get("_PRODUCTION_ADAPTER_AFTER_VALIDITY") is not
-                    adapter_methods[1],
-                globals().get("_PRODUCTION_ADAPTER_GATE") is not
-                    adapter_methods[-1],
-        )):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume public/constant binding changed")
-        rank4_guard()
-
-    def public_build(cohort, bindings):
-        guard()
-        return build_impl(cohort, bindings)
-
-    def public_prepare(*, expected_commit, repo=RANK4.REPO, environment=None):
-        guard()
-        return prepare_impl(
-            expected_commit=expected_commit, repo=repo,
-            environment=environment)
-
-    def public_run(
-            *, output_dir, expected_commit, prior_dir=None, repo=RANK4.REPO,
-            environment=None):
-        guard()
-        context = prepare_impl(
-            expected_commit=expected_commit, repo=repo,
-            environment=environment)
-        adapter = _ProductionAdapter(
-            repo=RANK4._require_repository(repo),
-            expected_commit=expected_commit)
-        try:
-            state = _execute_prepublication(
-                campaign=context["campaign"],
-                environment=context["environment"], output=output_dir,
-                prior=prior_dir, adapter=adapter)
-            return publish_state(
-                state, adapter, context["environment"],
-                publication_capability)
-        finally:
-            adapter.close()
-
-    publication_capability = object()
-
-    def publish_state(state, adapter, environment, capability):
-        if (
-                capability is not publication_capability or
-                type(adapter) is not _ProductionAdapter):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 science publication lacks its sealed capability")
+    Scientific trust is in the qualified implementation and its frozen
+    source/runtime bindings, not Python function/closure introspection.
+    Only this path assembles final outputs; the synthetic test seam stops
+    before publication. Completed results are never resume inputs.
+    """
+    context = prepare(
+        expected_commit=expected_commit, repo=repo, environment=environment)
+    environment = context["environment"]
+    adapter = _ProductionAdapter(
+        repo=RANK4._require_repository(repo), expected_commit=expected_commit)
+    try:
+        state = _execute_prepublication(
+            campaign=context["campaign"], environment=environment,
+            output=output_dir, prior=prior_dir, adapter=adapter)
         campaign = state["campaign"]
         complete_rows = state["complete_rows"]
         validity = _validity_document(
             campaign, complete_rows, state["ring_runs"],
             state["live_survivors"])
         _write_exact_document(state["output_path"] / VALIDITY_FILE, validity)
-        adapter.after_validity(state["output_path"], validity)
         identities = adapter.run_sp2(
             validity, state["live_survivors"], environment)
         adapter.check_current(campaign, environment)
@@ -1424,28 +1176,5 @@ def _seal_production_routes(build_impl, prepare_impl, run_impl):
             "root_complete": root_complete,
             "reused_ring_ids": state["reused_ring_ids"],
         }
-
-    sealed.update({
-        "build": public_build, "prepare": public_prepare, "run": public_run})
-    public_functions = (
-        public_build, public_prepare, public_run, publish_state)
-    expected_public_contracts = tuple(
-        (function, function.__code__, function.__defaults__,
-         None if function.__kwdefaults__ is None else
-         tuple(sorted(function.__kwdefaults__.items())))
-        for function in public_functions)
-    return guard, public_build, public_prepare, public_run
-
-
-_BUILD_IMPL = build_campaign
-_PREPARE_IMPL = prepare
-_RUN_IMPL = run
-(_require_production_callpoints, build_campaign, prepare, run) = (
-    _seal_production_routes(_BUILD_IMPL, _PREPARE_IMPL, _RUN_IMPL))
-_PRODUCTION_BUILD_CAMPAIGN = build_campaign
-_PRODUCTION_RUN_PREPARED = _run_prepared
-_PRODUCTION_PREPARE = prepare
-_PRODUCTION_RUN = run
-_PRODUCTION_ADAPTER = _ProductionAdapter
-_PRODUCTION_ADAPTER_AFTER_VALIDITY = _ProductionAdapter.after_validity
-_PRODUCTION_ADAPTER_GATE = _ProductionAdapter._gate
+    finally:
+        adapter.finish_production()

@@ -9,13 +9,121 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `SLEPc_Hermitian_block_methods@3.25.1`
+
+- **Source:** SLEPc developers, [block LOBPCG](https://slepc.upv.es/release/manualpages/EPS/EPSLOBPCG.html), [generalized Davidson](https://slepc.upv.es/release/manualpages/EPS/EPSGD.html), and the [eigensolver manual](https://slepc.upv.es/release/documentation/manual/eps.html); PETSc developers, [Python installation and multiple architectures](https://petsc.org/release/petsc4py/install.html).
+- **Pin:** SLEPc/slepc4py 3.25.1 and PETSc/petsc4py 3.25.4; native and binding sources inspected and run in real-double and complex-double builds on 2026-09-13.
+- **Locator:** `src/eps/impls/cg/lobpcg/lobpcg.c`, `src/eps/impls/davidson/`, `src/eps/interface/epsdefault.c`, and the Python EPS/BV bindings. Inspect HEP selection, smallest-real ordering, block/basis sizes, absolute convergence, native partial returns, projected Hermitian solves and evaluated residual prefixes. LOBPCG requires `n >= 5*block_size`; GD requires `nev+block_size <= ncv` and supplies the wider standard recovery path. GD monitors can contain unevaluated error placeholders even at the first unconverged column; its adapter reports only the converged residual prefix.
+- **Repository role:** `slepc_solver.py` binds physical double actions, documented native parameters and progress. SLEPc owns iteration, orthogonalization, locking and restart. The ED consumer selects default or robust, checks the original requested frame, and owns physical accuracy, window expansion and coverage evidence.
+- **Initial-space reuse:** [EPSSetInitialSpace](https://slepc.upv.es/release/manualpages/EPS/EPSSetInitialSpace.html) supplies a guess for each solve. The pinned LOBPCG initialization and Davidson `dvdinitv.c` consume the supplied block; this capability is method-specific and must not be inferred for every solver exposing that interface. ED expansion supplies retained vectors plus fresh directions; independent comparison calls remain random.
+- **Applicability:** finite real symmetric or complex Hermitian ED. A PETSc process has one scalar build; independent Hamiltonian jobs and mixed-scalar qualification cases use separate processes. Native convergence and small residuals alone do not prove lowest-index coverage. Full small-spectrum energy and clustered-subspace comparisons, and separately scoped larger physical checks, qualify the selected calling policy. No project-owned eigensolver or platform optimization is implied.
+
+### `Bruillard_Ortiz_S4_equivariantization@arxiv_1612_08769v2`
+
+- **Source:** Paul Bruillard and Carlos M. Ortiz, [*Classification of Rank 5 Premodular Categories*](https://arxiv.org/pdf/1612.08769v2).
+- **Pin:** arXiv:1612.08769v2, inspected 2026-09-12.
+- **Locator:** Proposition 3.10 and its three-fermion equivariantization discussion, PDF pages 6--7.
+- **Repository role:** motivates the non-symmetric S4-ring construction from a coherent S3 action on the pointed V4 three-fermion category. The explicit cochain and matrix conventions are project-local, checked on their entire finite domains; the paper is not a substitute for complete N/F/R verification.
+- **Applicability:** the quoted classification concerns pseudo-unitary premodular categories. No classification, pivotal structure, modularity, census or novelty is inferred for arbitrary inputs. The implementation explicitly checks the size-three nonzero orbit and its order-two stabilizer, rather than inheriting the stabilizer name printed in the proof. Source-informed construction is not a source-blind model trial.
+
+### `FLINT_qqbar_exact_equality@3.6.0`
+
+- **Source:** FLINT developers, [`qqbar_equal_fmpq_poly_val`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/equal_fmpq_poly_val.c) and [`_qqbar_validate_uniqueness`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/validate_enclosure.c).
+- **Pin:** FLINT 3.6.0 source, inspected 2026-09-10; the configured native library exposes the matching signatures.
+- **Locator:** the exact polynomial-composition check and enclosing-box uniqueness test in the first function; interval-Newton uniqueness and exact/linear cases in the second.
+- **Repository role:** the shared coefficient owner extends the equality criterion to relative towers. It checks the expected value's minimal polynomial at the proposed field coordinate exactly, then proves uniqueness in a certified box containing both embedded values. The tower identity argument is local; FLINT supplies the certified uniqueness primitive, not the coordinate proposal.
+- **Applicability:** characteristic zero, a checked faithful embedding, exact polynomial remainder zero, and rigorous enclosures of both values. Mere overlap never proves equality. Precision refines until separation or certified uniqueness; failure is not a category verdict. Small explicit-arithmetic, wrong-conjugate, close-root and invalid-embedding controls qualify this boundary.
+
+### `SciPy_low_energy_algorithms@1.18.0`
+
+- **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html), [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html), and [`scipy.sparse.linalg.eigsh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.eigsh.html).
+- **Pin:** versioned SciPy 1.18.0 manual, inspected 2026-09-09; optional runtime dependency pinned to 1.18.0.
+- **Locator:** `lobpcg` Parameters/Returns/Notes for initial blocks, `LinearOperator`/callable block products, smallest-eigenvalue selection, residual history and the `5k > n` dense fallback; `eigh` Parameters/Returns/Notes for ascending indexed subsets, repeated eigenvalues, EVR and the caller's Hermiticity obligation.
+- **Repository role:** defines the software contracts used by the low-energy consumer. The sparse route's separate indexed calculation checks missing lowest indices and multiplicities. The matrix-free route supplies local-product block actions and refuses the dense fallback; independent starts and block expansion supply empirical stability diagnostics only. The complete NumPy reference supplies independent small-control spectral qualification.
+- **Applicability:** finite unreduced real symmetric or complex Hermitian operators. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
+- **Standard-solver audit, inspected 2026-09-10:** `eigsh` Parameters/Notes specify `which='SA'`, `LinearOperator`, `ncv`, relative eigenvalue tolerance and `ArpackNoConvergence`. The real symmetric path uses implicitly restarted Lanczos. Complex Hermitian `eigsh` delegates to general `eigs` and takes real eigenvalue parts; it is not a dedicated complex Hermitian Lanczos kernel. `lobpcg` remains a standard block Hermitian route for real and complex inputs. Library convergence does not establish complete degenerate-space coverage.
+- **Native reproducibility audit, inspected 2026-09-12:** `eigsh`'s `rng` parameter, introduced in 1.17.0, controls native randomness separately from `v0`; its default draws operating-system entropy. The optional real-symmetric consumer seeds both and retains native partial counts. `tol=0` requests machine-precision eigenvalue stopping, while `maxiter` counts native updates. Independent physical residual and complete-reference state checks remain necessary; the interface is not a multiplicity certificate.
+
+### `PRIMME_Python_Hermitian_interface@3.2.3`
+
+- **Source:** PRIMME developers, [PRIMME Python 3.2.3 source distribution](https://pypi.org/project/primme/3.2.3/), including `primme.pyx` and the bundled native headers.
+- **Pin:** version 3.2.3, inspected 2026-09-10; source archive SHA-256 `adc241c41a01adbf34d9975b2c14f58374de001f8b155a573628e99c11f67b47`. The qualification retains the unmodified source and locally built native binary bindings.
+- **Locator:** `primme.pyx`, `eigsh`, lines 284--730: requested `k`, basis `ncv`, `maxiter` mapped to `maxMatvecs`, partial `initSize` returns, custom convergence callback and real/complex native dispatch. `src/primme/include/primme_eigs.h`, `primme_op_datatype` and `primme_preset_method`: explicit double precision and the minimum-time method.
+- **Repository role:** defines the optional requested-count library interface and its work-accounting units. It supplies candidate eigenpairs through `dprimme` or `zprimme`; it does not supply scientific coverage authority. Native stopping limits can be crossed by a block iteration; actual counts are retained. The Python wrapper does not expose the native exit code, so array-count completion is not labelled native success.
+- **Applicability:** finite real symmetric or complex Hermitian full-space action, checked by the physical compiler. All action, preconditioner, initial/native vectors and outputs use double precision. Partial outputs are neither padded nor promoted to complete windows. Residuals, normalization, independent counts, subspace joins and complement challenges retain their separate checks; no missing-state probability, lowest-index certificate or phase claim is inherited from the library.
+
+### `Halko_Martinsson_Tropp_randomized_norm@arxiv_0909.4061v2`
+
+- **Source:** Nathan Halko, Per-Gunnar Martinsson and Joel A. Tropp, [*Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions*](https://arxiv.org/abs/0909.4061).
+- **Pin:** arXiv:0909.4061v2; inspected 2026-09-10 through the [author manuscript](https://www.math.ucdavis.edu/~strohmer/courses/270/0909.4061.pdf).
+- **Locator:** Section 4.3 and Lemma 4.1, a posteriori Gaussian norm estimates.
+- **Repository role:** motivates independent random norm probes of a matrix-free polynomial. The repository derives its complex-Gaussian overlap probability and Chebyshev inversion explicitly in the numerical protocol; the real-Gaussian lemma's constants are not copied into the complex calculation.
+- **Applicability:** a fixed operator/eigenvector and independent ideal Gaussian draws in exact arithmetic. Adaptive window changes require fresh streams and a union allocation. Floating actions, pseudorandom generation and the repository's sensitivity allowance do not yield a certified actual miss probability or an exact eigenvalue count.
+
+### `vanDorsselaer_Hochstenbach_vanderVorst_extreme_bounds@SIMAX_2000`
+
+- **Source:** J. L. M. van Dorsselaer, M. E. Hochstenbach and H. A. van der Vorst, [*Computing Probabilistic Bounds for Extreme Eigenvalues of Symmetric Matrices with the Lanczos Method*](https://epubs.siam.org/doi/10.1137/S0895479800366859).
+- **Pin:** SIAM Journal on Matrix Analysis and Applications 22(3), 837--852 (2000); [retained institutional manuscript](https://pure.tue.nl/ws/portalfiles/portal/4384612/532451.pdf), inspected 2026-09-10.
+- **Locator:** Section 5, Chebyshev polynomial bounds, and the discussion of extreme-eigenvalue misconvergence.
+- **Repository role:** methodological review of why small Ritz residuals cannot rule out missed extreme eigenvalues and why a separate spectral bound is useful.
+- **Applicability:** the repository's block Gaussian norm probe is its own construction, not an implementation of the paper's Lanczos confidence algorithm. First-kind Chebyshev estimates can be conservative; neither this citation nor observed convergence certifies the present floating-point implementation.
+
+### `Li_Hermitian_perturbation@LAWN84_1996`
+
+- **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.
+- **Pin:** January 1996 revision, inspected 2026-09-09; original note July 1994. The qualification evidence retains the consulted PDF bytes and digest.
+- **Locator:** Theorem 4.3 and equation (4.3), printed page 21, especially the spectral-norm specialization for ordered eigenvalues of two Hermitian matrices.
+- **Repository role:** supports the independent finite square-edge qualification control and the live commuting-Pauli interval counter. Complete reference eigenvalue multiplicities and an exact rational perturbation-norm bound fix a physical count below a separating threshold. Live adaptive allocation may use that physical count; the earlier qualification control kept it external to the solver. The numerical gap assessment additionally uses the Hermitian additive perturbation inequality after its own polar-frame residual construction; measured floating residuals do not become certified enclosures.
+- **Applicability:** the unperturbed model, complete finite Hilbert space, Hermiticity and norm bound must be checked. A nonseparating bound is inconclusive. Numerical returned-subspace residual estimates are separate from the exact count; neither supplies general ordered-index coverage, a bulk gap or a phase conclusion.
+
+### `Gottesman_stabilizer@quant-ph_9705052v1`
+
+- **Source:** Daniel Gottesman, [*Stabilizer Codes and Quantum Error Correction*](https://arxiv.org/abs/quant-ph/9705052).
+- **Pin:** arXiv:quant-ph/9705052v1; inspected PDF retained with the D qualification inputs.
+- **Locator:** Section 3.2, printed page 18: dimension of the simultaneous eigenspace of an Abelian Pauli stabilizer; Section 3.4 for the binary description.
+- **Repository role:** complete character enumeration for independent commuting Hermitian Pauli generators. Every character has multiplicity `2^(n-r)`; exact dependent-product signs remain part of the Hamiltonian.
+- **Applicability:** full finite qubit tensor products, exact rational coefficients, and a complete enumeration within the declared sector/workspace budget. Unsupported local factors and incomplete enumeration supply no count. A reference multiplicity alone is not a perturbed ground-state degeneracy.
+
+### `Aaronson_Gottesman_Clifford@quant-ph_0406196v5`
+
+- **Source:** Scott Aaronson and Daniel Gottesman, [*Improved Simulation of Stabilizer Circuits*](https://arxiv.org/abs/quant-ph/0406196v5).
+- **Pin:** arXiv:quant-ph/0406196v5, 18 June 2008; inspected 2026-09-10.
+- **Locator:** Section III, printed page 4: phase, Hadamard and controlled-NOT updates of binary Pauli rows and their signs.
+- **Repository role:** exact Clifford conjugation rules for a complete block decomposition of an optional Pauli reference preconditioner. Independent small dense matrices check every three-qubit Pauli and elementary gate, including signs and tensor order.
+- **Applicability:** finite qubit Pauli sums with exact rational coefficients. Every reference block is retained; explicitly bounded omitted weak terms remain in the physical Hamiltonian. Reference diagonalization and positive inverse scaling accelerate the original eigensolver and do not certify physical spectral indices, degeneracy or a gap.
+
+### `SLEPc_block_Rayleigh_Ritz@3.25.1`
+
+- **Source:** SLEPc developers, [Eigenvalue Problem Solver manual](https://slepc.upv.es/release/documentation/manual/eps.html); [STR-10, *Davidson Type Subspace Expansions for the Linear Eigenvalue Problem*](https://slepc.upv.es/release/_downloads/33b50dff48e2dd15691576f9b9d823d9/str10.pdf).
+- **Pin:** manual version 3.25.1 and inspected STR-10, retained with the D qualification inputs on 2026-09-09.
+- **Locator:** manual “Projection Methods,” equation (4), and “Selecting the Eigensolver”; STR-10 Sections 1 and 4 for residual expansion, bounded search spaces and thick restart.
+- **Repository role:** historical mathematical ingredients of the retired NumPy/SciPy block residual search, with optional positive diagonal or complete-reference preconditioning and soft retention of the working Ritz block. That implementation was not an SLEPc backend or a reproduction of its complete solver; current execution uses the standard native kernels above.
+- **Applicability:** real symmetric or complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 selects real or complex BLAS products without tall-basis conjugation copies. A preconditioner shift is an iterative choice, not a lower spectral bound.
+
+### `Higham_Gershgorin_inertia@2022_11_22`
+
+- **Source:** Nicholas J. Higham's secondary expositions [*What Is Gershgorin's Theorem?*](https://nhigham.com/2022/11/22/what-is-gershgorins-theorem/) and [*What Is the Inertia of a Matrix?*](https://nhigham.com/2022/12/06/what-is-the-inertia-of-a-matrix/); primary inertia source J. J. Sylvester, *A Demonstration of the Theorem that Every Homogeneous Quadratic Polynomial is Reducible by Real Orthogonal Substitutions to the Form of a Sum of Positive and Negative Squares*, Philosophical Magazine IV (1852), 138–142, [collected-paper reprint](https://webhomes.maths.ed.ac.uk/~aar/sylv/inertia.pdf).
+- **Pin:** expositions dated 22 November and 6 December 2022, and the retained four-page Sylvester scan, inspected 2026-09-10. The scan's SHA-256 is `61759c31dcb053d5fb8e512c1703c5dfce279baa4348e8796a59e829d0822273`.
+- **Locator:** Gershgorin Theorems 1 and 2 and the nonsingularity consequence; inertia Theorem 1 and the concluding complex-Hermitian extension; Sylvester's final paragraph on reprint page 381. The numerical protocol also gives the local nonsingularity and congruence proof used here.
+- **Repository role:** strict diagonal dominance excludes a zero eigenvalue throughout removal of the off-diagonal part. An invertible rational congruence therefore gives an exact negative-eigenvalue count from the diagonal signs. The repository verifies invertibility and dominance using integer numerators in every reference block, then applies the separately referenced Weyl perturbation bound.
+- **Applicability:** complete finite Hermitian blocks, exact rational entries and strict checked inequalities. Floating coordinates propose a rational basis only. The repository's range-checked binary64 limb products are its own integer-kernel construction, qualified against Python integer products; no ordinary rounded eigensolver result is accepted as an exact count. Failure of an inequality or range check is inconclusive.
+
+### `Pedrocchi_physical_Majorana_parity@arxiv_1105_4573v2`
+
+- **Source:** Fabio L. Pedrocchi, Stefano Chesi and Daniel Loss, [*Physical solutions of the Kitaev honeycomb model*](https://arxiv.org/html/1105.4573v2), Physical Review B 84, 165414 (2011), DOI [10.1103/PhysRevB.84.165414](https://doi.org/10.1103/PhysRevB.84.165414).
+- **Pin:** arXiv:1105.4573v2, 24 October 2011; versioned full text inspected 2026-09-10.
+- **Locator:** Section II, equations (2)--(5), for the quadratic Majorana convention; Section III, equations (9)--(10), and Appendix A for the occupation-parity change under an orthogonal Majorana transformation and physical projection.
+- **Repository role:** motivates the complete gauge/parity reference method and the explicit wrong-parity controls. The repository gives a local bond-algebra proof for connected simple cubic Pauli graphs, and computes the global product sign directly instead of importing the paper's torus-labeling formula.
+- **Applicability:** rational two-body Pauli bonds with three distinct axes at every vertex. All gauge characters and their required parity are retained. The repository uses positive eigenvalues of `iA`, half the paper's positive eigenvalues of `2iA`; other physical terms enter a separately justified exact norm bound. Integer Pfaffians, complete spin-spectrum controls and exact interval checks supply the implementation's own qualification. No vortex-free ground-state assumption or physical phase conclusion is inherited.
+
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
 - **Pin:** arXiv:0810.3242v2.
-- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
+- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.2, Example 2.4 and Lemma 2.6 for the central based-ring element; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
 - **Repository role:** `FPdim(C)` is a d-number for every fusion category, so an exact failure is a categorifiability obstruction.
 - **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide a Lemma 2.7 criterion exactly. The current cheap obstruction uses condition (v): for the monic minimal polynomial `x^n + a_1 x^(n-1) + ... + a_n`, every `a_n^i` must divide `a_i^n`. An undecidable algebraic-number operation remains unresolved.
+- **Computational reduction:** after full based-ring validation, the primary checker obtains `FPdim(C)` as the Perron root of multiplication by `sum_a a a*`. Its positive dimension vector proves the spectral-radius choice even for reducible group-ring operators. The independent Nemo replay retains per-object roots and their squared sum; neither route infers category existence.
 
 ### `Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X`
 
@@ -41,13 +149,21 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
 - **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
 
+### `Ardonne_Finch_Titsworth_metaplectic_FR@arxiv_1608_03762v2`
+
+- **Source:** Eddy Ardonne, Peter E. Finch, and Matthew Titsworth, [*Classification of Metaplectic Fusion Categories*](https://arxiv.org/abs/1608.03762) (2016; revised 2019).
+- **Pin:** arXiv:1608.03762v2.
+- **Locator:** Sections 4.1--4.3, especially the displayed `so(2p+1)_2` fusion rules, equations defining `A`--`E` and `J/G/H/H'`, the reduced `F`-matrix table and rotation relation, and the scaling-dimension and sign formulas for `R`.
+- **Repository role:** supplies the explicit fusion, associator, and braiding formulas for the fixed odd-metaplectic `so(5)_2` symmetry-constructor feasibility member.
+- **Applicability:** the repository specializes only to `(p,r,kappa,lambda)=(2,1,1,1)`, fixes `q=exp(pi*i/5)` by an exact cyclotomic embedding, preserves the source label/channel order, and passes its complete serialized `N/F/R` output to the ordinary exact verifier. A fixed output hash is not a mathematical acceptance condition. That verifier independently proves all 65,946 applicable pentagon predicates and 7,224 hexagon predicates; SP2 separately computes identity. This use neither establishes the paper's whole classification inside autoTQFT nor grants family exhaustion, novelty, external comparison, admission, release, writer, or product authority.
+
 ### `Turaev_Vainerman_TY_associator@arxiv_1009_1798v2`
 
 - **Source:** Vladimir Turaev and Leonid Vainerman, [*The Tambara-Yamagami categories and 3-manifold invariants*](https://arxiv.org/abs/1009.1798).
 - **Pin:** arXiv:1009.1798v2.
 - **Locator:** Section 1.1, the displayed fusion rules and seven normal-basis associativity formulas immediately following the definition of `TY(A,chi,nu)`.
-- **Repository role:** supplies the complete normal-basis fusion and scalar associator formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
-- **Applicability:** the repository specializes to the four-element abelian group `A=V4`, mechanically checks that `chi` is a symmetric nondegenerate sign bicharacter, and translates the source normalization to `n=4` and `tau=nu/sqrt(n)=tau_sign/2`. The source's `chi^-1` entries equal `chi` for sign values. Fusion associativity is checked locally and the ordinary exact verifier independently checks every pentagon; the citation grants no category identity, equivalence, novelty, admission, release, family-census, or product authority.
+- **Repository role:** supplies the shared complete normal-basis N/F materializer in `completion.tambara_yamagami`, consumed by the V4/E3 braided constructors and the C4 fusion constructor.
+- **Applicability:** V4/E3 use nondegenerate symmetric sign bicharacters and `tau=nu/sqrt(|A|)`. C4 uses `chi(a,b)=i^(p*a*b)`, `p=1,3`, and `tau=±1/2`. The all-noninvertible associator uses `tau/chi(e,f)`; inverse and direct characters coincide only in the sign-valued cases. The ordinary verifier checks the complete fusion presentation. The citation grants no verification, identity, braiding, census, novelty or release authority.
 
 ### `Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1`
 
@@ -62,8 +178,23 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).
 - **Pin:** arXiv:math/0011037v1.
 - **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
-- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
-- **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, normal-form square-root parameters and braiding formulas for V4/E3. Its necessary direction also supplies the selected N-only obstruction for a TY ring with a non-elementary abelian group.
+- **Applicability:** V4/E3 have order `2^2`/`2^3`; every retained `chi` is symmetric and nondegenerate. Generator square roots use `delta` signs and the final square root uses `epsilon`. The `sigma_1=sigma_2` translation, quadratic-refinement and reduced Fourier identities are checked exactly; complete presentations still require the ordinary verifier. The 64/896 labelled parameters are not a category-equivalence quotient or a general census.
+  For the necessary-condition consumer over C, both checkers first prove all
+  based-ring axioms and recognize the complete abelian group multiplication,
+  absorption products and `m*m=sum_g g`. A displayed element with
+  `g*g != unit` rules out every braiding by Theorem 1.2(1), independently of
+  F coordinates. It never refutes fusion categorification or asserts a
+  braiding for a group that passes. Nonabelian or unmatched tensors do not
+  acquire this particular theorem-backed obstruction.
+
+### `Thornton_braided_neargroup@arxiv_1102_4640v1`
+
+- **Source:** Josiah Thornton, [*On braided near-group categories*](https://arxiv.org/html/1102.4640v1).
+- **Pin:** arXiv:1102.4640v1, inspected 2026-09-12; the source lists no later version.
+- **Locator:** Proposition 1.4 and Theorem 1.5, with proofs in Sections 3.3--4.5.
+- **Repository role:** supplies the necessary braiding obstruction for a near-group ring with noninvertible multiplicity equal to group order greater than one.
+- **Applicability:** fusion categories over the complex numbers. Both checkers first prove the based-ring axioms, then recognize every coefficient of the group law, absorption products and noninvertible square. Python uses sparse products; the independent native control uses dense triples. The obstruction applies only to braided/modular targets, never fusion nonexistence. Other multiplicities, pointed rings and unmatched tensors remain outside this selected criterion; no braiding existence, external-record disposition or release follows.
 
 ### `Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1`
 
@@ -78,7 +209,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Sergio Ciamprone, Marco Valerio Giannone, and Claudia Pinzari, [*Weak quasi-Hopf algebras, C*-tensor categories and conformal field theory, and the Kazhdan-Lusztig-Finkelberg theorem*](https://arxiv.org/abs/2101.10016v15).
 - **Pin:** arXiv:2101.10016v15, revised 8 June 2026; inspected [version-15 PDF](https://arxiv.org/pdf/2101.10016v15), SHA-256 `9745a0fae2453be2afc907742db7499b80aa06fa1286af47bb5608b8d1553e37`.
 - **Locator:** Theorem 2.11(c), specialized to type `A1` and physical levels `k=1,2,3,4`; with `l=k+2`, these use `(l,q)=(3,exp(+pi*i/3)),(4,exp(+pi*i/4)),(5,exp(+pi*i/5)),(6,exp(+pi*i/6))`.
-- **Repository role:** direct theorem authority for the braided equivalences connecting the unextended affine source subjects `Rep_HL(V_sl2,k)`, for `k=1,2,3,4`, to the corresponding quantum-group fusion categories after each repository exact convention and presentation hypothesis is joined.
+- **Repository role:** retained scientific-review basis for the braided equivalences connecting the unextended affine source subjects `Rep_HL(V_sl2,k)`, for `k=1,2,3,4`, to the corresponding quantum-group fusion categories after each repository exact convention and presentation hypothesis is joined. The unused approval-document producers are retired; this reference alone is not an executable external match.
 - **Applicability:** the theorem is used only for the eight exact `A1_k`/`kmA1_k` source occurrences at `k=1,2,3,4` and their validated positive-chiral `N/F/R` handoff endpoints. Although the cited theorem is ribbon braided, the repository grants only braided-category equivalence because these bridge endpoints do not bind the additional ribbon data. It does not authenticate a database occurrence, classify any other Kac or Gannon--Höhn record, join a discovery candidate, or grant UMTC, novelty, admission, release, census, or source-completeness authority.
 
 ### `Schellekens_Kac_manual@version_7`
@@ -86,7 +217,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Bert Schellekens, [*Kac Manual*](https://www.nikhef.nl/~t58/KacMan.pdf), linked from the [official Kac program page](https://www.nikhef.nl/~t58/kac.html).
 - **Pin:** manual for Kac program version 7.0; inspected PDF SHA-256 `c0d67370aa53d4a71ffe580b86930a4038c7a35f322466575df4768ead29061f`.
 - **Locator:** Getting started and Sections 1, 1.3, and 2.1: `Algebra Type [rank r] [level k]` creates the untwisted affine algebra, while `Current` is the separate simple-current extension operation.
-- **Repository role:** source-coordinate semantics for interpreting the exact Kac commands `Algebra A 1 k`, for `k=1,2,3,4`, as the corresponding unextended affine `A1` subjects used by the explicitly versioned braided theorem bridges.
+- **Repository role:** retained source-coordinate semantics for interpreting the exact Kac commands `Algebra A 1 k`, for `k=1,2,3,4`, as the corresponding unextended affine `A1` subjects in the reviewed braided theorem route. The old approval envelopes are not current comparison consumers.
 - **Applicability:** this manual distinguishes each approved base-algebra command from a later `Current` extension. The Kac locator does not encode global form or chirality. The manual does not prove a braided, ribbon, or UMTC equivalence; authenticate a generated record; extend the interpretation beyond the four exact bridge coordinates or to other Kac roles; or grant matching, novelty, admission, release, census, or source-completeness authority.
 
 ### `EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1`
@@ -105,6 +236,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixes the categorical `S` trace and balancing conventions, the twist scalar, the inverse-twist diagonal modular-group generator, the projective normalization boundary, and the distinction between a modular datum and its categorical realization.
 - **Applicability:** the repository must first verify the exact premodular/modular child and its spherical/ribbon hypotheses, translate its stored `F/R` convention to the cited trace and balancing equations, and then apply the separately accepted AnyonWiki translation `theta=exp(2*pi*i*h)` and `S_AW(a,b)=s_EGNO(dual(a),b)/D`. It must serialize the complete label-indexed standard and source-facing exact results and replay that derivation independently. The citation does not define AnyonWiki's otherwise blank global twist-factor page, authenticate an external value, prove categorifiability of a ring-level datum, make modular data a complete category invariant, or grant source-correctness, mapping, external-error, disposition, release, writer, product, novelty, census, or union authority.
 
+### `EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015); [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF identity recorded in the adjacent EGNO entries.
+- **Locator:** proof of Theorem 8.14.7, Definition 8.15.1, Equations (8.57) and (8.60), printed pages 228--230.
+- **Repository role:** bounds modular Galois transformation laws and central-charge normalization.
+- **Applicability:** transport ribbon data and record the output normalization; the signed-permutation description of normalized S does not supply an identical permutation law for every datum or preserve a unitary profile.
+
 ### `EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
@@ -121,13 +260,37 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
 - **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
 
+### `EGNO_invertible_objects@tensor_categories_2015_section_2_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
+- **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
+- **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.
+
+### `EGNO_centralizer@tensor_categories_2015_section_8_20`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 8.20, Definition 8.20.1, equation (8.73) and the centralizer paragraph on printed page 239.
+- **Repository role:** supplies double braiding as the exact centralizing condition and the centralizer of a full fusion subcategory as the objects centralizing all its objects. The scalar structural query supplies the complete pair relation; intersections select a full child for ordinary construction and verification.
+- **Applicability:** a separately verified complete braided fusion category, scalar multiplicity-free fusion channels and strict-unit conventions. Every supported channel is checked; scalar multiplication allows one unordered pair to cover both orientations. Independent ordered-channel arithmetic qualifies the relation. The query is conditional structural information, not a new validity proof, a modular/ribbon/physical-symmetry claim, or ambient search coverage.
+
+### `EGNO_full_fusion_subcategory@tensor_categories_2015_section_4_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
+- **Locator:** Definition 4.11.1 and Corollary 4.11.4, printed page 80.
+- **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
+- **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
+
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
 - **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
 - **Locator:** Definition 3.6.1, Proposition 3.6.2, Lemma 3.6.3, Theorem 3.6.4, and Definitions 3.6.5--3.6.7, printed pages 60--61, in Section 3.6.
 - **Repository role:** supplies the adjoint based-subring construction, its indecomposable based-bimodule decomposition, the induced canonical universal-grading group law, and the upper central series of a finite based ring.
-- **Applicability:** the implementation first proves that its complete labelled nonnegative-integer tensor is a unital based ring with exact duality. It constructs the minimal fusion subring generated by every `b_i b_i*`, derives indecomposable adjoint components by finite exact support connectivity, checks the complete component multiplication table and all group axioms, and iterates adjoint closure until the finite series stabilizes. The separate fusion-subring census exhausts every basis subset directly. The source does not authenticate an external page, make a displayed label map correct, prove a category exists, or grant external-reproduction, release, writer, product, novelty, or census authority.
+- **Applicability:** the external primary and independent profiles first prove that their complete labelled tensor is a unital based ring with exact duality. The primary adjoint/connected-component/group algorithm is shared with the live retained-category query, whose category interpretation requires separately verified input validity. This N-only query checks shape, unit, duals and the complete induced group, without running the unrelated full subring census or reading F/R. The independent algorithm uses exhaustive subsets and the `xy*` relation. A grading group is not the invertible-object group, and a nonneutral component need not be a fusion subcategory. Upper-series and full-census claims still run their complete algorithms. The source does not authenticate an external page, prove a category exists, or grant physical-symmetry, reproduction, release, writer, product or novelty authority.
 
 ### `Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1`
 
@@ -217,6 +380,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the modular-subcategory/centralizer ribbon-factorization theorem, the corresponding definition of a prime modular category, finite prime-factor existence, and the warning that such factorizations need not be unique.
 - **Applicability:** a repository factorization claim must still identify and verify the exact full modular subcategory, its centralizer or another complete product-equivalence witness, and the claimed ribbon equivalence; the theorem does not turn absence of a stored factor edge into a primeness proof.
 
+### `Lu_Vishwanath_E8_invertible_response@arxiv_1205_3156v1`
+
+- **Source:** Yuan-Ming Lu and Ashvin Vishwanath, [*Theory and classification of interacting 'integer' topological phases in two dimensions: A Chern-Simons approach*](https://arxiv.org/abs/1205.3156v1).
+- **Pin:** arXiv:1205.3156v1.
+- **Locator:** Section II.2.2, Equation (20) and following paragraphs.
+- **Repository role:** illustrates why anyon content does not fix an invertible response or a real chiral-central-charge lift.
+- **Applicability:** the bosonic Abelian E8 example; this use neither classifies all invertible phases nor qualifies a lattice realization or numerical estimator.
+
+### `Williamson_Dua_Cheng_spurious_TEE@arxiv_1808_05221v1`
+
+- **Source:** Dominic J. Williamson, Arpit Dua, and Meng Cheng, [*Spurious topological entanglement entropy from subsystem symmetries*](https://arxiv.org/abs/1808.05221v1).
+- **Pin:** arXiv:1808.05221v1.
+- **Locator:** Abstract and the section "An example with spurious TEE," including the cluster-state construction and its entropy values.
+- **Repository role:** supplies a counterexample to treating a nonzero extracted entropy constant as universal proof of intrinsic topological order.
+- **Applicability:** the stated regions and subsystem-symmetry setting; the counterexample motivates checking an estimator's assumptions and does not invalidate every entropy protocol.
+
 ### `Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
 
 - **Source:** Michaël Mignard and Peter Schauenburg, [*Modular categories are not determined by their modular data*](https://arxiv.org/abs/1708.02796) (2017; revised 2021).
@@ -224,6 +403,134 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Lemma 3.1 and Corollary 4.2, especially the pairwise braided-inequivalent centers sharing the same modular data.
 - **Repository role:** forbids promoting equality of `S/T` modular data, twists, or a derived modular fingerprint to braided-category identity or an exact external-record mapping.
 - **Applicability:** the counterexamples show that modular data are not a complete invariant; they do not make modular data scientifically irrelevant, and exact `S/T` agreement remains admissible non-identifying validation evidence.
+
+### `Zhang_Grover_Vishwanath_MES_interferometry@arxiv_1412_0677v2`
+
+- **Source:** Yi Zhang, Tarun Grover, and Ashvin Vishwanath, [*General procedure for determining braiding and statistics of anyons using entanglement interferometry*](https://arxiv.org/abs/1412.0677v2), *Physical Review B* 91, 035127 (2015).
+- **Pin:** arXiv:1412.0677v2; DOI 10.1103/PhysRevB.91.035127.
+- **Locator:** Sections II--V; the toric-code example in Section V.A.
+- **Repository role:** constrains MES extraction through the three-cut symmetry-independent construction and its phase and quasiparticle-label ambiguities; the realization design must not infer a unique vacuum from overlap magnitudes alone or assume that S determines a unique T.
+- **Applicability:** the entanglement-interferometry construction requires its stated bipartition and ground-space information. It does not qualify finite-size numerics or make the method mandatory for every ED study.
+
+### `Tu_Zhang_Qi_momentum_polarization@arxiv_1212_6951v1`
+
+- **Source:** Hong-Hao Tu, Yi Zhang, and Xiao-Liang Qi, [*Momentum polarization: an entanglement measure of topological spin and chiral central charge*](https://arxiv.org/abs/1212.6951v1), *Physical Review B* 88, 195412 (2013).
+- **Pin:** arXiv:1212.6951v1; DOI 10.1103/PhysRevB.88.195412.
+- **Locator:** Eqs. (1) and (11), including the one-site partial translation and finite-size corrections.
+- **Repository role:** fixes the circumference normalization and correction obligations when reviewing a candidate momentum-polarization extractor.
+- **Applicability:** the analytic derivation uses the stated edge-CFT assumptions and cylinder geometry. Its formula is not a universal finite-cluster identity, and sector ratios require declared conventions and correction control.
+
+### `You_Cheng_lattice_shear_modular_matrices@arxiv_1502_03192v1`
+
+- **Source:** Yi-Zhuang You and Meng Cheng, [*Measuring Modular Matrices by Shearing Lattices*](https://arxiv.org/abs/1502.03192v1).
+- **Pin:** arXiv:1502.03192v1.
+- **Locator:** Eq. (4), gap discussion following Eq. (5), and finite-size phase separation in Eq. (1).
+- **Repository role:** distinguishes adiabatic modular transport from static index permutations and identifies path, gap, and phase-control obligations.
+- **Applicability:** the demonstrated model and path do not supply a universal extractor. Each candidate requires its own boundary, subspace, and deformation checks; the paper does not qualify repository numerics or establish category identification from S/T alone.
+
+### `Niu_Thouless_Wu_boundary_phase_response@doi_10.1103_PhysRevB.31.3372`
+
+- **Source:** Qian Niu, D. J. Thouless, and Yong-Shi Wu, [*Quantized Hall conductance as a topological invariant*](https://doi.org/10.1103/PhysRevB.31.3372), *Physical Review B* 31, 3372--3377 (1985).
+- **Pin:** published DOI 10.1103/PhysRevB.31.3372.
+- **Locator:** Section II, pages 3373--3375, boundary conditions (2.4b--e), Equation (2.8), and the subsequent gap and boundary-phase averaging discussion.
+- **Repository role:** motivates boundary-phase, charge, and isolation inputs for a prospective many-body response consumer.
+- **Applicability:** this binding uses the nondegenerate gapped setting in Section II; it supplies no generic degenerate-bundle algorithm or finite-size qualification.
+
+### `Kitaev_toric_code@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1), *Annals of Physics* 303 (2003), 2–30.
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 1, Eqs. (1)–(2), the two stabilizer-product relations, and the noncontractible-loop discussion.
+- **Repository role:** supplies construction context for the toric-code calibration candidate and its stabilizer/loop conventions.
+- **Applicability:** the review separately checks the specified finite cellulation and numerical transcription. A reference-model reproduction does not establish automated proposal performance or identify a general candidate phase.
+
+### `Kitaev_cyclic_double_construction@arxiv_quant_ph_9707021v1`
+
+- **Source:** A. Yu. Kitaev, [*Fault-tolerant quantum computation by anyons*](https://arxiv.org/abs/quant-ph/9707021v1).
+- **Pin:** arXiv:quant-ph/9707021v1; DOI 10.1016/S0003-4916(02)00018-0.
+- **Locator:** Section 4, Eqs. (9)--(14), for the group basis, oriented local action, gauge average, zero-flux projector and Hamiltonian; Sections 5.1 and 6 for charge/flux sectors and braiding.
+- **Repository role:** supplies the known cyclic-double construction behind the proposed order-two/order-three sample. For abelian cyclic input, the chosen categorical gauge has `F=1` and `R(a,b)=chi_charge_b(flux_a)`; the supplied coordinate witness is checked against every stored N/F/R value.
+- **Applicability:** finite cyclic input with trivial associator, a conventional edge tensor product and the stated orientation. Reversing the vertex group generator permutes its full average; the discrete Fourier sum is checked against the zero-flux indicator independently. The sample uses `-sum(P)-sum(Q)`, differing from Eq. (13) by the explicit constant `-(number_of_vertices+number_of_faces)`. The reference theorem, finite transcription checks and future numerical measurements are distinct. No general center-decomposition or gauge-equivalence algorithm is supplied.
+
+### `Bravyi_Hastings_Michalakis_local_TQO@arxiv_1001_0344v1`
+
+- **Source:** Sergey Bravyi, Matthew Hastings, and Spyridon Michalakis, [*Topological quantum order: stability under local perturbations*](https://arxiv.org/abs/1001.0344v1), *Journal of Mathematical Physics* 51, 093512 (2010).
+- **Pin:** arXiv:1001.0344v1; DOI 10.1063/1.3490195.
+- **Locator:** Section 2.2, condition TQO-1; Theorem 1 and Section 2.4 delimit the stronger stability claim.
+- **Repository role:** identifies the scalar ground-space projection condition used to review local-indistinguishability diagnostics, including the allowed zero scalar.
+- **Applicability:** a finite set of numerical projections does not establish the theorem's local-domain, TQO-2, or perturbation hypotheses. The review's normalization counterexample is a separate elementary calculation.
+
+### `Levin_Wen_string_net_construction@arxiv_cond_mat_0404617v2`
+
+- **Source:** Michael A. Levin and Xiao-Gang Wen, [*String-net condensation: A physical mechanism for topological phases*](https://arxiv.org/abs/cond-mat/0404617v2).
+- **Pin:** arXiv:cond-mat/0404617v2.
+- **Locator:** Section IV.2, Eqs. (10)--(14) and the subsequent fixed-point coefficient discussion.
+- **Repository role:** motivates controlled lattice constructors, exact reference claims, and deformation anchors.
+- **Applicability:** check the selected construction's categorical data, unitarity, coefficients, finite geometry, and actual output. This source does not establish an arbitrary target's membership in the construction domain or qualify repository numerics.
+
+### `Christian_et_al_string_net_center@arxiv_2303_04711v1`
+
+- **Source:** Jessica Christian, David Green, Peter Huston, and David Penneys, [*A lattice model for condensation in Levin-Wen systems*](https://arxiv.org/abs/2303.04711v1).
+- **Pin:** arXiv:2303.04711v1.
+- **Locator:** Abstract, statement identifying localized excitations with the Drinfeld center of the unitary fusion input.
+- **Repository role:** distinguishes a string-net construction's fusion-category input from its anyon-theory output in the capability map.
+- **Applicability:** a descriptive route boundary only; a particular input, center computation, target equivalence, or condensation construction still requires its own premises and checks. Abstract-level inspection does not qualify a theorem implementation.
+
+### `Walker_Wang_bulk_construction_scope@arxiv_1104_2632v2`
+
+- **Source:** Kevin Walker and Zhenghan Wang, [*(3+1)-TQFTs and Topological Insulators*](https://arxiv.org/abs/1104.2632v2).
+- **Pin:** arXiv:1104.2632v2.
+- **Locator:** Abstract, unitary braided input and (3+1)-dimensional construction scope.
+- **Repository role:** preserves a distinct bulk-construction route and prevents its dimensional claim from being silently identified with a standalone lower-dimensional model.
+- **Applicability:** this binding covers input and dimensional scope only. It does not certify a chosen boundary, universal realization coverage, finite-slab reduction, or repository implementation.
+
+### `Teo_Kane_coupled_wire_construction@arxiv_1111_2617v1`
+
+- **Source:** Jeffrey C. Y. Teo and C. L. Kane, [*From Luttinger liquid to non-Abelian quantum Hall states*](https://arxiv.org/abs/1111.2617v1).
+- **Pin:** arXiv:1111.2617v1.
+- **Locator:** Abstract, coupled interacting wires and the anisotropic-lattice/FCI starting-point discussion.
+- **Repository role:** motivates wire construction, anchor, and comparison studies as concrete complementary uses.
+- **Applicability:** this descriptive binding does not qualify a compiler grammar, an arbitrary coupling's relevance, an isotropic continuation, or a numerical phase claim. Those require a selected construction and independent evidence.
+
+### `DMNO_Lagrangian_algebra_center@arxiv_1009_2117v2`
+
+- **Source:** Alexei Davydov, Michael Mueger, Dmitri Nikshych, and Victor Ostrik, [*The Witt group of non-degenerate braided fusion categories*](https://arxiv.org/abs/1009.2117v2).
+- **Pin:** arXiv:1009.2117v2.
+- **Locator:** Section 2.4, Definition 3.1, Definition 4.6, and Corollary 4.1.
+- **Repository role:** identifies the algebraic hypotheses missing from a construction-coverage scan based solely on modular data.
+- **Applicability:** requires the connected etale algebra in the stated non-degenerate braided setting. A dimension filter or proposed scan does not supply that witness or qualify a repository implementation.
+
+### `Kapustin_Fidkowski_commuting_projector_Hall@arxiv_1810_07756v1`
+
+- **Source:** Anton Kapustin and Lukasz Fidkowski, [*Local Commuting Projector Hamiltonians and the Quantum Hall Effect*](https://arxiv.org/abs/1810.07756v1).
+- **Pin:** arXiv:1810.07756v1.
+- **Locator:** Section 1, theorem on the ground-state bundle over holonomies, and its following thermodynamic interpretation.
+- **Repository role:** corrects the historical attribution of an electric Hall obstruction as a general chirality or solvability obstruction.
+- **Applicability:** local commuting projectors, on-site `U(1)`, and the stated torus/range conditions; the thermodynamic interpretation has additional assumptions. No generic-model no-go checker is qualified here.
+
+### `Kapustin_Spodyneiko_commuting_projector_thermal_Hall@arxiv_1905_06488v2`
+
+- **Source:** Anton Kapustin and Lev Spodyneiko, [*Thermal Hall conductance and a relative topological invariant of gapped two-dimensional systems*](https://arxiv.org/abs/1905.06488v2).
+- **Pin:** arXiv:1905.06488v2.
+- **Locator:** commuting-projector discussion immediately before Eq. (74).
+- **Repository role:** supplies the thermal Hall and edge chiral-central-charge argument when reviewing the old construction restrictions.
+- **Applicability:** retain locality, commuting-projector, reference-state, and limiting assumptions. This does not prohibit general interacting or other exactly solvable Hamiltonians.
+
+### `Chapman_Flammia_injective_free_fermion_mapping@arxiv_2003_05465v2`
+
+- **Source:** Adrian Chapman and Steven T. Flammia, [*Characterization of solvable spin models via graph invariants*](https://arxiv.org/abs/2003.05465v2).
+- **Pin:** arXiv:2003.05465v2.
+- **Locator:** Section 3, Theorem 1 and Eqs. (20)--(25); qualifications in Section 1.1.
+- **Repository role:** bounds a proposed solvability recognizer to the specified injective free-fermion mapping.
+- **Applicability:** the theorem concerns the declared Pauli-term mapping and frustration graph. Failure does not exclude other solution methods, and the citation does not qualify a repository recognizer.
+
+### `Gong_Zhu_Sheng_spontaneous_chiral_spin_liquid@arxiv_1312_4519v1`
+
+- **Source:** Shou-Shu Gong, Wei Zhu, and D. N. Sheng, [*Emergent Chiral Spin Liquid: Fractional Quantum Hall Effect in a Kagome Heisenberg Model*](https://arxiv.org/abs/1312.4519v1).
+- **Pin:** arXiv:1312.4519v1.
+- **Locator:** abstract, reported chiral order and spontaneous time-reversal breaking in a time-reversal-invariant model.
+- **Repository role:** motivates retaining spontaneous symmetry breaking when reviewing a proposed automatic chirality rejection.
+- **Applicability:** this is a reported numerical example, not an exact proof or a qualified repository control. A concrete symmetry-based obstruction must state its own hypotheses.
 
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 
@@ -264,19 +571,3 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Sections 1--3, especially the clause-ID/antecedent explanation, native CaDiCaL LRAT construction, and Lrat-Trim checker/trimmer architecture.
 - **Repository role:** supports the replaceable native-LRAT producer/reference-checker architecture. The default machine-local tool provenance is separately pinned to CaDiCaL `rel-1.9.5` commit `146207318796f094dcded87349a64f0c6927309e` and Lrat-Trim `rel-0.2.0` commit `80f22c57fb2d74cb72210f5b334a1ffe2160a628`.
 - **Applicability:** both third-party programs are untrusted evidence tools. Lrat-Trim supplies a development reference replay, not sole authority; only the final exact trace replayed against the independently reconstructed autoTQFT proposition can contribute to the required assurance level.
-
-### `GAP_CoeffsCyc@v4_16_0_sec_18_1_10`
-
-- **Source:** The GAP Group, [*GAP Reference Manual: Cyclotomic Numbers*](https://gap-system.github.io/gap/doc/ref/chap18.html#X7AE2933985BE4C3E), distributed with [GAP 4.16.0](https://github.com/gap-system/gap/releases/tag/v4.16.0).
-- **Pin:** GAP 4.16.0 release `1facc20`; full official release archive SHA-256 `aaa296b32a5d7bf25fd80f241d23ec1f58b74e991ae730fafe40e54eb3af6e7e`.
-- **Locator:** Reference Manual section 18.1-10, `CoeffsCyc`.
-- **Repository role:** fixes the exact position-to-root convention used when the GAP character-table proposal exports a cyclotomic as rational coefficients and the independent Python replay reconstructs it.
-- **Applicability:** the common order must be a multiple of the value's conductor; coefficient position `j` multiplies `E(N)^(j-1)`. The repository checks complete weighted-table identities independently, and this software API reference supplies no group, character-table, fusion, equivalence, or category authority.
-
-### `PARI_nfroots_nfeltsign_rnfequation_polredbest@v2_17_4`
-
-- **Source:** The PARI Group, [*PARI/GP User's Guide*](https://pari.math.u-bordeaux.fr/pub/pari/manuals/2.17.4/users.pdf), distributed with [PARI/GP 2.17.4](https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.4.tar.gz).
-- **Pin:** official PARI/GP 2.17.4 source archive; SHA-256 `02651d99c391007d384b3fadbc20abc6916b77036f9e496c99e9ce8688ca4b53`.
-- **Locator:** exact number-field functions `nfroots` and `nfeltsign`, relative-extension construction `rnfequation`, and defining-polynomial reduction `polredbest`.
-- **Repository role:** fixes the exact API semantics used by the optional primary AnyonWiki `S+h` accelerator to select FP roots in the real twist field, construct/reduce the exact positive-total-dimension extension, enumerate every source `S` root in that final real field, and order it at the selected real place without floating-point decisions.
-- **Applicability:** the accelerator must evaluate every coordinate of the same frozen source-datum proposition or return unsupported so that the complete exact SymPy path runs. A configured-process failure is operationally unavailable, not a source verdict. This software reference gives no source-correctness, category, mapping, external-error, disposition, admission, release, writer, product, novelty, census, or union authority; the separate Julia/Nemo implementation remains the independent scientific replay.

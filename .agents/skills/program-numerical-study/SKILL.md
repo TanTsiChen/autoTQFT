@@ -1,0 +1,458 @@
+---
+name: program-numerical-study
+description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional selected hypotheses.
+---
+
+# Numerical study
+
+Use `autotqft_numerical_study_describe` and `read` to inspect the complete
+physical model and numeric resource policy. Follow pagination to the end.
+Only registered resources are available; references are data, not file access.
+New measurements bind their run's complete original spectral view through
+`spectral_evidence_reference`; read that catalogue resource for prefix and
+coverage uncertainty. Historical measurements may embed that view instead.
+`describe.research` identifies supplied research inputs and their exposure in
+earlier studies. `describe.research_question` and `research_resources` give the
+question and resource catalogue, including kinds and exact `read.json_path`
+selectors. Ordinary research receives no supplied target topological answers.
+Use complete physical definitions, general theory and eligible experience to
+develop your own hypotheses. Recognizing a model is permitted; supplied target
+answers and evaluator references remain outside ordinary inputs.
+
+An optional `inputs/research.json` carries a selected question and resources.
+Its `target_answers` declaration is `not_supplied`, `supplied`, or unknown when
+omitted in older inputs. Read the relevant resources with `read.json_path`.
+The declaration records the supplier's selection, not a content audit or proof
+of ignorance. A general methods note need not contain target answers.
+Selected conditional predictions may help a concrete unresolved question;
+there is no mandatory disclosure stage or preliminary ED. Retain their
+assumptions and distinguish post-data explanations from predictions tested on
+additional evidence. An expected answer is not a measurement.
+
+When `describe.history` is nonempty, inspect the original frozen analyses
+and all attempts through the listed `history/s...` resources. Earlier studies
+retain their actual instances, parameters, errors and failed attempts. They
+are not independent repeats. Each study retains its original research inputs;
+informed or undeclared historical exposure cannot be presented as a blind control.
+General resources explicitly declared without target answers may remain in history.
+History binds the same
+physical model; it does not grant arbitrary access to old raw arrays.
+`describe.history[].frames` states which original frames are supplied. Existing
+measurement, transport, size and sector tools accept those plan identifiers,
+for example `history/s0001/p0001`. They preserve the original basis, sector,
+precision and coverage. Missing states remain unavailable. A policy with
+`max_runs: 0` permits new measurements and a separate analysis of retained states
+without new ED or treating historical attempts as current computations.
+
+## Choose and freeze individual experiments
+
+Choose a numerical question after reading H and the available evidence. Qualify
+the spectra, investigate an isolated candidate low-energy manifold and its size
+dependence, test its physical origin, then select discriminating topological
+measurements. Unresolved earlier premises guide follow-up questions and remain
+explicit in later interpretations. Torus multiplicity requires the appropriate
+geometry and sectors; finite-size splitting need not vanish exactly. Local
+order can contribute degeneracy and can coexist with intrinsic order.
+
+Use the same research loop for every supported model: identify an uncertainty
+that matters to the physical conclusion, check which applicable observations
+could distinguish the explanations, choose justified work, inspect its result,
+then revise the question or freeze a scoped analysis. Compare complete added
+costs at the needed precision, including missing states, sectors or sizes.
+Retained spectroscopy, direct physical actions, fixed-region entropies,
+within-span MES optimization and new path/geometry solves are work choices,
+not compulsory stages. Reuse qualified states and measurements where they
+answer the question. A justified direct modular action may be cheaper than
+TEE; existing MES/path frames can make their further analysis inexpensive.
+An unavailable prerequisite remains an open question, not a model refutation.
+Use existing `reason` and analysis fields to explain the choice and what the
+result changes; no model-name recipe, fixed cost score or target disclosure is
+required. Detailed maintained rationale is in the
+[screening order](../../../docs/design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
+and [measurement costs](../../../docs/design/first-round-numerical-protocol.md#cost-of-topological-measurements);
+these repository links are not registered numerical resources.
+`plan` freezes the shape, boundaries,
+declared parameter values, method and rationale for one experiment. Omitted
+instance values retain the supplied values. Definitions and local operators
+cannot change here. A conditional target multiplicity can guide requested
+windows, precision and size choices. It does not establish numerical coverage,
+the ground manifold or an exterior gap. Test competing q and physical
+explanations when the data leave them unresolved. When a target is explicitly
+supplied, disagreement can motivate an alternative TQFT hypothesis, but does
+not establish it. Report supported finite findings and useful next questions;
+neither blanket uncertainty nor premature phase identification substitutes for
+assessing the available evidence.
+
+For an ordinary size/geometry scan, pass `instances: [{shape, periodic}, ...]`
+to `plan`, with shared parameters, method and low-energy options. It returns
+ordinary plan identifiers for independent execution; no per-size algorithm or
+rationale is required. A shared reason can state the physical question.
+Additional instances and measurements remain available after inspecting results.
+
+`method` is `auto`, `dense`, `sparse` or `matrix_free`. A `low_energy` object selects the
+initial/max counts, solver and memory options for this experiment; otherwise
+the policy defaults apply. Iterative execution requires explicit low-energy
+allocations. After any complete small pilot, `auto` chooses CSR when its
+assembly and native workspace upper estimates fit; otherwise it retains tensor
+action. Explicit `sparse` and `matrix_free` select the full-space representation.
+Both use the same adaptive algorithm and physical ordering. Inspect the actual
+representation and full costs in the result. The complete dense reference checks exact Hermiticity, residuals
+and the full eigenbasis. The low-energy consumer retains returned pairs,
+independent starts, expanded-block and spectral-count evidence. All physical
+floating work uses float64/complex128 and the Hermitian solver appropriate to
+H. A partial frame never becomes complete by relabelling it.
+
+When count evidence is absent, inspect the effective `count_max_sectors` and
+the retained count attempts before choosing another solve. Zero disables the
+check; an enabled but inapplicable or unresolved check is a different outcome.
+A new plan can change this allocation within the study budget. Applicable
+interval counts constrain spectral coverage; they do not choose physical GSD.
+
+`plan.memory_bytes` sets a smaller experiment ceiling within the research
+allocation, including for complete sector ED. It changes that plan's preflight
+and caps inherited iterative memory defaults without changing the study policy.
+An explicitly conflicting `low_energy.memory_bytes` is refused. Use the frozen
+estimate and solver ceiling to choose a compatible `submit` grant; the study's
+maximum need not be reserved for every experiment. C still owns job admission
+and observation. Memory estimates are not runtime kill thresholds.
+
+For a convergence study, `plan.quality_tolerance` can request a stricter
+positive threshold than the study requirement. It applies to that experiment's
+dense or iterative quality checks and survives ordinary C submission and
+reconnection. The original study requirement remains unchanged; a looser
+experiment threshold is refused. This changes convergence checks, never the
+float64/complex128 arithmetic. Keep original forward-error/reference criteria
+when comparing stricter reruns, and retain unresolved subspace precision.
+
+An explicit `plan.sector` selects exactly conserved diagonal charges in the
+same physical factor order. Supply `charges: [{kind, local_values}, ...]` and
+`label: [integer, ...]`; `kind` is an integer `sum` or a `product` of local
+parities ±1. Each `local_values` lists one value for every local basis state
+of every expanded factor. The compiler verifies conservation before restricting
+H. State coordinates remain original physical product indices, including JW
+signs. Dense ED may complete a small sector while partial ED uses the same
+adaptive solver on larger sectors. Memory and dimension planning use the actual
+selected block. All other sectors remain unsolved: a fixed-filling ground state
+and its gap do not establish the unrestricted ground state or charge gap.
+Optional `translation: {axes, momenta}` selects ordinary characters on periodic
+axes, jointly with the diagonal charges; empty `charges`/`label` are permitted
+for translation alone. Exact Hamiltonian and charge invariance is checked.
+The archive separately records the solver dimension and restored physical
+charge-support coordinates. Open axes and unproved magnetic translations are
+not ordinary momentum generators.
+Local/product/entropy/TEE/MES measurements consume these compressed coordinates
+directly. Physical factor permutations also consume compressed coordinates,
+retaining transformed indices and aligning frames before overlaps. General
+local-unitary gate expansion on compressed coordinates remains unavailable;
+do not project such a gate into the original sector and discard leakage.
+
+`compare_sectors(plans, qs, memory_bytes, reason)` combines retained spectra of
+one identical Hamiltonian using one common charge definition. It counts every
+nonempty sector exactly and retains omitted, failed and incomplete sectors.
+Complete checked spectra establish full finite index coverage. Qualified partial
+prefixes can establish a smaller union prefix when every required nonempty
+sector's retained exterior bounds exclude uncomputed lower levels. Inspect
+`lowest_indices_checked_through_count`, `empirically_supported_through_count`
+and omitted or unresolved sectors separately; sorted supplied levels alone do
+not establish either claim. Requested
+prefix gap and state-precision estimates remain separate, including degeneracy
+across sectors. The operation loads no states, runs no solver and chooses no
+ground-manifold dimension. Optional `charge_label` compares all momenta within
+explicit fixed charges. Its result can be selected with `measure.sector_analysis`
+for local/products, entropy, TEE, MES and physical-action measurements. The
+measurement restores the selected columns from their original archives; no
+combined eigensolve or stronger coverage assertion is implied. Ordered
+parameter paths/grids currently require individual retained frames.
+
+Compatible complete dense spectra can inform the initial low-energy count,
+including through bound history. Keep every pilot prefix and competing
+cluster. This is an allocation heuristic, not proof of later multiplicity or
+commensurability. The solver can expand within its frozen maximum. Inspect
+failed starts and expansions even when earlier returned pairs passed checks.
+An unresolved window, failed experiment or resource deferral does not prevent
+a separately justified next experiment. The agent chooses that follow-up;
+`guide` lists operations and attempts without choosing a research strategy.
+
+Use synchronous `run` only for bounded experiments. A tool timeout or cancelled
+request does not acknowledge that computation stopped, and plugin disposal
+terminates its worker. A worker ledger is not a solver checkpoint.
+
+## Persistent execution through C
+
+When `describe.persistent_experiments` is true, trusted preparation has connected
+this research context to a local C pool. It has not selected any experiment.
+Use `submit` with a known `plan` and optional threads, memory, wall-time estimate
+and review interval. The submitted instance, solver options, source and job
+allocation are immutable. A subsequent experiment can make different choices.
+Use the job's recorded thread allocation. C sets each compute process's thread
+environment before numerical libraries load; changing the agent's environment
+does not resize a prepared job. See the
+[parallelism boundary](../../../docs/design/numerical-input.md#parallelism-and-lifecycle).
+Use `inspect`, `progress`, `control` and `collect` with the plan identifier;
+`inspect` without one lists this context's jobs and numeric resource view.
+No tool accepts paths, supplied code, arbitrary stages or another task's jobs.
+
+A session can end pending. The trusted launcher can restore its checkpoint
+with `--numerical-context` into a fresh run root under the same task. This
+preserves unsubmitted plans, completed attempts, measurements and size analyses;
+read their original resources before selecting further work. Restoration
+also exposes inherited request errors through `describe.prior_request_errors`;
+they are historical failures, not additional errors in the current worker.
+For a large JSON result, `read` accepts `json_path`, an explicit list of object
+keys and array indices, such as `["quality"]` or `["costs", "operator"]`.
+Inspect the energies, coverage, precision and cost fields relevant to the
+question without paging through unrelated native iteration history. The
+selected value retains the original resource binding and complete pagination;
+raw whole-resource reads remain available for a deeper audit.
+The C connection
+alone restores submitted job identities, not the complete research context.
+An unfinished C job also requires the same trusted connection. Inspect
+or repeat `submit` for that same plan to reconcile; never create a replacement
+because the acknowledgement was lost. A deferred `PREPARED` request is not
+queued; explicitly resubmit it later when resources permit. Do not spin on
+submission. Collection preserves the complete original output. Failed or
+cancelled jobs remain operational nonresults and allow independent follow-ups.
+Collect every submitted job before freezing the research analysis.
+
+Review initialization promptly after submission: read allocation, driver/stage
+movement and numerical output, not just process liveness. `progress` paginates
+numerical events; follow `next_offset`, including earlier stages when needed.
+The bounded `inspect` tail is a preview. Inspect residuals, expansions, counts,
+method movement and resource use. Native candidate residual samples are not
+full-frame convergence or coverage checks. Unparsed lines stay in operator
+logs; missing diagnostics cannot imply successful initialization or convergence.
+The existing run harness follows up when C reports a due review or an
+uncollected terminal job. It polls operational state while the agent is idle;
+it never records an assessment for you. Record a short next interval until
+numerical initialization is confirmed. Provider interruption leaves the
+checkpoint and accepted computation available for a later trusted relaunch.
+
+`control` records `review`, requests `stop` at a whole-stage boundary, or
+explicitly `cancel`s the job's owned processes. Bind `observed_at` to the
+observation and include inspected pages, observations, limitations and the
+reason to continue in `review_notes`. Choose `review_after_seconds` or retain
+the prepared interval (default 300 seconds). Startup often needs closer review.
+C records reminders and process samples; the numerical agent or its existing
+harness owns follow-up timing and scientific interpretation. There is no C LLM
+service, solver resume, live parameter edit or reboot recovery. Missing review
+or exceeding memory/time estimates never independently justifies cancellation.
+An optional `wall_seconds` is a cost estimate and may be unknown. Small kernels
+may use fewer threads than their grant; assess actual cost and numerical output.
+
+## Observe retained states and compare sizes
+
+Read each run's summary, quality, costs and all relevant `prefixes.json` pages.
+Distinguish pair convergence, subspace accuracy, lowest-index/multiplicity
+coverage, finite splitting/exterior gap, asymptotic assumptions and phase.
+A stable Ritz frame can still have unresolved coverage. Never borrow coverage
+from a smaller full pilot. Keep all competing candidate dimensions visible.
+
+Report requested k, returned m and selected q separately. Use the
+[spectral terminology](../../../docs/design/first-round-numerical-protocol.md#spectral-failure-terminology):
+window truncation, manifold-selection error, lowest-k spectrum error, partial
+return/nonconvergence, state/subspace precision failure or unverified lowest-k
+correctness. A correct request with k smaller than a ground manifold differs
+from replacing a required ground state by an excited state at the same k.
+Do not diagnose either from a generic unresolved coverage field, or describe
+near-degenerate vector inaccuracy as evidence of a missing eigenvalue.
+
+Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
+(`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s`,
+`mapping_class`, `transport` or `chern`), `memory_bytes` and a numerical reason.
+Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
+`regions`. Products require an explicit ordered list of local operator IDs and
+physical factor indices. Repeated factors, odd-odd fermion correlators, string
+and loop supports are allowed; the rightmost operand acts first. An optional
+`connected_split` separates the word into A and B for the connected correlation.
+The tool acts with AB in the full Hilbert space before projecting into the
+retained frame. Never substitute the product of two projected matrices.
+Distinguish pure-state connected correlations from those of the normalized
+subspace projector P/q. Mixing can cancel opposite pure-state correlations or
+add classical covariance of the individual one-point expectations. Retain both
+before interpreting an apparent long-range signal as physical order.
+
+`local_regions` tests the complete parity-even Hermitian algebra on explicitly
+declared `regions`, using all transition density matrices between states. It
+reports a Hermitian witness, its scalar deviation, and an upper estimate over
+all norm-one local operators. Equal diagonal density matrices of individual
+states can hide off-diagonal transitions; inspect the whole span. The induced
+Hilbert-Schmidt norm is invariant under a unitary change of frame. A q=1 test
+is vacuous. These are finite-frame observations; source subspace precision,
+other supports and size scaling still need separate evidence.
+Defaults cover the existing full local/pair or standard-cut set;
+select narrower supports when the scientific question only needs those.
+These tools reuse the original arrays without diagonalization. They observe
+the requested numerical prefixes even when ground-manifold coverage is
+unresolved, and retain the source's spectral/subspace error scope. Read the
+returned resource; a computed observation does not certify its prefix as a
+complete ground space. Allocation refusals and estimator failures remain bound
+records. Pair/onsite probes use the qualified parity-even local operator basis;
+q=1 scalar projection is vacuous. Ordinary EE/ES include fermionic grading;
+an entanglement spectrum alone does not establish an edge CFT. Ordered products preserve complex and parity-changing
+matrix elements, without making a parity-breaking expectation physically
+applicable. A string or loop expectation alone is not phase identification.
+
+For specified physical states within one retained prefix, supply
+`state_coefficients: {real, imaginary}` with orthonormal columns and one `qs`.
+This preserves coherence and source uncertainty. General combinations are not
+automatically eigenstates. Resolve fermionic total parity before interpreting
+pure-state entropy; a parity-mixed diagnostic is not a physical measurement.
+
+`tee` takes three disjoint `regions` and `construction` (`kitaev_preskill` or
+`levin_wen`). It computes finite entropy combinations. The KP disk and LW thick
+annulus require an independently justified geometry, nonempty exterior and
+regions large relative to the correlation length. Inspect shape and size
+dependence; the tool leaves thermodynamic gamma unset.
+Even a positive finite KP combination can occur in a short-range entangled
+state. It is not by itself evidence of topological order. Torus MES entropy
+differences also do not replace a disk or annulus TEE construction.
+
+`mes` takes one region and explicit `mes_options` (`starts`, `seed`, optionally
+`tolerance` and `max_iterations`). It searches Renyi-2 minima in one chosen
+span and retains every attempt, isolated minimum and assembled candidate basis.
+Inspect stationarity, curvature, repeat discovery and ambiguity, then change
+search effort or cut when justified. A flat minimum manifold is unresolved;
+one candidate basis does not prove exhaustive search or complete ground coverage.
+Distinct isolated minima can have finite overlap. Inspect the retained Gram
+matrix and singular values; do not orthogonalize the minima to make them pass.
+Shallow minima also require direction precision: inspect `direction_error_estimate`
+and each basis's independence margin. An unresolved basis can require a tighter
+`mes_options.tolerance` on the same retained span and cut. Additional independent
+starts address missing basins; keep earlier attempts when changing either setting.
+For an individual minimum's other measurements, select its single normalized
+coefficient column. More minima than the span dimension retain multiple possible
+bases, which require further physical and search evidence.
+On a torus, retain the oriented primitive `boundary_cycle` for that physical cut.
+
+`modular_s` consumes two or three retained `mes_bases`, each identified by
+`measurement`, `basis_index` and complete `column_order`. They must refer to
+the same physical source prefix and span. Current and bound historical MES
+records are reusable. The first two cycles have oriented intersection +1. Two cuts
+retain the raw and phase-fixed finite overlap, label/anchor ambiguity and unset
+S; this is already useful conditional information. The three-cut route also
+requires the third cycle to be their sum and each first column to be an Abelian
+MES. It can return a conditional S estimate without identifying a vacuum.
+Both routes retain their assumptions and measurement dependencies. A third cut
+is not a prerequisite for every finite modular observation. Different branches require
+separate analysis, not silently choosing the preferred matrix.
+Measurements from earlier studies use their registered
+`history/sNNNN/measurements/mNNNN.json` resource. The original physical frame,
+prefix, basis choice and bytes remain bound; new ED or MES optimization is not
+required merely to derive another observation from those same results.
+Finite MES overlap produces a labelled finite estimate, with the original Gram
+matrices, overlap conditioning and modular consistency errors. A poorly
+conditioned overlap inversion is unresolved. Size/cut stability remains necessary
+before interpreting that estimate as modular data.
+
+`mapping_class` projects an explicitly supplied physical `action`: an ordered
+list of factor permutations or parity-even unitary matrices on selected factors.
+Steps act on ket columns in their listed order. In `factor_permutation`,
+destination factor `i` receives source factor `order[i]`. Invert a geometric
+old-to-new site map before supplying this array; otherwise it applies the
+inverse permutation. The projected matrix is `V† A V`. Read the returned
+`action_convention` and relate that actual action to the oriented cycles;
+historical results without the field retain their original implementation and
+convention evidence. Endpoint actions in `transport` use the same convention.
+Declare `mapping_class` (including an explicit composite word when appropriate),
+the integer `cycle_action` and `framing`.
+One optional retained `mes_bases` selection reports the action in that MES
+frame, including its finite Gram defect. This works for any supplied physical
+action; it does not require a generator-decomposition hypothesis.
+Gate matrices and physical states use the same graded factor order. Full
+product-space frames support parity-even local
+unitaries and permutations; compressed frames currently support permutations.
+Inspect the MES Gram defect, actual leakage outside its span and raw overlap unitarity
+separately. An SVD defines the span for the leakage diagnostic only; it does not
+orthogonalize the reported minima or repair their raw matrix. A label does not prove
+that the circuit realizes that mapping class. Phases are preserved; ordinary
+overlaps and S alone do not determine T.
+For an action physically justified as U*S^-1, `generator_product: 'U*S^-1'`
+with exactly one retained `mes_bases` selection evaluates V† A V in that same
+MES frame. It retains every possible vacuum-anchor decomposition and the
+diagonal-U/positive-vacuum-row assumptions. Relative twist candidates leave the
+common phase, framing, anyon labels and physical vacuum unresolved; top-level
+S/T stay unset. Failed finite-frame checks remain diagnostic decompositions.
+Establish the action direction explicitly: an overlap with the transformed
+frame on the bra side uses the inverse ket action. Do not silently replace a
+rotation by its inverse to match an expected matrix.
+
+`transport` consumes ordered `path_plans`, starting with `plan`, and one common
+`qs` prefix. Each plan must already have a computed frame in the same physical
+factor basis, geometry and selected sector. Vary declared physical parameters
+through ordinary plans. Repeat the initial plan to close an identity loop; a
+distinct endpoint requires an explicit physical `action` identifying its frame
+with the initial coordinates. Compressed coordinates support identity closure
+and physical-permutation endpoint actions, with all transformed support retained.
+Optional `state_coefficients` supplies a complete unitary change of the initial
+frame, for example a qualified orthonormal MES basis in that same span. It
+cannot truncate the span or orthogonalize nonorthogonal minima. Intermediate
+frames remain in their original gauges; the holonomy transforms covariantly.
+The optional `tolerance` (default 1e-7) selects the link/closure and sampled
+state-precision assessment; it does not loosen the unitary-gate checks.
+Inspect every link's singular values, endpoint leakage, each sample's retained
+gap/coverage and residual-based state-precision estimate. No polar completion
+fills a singular overlap or hides endpoint leakage. A computed discrete holonomy
+does not establish a gap between samples: compare independently refined paths,
+then investigate the physical size/geometry limit and any nonuniversal phase.
+An optional S/T interpretation requires `mapping_class`, `cycle_action` and
+`framing` together on a two-dimensional torus. These declarations neither
+prove endpoint Hamiltonian intertwining nor identify a mapping class.
+No benchmark construction or answer is supplied.
+
+`chern` consumes rectangular `grid_plans`, two ordered `grid_parameters`, their
+positive exact-expression `periods`, and one common `qs` prefix. Coordinates
+increase within one period, with `plan` at the first point. The grid varies only
+those parameters within one physical family, basis and sector. Sampled periodic
+seams require exact identity of H under a parameter period; no repeated endpoint
+ED is needed. The result retains determinant-link conditioning, plaquette
+phases, discrete integrality and sampled gap/subspace support. Grid convergence,
+continuum Chern number, Hall conductance and chiral central charge are separate;
+the tool does not infer them from its discrete integer.
+
+Use `compare_sizes` with explicit distinct-instance `plans`, optionally `qs` and
+`finite_size` assumptions. It requires the same definitions and parameters and
+keeps different boundary conditions in separate families. Include requested but
+unavailable sizes to expose missing coverage. A fit selects one boundary family.
+Without `qs`, every returned prefix enters the comparison. Without declared
+length coordinates, models, ranges and remainder bounds, no scaling fit is
+performed. The result is conditional on those assumptions and the actual
+spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
+and `analyze` do not repeatedly refit a stored assessment.
+Optional `sector_analyses` maps every anchor plan to its retained sector
+comparison. It uses each original union's intervals and coverage instead of
+that anchor's individual spectrum, including through `history/sNNNN/`.
+
+For a restricted-sector fit, also declare `sector_sequence`: explain how its
+charges and labels vary with size (for example fixed filling or fixed particle
+number). Inspect every stored selection. Those are different limits; no sector
+label alone establishes global ground-state ordering. Compare restricted and
+unrestricted spectra separately when fitting.
+
+Follow internal splitting and the gap above every relevant candidate manifold
+separately. `manifold_changes` reports finite differences with their numerical
+uncertainty; overlap is not a plateau and decrease is not a gapless limit.
+`finite_size.quantity` selects `exterior_gap` (default) or `internal_splitting`;
+use a justified model for that quantity, not one shared by assumption with the
+other scale. Exponential tunneling need not follow an inverse-power ansatz.
+
+For two-dimensional questions compare growth in both physical directions with
+fixed-width and other aspect-ratio sequences. Inspect the physical metric,
+shortest periodic cycle, parity and commensurability. A positive fixed-width
+limit is not a two-dimensional bulk gap. On cylinders, distinguish boundary
+excitations and boundary-dependent degeneracy from bulk evidence. Keep
+competing q, locally distinguishable symmetry-breaking states and insufficient
+width visible; neither one spectrum nor a gap ratio determines physical GSD.
+
+## Freeze the analysis
+
+Use `analyze` to record observations, limitations and next questions. It binds
+all attempted runs, separately requested measurements and size analyses,
+including failures, and closes mutation in this context. Complete supplied
+history also supports a new interpretation without another run or measurement;
+retain its original evidence and make the absence of new observations clear.
+An input without any study evidence cannot freeze an analysis. Later experiments
+need a fresh context with the complete original history and explicit research
+inputs. Distinguish hypothesis-conditioned interpretations from numerical
+facts. Frozen evidence goes to a separate comparison that retains the original
+target and exploratory alternatives. The analysis
+changes no numerical quality or coverage and admits no phase or database record.

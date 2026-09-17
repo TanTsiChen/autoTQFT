@@ -47,6 +47,23 @@ def main() -> int:
     raw = _raw()
     event = WATCH.parse_event(WATCH.PREFIX + raw + b"\n")
     assert event is not None
+    terminal = {
+        "fresh_verification_executed": True,
+        "identity_executed": False,
+        "outcome": "IMPLEMENTATION_FAILURE",
+        "recorded_complete_closure_reopened": True,
+        "release_authority": False,
+    }
+    terminal_raw = json.dumps(
+        terminal, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    assert WATCH.parse_event(terminal_raw) is None
+    _reject(WATCH.PREFIX + terminal_raw)
+    _reject(_raw(schema="changed-progress-schema") + b"\n")
+    incomplete_event = json.loads(raw)
+    del incomplete_event["schema"]
+    _reject(json.dumps(incomplete_event, sort_keys=True,
+                       separators=(",", ":")).encode() + b"\n")
+    assert WATCH.parse_event(raw + b"\n") == event
     legacy_event = json.loads(raw)
     del legacy_event["elapsed_nanoseconds"]
     legacy_raw = json.dumps(
@@ -296,14 +313,27 @@ def main() -> int:
         with contextlib.redirect_stdout(concurrent_output):
             assert WATCH.main([concurrent_path]) == 0
         concurrent_lines = concurrent_output.getvalue().splitlines()
-        assert "ordinal=1024/1024 returned_units=1/1024" in \
+        assert "ordinal=1024/1024 returned_unit_ids=1" in \
             concurrent_lines[1]
-        assert "ordinal=1024/1024 returned_units=1/1024" in \
+        assert "ordinal=1024/1024 returned_unit_ids=1" in \
             concurrent_lines[2]
-        assert "ordinal=1/1024 returned_units=1/1024" in \
+        assert "ordinal=1/1024 returned_unit_ids=1" in \
             concurrent_lines[3]
-        assert "returned_units=1024/1024" not in \
+        assert "returned_unit_ids=1024" not in \
             concurrent_output.getvalue()
+        assert "returned_units=" not in concurrent_output.getvalue()
+
+        # A single constructor ID returns a complete equation loop, not one
+        # equation out of that loop. Preserve both facts without mixing units.
+        whole_loop = WATCH.parse_event(_raw(
+            context="CONSTRUCTION", phase="SOURCE_EQUATIONS",
+            unit_kind="EXACT_CONSTRUCTION_CHECK", unit_id="compiler",
+            unit_ordinal=271, unit_count=271, state="RETURNED",
+            message="completed=271/271") + b"\n")
+        rendered_loop = WATCH.render_event(whole_loop, path, returned_units=1)
+        assert "ordinal=271/271 returned_unit_ids=1 " in rendered_loop
+        assert "message=completed=271/271" in rendered_loop
+        assert "returned_unit_ids=1/271" not in rendered_loop
 
         finite_events = [WATCH.parse_event(_raw(
             context="FINITE", phase="EXACT_ROWS", unit_kind="row",

@@ -12,17 +12,16 @@ from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import reference as REFERENCE
-from autotqft.search import braided_ty_v4 as BRAIDED_TY_V4
-from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
-from autotqft.search import pointed_quadratic_v4 as POINTED_QUADRATIC_V4
-from autotqft.verification import closed_scalar as CLOSED
+from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
 
-ClosedObjectRejected = CLOSED.ClosedScalarRejected
-ClosedObjectUnavailable = CLOSED.ClosedScalarUnavailable
+ClosedObjectRejected = CLOSED.ClosedObjectRejected
+ClosedObjectUnavailable = CLOSED.ClosedObjectUnavailable
 KERNEL_SCHEMA = CLOSED.KERNEL_SCHEMA
 KERNEL_SCOPE = CLOSED.KERNEL_SCOPE
+SUPPORTED_CONSTRUCTOR_ROUTES = frozenset(
+    family["route"] for family in COMPLETION.FAMILIES.values())
 
 
 class FiniteSymmetryVerificationRejected(ValueError):
@@ -30,7 +29,7 @@ class FiniteSymmetryVerificationRejected(ValueError):
 
 
 def _require_proved(execution, reference):
-    if not isinstance(execution, CLOSED.Execution):
+    if not isinstance(execution, CLOSED.ClosedObjectExecution):
         raise FiniteSymmetryVerificationRejected(
             "finite-symmetry verifier returned an untyped execution")
     _require_receipt_proved(execution.receipt, reference)
@@ -41,46 +40,15 @@ def validate_proof(reference, receipt_raw, kernel_raw):
     """Validate the compact exact evidence retained for one proved subject."""
     try:
         REFERENCE.validate(reference)
-        receipt = RECEIPT.loads_exact_document(receipt_raw)
-        body = receipt["body"]
-        kernel_references = {
-            item["artifact_id"]: item
-            for trace in body["execution_trace"]
-            for item in trace["evidence_artifacts"]
-            if item["artifact_schema"] == KERNEL_SCHEMA
-        }
-        if len(kernel_references) != 1:
-            raise FiniteSymmetryVerificationRejected(
-                "finite-symmetry receipt does not name one exact kernel")
-        kernel_reference = next(iter(kernel_references.values()))
-        expected_kernel_reference = REFERENCE.build(
-            kernel_reference["artifact_id"], KERNEL_SCHEMA,
-            kernel_raw)
-        if kernel_reference != expected_kernel_reference:
-            raise FiniteSymmetryVerificationRejected(
-                "finite-symmetry kernel bytes differ from their receipt")
-        kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
-        if CI.canonical_bytes(kernel) != kernel_raw:
-            raise FiniteSymmetryVerificationRejected(
-                "finite-symmetry kernel is not canonical exact JSON")
+        proof = CLOSED.validate_proof(
+            receipt_raw, kernel_raw, "braided_fusion_category", scalar_only=True)
+        _require_receipt_proved(proof["receipt"], reference)
     except FiniteSymmetryVerificationRejected:
         raise
     except (KeyError, TypeError, UnicodeError, ValueError) as exc:
         raise FiniteSymmetryVerificationRejected(
             "finite-symmetry proof evidence is invalid") from exc
-    _require_receipt_proved(receipt, reference)
-    try:
-        CLOSED.validate_kernel(kernel)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise FiniteSymmetryVerificationRejected(
-            "finite-symmetry exact kernel is invalid") from exc
-    return {
-        "receipt": receipt,
-        "receipt_raw": receipt_raw,
-        "kernel": kernel,
-        "kernel_raw": kernel_raw,
-        "kernel_reference": kernel_reference,
-    }
+    return proof
 
 
 def _require_receipt_proved(receipt, reference):
@@ -97,7 +65,8 @@ def _require_receipt_proved(receipt, reference):
                 body["unknown_coordinates_selected"] is not False or
                 body["solver_invoked"] is not False):
             raise FiniteSymmetryVerificationRejected(
-                "finite-symmetry presentation was not exactly proved")
+                "finite-symmetry presentation was not exactly proved "
+                "(receipt outcome %s)" % body.get("outcome"))
     except FiniteSymmetryVerificationRejected:
         raise
     except (KeyError, TypeError, ValueError) as exc:
@@ -134,16 +103,13 @@ def verify_complete_presentation(batch, proposal_id, *, environment=None):
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     if (
-            body["solver_route_profile"] not in {
-                POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
-                BRAIDED_TY_V4.CONSTRUCTOR_ROUTE,
-                POINTED_QUADRATIC_V4.CONSTRUCTOR_ROUTE,
-            } or
+            body["solver_route_profile"] not in SUPPORTED_CONSTRUCTOR_ROUTES or
             body["target_profile"] !=
                 "braided-fusion-category-validity@v1" or
             body["presentation_profile"] !=
                 COMPLETION.BRAIDED_PRESENTATION_PROFILE):
         raise FiniteSymmetryVerificationRejected(
             "completion has the wrong finite-symmetry verifier binding")
-    execution = CLOSED.execute(reference, raw, environment=environment)
+    execution = CLOSED.execute_closed_presentation(
+        reference, raw, "braided_fusion_category", environment=environment, scalar_only=True)
     return _require_proved(execution, reference)

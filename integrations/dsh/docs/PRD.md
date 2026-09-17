@@ -1,0 +1,376 @@
+# autoTQFT on DeepSeek Harness — product requirements
+
+**Status:** accepted requirements, revision 3 with implementation status
+(section 16), 2026-09-06, branch `dsh-support`, under
+[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
+Phases 1 through 3 are authorized as a secondary lane; Phases 4 and 5
+remain unscheduled. No scientific authority changes. Revision 1 assumed autoTQFT would build a harness kernel.
+Revision 2 replaced it with the existing DeepSeek Harness (`dsh`) at a
+pinned version, integrated through a Python MCP server. Revision 3 makes the
+integration TypeScript-native: Cordis plugins inside dsh, with Python kept
+where the science lives. Facts about dsh come from the project skill
+[`.agents/skills/deepseek-harness`](../../../.agents/skills/deepseek-harness/SKILL.md)
+and are not restated here.
+
+**Owner of this document tree:** `integrations/dsh/`. Main repository
+documents keep their owners. Decisions and dates are in
+[DECISIONS.md](DECISIONS.md).
+
+## 1. Purpose
+
+Make dsh the native agent platform of autoTQFT: where a model proposes,
+explores, requests validation, and proposes programs, with every autoTQFT
+capability exposed as a dsh tool, skill, or policy plugin. autoTQFT keeps
+every scientific decision:
+
+> dsh, its plugins, the model, a session, a tool call, or a proposed program
+> is a method. Methods have no validity authority. Only the existing exact
+> completion, qualified verification, identity, and evidence owners decide
+> outcomes, and they decide them exactly as they do today.
+
+dsh supplies the agent loop, session log, tool registry with its guarded
+pipeline, skills, sandboxing, subagents, workflows, Web UI, and launchers.
+autoTQFT supplies a small TypeScript plugin tree (tools, policy, worker
+bridge, run surface, accounting), a Python worker that fronts the existing
+scientific owners, program manifests, skills, and two contracts.
+
+## 2. Problem statement
+
+Unchanged from revision 2: proposal breadth is blocked by harness shape,
+structured constructions are not first-class methods, method comparison
+needs one denominator, model access is machine-local, and the repository
+must not own a harness. Revision 3 adds: the integration language follows
+the platform. dsh is a TypeScript plugin tree, its extension points are
+typed TypeScript events and services, and a bridge protocol in between
+(MCP, hooks) would discard exactly the guarantees those seams give
+(typed decisions, `restrict()`, `guard()`, replayable presenters, effect
+disposal). Python stays the language of the scientific vertical.
+
+## 3. Constraints inherited from the repository
+
+| Invariant | Response in revision 3 |
+|---|---|
+| No second framework | dsh is external and pinned; the autoTQFT plugin tree registers on documented dsh extension points only |
+| One owner per stage | stage owners unchanged; the Python worker calls only public entrypoints (`autotqft.evidence.finite_symmetry.run_real`, the candidate envelope, program modules) |
+| Proposal origin has no validity authority | every tool's canonical output carries `authority = untrusted_proposal_only_no_verdict_no_writer`; no tool can write a verifier receipt, identity, retained root, admission, or writer state; the worker exposes no such verb |
+| No generic durable supervisor; `tmux` owns durability | the run surface is one dsh process started inside a named `tmux` session; the plugin tree never spawns supervisors |
+| Never hot-patch a running frozen task | run profiles use `patchReload: startup`; the manifest binds bundle digests, the program manifest digest, the tool roster, and the worker's module digests; drift is the typed terminal `profile_drift` |
+| Fresh external writable roots | one fresh `DSH_HOME` and one empty workspace per run under the work root; the repository is never the workspace |
+| External records never seed a source-blind proposer | empty workspace; base tools for bash, filesystem, search, web, subagents, and workflow disabled by the bundle; `ctx.tools.restrict()` shows only the program's allowlist; `ctx.tools.guard()` denies the rest monotonically; the worker refuses any verb whose declared firewall class exceeds the program's |
+| Python-first control plane (ADR 0052) | **explicit exception recorded in ADR 0054:** control code that lives inside dsh is TypeScript because dsh is; the run manifest, contracts, and every scientific owner remain Python-side or language-neutral JSON |
+| Lifecycle inventory | `.ts` sources under `integrations/dsh/` receive lifecycle classes; the inventory gate learns the extension in Phase 1 |
+| Privacy | `DSH_HOME` outside the repository; credentials from the machine-local environment; `DSH_TELEMETRY_DISABLED` always set |
+| Trust does not attach to a vendor | the model route is a manifest fact; no DeepSeek model is used on this machine |
+
+## 4. Goals and non-goals
+
+Goals G1–G6 stand. Non-goals: no fork or vendoring of dsh; no dynamic
+Cordis toolset in a science profile; no verification, identity, retention,
+admission, release, or novelty inside dsh; no dsh telemetry; no bash in a
+proposing run; no Python-side harness code.
+
+## 5. Vocabulary
+
+| Term | Meaning here |
+|---|---|
+| **plugin tree** | the TypeScript packages under `integrations/dsh/packages/`: `worker`, `tools`, `policy`, `accounting`, `run-surface`, and the `bundle` that composes them |
+| **bundle** | `@autotqft/dsh-bundle`: `dsh.bundle.patch` mounting the tree and disabling base tools |
+| **profiles** | `autotqft-run` (base + bundle + run surface, startup patches, accounted), `autotqft-web` (base + web-app + bundle, live patches, exploratory, never accounted) |
+| **worker** | `autotqft.dshworker`: one Python process per session, spawned by the `worker` plugin through `ctx.subprocess`, speaking newline-delimited JSON-RPC on stdio, dispatching verbs to program modules and the public evidence bridge |
+| **program** | one proposal method on one coordinate: a `program.json` (`autotqft-program@v1`), worker verbs, and a skill |
+| **tool** | a `defineTool` registration in the `tools` plugin, one per program verb, named `autotqft_<program>_<verb>`; schemas derived from the program manifest |
+| **policy** | the `policy` plugin: `tools/pre-execute` decisions, `restrict()`, `guard()`, budget counters |
+| **run surface** | the `run-surface` plugin: parses `dsh --profile autotqft-run "<task>"`, creates one Agent, folds `session/event` and `tools/result` into the manifest, exits with the outcome |
+| **launcher** | `pnpm autotqft-run --program <name> --run-root <dir> "<task>"`: a TypeScript script in the workspace that prepares `DSH_HOME`, profile, route, workspace, and run root, refuses to run outside `tmux`, and execs the run profile |
+| **run manifest** | `autotqft-dsh-run@v1`, written last into the run root |
+
+## 6. Architecture
+
+```text
+tmux session (compute + progress windows)
+└─ node integrations/dsh/packages/bundle/lib/launch.js --mode run ...   fresh $DSH_HOME, empty workspace, DSH_TELEMETRY_DISABLED=1
+   └─ dsh --profile autotqft-run [--patch overlay] "<task>"
+      ├─ @deepseek-ai/dsh-base (llm-pi-ai relay route, session log, approval)
+      ├─ @autotqft/dsh-bundle  (one npm package; patch disables base rows and inserts the modules below)
+      │   ├─ worker        ctx.autotqftWorker   spawns python -B -m autotqft.dshworker via ctx.subprocess; JSON-RPC stdio
+      │   ├─ tools         ctx.tools.register(defineTool(...)) per program verb; execute → worker.call(verb, args)
+      │   ├─ policy        restrict() per agent + guard() + tools/pre-execute; slot and validation budgets; allocation caps; canary
+      │   ├─ accounting    tools/result + session/event listeners → run ledger
+      │   ├─ run-startup   the task positional of the accounted surface
+      │   ├─ run-surface   canary → one Agent → quiescence → ledger join → contract check by the worker → manifest written last → exit code
+      │   └─ web-workspace scratch workspace registration for the browser surface
+      └─ skills: $DSH_HOME/skills/program-* copied from .agents/skills/
+
+python -B -m autotqft.dshworker  (Python, one per dsh process)
+   methods: hello, list_programs, ledger, validate_run_manifest, <program>.<verb>
+   verbs:   describe, stratum, task, propose, validate, list_retained, propose_program
+   calls only: autotqft.search.programs.<name>, autotqft.search.candidate, autotqft.search.finite_symmetry_task,
+               autotqft.evidence.finite_symmetry.run_real (completion → verification → identity → evidence)
+```
+
+Repository layout:
+
+```text
+integrations/dsh/
+  README.md  docs/{PRD,DECISIONS,OPERATOR_GUIDE,DEVELOPER_GUIDE,TROUBLESHOOTING}.md
+  package.json  pnpm-workspace.yaml  tsconfig.json  vitest.config.ts   # workspace root; lib/ and node_modules/ ignored
+  packages/bundle/        package.json (dsh.bundle.patch, subpath exports), cordis.patch.yml, src/*.ts, tests/
+  packages/bundle/tests/fixtures/   keyless scripted model (mock-llm.js) and patch overlays for the composition smoke
+  profiles/               autotqft-run and autotqft-web profile patches; agent-presets/autotqft
+  contracts/              autotqft-program.v1.schema.json, autotqft-dsh-run.v1.schema.json, examples/
+  e2e/dsh_e2e.py          interactive browser end-to-end test (claim-scoped)
+prototype/autotqft/dshworker.py                Python worker (live-core), imports public owners only
+prototype/autotqft/search/programs/<name>/     program.json and verbs.py (all live-core)
+prototype/autotqft/search/finite_symmetry_task.py   the frozen S1 request shared with the standalone runner
+.agents/skills/program-<name>/SKILL.md         hand-maintained program skills, copied into each run's $DSH_HOME
+scripts/dsh_yield_report.py, scripts/dsh_allocation_controller.py   yield by method label; allocation per ADR 0051 D3
+```
+
+Lifecycle: every bundle module, `dshworker.py`, the program manifests and
+verbs, the task module, the yield report, and the allocation controller are
+`live-core`; tests, fixtures, and the e2e driver are `claim-scoped`.
+
+## 7. Bundle and profiles
+
+`packages/bundle/cordis.patch.yml` against the pinned base: the persona row
+(untrusted proposer; the tools-on rule for the frozen S1 request), disabled
+rows for every shell, filesystem, web, subagent, workflow, goal, jobs,
+messaging, agent-listing, and plan-mode tool, and one `insert` block with
+the rows `autotqft-worker`, `autotqft-tools`, `autotqft-policy`, and
+`autotqft-accounting` named `@autotqft/dsh-bundle/<module>`. Row configs
+read the launcher's environment (`AUTOTQFT_PYTHON`, `AUTOTQFT_CHECKOUT`,
+`AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_POLICY_MODE`,
+`AUTOTQFT_SLOTS`, `AUTOTQFT_ALLOCATION`). A row is overridden by `id` with
+its whole `config`, never renamed.
+
+`profiles/autotqft-run.cordis.patch.yml` adds `autotqft-run-startup` and
+`autotqft-run-surface` (task, profile, `DSH_HOME`, tmux session name).
+`profiles/autotqft-web.cordis.patch.yml` composes `@deepseek-ai/dsh-web-app`
+before the bundle, mounts the `autotqft` agent preset, registers the empty
+scratch workspace, and routes `validate` through the approval panel; it has
+no filesystem rows and writes no manifest.
+
+Model route: `llm-pi-ai` entries in `$DSH_HOME/settings.yaml` written by the
+launcher from environment variable names only: `relay-anthropic`
+(`anthropic-messages`) and `relay-openai` (`openai-responses`, the relay is
+Responses-native), each emitted only with at least one model. A `--dsh-patch`
+overlay may register a keyless adapter instead (the composition smoke's
+`autotqft-mock`). The manifest records route, model, and reasoning effort.
+
+## 8. Programs on dsh
+
+Program scope, constructor state, and verifier-domain caveats are unchanged
+from revision 1 (rings; symmetry root datum/global form/level; finite
+symmetry + cohomology; gauging; extensions; sandwich as both stacking and
+SymTFT sandwich; orbifold; free exploration; program proposal).
+
+Mechanism: `program.json` declares coordinate, firewall class, output
+profile, constructor state, denominator, theorem dependencies, worker verbs
+with their Python module and function, and the dsh tools the program may
+see. A verb's canonical output is small: record ids, run-root relative
+paths, typed outcomes, and identity status. Candidate documents and
+materialized exact data are written to the run root and never returned into
+the model context. The `tools` plugin derives one `defineTool` per verb, with
+`output.schema` from the manifest and a `generic` card presenter. The
+`policy` plugin derives the `restrict()` set and budget from the same file.
+The skill tells the model how to use the tools and what it must not claim.
+Free exploration is a program manifest whose verbs union every
+constructor-backed program's verbs under one budget. `autotqft_list_programs`
+lists every manifest with its constructor state; programs without a
+constructor have no validation tool; their proposal-only verb, when exposed,
+returns `unsupported`, not a category. The redundant unverified `materialize`
+verb is retired. Retained roots
+are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
+and identity class only. `propose_program` writes `program.json`, `SKILL.md`,
+and Python source under `program-proposals/` in the run root; dsh loads
+nothing from there and the dynamic Cordis toolset is not mounted.
+
+## 9. Firewall and budgets (native)
+
+- **Workspace:** empty scratch directory per run.
+- **Visible tools:** `ctx.tools.restrict()` inside the run's Agent scope to
+  the program's `allowed_dsh_tools` plus its own `autotqft_*` tools.
+  `ask_user_question` is never in the set for accounted runs because no
+  human answers an SDK or one-shot session. Base
+  rows for shell, filesystem, web, subagent, and workflow are disabled by the
+  bundle, so even a restrict failure exposes nothing dangerous.
+- **Denial:** `tools/pre-execute` returns `deny` for any call outside the
+  allowlist, any verb whose firewall class exceeds the program's, and any
+  `validate` beyond budget; `ctx.tools.guard()` makes the first two
+  monotonic. Denials are `tool/result` errors the model sees and the log
+  keeps.
+- **Budget:** the run's proposal budget is the task's slot count
+  (`--slots`, default 4); a `propose` call is admitted within the remaining
+  slots and charged for the candidates the worker actually wrote, so a
+  refused call spends nothing; the validation budget defaults to one per
+  slot. With an allocation document the policy also caps deterministic and
+  model-selected proposals separately. Counters are `policy` plugin state,
+  checkpointed to `policy/budget.json` after every change, never resumed
+  across runs. The tool-free standalone runner has no validation by
+  construction.
+- **Worker containment:** the worker runs with the dsh process's privileges
+  outside the sandbox; it opens the run root read-write, the checkout
+  read-only, and nothing else; the repository's data-path guard applies to
+  it through the same Python entry.
+- **Worker errors:** a raising verb becomes an `isError` tool result with
+  an ADR 0051 class and a one-line reason; tracebacks stay in the worker
+  ledger and never reach the model or the session log.
+- **Canary:** the run surface issues one deliberately disallowed tool call
+  through `ctx.tools.execute` before the task and requires a denial; a run
+  without a working policy never starts.
+
+## 10. Accounting and the run manifest
+
+The `accounting` plugin folds durable events into a ledger: model calls from
+`assistant/message` and `assistant/attempt`; tool calls and results from
+`tool/call` and `tool/result`; feedback rounds as the count of allowed
+`validate` executions; turn outcome from `turn/end`. The worker keeps its own
+ledger of candidates and validations by candidate record id. The run surface
+joins the two, copies the session JSONL into the run root, writes
+`autotqft-dsh-run@v1` last, and then deletes the per-run `DSH_HOME` so the
+run root is self-contained. Before writing, the surface asks the worker to
+check the manifest against the committed contract; a missing ledger, an
+undigested patch, or a contract violation is the typed terminal
+`accounting_mismatch`. The manifest binds source commit, dsh version and
+pinned tag, profile, bundle and profile-patch digests, program manifest
+digest, worker module digests, the allowed tool roster and the registry's
+tool names, route, model, and effort, the task digest, firewall facts,
+budgets (slots, validations, allocation), session facts, validation requests
+with stage, `verification_proved`, and policy decisions, candidates with
+ADR 0051 outcomes and producer rulesets, terminal state, and false
+authority flags.
+
+## 11. One candidate, traced
+
+1. Inside a named `tmux` session the operator runs
+   `node packages/bundle/lib/launch.js --mode run --program finite-symmetry
+   --slots 4 --s1-task --run-root <dir>` (or passes a task text); the
+   launcher creates the run root, a fresh `DSH_HOME` with the `autotqft-run`
+   profile and relay route, and an empty workspace, then execs
+   `dsh --profile autotqft-run "<task>"`.
+2. Boot: `worker` spawns the Python worker (which validates every program
+   manifest against the contract), `tools` registers
+   `autotqft_finite_symmetry_{describe,stratum,task,propose,validate}`,
+   `policy` restricts and guards, `run-surface` runs the canary, records the
+   registry's tool names, then creates one Agent with the task.
+3. The model reads the skill, calls `describe` and `propose` (four slots);
+   the worker writes four `theory-candidate@v1` documents to the run root.
+4. The model calls `validate` on one candidate; `policy` allows it (budget
+   remaining); the worker routes it through the public evidence bridge and
+   returns the typed terminal outcome; `accounting` records CPU and outcome.
+5. `turn/end`; the run surface joins ledgers, copies the log, writes the
+   manifest last, disposes the Agent and worker, deletes the run's
+   `DSH_HOME`, and exits 0 for `completed`.
+
+## 12. Requirements
+
+| ID | Requirement | Pri |
+|---|---|---|
+| FR-1 | Bundle installs with `dsh plugin add ./integrations/dsh/packages/bundle`; `--dump-config` shows exactly the specified rows; the launcher prepares a run end to end and refuses outside `tmux` | M |
+| FR-2 | Worker service spawns one Python process per session, speaks JSON-RPC, disposes to quiescence, fails loud on a missing interpreter or checkout | M |
+| FR-3 | Tools for program 3 are derived from its manifest; every canonical output carries the untrusted-authority literal | M |
+| FR-4 | Policy restricts, guards, and denies as in §9; denials appear as `tool/result` errors; canary required | M |
+| FR-5 | Run surface writes a conforming manifest last, exit code by outcome, `accounting_mismatch` and `profile_drift` typed | M |
+| FR-6 | Relay route through `llm-pi-ai`; route and model recorded; no DeepSeek credential needed | M |
+| FR-7 | The dsh finite-symmetry LLM arm is a new method label (tools on); its task prompt and stratum bytes equal the standalone S1 runner's under a focused control; the standalone runner remains the only tool-free calibration arm | M |
+| FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
+| FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
+| FR-10 | Free-exploration manifest and `propose_program` quarantine | S |
+| FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
+| FR-12 | Allocation controller per ADR 0051 D3 | C |
+| NFR-1 | Phase 1 TypeScript under roughly 1,500 lines in one package of subpath modules; Python worker under 400 lines; two contracts | M |
+| NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
+| NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |
+| NFR-4 | Every `.ts` and `.py` source classified; a pin test compares installed dsh versions to `pin.json`; G0/G1 passes; the TypeScript tests are the claim-scoped G2 selector `g2-dsh-bundle-vitest` run explicitly when `integrations/dsh` changes (decision 47) | M |
+| NFR-5 | Package tests per dsh conventions: unit tests over the real tool registry, and a composition smoke that boots the real profile through the pinned CLI with the real bundle, the real worker, and a keyless scripted model, then asserts the worker process tree is disposed | M |
+| NFR-6 | A reviewer traces one candidate from manifest to retained root via session log and worker ledger | M |
+
+## 13. Delivery phases
+
+| Phase | Deliverable | Exit evidence |
+|---|---|---|
+| 0 | ADR 0054 accepted; contracts with examples; this tree | schema examples validate; docs map links |
+| 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | scripted mock-model tests with the real registry pass; one real four-slot relay run yields a conforming manifest; canary denial visible; S1 byte-equality control; gate passes |
+| 2 | `autotqft-web`; program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported` | one stacked scalar candidate through the full chain; yield report |
+| 3 | pointed-in, pointed-out constructors for gauging (boson-subgroup condensation) and extension (abelian group extension); 7 as composition returning `unsupported` | one gauged or extended pointed candidate with a terminal verifier outcome |
+| 4 | free exploration and `propose_program` (pulled into the MVP) | one free-exploration run manifest; one quarantined program proposal written |
+| 5 | allocation controller | first allocation change justified by terminal data |
+
+Phases 1 through 3 plus the two Phase 4 items are scheduled toward the MVP,
+as a secondary lane behind P1-A and P1-R. The MVP acceptance demo is one
+accounted real relay run of program 3, one stacked candidate through the
+full chain to a retained root, and a yield report over both manifests, with
+the web profile booting for exploration.
+
+## 14. Risks
+
+- **Upstream churn.** Pin, bump procedure, pin test. Plugin APIs are
+  pre-stable upstream; every bump re-runs the composition smoke.
+- **Two toolchains.** pnpm/TypeScript joins Python/Julia. Mitigation: one
+  workspace root, no build needed for Python, `lib/` ignored, gate runs
+  `pnpm test` only when `integrations/dsh` changed.
+- **Worker containment.** Outside the sandbox; opens only run root and
+  read-only checkout; canary and data-path guard.
+- **Relay protocol.** Anthropic and OpenAI-compatible only; no DeepSeek wire
+  extensions, no `web_search`. Acceptable.
+- **Verifier domain, constructor mathematics, contraction pressure, Julia
+  absence:** unchanged.
+
+## 15. Nonclaims
+
+Unchanged: no category certified, no verifier qualified or extended, no
+method share chosen, no novelty, no writer, no product, no reprioritization
+of running Z14, R4, or Z5 work.
+
+## 16. Implementation status (2026-09-07)
+
+Evidence and run roots are listed in `docs/reports/dsh-phase-exit-2026-09-07.md`;
+decisions 69 to 82 record the changes.
+
+Met on this machine (branch `dsh-support`):
+
+- ADR 0054 Phase-1 completion conditions: contracts enforced at runtime by
+  the program registry and the worker's manifest check; the composition
+  smoke (real profile, real bundle, real worker, keyless scripted model)
+  with its drifted variant ending as `profile_drift`; one real four-slot
+  relay run inside tmux under the frozen S1 request with a conforming,
+  contract-checked manifest and a visible canary denial; the S1
+  byte-equality control as a G1 entry over the shared task module; the
+  ordinary gate entries and lifecycle rows.
+- Phase 3 exit: an accounted `extension` run (Z2 x Z4) with its rank-8
+  retained root kept in the run root. The deliverable remains partial:
+  extension is the existing pointed-out constructor, gauging has no
+  constructor, orbifold is not a composition (decision 55).
+- Phase 4 exit: an accounted `free-exploration` run manifest with a retained
+  finite-symmetry root and the quarantined proposal `near-group-z3` on disk.
+- Phase 5 exit: the allocation controller's first change (1 deterministic,
+  3 model-selected slots of 4) from two four-slot calibration runs, enforced
+  by the policy in a third accounted run.
+- Budgets and outcomes: the proposal budget is the task's slot count and is
+  charged on results; outcome classes default to `unresolved`; the manifest
+  carries stage, `verification_proved`, producer rulesets, the task digest,
+  the registry's tool names, and the allocation.
+
+- Phase 2 exit: an accounted `stacking` run took the rank-16 Deligne
+  product of the V4 root with itself through the full chain to a retained
+  root reopened by the evidence owner, after four exact kernel replacements
+  each qualified against the implementation it replaced (decisions 82 to
+  85). The MVP acceptance demo of decision 38 is complete.
+
+Known limits, recorded honestly:
+
+1. Gauging (program 4) stays proposal-only: a boson-condensation
+   constructor needs pointed profiles for the quotient groups that do not
+   exist yet.
+2. Completion of a rank-32 product takes about five minutes of Python.
+3. Identity `distinct`/`duplicate` in the manifest is within-run only;
+   off-stratum slots without a record id are counted in the worker ledger
+   only.
+4. The standalone S1 runner has never run for real, so execution-order
+   step 6 compares the dsh arm only with deterministic enumeration of the
+   same stratum (the shared code `0010` reaches the same identity in both
+   arms).
+5. A rank-16 stacking validation takes about thirteen minutes (verifier
+   about 35 s; the identity kernel's automorphism census and Python
+   re-derivation dominate); the e2e stacking step keeps a 240 s identity
+   budget and so ends as the typed nonresult by design.

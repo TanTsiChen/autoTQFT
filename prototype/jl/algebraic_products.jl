@@ -1,0 +1,44 @@
+#!/usr/bin/env julia
+# Multiply supplied exact coefficient pairs; this is not a category verifier.
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
+using .SpecIO
+
+function main()
+    length(ARGS) == 2 || error("usage: algebraic_products.jl INPUT OUTPUT")
+    pairs = SpecIO.load_spec_document(ARGS[1])
+    pairs isa AbstractVector || error("coefficient pairs must be a list")
+    decoded = Dict{String,Any}()
+    encoded = Dict{Any,Any}()
+    products = Any[]
+    started = time_ns()
+    observe = ScientificExactVerifierProgress.verifier_progress_callback(
+        "scalar_stacking", "EXACT_COEFFICIENT_PRODUCTS", "coefficient-pairs")
+    function progress(completed, state)
+        observe((phase="EXACT_COEFFICIENT_PRODUCTS", state=state,
+                 completed=completed, total=length(pairs),
+                 elapsed_nanoseconds=Int(time_ns() - started)))
+    end
+    for (i, pair) in enumerate(pairs)
+        progress(i - 1, "STARTED")
+        try
+            pair isa AbstractVector && length(pair) == 2 || error("invalid coefficient pair")
+            values = [get!(decoded, SpecIO.canonical_json(v)) do
+                          SpecIO.rebuild_exact(v)
+                      end for v in pair]
+            value = values[1] * values[2]
+            push!(products, get!(encoded, value) do
+                SpecIO.Exact.serialize_qqbar(value)
+            end)
+        catch
+            progress(i - 1, "FAILED")
+            rethrow()
+        end
+        progress(i, "RETURNED")
+    end
+    open(ARGS[2], "w") do io
+        write(io, SpecIO.canonical_json(products))
+    end
+end
+
+main()

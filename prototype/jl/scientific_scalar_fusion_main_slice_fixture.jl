@@ -50,7 +50,8 @@ function main()
     get(coverage, "certified", false) &&
         get(coverage, "route", "") ==
             "main_slice_plus_empty_pivot_strata" ||
-        error("Fibonacci main-slice coverage fixture did not close")
+        error("Fibonacci main-slice coverage fixture did not close: " *
+              Solve.canonical_json(coverage))
     open(joinpath(output, "coverage.json"), "w") do handle
         JSON.print(handle, coverage)
     end

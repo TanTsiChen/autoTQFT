@@ -47,14 +47,14 @@ complete positive must not be collapsed into one success/failure bit.
 
 ## Coordinates
 
-### Category coordinate
+### Bounded-enumeration/coverage coordinate
 
 Enumerate complete based-ring intents inside a frozen finite window, apply
 proved obstructions, solve the exact categorical equations, and verify every
 normal-return presentation. Exhaustiveness is limited to the declared rank,
 multiplicity, and solver/completion proposition.
 
-### Symmetry coordinate
+### Symmetry/structured-construction coordinate
 
 Freeze a family and parameter manifest, construct complete exact categorical
 data for selected parameters, and verify them identically. Coverage is
@@ -64,6 +64,17 @@ The same category may be reached from both coordinates. Their results meet at
 exact identity/equivalence, not at matching names, rank, fusion rules, or
 modular summaries.
 
+Structured composition includes whole Deligne products and explicit full
+fusion-subcategory selection from retained complete scalar braided parents.
+The two operations have distinct parameter contracts. A selected simple set
+must contain the unit, duals and every tensor-product summand; its own complete
+N/F/R is materialized and ordinarily verified. A failed selection does not
+prove absence of other subcategories. A complete child is not a partial parent,
+ambient coverage, a condensable algebra or a physical symmetry action.
+Own retained N and exact self-braiding may guide selection under the experiment's
+declared information boundary. Compare with an appropriate deterministic
+closure/selection baseline before expanding the model's role.
+
 ## Proposal methods
 
 Supported method classes include deterministic enumeration, LLM-guided
@@ -71,10 +82,34 @@ selection, GAP-backed structure, literature-informed heuristics, and human
 proposal. A method may operate in either coordinate and cannot change the
 downstream success predicate.
 
-The initial real-model calibration asks for four bounded pointed-V4 parameters
-and compares them with four deterministic slots. The response has no tools or
-feedback and may contain duplicates. This is instrument calibration on a known
-stratum, not discovery.
+The initial real-model calibration asked for four bounded pointed-V4 parameters
+and compared them with four deterministic slots. The response had no tools or
+feedback. All eight slots completed the exact terminal path; the model arm
+yielded two distinct SP2 identities and the deterministic arm one, with one
+identity in common. This remains instrument calibration on a known stratum,
+not discovery or a permanent proposal allocation.
+
+The completed source-blind S2 control used the `Z/2 x Z/4` quadratic
+family: 64 parameters, 30 automorphism orbits and 29 eligible representatives
+after holding out the exposed four-point orbit. Four model and four
+deterministic slots all completed; each arm yielded four identities, with two
+shared. The closed trial's response/accounting harness is retired. Its
+recorded observation and current full-input reproduction remain separate.
+
+Constructor availability does not imply an LLM allocation. The earlier
+braided-TY E3 identity-yield audit has a deterministic four-distinct floor,
+already optimal for four slots; the fixed odd-metaplectic `so(5)_2` member
+likewise does not supply a useful parameter-selection contest. Neither fact
+rules out a different constrained structure/composition question. The later
+bounded rank-nine structural pilot returns both complete targets for both
+methods, without a measured model advantage. Its catalogue-read cost motivates
+the qualified compact parameter interface, not a wider model share.
+
+Current proposal tools accept exact natural constructor parameters or existing
+codes/ordinals. Catalogue pages explicitly report their partial scope and full
+source metadata. They do not redefine a frozen denominator. Only downstream
+complete verification, supported identity and retained evidence establish
+positive yield; a catalogue lookup or unverified preview does not.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 
@@ -192,6 +227,11 @@ The maintained vertical is under:
 
 Claim-scoped generic solvers and past campaigns remain in the flat prototype
 corpus. Do not add compatibility imports from the live package to those files.
+The shared pointed-quadratic owner currently contains the frozen V4 profile
+and the held-out `Z/2 x Z/4` profile; it is one constructor implementation, not
+two scientific workflows. The shared braided-TY owner covers V4 and fixed E3
+controls, while the odd-metaplectic owner covers only one fixed published
+member. Neither constructor's presence opens a campaign or family census.
 
 ## Deliberate nondecisions
 

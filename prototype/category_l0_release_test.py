@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import category_l0_release as RELEASE
 
 
@@ -213,6 +213,18 @@ def main():
             evidence, "ranks", "rank-0003", "replay.json")
         original = open(replay_path, "rb").read()
         replay = CI.loads_exact_json(original.decode("utf-8"))
+        assert RELEASE.validate_l0_replay(replay)
+        for key, value in (("rank", True), ("rank", 0), ("dual", []),
+                ("aut_order", 0), ("pair_count", True), ("canonical_cellvec", []),
+                ("N", []), ("schema", "unrecognized")):
+            leaf = copy.deepcopy(replay["rings"][0])
+            leaf[key] = value
+            _must_fail(lambda leaf=leaf: RELEASE.based_ring_spec_from_l0_leaf(leaf))
+        for key, value in (("accepted_ring_count", 0),
+                ("accepted_ring_list_sha256", "1"*64), ("rings", [])):
+            altered = copy.deepcopy(replay)
+            altered[key] = value
+            _must_fail(lambda altered=altered: RELEASE.validate_l0_replay(altered))
         replay["accepted_ring_count"] += 1
         _canonical_write(replay_path, replay)
         _must_fail(lambda: RELEASE._validate_release_with_replayer(

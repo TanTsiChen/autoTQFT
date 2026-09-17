@@ -1,8 +1,8 @@
 """Closed-loop round-trip on the DB -- the JULIA-engine tier (ADR 0010 D2 linchpin / ADR 0011).
 
-The sympy-engine round-trip (`verify_db_roundtrip.py`) stalls on high-degree number fields (its
-`CAT_BUDGET` TIMEOUT).  This driver runs the SAME closed loop on the exact Julia/Hecke/Calcium
-classifier, which verifies all rank-1..5 categorifications with 0 ERROR:
+The old whole-ring Python calibration driver remains at its preserved source;
+the independent Python mathematical checkers remain current. This consumer
+reads the exact Julia/Hecke/Calcium classifier's complete per-occurrence output:
 
     propose exact F/R candidates -> exact-verify the candidate (N,F,R) table
     -> classify + derive exact T phases
@@ -55,7 +55,6 @@ from fractions import Fraction
 import db_anyonwiki as AW
 import db_schema as DBS
 import classification_semantics as CS
-import verify_db_roundtrip as RT
 
 TOL = 1e-4                                                   # < min gap between distinct p/q twists (q<=60)
 _TWH = re.compile(r"twist_h=\[([^\]]*)\]")
@@ -151,7 +150,10 @@ def _db_fps_for(ring, root, cache):
         rec = AW.parse_ring(frdir)
         fps = {
             "exact_candidates": _db_candidate_fps(rec),
-            "legacy_numeric": RT._db_structures(rec),
+            # Preserve the historical five-decimal display fingerprint when
+            # reading old results; it is never an exact identity predicate.
+            "legacy_numeric": [tuple(sorted(round(float(h) % 1, 5) for h in row))
+                for block in rec.get("twist_blocks", []) for row in block if row is not None],
             "n_source_rows": rec.get("n_twist_rows", 0),
             "unadmitted_rows": rec.get("twist_candidate_errors", []),
             "source_error": None,
@@ -275,7 +277,7 @@ def summarize(out):
 
 
 def write_report(out, path):
-    with open(path, "w") as fh:
+    with open(path, "x") as fh:
         json.dump({"schema": "DBRoundtripJulia@v1",
                    "legacy_numeric_tolerance": TOL,
                    "evidence_boundary": {

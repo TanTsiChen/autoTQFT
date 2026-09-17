@@ -1,5 +1,6 @@
 """Adversarial and cross-language tests for proposal-v2 LRAT evidence."""
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import json
@@ -11,13 +12,138 @@ import jsonschema
 
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_sat as SAT
-import based_ring_canonicalization_integration as INTEGRATION
-import canonical_identity as CI
-import kb_identity_v2 as K2
-import symmetry_a1_s0 as A1
+from autotqft.evidence import exact_json as CI
+from autotqft.completion import quantum_group as A1
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+# Independent Python oracle for the native complete-minimizer context.
+# The obsolete route/admission envelopes are not needed for this mathematics.
+LEGACY_PRIMARY_SELECTOR = "legacy-exhaustive-primary@v1"
+AUTOMORPHISM_REPRESENTATION = "complete-canonical-label-image-permutations@v1"
+
+
+def _mapping_labels(problem, mapping):
+    return [problem.labels[index] for index in mapping]
+
+def _legacy_mapping_key(problem, mapping):
+    """Return the nested-loop key without repeating the factorial sweep."""
+    mapping = tuple(mapping)
+    if not problem.is_admissible(mapping):
+        raise ValueError("legacy primary candidate is inadmissible")
+    source_to_target = [None] * problem.rank
+    for target, source in enumerate(mapping):
+        source_to_target[source] = target
+    nonunit = [
+        source for source in range(problem.rank)
+        if source != problem.unit_index
+    ]
+    self_dual = [
+        source for source in nonunit
+        if problem.dual[source] == source
+    ]
+    dual_pairs = [
+        (source, problem.dual[source])
+        for source in nonunit
+        if source < problem.dual[source]
+    ]
+    first_pair = 1 + len(self_dual)
+    target_pairs = tuple(
+        (first_pair + 2 * index, first_pair + 2 * index + 1)
+        for index in range(len(dual_pairs))
+    )
+    target_pair_position = {
+        frozenset(pair): index for index, pair in enumerate(target_pairs)
+    }
+    pair_order = []
+    orientation = 0
+    for index, (left, right) in enumerate(dual_pairs):
+        images = (
+            source_to_target[left], source_to_target[right])
+        pair_index = target_pair_position.get(frozenset(images))
+        if pair_index is None:
+            raise ValueError("mapping does not preserve the target dual layout")
+        pair_order.append(pair_index)
+        if images[0] == target_pairs[pair_index][1]:
+            orientation |= 1 << index
+    return (
+        tuple(source_to_target[source] for source in self_dual),
+        tuple(pair_order),
+        orientation,
+    )
+
+def _inverse_permutation(mapping):
+    inverse = [None] * len(mapping)
+    for source, target in enumerate(mapping):
+        if not isinstance(target, int) or not 0 <= target < len(mapping):
+            raise ValueError("invalid permutation")
+        if inverse[target] is not None:
+            raise ValueError("permutation is not injective")
+        inverse[target] = source
+    if any(value is None for value in inverse):
+        raise ValueError("permutation is not surjective")
+    return tuple(inverse)
+
+def _compose_permutations(left, right):
+    return tuple(left[right[index]] for index in range(len(left)))
+
+def _normalized_equivalence_context_fields(
+        problem, canonical_payload, minimizers):
+    """Derive the route-independent pullback and complete Aut(N) action."""
+    candidate = tuple(canonical_payload["canonical_cell_vector"])
+    minimizers = tuple(tuple(mapping) for mapping in minimizers)
+    if (
+            not minimizers or
+            minimizers != tuple(sorted(set(minimizers))) or
+            any(problem.cell_vector(mapping) != candidate
+                for mapping in minimizers)):
+        raise ValueError("invalid complete minimizer set for equivalence context")
+    legacy_primary = min(
+        minimizers, key=lambda mapping: _legacy_mapping_key(problem, mapping))
+    primary_inverse = [None] * problem.rank
+    for target, source in enumerate(legacy_primary):
+        primary_inverse[source] = target
+    if any(target is None for target in primary_inverse):
+        raise AssertionError("legacy primary has no inverse")
+    automorphisms = tuple(sorted(set(
+        tuple(primary_inverse[source] for source in mapping)
+        for mapping in minimizers
+    )))
+    if len(automorphisms) != canonical_payload["automorphism_order"]:
+        raise ValueError("derived automorphism set has the wrong order")
+    canonical_problem = SAT.prepare_problem(
+        canonical_payload["labels"], canonical_payload["unit"],
+        canonical_payload["N"])
+    identity = tuple(range(problem.rank))
+    if identity not in automorphisms:
+        raise ValueError("derived automorphism set omits the identity")
+    if any(
+            not canonical_problem.is_admissible(mapping) or
+            canonical_problem.cell_vector(mapping) != candidate
+            for mapping in automorphisms):
+        raise ValueError("derived permutation does not preserve canonical N")
+    automorphism_set = set(automorphisms)
+    if any(
+            _compose_permutations(left, right) not in automorphism_set
+            for left in automorphisms for right in automorphisms):
+        raise ValueError("derived automorphism set is not closed")
+    if any(
+            _inverse_permutation(mapping) not in automorphism_set
+            for mapping in automorphisms):
+        raise ValueError("derived automorphism set omits an inverse")
+    canonical_labels = canonical_payload["labels"]
+    return {
+        "selector": LEGACY_PRIMARY_SELECTOR,
+        "canonical_to_source_labels": _mapping_labels(
+            problem, legacy_primary),
+        "automorphism_representation": AUTOMORPHISM_REPRESENTATION,
+        "canonical_label_image_permutations": [
+            [canonical_labels[index] for index in mapping]
+            for mapping in automorphisms
+        ],
+    }
 
 
 class _ContradictoryUnitChallenge:
@@ -41,7 +167,7 @@ def _a1_input(level):
     labels = [str(index) for index in range(level + 1)]
     rows = [
         [str(left), str(right), str(target), value]
-        for left, right, target, value in A1._fusion_rows(level)
+        for left, right, target, value in A1.fusion_rows(level)
     ]
     return labels, "0", rows
 
@@ -98,7 +224,9 @@ def _build_and_replay_bundle(
         for report in generation.values())
     assert LRAT.validate_certificate_bundle(
         certificate, directory) == certificate
-    assert certificate["canonical_payload"] == K2.canonical_based_ring(
+    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
+        labels, unit, rows)
+    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
     jsonschema.validate(certificate, schema)
 
@@ -120,7 +248,7 @@ def _build_and_replay_bundle(
         for mapping in certificate[
             "complete_minimizer_target_to_source_labels"])
     normalized_context = (
-        INTEGRATION.normalized_equivalence_context_fields(
+        _normalized_equivalence_context_fields(
             problem, certificate["canonical_payload"], minimizers))
     assert report == {
         "schema": "based-ring-canonicalization-certificate-replay@proposal-v2",
@@ -158,6 +286,7 @@ def _build_and_replay_bundle(
 
 
 def main():
+    _run_julia([os.path.join(HERE, "jl", "based_ring_canonical_integration_test.jl")])
     valid = b"3 0 1 2 0\n"
     replay = LRAT.check_lrat_rup(_ContradictoryUnitChallenge(), valid)
     assert replay.sha256 == (
@@ -358,6 +487,11 @@ def main():
             encoding="utf-8") as handle:
         vec_s3 = json.load(handle)
     controls = [
+        ("fibonacci", ["1", "x"], "1", [
+            ["1", "1", "1", 1], ["1", "x", "x", 1],
+            ["x", "1", "x", 1], ["x", "x", "1", 1],
+            ["x", "x", "x", 1],
+        ]),
         ("rank-one", ["vacuum"], "vacuum", [
             ["vacuum", "vacuum", "vacuum", 1],
         ]),

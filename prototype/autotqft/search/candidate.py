@@ -30,13 +30,17 @@ def _validator():
     return jsonschema.Draft202012Validator(schema)
 
 
-def resolve_file(root, relative):
-    """Resolve one regular source file without symlinks or root escape."""
+def _relative_file(relative):
     if (
             not isinstance(relative, str) or not relative or
             os.path.isabs(relative) or "\\" in relative or
             any(part in ("", ".", "..") for part in relative.split("/"))):
         raise ValueError("finite-symmetry source path is not safe and relative")
+
+
+def resolve_file(root, relative):
+    """Resolve one regular source file without symlinks or root escape."""
+    _relative_file(relative)
     root_real = os.path.realpath(root)
     direct = os.path.abspath(os.path.join(root_real, relative))
     resolved = os.path.realpath(direct)
@@ -54,8 +58,12 @@ def _candidate_id(body):
     return "theory-candidate-sha256:" + digest
 
 
-def validate_parameter_candidate(document, *, root):
-    """Validate the one proposal shape admitted by current symmetry search."""
+def load_parameter_candidate(document, *, root=None, parameter_raw=None):
+    """Validate once and return the envelope, exact parameter and frozen bytes.
+
+    Use source files OR already frozen payload bytes, never both. Consumers
+    use the returned bytes; later filesystem changes cannot replace this input.
+    """
     _validator().validate(document)
     body = document["body"]
     payload = body["payload"]
@@ -67,8 +75,13 @@ def validate_parameter_candidate(document, *, root):
             payload["media_type"] != "application/json" or
             payload["object_coordinate_closure_assertion"] != "not_claimed"):
         raise ValueError("finite-symmetry parameter candidate crossed its scope")
-    path = resolve_file(root, payload["file"])
-    raw = Path(path).read_bytes()
+    if (root is None) == (parameter_raw is None):
+        raise ValueError("candidate needs exactly one payload source")
+    _relative_file(payload["file"])
+    raw = (Path(resolve_file(root, payload["file"])).read_bytes()
+           if parameter_raw is None else parameter_raw)
+    if not isinstance(raw, bytes):
+        raise ValueError("candidate payload is not frozen bytes")
     if (
             len(raw) != payload["byte_length"] or
             hashlib.sha256(raw).hexdigest() != payload["sha256"]):
@@ -79,7 +92,7 @@ def validate_parameter_candidate(document, *, root):
             not isinstance(parameter, dict) or
             parameter.get("schema") != payload["payload_schema"]):
         raise ValueError("finite-symmetry parameter is not canonical exact JSON")
-    return document
+    return document, parameter, raw
 
 
 def build_parameter_candidate(
@@ -110,4 +123,4 @@ def build_parameter_candidate(
         "candidate_record_id": _candidate_id(body),
         "body": body,
     }
-    return validate_parameter_candidate(document, root=root)
+    return load_parameter_candidate(document, parameter_raw=raw)[0]

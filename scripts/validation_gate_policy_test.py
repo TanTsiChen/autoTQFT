@@ -52,25 +52,21 @@ def main():
     ]
     assert by_id["development_push"]["layers"] == ["G0", "G1"]
     assert by_id["scientific_milestone"]["execution_status"] == (
-        "claim_selected_active")
+        "selected_per_claim")
+    assert by_id["scientific_milestone"]["entrypoint"] is None
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
     # The fixed kernel keeps one current method-labelled
-    # proposal/N/F/R/verifier/identity/result vertical and
-    # the public KB no-mint boundary.  Standalone executor regressions and the
-    # test-only legacy/debug KB candidate mechanics remain mandatory when
-    # their proposition changes, but ordinary pushes must not rerun their
-    # already represented category algebra.
+    # proposal/N/F/R/verifier/identity/result vertical. The complete native
+    # adapter/archive controls remain focused tests when their proposition
+    # changes; ordinary pushes do not duplicate their category algebra.
     for retained in (
-            "kb_legacy_writer_boundary_test.py",
             "based_ring_canonical_sat_test.py",
             module.CURRENT_DEVELOPMENT_SENTINEL):
         assert prepush_text.count(retained) == 1
     assert module.PREDECESSOR_PROPOSAL_ADAPTER not in prepush_text
-    assert module.PREDECESSOR_DEVELOPMENT_SENTINEL not in prepush_text
-    assert module.FULL_OWN_CANON_INTEGRATION not in prepush_text
     assert os.path.isfile(os.path.join(
-        module.REPO, "prototype", module.PREDECESSOR_PROPOSAL_ADAPTER))
+        module.REPO, "prototype", "solver_verifier_normal_return_batch_archive_candidate_test.py"))
     inventory_command = (
         '"$PY" scripts/development_gate_entry_inventory.py --check')
     inventory_test_command = (
@@ -97,11 +93,7 @@ def main():
             "jl/c4_test.jl"):
         assert separately_launched_julia not in prepush_text
     for focused_only in (
-            "kb_ingest_test.py",
-            "kb_native_ingest_boundary_test.py",
             "based_ring_canonical_lrat_test.py",
-            "based_ring_canonical_evidence_package_test.py",
-            "based_ring_canonicalization_integration_test.py",
             "solver_verifier_object_executor_test.py",
             "solver_verifier_braided_child_executor_test.py",
             "solver_verifier_cr1_adapter_test.py"):
@@ -135,8 +127,9 @@ def main():
             prepush_text=prepush_text)
 
     changed = copy.deepcopy(document)
-    _gate(changed, "scientific_milestone")["execution_status"] = "incomplete"
-    _reject(module, changed, "stale current milestone incompleteness",
+    _gate(changed, "scientific_milestone")["execution_status"] = (
+        "claim_selected_active")
+    _reject(module, changed, "one historical milestone made universal",
             prepush_text=prepush_text)
 
     changed = copy.deepcopy(document)
@@ -199,31 +192,13 @@ def main():
         inventory_document=changed_inventory,
     )
 
-    changed_inventory = copy.deepcopy(inventory_document)
-    current_entry = next(
-        entry for entry in changed_inventory["entries"]
-        if entry["entry_id"] == "g1-finite-symmetry-complete-vertical")
-    current_entry["exact_command"] = (
-        '"$PY" "' + module.FULL_OWN_CANON_INTEGRATION + '"')
-    full_shell = prepush_text.replace(
-        module.CURRENT_DEVELOPMENT_SENTINEL,
-        module.FULL_OWN_CANON_INTEGRATION,
-        1,
-    )
-    _reject(
-        module,
-        document,
-        "a coordinated full own-canon default substitution",
-        prepush_text=full_shell,
-        inventory_document=changed_inventory,
-    )
     _reject(
         module,
         document,
         "a stronger milestone gate inside ordinary pre-push",
         prepush_text=(
             prepush_text
-            + "\n./scripts/scientific_milestone_suites.sh\n"),
+            + "\n./scripts/hypothetical_g5.sh --scope X\n"),
     )
 
     print(

@@ -1,10 +1,19 @@
 # External validation source pins
 
 `sources/` contains versioned manifests and query contracts for external
-scientific validation. The external source bytes remain in a machine-local
-data workspace and never become proposal answers or product database content.
+scientific inputs and validation. The external source bytes remain in a
+machine-local data workspace. They never become answers for a source-blind
+proposer or acquire product-database authority through a source pin.
 
-Current benchmark progress is in [Status](../STATUS.md); its later priority is
+The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
+also permits an explicitly external development target collection. Complete
+supplied category data or outputs of applicable known constructions must meet
+the required exact category and target profiles. Source-datum self-consistency
+is a separate, narrower result. Preserve external origin and verification
+evidence; this collection is neither source-blind discovery nor a public
+database release. Concrete collection packaging remains a design task.
+
+Current benchmark progress is in [Status](../STATUS.md); its execution order is
 in the [Roadmap](../docs/ROADMAP.md). Dated external-source results remain in
 `docs/reports/` rather than this operating guide.
 
@@ -122,6 +131,28 @@ Those claims require their own exact subjects, comparisons, evidence, and
 review. The stable completeness layers are specified in
 [External benchmark design](../docs/design/external-database-scientific-benchmark-completeness.md).
 
+## Targeted FP scientific comparison
+
+The retained Python/SymPy and independent Julia/Nemo implementations can check
+an explicit record selection without solving pentagon equations or enumerating
+categories. With the local core environment and `ANYONWIKI_DIR` configured,
+run from the selected frozen checkout:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/anyonwiki_fp_dimensions_integration_test.py \
+  --record FR_2_1_0_1 --record FR_2_1_0_2 --record FR_3_1_0_3 \
+  --record FR_5_1_0_10 --record FR_6_1_0_14 --record FR_8_1_0_36 \
+  --output <fresh-external-result.json>
+```
+
+Bind `JULIA_VERIFY_PROJECT` to that checkout's `prototype/jl`. The test assumes
+the snapshot in `manifest.json`; confirm the selected raw files against that
+source revision before interpreting a historical-error regression. It reports
+record-boundary progress and compares all selected scientific results, not
+just residual counts. Its optional JSON output refuses to overwrite a file.
+Without `--record`, the existing full-snapshot regression remains available;
+it is not required for every edit. Neither mode grants whole-category validity.
+
 ## Source assertion semantics
 
 Keep occurrence inventory, exact parse, source-datum consistency, product
@@ -131,8 +162,8 @@ assertion to be interpreted and checked, not a theorem.
 
 A proposed external error requires authenticated source bytes, a precise
 source-level proposition, convention/entity review, independent exact
-evidence, human review where selected, and a separately admitted record-level
-disposition. Partial assertion evidence cannot decide a whole record.
+evidence and human review where selected. Record-level disposition is a
+separate claim; a complete proof about one field cannot decide a whole record.
 
 ## Platform limits
 

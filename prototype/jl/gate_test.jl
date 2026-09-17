@@ -7,6 +7,7 @@
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 using .Solve
+import .Solve: CoefficientFields
 using .GaugeClasses
 import JSON, Nemo
 using Test
@@ -412,9 +413,9 @@ println("solve_hexagon(z3-broken)  -> ", h); @assert h isa Tuple && h[1] === :IN
 # The tier-1 helper misses below the conductor, while the public coefficient
 # home falls through to an exact embedded field.
 zeta5 = Nemo.root_of_unity(Solve.QQBAR, 5)
-@assert Solve.cyclotomic_home(
+@assert CoefficientFields.cyclotomic_home(
     [zeta5]; max_conductor = 4) === nothing
-home5 = Solve.cyclotomic_home(
+home5 = CoefficientFields.cyclotomic_home(
     [zeta5]; max_conductor = 5)
 @assert home5 !== nothing && home5[1] == 5
 
@@ -439,17 +440,17 @@ repeated_zeta5_values = vcat(
     fill(zeta5, 2_000),
     fill(Solve.QQBAR(1), 500),
     fill(Solve.QQBAR(0), 500))
-repeated_zeta5_home = Solve.coefficient_home(
+repeated_zeta5_home = CoefficientFields.coefficient_home(
     repeated_zeta5_values;
     cyclotomic_route_max_conductor = 5,
     progress = coefficient_progress_recorder(coefficient_progress))
-single_zeta5_home = Solve.coefficient_home(
+single_zeta5_home = CoefficientFields.coefficient_home(
     [zeta5]; cyclotomic_route_max_conductor = 5)
 @assert repeated_zeta5_home.route == "cyclotomic@v1"
 @assert repeated_zeta5_home.descriptor == single_zeta5_home.descriptor
-repeated_zeta5_replay = Solve.coefficient_home_from_descriptor(
+repeated_zeta5_replay = CoefficientFields.coefficient_home_from_descriptor(
     repeated_zeta5_values, repeated_zeta5_home.descriptor)
-@assert Solve._embedded_value(
+@assert CoefficientFields.embedded_value(
     repeated_zeta5_replay.field,
     repeated_zeta5_replay.embedding_root,
     repeated_zeta5_replay.val2field[zeta5]) == zeta5
@@ -468,16 +469,16 @@ dedup_returned = only(filter(
         event.state == "RETURNED",
     coefficient_progress))
 @assert occursin("distinct_values=3", dedup_returned.message)
-broken_progress_home = Solve.coefficient_home(
+broken_progress_home = CoefficientFields.coefficient_home(
     repeated_zeta5_values;
     cyclotomic_route_max_conductor = 5,
     progress = (args...; kwargs...) -> error("observer failed"))
 @assert broken_progress_home.descriptor == repeated_zeta5_home.descriptor
-fallback5 = Solve.coefficient_home(
+fallback5 = CoefficientFields.coefficient_home(
     [zeta5];
     cyclotomic_route_max_conductor = 4)
 @assert fallback5.route == "embedded_primitive@v1"
-@assert Solve._embedded_value(
+@assert CoefficientFields.embedded_value(
     fallback5.field, fallback5.embedding_root,
     fallback5.val2field[zeta5]) == zeta5
 
@@ -488,7 +489,7 @@ fallback5 = Solve.coefficient_home(
 # rebuild the same embedded input without making replay accept noncanonical
 # nonmonic descriptors.
 inverse_sqrt2 = inv(sqrt(Solve.QQBAR(2)))
-nonintegral_home = Solve.coefficient_home(
+nonintegral_home = CoefficientFields.coefficient_home(
     [inverse_sqrt2];
     cyclotomic_route_max_conductor = 2)
 @assert nonintegral_home.route == "embedded_primitive@v1"
@@ -499,9 +500,9 @@ nonintegral_primitive =
 @assert nonintegral_primitive["minpoly"] ==
         ["-1/2", "0/1", "1/1"]
 nonintegral_replay_home =
-    Solve.coefficient_home_from_descriptor(
+    CoefficientFields.coefficient_home_from_descriptor(
         [inverse_sqrt2], nonintegral_home.descriptor)
-@assert Solve._embedded_value(
+@assert CoefficientFields.embedded_value(
     nonintegral_replay_home.field,
     nonintegral_replay_home.embedding_root,
     nonintegral_replay_home.val2field[inverse_sqrt2]) ==
@@ -510,7 +511,7 @@ nonmonic_descriptor = deepcopy(nonintegral_home.descriptor)
 nonmonic_descriptor["embedded_primitive"]["minpoly"] =
     ["-1/1", "0/1", "2/1"]
 nonmonic_rejected = try
-    Solve.coefficient_home_from_descriptor(
+    CoefficientFields.coefficient_home_from_descriptor(
         [inverse_sqrt2], nonmonic_descriptor)
     false
 catch
@@ -523,7 +524,7 @@ end
 # is recovered through exact factorization plus the pinned QQBar embedding.
 sqrt2 = sqrt(Solve.QQBAR(2))
 cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
-classified_general = Solve._classify_coefficient_values(
+classified_general = CoefficientFields._classify_coefficient_values(
     [sqrt2, cbrt2, sqrt2], nothing, "gate-general")
 @assert classified_general.values == [sqrt2, cbrt2]
 @assert classified_general.degrees == [2, 3]
@@ -542,7 +543,7 @@ for (value, cached_minimal_polynomial) in zip(
         for i in 0:Nemo.degree(independently_computed)]
 end
 primitive_progress = Any[]
-general_home = Solve.coefficient_home(
+general_home = CoefficientFields.coefficient_home(
     [sqrt2, cbrt2];
     cyclotomic_route_max_conductor = 2,
     progress = coefficient_progress_recorder(primitive_progress))
@@ -596,20 +597,20 @@ generator_minpoly_returns = [
 for (value, minimal_polynomial) in zip(
         classified_general.values,
         classified_general.minimal_polynomials)
-    preimage = Solve._value_in_embedded_field(
+    preimage = CoefficientFields._value_in_embedded_field(
         value, general_home.field,
         general_home.embedding_root;
         minimal_polynomial = minimal_polynomial)
     @assert preimage !== nothing
-    @assert preimage == Solve._value_in_embedded_field(
+    @assert preimage == CoefficientFields._value_in_embedded_field(
         value, general_home.field,
         general_home.embedding_root)
-    @assert Solve._embedded_value(
+    @assert CoefficientFields.embedded_value(
         general_home.field,
         general_home.embedding_root,
         preimage) == value
 end
-@assert Solve._value_in_embedded_field(
+@assert CoefficientFields._value_in_embedded_field(
     sqrt2 + cbrt2, general_home.field,
     general_home.embedding_root) !== nothing
 
@@ -620,22 +621,22 @@ end
 # finite exact factor/root sets; the returned coordinates remain exact number-
 # field elements and replay through the unchanged descriptor consumer.
 relative_progress = Any[]
-relative_general_home = Solve._relative_coefficient_home(
+relative_general_home = CoefficientFields.relative_coefficient_home(
     [sqrt2, cbrt2, sqrt2];
     progress = coefficient_progress_recorder(relative_progress))
 @assert relative_general_home.route ==
-        Solve.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 @assert Nemo.degree(relative_general_home.field) == 6
 for value in (sqrt2, cbrt2)
-    @assert Solve._embedded_value(
+    @assert CoefficientFields.embedded_value(
         relative_general_home.field,
         relative_general_home.embedding_root,
         relative_general_home.val2field[value]) == value
 end
-relative_general_replay = Solve.coefficient_home_from_descriptor(
+relative_general_replay = CoefficientFields.coefficient_home_from_descriptor(
     [sqrt2, cbrt2], relative_general_home.descriptor)
 for value in (sqrt2, cbrt2)
-    @assert Solve._embedded_value(
+    @assert CoefficientFields.embedded_value(
         relative_general_replay.field,
         relative_general_replay.embedding_root,
         relative_general_replay.val2field[value]) == value
@@ -671,31 +672,70 @@ end
 # the coprime-degree compositum control above.
 sqrt3 = sqrt(Solve.QQBAR(3))
 branched_values = [sqrt2, -sqrt2, sqrt2 - sqrt3]
-relative_branched_home = Solve._relative_coefficient_home(branched_values)
+relative_branched_home = CoefficientFields.relative_coefficient_home(branched_values)
 @assert Nemo.degree(relative_branched_home.field) == 4
 for value in branched_values
-    @assert Solve._embedded_value(
+    @assert CoefficientFields.embedded_value(
         relative_branched_home.field,
         relative_branched_home.embedding_root,
         relative_branched_home.val2field[value]) == value
 end
 imaginary_unit = sqrt(Solve.QQBAR(-1))
 complex_values = [sqrt2, sqrt2 + imaginary_unit]
-relative_complex_home = Solve._relative_coefficient_home(complex_values)
+relative_complex_home = CoefficientFields.relative_coefficient_home(complex_values)
 @assert Nemo.degree(relative_complex_home.field) == 4
 for value in complex_values
-    @assert Solve._embedded_value(
+    @assert CoefficientFields.embedded_value(
         relative_complex_home.field,
         relative_complex_home.embedding_root,
         relative_complex_home.val2field[value]) == value
 end
 
 # Observation remains fail-open and cannot perturb scientific bytes.
-relative_broken_observer_home = Solve._relative_coefficient_home(
+relative_broken_observer_home = CoefficientFields.relative_coefficient_home(
     [sqrt2, cbrt2];
     progress = (args...; kwargs...) -> error("observer failed"))
 @assert relative_broken_observer_home.descriptor ==
         relative_general_home.descriptor
+
+# Repeated conjugates share only the factorization, never the selected root.
+# The sqrt(2) extension must invalidate the degree-six factorization before
+# the remaining conjugates are embedded in the degree-twelve field.
+let
+    zeta = Nemo.root_of_unity(Solve.QQBAR, 7)
+    ordered = [zeta, zeta^2, zeta^3, sqrt2, zeta^4, zeta^5, zeta^6]
+    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    polynomials = [Nemo.minpoly(polynomial_ring, value) for value in ordered]
+    originals = deepcopy(polynomials)
+    events = Any[]
+    home = CoefficientFields._relative_coefficient_home_ordered(ordered, polynomials;
+        progress=coefficient_progress_recorder(events))
+    @assert Nemo.degree(home.field) == 12
+    @assert polynomials == originals
+    @assert count(event -> event.phase ==
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION" &&
+        event.state == "RETURNED", events) == 3
+    @assert count(event -> event.phase ==
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION_REUSE", events) == 3
+    @assert count(event -> event.phase ==
+        "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION" &&
+        event.state == "RETURNED", events) == length(ordered) - 1
+    for value in ordered
+        @assert CoefficientFields.embedded_value(home.field, home.embedding_root,
+            home.val2field[value]) == value
+    end
+    replay = CoefficientFields.coefficient_home_from_descriptor(ordered, home.descriptor)
+    for value in ordered
+        @assert CoefficientFields.embedded_value(replay.field, replay.embedding_root,
+            replay.val2field[value]) == value
+    end
+    inert = CoefficientFields._relative_coefficient_home_ordered(ordered, polynomials;
+        progress=(args...; kwargs...) -> error("observer failed"))
+    @assert inert.descriptor == home.descriptor
+    wrong = copy(polynomials)
+    wrong[3] = Nemo.minpoly(polynomial_ring, sqrt2)
+    @test_throws ErrorException CoefficientFields._relative_coefficient_home_ordered(ordered, wrong)
+end
 
 # Legacy specs remain fail-closed: their approximate selector must refuse two
 # nearby roots rather than guess. New production specs identify the same
@@ -707,6 +747,19 @@ relative_broken_observer_home = Solve._relative_coefficient_home(
 @test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from(
     [1, 0, 1], 3.0, 0.0)
 root_order = Solve.Verify.Exact.EXACT_ROOT_ORDER
+let q = Solve.QQBAR
+    i = Nemo.root_of_unity(q, 4)
+    tiny = q(1) / q(2)^160
+    values = [q(0), q(1), q(-1), i, -i, q(1) + i, q(1) - i,
+              sqrt(q(2)) + i, sqrt(q(2)) - i, i + tiny, i - tiny]
+    for left in values, right in values
+        materialized = real(left) == real(right) ?
+            imag(left) < imag(right) : real(left) < real(right)
+        @assert Solve.Verify.Exact._exact_root_lt(left, right) == materialized
+    end
+    @assert Solve.Verify.Exact._exact_root_lt(i - tiny, i)
+    @assert Solve.Verify.Exact._exact_root_lt(i, i + tiny)
+end
 @assert Solve.Verify.Exact.qqbar_from_root_index(
     [1, 0, 1], root_order, 2) ==
     Nemo.root_of_unity(Solve.QQBAR, 4)
@@ -751,7 +804,7 @@ large_identity = Dict(
     "root_order" => root_order,
     "root_index" => 1)
 parsed_large_identity =
-    JSON.parse(Solve._cjson(large_identity))
+    JSON.parse(Solve.canonical_json(large_identity))
 @assert parsed_large_identity["coeffs"][3] isa BigInt
 @assert Solve.Verify.rebuild_exact(
             parsed_large_identity) == close_left
@@ -783,7 +836,7 @@ huge_multiplicity_path =
     joinpath(mktempdir(), "native_int_capability.json")
 write(
     huge_multiplicity_path,
-    Solve._cjson(huge_multiplicity_spec))
+    Solve.canonical_json(huge_multiplicity_spec))
 huge_multiplicity_verdict =
     Solve.Verify.verify_fusion_category_v2(
         huge_multiplicity_path)

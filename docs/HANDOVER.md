@@ -1,13 +1,22 @@
 # Maintainer handover
 
-autoTQFT is a scientific-development repository for discovering and exactly
-validating fusion and braided fusion categories. It is not a production
-database, and it currently makes no new-category claim.
+autoTQFT is a scientific-development repository connecting complete exact
+category search to lattice proposal and verifiable numerical assessment.
+The theory loop, lattice definition and integrated proposal/numerical/feedback
+connection have qualified bounded consumers. Broader numerical coverage and
+scientifically useful size/geometry studies remain separate work.
+It is not a production database and currently makes no new-category claim.
 
 This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
+
+Theory, full-chain integration and numerical methods are the three development
+sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical
+methods maintains C execution and D algorithms; full-chain integration owns
+shared consumers and F research coordination. These development assignments
+do not replace isolated scientific numerical planning and initial analysis.
 
 ## The scientific center
 
@@ -30,6 +39,16 @@ small parameter can often be completed cheaply to full exact data. “Rapid”
 does not weaken the terminal requirement: a retained braided category still
 needs complete exact `N/F/R`, exact verification, and identity accounting.
 
+There are two qualified result profiles, not two verification frameworks:
+scalar braided finite-symmetry results and supplied-source cyclic matrix
+fusion results. Both use the shared closed-object owner. The latter has full
+N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
+the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
+assembly scripts, and never infer a broader identity or novelty claim.
+Fresh Z5 verification uses that public cyclic result. Its former dedicated
+producer is retired; historical results and general C7/partition consumers
+remain at their existing read and proposition boundaries.
+
 ## Current code map
 
 The active Python implementation is under `prototype/autotqft/`:
@@ -42,8 +61,10 @@ The active Python implementation is under `prototype/autotqft/`:
 | identity/equivalence | `identity` |
 | retained evidence | `evidence` |
 | runtime adaptation | `backends` |
+| physical model definition | `lattice` |
+| proposal, numerical study and frozen comparison | `realization` |
 
-The active Julia scalar closure is listed in
+The active Julia exact-kernel closure is listed in
 [the Julia guide](../prototype/jl/README.md). Python owns control and evidence;
 Julia owns only selected exact kernels.
 

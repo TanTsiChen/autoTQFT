@@ -7,15 +7,119 @@ own current status, priorities, commands, or task history; those belong to
 
 ## Preserve the scientific mainline
 
-The project exists to discover and classify mathematically complete,
-exactly verified categories and to retain enough evidence for another
-researcher to inspect the claim. Infrastructure is useful only when it makes
-that loop more correct, executable, observable, or efficient.
+The project connects exact category search and verification to lattice-model
+proposal and verifiable numerical evidence for the proposed low-energy TQFT.
+Retain enough evidence for another researcher to inspect each conclusion and
+its limits. Infrastructure serves these scientific responsibilities.
 
-The required order is proposal, exact completion, verification,
-identity/equivalence, and retained evidence. Product, database, and realization
-layers consume these outputs later; they must not pull the theory work away
-from the current scientific bottleneck.
+The numerical scientific mainline is **2+1-dimensional phases with intrinsic
+topological order described by a low-energy TQFT**. Scientific progress must
+increase evidence about two-dimensional candidates: candidate ground manifolds,
+bulk-gap and splitting trends, local indistinguishability, robustness, topology
+and geometry dependence, and applicable entanglement or modular measurements.
+The immediate delivery is an autonomous, reliable ED research capability for
+accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+cycle's correctness and scientific usefulness, with size growth chosen to
+resolve its physical questions. The largest reachable dimension alone is not
+the acceptance criterion.
+One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
+controls qualify methods or distinguish competing explanations. Their larger
+Hilbert spaces or successful calculations alone do not advance that mainline.
+Use such controls for a concrete unresolved numerical or interpretive need;
+do not make a broad generic ED campaign a prerequisite to useful 2D research.
+Keep numerical algorithms and finite-space interfaces generic. A well-studied
+topological benchmark does not authorize a constructor-specific solver or
+feeding its expected answers or construction recipe to the lattice proposer
+or a target-blind numerical role. Knowing the overall research objective does
+not imply that any supplied Hamiltonian must realize topological order.
+
+The eventual knowledge base connects theory, numerics, and experiment. Keep
+real-material modeling distinct from quantum-simulator implementation, and
+record what each experiment actually tests. State preparation, controlled
+dynamics or braiding, and evidence for a Hamiltonian's low-energy phase do not
+establish one another. Analog/digital labels alone do not determine the claim.
+DFT combined with strong-correlation numerical methods belongs to a later
+material-modeling extension, outside the current version's design scope.
+
+The theory order is proposal, exact completion, verification,
+identity/equivalence, and retained evidence. Realization can consume a suitable
+fixed target while theory development continues independently. Keep exact
+category validity, numerical support, and product/database authority distinct;
+progress in one does not establish the others.
+
+### Name proposal roles explicitly
+
+Use the full names **category proposer** and **lattice proposer** whenever
+referring to either role, including conversation, research instructions,
+documentation, comments and handoffs. Do not shorten either name to
+"proposer", even within a discussion focused on one role. When both are meant,
+name both explicitly. This keeps their scientific responsibilities clear
+across sessions and prevents context drift. Preserve exact existing interface
+identifiers and immutable historical artifacts when citing them.
+
+### Periodic scientific-focus review
+
+Review the current work after each complete scientific or refactoring delivery,
+before admitting a new model/heavy experiment, and before integration/release.
+During a long uninterrupted development unit, review roughly hourly or sooner
+when evidence changes the next decision. This is a reasoning checkpoint, not a
+timer that stops computations or requires repetitive progress messages.
+
+Ask whether the last unit advanced an executable scientific consumer, removed
+material maintenance cost, or resolved a named correctness/performance gap;
+whether its full acceptance scope passed; and whether the next unit is still
+the highest-priority dependency of the current scientific/refactoring objective
+(and of the supported release while preparing one). Distinguish a new
+constructor from search integration, a kernel gain from whole-path cost, and a
+local delivery from receiving or publication. If successive units only add
+fixtures, wrappers or saturated family controls, redirect to the missing
+consumer or whole-owner contraction instead of increasing experiment size.
+
+Update the existing checkpoint with the conclusion and next unit. Add a ledger
+event only for a changed decision or material result, not an unchanged clock
+tick. Preserve the full remaining backlog. An inconclusive or unfavorable
+matched model result can complete an experiment; advance knowledge without
+requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+
+### Track concurrent theory development
+
+During full-chain development, follow the active category/TQFT worktree at
+the start of each work unit, before changing an upstream/downstream boundary,
+and before integration qualification. Locate it through `git worktree list`
+and branch metadata; directory names and old files beside a bare repository
+are not reliable evidence of the active checkout.
+
+Read its current status, roadmap, recent commits, working diff and relevant
+ledger/checkpoint updates. Distinguish committed changes, reviewed local work
+and still-running calculations. Record implications for proposal capabilities,
+complete N/F versus N/F/R, physical interpretation, identity and retained-result
+readers. Use public interfaces and compatible completed evidence; newly
+available theory capabilities should inform consumer priorities. A targeted
+read-compatibility check does not qualify every new domain or a combined tree.
+Preserve the other worktree and its running snapshots. Integrate scoped,
+reviewed changes with affected-consumer checks instead of implicitly merging
+its ongoing refactor or copying its private algorithms.
+
+### Keep development branches and run snapshots distinct
+
+Use one active integration branch and a separate branch only for an independently
+owned task. Start from a named reviewed commit. Copying an integration tree's
+uncommitted changes into several branches makes their Git deltas ambiguous:
+inherited code, delivered work and new changes become indistinguishable without
+external baselines. Prefer a reviewed commit for shared dependencies; if a
+pending dependency must be tested, identify it separately from the task's own
+delta. A dependency checkpoint is not scientific acceptance.
+
+Close each handoff by recording the receiving commit and affected-consumer
+checks. Continue subsequent development from that accepted baseline. Retain
+the original source when necessary, but remove its obsolete active-owner role
+from current instructions. Frozen calculation/review checkouts have their own
+lifetime: inspect active consumers and cross-checkout runtime links before
+physical cleanup. Clean Git state or merged ancestry alone is insufficient.
+Keep machine-specific worktree paths and dependency maps in ignored local
+records. The [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md) assigns the
+current full-chain development owners.
 
 ### Complete objects, not attractive fragments
 
@@ -29,6 +133,17 @@ means choosing families with cheap deterministic completion and early exact
 rejection, not lowering the terminal standard.
 
 ### Keep coordinates and methods orthogonal
+
+Structured category proposal, necessary completion and exact verification do
+not depend on a finite-rank/ring census. For the LLM-compatible symmetry path,
+algorithm research should address the actual candidate's completion and
+verification costs. R4 motivates a computational research capability but has
+different solving, coverage and classification obligations. Keep these task
+types distinct while sharing qualified mathematical modules.
+The current full-chain design does not include designing the complete rank/ring
+enumeration system. Its theoretical or computational difficulty is not a
+project-wide blocker. Require complete validation of each accepted candidate,
+without requiring exhaustive search before category-to-lattice development.
 
 Category and symmetry are scientific search coordinates. LLM, deterministic,
 GAP-backed, literature-informed, and human proposal are methods within those
@@ -47,6 +162,11 @@ generic enumerator practical, enumerate all presentations, quotient them into
 categories, or establish novelty against external sources. Keep these claims
 and their evidence separate so an expensive enumeration cannot block a known
 existence result, and a known example cannot masquerade as discovery.
+The same separation protects ongoing discovery: non-exhaustive search can
+produce complete, exactly verified objects. A hard enumeration blocks only
+claims needing its result or coverage proof, not other qualified constructions,
+scoped validation or repository refactoring. Keep algorithm research active
+without making it a universal entry gate or weakening any output's profile.
 
 ## Build trust at proposition boundaries
 
@@ -87,6 +207,18 @@ not a prerequisite for trial search. A mismatch becomes a source-error claim
 only after authenticating the source bytes, fixing conventions, stating the
 source-level proposition, and independently validating the counterevidence.
 
+Direct checking of supplied mathematical assertions need not wait for full
+category enumeration. Use bounded real external positives and negatives to
+test retained mathematics during refactoring. Keep full-database coverage and
+product workflows separate. Provenance hashes protect input identity, not
+mathematical correctness; unrelated edits must not trigger historical-result
+reminting or a new version/wrapper hierarchy.
+
+At a scientific-use boundary, join a recorded positive receipt to its actual
+mathematical kernel and exact subject. Individually well-formed, hash-consistent
+artifacts can still contradict one another. Keep raw historical inspection
+available without treating that inspection as permission for scientific use.
+
 Before promoting an external mismatch, run a proposition-specific
 convention/gauge/normalization sweep and state its finite scope. Passing a
 curated list of transformations does not exhaust every possible source
@@ -104,7 +236,12 @@ Before launch, inspect earlier wall times, logs, task records, and the
 transitive backend. A renamed wrapper, smaller public function, or “focused”
 label does not reset knowledge that the same exact stage is long. Unknown
 duration is not evidence of cheapness when a route can enter opaque symbolic
-algebra.
+algebra. Match the actual branch, coefficient field and arithmetic entrypoint,
+not only rank or group order: the short Z5 member-10 constructor did not predict
+member 7's old QQBar cost. Check the currently qualified constructor before
+launching a historical bridge. A complete current output may be compared to
+the original complete artifact without rerunning a superseded expensive path;
+an unfinished old run supplies no speedup ratio or negative verdict.
 
 ### Instrument the black box itself
 
@@ -113,9 +250,12 @@ to its cost. For symbolic algebra without a denominator, report phase entry,
 input dimensions, basis/queue/degree or native protocol movement, elapsed
 time, and return/failure. Never invent progress percentages.
 
-Exercise the progress path on a small representative input and fake failure
-before launching a known-long run. Observation must be verdict-inert and must
-not change scientific bytes. An hour-scale silent phase is a reason to improve
+Exercise a new or materially changed progress path on a small representative
+input and fake failure before its first known-long use, including producer and
+output together. Reuse the passed controls for unchanged paths at new sizes.
+Give each observation one pacing owner; a second throttle can discard useful
+internal progress. Observation must be verdict-inert and must not change
+scientific bytes. An hour-scale silent phase is a reason to improve
 the next version's internal boundary, not by itself a reason to kill a running
 job.
 
@@ -124,12 +264,31 @@ data should reveal where time is spent and allow a candidate optimization to
 be reviewed without waiting for the full run. Once a real run starts, keep its
 code immutable; do not hot-patch it.
 
+Before optimizing a costly arithmetic primitive, check whether its caller is
+reproving a consequence of already verified mathematics. For a square change
+between complete orthonormal bases, one-sided orthogonality and full support
+containment imply reconstruction; multiplying every reconstruction again is
+unnecessary. State and check the exact premises, compare complete blocks and
+full consumers, and distinguish derived checks in the log. This does not
+permit skipping checks on arbitrary input or inferring a full-chain speedup
+from a small arithmetic comparison.
+
+A smaller coefficient field need not be a faster presentation. Transport the
+whole actual coefficient/conjugate alphabet exactly, inspect rational heights,
+and compare complete input rows or blocks in the real consumer. Reduced degree
+can be offset by larger coefficients and allocation volume. Retain the current
+route when the proposed change has no measured benefit; do not turn a correct
+field-containment proof into a performance claim or add an unused rebasing API.
+
 ### Separate process durability from resume
 
 Run heavy computations directly in named `tmux` sessions. This keeps them
 visible and alive across client interruptions. A generic repository supervisor
 duplicates this operating-system tool and adds lifecycle ambiguity; do not
-reintroduce one.
+reintroduce one. `tmux` does not survive a host reboot, so the sole frozen
+snapshot for known-long work belongs in persistent local work storage rather
+than a system temporary directory. Temporary safe copies remain appropriate
+for bounded disposable gates.
 
 Resume is a narrower scientific rule. Reuse only a whole independently closed
 unit under identical scientific input, code, dependency/runtime, and rule
@@ -146,11 +305,29 @@ must never be mutated or invalidated by applying checkpoint rules to it.
 Known-long work runs from frozen safe copies with fresh external writable
 roots. The main development worktree stays available for disjoint development.
 One watcher observes one worker and has no authority to supervise, resume,
-stop, or validate it.
+stop, or validate it. After host interruption, terminal artifacts—not watcher
+logs—decide whether a whole unit completed or may be reopened.
 
 Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
+
+Retire clearly superseded, reproducible development experiments owned by the
+active workflow without asking for permission at every iteration. A short note
+in the existing task record is enough; neither a complete run nor a separate
+report for every version is required. Keep useful diagnostics, but do not let
+archiving block the replacement experiment or development. This does not
+authorize deleting completed scientific results, stopping another owner's
+task, or silently discarding a still-needed independent comparison.
+
+Do not promote a toy-machine target into a project constraint. Current design
+uses approximately 32 GB per complete heavy task, with small controlled
+overruns; 8 GiB is a lightweight preference. The
+[operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
+separates benchmark targets from actual host-safety stops. Preserve old cost
+measurements without making their 3/8/12-GiB thresholds prerequisites for
+current science. Budget clarification must update the roadmap, task context
+and next launcher, not merely the conversational explanation.
 
 ## Keep the repository shaped like the science
 
@@ -164,21 +341,254 @@ package owner. Do not keep predecessors alive through wrappers, call another
 stage's private helper, mutate `sys.path`, or create a parallel framework for
 one experiment.
 
+A validation level is a claim boundary, not a permanent owner for one old
+experiment. In particular, each scientific milestone selects the current
+checks required by its proposition; a completed package-specific replay must
+not become the universal G5 implementation.
+
 The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
+That review includes completed archives in ignored external work/data roots,
+not just Git-tracked fixtures and databases. No tracked import or schema hit
+does not prove there is no persisted consumer. A retired producer's original
+records may still need a small exact reader at the surviving scientific owner.
+Completed data does not require retaining its obsolete producer. The cyclic
+compiler retirement qualifies all ten actual historical source/F byte joins,
+ordinary complete verification, adverse controls and no-process history
+reading using the retained owners. Preserve those scientific obligations,
+not a second receipt-producing compiler or a compatibility wrapper.
+An aggregate positive inventory is not the complete trial history: retain
+failed slots, repeated exact sources and their original denominator when
+retiring a producer. Qualify those through the existing completed-run reader,
+without rebuilding a second inventory framework or binding completed results
+to today's source tree.
 
 ### Prefer minimal scientific machinery
+
+Confirmed scientific objectives and evidence boundaries guide development.
+Concrete interfaces, algorithms, and numerical protocols are proposals until
+reviewed together at the relevant increment with bounded evidence. A design
+document or successful prototype does not silently settle every downstream
+choice. Routine work within a confirmed scope can proceed without repeatedly
+reopening that decision. Treat illustrative examples as coverage cases unless
+a design is explicitly selected; an example does not establish a preferred
+workflow or representation.
+
+Every module, tool and harness needs a concise purpose tied to the scientific
+mainline: the question it serves, its input and output, and the responsibility
+that would be lost without it. Separate numerical experiment choice, numerical
+evidence, job execution and physical interpretation. These responsibilities do
+not require one new module or agent each. A fixed study recipe may execute a
+selected experiment; it must not become a prerequisite for otherwise reusable
+solvers, measurements or research decisions. Freeze each submitted experiment
+and completed evidence while allowing subsequent decisions from the observed
+results. Retire a redundant intermediate step by moving its necessary behavior
+to an existing owner, with its actual consumers and retained evidence checked.
+
+Overdesign can restrict or distract the scientific agents. Enforce physical
+semantics, access boundaries and evidence authority at the relevant interfaces;
+leave research questions, methods, tool composition and exploratory order to
+the agents. A weak research result does not by itself imply a missing framework
+component. First examine existing tool usability and the actual scientific
+obstacle. Prefer a simpler change, including removing redundant requirements,
+when it preserves those boundaries. Assess added structure by its effect on
+research capability and cost, not by the number of fields, stages or reports.
+
+Repository development coordination differs from the scientific agent runtime.
+The latter uses separate category-proposal, lattice-proposal, blind numerical
+and target-aware analysis roles. Numerical planning and initial analysis must
+not receive target data or inherit target-aware context, files, skills or
+retrieval access. Deterministic contracts and dispatch connect these roles;
+no scientific main agent is required. A human-operation assistant may provide
+oversight without forwarding its full context. Freeze blind outputs before
+target-aware comparison/reanalysis, and keep record retention and stronger
+scientific admission separate from any proposer's approval. Allocation of
+candidate priorities is distinct from ownership of numerical methods/analysis.
+One contributor may implement and test several stages. Preserve their module
+responsibilities and runtime access boundaries; numerical integration checks
+are legitimate without moving computation into the lattice contract or proposer.
+Qualify data transformation, numerical conformance and agent isolation separately.
+
+A cross-session proposer continuation must bind the original candidate and give
+the proposer both the unchanged initial numerical analysis and the separate
+target-aware interpretation. Do not require a duplicate Hamiltonian submission
+merely to record a new research decision. Preserve all attempted numerical
+outcomes and distinguish missing observations from failed physical hypotheses.
+
+A numerical study's run limit and the research driver's remaining rounds are
+different allocations. A lattice proposer may request continued research;
+the driver applies its separate allocation, and the numerical role owns the
+next study's design and policy. Exhausting one study or lacking execution tools
+does not establish that another round is unauthorized. Preserve an actual pause
+and assess its stated reasons separately; do not rerun for a desired decision.
+
+Authoring verbs should compose through the resource identifiers their writers
+return. A private draft consumer may accept its returned draft resource and
+flat name while preserving one namespace, exact bytes and traversal checks.
+Do not require a model to infer an undocumented prefix-removal convention.
+
+Construction-principle evolution is scientific research, not only prompt or
+runtime optimization. Reuse the existing research records and fixed task
+snapshots for sources, derivations, explicit assumptions, counterexamples and
+versioned decisions. A principle may be retained as a hypothesis before it is
+proved. Bind independent checks to the exact version; new-instance reuse needs
+an applicability argument and does not inherit a phase verdict. Research import
+must not install skills/programs, alter canonical checks or give target context
+to the numerical role. The bounded reconstruction pilot is not a claim to have
+discovered a new construction framework.
+
+Automatic lattice research must accept a suitable complete retained category
+without requiring category-worker accounting that did not produce it. Use the
+public category exporter and preserve an existing task's separate physical
+interpretation, complete history and exact check subjects. Do not reconstruct
+an interpretation from a family label or invent missing validation provenance.
+A research-only terminal preserves useful work but does not exercise candidate
+checking or numerical feedback. When formula research needs operator action,
+prefer the existing physical interpreter to another generated evaluator;
+finite independent action controls keep their stated denominator.
+
+When auditing model-visible evidence, distinguish original tool delivery from
+later context-pruning replacements. Reopen the original result and check each
+replacement's source-event relationship before counting reads or declaring
+missing evidence. Complete delivery does not establish model understanding or
+continued retention in the active context. Preserve both the scientific
+artifacts and the actual exposure history.
+
+DSH run isolation also includes package resolution. An inherited `NODE_PATH`
+can select another worktree's bundle before the profile-local installation;
+checking the copied profile bytes alone does not establish what executed.
+The launcher removes this ambient path. Qualify effective model settings and
+actual tool delivery through a real boot. Generic spill previews are disabled
+because they can corrupt structured JSON and refer to files an isolated role
+cannot read; role-owned pagination and later context compaction remain separate.
+
+Derive requirements from the scientific goal, then reconcile them with the
+existing design owners, historical decisions, code and prior audit findings
+before proposing a change. Reading a source or citing an audit is not enough:
+each recommendation should identify the current behavior, a concrete example
+or counterexample, the smallest justified amendment, and its consumers.
+Preserve useful definitions and route connections instead of replacing them
+with a new high-level framework. Bring substantive semantic choices to joint
+review while they are still proposals; a written draft does not settle them.
+
+For the current full-chain work, defer support for additional operating systems
+and CPU architectures. Use the existing local environment and pursue scientific
+generality; hardware portability is not a current task or acceptance gate.
+
+For lattice contracts, conventional geometry and local tensor factors do not
+imply periodicity, translation invariance, uniform couplings or finite range
+of H. Keep general Hamiltonian definition separate from assessed properties,
+benchmark structure and numerical-backend capabilities.
+Define the operator with local spaces, supports, coefficients and conventions;
+keep proofs of stability or self-adjointness, exhaustive symmetry discovery,
+and phase acceptance out of mandatory model fields. Preserve the parent
+ordinary-boson action when a numerical request selects a sector or cutoff.
+Use package comparisons to remove unnecessary abstractions: translated
+patterns and explicit records should resolve to the same ordered term objects.
+At a numerical handoff, bind local normalization, basis transport and scalar
+conversion explicitly. Equal sorted spectra cannot establish operator equality
+in a declared basis. Keep source instrumentation distinct from an unmodified
+worker. Choose development and conformance test sizes from the validation
+objective and estimated or measured reference-construction, backend-assembly
+and solving costs. Use a matrix dimension around 16,384 as a flexible upper
+reference for tests, allowing modest variation as needed. Smaller tests are
+appropriate when sufficient. This guidance applies only to tests and imposes
+no bound on production calculations or the lattice contract. Supported new
+sizes use the same qualified numerical implementation and parameterized cost
+model directly. They require neither a same-size benchmark nor a cost trial.
+Per-result convergence, precision and coverage assessment remain necessary;
+development comparisons and allocator calibration are not repeated admission
+steps. Review cost evidence when implementation changes or actual usage
+meaningfully disagrees with the estimate.
+
+Keep implementation smoke sizes separate from scientific spectrum size sets.
+A frozen small-instance study proves neither adequate two-dimensional size
+coverage nor gap/GSD scaling. Plan scientific sizes from physical lengths,
+shape/commensurability and relevant scales, then use qualified low-energy
+solver costs to assess feasibility. Preserve unfulfilled scientific requests
+when a consumer or resource is missing; do not substitute smoke results or a
+new universal site-count threshold. The dense reference's full-spectrum scope
+must not become a production ED requirement.
+
+Qualify the reference eigensystem as carefully as the production result.
+Two partial package calls can agree in ordered energies and have small
+residuals while both omit a direction of an exact excited eigenspace. Such
+agreement does not supply an independent multiplicity check. Start with small
+full diagonalization. A larger symmetry-resolved reference must check the
+physical action, invariant projections, total sector dimension and every
+sector's coverage of the compared energy range. Preserve a disproved reference
+and its original results; use a separately qualified replacement for acceptance.
+Do not turn a failed excited-state index into a claim about ground-manifold
+selection or all uses of the native package. The
+[interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+retains a concrete counterexample and its independent resolution.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
 existing exact contract when it fits. Avoid framework-building before a real
 second use exposes a stable abstraction.
 
+Closed-result validation must not silently rerun proposal mathematics. Retain
+the exact artifact bytes its existing inventory names, and validate their
+recorded joins on read. An inventory of hashes cannot replace missing bytes;
+distinguish a new complete-storage version from an old format instead of
+weakening old checks or rewriting completed results. Count outer completion
+calls and inner formula evaluations separately: removing one layer of repeated
+work does not prove the other layer is gone.
+For a legacy format that omitted construction bytes, qualify original replay
+on its producing source separately from complete current mathematical
+reproduction. The same old proposal reproduced by current code is a regression
+control, not another real-model observation. A hash-bound legacy reader failing
+after a refactor is not a category refutation; neither fake attachment recovery
+nor indefinite new compatibility machinery is justified by that failure.
+
+When a selected claim needs source/runtime proof attachments, preserve the
+actual typed execution through its existing writer before discarding it.
+Do not repeat expensive verification merely to recover still-available bytes,
+or invent old runtime evidence from a source hash. Separate completed validity
+proofs from later identity/search completion. Bind every raw and parsed input
+view to the same actual transport before launching an independent checker;
+matching names and counts alone cannot prevent subject misassociation.
+
+When an API promises physical reopening, share loaded state only within that
+call. A public handle may become stale before its first use; a one-shot cache
+is not a physical reopen. Tests must remove or corrupt an input between
+handle creation and first consumption, not only after a previous successful
+read.
+
+Retiring an entrypoint requires checking captured callables and production
+route bindings, not only direct calls. Migrate their substitution controls
+with the consumer; do not retain a forwarding wrapper to hide a missed binding.
+
 Minimal does not mean opaque. A five-line wrapper around a twenty-hour silent
 call is not adequate. Complexity should be spent inside the scientific
 bottleneck where it establishes correctness or meaningful progress.
+Inspect the selected library algorithm, not just the operation's name:
+a generic determinant may perform expensive inversions even on a scalar.
+Use the weakest sufficient exact test (nonzero or a checked isometry) and
+retain the general fallback when its sufficient certificate fails.
+
+### Configure numerical threads per job
+
+Set the standard BLAS/OpenMP thread environment for each independent numerical
+job before importing its numerical libraries. Use the variables appropriate
+to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
+`OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
+jobs can have different allocations without changing the submitting process.
+The existing C execution boundary already supplies this environment.
+
+A configured thread count is an available ceiling. Standard libraries may
+choose serial execution for small matrices or short kernels because thread
+dispatch costs more than the work. This is normal behavior, not a failed
+parallel configuration. Some standard sparse operations do not call BLAS at
+all. One-core CPU use alone therefore establishes neither a configuration bug
+nor a reason to add a thread pool around a standard numerical operation.
+Check the job environment and applicable library settings first. Use small
+full-diagonalization cases for correctness and sufficiently large actual
+requests for cost and parallel observations; do not require small tests to
+saturate their thread allocation or invent a single-core acceptance gate.
 
 ### Choose languages per fixed workload
 
@@ -201,11 +611,144 @@ more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
 
+A test-only bypass of an unconditional no-write boundary is not a reason to
+retain an unused writer framework. Review the complete consumer cluster,
+preserve real historical readers and move any still-needed mathematical
+qualification to its current scientific owner. Compare complete outputs and
+all selected equivalence decisions; keep independent equation checks explicit
+instead of hiding them inside database preflight.
+
+Validate state as well as output during a module-to-class consolidation. A
+loop target must not become an instance attribute or overwrite an execution
+method. Controls must leave production callpoints intact after successful and
+rejected validation. Source-file cardinality belongs to the implementation,
+not the scientific denominator; retain exact semantic bindings without a new
+data version for every physical contraction.
+
+### Audit the mathematics before changing its implementation
+
+After state reconciliation and before a major kernel change or known-heavy
+launch, review correctness, numerical/exact accuracy, object completeness,
+verification coverage, search strata and equivalence scope separately. Repeat
+the affected review before expanding a campaign or scientific release.
+
+Inspect mathematical structure before low-level tuning: fusion support,
+symmetry actions, coefficient fields, grading, linear constraints and exact
+decomposition can eliminate work that a faster wrapper cannot. A reduction
+must preserve or explicitly reconstruct the original problem, including zero
+strata; sampled agreement is not a completeness proof. Combine static
+reasoning, complete small controls and discriminating mutations.
+
+For a coefficient-field shortcut, prove the embedding injective and replay
+every actual input and conjugate; never use an equation being tested to supply
+its own conjugates. For an algebraic zero/nonzero split, distinguish equality
+of point sets from scheme multiplicity. A correct split of solutions does not
+by itself justify adding branch `vdim` values as a completeness certificate.
+
+Repeated seed misses or duplicate exact inputs should trigger a review of the
+remaining linear and necessary polynomial constraints before increasing the
+allocation. A numerical rank is only a clue; exact reconstruction, embedding
+and zero-stratum checks must justify any reduction. If that closes the source
+domain, use it as the next deterministic floor instead of continuing to label
+the same branch a high-headroom model target. Preserve any already frozen
+trial unchanged and disclose the new knowledge in its subsequent analysis.
+
+Keep optimization acceptance separate from completion-cost measurement. A
+failed fixed performance gate stays failed; a later endpoint experiment needs
+its own declared finite budget, not a retroactive threshold change. Record
+findings in existing owners/tasks without creating another audit framework.
+An old benchmark failure is not a standing veto under a newly reviewed design
+budget. Prioritize complete scientific endpoints and algorithmic efficiency,
+not repeated tuning solely to recover a superseded memory score.
+When the budget changes, revisit the actual decision, not just its label:
+distinguish repeated work deliberately exchanged for lower memory from
+mathematical reductions that improve both. Rebenchmark a proposed cache on the
+current coefficient representation, not only its historical predecessor.
+Repeated calls alone do not establish a bottleneck; measure their contribution
+to the complete path. Keep parent-field invalidation and independent evidence
+boundaries even when more memory is available.
+For repeated validation, locate the exact trust boundary before removing work.
+A private transport may return untrusted kernels to one complete final-result
+validator; arbitrary supplied documents still receive every required check.
+Recorded implementation provenance is not a requirement to keep today's source
+bytes. Check fresh execution separately, and test old completed reads without
+current-code access or a new algebra process.
+
+### Separate operation cost from acceptance
+
+Keep an operator benchmark's workload separate from a complete constructor's
+acceptance gate. An exact algebraic identity can be compared on every element
+of a fixed input without asserting that the input solves its source equations.
+Do not add a costly repeated source-equation replay to that comparison by
+accident. This does not permit a validation bypass in artifact loading,
+construction, public reopen, or scientific acceptance. Record a mis-scoped
+diagnostic as such; preserve its log and start a fresh correctly scoped run.
+
+### Read a nonresult from its cause chain
+
+An owner that wraps every failure in one rejection type hides the
+difference between a disproved object, an unbound domain, and a resource
+stop. A consumer must classify from the cause chain and name the stage it
+reached, or it will report a timeout as a mathematical negative.
+
+### Probe integration seams with the smallest real request
+
+A framework can refuse a whole configuration section silently, skip a
+mis-named patch row with a warning, or import one module twice under two
+names. Before trusting a composed surface, send it one minimal real request
+and bisect the configuration; a passing unit test over the same bytes proves
+nothing about the boot path.
+
+### Children share descriptors and process groups
+
+A subprocess that inherits a standard descriptor can change the shared file
+description (non-blocking mode) for the parent; a subprocess started in its
+own process group survives the parent's terminal. Give exact backends their
+own descriptors, reassert the parent's mode before reads, and stop process
+groups, not sessions.
+
+### Keep attempt denominators separate from successful outputs
+
+Distinguish a call refused before scientific admission from an admitted
+attempt that fails, produces no candidate ID, or falls outside the selected
+stratum. Keep admitted attempts and their costs in the declared denominator;
+otherwise allocation rewards methods for unreported failures. A malformed
+tool invocation may be refused without consuming a scientific slot, but its
+transport cost does not disappear. Repeated validations need their complete
+cost history, even when only the latest verdict is displayed.
+
+### Exhaustive canonicalization dies on ties
+
+A canonical form computed by enumerating every relabeling of tied labels is
+factorial in the tie class; the rank-16 group ring has fifteen identical
+labels and never finishes. A pruned search must return the identical
+canonical form (stabilizer-orbit and bound pruning) and be qualified against
+the exhaustive one on small cases before it replaces it.
+
+### Cleanup globs must not match evidence
+
+A pattern that removes run roots must not match the report directory beside
+them. Name the directories to delete explicitly; never `rm -rf` a glob prefix
+that a sibling evidence directory also matches.
+
 ## Keep collaboration controllable
 
-Core development stays with one context-bearing main agent. Multiple agents
-do not share continuous memory; their errors and design drift can accumulate
-before human correction.
+All development subagents follow the mandatory model/effort selection in
+[AGENTS.md](AGENTS.md#delegation). Include that rule in new-session and
+cross-worktree handoffs; a document change does not reconfigure an already
+running session.
+
+Core development uses the three long-lived, context-bearing sessions in the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
+theory, full-chain integration and numerical methods. Each owns a coherent
+workstream; sessions do not share continuous memory, so shared interfaces need
+explicit handoffs and one integration owner. C execution, resources, task
+lifetime and qualified recovery belong to numerical methods, not a fourth
+permanent session. Public interfaces may evolve through reviewed proposals;
+category-semantic changes require theory co-review. The receiver checks affected
+consumers and records its accepting commit; method, integration and publication
+completion remain separate in existing task records. Development knowledge
+of the target never supplies context to runtime blind numerical roles.
 
 Delegate only a bounded independent task with frozen inputs and outputs, such
 as read-only reproduction of separate external databases, an exact-byte audit,
@@ -213,9 +756,13 @@ or a small isolated module/contract. State permitted files, authority, tests,
 and whether heavy work is allowed. The main agent reviews bytes and reruns the
 claim-scoped checks before integration.
 
-Parallelism should normally come from independent frozen computations while
-the main agent continues repository development, not from splitting one
-coupled refactor among agents.
+The development-subagent model requirement and project defaults are owned by
+[the delegation rules](AGENTS.md#delegation); they do not change this boundary.
+
+Parallelism comes from these independent development workstreams and frozen
+computations, not from splitting one coupled refactor among subagents. Keep
+main as the integration/development worktree and use separate development
+worktrees where ownership isolation requires them; heavy runs use frozen copies.
 
 ## Keep documentation coherent
 
@@ -223,6 +770,11 @@ One current fact has one owner: status, roadmap, architecture, operation, or
 continuity. Replace obsolete current prose instead of prepending successor
 blocks. Put detailed dated evidence in reports, durable decisions in ADRs, and
 task events in the ledger.
+
+Documentation locations can be review references, but literal prose tokens
+are not executable scientific controls. Editing an obsolete roadmap sentence
+must not require restoring it to satisfy a code gate. Test the actual owning
+boundary and its scientific or operational failure cases instead.
 
 Git preserves old living documents. Released scientific artifacts, databases,
 ADRs, and dated reports are preserved at their own historical boundary and

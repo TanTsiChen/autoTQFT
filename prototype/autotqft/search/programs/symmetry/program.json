@@ -1,0 +1,22 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "symmetry",
+ "version": "0.1.0",
+ "coordinate": "symmetry",
+ "firewall_class": "source_blind",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "Program 2, symmetry: propose a root datum, global form, and level for a modular category of Lie type. Proposal-only in this version: no exact constructor for quantum-group categories is qualified in the dsh worker, so propose returns the typed nonresult unsupported.",
+ "verbs": [
+  {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.unsupported", "function": "describe", "output_schema": {"type": "object"}},
+  {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.unsupported", "function": "propose", "output_schema": {"type": "object"}}
+ ],
+ "allowed_dsh_tools": ["skill", "todo_write"],
+ "skill": ".agents/skills/program-symmetry/SKILL.md",
+ "backends": [],
+ "denominator": {"kind": "budget"},
+ "output_profile": "scalar-N/F/R",
+ "theorem_dependencies": ["categories of integrable representations of quantum groups at roots of unity are modular for the level and global form selected; their exact N/F/R presentation is not produced by any constructor in this version"],
+ "constructor_state": "proposal_only"
+}

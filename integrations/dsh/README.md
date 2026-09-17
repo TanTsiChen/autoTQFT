@@ -1,0 +1,277 @@
+# autoTQFT on DeepSeek Harness
+
+This directory owns the integration of autoTQFT with
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`),
+the external, pinned agent harness that serves as autoTQFT's native AI
+platform. It contains no harness code and no scientific owner. It is a
+standalone TypeScript unit that belongs to autoTQFT; its Python worker
+depends on a small named set of `autotqft` packages.
+
+| Item | Location |
+|---|---|
+| operator guide (surfaces, programs, outcomes, run roots, e2e, cleanup) | [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) |
+| developer guide (composition, worker protocol, programs, policy, manifest, adding a program) | [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) |
+| troubleshooting (symptoms, causes, diagnostics) | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| dated evidence of the minimum viable state | [docs/reports/dsh-mvp-e2e-2026-09-06.md](../../docs/reports/dsh-mvp-e2e-2026-09-06.md) |
+| requirements | [docs/PRD.md](docs/PRD.md) |
+| decision log | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| repository decision | [ADR 0054](../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md) |
+| dsh facts and pinned version | [`.agents/skills/deepseek-harness`](../../.agents/skills/deepseek-harness/SKILL.md) |
+| contracts | [contracts/](contracts/): `autotqft-program@v1`, `autotqft-dsh-run@v1` |
+| bundle | `packages/bundle` (`@autotqft/dsh-bundle`: worker, tools, policy, accounting, run-startup, run-surface, web-workspace, launch) |
+| profiles | `profiles/autotqft-run.cordis.patch.yml`, `profiles/autotqft-web.cordis.patch.yml`, `profiles/autotqft-lattice.cordis.patch.yml`, agent preset `profiles/agent-presets/autotqft` |
+| Python worker | `prototype/autotqft/dshworker.py`; category programs under `prototype/autotqft/search/programs/`, separate lattice/numerical/comparison tools under `prototype/autotqft/realization/` |
+| program skills | `.agents/skills/program-*` (only the selected role is copied into each run's `$DSH_HOME/skills`) |
+| interactive end-to-end test | [e2e/dsh_e2e.py](e2e/dsh_e2e.py) |
+| yield report | `scripts/dsh_yield_report.py` |
+
+## Programs
+
+| program | number | constructor | verbs |
+|---|---|---|---|
+| `rings` | 1 | proposal-only | `describe`, `propose` (returns `unsupported`) |
+| `symmetry` | 2 | proposal-only | `describe`, `propose` (returns `unsupported`) |
+| `finite-symmetry` | 3 | pointed bicharacter V4, quadratic V4/Z2 x Z4/Z3 x Z3 and braided TY V4/(Z2)^3 | `describe`, `stratum`, `task`, `propose`, `validate` |
+| `gauging` | 4 | proposal-only | `describe`, `propose` (returns `unsupported`) |
+| `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `validate` |
+| `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
+| `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
+| `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
+
+The normal category path is `propose → validate`: validation owns complete
+construction, exact verification, identity and retention. The separate
+unverified `materialize` verb is retired; historical run records are unchanged.
+Validation also preserves independently reopenable whole verification under
+its run-relative `complete_verification_root`, even if identity subsequently
+fails. That proof alone establishes neither identity nor search success. It is
+not automatic resume, and existing outputs are never adopted or overwritten.
+
+Category verbs' canonical output is ids, run-root paths, typed outcomes, and
+identity status; candidate bytes and exact presentations stay in the run
+root. An unsupported category program's `propose` is the typed nonresult
+`unsupported`; it is not a statement about any object. `validate` routes one
+candidate through the public evidence owner, whose retained root is the only
+positive terminal; the model never decides validity.
+
+`lattice-proposal` uses the same worker/tools/policy/accounting integration in
+its own fresh session. It reads prepared complete category and research inputs,
+authors drafts, checks/renders physical definitions, freezes versions and records
+feedback decisions. It serves no category-verifier or numerical-study tool.
+Its manifest is `programs/lattice-proposal/program.json`; the physical contract
+is unchanged. See the [design](../../docs/design/lattice-proposer.md#executable-authoring-connection)
+and [operating commands](../../docs/INSTALL_AND_OPERATE.md#lattice-proposer-session).
+The `principle` verb retains construction hypotheses and reasoned revisions in
+the existing research ledger. A fresh session can receive selected history,
+exact-version checks and a new application brief through the
+[construction research handoff](../../docs/design/lattice-proposer.md#construction-principles-and-scientific-self-evolution).
+Importing research grants no program-installation or scientific-admission authority.
+
+## Surfaces
+
+- **`autotqft-run`** (accounted): `dsh --profile autotqft-run "<task>"` runs
+  one agent turn over the selected program's tools with the policy in `deny`
+  mode, then writes `autotqft-dsh-run.json` last and exits. The manifest
+  conforms to `autotqft-dsh-run@v1`.
+- **`autotqft-web`** (exploration): the dsh browser surface composed with the
+  `autotqft` agent preset (skills and todo only), the scratch workspace
+  pre-registered, and `validate` behind the UI's approval panel. Nothing is
+  accounted and no manifest is written; the evidence owner still retains
+  roots under the run root.
+- **`autotqft-lattice`** (accounted authoring): selected by `--program
+  lattice-proposal --lattice-task <prepared-root>` in run mode. The run manifest
+  records proposal versions and responses separately from category candidates.
+  Category slots, allocation and validation budgets do not apply. The current
+  tool set offers prepared-text retrieval, draft authoring, public arXiv
+  search/fetch and confined proposal calculations. The first execution backend
+  is macOS Seatbelt; other platforms return unavailable. Research records and
+  their nonresults remain distinct from independent evidence. An
+  [actual-model pilot](../../docs/reports/local-codex-auth-lattice-pilot-2026-09-08.md)
+  exercised one submission and feedback correction. Formula conformance and
+  numerical results retain separate scientific checks.
+- **`autotqft-numerical`** (accounted numerical study): selected by `--program
+  numerical-study --numerical-task <prepared-root>`. A fresh session receives
+  the physical model, numeric policy, optional explicit research hypotheses and
+  bound original history. The `prepared_context` boundary grants access only to
+  supplied resources; known-target planning does not certify spectral coverage. Its
+  tools support deterministic planning, complete dense pilots, optional
+  matrix-free partial frames, persistent execution and frozen initial analysis.
+  Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
+  category budgets and free-form task text are refused. See the
+  [numerical role](../../docs/design/numerical-input.md#separate-numerical-session)
+  for qualified access boundaries and consumer limits.
+- **`autotqft-comparison`** (accounted target-aware interpretation): selected by
+  `--program target-comparison --comparison-task <prepared-root>`. It reads
+  bound target/proposal and frozen numerical text, then freezes one separate
+  assessment. There is no numerical execution or upstream-write tool. The
+  [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
+  checks original model/study correspondence and gives a fresh lattice proposer both
+  the unchanged numerical analysis and comparison. Phase admission is separate.
+
+These surfaces use one Python worker per process over stdio JSON-RPC, an
+empty scratch workspace, model routes selected through local settings,
+and `DSH_TELEMETRY_DISABLED=1`.
+
+## Operate
+
+Prerequisites: Node `^22.19 || >=24` with Corepack, the pinned `dsh` CLI
+installed machine-locally (for example `npm install @deepseek-ai/dsh@0.1.2-rc.1`
+under the work root) and named by `AUTOTQFT_DSH_BIN`, `tmux`, and the
+ordinary autoTQFT environment (`source .autotqft/env.local`).
+
+```sh
+cd integrations/dsh
+corepack pnpm install          # workspace dependencies, pinned dsh packages as devDependencies
+./node_modules/.bin/tsc -b     # builds packages/bundle/lib
+./node_modules/.bin/vitest run # keyless policy, tool, version-pin tests and the composition smoke (needs env.local sourced)
+```
+
+An accounted run, inside a named `tmux` session:
+
+```sh
+source .autotqft/env.local
+export AUTOTQFT_DSH_BIN="$AUTOTQFT_WORK/../dsh-cli/node_modules/.bin/dsh"   # wherever the pinned CLI lives
+cd integrations/dsh
+node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
+  --route relay-openai --model <model-id> --effort high --slots 4 \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" \
+  "Read the program skill, then propose two slots and validate the first one."
+```
+
+`--s1-task` replaces the task text with the frozen S1 calibration request
+(the bytes the standalone tool-free runner sends; the manifest records the
+digest), `--slots` sets the run's proposal budget (default 4), and
+`--allocation <file>` applies an `autotqft-dsh-allocation@v1` split written
+by `scripts/dsh_allocation_controller.py`.
+
+The launcher creates a fresh `DSH_HOME` under the run root, installs the
+bundle into the profile with startup-only patches, copies the selected program
+skill into `$DSH_HOME/skills` (category skills for category free exploration),
+writes model routing into `settings.yaml`
+(only routes with at least one model; `relay-openai` speaks the Responses
+protocol and advertises `low`/`medium`/`high` reasoning efforts), creates an
+empty workspace, and execs `dsh`. The run root receives `candidates/`,
+`validations/<n>/` (retained roots written by the evidence owner),
+`policy/budget.json`, `worker/ledger.json`, `worker.log`,
+`session/session.jsonl`, `session/tool-ledger.json`, and
+`autotqft-dsh-run.json` last; the per-run `DSH_HOME` is then deleted unless
+`--keep-home` is given. A run root without the manifest is a failed attempt.
+
+The browser surface:
+
+```sh
+node packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
+  --route relay-openai --model <model-id> --effort high \
+  --retained-roots "<dir of retained roots>:<another>" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%Y%m%d-%H%M%S)"
+```
+
+It prints the tokenized `dsh web:` URL; open it, start a session in the
+`autoTQFT scratch` workspace, and talk to the `autoTQFT proposer` preset.
+`--retained-roots` names directories whose immediate subdirectories are
+retained roots (for `stacking` and `list_retained`); the current run's
+`validations/` is always included.
+
+Options shared by both modes: `--route relay-anthropic|relay-openai|openai-codex`,
+`--model`, `--effort <supported-effort>`, `--identity-budget <seconds>` (a
+declared wall budget for the exact identity subprocess; exhaustion is the
+typed nonresult `unresolved` at stage `identity`, never a verdict),
+`--dsh-patch <file>` (one dsh `--patch` overlay; the composition smoke
+mounts its keyless model this way), `--dsh-home`, `--no-tmux-check` (run
+mode probes only; never for evidence runs).
+
+For local tests, `--route openai-codex` reads the operator's existing ChatGPT
+login through the optional read-only credential plugin and uses DSH's native
+Codex transport. `AUTOTQFT_CODEX_HOME` selects the home; otherwise the existing
+`CODEX_HOME` or `~/.codex` applies. It copies no auth file into DSH, imports no
+Codex context/settings and uses no API-key fallback. Token renewal remains with
+Codex. Every scientific role defaults to `gpt-6-astra` with effort `max` through
+the shared launcher. CLI options override local environment model/effort values,
+which override these defaults. Other models remain explicitly selectable;
+there is no automatic weaker fallback. Account selection, model overrides and
+backup-account order stay local. The browser E2E driver resolves its options
+through the same launcher parser; see the
+[operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+
+`--input-modalities` or local `AUTOTQFT_DSH_INPUT_MODALITIES` selects `auto`,
+`text` or `text,image`. Automatic selection declares text/image input for the
+project model; other models inherit their installed catalogue. Declare the
+actual modalities for an uncatalogued replacement and qualify image delivery.
+A text-only declaration makes DSH omit attachments before model inference.
+The launch record preserves this declaration separately from image rendering.
+
+The optional `--transport` (or local `AUTOTQFT_DSH_TRANSPORT`) passes the installed
+provider's `auto`, `sse`, `websocket` or `websocket-cached` choice to the selected
+route. Omission or an explicit empty value preserves the provider default;
+support remains provider-specific. The choice is recorded in `launch.json`.
+For a fresh native Codex run, `sse` can avoid a problematic WebSocket connection
+without changing the model or login. This adds no retry of a partially emitted
+response, account fallback or continuation of an incomplete tool write.
+
+Role tools return structured results and own explicit resource pagination.
+The launcher discards inherited `NODE_PATH` to prevent ambient module roots
+from overriding the explicitly installed bundle. The bundle disables generic
+spill previews, which can break JSON and point to scratch files that isolated
+scientific roles cannot read. Later context compaction still applies; initial
+delivery does not establish model retention or understanding. This changes
+delivery, not the retained scientific result or its authority.
+
+Known limit: a rank-16 stacking validation (the Deligne product of the V4
+root with itself) takes about thirteen minutes, most of it in the identity
+kernel's automorphism census; give it an identity budget above that (the
+accounted evidence run used 3600 s) or it ends as the typed nonresult
+`unresolved` at stage `identity`, never as a verdict.
+
+## Interactive end-to-end test
+
+`e2e/dsh_e2e.py` is the acceptance run for the whole integration. For each
+program in order (`finite-symmetry`, `extension`, `stacking`,
+`free-exploration`, `rings`, `symmetry`, `gauging`, `orbifold`) it:
+
+1. starts the web surface in tmux session `autotqft-dsh-e2e-<program>` with
+   `compute` and `progress` windows;
+2. opens the printed URL in Chromium through Playwright and behaves like an
+   operator: checks the workspace, preset, and model labels, types the
+   request into the composer, sends it, and clicks `Allow once` whenever the
+   approval panel asks for a validation;
+3. waits for the worker ledger to show the expected typed outcome
+   (`verifier_positive_identity_terminal` for `finite-symmetry`, `extension`,
+   and free exploration, plus one quarantined proposal for free exploration;
+   `verification_proved` with the identity stage `unresolved` under a 240 s
+   budget for `stacking`; `unsupported` for the proposal-only programs), for
+   the model to stop, and for the typed outcome to be visible in the
+   assistant transcript; a model that goes idle without the outcome fails
+   the program fast;
+4. asks the evidence owner to reopen the retained root
+   (`TERMINAL_COMPLETE_VERIFIED_IDENTITY`), keeps screenshots and the worker
+   ledger under the report root, copies retained roots that later programs
+   stack, and
+5. closes the browser, kills the tmux session, and deletes the run root.
+
+```sh
+source .autotqft/env.local
+export AUTOTQFT_DSH_BIN="..."             # pinned CLI
+conda activate instrMCPdev                # or any interpreter with playwright and Chromium installed
+python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --effort high --route relay-openai \
+  [--programs finite-symmetry,stacking] [--headed --slow-ms 50] [--keep] [--report-root DIR]
+```
+
+The report root (default `$AUTOTQFT_WORK/dsh-runs/e2e-reports/<timestamp>`)
+holds `e2e-report.json`, `screenshots/<program>/*.png`, and
+`ledgers/<program>.json`. The test is claim-scoped and runs outside the
+ordinary gate because it spends real model calls and verifier CPU.
+
+## Checks
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py       # G1 entry of the ordinary gate
+(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/search/finite_symmetry_task_control_test.py)  # G1: S1 byte-equality control
+"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py           # G0 entry of the ordinary gate
+"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py  # G0 entry of the ordinary gate
+./scripts/dsh_bundle_vitest.sh                                   # G2 selector: bundle tests, version pin, composition smoke
+python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"    # yield by the whole method label
+python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
+```
+
+Nothing here grants scientific, execution, resume, writer, or product
+authority.

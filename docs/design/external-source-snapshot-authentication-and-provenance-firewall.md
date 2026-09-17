@@ -103,6 +103,11 @@ They may share only audited transport, canonical content-addressing, and
 snapshot-validation primitives. They must not share the scientific parser or
 theorem result whose independence is claimed.
 
+Recorded producer bytes remain required and authenticated by their artifact
+reference. They need not equal today's producer implementation. Independently
+reconstructing every declared source item does not prove that the recorded
+program executed; missing or tampered recorded bytes still fail the closure.
+
 Passing this boundary establishes only that the process reconstructed the
 pinned source occurrence losslessly under the declared profile. It does not
 establish:
@@ -147,12 +152,15 @@ accept it.
 
 ## 7. Current implementation and extension rule
 
-The AnyonWiki page-science and exact `S+h` source-occurrence paths implement
-this boundary by authenticating the configured pinned tree, reminting source
-item identities, rebuilding source-only record projections, excluding
+The retained AnyonWiki exact `S+h` source-occurrence path implements this
+boundary by authenticating the configured pinned tree, reminting source item
+identities, rebuilding source-only record projections, excluding
 validation-derived comparison mappings, and independently replaying selected
-occurrences. Their current counts are snapshot facts only, and all stronger
-authority remains false.
+occurrences. The completed 353-page page-science experiment demonstrated the
+same separation for character tokens, `SL2Z` availability, and
+categorification prose; its executable harness is retired, while its bounded
+observation remains in the ledger and producing Git revision. These counts are
+snapshot facts only, and all stronger authority remains false.
 
 GHY and Kac use different transport forms, but the same layer separation
 applies. A contributor extending any external lane must first identify the

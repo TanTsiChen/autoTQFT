@@ -5,8 +5,9 @@ import json
 import os
 import subprocess
 import tempfile
+from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile as NATIVE
 import external_record_native_claim_profile_anyonwiki as PRIMARY
 import external_record_native_claim_profile_anyonwiki_independent as REPLAY
@@ -436,9 +437,15 @@ def main():
         ring = bulk[RING_ID]
         category = bulk[CATEGORY_ID]
         modular = bulk[MODULAR_ID]
-        replay_session = REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
-            source_registry=registry, semantic_profile_path=semantic)
+        read_source = REPLAY._read
+        def without_current_producer(path):
+            if os.path.realpath(path) == os.path.realpath(PRIMARY.__file__):
+                raise AssertionError("recorded replay opened today's producer")
+            return read_source(path)
+        with patch.object(REPLAY, "_read", side_effect=without_current_producer):
+            replay_session = REPLAY.AnyonWikiNativeClaimReplaySession(
+                universe, root=root, artifact_root=artifact_root,
+                source_registry=registry, semantic_profile_path=semantic)
 
         standalone = PRIMARY.build_record_profile(
             universe, RING_ID, root=root, artifact_root=artifact_root,
@@ -759,9 +766,9 @@ def main():
         assert modular_summary["category_reference_role_granted"] is False
         assert modular_summary["novelty_role_granted"] is False
 
-        # Exact source semantics are not enough if the bound adapter component
-        # is silently replaced.  Recompute every binding-derived identity so
-        # this mutation reaches the independent component-byte check.
+        # A different, explicitly bound producer does not invalidate correctly
+        # reconstructed source items. This is no claim that that program ran.
+        # The recorded bytes remain required and cannot silently be replaced.
         forged_adapter_raw = b"# arbitrary nonempty adapter replacement\n"
         forged_adapter_reference = NATIVE.artifact_reference(
             "anyonwiki-native-claim-adapter-source@v1-candidate",
@@ -777,8 +784,15 @@ def main():
             forged_adapter_profile, forged_adapter_available)
         NATIVE.validate_artifact_closure(
             forged_adapter_profile, forged_adapter_artifacts)
+        assert replay_session.replay(
+            forged_adapter_profile, forged_adapter_artifacts) == modular_summary
+        tampered_adapter = dict(forged_adapter_artifacts)
+        tampered_adapter[forged_adapter_reference["artifact_id"]] += b"changed"
         _must_fail(lambda: replay_session.replay(
-            forged_adapter_profile, forged_adapter_artifacts))
+            forged_adapter_profile, tampered_adapter))
+        del tampered_adapter[forged_adapter_reference["artifact_id"]]
+        _must_fail(lambda: replay_session.replay(
+            forged_adapter_profile, tampered_adapter))
 
         _must_fail(lambda: session.build_many([RING_ID, RING_ID]))
 
@@ -938,8 +952,8 @@ def main():
         "properties, aggregate support/F/pivotal/optional-R exact raw "
         "preservation without algebraic/source-truth promotion, absent-R "
         "not-negative polarity, packaged-copy metadata, ring-level S/T "
-        "boundary, all-channel scope, exact-bound bulk session, exact adapter "
-        "component binding, independent completeness replay, and adversarial "
+        "boundary, all-channel scope, exact-bound bulk session, recorded adapter "
+        "bytes without current-code locks, independent completeness replay, and adversarial "
         "one-fault fail-closure")
 
 

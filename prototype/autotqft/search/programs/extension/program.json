@@ -1,0 +1,78 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "extension",
+ "version": "0.3.0",
+ "coordinate": "symmetry",
+ "firewall_class": "source_blind",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "Program 5, extensions (pointed-out half). Exact domain in this version: pointed braided fusion categories over the abelian group Z2 x Z4 (a split extension of Z2 by Z4), selected by a quadratic form from the frozen 64-point Z2 x Z4 stratum through the existing exact constructor. Propose selects parameter codes; validate constructs the complete scalar N/F/R presentation and runs the common exact verification, identity and retention path. Non-split and non-abelian extensions refuse as unsupported.",
+ "verbs": [
+  {
+   "name": "describe",
+   "role": "describe",
+   "firewall_class": "none",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
+   "function": "describe",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "stratum",
+   "role": "knowledge",
+   "firewall_class": "source_blind",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
+   "function": "stratum",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "parameter_orbits",
+   "role": "knowledge",
+   "firewall_class": "source_blind",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
+   "function": "parameter_orbits",
+   "output_schema": {"type": "object"}
+  },
+  {
+   "name": "propose",
+   "role": "propose",
+   "firewall_class": "source_blind",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
+   "function": "propose",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "validate",
+   "role": "validate",
+   "firewall_class": "none",
+   "module": "autotqft.search.programs.validate",
+   "function": "validate_candidate",
+   "output_schema": {
+    "type": "object"
+   }
+  }
+ ],
+ "allowed_dsh_tools": [
+  "skill",
+  "todo_write"
+ ],
+ "skill": ".agents/skills/program-extension/SKILL.md",
+ "backends": [
+  "julia_process"
+ ],
+ "denominator": {
+  "kind": "finite",
+  "count": 64
+ },
+ "output_profile": "scalar-N/F/R",
+ "theorem_dependencies": [
+  "pointed braided fusion categories over a finite abelian group are classified up to braided equivalence by group isomorphisms preserving the quadratic form (Joyal-Street); the constructor domain here is only the frozen quadratic-form stratum on the direct product Z2 x Z4, not a classification of group extensions"
+ ],
+ "constructor_state": "exists"
+}

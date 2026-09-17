@@ -1,14 +1,17 @@
 """Fresh nontrivial main-slice plus empty-strata C8 kernel control."""
 
+from autotqft.completion import contract as COMPLETION
 import json
+import hashlib
 import os
 import subprocess
 import tempfile
 
-import canonical_identity as CI
-import exact_runtime_attestation as RUNTIME
+from autotqft.evidence import exact_json as CI
+from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
-import solver_verifier_scalar_fusion_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_scalar_fusion_coverage_atlas_test as ATLAS
 
 
@@ -60,7 +63,7 @@ def main():
         "exact-scalar-n-only-coordinate-domain@v1",
         domain_raw)
     presentation_profile = "complete-exact-scalar-presentation@v1"
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_profile,
@@ -89,7 +92,8 @@ def main():
         if completed.returncode != 0:
             raise AssertionError(
                 "Fibonacci main-slice fixture failed: " +
-                (completed.stdout or completed.stderr).strip())
+                "stdout:\n" + completed.stdout.strip() +
+                "\nstderr:\n" + completed.stderr.strip())
         coverage_claim = json.load(open(
             os.path.join(run_directory, "coverage.json"),
             encoding="utf-8"))
@@ -109,7 +113,7 @@ def main():
             proposal_raw.append(raw)
             proposal_references.append(CONTRACT.artifact_reference(
                 "scalar-c8-fibonacci-main-f-sha256-" +
-                COVERAGE._sha256(raw),
+                hashlib.sha256(raw).hexdigest(),
                 presentation_profile,
                 raw))
         witness_bytes = {
@@ -117,13 +121,13 @@ def main():
                 os.path.join(run_directory, *logical_name.split("/")),
                 "rb").read()
             for logical_name, _kind, _digest in
-            COVERAGE._witness_reference_rows(coverage_claim)
+            COVERAGE.witness_reference_rows(coverage_claim)
         }
         first_witness = next(iter(witness_bytes))
         noncanonical_witnesses = dict(witness_bytes)
         noncanonical_witnesses[first_witness] += b"\n"
         try:
-            COVERAGE.build_scalar_fusion_coverage_candidate(
+            COVERAGE.build_candidate(
                 request, proposal_references, coverage_claim,
                 noncanonical_witnesses)
         except (TypeError, ValueError):
@@ -131,14 +135,15 @@ def main():
         else:
             raise AssertionError(
                 "scalar C8 accepted noncanonical exact witness bytes")
-        candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+        candidate = COVERAGE.build_candidate(
             request, proposal_references, coverage_claim, witness_bytes)
         candidate_raw = CI.canonical_bytes(candidate)
         (_implementation, _implementation_raw, _implementation_reference,
          _component_closure, implementation_snapshot) = (
             COVERAGE._implementation_snapshot())
-        scientific_environment = COVERAGE._scrubbed_environment(
-            environment, implementation_snapshot)
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+            environment, registry_raw=implementation_snapshot[
+                "prototype/theory_boundary_registry.json"])
         runtime = RUNTIME.observe(
             scientific_environment,
             observation_context=(
@@ -149,7 +154,7 @@ def main():
             domain_raw, candidate_raw, proposal_raw, witness_bytes, runtime,
             implementation_snapshot=implementation_snapshot,
             environment=scientific_environment)
-        COVERAGE.validate_scalar_fusion_coverage_kernel(
+        COVERAGE.validate_kernel(
             kernel, "main_slice_plus_empty_pivot_strata")
         if kernel["outcome"] != "PROVED":
             raise AssertionError(

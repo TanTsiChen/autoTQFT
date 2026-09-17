@@ -6,21 +6,33 @@
 
 ## Mission
 
-Discover candidate TQFTs, verify or refute precise consistency claims, generate
-exact topological data, seek lattice realizations, and preserve all results in
-a growing, queryable and human-readable scientific knowledge base.
+Automate a complete propose-and-verify research loop for topological phases:
+propose and exactly verify categories; for a given category with the required
+typed TQFT interpretation, propose lattice models; and use verifiable
+finite-size numerics to support, exclude within a stated scope, or leave
+unresolved their proposed low-energy realization. Numerical characterization
+must also be usable on a specified model without a target comparison.
 
-The framework's aim is to **produce this knowledge base autonomously** and to
-carry every result to the **highest verification level it can reach** for its
-kind. There are exactly **two human gates**: rule evolution — humans review and
-release the rules (profiles, formal checkers, semantic crosswalks and evidence
-policies) once, and the machine then applies them to each candidate without a
-per-result human step — and **genesis**, the human review that ships the
-product database. LLMs may propose, critique and explain at either gate; they
-may also operate between gates as untrusted planners, proposers, or engineers.
-Frozen checkers and mechanical state transitions, never an LLM, issue the
-verdict. The rate-limiting resource is the released rule and checker library,
-not compute.
+The knowledge base preserves categories, models, observations, analyses,
+claims, failures, and feedback so that research is inspectable and can improve
+over successive attempts. Scientific yield includes supported realizations,
+informative exclusions, and mechanism knowledge. Reproduction, a new model,
+a new parameter region, and a new topological phase are distinct results.
+
+Each result carries the evidence appropriate to its proposition, with limits
+and unresolved obligations explicit. Humans confirm scientific rules and
+substantive design choices as development establishes concrete evidence;
+ordinary candidates are then processed under the confirmed rules without a
+new per-candidate approval. Scientific-rule release and product/database
+activation keep their existing separate review boundaries. LLMs may propose,
+critique, explain, and operate as untrusted planners or engineers; declared
+checkers and evidence procedures determine the resulting scientific claims.
+
+The target may guide proposal and test design. Desired answers must not enter
+acceptance as established facts or change its standards after observation.
+Theory and realization work can advance independently when the selected
+study's actual inputs are ready. Global classification, platform preferences,
+and particular construction methods are separately scoped research choices.
 
 Material proposals are outside the theory-and-lattice scope described by these
 principles and require a separately reviewed release scope.
@@ -356,19 +368,28 @@ as permanently out of scope. “Intractable” may describe a demonstrated
 algorithmic frontier; it may not be inferred from one operational budget.
 Whole-set and database-completion claims require zero operational residual.
 
-The theory-side 8 GiB reference profile is a development diagnostic, not an
-optimization objective, release target, or validation target. Its purpose is
-to make avoidable waste visible. Memory pressure can reveal representation and
-object-lifetime problems, but more importantly it can expose poor algorithmic
-time/space complexity, repeated work, explosive branching, and uncontrolled
-worker growth. The response is to review the algorithm and its complete
-resource behavior, not to optimize toward an 8 GiB score or trade substantial
-time for a small memory saving. Once the theory rules and algorithms are frozen
-and the project enters the final clean-room regeneration and
-external-database validation phase, the default is to relax or disable that
-envelope and use the resources needed to complete the strict validation
-promptly. Telemetry and host-safety controls remain; memory tuning must not
-delay final validation unless it protects correctness or machine stability.
+The theory-side 8 GiB toy-machine profile is a preferred lightweight diagnostic,
+not a scientific acceptance, release, or automatic stopping constraint. The
+current development design budget is approximately 32 GB for a complete heavy
+task, including its workers. This is the main engineering constraint, with
+small controlled overruns allowed when measured host headroom supports them;
+it is not permission for unbounded memory growth or a kill-at-one-byte-over rule.
+Concurrent tasks must also fit the actual host with operating-system and
+development headroom. Exact units and any separate safety stop belong in the
+[run budget](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+
+Within the current memory budget, time complexity and complete-path elapsed
+time take priority over reducing space use. Prefer mathematical reductions
+and eliminating repeated work; accept measured space-for-time improvements
+without weakening exactness, completeness or maintainability. Space complexity
+still matters when growth threatens that budget or machine stability. Do not
+trade substantial time or add frameworks merely to satisfy the toy profile.
+This distinction applies during
+development, not only final validation. Earlier experiments retain their
+measured results and original benchmark outcomes, but those smaller targets
+do not veto a scientifically qualified next run under the current budget.
+Telemetry, meaningful internal progress and host safety remain mandatory;
+neither a budget overrun nor a resource stop is a mathematical refutation.
 
 Operational watchdogs must have an explicit disabled state. Positive limits are
 host-protection and diagnostic choices, not theorem parameters. Proposer-only

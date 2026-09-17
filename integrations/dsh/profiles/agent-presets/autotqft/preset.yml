@@ -1,0 +1,3 @@
+name: autoTQFT proposer
+description: Untrusted proposer over the autotqft_* program tools with skills and todo; no shell, filesystem, web, or delegation.
+order: 0

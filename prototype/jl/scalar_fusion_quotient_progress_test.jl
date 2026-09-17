@@ -1,10 +1,12 @@
 #!/usr/bin/env julia
 
 using Test
-using SHA
 import Nemo
 
-include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
+include(joinpath(@__DIR__, "scientific_scalar_quotient_driver.jl"))
+module Proposal
+    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
+end
 
 @testset "scalar fusion quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
@@ -37,13 +39,16 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
     @test baseline["replayed"] === true
     @test broken_calls[] > 0
 
-    baseline_raw =
-        ScientificExactVerifierProgress.CanonicalIdentity.canonical_bytes(
-            baseline)
-    # Fixed against the parent implementation before progress was introduced.
-    @test bytes2hex(sha256(baseline_raw)) ==
-        "f9da06562a470e2ac2026bd718f01e871f0f98a08c7488fc4285fd3ad9a1a932"
-    @test length(baseline_raw) == 204
+    # Compare the whole mathematical result, not an opaque historical digest.
+    @test baseline == Dict(
+        "replayed" => true,
+        "checks" => Dict(
+            "complete_f_key_universe" => true,
+            "binding_gauge_classes" => true,
+            "binding_edge_cardinality" => true,
+            "edge_partition_exhaustive" => true,
+            "all_memberships_exact" => true,
+            "binding_orbits" => true))
 
     phases = Set(event.phase for event in events)
     @test Set([
@@ -116,8 +121,8 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
             "route" => "exact_aut_gauge_orbits",
             "membership_witnesses" => classified["membership_witnesses"])
         body = Dict{String,Any}(
-            "authority" => CANDIDATE_AUTHORITY,
-            "quotient_ruleset" => RULESET,
+            "authority" => FUSION.authority,
+            "quotient_ruleset" => FUSION.ruleset,
             "scientific_verdict" => "NONE",
             "solution_family_exhaustion_authority" => false,
             "exact_equivalence_authority" => false,
@@ -129,7 +134,7 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
             "proposal_bindings" => [Dict("solver_index" => 1)],
             "quotient_claim" => claim)
         candidate = Dict{String,Any}(
-            "schema" => CANDIDATE_SCHEMA,
+            "schema" => FUSION.candidate_schema,
             "canonicalizer" => "autotqft-exact-json@v1",
             "digest_algorithm" => "sha256",
             "candidate_id" => "focused-progress-candidate",
@@ -143,6 +148,11 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
             domain_path, candidate_path, proposal_root;
             progress=event -> push!(driver_events, event))
         @test full["outcome"] == "PROVED"
+        @test full["schema"] == FUSION.schema
+        @test full["scope"] == FUSION.scope
+        @test all(full[field] === false for field in FUSION.unrecomputed)
+        @test_throws ErrorException _strict_candidate(
+            BRAIDING, candidate_path)
         domain_events = [
             event for event in driver_events
             if event.phase == "COORDINATE_DOMAIN_RECONSTRUCTION"]
@@ -157,8 +167,39 @@ include(joinpath(@__DIR__, "scientific_scalar_fusion_quotient_driver.jl"))
         @test all(event.total == 1 for event in proposal_events)
         replay_quotient(
             domain_path, candidate_path, proposal_root;
-            progress=_progress_callback())
+            progress=_progress_callback(FUSION))
+        proposed = Proposal.propose("fusion",domain_path,proposal_root,1)
+        @test proposed["quotient_claim"] == merge(claim,Dict(
+            "certified"=>true,"equivalence"=>FUSION.ruleset))
+        @test proposed["scientific_verdict"] == "NONE"
+        @test all(proposed[k] === false for k in (
+            "exact_equivalence_authority","global_quotient_authority",
+            "category_identity_authority","writer_authority","product_authority"))
+        second_path = joinpath(proposal_root,"proposal-000002.json")
+        other = deepcopy(proposal)
+        other["F"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in fkeys)
+        open(io->JSON.print(io,other),second_path,"w")
+        full_family = Proposal.propose("fusion",domain_path,proposal_root,2)
+        @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+        candidate["body"]["proposal_bindings"] = [Dict("solver_index"=>i) for i in 1:2]
+        candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] == "PROVED"
+        pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] != "PROVED"
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,1)
+        empty!(other["F"])
+        open(io->JSON.print(io,other),second_path,"w")
+        @test Proposal.propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
+        open(io->JSON.print(io,proposal),second_path,"w")
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,2)
     end
 end
+
+@test_throws ErrorException main(String[])
+@test_throws ErrorException main(["unknown", "candidate", "pairs", "runtime", "output"])
+@test_throws ErrorException main(["fusion", "candidate", "pairs", "runtime", "output"])
+@test_throws ErrorException main(["braiding", "domain", "candidate", "pairs", "runtime", "output"])
 
 println("scalar_fusion_quotient_progress_test: PASS")

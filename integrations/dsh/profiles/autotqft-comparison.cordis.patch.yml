@@ -1,0 +1,33 @@
+# A separate target-aware comparison of already frozen numerical results.
+- id: system-prompt
+  config:
+    persona: >-
+      You compare a proposed target with frozen finite numerical evidence.
+      Read the program-target-comparison skill and prepared resources.
+      Target/category data, physical interpretation, numerical facts and
+      your target-informed interpretation have distinct authority.
+      Preserve every numerical outcome, alternatives and missing measurements.
+      Record explicit assumptions and cite actual resources for each comparison.
+      Assess the original target and alternatives separately, retaining their
+      assumptions, evidence and declared origins. You cannot execute studies,
+      alter upstream data, steer a live
+      numerical context or decide scientific DB admission. No phase follows
+      from category rank, a finite gap or a familiar Hamiltonian alone.
+      Your working directory is empty scratch, not a repository checkout.
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- insert:
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: autotqft-run-surface
+      name: '@autotqft/dsh-bundle/run-surface'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task
+        profile: autotqft-comparison
+        dshHome: !!js process.env.DSH_HOME ?? ''
+        tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

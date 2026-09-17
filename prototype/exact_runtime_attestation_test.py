@@ -1,13 +1,17 @@
 """Focused portability and fail-closed tests for exact runtime evidence."""
 
 import copy
+import hashlib
 import json
 import math
 import os
 import shutil
 import tempfile
+from unittest.mock import patch
 
-import exact_runtime_attestation as RUNTIME
+import jsonschema
+
+from autotqft.backends import exact_runtime as RUNTIME
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,21 +21,69 @@ REPO = os.path.dirname(HERE)
 def _must_fail(action):
     try:
         action()
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, jsonschema.ValidationError):
         return
     raise AssertionError("invalid exact-runtime evidence was accepted")
 
 
 def _rehash(attestation):
-    attestation["attestation_id"] = RUNTIME._attestation_id(
-        attestation["observation_context"], attestation["body"])
+    attestation["attestation_id"] = RUNTIME.bind_observation(
+        attestation["body"], attestation["observation_context"])["attestation_id"]
     return attestation
+
+
+def independent_c7_controls(environment, replay, python_exact):
+    context = RUNTIME.INDEPENDENT_C7_CONTEXT
+    observed = RUNTIME.observe(environment, observation_context=context, repo=REPO)
+    RUNTIME.validate_live(observed, expected_context=context, repo=REPO)
+    assert observed["schema"] == RUNTIME.INDEPENDENT_C7_SCHEMA
+    assert observed["observation_context"] == context
+    assert observed["attestation_id"].startswith("exact-runtime-attestation-v3-sha256:")
+    assert observed["body"] == replay["body"]
+    assert observed == RUNTIME.bind_observation(replay["body"], context)
+    assert observed["attestation_id"] != replay["attestation_id"]
+    # Neither the default v1 reader nor an explicitly C7 reader widens its scope.
+    _must_fail(lambda: RUNTIME.validate_recorded(observed))
+    _must_fail(lambda: RUNTIME.validate_live(observed, repo=REPO))
+    _must_fail(lambda: RUNTIME.validate_recorded(replay, expected_context=context))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True, observation_context=context))
+    wrong_engine = RUNTIME.bind_observation(python_exact["body"], context)
+    _must_fail(lambda: RUNTIME.validate_recorded(wrong_engine, expected_context=context))
+    wrong_context = copy.deepcopy(observed)
+    wrong_context["observation_context"] = replay["observation_context"]
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(wrong_context), expected_context=context))
+    _must_fail(lambda: RUNTIME.observe(environment, observation_context="unsupported", repo=REPO))
+    changed = copy.deepcopy(observed)
+    changed["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    _must_fail(lambda: RUNTIME.validate_recorded(changed, expected_context=context))
+    _rehash(changed)
+    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
+         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+        assert RUNTIME.validate_recorded(changed, expected_context=context, repo=object()) is changed
+    _must_fail(lambda: RUNTIME.validate_live(changed, expected_context=context, repo=REPO))
+    # The original complete v1 body checks still apply inside the C7 envelope.
+    for location, replacement in (
+            (("julia_runtime", "version"), "9.9.9"),
+            (("thread_environment", "julia_threads"), None),
+            (("resource_controls", "wall_time_seconds"), "0"),
+            (("platform", "word_size_bits"), "64")):
+        malformed = copy.deepcopy(observed)
+        row = malformed["body"]
+        for key in location[:-1]:
+            row = row[key]
+        row[location[-1]] = replacement
+        _must_fail(lambda: RUNTIME.validate_recorded(_rehash(malformed), expected_context=context))
+    encoded = json.dumps(observed, sort_keys=True)
+    for physical_path in (REPO, environment["JULIA_BIN"], environment["JULIA_VERIFY_PROJECT"]):
+        assert physical_path not in encoded
 
 
 def main():
     environment = dict(os.environ)
+    plain_environment = dict(environment)
+    plain_environment.pop("JULIA_SYSIMAGE", None)
     solver = RUNTIME.observe(
-        environment,
+        plain_environment,
         observation_context="first_positive_solver_process",
         repo=REPO)
     replay = RUNTIME.observe(
@@ -98,13 +150,60 @@ def main():
     assert solver["attestation_id"] != replay["attestation_id"]
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
+    # The selected primary uses Python arithmetic without an installed Julia.
+    with patch.object(RUNTIME.subprocess, "run", side_effect=AssertionError("unused Julia probe")), \
+         patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("unused Julia pin")):
+        python_exact = RUNTIME.observe({}, repo=object(), python_exact=True)
+        RUNTIME.validate_live(python_exact, repo=object())
+        python_child = RUNTIME.observe({}, repo=object(), python_exact=True,
+            observation_context="braided_child_from_fusion_parent_process")
+        RUNTIME.validate_live(python_child, repo=object())
+        RUNTIME.validate_recorded(python_child, repo=object())
+        assert python_child["body"] == python_exact["body"]
+        assert python_child["attestation_id"] != python_exact["attestation_id"]
+    assert all(python_exact["body"][key] is None for key in (
+        "julia_runtime", "oscar_environment", "singular_runtime"))
+    assert python_exact["body"]["thread_environment"]["julia_threads"] is None
+    assert python_exact["body"]["python_runtime"] == RUNTIME._python_runtime(exact=True)
+    RUNTIME.validate_recorded(python_exact, repo=REPO)
+    independent_c7_controls(environment, replay, python_exact)
+    # Original mixed Python/native observations remain readable, not reminted.
+    original_mixed = copy.deepcopy(solver)
+    original_mixed["body"]["python_runtime"] = RUNTIME._python_runtime(exact=True)
+    RUNTIME.validate_recorded(_rehash(original_mixed), repo=object())
+    for key in ("julia_runtime", "oscar_environment", "singular_runtime"):
+        for original, replacement in ((solver, None), (python_exact, solver["body"][key])):
+            inconsistent = copy.deepcopy(original)
+            inconsistent["body"][key] = replacement
+            _must_fail(lambda: RUNTIME.validate_recorded(_rehash(inconsistent)))
+    for original, threads in ((solver, None), (python_exact, 1)):
+        inconsistent = copy.deepcopy(original)
+        inconsistent["body"]["thread_environment"]["julia_threads"] = threads
+        _must_fail(lambda: RUNTIME.validate_recorded(_rehash(inconsistent)))
+    missing_packages = copy.deepcopy(python_exact)
+    del missing_packages["body"]["python_runtime"]["exact_packages"]
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(missing_packages)))
+    unsupported = RUNTIME.bind_observation(python_exact["body"], "single_closed_presentation_independent_c6_process")
+    _must_fail(lambda: RUNTIME.validate_recorded(unsupported))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True,
+        observation_context="first_positive_solver_process"))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True, operational_timeout_seconds=1))
+    unsupported = copy.deepcopy(python_exact)
+    unsupported["body"]["resource_controls"]["wall_time_seconds"] = "1"
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(unsupported)))
+    _must_fail(lambda: RUNTIME.observe({}))  # Missing native runtime is not a Python selection.
+    other_packages = copy.deepcopy(python_exact)
+    other_packages["body"]["python_runtime"]["exact_packages"]["sympy"] = "99.0.1"
+    _rehash(other_packages)
+    RUNTIME.validate_recorded(other_packages, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(other_packages, repo=REPO))
     assert solver["attestation_id"] != braided_child["attestation_id"]
     assert solver["attestation_id"] != scalar_coverage["attestation_id"]
     assert solver["attestation_id"] != braiding_coverage["attestation_id"]
     assert solver["attestation_id"] != scalar_quotient["attestation_id"]
     assert solver["attestation_id"] != braiding_quotient["attestation_id"]
-    assert RUNTIME.canonical_digest(solver) != (
-        RUNTIME.canonical_digest(replay))
+    assert hashlib.sha256(RUNTIME.CI.canonical_bytes(solver)).digest() != (
+        hashlib.sha256(RUNTIME.CI.canonical_bytes(replay)).digest())
 
     # Persisted evidence contains stable logical identity and hashes, never
     # machine-local executable/project/depot paths.
@@ -119,15 +218,37 @@ def main():
     stale_manifest["body"]["oscar_environment"][
         "manifest_toml_sha256"] = "0" * 64
     _rehash(stale_manifest)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_manifest, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_manifest, repo=REPO))
 
     stale_package = copy.deepcopy(solver)
     stale_package["body"]["oscar_environment"]["package_versions"][
         "Nemo"] = {"manifest": "9.9.9", "runtime": "9.9.9"}
     _rehash(stale_package)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_package, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_package, repo=REPO))
+
+    # Completed provenance is portable; it neither opens today's pins nor
+    # grants fresh-execution authority. Integrity and internal agreement remain.
+    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
+         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+        assert RUNTIME.validate_recorded(solver, repo=object()) is solver
+        assert RUNTIME.validate_recorded(python_exact, repo=object()) is python_exact
+    for location in (("julia_runtime", "version"),
+                     ("oscar_environment", "package_versions", "Nemo", "runtime"),
+                     ("singular_runtime", "julia_package_version")):
+        inconsistent = copy.deepcopy(solver)
+        row = inconsistent["body"]
+        for key in location[:-1]:
+            row = row[key]
+        row[location[-1]] = "9.9.9"
+        _rehash(inconsistent)
+        _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+    changed_bytes = copy.deepcopy(solver)
+    changed_bytes["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    _must_fail(lambda: RUNTIME.validate_recorded(changed_bytes))
 
     zero_timeout = copy.deepcopy(solver)
     zero_timeout["body"]["resource_controls"][
@@ -144,6 +265,18 @@ def main():
     _rehash(other_python)
     RUNTIME.validate_recorded(other_python, repo=REPO)
     _must_fail(lambda: RUNTIME.validate_live(other_python, repo=REPO))
+    _must_fail(lambda: RUNTIME.validate_live(
+        solver, repo=REPO, expected_context="archived_proposal_batch_primary_process"))
+    _must_fail(lambda: RUNTIME.validate_recorded(solver, repo=REPO, required_keys=[]))
+    shared = [RUNTIME.bind_observation(solver["body"], context) for context in (
+        "archived_proposal_batch_primary_process", "archived_proposal_batch_braided_child_process")]
+    assert shared[0]["body"] == shared[1]["body"] == solver["body"]
+    assert shared[0]["attestation_id"] != shared[1]["attestation_id"]
+    for document in shared:
+        RUNTIME.validate_live(document, repo=REPO, expected_context=document["observation_context"])
+    shared[0]["body"]["python_runtime"]["version"] = "3.99.1"
+    assert shared[1]["body"] == solver["body"]
+    _must_fail(lambda: RUNTIME.validate_recorded(shared[0], repo=REPO))
 
     for invalid_timeout in (
             True, False, 0, -1, math.nan, math.inf, -math.inf, "1"):
@@ -177,7 +310,7 @@ def main():
 
     print(
         "exact_runtime_attestation_test: live/recorded split, pinned-kernel "
-        "consistency, path-free portability, resource controls, and "
+        "consistency, explicit independent-C7 context, path-free portability, resource controls, and "
         "byte-identical external project acceptance pass")
 
 

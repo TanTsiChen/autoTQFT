@@ -23,36 +23,35 @@ function _nonzero_row_hnf(matrix::Nemo.ZZMatrix)
     )
 end
 
-function _is_row_hnf(basis::Nemo.ZZMatrix)
-    previous_pivot = 0
+"""Every pivot of a row-Hermite basis equals 1.
+
+In row-Hermite form the entries above a pivot lie in `[0, pivot)`, so when
+every pivot is 1 the basis restricted to its pivot columns is exactly the
+identity matrix.  Any integer vector in the rational row span then has
+coefficients equal to its own pivot coordinates, hence integer coefficients,
+hence lies in the row lattice: the lattice is saturated.  This is the exact
+saturation proof used before the Smith form, which remains the decision for
+a basis with a pivot above 1.
+"""
+function _row_hnf_pivots_all_one(basis::Nemo.ZZMatrix)
     for row in 1:Nemo.nrows(basis)
         pivot = findfirst(
             column -> !iszero(basis[row, column]),
             1:Nemo.ncols(basis))
         pivot === nothing && return false
-        pivot > previous_pivot || return false
-        pivot_value = basis[row, pivot]
-        pivot_value > 0 || return false
-        all(
-            iszero(basis[lower, pivot])
-            for lower in (row + 1):Nemo.nrows(basis)) ||
-            return false
-        all(
-            0 <= basis[upper, pivot] < pivot_value
-            for upper in 1:(row - 1)) ||
-            return false
-        previous_pivot = pivot
+        isone(basis[row, pivot]) || return false
     end
     true
 end
 
-"""Validate the unique saturated row-Hermite basis of the integer left kernel.
+function _is_row_hnf(basis::Nemo.ZZMatrix)
+    # FLINT permits trailing zero rows in HNF; a basis must have none.
+    Nemo.is_hnf(basis) && (Nemo.nrows(basis) == 0 || any(
+        !iszero(basis[Nemo.nrows(basis), column])
+        for column in 1:Nemo.ncols(basis)))
+end
 
-Containment, the full rational nullity, and saturation prove that the supplied
-row lattice is exactly ``{ell in Z^rows(M) : ell*M = 0}``, not a finite-index
-sublattice.  The explicit row-Hermite conditions then prove canonicality.
-"""
-function validate_canonical_saturated_left_kernel(
+function _validate_canonical_left_kernel_shape(
         exponent_matrix::Nemo.ZZMatrix,
         basis::Nemo.ZZMatrix)
     support_size = Nemo.nrows(exponent_matrix)
@@ -73,12 +72,28 @@ function validate_canonical_saturated_left_kernel(
         error(
             "gauge-character basis does not annihilate " *
             "the exponent matrix")
-    Nemo.rank(basis) == expected_rank ||
-        error("gauge-character basis rows are dependent")
+    # Nonzero HNF rows have strictly increasing nonzero pivots. Their pivot
+    # columns form an upper-triangular matrix with nonzero diagonal, proving
+    # full row rank without a second exact rank computation.
+    basis
+end
+
+"""Validate the unique saturated row-Hermite basis of the integer left kernel.
+
+Containment, the full rational nullity, and saturation prove that the supplied
+row lattice is exactly ``{ell in Z^rows(M) : ell*M = 0}``, not a finite-index
+sublattice.  The explicit row-Hermite conditions then prove canonicality.
+"""
+function validate_canonical_saturated_left_kernel(
+        exponent_matrix::Nemo.ZZMatrix,
+        basis::Nemo.ZZMatrix)
+    _validate_canonical_left_kernel_shape(exponent_matrix, basis)
+    isempty(basis) && return basis
+    _row_hnf_pivots_all_one(basis) && return basis
     smith = Nemo.snf(basis)
     all(
         abs(smith[index, index]) == 1
-        for index in 1:expected_rank) ||
+        for index in 1:Nemo.nrows(basis)) ||
         error(
             "gauge-character basis spans a nonsaturated sublattice")
     basis
@@ -95,12 +110,18 @@ function canonicalize_saturated_left_kernel(
         exponent_matrix, canonical)
 end
 
-"""Compute the canonical saturated integer left kernel with exact replay."""
+"""Compute the canonical saturated integer left kernel from the PID basis."""
 function canonical_saturated_left_kernel(
         exponent_matrix::Nemo.ZZMatrix)
+    # Over the PID ZZ, Nemo.kernel returns a basis of the integer kernel, not
+    # a finite-index spanning set. Row-Hermite canonicalization applies only
+    # unimodular basis changes, so the result remains saturated. Keep the
+    # complete SNF-based validator above for arbitrary supplied bases and
+    # independent replay; do not recompute that certificate immediately after
+    # the pinned producer established saturation by construction.
     candidate = Nemo.kernel(exponent_matrix; side = :left)
-    canonicalize_saturated_left_kernel(
-        exponent_matrix, candidate)
+    canonical = _nonzero_row_hnf(candidate)
+    _validate_canonical_left_kernel_shape(exponent_matrix, canonical)
 end
 
 end

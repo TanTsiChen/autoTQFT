@@ -1,14 +1,38 @@
 # autoTQFT
 
-autoTQFT is a research codebase for exact, evidence-backed discovery and
-classification of fusion and braided fusion categories, with TQFT and
-realization layers built only on top of verified categorical data.
+autoTQFT aims to automate propose-and-verify research for topological phases:
+search for and exactly verify categories, propose lattice models for a given
+typed TQFT target, and assess their low-energy realization using verifiable
+finite-size numerical evidence. Results feed subsequent proposals and tests.
+The eventual knowledge base connects theory and numerics to experimental
+predictions and evidence, preserving the distinct requirements of real
+materials and quantum simulators.
 
 The repository is in rapid scientific development. It is not a production
 category database, and no search miss, proposal, partial associator, numerical
 fit, or running computation is a released mathematical claim.
 
 ## Scientific mainline
+
+The scientific objective spans category search, model proposal, numerical
+characterization, and evidence assessment. A suitable verified target can
+support a realization study while category development continues. Concrete
+realization designs are confirmed incrementally. The integration work connects
+verified category inputs, model proposal and staged numerical evidence through
+the released human- and AI-readable lattice contract. Known categories can
+exercise the full design; new-category discovery is a separate scientific
+result. Coupled-wire,
+continuum model, and action outputs remain within the broader
+[scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
+See the [realization design](docs/design/realization-protocol.md).
+
+The [first executable lattice contract](docs/design/lattice-model-v2-release.md)
+provides `lattice-model@v2`, mechanical validation, independent and unified
+interpretation, reviewed examples and the numerical handoff. It defines the
+physical operator; category predictions and study protocols remain separate.
+The [category input exporter](docs/design/category-proposal-input.md) supplies
+complete retained data and provenance for proposal development through public
+theory readers, with physical TQFT interpretation explicitly separate.
 
 The current theory loop is:
 
@@ -20,14 +44,23 @@ method-labelled untrusted proposal
   -> retained result and claim-selected evidence
 ```
 
-Category and symmetry coordinates are both scientific search lanes. LLM,
+The bounded-enumeration/coverage lane and the symmetry/structured-construction
+lane are both scientific search coordinates. “Category” names their common
+output, not just enumeration. Existing `category_coordinate` artifact tags
+retain their historical meaning; no artifact rename is implied. LLM,
 deterministic, GAP-backed, literature-informed, and human proposals are
 replaceable methods inside those lanes; none is a validity authority. The
 first rapid-search implementation prioritizes LLM-compatible symmetry
 parameters because they can be completed cheaply to full exact category data.
-Only complete verifier-positive categories reach retention.
+Only complete verifier-positive categories count as positive scientific
+outputs. Proposal/failure records and incomplete attempts remain separately
+labelled diagnostic evidence, never category results.
 
-The live implementation is deliberately small and stage-shaped:
+External source assertions also support [targeted exact validation](sources/README.md#targeted-fp-scientific-comparison)
+without category enumeration. Such field-level proofs and counterexamples
+test the mathematics but do not substitute for complete category data.
+
+The live scalar theory implementation is stage-shaped:
 
 | Stage | Current owner |
 | --- | --- |
@@ -42,8 +75,17 @@ The flat `prototype/` tree is not the current production namespace. Its
 remaining claim-scoped and historical sources are transitional repository
 debt, retained only until whole-consumer source/artifact review either names a
 continuing scientific role or permits physical removal. Lifecycle entries in
-`scripts/source_lifecycle_inventory.csv` prevent silent live use; they are not
-by themselves retention or refactor-completion evidence.
+`scripts/source_lifecycle_inventory.csv` cover every executable source. Its
+enforced scientific-package/kernel boundaries and remaining operational gaps
+are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
+classification is not retention or refactor-completion evidence. Scalar and
+matrix verification now share execution and receipt reopening. The public
+cyclic matrix consumer additionally joins complete supplied sources, N/F and
+scoped source identity; this does not provide unrestricted matrix GL identity
+or finish physical contraction of the legacy corpus. It replaces the old
+Z5-specific fresh verification producer. Fresh C7 pairs also use the general
+executor and existing partition/archive owner directly; completed Z5 archives
+retain their read-only historical consumers.
 
 ## Current position
 
@@ -52,6 +94,37 @@ vertical, unresolved scientific claims, and retained long computations.
 [docs/ROADMAP.md](docs/ROADMAP.md) alone owns the ordered remaining work and
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
+
+The [first theory developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+records bounded local M3 readiness for the complete scalar braided reference
+chain, with selected independent evidence and actual receiving checks. This is
+not remote publication, production activation, novelty or refactor completion.
+
+The original cold Z14 chain and the selected C2 source now have complete
+exact N/F, verification, scoped source-orbit identity and retained evidence;
+neither establishes braiding, general-GL equivalence or novelty. The
+[complete-path report](docs/reports/unit-normalization-and-complete-cold-follow-through-2026-09-07.md)
+records the original cold comparison; [status](STATUS.md) owns the subsequent
+C2 result. For R4_005, the ordinary original-N solver returns three complete
+verifier-positive N/F presentations through reversible quotient-unit reduction;
+independent replay also closes the six omitted gauge charts. The ordinary
+public coverage/quotient join proves three fusion-equivalence classes for
+this selected ring. Its six complete N/F/R follow-ups now also have per-parent
+R coverage and a six-class joint quotient. The full ten-original-input
+multiplicity-free R4 join is also closed at its declared scope. Unrestricted
+rank-four classification, physical refinements and whole-repository
+contraction remain open.
+
+The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
+resolves the remaining four representative Z14 source systems and contracts
+duplicate proof-handoff code. Exact source solutions are still upstream of
+complete categories; they do not confer category counts or novelty.
+
+The integrated [DeepSeek Harness surface](integrations/dsh/README.md) retains
+the tools-on proposal arm, program interfaces and rank-16 stacking evidence.
+It uses the same scientific owners. The standalone zero-tool S1 arm remains
+an independent control with development-local and release-API transports;
+host and transport changes confer no mathematical authority.
 
 ## Trust and completeness
 
@@ -83,8 +156,10 @@ are never rewritten under attempt-resume policy.
 The decisions governing the current search and repository shape are
 [ADR 0051](docs/decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md),
 [ADR 0052](docs/decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md),
-and
-[ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md).
+[ADR 0053](docs/decisions/0053-scientific-mainline-repository-contraction.md),
+the [S1 transport decision](docs/decisions/0054-development-local-and-release-api-s1-transports.md),
+[DSH host decision](docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+and [realization decision](docs/decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
 
 ## Local checks
 

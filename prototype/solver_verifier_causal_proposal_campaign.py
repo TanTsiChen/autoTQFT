@@ -9,6 +9,7 @@ release, writer, or product authority.
 
 import hashlib
 import os
+from pathlib import PurePosixPath
 import queue
 import re
 import shutil
@@ -17,9 +18,10 @@ import tempfile
 import threading
 import time
 
-import canonical_identity as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.evidence import exact_json as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 
 
 COMMAND_SCHEMA = (
@@ -32,24 +34,24 @@ PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
 _DRIVER_RELATIVE = (
-    "prototype/jl/scientific_scalar_category_proposal_campaign_driver.jl")
-_PROPOSAL_DRIVER_RELATIVE = (
     "prototype/jl/scientific_scalar_category_proposal_driver.jl")
 _CONTROLLER_SNAPSHOT_FILES = (
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/singular_native_protocol_telemetry.py",
-    "prototype/solver_verifier_proposal_adapters_v2_candidate.py",
+    "prototype/solver_verifier_proposal_adapters.py",
     "prototype/autotqft/__init__.py",
     "prototype/autotqft/backends/__init__.py",
     "prototype/autotqft/backends/julia_process.py",
 )
 _SNAPSHOT_FILES = (
     _DRIVER_RELATIVE,
-    _PROPOSAL_DRIVER_RELATIVE,
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/SparsePoly.jl",
     "prototype/jl/src/Presolve.jl",
     "prototype/jl/src/MSolveEngine.jl",
@@ -175,8 +177,13 @@ def _singular_native_progress_payload(
     return message, observation
 
 
-def validate_snapshot_manifest(document):
-    """Validate the exact process-local implementation snapshot descriptor."""
+def validate_snapshot_manifest(document, *, expected_components=None):
+    """Check recorded content, optionally enforcing a new producer's inventory.
+
+    A historical descriptor is not a current-source or execution capability.
+    Its immutable names must not be compared with today's repository layout.
+    New sessions explicitly supply their complete current component inventory.
+    """
     required = {
         "schema", "session_profile", "session_nonce", "session_id",
         "implementation_snapshot_sha256", "components",
@@ -204,7 +211,12 @@ def validate_snapshot_manifest(document):
         if (
                 not isinstance(row, dict) or
                 set(row) != {"logical_name", "byte_count", "sha256"} or
-                row.get("logical_name") not in _SESSION_COMPONENT_FILES or
+                not isinstance(row.get("logical_name"), str) or
+                not row["logical_name"] or
+                "\\" in row["logical_name"] or
+                PurePosixPath(row["logical_name"]).is_absolute() or
+                PurePosixPath(row["logical_name"]).as_posix() != row["logical_name"] or
+                any(part in {".", ".."} for part in row["logical_name"].split("/")) or
                 isinstance(row.get("byte_count"), bool) or
                 not isinstance(row.get("byte_count"), int) or
                 row["byte_count"] < 0 or
@@ -215,7 +227,8 @@ def validate_snapshot_manifest(document):
         rows.append([
             row["logical_name"], row["byte_count"], row["sha256"]])
     if (
-            [row[0] for row in rows] != list(_SESSION_COMPONENT_FILES) or
+            (expected_components is not None and
+             [row[0] for row in rows] != list(expected_components)) or
             len({row[0] for row in rows}) != len(rows)):
         raise CausalProposalCampaignRejected(
             "persistent proposer snapshot component inventory changed")
@@ -293,6 +306,7 @@ class CausalProposalCampaignSession:
 
     def __init__(self, *, session_nonce, environment=None):
         self._process = None
+        self._stderr_reader = None
         self._temporary = None
         self._closed = False
         self._poisoned = False
@@ -371,10 +385,11 @@ class CausalProposalCampaignSession:
                 "writer_authority": False,
                 "product_authority": False,
             }
-            validate_snapshot_manifest(self._snapshot_manifest)
+            validate_snapshot_manifest(
+                self._snapshot_manifest, expected_components=_SESSION_COMPONENT_FILES)
             self._snapshot_manifest_raw = CI.canonical_bytes(
                 self._snapshot_manifest)
-            self._environment = ADAPTER._scrubbed_environment(environment)
+            self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-causal-proposal-campaign-")
             self._root = os.path.realpath(self._temporary.name)
@@ -389,8 +404,13 @@ class CausalProposalCampaignSession:
             started = time.perf_counter_ns()
             self._process = _launch_worker(
                 ADAPTER._category_driver_command(
-                    self._environment, driver, self._root),
+                    self._environment, driver, "--session", self._root),
                 environment=self._environment)
+            try:
+                self._stderr_reader = open(
+                    self._stderr_path, encoding="utf-8", errors="replace")
+            except OSError:
+                pass  # Optional display channel; raw worker logging remains.
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
             self._telemetry["worker_startup_elapsed_ns"] = (
@@ -526,314 +546,152 @@ class CausalProposalCampaignSession:
             self, expected, *, progress_observer=None,
             progress_context=None, first_event_ordinal=1,
             started_nanoseconds=None):
+        """Read one control response; native stderr has no protocol authority.
+
+        The bounded stdout reader is identical with or without an observer.
+        Native output is drained in chunks from the existing regular log:
+        neither an unterminated line nor a forged marker can swallow or create
+        a response. Only a bounded tail and counters survive a long native line.
+        """
         if self._process is None or self._process.stdout is None:
             raise CausalProposalCampaignUnavailable(
                 "persistent proposer worker has no response channel")
+        received = queue.Queue(maxsize=1)
+        control = self._process.stdout
 
-        # Startup, close, and scientific requests without an observer retain
-        # the original blocking protocol path.  A request with an operational
-        # sink uses one daemon reader so the controlling thread can report a
-        # long silent native call without changing the worker protocol.
-        if progress_context is None or progress_observer is None:
-            event_ordinal = first_event_ordinal
-            while True:
-                line = self._process.stdout.readline()
-                if line == "":
-                    raise CausalProposalCampaignUnavailable(
-                        "persistent proposer worker ended before its response")
-                value = line.rstrip("\n")
-                elapsed = (
-                    time.perf_counter_ns() - started_nanoseconds
-                    if started_nanoseconds is not None else 0)
-                if value == expected:
-                    if progress_context is not None:
-                        self._emit_progress(
-                            None,
-                            self._progress_event(
-                                event_kind="REQUEST_RESPONSE_RECEIVED",
-                                event_ordinal=event_ordinal,
-                                elapsed_nanoseconds=elapsed,
-                                message=None,
-                                **progress_context))
-                    return
-                self._telemetry["worker_protocol_log_line_count"] += 1
-                if progress_context is not None:
-                    self._emit_progress(
-                        None,
-                        self._progress_event(
-                            event_kind="WORKER_PROGRESS",
-                            event_ordinal=event_ordinal,
-                            elapsed_nanoseconds=elapsed,
-                            message=value,
-                            **progress_context))
-                    event_ordinal += 1
-
-        received = queue.Queue(maxsize=128)
-        partial_lock = threading.Lock()
-        partial_line = {
-            "character_count": 0,
-            "tail": "",
-            "new_basis_element_count": 0,
-            "zero_reduction_count": 0,
-            "postponed_reduction_count": 0,
-            "hilbert_criterion_count": 0,
-        }
-
-        def read_until_marker():
+        def read_response():
             try:
-                read_character = getattr(self._process.stdout, "read", None)
-                if callable(read_character):
-                    buffered = []
-                    line_truncated = False
-                    while True:
-                        character = read_character(1)
-                        if character == "":
-                            if line_truncated:
-                                with partial_lock:
-                                    completed = dict(partial_line)
-                                received.put((
-                                    "truncated_native_line", completed))
-                            elif buffered:
-                                received.put(("line", "".join(buffered)))
-                            received.put(("line", ""))
-                            return
-                        if character == "\n":
-                            line = None if line_truncated else \
-                                "".join(buffered) + "\n"
-                            buffered.clear()
-                            with partial_lock:
-                                completed = dict(partial_line)
-                                partial_line["character_count"] = 0
-                                partial_line["tail"] = ""
-                                partial_line["new_basis_element_count"] = 0
-                                partial_line["zero_reduction_count"] = 0
-                                partial_line["postponed_reduction_count"] = 0
-                                partial_line["hilbert_criterion_count"] = 0
-                            if line_truncated:
-                                received.put((
-                                    "truncated_native_line", completed))
-                            else:
-                                received.put(("line", line))
-                            line_truncated = False
-                            if line is not None and line.rstrip("\n") == expected:
-                                return
-                            continue
-                        if not line_truncated:
-                            if len(buffered) < \
-                                    _MAX_WORKER_PROTOCOL_LINE_CHARACTERS:
-                                buffered.append(character)
-                            else:
-                                # A native Singular protocol line can contain
-                                # millions of tokens before its newline.  The
-                                # rolling tail and counters below retain its
-                                # operational content without an unbounded
-                                # Python list or a giant terminal event.
-                                buffered.clear()
-                                line_truncated = True
-                        with partial_lock:
-                            partial_line["character_count"] += 1
-                            partial_line["tail"] = (
-                                partial_line["tail"] + character)[-512:]
-                            if character == "s":
-                                partial_line[
-                                    "new_basis_element_count"] += 1
-                            elif character == "-":
-                                partial_line["zero_reduction_count"] += 1
-                            elif character == ".":
-                                partial_line[
-                                    "postponed_reduction_count"] += 1
-                            elif character == "h":
-                                partial_line[
-                                    "hilbert_criterion_count"] += 1
-                while True:
-                    line = self._process.stdout.readline()
-                    received.put(("line", line))
-                    if line == "" or line.rstrip("\n") == expected:
-                        return
+                received.put((control.readline(1024), None))
             except Exception as exc:
-                received.put(("error", exc))
+                received.put((None, exc))
 
         reader = threading.Thread(
-            target=read_until_marker,
-            name="autotqft-proposer-protocol-reader",
+            target=read_response, name="autotqft-proposer-control-reader",
             daemon=True)
         reader.start()
         event_ordinal = first_event_ordinal
-        last_worker_message = None
-        last_worker_stage = None
-        reported_partial_count = 0
-        reported_native_counts = (0, 0, 0, 0)
         silent_since = time.perf_counter_ns()
-        while True:
-            now = time.perf_counter_ns()
-            elapsed = (
-                now - started_nanoseconds
-                if started_nanoseconds is not None else 0)
-            silence_interval = _progress_silence_interval_ns(elapsed)
-            wait_nanoseconds = max(
-                0, silence_interval - (now - silent_since))
-            if progress_observer is None:
-                kind, payload = received.get()
-            else:
-                try:
-                    kind, payload = received.get(
-                        timeout=wait_nanoseconds / _NS_PER_SECOND)
-                except queue.Empty:
-                    # ``poll() is None`` establishes only that the process has
-                    # not exited.  It does not claim mathematical progress, a
-                    # live solver queue, or eventual termination.
-                    worker_present = self._process.poll() is None
-                    if worker_present:
-                        now = time.perf_counter_ns()
-                        elapsed = (
-                            now - started_nanoseconds
-                            if started_nanoseconds is not None else 0)
-                        silence_seconds = (
-                            now - silent_since) // _NS_PER_SECOND
-                        message = (
-                            "worker process remains present; response pending "
-                            "after %d seconds without a protocol line" %
-                            silence_seconds)
-                        if last_worker_message is not None:
-                            message += "; last confirmed worker message: " + \
-                                last_worker_message
-                        with partial_lock:
-                            partial_count = partial_line["character_count"]
-                            partial_tail = partial_line["tail"]
-                            native_counts = (
-                                partial_line["new_basis_element_count"],
-                                partial_line["zero_reduction_count"],
-                                partial_line["postponed_reduction_count"],
-                                partial_line["hilbert_criterion_count"],
-                            )
-                        partial_delta = max(
-                            0, partial_count - reported_partial_count)
-                        if partial_delta:
-                            event_kind = "WORKER_NATIVE_PROTOCOL_PROGRESS"
-                            message, singular_native_observation = \
-                                _singular_native_progress_payload(
-                                    partial_count=partial_count,
-                                    partial_tail=partial_tail,
-                                    native_counts=native_counts,
-                                    reported_partial_count=
-                                        reported_partial_count,
-                                    reported_native_counts=
-                                        reported_native_counts,
-                                    last_worker_message=last_worker_message,
-                                    last_worker_stage=last_worker_stage,
-                                    line_completed=False)
-                            reported_partial_count = partial_count
-                            reported_native_counts = native_counts
-                        else:
-                            event_kind = "WORKER_RESPONSE_PENDING"
-                            singular_native_observation = None
-                        progress_observer = self._emit_progress(
-                            progress_observer,
-                            self._progress_event(
-                                event_kind=event_kind,
-                                event_ordinal=event_ordinal,
-                                elapsed_nanoseconds=elapsed,
-                                message=message,
-                                singular_native_observation=
-                                    singular_native_observation,
-                                **progress_context))
-                        event_ordinal += 1
-                        silent_since = now
-                    if progress_observer is None or not worker_present:
-                        kind, payload = received.get()
-                    else:
-                        continue
-            if kind == "error":
-                raise payload
-            if kind == "truncated_native_line":
-                self._telemetry["worker_protocol_log_line_count"] += 1
-                partial_count = payload["character_count"]
-                partial_tail = payload["tail"]
-                native_counts = (
-                    payload["new_basis_element_count"],
-                    payload["zero_reduction_count"],
-                    payload["postponed_reduction_count"],
-                    payload["hilbert_criterion_count"],
-                )
-                partial_delta = max(
-                    0, partial_count - reported_partial_count)
-                if progress_context is not None and partial_delta:
-                    message, singular_native_observation = \
-                        _singular_native_progress_payload(
-                            partial_count=partial_count,
-                            partial_tail=partial_tail,
-                            native_counts=native_counts,
-                            reported_partial_count=reported_partial_count,
-                            reported_native_counts=reported_native_counts,
-                            last_worker_message=last_worker_message,
-                            last_worker_stage=last_worker_stage,
-                            line_completed=True)
-                    elapsed = (
-                        time.perf_counter_ns() - started_nanoseconds
-                        if started_nanoseconds is not None else 0)
-                    progress_observer = self._emit_progress(
-                        progress_observer,
-                        self._progress_event(
-                            event_kind="WORKER_NATIVE_PROTOCOL_PROGRESS",
-                            event_ordinal=event_ordinal,
-                            elapsed_nanoseconds=elapsed,
-                            message=message,
-                            singular_native_observation=
-                                singular_native_observation,
-                            **progress_context))
-                    event_ordinal += 1
-                reported_partial_count = 0
-                reported_native_counts = (0, 0, 0, 0)
-                silent_since = time.perf_counter_ns()
-                continue
-            line = payload
-            if line == "":
-                raise CausalProposalCampaignUnavailable(
-                    "persistent proposer worker ended before its response")
-            value = line.rstrip("\n")
-            if value == expected:
-                if progress_context is not None:
-                    elapsed = (
-                        time.perf_counter_ns() - started_nanoseconds
-                        if started_nanoseconds is not None else 0)
-                    self._emit_progress(
-                        progress_observer,
-                        self._progress_event(
-                            event_kind="REQUEST_RESPONSE_RECEIVED",
-                            event_ordinal=event_ordinal,
-                            elapsed_nanoseconds=elapsed,
-                            message=None,
-                            **progress_context))
-                reader.join()
-                return
-            self._telemetry["worker_protocol_log_line_count"] += 1
-            try:
-                observed_stage = \
-                    SINGULAR_TELEMETRY.parse_stage_protocol_line(value)
-            except Exception:
-                # A malformed optional observation stays an ordinary retained
-                # worker message and cannot poison the scientific request.
-                observed_stage = None
-            if observed_stage is not None:
-                last_worker_stage = observed_stage
-            else:
-                last_worker_message = value
-            reported_partial_count = 0
-            reported_native_counts = (0, 0, 0, 0)
+        last_worker_message = last_worker_stage = None
+        buffered = tail = ""
+        count = reported_count = 0
+        counts = reported_counts = (0, 0, 0, 0)
+
+        def emit(kind, message, **optional):
+            nonlocal progress_observer, event_ordinal, silent_since
             silent_since = time.perf_counter_ns()
-            elapsed = (
-                silent_since - started_nanoseconds
-                if started_nanoseconds is not None else 0)
-            progress_observer = self._emit_progress(
-                progress_observer,
-                    self._progress_event(
-                        event_kind="WORKER_PROGRESS",
-                        event_ordinal=event_ordinal,
-                        elapsed_nanoseconds=elapsed,
-                        message=value,
-                        singular_exact_gb_stage=observed_stage,
-                        **progress_context))
-            event_ordinal += 1
+            if progress_context is not None:
+                progress_observer = self._emit_progress(
+                    progress_observer, self._progress_event(
+                        event_kind=kind, event_ordinal=event_ordinal,
+                        elapsed_nanoseconds=(
+                            silent_since - started_nanoseconds
+                            if started_nanoseconds is not None else 0),
+                        message=message, **optional, **progress_context))
+                event_ordinal += 1
+
+        def native_event(completed=False):
+            nonlocal reported_count, reported_counts
+            if count > reported_count:
+                message, observation = _singular_native_progress_payload(
+                    partial_count=count, partial_tail=tail,
+                    native_counts=counts,
+                    reported_partial_count=reported_count,
+                    reported_native_counts=reported_counts,
+                    last_worker_message=last_worker_message,
+                    last_worker_stage=last_worker_stage,
+                    line_completed=completed)
+                emit("WORKER_NATIVE_PROTOCOL_PROGRESS", message,
+                     singular_native_observation=observation)
+                reported_count, reported_counts = count, counts
+
+        def drain_native(*, final=False):
+            nonlocal buffered, tail, count, counts, reported_count
+            nonlocal reported_counts, last_worker_message, last_worker_stage
+            handle = self._stderr_reader
+            # Final drain happens after the worker flushed stderr and emitted
+            # its control response. During computation each poll is bounded.
+            remaining_chunks = 4
+            while final or remaining_chunks > 0:
+                remaining_chunks -= 1
+                if handle is None:
+                    return
+                try:
+                    chunk = handle.read(_MAX_WORKER_PROTOCOL_LINE_CHARACTERS)
+                except (OSError, ValueError):
+                    # A display read failure cannot change the solver result.
+                    handle.close()
+                    self._stderr_reader = None
+                    return
+                if not chunk:
+                    return
+                pieces = chunk.split("\n")
+                for index, piece in enumerate(pieces):
+                    count += len(piece)
+                    tail = (tail + piece)[-512:]
+                    counts = tuple(
+                        previous + piece.count(token)
+                        for previous, token in zip(counts, "s-.h"))
+                    if count <= _MAX_WORKER_PROTOCOL_LINE_CHARACTERS:
+                        buffered += piece
+                    else:
+                        buffered = ""
+                    if index == len(pieces) - 1:
+                        continue
+                    self._telemetry["worker_protocol_log_line_count"] += 1
+                    if count > _MAX_WORKER_PROTOCOL_LINE_CHARACTERS:
+                        native_event(completed=True)
+                    else:
+                        try:
+                            stage = SINGULAR_TELEMETRY.parse_stage_protocol_line(
+                                buffered)
+                        except Exception:
+                            stage = None
+                        if stage is not None:
+                            last_worker_stage = stage
+                        else:
+                            last_worker_message = buffered
+                        emit("WORKER_PROGRESS", buffered,
+                             singular_exact_gb_stage=stage)
+                    buffered = tail = ""
+                    count = reported_count = 0
+                    counts = reported_counts = (0, 0, 0, 0)
+
+        while True:
+            drain_native()
+            now = time.perf_counter_ns()
+            elapsed = now - started_nanoseconds if started_nanoseconds else 0
+            interval = _progress_silence_interval_ns(elapsed)
+            if now - silent_since >= interval:
+                if count > reported_count:
+                    native_event()
+                elif progress_observer is not None:
+                    message = (
+                        "worker process remains present; response pending"
+                        if self._process.poll() is None else
+                        "worker exited; control response pending")
+                    if last_worker_message is not None:
+                        message += "; last confirmed worker message: " + \
+                            last_worker_message
+                    emit("WORKER_RESPONSE_PENDING", message)
+                else:
+                    silent_since = now
+            try:
+                line, error = received.get(timeout=min(
+                    1.0, max(0.001, interval / _NS_PER_SECOND)))
+            except queue.Empty:
+                continue
+            drain_native(final=True)
+            native_event()
+            reader.join()
+            if error is not None:
+                raise CausalProposalCampaignUnavailable(
+                    "persistent proposer control channel failed") from error
+            if line != expected + "\n":
+                raise CausalProposalCampaignUnavailable(
+                    "persistent proposer control response is absent, "
+                    "truncated, or unexpected")
+            emit("REQUEST_RESPONSE_RECEIVED", None)
+            return
 
     def _abort(self):
         process = self._process
@@ -844,6 +702,10 @@ class CausalProposalCampaignSession:
                 process.wait()
             except OSError:
                 pass
+        handle = getattr(self, "_stderr_reader", None)
+        if handle is not None:
+            handle.close()
+            self._stderr_reader = None
         if self._temporary is not None:
             self._temporary.cleanup()
             self._temporary = None
@@ -998,7 +860,7 @@ class CausalProposalCampaignSession:
             output = CI.loads_exact_json(output_raw.decode("utf-8"))
             if CI.canonical_bytes(output) != output_raw:
                 raise ValueError("persistent proposer output is not canonical")
-            ADAPTER._validate_category_output(output, mode, input_document)
+            ADAPTER.validate_category_output(output, mode, input_document)
         except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
             self._poison(
                 "persistent proposer emitted an invalid exact result", exc)

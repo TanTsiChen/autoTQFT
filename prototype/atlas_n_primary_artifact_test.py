@@ -7,10 +7,8 @@ import jsonschema
 
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
-import atlas_validator_component_current_runtime as COMPONENTS
-import canonical_identity as CI
-import identity_domain_registry_current_candidate as IDENTITIES
+from autotqft.evidence import exact_json as CI
+import identity_domain_registry as IDENTITIES
 
 
 def rejects(action, label):
@@ -107,6 +105,33 @@ def _dense_s3_group_ring():
     }
 
 
+def assert_decoding_boundary(owner, raw, decoding):
+    """Shared N/F/R controls: exact types and the whole logical envelope."""
+    for field in ("profile_validity_established", "semantic_subject_minted",
+                  "released_authority", "product_authority"):
+        for value in (0, 0.0, True):
+            changed = copy.deepcopy(decoding)
+            changed[field] = value
+            rejects(lambda: owner.validate_decoding(raw, changed), field)
+    identity = decoding["logical_presentation"]
+    payload = identity["payload"]
+    for field in payload:
+        changed = copy.deepcopy(payload)
+        del changed[field]
+        reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
+        rejects(lambda: owner.validate_logical_presentation_identity(reminted), field)
+    if "coordinates" in payload:
+        changes = [copy.deepcopy(payload) for _ in range(4)]
+        changes[0]["coordinates"][0]["undeclared"] = 1
+        changes[1]["fusion_space_bases"][0]["dimension"] = True
+        changes[2]["independent_nonunit_coordinate_count"] = True
+        changes[3]["coordinates"].reverse()
+        for changed in changes:
+            reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
+            rejects(lambda: owner.validate_logical_presentation_identity(reminted),
+                    "complete ordered matrix-coordinate contract")
+
+
 def main():
     registry = IDENTITIES.open_default_current_identity_registry()
     assert registry.document["activation"] == "proposal-only"
@@ -127,6 +152,7 @@ def main():
     sparse = N.decode_n_blob(sparse_raw)
     N.validate_decoding(dense_raw, dense)
     N.validate_decoding(sparse_raw, sparse)
+    assert_decoding_boundary(N, dense_raw, dense)
     assert dense["physical_blob"]["id"] != sparse["physical_blob"]["id"]
     assert CI.compare_identity_for_write(
         dense["logical_presentation"], sparse["logical_presentation"])
@@ -156,56 +182,15 @@ def main():
         "PROVED")
     subject = N.semantic_subject_from_proposition(dense_proposition)
 
-    components = COMPONENTS.open_default_current_validator_callbacks()
-    component_registry = components.component_registry.document
-    assert components.product_authority is False
-    assert component_registry["global_role_completion_claimed"] is False
-    assert len(component_registry["scope_index"]) == 57
-    parser = components.resolve_component(
-        "artifact_parser", scope="n_coordinates")
-    primary_validator = components.resolve_component(
-        "primary_artifact_validator", scope="n_coordinates")
-    proposition_validator = components.resolve_component(
-        "proposition_validator", scope="based-ring-validity")
-    subject_validator = components.resolve_component(
-        "subject_and_parent_validator", scope="based_ring")
+    parser = N.decode_n_blob
+    primary_validator = N.validate_decoding
+    proposition_validator = N.validate_validity_proposition
+    subject_validator = N.semantic_subject_from_proposition
     component_decoding = parser(dense_raw)
     primary_validator(dense_raw, component_decoding)
     proposition_validator(dense_proposition)
     assert CI.compare_identity_for_write(
         subject_validator(dense_proposition), subject)
-    role_scopes = (
-        ("artifact_parser", "n_coordinates"),
-        ("primary_artifact_validator", "n_coordinates"),
-        ("proposition_validator", "based-ring-validity"),
-        ("subject_and_parent_validator", "based_ring"),
-    )
-    component_bindings = [
-        components.callback_binding(role, scope=scope)
-        for role, scope in role_scopes]
-    component_ids = [identity["id"] for identity in component_bindings]
-    assert len(set(component_ids)) == 4
-    for identity, (role, scope) in zip(component_bindings, role_scopes):
-        components.validate_callback_binding(
-            identity, role, scope=scope)
-    tampered_component_payload = copy.deepcopy(component_bindings[0]["payload"])
-    tampered_component_payload["resolved_scope"] = "f_coordinates"
-    tampered_component = CI.mint_identity(
-        component_bindings[0]["domain"], component_bindings[0]["namespace"],
-        tampered_component_payload)
-    rejects(
-        lambda: components.validate_callback_binding(
-            tampered_component, "artifact_parser", scope="n_coordinates"),
-        "self-consistent component remint changed its resolved scope")
-    rejects(
-        lambda: components.resolve_component(
-            "artifact_locator", scope="n_coordinates"),
-        "open component role was resolved")
-    f_parser = components.resolve_component(
-        "artifact_parser", scope="f_coordinates")
-    assert f_parser is not parser
-    assert f_parser.__module__ == "atlas_f_primary_artifact"
-
     relabelled = N.decode_n_blob(_raw(_relabelled_fibonacci()))
     assert relabelled["logical_presentation"]["id"] != (
         dense["logical_presentation"]["id"])
@@ -336,13 +321,6 @@ def main():
     rejects(
         lambda: N.validate_validity_proposition(reminted_tamper),
         "self-consistent hash bypassed proposition replay")
-    tampered_registry = copy.deepcopy(component_registry)
-    tampered_registry["scope_index"].pop()
-    rejects(
-        lambda: COMPONENT_DESCRIPTORS.loads_current_validator_component_registry(
-            CI.canonical_bytes(tampered_registry) + b"\n"),
-        "component scope changed without registry evolution")
-
     original_replay = N.INDEPENDENT.replay
     try:
         N.INDEPENDENT.replay = lambda payload: {

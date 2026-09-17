@@ -6,14 +6,12 @@ import subprocess
 import tempfile
 from types import SimpleNamespace
 
-import atlas_f_primary_artifact as F
-import atlas_r_primary_artifact as R
-import canonical_identity as CI
-import solver_verifier_cr1_independent_c7 as C7
+from autotqft.evidence.matrix_artifact import F as F
+from autotqft.evidence.matrix_artifact import R as R
+from autotqft.evidence import exact_json as CI
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "
-SHARED_PROGRESS = "prototype/jl/scientific_exact_verifier_progress.jl"
 EXPECTED_STDOUT_SHA256 = {
     "F": "dbe342d9fcc26302dfe54b81aacd9d64db5959c51720130720401da30956639e",
     "R": "aa5e5c5ff18a4c381d28102e955b946a7c202079abd42f4f03d612db226aa085",
@@ -67,7 +65,7 @@ def _replay_receipt(module):
 
 def _assert_python_transport(module, document):
     original_transport = module._transport_spec
-    original_run = module.subprocess.run
+    original_run = subprocess.run
     old_julia = os.environ.get("JULIA_BIN")
     old_project = os.environ.get("JULIA_VERIFY_PROJECT")
     calls = []
@@ -87,7 +85,7 @@ def _assert_python_transport(module, document):
         os.environ["JULIA_BIN"] = "/focused/fake/julia"
         os.environ["JULIA_VERIFY_PROJECT"] = "/focused/fake/project"
         module._transport_spec = lambda _logical: document
-        module.subprocess.run = fake_run
+        subprocess.run = fake_run
         assert module._run_replays(object()) == receipt
         assert len(calls) == 1
         argv, kwargs = calls[0]
@@ -101,7 +99,7 @@ def _assert_python_transport(module, document):
         def failed_run(_argv, **_kwargs):
             return SimpleNamespace(returncode=7, stdout="", stderr=None)
 
-        module.subprocess.run = failed_run
+        subprocess.run = failed_run
         try:
             module._run_replays(object())
         except RuntimeError as failure:
@@ -110,7 +108,7 @@ def _assert_python_transport(module, document):
             raise AssertionError("nonzero Atlas replay process was accepted")
     finally:
         module._transport_spec = original_transport
-        module.subprocess.run = original_run
+        subprocess.run = original_run
         if old_julia is None:
             os.environ.pop("JULIA_BIN", None)
         else:
@@ -145,7 +143,7 @@ def _assert_real_driver(name, module, document, expected_contexts):
                 module.JULIA_DRIVER,
                 path,
             ],
-            cwd=module._REPO,
+            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -187,12 +185,12 @@ def _assert_real_driver(name, module, document, expected_contexts):
 
 
 def _assert_source_closure():
-    assert SHARED_PROGRESS in C7._MATH_COMPONENT_FILES
-    layer70 = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "jl", "src",
-        "ScalarA1ReleaseIndependentLayer70Replay.jl")
-    with open(layer70, encoding="utf-8") as handle:
-        assert '"%s"' % SHARED_PROGRESS in handle.read()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for driver in (
+            "atlas_f_primary_artifact_driver.jl",
+            "atlas_r_primary_artifact_driver.jl"):
+        with open(os.path.join(here, "jl", driver), encoding="utf-8") as handle:
+            assert '"scientific_exact_verifier_progress.jl"' in handle.read()
 
 
 def main():

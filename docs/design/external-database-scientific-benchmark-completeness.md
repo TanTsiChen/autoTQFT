@@ -162,10 +162,13 @@ The preferred order is:
 
 No optimization may drop equations, mappings, solutions, failure witnesses, or
 source occurrences. Time-for-space substitutions are not a default strategy.
-The 8 GiB run is a soft pressure diagnostic for detecting algorithmic waste,
-not a scientific acceptance constraint; final benchmark validation may relax
-it. No wall-time, RAM, rank, fusion-multiplicity, or record-count budget is a
-permanent capability boundary.
+The 8 GiB toy-machine run is a soft diagnostic, not a scientific acceptance
+constraint. Current development uses an approximately 32 GB design budget
+with small controlled overruns and measured aggregate host safety, as specified
+in the [operating policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+There is no need to wait for final validation to use that budget. No wall-time,
+RAM, rank, fusion-multiplicity, or record-count budget is a permanent capability
+boundary.
 
 ## 7. Stage-1 acceptance sequence
 

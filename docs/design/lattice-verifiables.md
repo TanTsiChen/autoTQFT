@@ -1,15 +1,15 @@
 # Lattice-verifiable TQFT data × numerical methods (Stage-I Track-R data note, 2026-07-22)
 
-**Status:** deferred historical Track-R design note; it is not a current
-execution owner or numerical-evidence authority. The active order is owned by
-the [roadmap](../ROADMAP.md).
+**Status:** historical Track-R design note, superseded by the current
+[realization design](realization-protocol.md). The inventory and proposed
+verification rules below retain their historical meaning; they are not
+current execution requirements or numerical-evidence authority.
 
-This note records the realization track's data inventory and verification
-semantics. The theory-side philosophy transfers wholesale: QUANTIZED targets +
-untrusted extraction + a self-produced exact answer key.  The verification ARCHITECTURE
-(RV ladder, S/T extraction protocol, finite-size systematics, bias defenses, search
-engine) is owned by [realization-protocol.md](realization-protocol.md); this note owns
-the datum-by-datum inventory and the bar.
+This note records the early proposed data inventory and verification
+semantics for historical review. Current observable choices and their evidence
+requirements are confirmed incrementally under
+[ADR 0055](../decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+The [roadmap](../ROADMAP.md) owns current execution order.
 
 ## The matrix
 

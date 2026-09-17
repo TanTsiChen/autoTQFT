@@ -68,9 +68,11 @@ recognition frontier; closed loop C v1: 56/56 unitary confirmed
 
 - **Historical candidate #1** — AnyonWiki `FR_6_1_0_6`: the campaign measured
   hexagon residuals in the raw numerics
-  (residual O(10) vs sibling floor ~1e-31); finalized at 20/32 cats with the DATA-INTERNAL
-  argument that passing/failing siblings share byte-identical F-tables; v2
-  exact-theorem and independent replay remain required
+  (residual O(10) vs sibling floor ~1e-31), on 20/32 cats. The old
+  DATA-INTERNAL interpretation based on shared F tables was too strong:
+  different R assignments on one F table have separate compatibility
+  obligations. Shared F does not exclude every possible reading convention.
+  Exact source mapping, contradiction and independent replay remain required
   (`prototype/fixtures/corpus_finding_fr_6_1_0_6.json`, commits `423dd42` → convergence wave).
 - **Historical candidate #2** — AnyonWiki `FR_7_1_2_12`: the campaign measured
   a pentagon disagreement in all four published rows

@@ -1,13 +1,19 @@
 """Adversarial and exact-kernel controls for the parent-receipt C7 path."""
 
 import copy
+import json
 import os
 import pickle
+import subprocess
+import sys
+from unittest import mock
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +31,7 @@ def _reference(identity, raw, schema="complete-exact-nfr-presentation@v1"):
     return CONTRACT.artifact_reference(identity, schema, raw)
 
 
-def _positive_receipt(subject, suffix, profile):
+def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-object@v1"):
     runtime = _reference(
         "runtime-" + suffix, b"runtime:" + suffix.encode("ascii"),
         "runtime-contract@v1")
@@ -76,10 +82,10 @@ def _positive_receipt(subject, suffix, profile):
         "outcome": "PROVED",
         "evidence_artifacts": [evidence],
     } for item in plan]
-    return CONTRACT.build_primary_object_receipt(
+    return RECEIPT.build_primary(
         subject=subject,
         proposition_profile=profile,
-        verification_route_profile="exact-scalar-closed-object@v1",
+        verification_route_profile=route,
         runtime_contract=runtime,
         implementation=implementation,
         component_closure=[component],
@@ -88,12 +94,14 @@ def _positive_receipt(subject, suffix, profile):
         outcome="PROVED")
 
 
-def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1"):
-    subject_a = _reference("z3-presentation-a", raw_a)
-    subject_b = _reference("z3-presentation-b", raw_b)
-    receipt_a = _positive_receipt(subject_a, "z3-a", profile)
-    receipt_b = _positive_receipt(subject_b, "z3-b", profile)
-    family = FAMILY.build_frozen_parent_family(profile, [
+def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
+            prefix="z3", schema="complete-exact-nfr-presentation@v1",
+            route="exact-scalar-closed-object@v1"):
+    subject_a = _reference(prefix + "-presentation-a", raw_a, schema)
+    subject_b = _reference(prefix + "-presentation-b", raw_b, schema)
+    receipt_a = _positive_receipt(subject_a, prefix + "-a", profile, route=route)
+    receipt_b = _positive_receipt(subject_b, prefix + "-b", profile, route=route)
+    family = DOMAIN.build_frozen_parent_family(profile, [
         {
             "subject_reference": subject_b,
             "subject_bytes": raw_b,
@@ -105,7 +113,7 @@ def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1"):
             "receipt": receipt_a,
         },
     ])
-    resolved = FAMILY.resolve_frozen_parent_family(
+    resolved = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={
             subject_a["artifact_id"]: raw_a,
@@ -130,7 +138,42 @@ def _remint_pair(pair, mutation):
     }
 
 
-def main():
+def exercise_evidence_assembly(execution, resolved):
+    """Complete result reconstruction does not rerun or strengthen its proof."""
+    assert isinstance(execution, ReceiptEvidence)
+    receipt = execution.receipt
+    body = receipt["body"]
+    read = lambda ref: execution.artifact_bytes(ref["artifact_id"])
+    pair = EXECUTOR.loads_exact_presentation_pair(read(body["subject"]))
+    implementation_raw = read(body["implementation"])
+    implementation = CI.loads_exact_json(implementation_raw.decode())
+    kernel_ref = body["execution_trace"][1]["evidence_artifacts"][0]
+    options = dict(
+        kernel_artifact=(kernel_ref, read(kernel_ref)),
+        runtime=(body["runtime_contract"], read(body["runtime_contract"])),
+        implementation=(implementation, implementation_raw, body["implementation"],
+            body["component_closure"], {row["logical_name"]: read(row["artifact"])
+                                      for row in implementation["body"]["components"]}),
+        predicate_id=body["predicate_plan"][1]["predicate_id"],
+        proposition_profile=body["proposition_profile"],
+        verification_route_profile=body["verification_route_profile"],
+        outcome=body["outcome"])
+    rebuilt = EXECUTOR.assemble_pair_evidence(resolved, pair, **options)
+    assert rebuilt.receipt == receipt and rebuilt.artifact_ids == execution.artifact_ids
+    assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key)
+               for key in execution.artifact_ids)
+    for field in ("kernel_artifact", "runtime"):
+        damaged = dict(options)
+        damaged[field] = (options[field][0], options[field][1] + b" ")
+        rejects(lambda: EXECUTOR.assemble_pair_evidence(resolved, pair, **damaged),
+                "mismatched " + field + " bytes")
+    receipt["body"]["outcome"] = "UNRESOLVED"
+    assert rebuilt.receipt == execution.receipt
+    rejects(lambda: copy.deepcopy(rebuilt), "copyable receipt evidence")
+    rejects(lambda: rebuilt.artifact_bytes("absent-artifact"), "missing evidence")
+
+
+def scalar_controls():
     fixture = os.path.join(
         HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
     original = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
@@ -199,6 +242,7 @@ def main():
         execution = EXECUTOR.execute_exact_presentation_pair(
             resolved, "z3-presentation-b", "z3-presentation-a",
             "braided_fusion_category")
+        exercise_evidence_assembly(execution, resolved)
         receipt = execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
         body = receipt["body"]
@@ -248,5 +292,446 @@ def main():
         exact_status + " passed")
 
 
+def _renamed(document):
+    rename = {"1": "u", "a": "x", "b": "y"}
+    result = copy.deepcopy(document)
+    result["labels"] = [rename[label] for label in document["labels"]]
+    result["unit"] = rename[document["unit"]]
+    result["N"] = [
+        [rename[a], rename[b], rename[c], multiplicity]
+        for a, b, c, multiplicity in document["N"]
+    ]
+    result["F"] = {
+        "|".join(rename[value] for value in key.split("|")): value
+        for key, value in document["F"].items()
+    }
+    result["R"] = {
+        "|".join(rename[value] for value in key.split("|")): value
+        for key, value in document["R"].items()
+    }
+    result["ring"] = "renamed-z3-control"
+    result["cat"] = "renamed-z3-control"
+    return result
+
+
+def _opposite_braiding(document):
+    result = copy.deepcopy(document)
+    for value in result["R"].values():
+        value["root_index"] = 3 - value["root_index"]
+    result["cat"] = "opposite-braiding-control"
+    return result
+
+
+def _matrix_indexed(document):
+    result = copy.deepcopy(document)
+    result["indexing"] = "multiplicity@v2"
+    result["F"] = {
+        key + "|1|1|1|1": value for key, value in result["F"].items()
+    }
+    result["R"] = {
+        key + "|1|1": value for key, value in result["R"].items()
+    }
+    return result
+
+
+def _n_only_nonisomorphic():
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "labels": ["1", "x"],
+        "unit": "1",
+        "N": [
+            ["1", "1", "1", 1],
+            ["1", "x", "x", 1],
+            ["x", "1", "x", 1],
+            ["x", "x", "1", 1],
+        ],
+        "F": {},
+        "R": {},
+        "ring": "incomplete-z2-control",
+        "cat": "not-a-proved-category-control",
+        "multiplicity_free": True,
+        "unrecognised": [],
+    }
+
+
+def _z2_spec():
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": "candidate-equivalence-progress-z2",
+        "cat": "candidate-equivalence-progress-z2",
+        "labels": ["0", "1"],
+        "unit": "0",
+        "N": [[str(a), str(b), str((a + b) % 2), 1]
+              for a in range(2) for b in range(2)],
+        "F": {"1|1|1|1|0|0": {"rat": [1, 1]}},
+        "R": {"1|1|0": {"rat": [1, 1]}},
+        "unrecognised": [],
+        "multiplicity_free": True,
+    }
+
+
+def exact_standalone_controls():
+    """Qualify the retained native N-only/scalar boundary and real progress."""
+    if not os.environ.get("JULIA_BIN") or not os.environ.get("JULIA_VERIFY_PROJECT"):
+        raise RuntimeError("Standalone exact pair controls require the native runtime")
+    raw = open(os.path.join(HERE, "fixtures", "scalar_refinement_z3_parent.spec.json"), "rb").read()
+    candidate = CI.loads_exact_json(raw.decode("utf-8"))
+    incomplete = copy.deepcopy(candidate)
+    incomplete["R"] = {}
+    invalid = _n_only_nonisomorphic()
+    invalid["N"] = invalid["N"][:-1]
+    invalid["ring"] = "invalid-based-ring-control"
+    cases = (
+        ("equivalent", _renamed(candidate), "EQUIVALENT"),
+        ("distinct", _opposite_braiding(candidate), "DISTINCT"),
+        ("incomplete", incomplete, "INDETERMINATE"),
+        ("matrix", _matrix_indexed(candidate), "UNSUPPORTED"),
+        ("n_only_nonisomorphic", _n_only_nonisomorphic(), "DISTINCT"),
+        ("invalid_based_ring", invalid, "INPUT_INVALID"),
+    )
+    *_, snapshot = EXECUTOR._implementation_snapshot()
+    environment = EXECUTOR.pair_environment(snapshot)
+    runtime = EXECUTOR.RUNTIME.observe(environment,
+        observation_context="candidate_equivalence_solver_process",
+        operational_timeout_seconds=None, repo=EXECUTOR._REPO)
+    for name, reference, outcome in cases:
+        kernel = EXECUTOR._run_kernel(raw, CI.canonical_bytes(reference),
+            "braided_fusion_category", runtime,
+            implementation_snapshot=snapshot, environment=environment)
+        EXECUTOR._validate_kernel(kernel, "braided_fusion_category")
+        assert kernel["outcome"] == outcome, (name, kernel)
+        if name == "n_only_nonisomorphic":
+            assert kernel["proof_kind"] == "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
+        forged = copy.deepcopy(kernel)
+        forged["outcome"] = "EQUIVALENT" if outcome != "EQUIVALENT" else "INDETERMINATE"
+        rejects(lambda: EXECUTOR._validate_kernel(forged, "braided_fusion_category"),
+                "a proof-kind/outcome substitution")
+    mismatch = copy.deepcopy(runtime)
+    mismatch["body"]["thread_environment"]["julia_threads"] += 1
+    kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", mismatch,
+        implementation_snapshot=snapshot, environment=environment)
+    assert kernel["outcome"] == "INDETERMINATE"
+    assert kernel["proof_kind"] == "IMPLEMENTATION_FAILURE"
+    for changed, expected in (({}, "RUNTIME_UNAVAILABLE"), (environment, "RUNTIME_ATTESTATION_UNAVAILABLE")):
+        kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", None,
+            implementation_snapshot=snapshot, environment=changed)
+        assert kernel["outcome"] == "INDETERMINATE" and kernel["proof_kind"] == expected
+
+    observations = []
+    run = subprocess.run
+    def capture(*args, **kwargs):
+        completed = run(*args, **{**kwargs, "stderr": subprocess.PIPE})
+        observations.append(completed.stderr)
+        return completed
+    with mock.patch.object(EXECUTOR.subprocess, "run", side_effect=capture):
+        z2 = CI.canonical_bytes(_z2_spec())
+        result = EXECUTOR._run_kernel(z2, z2, "braided_fusion_category", runtime,
+            implementation_snapshot=snapshot, environment=environment)
+    assert result["outcome"] == "EQUIVALENT"
+    assert result["evidence"] == {
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "based_ring_isomorphism_count": 1,
+        "isomorphisms_examined_before_witness": 1,
+        "relabeling": {"0": "0", "1": "1"},
+        "complete_coordinate_universe": True,
+        "arithmetic": "EXACT_QQBAR_AND_INTEGER_LATTICE",
+    }
+    prefix = b"AUTOTQFT_PROGRESS "
+    events = [CI.loads_exact_json(line[len(prefix):].decode("utf-8"))
+              for raw_stderr in observations for line in raw_stderr.splitlines()
+              if line.startswith(prefix)]
+    assert events and {e["lane"] for e in events} == {"candidate_equivalence"}
+    assert {e["unit_id"] for e in events} == {"candidate-profile", "reference-profile",
+        "based-ring-isomorphism-search", "gauge-orbit-relabelings"}
+    assert {"SCALAR_PENTAGON", "SCALAR_HEXAGON", "BASED_RING_ISOMORPHISM_SEARCH",
+            "GAUGE_ORBIT_RELABELING"} <= {e["phase"] for e in events}
+    for phase, count, kind in (("BASED_RING_ISOMORPHISM_SEARCH", None, "SEARCH_NODE"),
+                               ("GAUGE_ORBIT_RELABELING", 1, "GAUGE_RELABELING")):
+        selected = [e for e in events if e["phase"] == phase]
+        assert selected[0]["state"] == "STARTED" and selected[-1]["state"] == "RETURNED"
+        assert {e["unit_count"] for e in selected} == {count}
+        assert {e["unit_kind"] for e in selected} == {kind}
+    assert all(e[field] is False for e in events for field in
+               ("scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
+    assert {"prototype/jl/scientific_exact_verifier_progress.jl",
+            "prototype/jl/src/CanonicalIdentity.jl"} <= set(snapshot)
+    print("pair standalone controls: six full dispositions, invalid/runtime controls and real internal progress PASS")
+
+
+def _exercise_progress_transport():
+    observed = {}
+    original_run = EXECUTOR.subprocess.run
+
+    class Completed:
+        returncode = 7
+
+    def fake_run(argv, **kwargs):
+        observed["argv"] = tuple(argv)
+        observed["kwargs"] = dict(kwargs)
+        return Completed()
+
+    try:
+        EXECUTOR.subprocess.run = fake_run
+        kernel = EXECUTOR._matrix_run_kernel(
+            b"{}", b"{}", "fusion_category", {}, b"{}",
+            implementation_snapshot={
+                relative: b"source"
+                for relative in EXECUTOR._MATRIX_JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            })
+    finally:
+        EXECUTOR.subprocess.run = original_run
+
+    assert kernel["proof_kind"] == "RUNTIME_FAILURE"
+    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
+    assert observed["kwargs"]["stderr"] is None
+    assert observed["kwargs"]["check"] is False
+    assert observed["argv"][-1].endswith("proved-parent-pair.json")
+
+    try:
+        EXECUTOR.subprocess.run = fake_run
+        experimental = EXECUTOR._matrix_run_kernel(
+            b"{}", b"{}", "fusion_category", {}, b"{}",
+            implementation_snapshot={
+                relative: b"source"
+                for relative in EXECUTOR._MATRIX_JULIA_SNAPSHOT_FILES
+            },
+            environment={
+                "JULIA_BIN": "/operational/fake-julia",
+                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
+            },
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+    finally:
+        EXECUTOR.subprocess.run = original_run
+    assert experimental["proof_kind"] == "RUNTIME_FAILURE"
+    assert observed["argv"][-1] == (
+        EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert experimental["evidence"] == {
+        "nondefault_coefficient_home_experiment": True,
+        "coefficient_home_construction_requested":
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT,
+        "coefficient_home_construction_observed": "NOT_REACHED",
+        "default_coefficient_home_route_changed": False,
+    }
+
+
+def matrix_controls():
+    _exercise_progress_transport()
+    fixture = os.path.join(HERE, "fixtures", "mult_control_a4.spec.json")
+    classification_fixture = os.path.join(
+        HERE, "fixtures", "a4_neargroup_classification_certificate.json")
+    original = json.load(open(fixture, encoding="utf-8"))
+    first = copy.deepcopy(original)
+    second = copy.deepcopy(original)
+    first["cat"] = "a4-matrix-receipt-control-a"
+    second["cat"] = "a4-matrix-receipt-control-b"
+    raw_a = json.dumps(
+        first, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    raw_b = json.dumps(
+        second, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    _, resolved, parents = _family(raw_a, raw_b, "fusion-category-validity@v1",
+        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+
+    execution = EXECUTOR.execute_exact_matrix_presentation_pair(
+        resolved,
+        "a4-matrix-presentation-b",
+        "a4-matrix-presentation-a",
+        "fusion_category")
+    exercise_evidence_assembly(execution, resolved)
+    receipt = execution.receipt
+    CONTRACT.validate_verification_receipt(receipt)
+    body = receipt["body"]
+    assert body["verification_scope"] == "exact_presentation_pair"
+    assert body["outcome"] == "PROVED"
+    assert body["parent_receipt_ids"] == sorted(
+        parent["receipt_id"] for parent in parents)
+    assert [
+        item["cost_class"] for item in body["predicate_plan"]
+    ] == ["C0_contract_bytes", "C7_identity_equivalence"]
+    assert body["solver_invoked"] is False
+    assert body["search_authority"] is False
+    assert body["writer_authority"] is False
+
+    kernel_reference = body["execution_trace"][1][
+        "evidence_artifacts"][0]
+    kernel = CI.loads_exact_json(
+        execution.artifact_bytes(
+            kernel_reference["artifact_id"]).decode("utf-8"))
+    assert kernel["outcome"] == "EQUIVALENT"
+    assert kernel["proof_kind"] == (
+        "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH")
+    assert kernel["evidence"]["proved_parent_receipt_mode"] is True
+    assert kernel["evidence"][
+        "repeated_object_verification_skipped"] is True
+    assert kernel["evidence"][
+        "scientific_process_runtime_attested"] is True
+    assert kernel["evidence"]["global_quotient_claimed"] is False
+
+    classification = json.load(open(classification_fixture, encoding="utf-8"))
+    twisted = next(
+        row["representative_spec"] for row in classification["classes"]
+        if "nontrivial" in row["class_id"])
+    twisted_raw = json.dumps(
+        twisted, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    _, distinct_resolved, distinct_parents = _family(raw_a, twisted_raw, "fusion-category-validity@v1",
+        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+    distinct_execution = EXECUTOR.execute_exact_matrix_presentation_pair(
+        distinct_resolved,
+        "a4-matrix-presentation-a",
+        "a4-matrix-presentation-b",
+        "fusion_category")
+    exercise_evidence_assembly(distinct_execution, distinct_resolved)
+    distinct_receipt = distinct_execution.receipt
+    CONTRACT.validate_verification_receipt(distinct_receipt)
+    distinct_body = distinct_receipt["body"]
+    assert distinct_body["outcome"] == "DISPROVED"
+    assert distinct_body["parent_receipt_ids"] == sorted(
+        parent["receipt_id"] for parent in distinct_parents)
+    distinct_kernel_reference = distinct_body["execution_trace"][1][
+        "evidence_artifacts"][0]
+    distinct_kernel = CI.loads_exact_json(
+        distinct_execution.artifact_bytes(
+            distinct_kernel_reference["artifact_id"]).decode("utf-8"))
+    assert distinct_kernel["outcome"] == "DISTINCT"
+    assert distinct_kernel["proof_kind"] == (
+        "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION")
+    assert distinct_kernel["evidence"][
+        "based_ring_isomorphism_search_exhausted"] is True
+    assert len(distinct_kernel["evidence"][
+        "unit_ideal_certificates"]) == 2
+    assert distinct_kernel["evidence"][
+        "repeated_object_verification_skipped"] is True
+    assert distinct_kernel["evidence"]["global_quotient_claimed"] is False
+
+    relative_execution = EXECUTOR.execute_exact_matrix_presentation_pair(
+        distinct_resolved,
+        "a4-matrix-presentation-a",
+        "a4-matrix-presentation-b",
+        "fusion_category",
+        coefficient_home_experiment=(
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
+    exercise_evidence_assembly(relative_execution, distinct_resolved)
+    relative_receipt = relative_execution.receipt
+    CONTRACT.validate_verification_receipt(relative_receipt)
+    relative_body = relative_receipt["body"]
+    assert relative_body["outcome"] == distinct_body["outcome"]
+    relative_kernel_reference = relative_body["execution_trace"][1][
+        "evidence_artifacts"][0]
+    relative_kernel = CI.loads_exact_json(
+        relative_execution.artifact_bytes(
+            relative_kernel_reference["artifact_id"]).decode("utf-8"))
+    assert relative_kernel["outcome"] == distinct_kernel["outcome"]
+    assert relative_kernel["proof_kind"] == distinct_kernel["proof_kind"]
+    assert relative_kernel["evidence"][
+        "nondefault_coefficient_home_experiment"] is True
+    assert relative_kernel["evidence"][
+        "coefficient_home_construction_requested"] == (
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert relative_kernel["evidence"][
+        "coefficient_home_construction_observed"] == (
+            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
+    assert relative_kernel["evidence"][
+        "default_coefficient_home_route_changed"] is False
+
+    relative_pair = EXECUTOR.build_exact_presentation_pair(
+        distinct_resolved,
+        "a4-matrix-presentation-a",
+        "a4-matrix-presentation-b",
+        "fusion_category")
+    relative_ordered_ids = [
+        row["subject"]["artifact_id"]
+        for row in relative_pair["body"]["members"]]
+    relative_candidate_raw = distinct_resolved.subject_bytes(
+        relative_ordered_ids[0])
+    relative_reference_raw = distinct_resolved.subject_bytes(
+        relative_ordered_ids[1])
+    EXECUTOR.validate_matrix_kernel(
+        relative_kernel, relative_pair,
+        relative_candidate_raw, relative_reference_raw)
+    rejects(
+        lambda: EXECUTOR.validate_matrix_kernel(
+            relative_kernel, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=None),
+        "an experimental kernel as a default-route result")
+    partial_experiment = copy.deepcopy(relative_kernel)
+    del partial_experiment["evidence"][
+        "default_coefficient_home_route_changed"]
+    rejects(
+        lambda: EXECUTOR.validate_matrix_kernel(
+            partial_experiment, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)),
+        "partial coefficient-home experiment evidence")
+    wrong_observation = copy.deepcopy(relative_kernel)
+    wrong_observation["evidence"][
+        "coefficient_home_construction_observed"] = "unknown-route"
+    rejects(
+        lambda: EXECUTOR.validate_matrix_kernel(
+            wrong_observation, relative_pair,
+            relative_candidate_raw, relative_reference_raw,
+            coefficient_home_experiment=(
+                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)),
+        "an unregistered observed coefficient-home route")
+    rejects(
+        lambda: EXECUTOR.execute_exact_matrix_presentation_pair(
+            distinct_resolved,
+            "a4-matrix-presentation-a",
+            "a4-matrix-presentation-b",
+            "fusion_category",
+            coefficient_home_experiment="unknown-route"),
+        "an unregistered coefficient-home experiment")
+
+    for reference in (
+            [body["subject"], body["runtime_contract"],
+             body["implementation"]] +
+            body["component_closure"] +
+            body["execution_trace"][0]["evidence_artifacts"] +
+            body["execution_trace"][1]["evidence_artifacts"]):
+        raw = execution.artifact_bytes(reference["artifact_id"])
+        assert CONTRACT.artifact_reference(
+            reference["artifact_id"], reference["artifact_schema"], raw,
+            media_type=reference["media_type"]) == reference
+
+    rejects(lambda: pickle.dumps(execution), "a serializable execution")
+    rejects(lambda: copy.copy(execution), "a copyable execution")
+
+    _, fusion_resolved, _ = _family(raw_a, raw_b, "fusion-category-validity@v1",
+        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+    rejects(
+        lambda: EXECUTOR.execute_exact_matrix_presentation_pair(
+            fusion_resolved,
+            "a4-matrix-presentation-a",
+            "a4-matrix-presentation-b",
+            "braided_fusion_category"),
+        "fusion-only parents as braided parents")
+
+    print(
+        "matrix pair controls: exact frozen "
+        "matrix parents, in-process runtime attestation, C0-to-C7 receipt, "
+        "complete equivalent and all-isomorphism unit-ideal decisions, no "
+        "repeated local validity, and no quotient/identity/writer authority "
+        "passed")
+
+
+
+
+def main():
+    scalar_controls()
+    matrix_controls()
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--standalone"]:
+        exact_standalone_controls()
+    elif sys.argv[1:]:
+        raise SystemExit("usage: solver_verifier_equivalence_executor_test.py [--standalone]")
+    else:
+        main()

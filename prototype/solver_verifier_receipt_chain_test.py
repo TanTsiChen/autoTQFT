@@ -3,11 +3,11 @@
 import copy
 import os
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as EQUIVALENCE
-import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
+import solver_verifier_solution_domain as DOMAIN
+from autotqft.verification import closed_object as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +43,7 @@ def main():
     assert receipt_a["body"]["outcome"] == "PROVED"
     assert receipt_b["body"]["outcome"] == "PROVED"
 
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "braided-fusion-category-validity@v1", [
             {
                 "subject_reference": subject_b,
@@ -56,7 +56,7 @@ def main():
                 "receipt": receipt_a,
             },
         ])
-    resolved = FAMILY.resolve_frozen_parent_family(
+    resolved = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={
             subject_a["artifact_id"]: raw_a,

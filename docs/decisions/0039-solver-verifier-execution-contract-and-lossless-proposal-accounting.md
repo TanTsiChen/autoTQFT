@@ -30,6 +30,16 @@ activation, product activation, and genesis use deferred
 > set completeness, identity, admission, release, writer, product, or genesis
 > authority.
 
+> **P1-R81 implementation retirement (2026-09-02):** the process-local
+> symmetry-primary F-parent/R-child splitter described in the checkpoint above
+> was a real, passing experiment but acquired no consumer beyond its own test.
+> Its private Python/Julia/schema cluster is therefore absent from the current
+> checkout. The selected A1 path retains complete `N/F/R`, pentagon, both
+> hexagons, independent member replay, identity, and persistence; only the
+> unselected optimization that reused a live F receipt to avoid replaying
+> pentagon in the R child is deferred. This annotation changes no decision
+> rule or completed evidence.
+
 > **Successor qualification correction (2026-08-20):**
 > [ADR 0046](0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md)
 > distinguishes the permanent untrusted-solver/exact-verifier boundary from a

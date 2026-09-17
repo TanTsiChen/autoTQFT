@@ -18,6 +18,8 @@ include(joinpath(@__DIR__, "SparsePoly.jl"))
 include(joinpath(@__DIR__, "Presolve.jl"))
 include(joinpath(@__DIR__, "MSolveEngine.jl"))
 using .Verify
+import .Verify.SpecIO: canonical_json, emit_spec, emit_matrix_spec
+import .Verify: CoefficientFields
 import .MSolveEngine
 import .Presolve
 import Singular, Nemo, Hecke, JSON
@@ -170,13 +172,18 @@ the bounded Groebner fallback, and then only on rows that can still increase the
 exact rank.  This avoids paying a Groebner miss for every coordinate merely to
 select a chart.
 
+`bounded_fallback=false` stops after the direct exact-identity scan.  It is a
+structural diagnostic only: an incomplete scan still falls back to the
+deterministic full-rank chart at the caller and cannot remove a chart.
+
 This function selects a chart but proves no global theorem.  Candidate hits are
 untrusted operational handoffs; every selected zero stratum must still emit an
 exact cofactor identity and independently replay before C4 admission.
 """
 function c4_cost_aware_gauge_complement(
         labels, unit, Nc; degree_bounds = (2, 3, 4, 6, 8),
-        smax::Int = 16, gb_engine::String = "std", progress = nothing)
+        smax::Int = 16, gb_engine::String = "std", progress = nothing,
+        bounded_fallback::Bool = true)
     smax > 0 || error("C4 gauge selector exponent bound must be positive")
     gb_engine in ("std", "slimgb") ||
         error("unsupported C4 gauge-selector Groebner engine")
@@ -312,7 +319,7 @@ function c4_cost_aware_gauge_complement(
     # benchmark of every bounded miss.  Once the active rows have full exact
     # rank, further probes cannot improve scientific correctness and are skipped.
     bounded_attempts = 0
-    if active_rank < full_rank
+    if bounded_fallback && active_rank < full_rank
         fallback = sort!([i for i in candidates if !haskey(hits, i)];
                          by = i -> (length(priorities[i]), i))
         for (position, i) in enumerate(fallback)
@@ -599,120 +606,6 @@ function _presolve_continue(red, nvv; units::Set{Int} = Set{Int}())
     (reduced, trace, inconsistent, finished)
 end
 
-"""Exact variable-incidence decomposition of a reduced generator list.  Generators in different
-groups share no variables, so over an algebraically closed coefficient field their affine variety
-is a Cartesian product.  Consequently the full ideal is empty iff at least one component ideal is
-empty.  This is useful for C4 certificate discovery and does not weaken the final full-generator
-hash binding."""
-function _generator_components(gens)
-    vars = sort!(unique(v for p in gens for (m, _) in p for (v, _) in m))
-    parent = Dict(v => v for v in vars)
-    function root(v)
-        r = v
-        while parent[r] != r
-            r = parent[r]
-        end
-        while parent[v] != v
-            next = parent[v]
-            parent[v] = r
-            v = next
-        end
-        r
-    end
-    function unite(a, b)
-        ra = root(a)
-        rb = root(b)
-        ra == rb || (parent[max(ra, rb)] = min(ra, rb))
-    end
-    genvars = Vector{Vector{Int}}(undef, length(gens))
-    for (gi, p) in enumerate(gens)
-        vs = sort!(unique(v for (m, _) in p for (v, _) in m))
-        genvars[gi] = vs
-        for v in Iterators.drop(vs, 1)
-            unite(vs[1], v)
-        end
-    end
-    groups = Dict{Int,Vector{Int}}()
-    constants = Int[]
-    for (gi, vs) in enumerate(genvars)
-        if isempty(vs)
-            push!(constants, gi)
-        else
-            push!(get!(groups, root(vs[1]), Int[]), gi)
-        end
-    end
-    isempty(constants) || (groups[0] = constants)
-    sort!(collect(values(groups)); by = g -> (length(g), first(g)))
-end
-
-"""Describe deterministic scalar-class prefixes without entering Singular.
-
-This mirrors either initial order accepted by `_c4_incremental_std` on the
-reduced sparse presentation.  It is an operational performance diagnostic:
-the returned counts choose no generator and carry no solver or verdict force.
-"""
-function _c4_sparse_prefix_shapes(
-        gens, requested_sizes; ordering::Symbol = :term_count)
-    ordering in (
-        :term_count, :variable_coverage, :term_count_coverage) ||
-        error("unsupported sparse-prefix ordering")
-    seen = Set{String}()
-    representatives = Int[]
-    for (index, generator) in enumerate(gens)
-        signature = _toric_generator_signature(generator)
-        signature in seen && continue
-        push!(seen, signature)
-        push!(representatives, index)
-    end
-    sizes = sort!(unique(
-        min(length(representatives), Int(size))
-        for size in requested_sizes if Int(size) > 0))
-    isempty(sizes) && return NamedTuple[]
-    sort!(representatives; by = index -> (length(gens[index]), index))
-    if ordering in (:variable_coverage, :term_count_coverage)
-        supports = Dict(
-            index => BitSet(
-                variable for (monomial, _) in gens[index]
-                for (variable, _) in monomial)
-            for index in representatives)
-        available = copy(representatives)
-        ordered = Int[]
-        covered = BitSet()
-        while length(ordered) < maximum(sizes)
-            sort!(available; by = index -> begin
-                support = supports[index]
-                new_support = length(setdiff(support, covered))
-                score = ordering == :variable_coverage ?
-                    (-new_support, length(gens[index])) :
-                    (length(gens[index]), -new_support)
-                (isempty(support) ? 0 : 1, score..., index)
-            end)
-            index = popfirst!(available)
-            push!(ordered, index)
-            union!(covered, supports[index])
-        end
-        append!(ordered, available)
-        representatives = ordered
-    end
-    [
-        begin
-            selected = representatives[1:size]
-            term_counts = [length(gens[index]) for index in selected]
-            variables = unique(
-                variable for index in selected
-                for (monomial, _) in gens[index]
-                for (variable, _) in monomial)
-            (
-                generators = size,
-                variables = length(variables),
-                terms = sum(term_counts),
-                min_terms = minimum(term_counts),
-                max_terms = maximum(term_counts))
-        end
-        for size in sizes
-    ]
-end
-
 """Mathematical M1 units: indices of keys living in 1x1 F-blocks.  This function is
 environment-independent because certificate replay must reconstruct the theorem scope from N."""
 function m1_unit_keys(keys)
@@ -939,6 +832,8 @@ end
 const C4_LOCALIZED_GENERATOR_NORMALIZATIONS = (
     "none@v1",
     "m1_unit_content_scalar_dedup@v1",
+    "binomial_unit_content_scalar_dedup@v1",
+    "polynomial_unit_content_scalar_dedup@v1",
 )
 
 """Build the reduced all-M1-unit localization as a polynomial ideal.
@@ -953,7 +848,9 @@ The versioned unit-content normalization divides each reduced generator only by 
 monomial supported on the same independently propagated M1 units, then removes scalar-equal
 rows.  These elements are invertible in the Rabinowitsch presentation, so this changes only its
 presentation, not the localized ideal.  The selected normalization is persisted in the witness
-context and independently reconstructed by replay."""
+context and independently reconstructed by replay. The opt-in binomial and
+polynomial modes derive quotient units from the complete Rabinowitsch ideal;
+these facts must never be promoted to assumptions of the preceding presolve."""
 function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
                                     mathematical_units::Set{Int};
                                     ordering::Symbol = :degrevlex,
@@ -962,8 +859,7 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
     generator_normalization in C4_LOCALIZED_GENERATOR_NORMALIZATIONS ||
         error("unsupported localized-generator normalization")
     compact = _compact_reduced_generators(red, kept)
-    if generator_normalization ==
-       "m1_unit_content_scalar_dedup@v1"
+    if generator_normalization != "none@v1"
         remap = Dict(old => new for (new, old) in enumerate(kept))
         compact_units = Set(
             remap[old]
@@ -987,12 +883,91 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
         push!(gens, vars[reduced_nvars + j] * pp - one(R))
     end
     anchor && push!(gens, vars[end])
+    if generator_normalization in ("binomial_unit_content_scalar_dedup@v1",
+                                   "polynomial_unit_content_scalar_dedup@v1")
+        full = [Presolve.sp_from_sparse_terms(zip(
+            Singular.exponent_vectors(p),
+            (Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+            for p in gens]
+        normalized = _toric_compact_localized_generators(
+            full, _localized_quotient_units(full;
+                binomial_only = generator_normalization ==
+                    "binomial_unit_content_scalar_dedup@v1"))
+        gens = [_singular_sparse_poly(R, p, total_nvars) for p in normalized]
+    end
     (ring = R, vars = vars, gens = gens, reduced_nvars = reduced_nvars,
      factor_count = factor_count, anchor = anchor, conditions = conditions,
      generator_normalization = generator_normalization)
 end
 
 include(joinpath(@__DIR__, "Toric.jl"))
+
+"""Reversibly reduce an already complete localized ideal for the proposer.
+
+Quotient units are inferred only after the inverse equations are present.
+Reuse the sparse presolver and the nonzero-condition transport; retain the
+original presentation separately for certification. This is not a persisted
+normalization or a source of presolve assumptions for the original system.
+"""
+function _localized_reversible_presolve(localized; progress = nothing)
+    nvars = length(localized.vars)
+    full = [Presolve.sp_from_sparse_terms(zip(
+        Singular.exponent_vectors(p),
+        (Presolve.Q(Singular.QQ(c)) for c in Singular.coefficients(p))))
+        for p in localized.gens]
+    _c4_emit_progress(progress, "quotient_unit_inference_start", 0,
+        length(full), 0, nvars; input_count = length(full))
+    units = _localized_quotient_units(full; binomial_only = false)
+    _c4_emit_progress(progress, "quotient_unit_inference_returned", 0,
+        length(full), 0, nvars; proved_units = length(units))
+    red, trace, inconsistent, finished, passes =
+        Presolve.presolve_sparse_fixedpoint(
+            full, nvars; units = units,
+            solitary_linear_elimination = false,
+            max_pow = typemax(Int),
+            progress = (pass, kind, pops, eliminated) -> _c4_emit_progress(
+                progress, "quotient_sparse_presolve_$(kind)", pass,
+                pops, eliminated, nvars - eliminated),
+            pass_complete = (pass, state) -> _c4_emit_progress(
+                progress, "quotient_sparse_presolve_pass", pass,
+                state.generators, state.total_eliminations,
+                nvars - state.total_eliminations;
+                terms = state.terms,
+                denominator_cleared = state.denominator_cleared))
+    finished || error("unbounded quotient presolve stopped early")
+    isempty(trace) && return nothing
+    kept = sort!(collect(setdiff(Set(1:nvars), Set(first.(trace)))))
+    # These are proved units of THIS complete ideal, not M1 premises of an
+    # earlier chart. Transport every one through the complete trace so that
+    # denominator clearing cannot add a zero-coordinate component.
+    system = _localized_presolve_system(
+        red, trace, kept, nvars, units;
+        generator_normalization = "polynomial_unit_content_scalar_dedup@v1")
+    _c4_emit_progress(progress, "quotient_sparse_presolve_returned", passes,
+        length(system.gens), length(trace), length(system.vars);
+        original_variables = nvars, kept_variables = length(kept),
+        localization_factors = system.factor_count,
+        inconsistent = inconsistent)
+    (system = system, red = red, trace = trace, kept = kept,
+     nvars = nvars, units = units)
+end
+
+"Compose only strictly contracting rounds after the first inverse-backed reduction."
+function _localized_reversible_chain(localized; progress = nothing)
+    reductions = Any[]
+    while true
+        reduction = _localized_reversible_presolve(localized; progress = progress)
+        reduction === nothing && break
+        # Exchanging an inverse variable for another inverse is not further
+        # coordinate elimination. The original complete ideal remains the
+        # proof boundary; these are only proposed reversible presentations.
+        !isempty(reductions) &&
+            length(reduction.kept) >= localized.reduced_nvars && break
+        push!(reductions, reduction)
+        localized = reduction.system
+    end
+    reductions
+end
 
 function _c4_certificate_probe_config()
     try
@@ -1134,12 +1109,10 @@ The callback is an optional observation sink, never part of the solver
 contract.  A broken sink therefore cannot change the selected generators,
 the ideal, the returned basis, or any downstream scientific result.
 """
-function _c4_emit_progress(progress, event, iteration, selected,
-                           basis_size, remaining; details...)
+function _c4_emit_progress(progress, args...; details...)
     progress === nothing && return nothing
     try
-        progress(
-            event, iteration, selected, basis_size, remaining; details...)
+        progress(args...; details...)
     catch
         nothing
     end
@@ -1239,7 +1212,7 @@ function _c4_exact_gb_progress_sink(system::String)
         println(
             progress_io,
             C4_EXACT_GB_PROGRESS_PREFIX,
-            _cjson(_c4_exact_gb_progress_document(
+            canonical_json(_c4_exact_gb_progress_document(
                 event, iteration, selected, basis_size, remaining;
                 system = system, details...)))
         println(progress_io, _c4_exact_gb_progress_message(
@@ -2432,7 +2405,9 @@ function solve_pentagon(labels, unit, Nc)
             c4_cost_aware_gauge_complement(
                 labels, unit, Nc; degree_bounds = selector_db,
                 smax = selector_smax, gb_engine = selector_engine,
-                progress = selector_progress)
+                progress = selector_progress,
+                bounded_fallback =
+                    get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") != "1")
         catch err
             selector_failure = String(nameof(typeof(err)))
             nothing
@@ -2457,7 +2432,7 @@ function solve_pentagon(labels, unit, Nc)
                     gauge_selection[:bounded_candidates_attempted])
         else
             println(
-                "C4 gauge selector: bounded hints incomplete; exact default ",
+                "C4 gauge selector: structural hints incomplete; exact default ",
                 "complement=", gauge_selection[:complement])
         end
         flush(stdout)
@@ -2622,6 +2597,8 @@ function solve_pentagon(labels, unit, Nc)
          exact_gb_probe_budget < 0) &&
             return _unresolved("invalid exact C4 proposer budget";
                 evidence = Dict("stage" => "C4.config"))
+        stats_only =
+            get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1"
         toric_exact_probe_budget = tryparse(
             Int,
             get(
@@ -2635,49 +2612,13 @@ function solve_pentagon(labels, unit, Nc)
         red, trace, inc, fin = _presolve_reduce(
             gens, nvv; units = units,
             localized_monomial_zeros = !toric_config.enabled)
-        if get(ENV, "AUTOTQFT_PRESOLVE_COMPONENTS", "0") == "1"
-            components = _generator_components(red)
-            variable_count = length(unique(
-                v for generator in red
-                for (monomial, _) in generator
-                for (v, _) in monomial))
-            component_shapes = sort!(
-                [
-                    (
-                        generators = length(component),
-                        variables = length(unique(
-                            v for gi in component
-                            for (monomial, _) in red[gi]
-                            for (v, _) in monomial)),
-                    )
-                    for component in components
-                ];
-                by = shape -> (shape.generators, shape.variables),
-                rev = true)
-            scalar_classes = length(Set(
-                _toric_generator_signature(generator)
-                for generator in red))
-            prefix_shapes = _c4_sparse_prefix_shapes(
-                red, (16, 64, 16 * variable_count))
-            coverage_prefix_shapes = _c4_sparse_prefix_shapes(
-                red, (16, 64); ordering = :variable_coverage)
-            term_coverage_prefix_shapes = _c4_sparse_prefix_shapes(
-                red, (16, 64); ordering = :term_count_coverage)
-            println("presolve: incidence components=", length(components),
-                    " top_shapes=",
-                    component_shapes[1:min(end, 8)],
-                    " scalar_classes=", scalar_classes,
-                    " scalar_duplicates=", length(red) - scalar_classes,
-                    " term_ordered_prefix_shapes=", prefix_shapes,
-                    " coverage_prefix_shapes=", coverage_prefix_shapes,
-                    " term_coverage_prefix_shapes=",
-                    term_coverage_prefix_shapes)
-            flush(stdout)
-        end
-        get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&
+        kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+        if stats_only
             return _unresolved("presolve statistics-only mode";
-                evidence = Dict("engine" => "singular", "presolve" => true,
-                                "finished" => fin, "n_eliminated" => length(trace)))
+                evidence = Dict{String,Any}(
+                    "engine" => "singular", "presolve" => true,
+                    "finished" => fin, "n_eliminated" => length(trace)))
+        end
         if inc
             # A nonzero reduced constant is an exact empty-ideal candidate, but
             # the flag alone is not admission evidence.  Continue through the
@@ -2688,7 +2629,6 @@ function solve_pentagon(labels, unit, Nc)
                 "certificate construction")
             flush(stdout)
         end
-        kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
         certificate_first = get(
             ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
         certificate_first in ("0", "1") ||
@@ -3218,6 +3158,8 @@ function solve_pentagon(labels, unit, Nc)
             used_localized_system = false
             localization_factor_count = 0
             localized_generator_normalization = "none@v1"
+            localized_reduction = nothing
+            localized_reductions = Any[]
             if localized_first
                 mathematical_units = m1_unit_keys(keys)
                 localized_generator_normalization =
@@ -3229,6 +3171,13 @@ function solve_pentagon(labels, unit, Nc)
                         localized_generator_normalization)
                 localization_factor_count =
                     localized_probe.factor_count
+                localized_proof_input = localized_probe
+                localized_reductions = _localized_reversible_chain(
+                    localized_probe; progress = exact_gb_progress)
+                if !isempty(localized_reductions)
+                    localized_reduction = last(localized_reductions)
+                    localized_probe = localized_reduction.system
+                end
                 presentation_shape = try
                     _c4_singular_presentation_shape(
                         localized_probe.gens)
@@ -3319,9 +3268,10 @@ function solve_pentagon(labels, unit, Nc)
                             "generator_normalization" =>
                                 localized_generator_normalization),
                         localized_context(
-                            localized_probe;
+                            localized_proof_input;
                             core_indices =
-                                localized_exact_gb.core_indices))
+                                localized_reduction === nothing ?
+                                localized_exact_gb.core_indices : nothing))
                 end
                 dloc == 0 || return _unresolved(
                     "all-M1-unit normalized localized reduced ideal is not zero-dimensional";
@@ -3334,11 +3284,18 @@ function solve_pentagon(labels, unit, Nc)
                         "gb_strategy" => exact_gb_strategy,
                         "generator_normalization" =>
                             localized_generator_normalization))
-                localized = _localized_presolve_system(
-                    red, trace, kept, nvv, mathematical_units;
-                    ordering = :lex,
-                    generator_normalization =
-                        localized_generator_normalization)
+                localized = localized_reduction === nothing ?
+                    _localized_presolve_system(
+                        red, trace, kept, nvv, mathematical_units;
+                        ordering = :lex,
+                        generator_normalization =
+                            localized_generator_normalization) :
+                    _localized_presolve_system(
+                        localized_reduction.red, localized_reduction.trace,
+                        localized_reduction.kept, localized_reduction.nvars,
+                        localized_reduction.units; ordering = :lex,
+                        generator_normalization =
+                            "polynomial_unit_content_scalar_dedup@v1")
                 println(
                     "presolve: all-M1 normalized localization lex ",
                     "conversion start (vars=", length(localized.vars),
@@ -3524,6 +3481,17 @@ function solve_pentagon(labels, unit, Nc)
             rr === nothing && return _unresolved("reduced zero-dimensional solution extraction failed";
                 evidence = Dict("engine" => "Singular", "presolve" => true,
                                 "localized" => used_localized_system))
+            if localized_reduction !== nothing
+                for reduction in reverse(localized_reductions)
+                    reduced_count = length(rr)
+                    rr = _extend_by_trace(
+                        [Dict(reduction.kept[j] => sol[j]
+                              for j in eachindex(reduction.kept)) for sol in rr],
+                        reduction.trace, collect(1:reduction.nvars), reduction.nvars)
+                    length(rr) == reduced_count || return _unresolved(
+                        "quotient-presolve reconstruction violated a retained inverse condition")
+                end
+            end
             raw0 = [Dict{Int,Nemo.QQBarFieldElem}(kept[j] => get(sol, j, QQBAR(0))
                                                   for j in 1:length(kept)) for sol in rr]
             tables = _filter_m1_unit_tables(
@@ -3581,6 +3549,9 @@ function solve_pentagon(labels, unit, Nc)
             localized_generator_normalization == "none@v1" ||
                 (solved_evidence["generator_normalization"] =
                     localized_generator_normalization)
+            localized_reduction === nothing ||
+                (solved_evidence["quotient_presolve_eliminations"] =
+                    sum(length(reduction.trace) for reduction in localized_reductions))
             return PentagonSolved(tables,
                 solved_evidence,
                 _localized_positive_context(
@@ -3790,6 +3761,16 @@ function _localized_pentagon_completeness(
     isempty(gauge_complement) ||
         (base["gauge_complement_indices"] = gauge_complement)
 
+    # Keep the original N/trace/all-M1 context unchanged. A witness for the
+    # small quotient must independently replay every intervening reduction.
+    original_localized = localized
+    reductions = _localized_reversible_chain(localized; progress = progress)
+    if !isempty(reductions)
+        localized = last(reductions).system
+        base["quotient_reduction_rounds"] = length(reductions)
+        base["quotient_nvars"] = length(localized.vars)
+    end
+
     function witnessed(vd; distinct_points = nothing)
         witness === nothing && return (nothing, nothing, nothing)
         try
@@ -3803,14 +3784,22 @@ function _localized_pentagon_completeness(
                 claim;
                 trace = trace, kept = kept, trace_units = trace_units,
                 original_nvars = nvv, gauge_fixed = true,
-                reduced_nvars = localized.reduced_nvars,
-                localization_factor_count = localized.factor_count,
-                anchor = localized.anchor,
+                reduced_nvars = original_localized.reduced_nvars,
+                localization_factor_count = original_localized.factor_count,
+                anchor = original_localized.anchor,
                 gauge_complement =
                     isempty(gauge_complement) ? nothing : gauge_complement,
                 generator_normalization = generator_normalization,
+                quotient_reductions = reductions, basis = G,
                 progress = progress)
-            rep = Witness.replay_pentagon(witness, labels, unit, Nc)
+            rep = Witness.replay_pentagon(witness, labels, unit, Nc;
+                progress = (event, details) -> begin
+                    total = get(details, :total, 0)
+                    completed = get(details, :completed,
+                        endswith(event, "_returned") ? total : 0)
+                    _c4_emit_progress(progress, "witness_replay_" * event,
+                        1, completed, 0, max(0, total - completed); details...)
+                end)
             get(rep, "replayed", false) ||
                 return (nothing, nothing,
                         "emitted localized R4 witness did not replay")
@@ -4057,1405 +4046,6 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
     return ret
 end
 
-# ---- the hexagon solve over one exact coefficient field --------------------
-#
-# Tier 1 places the displayed F-table in a small cyclotomic field.  That is a
-# useful fast route, not a scientific domain restriction.  Tier 2 constructs
-# the embedded number field generated by the displayed F-values themselves.
-# Both routes return the same `CoefficientHome` contract and the downstream
-# polynomial system, solution extraction, witness emitter, and independent
-# replayer use its exact power-basis coordinates.
-
-struct CoefficientHome
-    route::String
-    field::Any
-    embedding_root::Any
-    val2field::Dict{Nemo.QQBarFieldElem,Any}
-    descriptor::Any
-end
-
-_qq_text(q) =
-    string(Nemo.numerator(q)) * "/" *
-    string(Nemo.denominator(q))
-
-function _embedded_value(K, root, value)
-    # Evaluate the exact power-basis polynomial through FLINT's dedicated
-    # QQBar primitive.  Rebuilding `root^i` (and even Julia-level Horner
-    # arithmetic) made degree-32 descriptor replay needlessly expensive.
-    polynomial = parent(Nemo.defining_polynomial(K))(value)
-    Nemo.evaluate(polynomial, root)
-end
-
-function _observed_coefficient_minimal_polynomial(
-        value, supplied, progress, phase, unit_kind,
-        unit_id, ordinal, count)
-    source = supplied === nothing ? "computed" : "provided"
-    started = time_ns()
-    _coefficient_home_progress(
-        progress, phase, unit_kind, unit_id,
-        ordinal, count, "STARTED";
-        message = "source=$source")
-    polynomial = if supplied === nothing
-        Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-        Nemo.minpoly(Zx, value)
-    else
-        supplied
-    end
-    _coefficient_home_progress(
-        progress, phase, unit_kind, unit_id,
-        ordinal, count, "RETURNED";
-        message =
-            "source=$source degree=$(Nemo.degree(polynomial)) " *
-            "elapsed_ns=$(time_ns() - started)")
-    polynomial
-end
-
-"""Factor one exact minimal polynomial over `K` and return only a linear
-factor whose image is exactly `value` under `evaluate`.
-
-Factorization proposes field elements; exact embedded equality remains the
-admission rule.  The helper preserves factor iteration and first-match order
-while giving the primitive and cyclotomic routes one shared observable path.
-"""
-function _linear_preimage_from_minimal_polynomial(
-        value, K, minimal_polynomial, evaluate;
-        progress = nothing,
-        unit_id = "field-value",
-        ordinal = 1,
-        count = 1)
-    factorization = _observed_field_factorization(
-        K, minimal_polynomial;
-        progress = progress,
-        unit_id = unit_id,
-        ordinal = ordinal,
-        count = count)
-
-    match_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH", "FIELD_VALUE",
-        unit_id, ordinal, count, "STARTED")
-    linear_factors = [
-        factor for (factor, _) in factorization
-        if Nemo.degree(factor) == 1]
-    linear_factor_count = 0
-    hit = nothing
-    for (factor_ordinal, factor) in enumerate(linear_factors)
-        linear_factor_count = factor_ordinal
-        factor_id = unit_id * "-factor-" *
-            lpad(string(factor_ordinal), 8, '0')
-        candidate = Nemo.divexact(
-            -Nemo.coeff(factor, 0),
-            Nemo.coeff(factor, 1))
-        evaluation_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_EMBEDDED_VALUE_EVALUATION",
-            "FIELD_FACTOR", factor_id, factor_ordinal,
-            length(linear_factors), "STARTED")
-        candidate_image = evaluate(candidate)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_EMBEDDED_VALUE_EVALUATION",
-            "FIELD_FACTOR", factor_id, factor_ordinal,
-            length(linear_factors), "RETURNED";
-            message = "elapsed_ns=$(time_ns() - evaluation_started)")
-        comparison_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_EXACT_VALUE_COMPARISON",
-            "FIELD_FACTOR", factor_id, factor_ordinal,
-            length(linear_factors), "STARTED")
-        matched = candidate_image == value
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_EXACT_VALUE_COMPARISON",
-            "FIELD_FACTOR", factor_id, factor_ordinal,
-            length(linear_factors), "RETURNED";
-            message =
-                "matched=$matched " *
-                "elapsed_ns=$(time_ns() - comparison_started)")
-        if matched
-            hit = candidate
-            break
-        end
-    end
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH", "FIELD_VALUE",
-        unit_id, ordinal, count, "RETURNED";
-        message =
-            "matched=$(hit !== nothing) " *
-            "linear_factors_tested=$linear_factor_count " *
-            "elapsed_ns=$(time_ns() - match_started)")
-    hit
-end
-
-"""Factor one exact rational polynomial over `K` with paired observation.
-
-Both embedded-field constructors use this one factorization boundary.  The
-observer is verdict-inert; the returned exact factorization is unchanged.
-"""
-function _observed_field_factorization(
-        K, minimal_polynomial;
-        progress = nothing,
-        unit_id = "field-value",
-        ordinal = 1,
-        count = 1)
-    factor_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
-        unit_id, ordinal, count, "STARTED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "minimal_polynomial_degree=$(Nemo.degree(minimal_polynomial))")
-    polynomial_over_field = Nemo.change_base_ring(
-        K, minimal_polynomial)
-    factorization = Nemo.factor(polynomial_over_field)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_FIELD_FACTORIZATION", "FIELD_VALUE",
-        unit_id, ordinal, count, "RETURNED";
-        message = "elapsed_ns=$(time_ns() - factor_started)")
-    factorization
-end
-
-"""Return the exact preimage of `value` in the embedded field `(K, root)`, or
-`nothing` when `value` is not in that field.
-
-Factoring the value's minimal polynomial over `K` is only a proposal for the
-preimage.  Admission requires a linear factor whose root evaluates to the
-original QQBar element under the pinned embedding, using exact equality.
-"""
-function _value_in_embedded_field(
-        value, K, root;
-        minimal_polynomial = nothing,
-        progress = nothing,
-        unit_id = "embedded-value",
-        ordinal = 1,
-        count = 1)
-    mp = _observed_coefficient_minimal_polynomial(
-        value, minimal_polynomial, progress,
-        "COEFFICIENT_HOME_VALUE_MINIMAL_POLYNOMIAL", "FIELD_VALUE",
-        unit_id, ordinal, count)
-    if Nemo.degree(mp) == 1
-        q = Nemo.divexact(
-            -Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
-        return K(q)
-    end
-    _linear_preimage_from_minimal_polynomial(
-        value, K, mp,
-        candidate -> _embedded_value(K, root, candidate);
-        progress = progress,
-        unit_id = unit_id,
-        ordinal = ordinal,
-        count = count)
-end
-
-function _monic_coefficient_field_polynomial(polynomial)
-    # Number-field constructors may retain a nonmonic rational scalar
-    # multiple of the primitive element's minimal polynomial.  The exact
-    # roots and power basis are unchanged by dividing out that scalar, while
-    # the public embedded-number-field contract requires one canonical monic
-    # polynomial so the emitter and an independent replayer name identical
-    # bytes.
-    leading = Nemo.leading_coefficient(polynomial)
-    iszero(leading) &&
-        error("embedded coefficient field has a zero leading coefficient")
-    polynomial *= inv(leading)
-    Nemo.leading_coefficient(polynomial) == 1 ||
-        error("embedded coefficient field did not normalize to a monic polynomial")
-    polynomial
-end
-
-function _embedded_field_descriptor(K, root; enumerated_roots = nothing)
-    polynomial = _monic_coefficient_field_polynomial(
-        Nemo.defining_polynomial(K))
-    roots = enumerated_roots === nothing ?
-        unique(Nemo.roots(QQBAR, polynomial)) :
-        copy(enumerated_roots)
-    length(roots) == Nemo.degree(K) ||
-        error("embedded coefficient field root enumeration is incomplete")
-    sort!(roots; lt = Nemo.is_less_root_order)
-    root_index = findfirst(==(root), roots)
-    root_index === nothing &&
-        error("embedded primitive element is not a root of its defining polynomial")
-    Dict{String,Any}(
-        "embedded_primitive" => Dict{String,Any}(
-            "schema" => "embedded-number-field@v1",
-            "minpoly" => [
-                _qq_text(Nemo.coeff(polynomial, i))
-                for i in 0:Nemo.degree(polynomial)],
-            "degree" => Nemo.degree(K),
-            "root_order" => "calcium_root_order@v1",
-            "root_index" => root_index))
-end
-
-function _parse_qq_text(value)
-    value isa AbstractString ||
-        error("number-field coefficient is not a rational string")
-    pieces = split(value, "/")
-    length(pieces) == 2 ||
-        error("number-field coefficient is not p/q")
-    denominator = parse(BigInt, pieces[2])
-    denominator != 0 ||
-        error("number-field coefficient has zero denominator")
-    q = Nemo.QQ(parse(BigInt, pieces[1]), denominator)
-    _qq_text(q) == value ||
-        error("number-field coefficient is not canonical")
-    q
-end
-
-function _descriptor_int(value, label::String)
-    value isa Integer && !(value isa Bool) ||
-        error(label * " is not an exact integer")
-    try
-        Int(value)
-    catch
-        error(label * " is outside the addressable integer range")
-    end
-end
-
-function _field_from_embedded_generator(
-        root;
-        minimal_polynomial = nothing,
-        progress = nothing,
-        unit_id = "field-generator",
-        ordinal = 1,
-        count = 1)
-    polynomial = _observed_coefficient_minimal_polynomial(
-        root, minimal_polynomial, progress,
-        "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL", "FIELD_GENERATOR",
-        unit_id, ordinal, count)
-    polynomial = _monic_coefficient_field_polynomial(
-        polynomial)
-    field_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
-        "FIELD_GENERATOR", unit_id, ordinal, count, "STARTED";
-        message = "polynomial_degree=$(Nemo.degree(polynomial))")
-    K, _ = Nemo.number_field(
-        polynomial, "a"; cached = false)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
-        "FIELD_GENERATOR", unit_id, ordinal, count, "RETURNED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "elapsed_ns=$(time_ns() - field_started)")
-    K, root
-end
-
-"""Emit one verdict-inert coefficient-home stage to an optional observer.
-
-The observer shares the exact six-field callback used by the surrounding
-matrix-equivalence lane.  It is deliberately fail-open: observation failure
-cannot alter field construction or any later scientific result.
-"""
-function _coefficient_home_progress(
-        progress, phase, unit_kind, unit_id,
-        ordinal::Int, count::Int, state; message = nothing)
-    progress === nothing && return nothing
-    try
-        progress(
-            String(phase), String(unit_kind), String(unit_id),
-            ordinal, count, String(state); message = message)
-    catch
-        nothing
-    end
-    nothing
-end
-
-"""Classify coefficient values once, retaining first-occurrence order.
-
-The old route recomputed a minimal polynomial before discovering that a value
-was a duplicate. Matrix presentations commonly repeat a small exact alphabet
-across thousands of coordinates, so that work dominated coefficient-home
-startup. Exact QQBar equality now removes duplicates first. The aligned
-non-rational values, degrees, and exact minimal polynomials retain
-first-occurrence order; later route, containment, and preimage stages reuse
-those call-local polynomial objects without changing field construction.
-"""
-function _classify_coefficient_values(values, progress, unit_id)
-    input_values = collect(values)
-    classification_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_VALUE_CLASSIFICATION", "VALUE_SET",
-        unit_id, 1, 1, "STARTED";
-        message = "input_values=$(length(input_values))")
-
-    # Exact de-duplication is deliberately separated from algebraic-value
-    # classification.  The former is cheap for the repeated matrix alphabets
-    # seen in production; the latter calls `minpoly` and is the operation for
-    # which per-unit observability is useful.
-    deduplication_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_DEDUPLICATION", "VALUE_SET",
-        unit_id, 1, 1, "STARTED";
-        message = "input_values=$(length(input_values))")
-    unique_values = Nemo.QQBarFieldElem[]
-    seen = Set{Nemo.QQBarFieldElem}()
-    for value in input_values
-        value in seen && continue
-        push!(seen, value)
-        push!(unique_values, value)
-    end
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_DEDUPLICATION", "VALUE_SET",
-        unit_id, 1, 1, "RETURNED";
-        message =
-            "distinct_values=$(length(unique_values)) " *
-            "elapsed_ns=$(time_ns() - deduplication_started)")
-
-    ordered = Nemo.QQBarFieldElem[]
-    degrees = Int[]
-    minimal_polynomials = Any[]
-    unique_count = length(unique_values)
-    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    for (ordinal, value) in enumerate(unique_values)
-        value_id = unit_id * "-value-" * lpad(string(ordinal), 8, '0')
-        value_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_UNIQUE_VALUE_CLASSIFICATION",
-            "UNIQUE_VALUE", value_id, ordinal, unique_count, "STARTED")
-        disposition = "zero"
-        degree = nothing
-        if !iszero(value)
-            minimal_polynomial = Nemo.minpoly(Zx, value)
-            degree = Int(Nemo.degree(minimal_polynomial))
-            if degree == 1
-                disposition = "rational"
-            else
-                disposition = "nonrational"
-                push!(ordered, value)
-                push!(degrees, degree)
-                push!(minimal_polynomials, minimal_polynomial)
-            end
-        end
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_UNIQUE_VALUE_CLASSIFICATION",
-            "UNIQUE_VALUE", value_id, ordinal, unique_count, "RETURNED";
-            message =
-                "disposition=$disposition" *
-                (degree === nothing ? "" : " minpoly_degree=$degree") *
-                " elapsed_ns=$(time_ns() - value_started)")
-    end
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_VALUE_CLASSIFICATION", "VALUE_SET",
-        unit_id, 1, 1, "RETURNED";
-        message =
-            "distinct_values=$(length(unique_values)) " *
-            "nonrational_unique=$(length(ordered)) " *
-            "elapsed_ns=$(time_ns() - classification_started)")
-    (
-        values = ordered,
-        degrees = degrees,
-        minimal_polynomials = minimal_polynomials,
-    )
-end
-
-"""Construct the exact embedded number field generated by `values`.
-
-Starting from one embedded generator, merge a value outside the current field
-with primitive candidates `a + c*b`, `c = 1,-1,2,-2,...`.  The primitive
-element theorem guarantees that only finitely many rational `c` are bad.  A
-candidate is accepted only after exact factorization plus QQBar equality proves
-that it contains both the old generator and the new value.  There is
-deliberately no finite coefficient-search bound: an operational interruption
-is unresolved and never narrows the coefficient-field quantifier.
-"""
-function primitive_coefficient_home(values; progress = nothing)
-    classified = _classify_coefficient_values(
-        values, progress, "primitive-input")
-    _primitive_coefficient_home_ordered(
-        classified.values, classified.minimal_polynomials;
-        progress = progress)
-end
-
-function _primitive_coefficient_home_ordered(
-        ordered, minimal_polynomials; progress = nothing)
-    length(ordered) == length(minimal_polynomials) ||
-        error("primitive coefficient inputs lost minimal-polynomial bindings")
-    isempty(ordered) &&
-        return CoefficientHome(
-            "QQ", nothing, nothing,
-            Dict{Nemo.QQBarFieldElem,Any}(), "QQ")
-
-    initial_field_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_PRIMITIVE_INITIAL_FIELD", "FIELD",
-        "primitive-initial", 1, 1, "STARTED")
-    K, root = _field_from_embedded_generator(
-        first(ordered);
-        minimal_polynomial = first(minimal_polynomials),
-        progress = progress,
-        unit_id = "primitive-initial",
-        ordinal = 1,
-        count = 1)
-    root_minimal_polynomial = Nemo.defining_polynomial(K)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_PRIMITIVE_INITIAL_FIELD", "FIELD",
-        "primitive-initial", 1, 1, "RETURNED";
-        message =
-            "degree=$(Nemo.degree(K)) " *
-            "elapsed_ns=$(time_ns() - initial_field_started)")
-    merge_count = length(ordered) - 1
-    for merge_ordinal in 1:merge_count
-        value_index = merge_ordinal + 1
-        value = ordered[value_index]
-        value_minimal_polynomial = minimal_polynomials[value_index]
-        unit_id = "primitive-merge-" *
-            lpad(string(merge_ordinal), 8, '0')
-        merge_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message = "current_degree=$(Nemo.degree(K))")
-        containment_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_CONTAINMENT", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message = "current_degree=$(Nemo.degree(K))")
-        contained = _value_in_embedded_field(
-            value, K, root;
-            minimal_polynomial = value_minimal_polynomial,
-            progress = progress,
-            unit_id = unit_id * "-containment",
-            ordinal = merge_ordinal,
-            count = merge_count) !== nothing
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_CONTAINMENT", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "contained=$contained " *
-                "elapsed_ns=$(time_ns() - containment_started)")
-        if contained
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
-                unit_id, merge_ordinal, merge_count, "RETURNED";
-                message =
-                    "already_contained=true degree=$(Nemo.degree(K)) " *
-                    "elapsed_ns=$(time_ns() - merge_started)")
-            continue
-        end
-        coefficient = 1
-        attempt = 0
-        while true
-            attempt += 1
-            attempt_started = time_ns()
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
-                unit_id, merge_ordinal, merge_count, "OBSERVED";
-                message =
-                    "candidate_attempt=$attempt candidate_state=STARTED " *
-                    "coefficient=$coefficient")
-            candidate_unit_id = unit_id * "-candidate-" *
-                lpad(string(attempt), 8, '0')
-            scaling_started = time_ns()
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
-                "FIELD_VALUE", candidate_unit_id,
-                merge_ordinal, merge_count, "STARTED";
-                message = "coefficient=$coefficient")
-            scaled_value = coefficient * value
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
-                "FIELD_VALUE", candidate_unit_id,
-                merge_ordinal, merge_count, "RETURNED";
-                message =
-                    "coefficient=$coefficient " *
-                    "elapsed_ns=$(time_ns() - scaling_started)")
-            addition_started = time_ns()
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
-                "FIELD_VALUE", candidate_unit_id,
-                merge_ordinal, merge_count, "STARTED";
-                message =
-                    "current_degree=$(Nemo.degree(K)) " *
-                    "value_degree=$(Nemo.degree(value_minimal_polynomial))")
-            candidate_root = root + scaled_value
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
-                "FIELD_VALUE", candidate_unit_id,
-                merge_ordinal, merge_count, "RETURNED";
-                message =
-                    "elapsed_ns=$(time_ns() - addition_started)")
-            candidate_field, _ =
-                _field_from_embedded_generator(
-                    candidate_root;
-                    progress = progress,
-                    unit_id = candidate_unit_id,
-                    ordinal = merge_ordinal,
-                    count = merge_count)
-            contains_root = _value_in_embedded_field(
-                root, candidate_field, candidate_root;
-                minimal_polynomial = root_minimal_polynomial,
-                progress = progress,
-                unit_id = candidate_unit_id * "-current-root",
-                ordinal = merge_ordinal,
-                count = merge_count) !== nothing
-            contains_value = contains_root &&
-                _value_in_embedded_field(
-                    value, candidate_field, candidate_root;
-                    minimal_polynomial = value_minimal_polynomial,
-                    progress = progress,
-                    unit_id = candidate_unit_id * "-new-value",
-                    ordinal = merge_ordinal,
-                    count = merge_count) !== nothing
-            accepted = contains_root && contains_value
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
-                unit_id, merge_ordinal, merge_count, "OBSERVED";
-                message =
-                    "candidate_attempt=$attempt candidate_state=RETURNED " *
-                    "coefficient=$coefficient accepted=$accepted " *
-                    "candidate_degree=$(Nemo.degree(candidate_field)) " *
-                    "elapsed_ns=$(time_ns() - attempt_started)")
-            if accepted
-                K = candidate_field
-                root = candidate_root
-                root_minimal_polynomial = Nemo.defining_polynomial(K)
-                break
-            end
-            coefficient =
-                coefficient > 0 ? -coefficient :
-                1 - coefficient
-        end
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_MERGE", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "already_contained=false candidate_attempts=$attempt " *
-                "degree=$(Nemo.degree(K)) " *
-                "elapsed_ns=$(time_ns() - merge_started)")
-    end
-
-    val2field = Dict{Nemo.QQBarFieldElem,Any}()
-    for (ordinal, (value, minimal_polynomial)) in enumerate(zip(
-            ordered, minimal_polynomials))
-        unit_id = "primitive-preimage-" * lpad(string(ordinal), 8, '0')
-        preimage_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_PREIMAGE", "FIELD_VALUE",
-            unit_id, ordinal, length(ordered), "STARTED";
-            message = "field_degree=$(Nemo.degree(K))")
-        preimage = _value_in_embedded_field(
-            value, K, root;
-            minimal_polynomial = minimal_polynomial,
-            progress = progress,
-            unit_id = unit_id,
-            ordinal = ordinal,
-            count = length(ordered))
-        preimage === nothing &&
-            error("primitive coefficient field lost an input value")
-        val2field[value] = preimage
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_PRIMITIVE_PREIMAGE", "FIELD_VALUE",
-            unit_id, ordinal, length(ordered), "RETURNED";
-            message = "elapsed_ns=$(time_ns() - preimage_started)")
-    end
-    descriptor_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "primitive-descriptor", 1, 1, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    descriptor = _embedded_field_descriptor(K, root)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "primitive-descriptor", 1, 1, "RETURNED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "elapsed_ns=$(time_ns() - descriptor_started)")
-    CoefficientHome(
-        "embedded_primitive@v1", K, root,
-        val2field, descriptor)
-end
-
-# This is an operational refinement starting point, not a mathematical search
-# bound.  Certified ball comparisons double the precision until exactly one
-# member of the complete finite root set overlaps.
-const COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS = 64
-const COEFFICIENT_HOME_ROOT_ISOLATION_RETRY_PREFIX =
-    "unable to isolate all roots"
-const COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE =
-    "embedded_relative_candidate@v1"
-
-function _next_coefficient_home_precision(precision::Int)
-    precision > 0 ||
-        error("coefficient-field embedding precision is not positive")
-    precision <= div(typemax(Int), 2) ||
-        error("coefficient-field embedding precision overflowed")
-    2 * precision
-end
-
-"""Select one member of a complete finite set by rigorous unique overlap.
-
-Both target and candidate callbacks return certified Acb enclosures at the
-requested precision.  Multiple overlaps trigger precision refinement; zero
-overlaps violate the caller's exact-root invariant and fail closed.
-"""
-function _certified_unique_overlap(
-        candidates, target_at_precision, candidate_at_precision;
-        progress = nothing,
-        phase,
-        unit_kind,
-        unit_id,
-        ordinal = 1,
-        count = 1,
-        start_message = nothing,
-        zero_match_error)
-    isempty(candidates) && error(zero_match_error)
-    started = time_ns()
-    _coefficient_home_progress(
-        progress, phase, unit_kind,
-        unit_id, ordinal, count, "STARTED";
-        message = start_message)
-    precision = COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS
-    while true
-        target = target_at_precision(precision)
-        matches = Any[]
-        for candidate in candidates
-            image = candidate_at_precision(candidate, precision)
-            Nemo.overlaps(image, target) && push!(matches, candidate)
-        end
-        if length(matches) == 1
-            _coefficient_home_progress(
-                progress, phase, unit_kind,
-                unit_id, ordinal, count, "RETURNED";
-                message =
-                    "precision_bits=$precision " *
-                    "elapsed_ns=$(time_ns() - started)")
-            return only(matches)
-        end
-        isempty(matches) && error(zero_match_error)
-        _coefficient_home_progress(
-            progress, phase, unit_kind,
-            unit_id, ordinal, count, "OBSERVED";
-            message =
-                "precision_bits=$precision " *
-                "overlapping_candidates=$(length(matches)) refinement=RETRY")
-        precision = _next_coefficient_home_precision(precision)
-    end
-end
-
-"""Isolate every root of `factor` under one certified base-field embedding.
-
-The coefficient balls and returned root balls are rigorous Acb enclosures.
-`factor` is an exact irreducible factor of a characteristic-zero minimal
-polynomial, hence squarefree.  Failure to isolate at this working precision is
-operational only; the caller retries at doubled precision.
-"""
-function _factor_root_balls_under_embedding(
-        factor, embedding, precision::Int)
-    work_precision = _next_coefficient_home_precision(precision)
-    CC = Nemo.AcbField(work_precision; cached = false)
-    CCx, _ = Nemo.polynomial_ring(
-        CC, "coefficient_root"; cached = false)
-    polynomial = CCx([
-        CC(embedding(Nemo.coeff(factor, i), work_precision))
-        for i in 0:Nemo.degree(factor)])
-    Nemo.roots(
-        polynomial;
-        target = precision,
-        initial_prec = work_precision)
-end
-
-"""Select the unique exact factor containing `value` under `embedding`.
-
-This is not a numerical guess.  The complete exact factorization is scanned,
-all roots are enclosed rigorously, and precision grows until exactly one root
-ball overlaps the exact QQBar value's enclosure.  Distinct factors are
-coprime and the original characteristic-zero minimal polynomial is separable,
-so that unique overlap identifies one exact factor.  No finite precision is a
-scientific cutoff.
-"""
-function _certified_embedded_factor(
-        value, embedding, factorization;
-        progress = nothing,
-        unit_id = "relative-factor",
-        ordinal = 1,
-        count = 1)
-    factors = collect(factorization)
-    isempty(factors) &&
-        error("coefficient-field factorization returned no factors")
-    started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
-        "FIELD_VALUE", unit_id, ordinal, count, "STARTED";
-        message = "factor_count=$(length(factors))")
-    precision = COEFFICIENT_HOME_CERTIFIED_INITIAL_PRECISION_BITS
-    while true
-        target_field = Nemo.AcbField(precision; cached = false)
-        target = target_field(value)
-        matches = Tuple{Any,Int}[]
-        roots_examined = 0
-        isolation_retry = false
-        for (factor_ordinal, (factor, _)) in enumerate(factors)
-            isolation_unit_id = unit_id * "-factor-" *
-                lpad(string(factor_ordinal), 8, '0')
-            isolation_started = time_ns()
-            _coefficient_home_progress(
-                progress,
-                "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
-                "FIELD_FACTOR", isolation_unit_id,
-                factor_ordinal, length(factors), "STARTED";
-                message =
-                    "precision_bits=$precision " *
-                    "factor_degree=$(Nemo.degree(factor))")
-            roots = try
-                _factor_root_balls_under_embedding(
-                    factor, embedding, precision)
-            catch err
-                retryable = err isa ErrorException && occursin(
-                    COEFFICIENT_HOME_ROOT_ISOLATION_RETRY_PREFIX,
-                    err.msg)
-                retryable || rethrow(err)
-                isolation_retry = true
-                _coefficient_home_progress(
-                    progress,
-                    "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
-                    "FIELD_FACTOR", isolation_unit_id,
-                    factor_ordinal, length(factors), "OBSERVED";
-                    message =
-                        "precision_bits=$precision " *
-                        "root_isolation=RETRY " *
-                        "elapsed_ns=$(time_ns() - isolation_started)")
-                Any[]
-            end
-            isolation_retry && break
-            _coefficient_home_progress(
-                progress,
-                "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
-                "FIELD_FACTOR", isolation_unit_id,
-                factor_ordinal, length(factors), "RETURNED";
-                message =
-                    "precision_bits=$precision " *
-                    "root_count=$(length(roots)) " *
-                    "elapsed_ns=$(time_ns() - isolation_started)")
-            for (root_index, root_ball) in enumerate(roots)
-                roots_examined += 1
-                Nemo.overlaps(target, root_ball) &&
-                    push!(matches, (factor, root_index))
-            end
-        end
-        if isolation_retry
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
-                "FIELD_VALUE", unit_id, ordinal, count, "OBSERVED";
-                message =
-                    "precision_bits=$precision " *
-                    "root_isolation=RETRY")
-            precision = _next_coefficient_home_precision(precision)
-            continue
-        end
-        if length(matches) == 1
-            factor, root_index = only(matches)
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
-                "FIELD_VALUE", unit_id, ordinal, count, "RETURNED";
-                message =
-                    "precision_bits=$precision " *
-                    "roots_examined=$roots_examined " *
-                    "factor_degree=$(Nemo.degree(factor)) " *
-                    "factor_root_index=$root_index " *
-                    "elapsed_ns=$(time_ns() - started)")
-            return factor
-        end
-        isempty(matches) &&
-            error("no exact coefficient-field factor matches the pinned embedding")
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
-            "FIELD_VALUE", unit_id, ordinal, count, "OBSERVED";
-            message =
-                "precision_bits=$precision " *
-                "overlapping_roots=$(length(matches)) refinement=RETRY")
-        precision = _next_coefficient_home_precision(precision)
-    end
-end
-
-"""Select one absolute number-field embedding by certified unique overlap."""
-function _certified_absolute_embedding(
-        K, target_at_precision;
-        progress = nothing,
-        phase = "COEFFICIENT_HOME_CERTIFIED_ABSOLUTE_EMBEDDING",
-        unit_id = "absolute-embedding",
-        ordinal = 1,
-        count = 1)
-    enumeration_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ABSOLUTE_EMBEDDING_ENUMERATION",
-        "FIELD", unit_id, ordinal, count, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    embeddings = Hecke.complex_embeddings(K)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ABSOLUTE_EMBEDDING_ENUMERATION",
-        "FIELD", unit_id, ordinal, count, "RETURNED";
-        message =
-            "embedding_count=$(length(embeddings)) " *
-            "elapsed_ns=$(time_ns() - enumeration_started)")
-    generator = Nemo.gen(K)
-    _certified_unique_overlap(
-        embeddings,
-        target_at_precision,
-        (embedding, precision) -> embedding(generator, precision);
-        progress = progress,
-        phase = phase,
-        unit_kind = "FIELD_EMBEDDING",
-        unit_id = unit_id,
-        ordinal = ordinal,
-        count = count,
-        start_message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "embedding_count=$(length(embeddings))",
-        zero_match_error =
-            "no absolute field embedding matches the certified target")
-end
-
-"""Evaluate one relative-field element in rigorous complex balls.
-
-`base_embedding` fixes the old absolute field and `new_value` fixes the
-relative generator.  Horner evaluation controls enclosure growth without
-changing the represented exact algebraic number.
-"""
-function _relative_element_ball(
-        element, base_embedding, new_value, precision::Int)
-    CC = Nemo.AcbField(precision; cached = false)
-    generator_ball = CC(new_value)
-    relative_field = Nemo.parent(element)
-    result = CC(0)
-    for i in (Nemo.degree(relative_field) - 1):-1:0
-        result *= generator_ball
-        result += CC(base_embedding(Nemo.coeff(element, i), precision))
-    end
-    result
-end
-
-"""Return the exact QQBar root and complete root set for one Hecke embedding.
-
-The complete exact root set is enumerated only here, after all relative-field
-merges.  Unique overlap with the Hecke embedding's rigorous enclosure selects
-an existing exact QQBar root; it never constructs a primitive root by QQBar
-binary arithmetic.
-"""
-function _exact_root_from_certified_embedding(
-        K, embedding;
-        progress = nothing,
-        unit_id = "relative-final-root")
-    polynomial = _monic_coefficient_field_polynomial(
-        Nemo.defining_polynomial(K))
-    enumeration_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
-        unit_id, 1, 1, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    roots = unique(Nemo.roots(QQBAR, polynomial))
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_EXACT_ROOT_ENUMERATION", "FIELD",
-        unit_id, 1, 1, "RETURNED";
-        message =
-            "root_count=$(length(roots)) " *
-            "elapsed_ns=$(time_ns() - enumeration_started)")
-    length(roots) == Nemo.degree(K) ||
-        error("exact coefficient-field root enumeration is incomplete")
-
-    generator = Nemo.gen(K)
-    root = _certified_unique_overlap(
-        roots,
-        precision -> embedding(generator, precision),
-        (candidate, precision) -> Nemo.AcbField(
-            precision; cached = false)(candidate);
-        progress = progress,
-        phase = "COEFFICIENT_HOME_CERTIFIED_ROOT_SELECTION",
-        unit_kind = "FIELD",
-        unit_id = unit_id,
-        start_message = "root_count=$(length(roots))",
-        zero_match_error =
-            "certified coefficient-field embedding names no exact root")
-    root, roots
-end
-
-"""Experimental exact coefficient-home candidate using relative extensions.
-
-This function is deliberately not selected by `coefficient_home`.  It is a
-differential candidate for the observed QQBar primitive-sum bottleneck.  At
-each value it factors the exact minimal polynomial over the current field,
-selects the unique embedded factor with certified Acb enclosures, constructs
-that relative extension, converts it exactly to an absolute simple field, and
-transports every retained coordinate through the exact isomorphism.  It
-enumerates an exact QQBar primitive root only once at the end.
-
-Every returned coordinate is exact number-field arithmetic.  Ball arithmetic
-only selects among complete finite exact root sets by unique rigorous overlap;
-it never decides an approximate equality or a scientific verdict.
-"""
-function _relative_coefficient_home(values; progress = nothing)
-    classified = _classify_coefficient_values(
-        values, progress, "relative-input")
-    _relative_coefficient_home_ordered(
-        classified.values, classified.minimal_polynomials;
-        progress = progress)
-end
-
-function _relative_coefficient_home_ordered(
-        ordered, minimal_polynomials; progress = nothing)
-    length(ordered) == length(minimal_polynomials) ||
-        error("relative coefficient inputs lost minimal-polynomial bindings")
-    isempty(ordered) &&
-        return CoefficientHome(
-            "QQ", nothing, nothing,
-            Dict{Nemo.QQBarFieldElem,Any}(), "QQ")
-
-    K, _ = _field_from_embedded_generator(
-        first(ordered);
-        minimal_polynomial = first(minimal_polynomials),
-        progress = progress,
-        unit_id = "relative-initial",
-        ordinal = 1,
-        count = 1)
-    first_value = first(ordered)
-    embedding = _certified_absolute_embedding(
-        K,
-        precision -> Nemo.AcbField(
-            precision; cached = false)(first_value);
-        progress = progress,
-        phase = "COEFFICIENT_HOME_RELATIVE_INITIAL_EMBEDDING",
-        unit_id = "relative-initial")
-    val2field = Dict{Nemo.QQBarFieldElem,Any}(
-        first_value => Nemo.gen(K))
-
-    merge_count = length(ordered) - 1
-    for merge_ordinal in 1:merge_count
-        value_index = merge_ordinal + 1
-        value = ordered[value_index]
-        minimal_polynomial = minimal_polynomials[value_index]
-        unit_id = "relative-merge-" *
-            lpad(string(merge_ordinal), 8, '0')
-        merge_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message = "current_degree=$(Nemo.degree(K))")
-
-        factorization = _observed_field_factorization(
-            K, minimal_polynomial;
-            progress = progress,
-            unit_id = unit_id,
-            ordinal = merge_ordinal,
-            count = merge_count)
-        factor = _certified_embedded_factor(
-            value, embedding, factorization;
-            progress = progress,
-            unit_id = unit_id,
-            ordinal = merge_ordinal,
-            count = merge_count)
-        factor_degree = Nemo.degree(factor)
-        if factor_degree == 1
-            val2field[value] = Nemo.divexact(
-                -Nemo.coeff(factor, 0),
-                Nemo.coeff(factor, 1))
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
-                unit_id, merge_ordinal, merge_count, "RETURNED";
-                message =
-                    "already_contained=true degree=$(Nemo.degree(K)) " *
-                    "elapsed_ns=$(time_ns() - merge_started)")
-            continue
-        end
-
-        relative_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message =
-                "base_degree=$(Nemo.degree(K)) " *
-                "relative_degree=$factor_degree")
-        relative_field, relative_generator = Nemo.number_field(
-            factor, "b"; cached = false, check = false)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_EXTENSION", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message = "elapsed_ns=$(time_ns() - relative_started)")
-
-        absolute_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
-            unit_id, merge_ordinal, merge_count, "STARTED";
-            message =
-                "base_degree=$(Nemo.degree(K)) " *
-                "relative_degree=$factor_degree")
-        absolute_field, absolute_to_relative =
-            Hecke.absolute_simple_field(
-                relative_field; cached = false, simplify = false)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION", "FIELD",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "absolute_degree=$(Nemo.degree(absolute_field)) " *
-                "elapsed_ns=$(time_ns() - absolute_started)")
-
-        primitive_image = absolute_to_relative(
-            Nemo.gen(absolute_field))
-        old_embedding = embedding
-        embedding = _certified_absolute_embedding(
-            absolute_field,
-            precision -> _relative_element_ball(
-                primitive_image, old_embedding, value, precision);
-            progress = progress,
-            phase = "COEFFICIENT_HOME_RELATIVE_EMBEDDING",
-            unit_id = unit_id,
-            ordinal = merge_ordinal,
-            count = merge_count)
-
-        transport_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
-            "FIELD", unit_id, merge_ordinal, merge_count, "STARTED";
-            message = "coordinate_count=$(length(val2field) + 1)")
-        transported = Dict{Nemo.QQBarFieldElem,Any}()
-        for (old_value, coordinate) in val2field
-            transported[old_value] = Hecke.preimage(
-                absolute_to_relative,
-                relative_field(coordinate))
-        end
-        transported[value] = Hecke.preimage(
-            absolute_to_relative, relative_generator)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
-            "FIELD", unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "coordinate_count=$(length(transported)) " *
-                "elapsed_ns=$(time_ns() - transport_started)")
-
-        K = absolute_field
-        val2field = transported
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
-            unit_id, merge_ordinal, merge_count, "RETURNED";
-            message =
-                "already_contained=false relative_degree=$factor_degree " *
-                "degree=$(Nemo.degree(K)) " *
-                "elapsed_ns=$(time_ns() - merge_started)")
-    end
-
-    root, enumerated_roots = _exact_root_from_certified_embedding(
-        K, embedding; progress = progress)
-    descriptor_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "relative-descriptor", 1, 1, "STARTED";
-        message = "field_degree=$(Nemo.degree(K))")
-    descriptor = _embedded_field_descriptor(
-        K, root; enumerated_roots = enumerated_roots)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
-        "relative-descriptor", 1, 1, "RETURNED";
-        message =
-            "field_degree=$(Nemo.degree(K)) " *
-            "elapsed_ns=$(time_ns() - descriptor_started)")
-    CoefficientHome(
-        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root,
-        val2field, descriptor)
-end
-
-"""Exactly express every non-rational value in ONE cyclotomic field Q(zeta_N):
-search `N <= max_conductor`
-(euler_phi-compatible), and for each value pick the root of its minpoly inside Q(zeta_N) that equals
-the value EXACTLY in QQBar under the fixed embedding zeta_N -> root_of_unity(QQBAR, N).  Returns
-`(conductor, K, zqbar, val2K)` with `K === nothing` when everything is rational,
-or `nothing` when some value is not embedded within the searched conductor
-range. `nothing` does not prove non-cyclotomicity:
-the value may have conductor above `max_conductor`, or it may require the
-general embedded-number-field tier 2."""
-function cyclotomic_home(vals; max_conductor = 60, progress = nothing)
-    max_conductor isa Integer &&
-        !(max_conductor isa Bool) &&
-        max_conductor >= 1 ||
-        error("cyclotomic route maximum conductor must be a positive integer")
-    classified = _classify_coefficient_values(
-        vals, progress, "cyclotomic-input")
-    _cyclotomic_home_ordered(
-        classified.values,
-        classified.degrees,
-        classified.minimal_polynomials;
-        max_conductor = max_conductor,
-        progress = progress)
-end
-
-function _cyclotomic_home_ordered(
-        nonrat, degs, minimal_polynomials;
-        max_conductor, progress = nothing)
-    length(nonrat) == length(degs) == length(minimal_polynomials) ||
-        error("cyclotomic coefficient inputs lost minimal-polynomial bindings")
-    isempty(nonrat) && return (1, nothing, nothing, Dict{Nemo.QQBarFieldElem,Any}())
-    conductor_count = max(max_conductor - 2, 1)
-    for conductor in 3:max_conductor
-        phi = Int(Nemo.euler_phi(Nemo.ZZ(conductor)))
-        all(d -> phi % d == 0, degs) || continue
-        conductor_ordinal = conductor - 2
-        conductor_id = "conductor-" * lpad(string(conductor), 6, '0')
-        conductor_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_CYCLOTOMIC_CONDUCTOR", "CONDUCTOR",
-            conductor_id, conductor_ordinal, conductor_count, "STARTED";
-            message =
-                "conductor=$conductor phi=$phi " *
-                "nonrational_values=$(length(nonrat))")
-        K, _ = Nemo.cyclotomic_field(conductor)
-        zq = Nemo.root_of_unity(QQBAR, conductor)
-        k2q(c) = _embedded_value(K, zq, c)
-        val2K = Dict{Nemo.QQBarFieldElem,Any}()
-        ok = true
-        tested = 0
-        for (value_ordinal, v) in enumerate(nonrat)
-            tested = value_ordinal
-            value_id = conductor_id * "-value-" *
-                lpad(string(value_ordinal), 8, '0')
-            value_started = time_ns()
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_CYCLOTOMIC_VALUE", "FIELD_VALUE",
-                value_id, value_ordinal, length(nonrat), "STARTED";
-                message =
-                    "conductor=$conductor minpoly_degree=$(degs[value_ordinal])")
-            hit = _linear_preimage_from_minimal_polynomial(
-                v, K, minimal_polynomials[value_ordinal], k2q;
-                progress = progress,
-                unit_id = value_id,
-                ordinal = value_ordinal,
-                count = length(nonrat))
-            _coefficient_home_progress(
-                progress, "COEFFICIENT_HOME_CYCLOTOMIC_VALUE", "FIELD_VALUE",
-                value_id, value_ordinal, length(nonrat), "RETURNED";
-                message =
-                    "conductor=$conductor matched=$(hit !== nothing) " *
-                    "elapsed_ns=$(time_ns() - value_started)")
-            hit === nothing && (ok = false; break)
-            val2K[v] = hit
-        end
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_CYCLOTOMIC_CONDUCTOR", "CONDUCTOR",
-            conductor_id, conductor_ordinal, conductor_count, "RETURNED";
-            message =
-                "conductor=$conductor matched_all=$ok tested=$tested " *
-                "elapsed_ns=$(time_ns() - conductor_started)")
-        ok && return (conductor, K, zq, val2K)
-    end
-    nothing
-end
-
-"""Build one exact coefficient home for the displayed F-values.
-
-The finite cyclotomic conductor search is a routing preference only.  A miss
-falls through to the general embedded primitive-field constructor and has no
-negative or incompleteness meaning.
-"""
-function coefficient_home(
-        values;
-        cyclotomic_route_max_conductor = 60,
-        progress = nothing)
-    cyclotomic_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
-        "cyclotomic", 1, 1, "STARTED";
-        message =
-            "maximum_conductor=$cyclotomic_route_max_conductor")
-    classified = _classify_coefficient_values(
-        values, progress, "coefficient-input")
-    cyclotomic = _cyclotomic_home_ordered(
-        classified.values,
-        classified.degrees,
-        classified.minimal_polynomials;
-        max_conductor = cyclotomic_route_max_conductor,
-        progress = progress)
-    if cyclotomic !== nothing
-        conductor, K, root, val2field = cyclotomic
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
-            "cyclotomic", 1, 1, "RETURNED";
-            message =
-                "matched=true conductor=$conductor route=" *
-                (K === nothing ? "QQ" : "cyclotomic@v1") *
-                " elapsed_ns=$(time_ns() - cyclotomic_started)")
-        return CoefficientHome(
-            K === nothing ? "QQ" : "cyclotomic@v1",
-            K, root, val2field,
-            K === nothing ? "QQ" :
-            Dict{String,Any}(
-                "cyclotomic" => conductor))
-    end
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
-        "cyclotomic", 1, 1, "RETURNED";
-        message =
-            "matched=false " *
-            "elapsed_ns=$(time_ns() - cyclotomic_started)")
-    primitive_started = time_ns()
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
-        "embedded-primitive", 1, 1, "STARTED")
-    home = _primitive_coefficient_home_ordered(
-        classified.values, classified.minimal_polynomials;
-        progress = progress)
-    _coefficient_home_progress(
-        progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
-        "embedded-primitive", 1, 1, "RETURNED";
-        message =
-            "route=$(home.route) " *
-            "elapsed_ns=$(time_ns() - primitive_started)")
-    home
-end
-
-"""Reconstruct a declared exact coefficient field and prove that it contains
-every non-rational input value under the declared embedding.
-
-This is the witness-side route: the field representation is certificate data,
-while exact QQBar equality re-establishes every input coercion.  Consequently
-replay is independent of the emitter's cyclotomic routing threshold.
-"""
-function coefficient_home_from_descriptor(
-        values, descriptor; progress = nothing)
-    # Descriptor replay consumes the same exact non-rational alphabet as
-    # construction.  Share its exact de-duplication/classification path so a
-    # witness replay cannot reintroduce one `minpoly` call per matrix
-    # coordinate.
-    classified = _classify_coefficient_values(
-        values, progress, "descriptor-input")
-    Zx, x = Nemo.polynomial_ring(Nemo.QQ, "t")
-    if descriptor == "QQ"
-        isempty(classified.values) ||
-            error("QQ coefficient descriptor omits a non-rational input")
-        return CoefficientHome(
-            "QQ", nothing, nothing,
-            Dict{Nemo.QQBarFieldElem,Any}(), "QQ")
-    end
-    descriptor isa AbstractDict ||
-        error("coefficient-field descriptor is malformed")
-
-    K = nothing
-    root = nothing
-    route = ""
-    canonical = nothing
-    if Set(String.(keys(descriptor))) ==
-       Set(["cyclotomic"])
-        conductor = _descriptor_int(
-            descriptor["cyclotomic"],
-            "cyclotomic conductor")
-        conductor >= 3 ||
-            error("cyclotomic conductor is outside the declared format")
-        K, _ = Nemo.cyclotomic_field(conductor)
-        root = Nemo.root_of_unity(
-            QQBAR, conductor)
-        route = "cyclotomic@v1"
-        canonical =
-            Dict{String,Any}(
-                "cyclotomic" => conductor)
-    elseif Set(String.(keys(descriptor))) ==
-           Set(["embedded_primitive"])
-        primitive = descriptor["embedded_primitive"]
-        primitive isa AbstractDict ||
-            error("embedded coefficient-field descriptor is malformed")
-        Set(String.(keys(primitive))) == Set([
-            "schema", "minpoly", "degree",
-            "root_order", "root_index"]) ||
-            error("embedded coefficient-field descriptor has unknown or missing fields")
-        String(primitive["schema"]) ==
-            "embedded-number-field@v1" ||
-            error("unsupported embedded-number-field schema")
-        String(primitive["root_order"]) ==
-            "calcium_root_order@v1" ||
-            error("unsupported embedded-field root order")
-        coefficients = primitive["minpoly"]
-        coefficients isa Vector &&
-            length(coefficients) >= 2 ||
-            error("embedded field has no defining polynomial")
-        polynomial = sum(
-            _parse_qq_text(coefficients[i + 1]) * x^i
-            for i in 0:(length(coefficients) - 1);
-            init = zero(Zx))
-        Nemo.degree(polynomial) ==
-            length(coefficients) - 1 ||
-            error("embedded field defining polynomial has a zero leading coefficient")
-        Nemo.coeff(
-            polynomial,
-            Nemo.degree(polynomial)) == 1 ||
-            error("embedded field defining polynomial is not monic")
-        irreducibility_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_IRREDUCIBILITY",
-            "FIELD", "descriptor-field", 1, 1, "STARTED";
-            message = "polynomial_degree=$(Nemo.degree(polynomial))")
-        irreducible = Nemo.is_irreducible(polynomial)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_IRREDUCIBILITY",
-            "FIELD", "descriptor-field", 1, 1, "RETURNED";
-            message =
-                "irreducible=$irreducible " *
-                "elapsed_ns=$(time_ns() - irreducibility_started)")
-        irreducible ||
-            error("embedded field defining polynomial is reducible")
-        declared_degree = _descriptor_int(
-            primitive["degree"],
-            "embedded field degree")
-        declared_degree >= 1 ||
-            error("embedded field degree is not positive")
-        Nemo.degree(polynomial) ==
-            declared_degree ||
-            error("embedded field degree does not match its polynomial")
-        field_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_FIELD_CONSTRUCTION",
-            "FIELD", "descriptor-field", 1, 1, "STARTED";
-            message = "field_degree=$declared_degree")
-        K, _ = Nemo.number_field(
-            polynomial, "a"; cached = false)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_FIELD_CONSTRUCTION",
-            "FIELD", "descriptor-field", 1, 1, "RETURNED";
-            message =
-                "field_degree=$(Nemo.degree(K)) " *
-                "elapsed_ns=$(time_ns() - field_started)")
-        Nemo.degree(K) == declared_degree ||
-            error("embedded field degree does not match its descriptor")
-        roots_started = time_ns()
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_ROOT_ENUMERATION",
-            "FIELD", "descriptor-field", 1, 1, "STARTED";
-            message = "field_degree=$declared_degree")
-        roots = unique(Nemo.roots(QQBAR, polynomial))
-        sort!(roots; lt = Nemo.is_less_root_order)
-        _coefficient_home_progress(
-            progress, "COEFFICIENT_HOME_DESCRIPTOR_ROOT_ENUMERATION",
-            "FIELD", "descriptor-field", 1, 1, "RETURNED";
-            message =
-                "root_count=$(length(roots)) " *
-                "elapsed_ns=$(time_ns() - roots_started)")
-        length(roots) == declared_degree ||
-            error("embedded field root enumeration is incomplete")
-        root_index = _descriptor_int(
-            primitive["root_index"],
-            "embedded field root index")
-        root_index in eachindex(roots) ||
-            error("embedded field root index is out of range")
-        root = roots[root_index]
-        route = "embedded_primitive@v1"
-        canonical =
-            _embedded_field_descriptor(
-                K, root; enumerated_roots = roots)
-    else
-        error("unsupported coefficient-field descriptor")
-    end
-    canonical == descriptor ||
-        error("coefficient-field descriptor is not canonical")
-
-    val2field = Dict{Nemo.QQBarFieldElem,Any}()
-    value_count = length(classified.values)
-    for (ordinal, (value, minimal_polynomial)) in enumerate(zip(
-            classified.values, classified.minimal_polynomials))
-        preimage = _value_in_embedded_field(
-            value, K, root;
-            minimal_polynomial = minimal_polynomial,
-            progress = progress,
-            unit_id = "descriptor-value-" * lpad(string(ordinal), 8, '0'),
-            ordinal = ordinal,
-            count = value_count)
-        preimage === nothing &&
-            error("declared coefficient field does not contain an input value")
-        val2field[value] = preimage
-    end
-    CoefficientHome(
-        route, K, root, val2field, canonical)
-end
 
 """BACKEND-GENERIC hexagon generator builder (single source of truth, cf. `_pentagon_gens`): the
 same body serves the Singular solve/emit path and the SparsePolys witness-replay path.  `co` embeds
@@ -5511,7 +4101,7 @@ function _hexagon_system(
     m == 0 && return (:trivial,)
     field_values = [
         Ftab[key] for key in sort!(collect(keys(Ftab)))]
-    home = coefficient_home(
+    home = CoefficientFields.coefficient_home(
         field_values;
         cyclotomic_route_max_conductor =
             cyclotomic_route_max_conductor)
@@ -5792,14 +4382,32 @@ function solve_hexagon(
         fallback
     end
     dG = Singular.dimension(G)
+    _c4_emit_progress(
+        exact_gb_progress, "basis_dimension_returned", 1,
+        length(gens), Singular.ngens(G), 0; dimension = dG)
     dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)
     dG == 0 || return nothing
     conv = rational_only ? (c -> QQBAR(_qq(c))) :
            (c -> begin
                 e = K(c)
-                _embedded_value(K, embedded_root, e)
+                CoefficientFields.embedded_value(K, embedded_root, e)
             end)
+    _c4_emit_progress(
+        exact_gb_progress, "solution_extraction_start", 1,
+        length(gens), Singular.ngens(G), 0; variable_count = 2m)
+    extraction_started = time_ns()
     raw = solutions_from_gb(G, 2m; conv = conv)
+    # A zero-dimensional lex basis need not be a single regular chain.
+    # Reuse the complete component union already used for F extraction;
+    # one unresolved component must still reject the whole proposal batch.
+    raw === nothing && (raw = solutions_via_triang(
+        G, 2m; conv = conv, progress = exact_gb_progress))
+    _c4_emit_progress(
+        exact_gb_progress,
+        raw === nothing ? "solution_extraction_unresolved" : "solution_extraction_returned",
+        1, length(gens), Singular.ngens(G), 0;
+        candidate_count = raw === nothing ? 0 : length(raw),
+        duration_nanoseconds = time_ns() - extraction_started)
     raw === nothing && return nothing
     [Dict(rkeys[i] => get(sol, i, QQBAR(0)) for i in 1:m) for sol in raw]
 end
@@ -6052,6 +4660,44 @@ end
 
 # ---- S2: the R4 STRATIFICATION certificate (slice-complete -> moduli-complete) ----
 
+"""Propose a stratum emptiness proof by reversible full-ideal elimination.
+
+The caller supplies only the globally covering M1 partial gauge, then adds
+one pivot-zero equation. A constant contradiction is sufficient; no basis
+search or additional nonzero pivot assumption is introduced. Witness replay
+rebuilds that original stratum and every inverse independently.
+"""
+function _localized_stratum_empty(path, labels, unit, Nc, keys, vars, generators,
+                                  pivot, complement; progress = nothing)
+    units = m1_unit_keys(keys)
+    red, trace, inconsistent, finished = _presolve_reduce(
+        vcat(generators, [vars[pivot]]), length(keys); units = units)
+    finished || return nothing
+    kept = sort!(collect(setdiff(Set(eachindex(keys)), Set(first.(trace)))))
+    localized = _localized_presolve_system(red, trace, kept, length(keys), units;
+        generator_normalization = "m1_unit_content_scalar_dedup@v1")
+    reductions = inconsistent ? Any[] :
+        _localized_reversible_chain(localized; progress = progress)
+    reduced = isempty(reductions) ? localized : last(reductions).system
+    constant = findfirst(p -> !iszero(p) &&
+        all(v -> all(iszero, v), Singular.exponent_vectors(p)), reduced.gens)
+    constant === nothing && return nothing
+    ref = Witness.emit_localized_rabinowitsch_empty(
+        path, reduced.ring, reduced.gens;
+        trace = trace, kept = kept, trace_units = units,
+        original_nvars = length(keys),
+        gauge_fixed = !isempty(m1_gauge_fixed_keys(keys, labels, unit, Nc)),
+        reduced_nvars = localized.reduced_nvars,
+        localization_factor_count = localized.factor_count,
+        anchor = localized.anchor, gauge_complement = complement,
+        generator_normalization = localized.generator_normalization,
+        stratum_pivot = pivot, quotient_reductions = reductions,
+        exact_core = [constant])
+    replay = Witness.replay_pentagon(path, labels, unit, Nc)
+    replay["replayed"] || error("localized stratum failed independent replay")
+    ref
+end
+
 """Certify that the transverse gauge slice {pivot F = 1} misses NO stratum.  A pivot symbol's
 vanishing is GAUGE-INVARIANT (gauge only rescales each F-symbol by a nonzero factor), so the
 slice reaches every nondegenerate gauge orbit iff for EACH pivot i the locus
@@ -6060,9 +4706,9 @@ inside a single-pivot locus, so per-pivot emptiness covers all strata (faithful 
 Python #31 semantics).  By default the test fixes an independent basis of gauge characters whose
 selected coordinates are M1-backed 1x1 blocks.  Those coordinates are nonzero on every category,
 so this partial slice still reaches every nondegenerate gauge orbit; `strata_gauge="none"` keeps
-the fully ungauged system.  Nondegeneracy enters as bubble-product saturation -- STRICTLY WEAKER
-than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1 verdict is sound a
-fortiori, and a surviving component is an honest not-certified, never a false certificate."""
+the fully ungauged system. Nondegeneracy uses all M1 inverses on the reversible route, or
+bubble-product saturation on the bounded-basis fallback. Both are weaker than full determinant
+nondegeneracy: emptiness is sound a fortiori, while a surviving component remains uncertified."""
 function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                      knife_db = (2, 3, 4), knife_s = (1, 2, 4, 8),
                                      knife_only = false, witness_smax::Int = 16,
@@ -6080,6 +4726,9 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         error("unsupported C4 stratum gauge strategy")
     strata_cover in ("auto", "per_pivot", "product_then_pivots") ||
         error("unsupported C4 stratum cover strategy")
+    progress = progress === nothing ? nothing : let observer = progress
+        (args...; details...) -> _c4_emit_progress(observer, args...; details...)
+    end
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}(
         "certified" => true, "pivots" => 0, "m1_pivots" => 0,
@@ -6107,8 +4756,11 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                   all(i -> haskey(candidate_hints, i), fixed)
     effective_cover = hints_cover ? "per_pivot" :
                       strata_cover == "auto" ?
-                      (length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
+                      (strata_gauge == "m1_basis" && witness_dir !== nothing ||
+                       length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
                       strata_cover
+    # With independently replayable M1 localization, try reversible zero-chart
+    # elimination before a union-product basis. Explicit product policy remains.
     # On every remaining stratum the M1 basis coordinates are still nonzero.  Fixing that
     # independent partial gauge slice therefore preserves all nondegenerate gauge orbits while
     # removing avoidable torus directions from the exact-algebra problem.
@@ -6271,6 +4923,22 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                 progress === nothing || progress("stratum", "reused"; pivot = i)
             end
         end
+        if d != -1 && wpath !== nothing && strata_gauge == "m1_basis" &&
+           hint === nothing
+            progress === nothing || progress("stratum", "localized_start"; pivot = i)
+            wref = _localized_stratum_empty(
+                wpath, labels, unit, Nc, keys, vars, gens, i, complement;
+                progress = (event, iteration, selected, basis_size, remaining; details...) ->
+                    (progress === nothing ? nothing : progress(
+                        "stratum_localized", event; pivot = i, iteration = iteration,
+                        generators = selected, eliminated = basis_size,
+                        remaining = remaining, details...)))
+            if wref !== nothing
+                d = -1
+                resumed_cover = "per_pivot"
+                progress === nothing || progress("stratum", "localized_returned"; pivot = i)
+            end
+        end
         if d != -1
             for db in attempt_dbs
                 progress === nothing || progress("stratum", "attempt"; pivot = i, degBound = db)
@@ -6405,8 +5073,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                                         "witness_smax" => witness_smax,
                                                         "knife_only" => knife_only),
                      "method" => allempty ? "$(length(fixed_m1)) M1-unit pivot(s) are nonzero; every " *
-                                            "remaining {pentagon, pivot=0} locus is empty after bubble " *
-                                            "saturation: the slice reaches every nondegenerate orbit" :
+                                            "remaining {pentagon, pivot=0} locus has a replayed " *
+                                            "nondegeneracy proof: the slice reaches every nondegenerate orbit" :
                                  nmiss > 0 ? "knife-only: $(nmiss)/$(length(fixed)) pivots UNDECIDED at " *
                                              "ladder db=$(collect(knife_db)) s=$(collect(knife_s)) -- no " *
                                              "emptiness claim, no survival claim (deeper ladder or the " *
@@ -6567,108 +5235,6 @@ function certify_positive_coverage(
         "strata" => strata)
 end
 
-# ---- emit the proposed (N, F) as an exact-root spec@v3 for the checker ----
-
-"""An exact QQBar value as a spec@v3 algnum.
-
-Rationals use one reduced pair.  Every non-rational uses its primitive
-positive-leading irreducible integer minimal polynomial plus a one-based index
-in exact real/imaginary lexicographic root order.  No floating-point selector
-enters a production artifact.
-"""
-function _serialize_qqbar(z)
-    Verify.Exact.serialize_qqbar(z)
-end
-
-"""CANONICAL JSON (sorted object keys, deterministic element order) -- artifact bytes must be a
-pure function of content, independent of Dict iteration order (the e2e byte-determinism debt)."""
-_cjson(x::AbstractString) = JSON.json(x)
-_cjson(x::Bool) = x ? "true" : "false"
-_cjson(x::Real) = JSON.json(x)
-_cjson(::Nothing) = "null"
-_cjson(x::Tuple) = _cjson(collect(x))
-_cjson(x::AbstractVector) = "[" * join((_cjson(v) for v in x), ",") * "]"
-_cjson(d::AbstractDict) = "{" * join(("$(JSON.json(String(k))):$(_cjson(v))"
-                                      for (k, v) in sort!(collect(d); by = p -> String(first(p)))), ",") * "}"
-
-"""Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a scalar `spec@v3`
-JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_category` /
-`Verify.verify_modular` on this file certify.  CANONICAL serialization: byte-identical output
-for identical content (N rows sorted, object keys sorted)."""
-function emit_spec(labels, unit, Nd, ftab, path;
-                   rtab = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(),
-                   ring = "solved", cat = "solved")
-    N = [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]
-    F = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in ftab)
-    Rr = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in rtab)
-    o = Dict("schema" => "spec@v3", "indexing" => "scalar@v1",
-             "ring" => ring, "cat" => cat, "labels" => labels,
-             "unit" => unit, "N" => N, "F" => F, "R" => Rr,
-             "unrecognised" => String[], "multiplicity_free" => true)
-    open(path, "w") do fh; write(fh, _cjson(o)); end
-    path
-end
-
-"""Write a complete matrix-valued `(N,F,R)` proposal as canonical `spec@v3`.
-
-The caller supplies exact QQBar block dictionaries under the accepted
-source-row/target-column convention. Every coordinate is serialized through
-the exact root-index identity; this writer performs no numerical recognition,
-gauge quotient, or completeness inference. The independent matrix checker
-must still admit the emitted file. An optional `coordinate_advance` callback
-observes each serialized F/R coordinate and the final document write; it is an
-operational counting hook and has no scientific authority.
-"""
-function emit_matrix_spec(
-        labels, unit, Nd, fblocks, path;
-        rblocks = Dict(),
-        ring = "matrix-solved",
-        cat = "matrix-solved",
-        coordinate_advance = nothing)
-    fusion_rows = [
-        Any[a, b, c, multiplicity]
-        for ((a, b, c), multiplicity) in
-            sort(collect(Nd); by = pair -> pair[1])]
-    ftable = Dict{String,Any}()
-    for (base, block) in fblocks, (indices, value) in block
-        key = join(
-            vcat(collect(base), string.(collect(indices))), "|")
-        haskey(ftable, key) && error("matrix F coordinate emitted twice")
-        ftable[key] = _serialize_qqbar(value)
-        coordinate_advance === nothing ||
-            coordinate_advance(("F", base..., indices...))
-    end
-    rtable = Dict{String,Any}()
-    for (base, block) in rblocks, (indices, value) in block
-        key = join(
-            vcat(collect(base), string.(collect(indices))), "|")
-        haskey(rtable, key) && error("matrix R coordinate emitted twice")
-        rtable[key] = _serialize_qqbar(value)
-        coordinate_advance === nothing ||
-            coordinate_advance(("R", base..., indices...))
-    end
-    document = Dict{String,Any}(
-        "schema" => "spec@v3",
-        "indexing" => "multiplicity@v2",
-        "ring" => ring,
-        "cat" => cat,
-        "labels" => labels,
-        "unit" => unit,
-        "N" => fusion_rows,
-        "F" => ftable,
-        "R" => rtable,
-        "unrecognised" => String[],
-        "multiplicity_free" =>
-            all(multiplicity <= 1
-                for multiplicity in values(Nd)))
-    open(path, "w") do io
-        write(io, _cjson(document))
-    end
-    coordinate_advance === nothing ||
-        coordinate_advance(("DOCUMENT_WRITE",))
-    path
-end
-
 include(joinpath(@__DIR__, "Witness.jl"))                  # replayable completeness witnesses (S2/D1)
 include(joinpath(@__DIR__, "ChildCharts.jl"))              # full-ideal positive-F chart atlas
 
@@ -6685,6 +5251,9 @@ The function returns `PentagonProvedEmpty` only when every required witness repl
 failure, missing witness, or uncovered stratum returns `PentagonUnresolved`."""
 function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyCandidate,
                                      proofdir::String; progress = nothing)
+    progress = progress === nothing ? nothing : let observer = progress
+        (args...; details...) -> _c4_emit_progress(observer, args...; details...)
+    end
     mkpath(proofdir)
     public_ref(ref) = Dict{String,Any}("file" => joinpath(basename(proofdir), ref["file"]),
                                         "kind" => ref["kind"], "sha256" => ref["sha256"])

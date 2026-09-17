@@ -1,0 +1,193 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "lattice-proposal",
+ "version": "0.1.0",
+ "coordinate": "lattice",
+ "firewall_class": "literature_informed",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "General lattice-model@v2 research and authoring for a prepared category/TQFT task: read inputs, retrieve public sources, run confined diagnostics, retain construction principles and reasoned successors, check definitions, freeze proposals and respond to feedback. Research carries no independent-check, phase or admission authority. No numerical planning or generated-code adoption.",
+ "verbs": [
+  {
+   "name": "category_data",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "category_data",
+   "output_schema": {"type": "object"}
+  },
+  {
+   "name": "describe",
+   "role": "describe",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "describe",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "read",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "read",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "write",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "write",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "check",
+   "role": "check",
+   "firewall_class": "none",
+   "module": "autotqft.realization.lattice_program",
+   "function": "check",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "action",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "action",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "propose",
+   "role": "propose",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "propose",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "respond",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "respond",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "search",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "search",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "fetch",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "fetch",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "calculate",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "calculate",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "algebra_expand",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "algebra_expand",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "algebra_check",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "algebra_check",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "algebra_solve",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "algebra_solve",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "recall",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "recall",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "research_decision",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "research_decision",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "principle",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "principle",
+   "output_schema": {
+    "type": "object"
+   }
+  }
+ ],
+ "allowed_dsh_tools": [
+  "skill",
+  "todo_write"
+ ],
+ "skill": ".agents/skills/program-lattice-proposal/SKILL.md",
+ "backends": [],
+ "denominator": {
+  "kind": "budget"
+ },
+ "output_profile": "lattice-model@v2",
+ "theorem_dependencies": [],
+ "constructor_state": "proposal_only"
+}

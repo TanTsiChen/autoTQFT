@@ -4,16 +4,94 @@
 from __future__ import annotations
 
 import copy
-import dis
 import inspect
 import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
-import causal_discovery_bounded_rank4_runner as RANK4
+import causal_discovery_bounded_multi_n_runner_core as COHORT
 import solver_verifier_contract as CONTRACT
+
+RANK4 = COHORT.BoundedCohortRunner(4)
+
+
+def _production_source_binding_control():
+    """Exercise real producer/verifier source owners, without solving a ring."""
+    contexts = []
+
+    def observe(_environment, *, observation_context, operational_timeout_seconds, repo):
+        assert operational_timeout_seconds is None and repo == COHORT.REPO
+        contexts.append(observation_context)
+        # Only the native observation is simulated. Source factories and the
+        # complete production binding path are real, unlike _FakeAdapter below.
+        return {"attestation_id": "test-runtime-" + observation_context}
+
+    with patch.object(RESUME.RUNTIME, "observe", observe):
+        bindings = RESUME._production_bindings(COHORT.REPO, {}, "0" * 40)
+    assert contexts == ["first_positive_solver_process",
+                        "archived_proposal_batch_primary_process",
+                        "archived_proposal_batch_braided_child_process"]
+    assert len(bindings["runtime_contracts"]) == 3
+    assert bindings["proposer_components"] and bindings["verifier_components"]
+    assert bindings["source_mode"] == "source_blind_discovery"
+    cohort = RANK4.load_cohort()
+    campaign = RESUME.build_campaign(cohort, bindings)
+    assert campaign["body"]["bindings"] == bindings
+    assert {r["media_type"] for r in bindings["verifier_components"]} == {
+        "application/json", "text/plain"}
+    # Source text components are real implementation evidence, not permission
+    # to relabel scientific JSON inputs or accept arbitrary media types.
+    bad_cohort = copy.deepcopy(cohort)
+    bad_cohort["rings"][0]["input_reference"]["media_type"] = "text/plain"
+    _must_reject(lambda: RESUME.build_campaign(bad_cohort, bindings))
+    bad_bindings = copy.deepcopy(bindings)
+    bad_bindings["verifier_components"][0]["media_type"] = "image/png"
+    _must_reject(lambda: RESUME.build_campaign(cohort, bad_bindings))
+
+
+def _production_adapter_controls():
+    """Exercise production routing with typed summaries; physical reads are separate."""
+    import causal_discovery_bounded_multi_n_runner_core_test as FIX
+    parent = FIX._Verification("R4_001", 1, "PROVED", "fusion")
+    child = FIX._Verification("R4_001", 1, "PROVED", "braiding", parent)
+    fusion = FIX._summary(FIX._Attempt("f", "fusion", [parent], None), [parent], "fusion")[1]
+    braided = FIX._summary(FIX._Attempt("r", "braiding", [child], None), [child], "braiding")[1]
+    row = {"status": "COMPLETED", "nonterminal_attempt": None, "request_ordinal": 2,
+           "parent_verification_ordinal": 1, "parent_proposal_reference": parent.reference,
+           "parent_receipt_id": parent.receipt["receipt_id"], "attempt": braided}
+    complete = {"body": {"ring_run": {"fusion_attempt": fusion, "braiding_attempts": [row]},
+                         "proposer_session_binding": _reference("production-adapter-session")}}
+    ring = {"input_reference": _reference("production-adapter-N")}
+    adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
+    state = {"intent": {"body": {"input_artifacts": [parent.reference,
+                                                   CONTRACT.document_reference(parent.receipt)]}}}
+    with patch.object(RESUME, "_validate_complete_join"), \
+            patch.object(RESUME.RANK4, "_validate_archive_state", return_value=state) as reopened:
+        adapter.validate_ring(Path("fixture"), complete, {}, ring)
+        assert [call.args[1:4] for call in reopened.call_args_list] == [
+            ("fusion", "fixture/attempts", 1), ("braiding", "fixture/attempts", 2)]
+        for key, value in (("status", "UNSUPPORTED"), ("nonterminal_attempt", {}),
+                ("request_ordinal", 3), ("parent_verification_ordinal", True),
+                ("parent_verification_ordinal", 0), ("parent_receipt_id", "different"),
+                ("parent_proposal_reference", _reference("different-parent"))):
+            bad = copy.deepcopy(complete)
+            bad["body"]["ring_run"]["braiding_attempts"][0][key] = value
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), bad, {}, ring))
+        missing = copy.deepcopy(complete)
+        missing["body"]["ring_run"]["braiding_attempts"] = []
+        _must_reject(lambda: adapter.validate_ring(Path("fixture"), missing, {}, ring))
+        # An opened empty R batch remains a recorded return, not an emptiness proof.
+        empty = copy.deepcopy(complete)
+        empty["body"]["ring_run"]["braiding_attempts"][0]["attempt"].update(
+            proposal_ids=[], verification_rows=[])
+        adapter.validate_ring(Path("fixture"), empty, {}, ring)
+        with patch.object(RESUME.RANK4, "_validate_archive_state", side_effect=MemoryError):
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), complete, {}, ring), MemoryError)
+    print("rank4 real-adapter routing: PASS full parent, empty-return, omitted-parent and operational controls")
 
 
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
@@ -46,19 +124,13 @@ def _bindings(suffix="base"):
     }
 
 
-class _SyntheticStop(RuntimeError):
-    pass
-
-
 class _FakeAdapter:
-    def __init__(self, *, mismatch=False, stop_after_validity=False):
+    def __init__(self, *, mismatch=False):
         self.producer_calls = []
         self.validated = []
         self.reverified = []
         self.sp2_calls = 0
-        self.closed = 0
         self.mismatch = mismatch
-        self.stop_after_validity = stop_after_validity
 
     def guard_paths(self, _output, _prior, _environment):
         pass
@@ -68,20 +140,20 @@ class _FakeAdapter:
         self.producer_calls.append(ring_id)
         attempt = destination / RESUME.ATTEMPTS_DIRECTORY / (
             "attempt-" + ring_id.lower())
-        RESUME.ARCHIVE._ensure_directory(os.fspath(attempt / "terminal"))
+        RESUME.CLOSURE._ensure_directory(os.fspath(attempt / "terminal"))
         raw = CI.canonical_bytes({
             "campaign_id": campaign["campaign_id"],
             "ring_id": ring_id,
             "producer_result": "DETERMINISTIC",
         })
-        RESUME.ARCHIVE._write_new_fsynced(
+        RESUME.EVIDENCE_FILES.write_bytes_new(
             os.fspath(attempt / "terminal" / "root.json"), raw)
-        RESUME.ARCHIVE._fsync_directory(os.fspath(attempt / "terminal"))
+        RESUME.EVIDENCE_FILES.fsync_directory(os.fspath(attempt / "terminal"))
         session_raw = CI.canonical_bytes({
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
         session = CONTRACT.artifact_reference(
             "synthetic-session-" + ring_id,
-            RANK4.BASE.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
+            COHORT.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
         ring_run = {
             "cohort_ordinal": ring["cohort_ordinal"],
             "ring_id": ring_id,
@@ -122,16 +194,8 @@ class _FakeAdapter:
         self.sp2_calls += 1
         return []
 
-    def after_validity(self, _output_path, _validity):
-        if self.stop_after_validity:
-            raise _SyntheticStop("synthetic interruption after validity")
-
     def check_current(self, _campaign, _environment):
         pass
-
-    def close(self):
-        self.closed += 1
-
 
 def _prepare_interrupted(prior, campaign, prefix_count=3):
     output = RESUME._require_fresh_output(prior)
@@ -140,8 +204,8 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     rings = campaign["body"]["cohort"]["rings"]
     for ring in rings[:prefix_count]:
         destination = output / RESUME.RINGS_DIRECTORY / ring["ring_id"]
-        RESUME.ARCHIVE._ensure_directory(os.fspath(destination))
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(destination))
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             destination / RESUME.ATTEMPTS_DIRECTORY))
         run, session = producer.run_ring(destination, campaign, ring, {})
         complete = RESUME._ring_complete_document(
@@ -155,9 +219,9 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     if prefix_count < len(rings):
         incomplete = (
             output / RESUME.RINGS_DIRECTORY / rings[prefix_count]["ring_id"])
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me"))
-        RESUME.ARCHIVE._write_new_fsynced(os.fspath(
+        RESUME.EVIDENCE_FILES.write_bytes_new(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me" /
             "partial.bin"), b"must-not-be-imported")
     return output
@@ -171,94 +235,18 @@ def _must_reject(action, expected=RESUME.BoundedRank4RingResumeRejected):
     raise AssertionError("off-contract rank4 resume state was accepted")
 
 
-def _production_local_function_audit(guard):
-    cells = dict(zip(
-        guard.__code__.co_freevars,
-        (cell.cell_contents for cell in guard.__closure__)))
-    named = dict(cells["named_internal"])
-    pending = list(cells["internal_functions"])
-    pending.extend(cells["public_functions"])
-    reachable = set()
-    visited = set()
-    while pending:
-        value = pending.pop()
-        function = getattr(value, "__wrapped__", value)
-        if not inspect.isfunction(function) or id(function) in visited:
-            continue
-        visited.add(id(function))
-        for instruction in dis.get_instructions(function):
-            name = instruction.argval
-            if instruction.opname != "LOAD_GLOBAL" or name not in vars(RESUME):
-                continue
-            dependency = vars(RESUME)[name]
-            unwrapped = getattr(dependency, "__wrapped__", dependency)
-            if (inspect.isfunction(unwrapped) and
-                    unwrapped.__module__ == RESUME.__name__):
-                reachable.add(name)
-                pending.append(dependency)
-    return named, reachable
-
-
 def main():
     cohort = RANK4.load_cohort()
     campaign = RESUME.build_campaign(cohort, _bindings())
     assert [row["ring_id"] for row in campaign["body"]["ring_units"]] == list(
-        RANK4.COHORT_IDS)
+        RANK4.cohort_ids)
 
-    # Public routes bind the private guard itself.  Coordinated replacement
-    # of the guard, a named internal leaf, or the validity->SP2 hook is
-    # rejected before the replacement is entered.
-    entered = []
-    original_guard = RESUME._require_production_callpoints
-    RESUME._require_production_callpoints = lambda: entered.append("guard")
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._require_production_callpoints = original_guard
-    named_internal, reachable = _production_local_function_audit(
-        original_guard)
-    # These two globals are the guard and public route themselves; both have
-    # separate self-binding checks.  The three implementation aliases are
-    # deliberately guarded retained originals, not dynamic call edges.
-    assert reachable - set(named_internal) == {
-        "_require_production_callpoints", "build_campaign"}
-    assert set(named_internal) - reachable == {
-        "_BUILD_IMPL", "_PREPARE_IMPL", "_RUN_IMPL"}
-    for name in sorted(named_internal):
-        original = getattr(RESUME, name)
-        setattr(
-            RESUME, name,
-            lambda *_args, _name=name: entered.append(_name))
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            setattr(RESUME, name, original)
-
-    # Cached wrapper identity and the code/default contract of the function
-    # it actually executes are independently sealed.
-    for name in ("_schema_validator", "_archive_registry"):
-        wrapped = getattr(RESUME, name).__wrapped__
-        original_code = wrapped.__code__
-        wrapped.__code__ = (lambda: None).__code__
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            wrapped.__code__ = original_code
-    original_after = RESUME._ProductionAdapter.after_validity
-    RESUME._ProductionAdapter.after_validity = (
-        lambda *_args: entered.append("after-validity"))
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._ProductionAdapter.after_validity = original_after
-    original_gate = RESUME._ProductionAdapter._gate
-    RESUME._ProductionAdapter._gate = (
-        lambda *_args: entered.append("adapter-gate"))
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._ProductionAdapter._gate = original_gate
-    assert entered == []
+    # The public route admits data only: no injected adapter, fake verifier,
+    # generic publication callback or process-local capability is an input.
+    assert set(inspect.signature(RESUME.run).parameters) == {
+        "output_dir", "expected_commit", "prior_dir", "repo", "environment"}
+    for name in ("_seal_production_routes", "publish_state"):
+        assert not hasattr(RESUME, name)
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank4-ring-resume-test-") as temporary:
@@ -290,7 +278,7 @@ def main():
         runtime_depot.mkdir()
         hostile = {
             key: "/must-not-survive"
-            for key in RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
+            for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT
         }
         hostile.update({
             "KB_DIR": "/must-not-survive",
@@ -298,12 +286,12 @@ def main():
             "JULIA_DEPOT_PATH": os.path.realpath(runtime_depot),
             "JULIA_CPU_TARGET": "must-not-survive",
         })
-        clean = RESUME._source_blind_runtime_environment(hostile, RANK4.REPO)
+        clean = RESUME._source_blind_runtime_environment(hostile, COHORT.REPO)
         assert not (
-            set(RANK4.BASE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) |
+            set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) |
             {"KB_DIR"}).intersection(clean)
         assert clean["JULIA_VERIFY_PROJECT"] == os.path.realpath(
-            os.path.join(RANK4.REPO, "prototype", "jl"))
+            os.path.join(COHORT.REPO, "prototype", "jl"))
         assert clean["JULIA_DEPOT_PATH"] == os.path.realpath(runtime_depot)
         assert clean["JULIA_LOAD_PATH"] == "@:@stdlib"
         assert "JULIA_CPU_TARGET" not in clean
@@ -312,38 +300,50 @@ def main():
             "MKL_NUM_THREADS"))
         missing_runtime_output = root / "must-not-exist"
         _must_reject(lambda: (
-            RESUME._source_blind_runtime_environment({}, RANK4.REPO),
+            RESUME._source_blind_runtime_environment({}, COHORT.REPO),
             RESUME._require_fresh_output(missing_runtime_output)))
         assert not missing_runtime_output.exists()
 
         fresh_adapter = _FakeAdapter()
-        fresh = RESUME._run_prepared(
+        fresh = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "fresh",
             prior=None, adapter=fresh_adapter)
-        assert fresh_adapter.producer_calls == list(RANK4.COHORT_IDS)
-        assert fresh_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert fresh_adapter.producer_calls == list(RANK4.cohort_ids)
+        assert fresh_adapter.reverified == list(RANK4.cohort_ids)
         assert fresh_adapter.sp2_calls == 0
-        assert fresh_adapter.closed == 1
         assert fresh["reused_ring_ids"] == []
 
         prior = _prepare_interrupted(root / "prior", campaign, 3)
+        # Failure to finish checking a prior is not evidence that it changed.
+        # The outer scan must preserve exhaustion from both the physical read
+        # and complete-ring validation, without starting a replacement run.
+        prior_bytes = RESUME._inventory_tree(prior)
+        for archive_read in (True, False):
+            probe = _FakeAdapter()
+            destination = root / ("exhausted-archive" if archive_read else "exhausted-ring")
+            owner, name = ((RESUME, "_load_archive") if archive_read else
+                           (probe, "validate_ring"))
+            with patch.object(owner, name, side_effect=MemoryError):
+                _must_reject(lambda: RESUME._execute_prepublication(
+                    campaign=campaign, environment={}, output=destination,
+                    prior=prior, adapter=probe), MemoryError)
+            assert not destination.exists() and probe.producer_calls == []
+            assert RESUME._inventory_tree(prior) == prior_bytes
         resume_adapter = _FakeAdapter()
-        resumed = RESUME._run_prepared(
+        resumed = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "resumed",
             prior=prior, adapter=resume_adapter)
-        assert resumed["reused_ring_ids"] == list(RANK4.COHORT_IDS[:3])
-        assert resume_adapter.producer_calls == list(RANK4.COHORT_IDS[3:])
+        assert resumed["reused_ring_ids"] == list(RANK4.cohort_ids[:3])
+        assert resume_adapter.producer_calls == list(RANK4.cohort_ids[3:])
         assert not any(
             (root / "resumed").rglob("partial.bin"))
-        assert resume_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert resume_adapter.reverified == list(RANK4.cohort_ids)
         assert resume_adapter.sp2_calls == 0
-        assert resume_adapter.closed == 1
         # The fake seam writes operational CAMPAIGN/ring checkpoints, but
         # stops before final validity/result/root publication.  Its in-memory
-        # projection remains execution-history free.
-        assert resumed["prepublication_projection_sha256"] == (
-            fresh["prepublication_projection_sha256"])
-        assert fresh["final_scientific_publication_performed"] is False
+        # state agrees in full, without a test-only observation envelope/hash.
+        for key in ("campaign", "complete_rows", "ring_runs", "live_survivors"):
+            assert resumed[key] == fresh[key]
         for output in (root / "fresh", root / "resumed"):
             assert not (output / RESUME.VALIDITY_FILE).exists()
             assert not (output / RESUME.RESULT_FILE).exists()
@@ -351,21 +351,47 @@ def main():
 
         # Exact campaign drift rejects the whole prior, never a subset.
         drift = RESUME.build_campaign(cohort, _bindings("drift"))
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=drift, environment={}, output=root / "drift-output",
             prior=prior, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
 
+        # Removing function self-sealing must not broaden actual reuse.
+        # Change each source/runtime binding independently, while preserving
+        # valid document structure, and check the prior stays byte-identical.
+        original_inventory = RESUME._inventory_tree(prior)
+        altered = _bindings("drift")
+        altered["repository_commit"] = "f" * 40
+        altered["implementation_files"][0]["sha256"] = "a" * 64
+        altered["proposer_components"][0]["sha256"] = "b" * 64
+        for key in ("repository_commit", "implementation_files",
+                    "proposer_snapshot_sha256", "proposer_components",
+                    "verifier_implementation", "verifier_components",
+                    "runtime_contracts"):
+            bindings = _bindings()
+            bindings[key] = altered[key]
+            changed = RESUME.build_campaign(cohort, bindings)
+            destination = root / ("changed-" + key)
+            adapter = _FakeAdapter()
+            _must_reject(lambda: RESUME._execute_prepublication(
+                campaign=changed, environment={}, output=destination,
+                prior=prior, adapter=adapter),
+                RESUME.BoundedRank4RingResumeIncompatible)
+            assert adapter.producer_calls == []
+            assert adapter.sp2_calls == 0
+            assert not destination.exists()
+            assert RESUME._inventory_tree(prior) == original_inventory
+
         # A published COMPLETE root with changed bytes is incompatible, not an
         # excuse to recompute that ring and silently retain ambiguous state.
         first_complete = (
-            prior / RESUME.RINGS_DIRECTORY / RANK4.COHORT_IDS[0] /
+            prior / RESUME.RINGS_DIRECTORY / RANK4.cohort_ids[0] /
             RESUME.RING_COMPLETE_DIRECTORY)
         manifest_id, _raw = RESUME._strict_archive_manifest(first_complete)
-        closure = RESUME.ARCHIVE.open_archive_session(
-            RESUME._archive_registry()).load(os.fspath(first_complete), manifest_id)
+        closure = RESUME.CLOSURE.load_archive(
+            os.fspath(first_complete), manifest_id, RESUME._archive_registry())
         root_id = closure.root_ids[0]
-        object_path = RESUME.ARCHIVE._object_path(
+        object_path = RESUME.CLOSURE._object_path(
             os.fspath(first_complete / "objects"), root_id)
         with open(object_path, "r+b") as handle:
             first = handle.read(1)
@@ -373,7 +399,7 @@ def main():
             handle.write(b"[" if first != b"[" else b"{")
             handle.flush()
             os.fsync(handle.fileno())
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "tamper-output",
             prior=prior, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
@@ -381,23 +407,23 @@ def main():
         # Build another clean interruption for remaining adversarial controls.
         prior2 = _prepare_interrupted(root / "prior2", campaign, 2)
         (prior2 / RESUME.RESULT_FILE).write_bytes(b"terminal")
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "final-output",
             prior=prior2, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
 
         prior3 = _prepare_interrupted(root / "prior3", campaign, 1)
         mismatch_adapter = _FakeAdapter(mismatch=True)
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "mismatch-output",
             prior=prior3, adapter=mismatch_adapter))
         assert mismatch_adapter.sp2_calls == 0
-        assert mismatch_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert mismatch_adapter.reverified == list(RANK4.cohort_ids)
 
         prior4 = _prepare_interrupted(root / "prior4", campaign, 1)
         extra = prior4 / RESUME.RINGS_DIRECTORY / "UNPLANNED"
         extra.mkdir()
-        _must_reject(lambda: RESUME._run_prepared(
+        _must_reject(lambda: RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "extra-output",
             prior=prior4, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
@@ -410,28 +436,29 @@ def main():
         stopped_completes = [RESUME._load_archive(
             stopped / RESUME.RINGS_DIRECTORY / ring_id /
             RESUME.RING_COMPLETE_DIRECTORY)
-            for ring_id in RANK4.COHORT_IDS]
+            for ring_id in RANK4.cohort_ids]
         stopped_runs = [row["body"]["ring_run"] for row in stopped_completes]
         old_validity = RESUME._validity_document(
             campaign, stopped_completes, stopped_runs, [])
         RESUME._write_exact_document(
             stopped / RESUME.VALIDITY_FILE, old_validity)
         retry_adapter = _FakeAdapter()
-        retried = RESUME._run_prepared(
+        retried = RESUME._execute_prepublication(
             campaign=campaign, environment={},
             output=root / "retried-after-validity", prior=stopped,
             adapter=retry_adapter)
         assert retry_adapter.producer_calls == []
-        assert retry_adapter.reverified == list(RANK4.COHORT_IDS)
+        assert retry_adapter.reverified == list(RANK4.cohort_ids)
         assert retry_adapter.sp2_calls == 0
-        assert retried["prepublication_projection_sha256"] == (
-            fresh["prepublication_projection_sha256"])
+        assert retried["reused_ring_ids"] == list(RANK4.cohort_ids)
+        for key in ("campaign", "complete_rows", "ring_runs", "live_survivors"):
+            assert retried[key] == fresh[key]
         assert not (root / "retried-after-validity" /
                     RESUME.VALIDITY_FILE).exists()
 
-        # No caller-visible publication capability exists.  Even a forged
-        # adapter can emit only authority-false checkpoints and an in-memory
-        # operational observation, never validity/result/root files.
+        # The synthetic prepublication seam still emits no final files.
+        # These data documents have no standalone scientific authority;
+        # constructing them is not a substitute for the qualified verifier.
         assert "_INJECTION_TOKEN" not in vars(RESUME)
         assert not any("publication_capability" in name
                        for name in vars(RESUME))
@@ -470,4 +497,6 @@ def main():
 
 
 if __name__ == "__main__":
+    _production_source_binding_control()
+    _production_adapter_controls()
     main()

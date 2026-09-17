@@ -19,7 +19,6 @@ import os
 import subprocess
 import tempfile
 
-import braided_campaign
 import db_schema
 
 
@@ -103,7 +102,6 @@ def main():
             environment)
         quotient = result["f_completeness"]["quotient"]
         assert result["pipeline_status"] == "OK"
-        braided_campaign._validate_parent_only_result_shape(result)
         assert result["f_completeness"]["certified"] is True
         assert quotient["certified"] is True
         assert quotient["membership_witnesses"]
@@ -132,31 +130,44 @@ def main():
         assert replay["schema"] == "braided-result-replay@v1"
         assert replay["replayed"] is True
         assert _all_true(replay["checks"])
+        assert replay["checks"]["parent_only_authority_bound"] is True
+        assert replay["checks"]["f_parent_row_shapes_bound"] is True
+        assert replay["checks"]["braided_parent_row_shapes_bound"] is True
         assert replay["checks"]["f_quotient_replayed"] is True
         assert replay["checks"]["joint_quotient_replayed"] is True
         assert "atlas_preferred_r4_projection_bound" not in replay["checks"]
 
-        hidden_child = copy.deepcopy(result)
-        hidden_child["braidings"][0]["refinement_children"] = []
-        hidden_child_path = os.path.join(
-            temporary, "rank_one", "ring_result_hidden_child.json")
-        with open(hidden_child_path, "w", encoding="utf-8") as handle:
-            json.dump(hidden_child, handle, sort_keys=True)
-            handle.write("\n")
-        hidden_child_replay = subprocess.run(
-            [*_julia_base(), REPLAYER, hidden_child_path],
-            cwd=ROOT,
-            env=environment,
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        assert hidden_child_replay.returncode != 0
-        hidden_child_result = json.loads(hidden_child_replay.stdout)
-        assert hidden_child_result["replayed"] is False
-        assert (
-            hidden_child_result["checks"][
-                "braided_parent_row_shapes_bound"] is False)
+        # Exercise the actual independent replayer's complete parent boundary,
+        # not a second Python copy of its row-shape predicate.
+        for mutation, failed_check in (
+                ("missing_authority", "parent_only_authority_bound"),
+                ("hidden_f_child", "f_parent_row_shapes_bound"),
+                ("missing_f_field", "f_parent_row_shapes_bound"),
+                ("hidden_braided_child", "braided_parent_row_shapes_bound"),
+                ("missing_braided_field", "braided_parent_row_shapes_bound")):
+            malformed = copy.deepcopy(result)
+            if mutation == "missing_authority":
+                malformed.pop("output_authority")
+            else:
+                row = malformed[
+                    "f_classes" if "_f_" in mutation else "braidings"][0]
+                if mutation.startswith("missing_"):
+                    row.pop("spec")
+                else:
+                    row["refinement_children"] = []
+            malformed_path = os.path.join(
+                temporary, "rank_one", "ring_result_" + mutation + ".json")
+            with open(malformed_path, "w", encoding="utf-8") as handle:
+                json.dump(malformed, handle, sort_keys=True)
+                handle.write("\n")
+            malformed_replay = subprocess.run(
+                [*_julia_base(), REPLAYER, malformed_path],
+                cwd=ROOT, env=environment, check=False,
+                capture_output=True, text=True)
+            assert malformed_replay.returncode != 0
+            malformed_result = json.loads(malformed_replay.stdout)
+            assert malformed_result["replayed"] is False
+            assert malformed_result["checks"][failed_check] is False
 
         partial_r4 = copy.deepcopy(result)
         partial_r4["r4"]["route"] = "full_ideal_atlas_preferred_chart"

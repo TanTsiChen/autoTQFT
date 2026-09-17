@@ -1,0 +1,1826 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "autotqft:autotqft-dsh-run@v1",
+ "title": "autotqft-dsh-run@v1 -- accounting manifest of one dsh-driven autoTQFT run, written last",
+ "description": "Documenting schema. The authoritative semantic validator lands with the run surface plugin (integrations/dsh/packages/run-surface). A run manifest binds source, the dsh profile and bundles, the program manifest and worker digests, the tool roster, the model route, the copied session log, every validation request, every emitted candidate, and their terminal outcomes from the unchanged completion/verification/identity/evidence chain. It carries no scientific, execution, resume, or standalone authority; a run root without this file is a failed attempt and is never reused.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "run_record_id",
+  "body"
+ ],
+ "properties": {
+  "schema": {
+   "const": "autotqft-dsh-run@v1"
+  },
+  "run_record_id": {
+   "type": "string",
+   "pattern": "^autotqft-dsh-run-sha256:[0-9a-f]{64}$"
+  },
+  "body": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "authority",
+    "run_kind",
+    "driver",
+    "source",
+    "dsh",
+    "program",
+    "firewall",
+    "budget",
+    "session",
+    "validation_requests",
+    "candidates",
+    "terminal",
+    "scientific_authority",
+    "execution_authority",
+    "resume_authority",
+    "standalone_authority"
+   ],
+   "properties": {
+    "authority": {
+     "const": "untrusted_proposal_only_no_verdict_no_writer"
+    },
+    "run_kind": {
+     "enum": [
+      "proposing",
+      "comparison",
+      "numerical",
+      "check",
+      "symbolic"
+     ]
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "commit",
+      "dirty_tree",
+      "checkout_kind",
+      "snapshot_root"
+     ],
+     "properties": {
+      "commit": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{40}$"
+      },
+      "dirty_tree": {
+       "type": "boolean"
+      },
+      "checkout_kind": {
+       "enum": [
+        "main-worktree",
+        "frozen-snapshot"
+       ]
+      },
+      "snapshot_root": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^[^/][^\\\\]*$"
+      }
+     }
+    },
+    "program": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "version",
+      "digest",
+      "coordinate",
+      "heavy",
+      "method_label"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "version": {
+       "type": "string",
+       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "coordinate": {
+       "enum": [
+        "category",
+        "symmetry",
+        "lattice",
+        "numerical",
+        "comparison",
+        "check",
+        "symbolic"
+       ]
+      },
+      "heavy": {
+       "type": "boolean"
+      },
+      "method_label": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "program",
+        "route",
+        "model",
+        "ruleset",
+        "feedback_round_count",
+        "configured_tools"
+       ],
+       "properties": {
+        "program": {
+         "type": "string",
+         "minLength": 1
+        },
+        "model": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "minLength": 1
+        },
+        "ruleset": {
+         "type": "string",
+         "minLength": 1
+        },
+        "route": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "minLength": 1
+        },
+        "feedback_round_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "configured_tools": {
+         "type": "array",
+         "uniqueItems": true,
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "firewall": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "program_class",
+      "workspace_kind",
+      "loaded_classes",
+      "external_rows_loaded"
+     ],
+     "properties": {
+      "program_class": {
+       "enum": [
+        "source_blind",
+        "literature_informed",
+        "target_blind",
+        "target_aware",
+        "prepared_context"
+       ]
+      },
+      "loaded_classes": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "source_blind",
+         "literature_informed",
+         "external_rows",
+         "none",
+         "target_blind",
+         "target_aware",
+         "prepared_context"
+        ]
+       }
+      },
+      "external_rows_loaded": {
+       "type": "boolean"
+      },
+      "workspace_kind": {
+       "const": "empty_scratch"
+      }
+     }
+    },
+    "budget": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "slots",
+      "max_model_calls",
+      "max_output_tokens",
+      "wall_seconds",
+      "max_validation_requests",
+      "max_verifier_cpu_seconds"
+     ],
+     "properties": {
+      "slots": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_model_calls": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_output_tokens": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "wall_seconds": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "max_validation_requests": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_verifier_cpu_seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "proposal_slots_used": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "proposal_denials": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "allocation": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "sha256",
+        "controller",
+        "changed",
+        "deterministic_slots",
+        "model_slots",
+        "deterministic_slots_used",
+        "model_slots_used"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "controller": {
+         "type": "string",
+         "minLength": 1
+        },
+        "changed": {
+         "type": "boolean"
+        },
+        "deterministic_slots": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "model_slots": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "deterministic_slots_used": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "model_slots_used": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "description": "the autotqft-dsh-allocation@v1 document the policy enforced as per-method proposal caps (ADR 0051 D3); absent when the run had no allocation"
+      }
+     }
+    },
+    "candidates": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "ordinal",
+       "candidate_record_id",
+       "artifact",
+       "outcome",
+       "identity"
+      ],
+      "properties": {
+       "ordinal": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "candidate_record_id": {
+        "type": "string",
+        "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+       },
+       "artifact": {
+        "type": "string",
+        "pattern": "^[^/][^\\\\]*\\.json$"
+       },
+       "outcome": {
+        "enum": [
+         "proposed",
+         "malformed_or_off_stratum",
+         "exact_parameter_rejection",
+         "complete_materialization_only",
+         "unsupported",
+         "verifier_rejection",
+         "unresolved",
+         "verifier_positive_identity_terminal"
+        ]
+       },
+       "unsupported_reason": {
+        "enum": [
+         "constructor_absent",
+         "verifier_domain",
+         "budget",
+         "other"
+        ]
+       },
+       "identity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "status",
+         "retained_root_reference"
+        ],
+        "properties": {
+         "status": {
+          "enum": [
+           "not_computed",
+           "distinct",
+           "duplicate"
+          ]
+         },
+         "retained_root_reference": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "minLength": 1
+         }
+        }
+       },
+       "program": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "description": "the program whose propose verb wrote the candidate (free exploration unions several)"
+       },
+       "ruleset": {
+        "type": "string",
+        "minLength": 1,
+        "description": "the producer ruleset the propose verb recorded for this slot (deterministic enumeration or model selection)"
+       },
+       "producer_kind": {
+        "enum": [
+         "deterministic_enumerator",
+         "untrusted_worker"
+        ]
+       }
+      },
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "outcome": {
+           "const": "unsupported"
+          }
+         }
+        },
+        "then": {
+         "required": [
+          "unsupported_reason"
+         ]
+        },
+        "else": {
+         "not": {
+          "required": [
+           "unsupported_reason"
+          ]
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "outcome": {
+           "const": "verifier_positive_identity_terminal"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "identity": {
+           "properties": {
+            "status": {
+             "enum": [
+              "distinct",
+              "duplicate"
+             ]
+            },
+            "retained_root_reference": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "properties": {
+          "identity": {
+           "properties": {
+            "status": {
+             "const": "not_computed"
+            },
+            "retained_root_reference": {
+             "type": "null"
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "terminal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "state",
+      "seconds",
+      "cpu_seconds",
+      "peak_rss_bytes",
+      "written_last",
+      "verifier_cpu_seconds"
+     ],
+     "properties": {
+      "state": {
+       "enum": [
+        "completed",
+        "failed",
+        "profile_drift",
+        "budget_exhausted",
+        "interrupted",
+        "accounting_mismatch"
+       ]
+      },
+      "seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "cpu_seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "peak_rss_bytes": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "written_last": {
+       "const": true
+      },
+      "verifier_cpu_seconds": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "scientific_authority": {
+     "const": false
+    },
+    "execution_authority": {
+     "const": false
+    },
+    "resume_authority": {
+     "const": false
+    },
+    "standalone_authority": {
+     "const": false
+    },
+    "driver": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "version",
+      "started_utc",
+      "tmux_session"
+     ],
+     "properties": {
+      "name": {
+       "const": "@autotqft/dsh-run-surface"
+      },
+      "version": {
+       "type": "string",
+       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.]+)?$"
+      },
+      "started_utc": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "tmux_session": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1
+      }
+     }
+    },
+    "dsh": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "version",
+      "pinned_tag",
+      "profile",
+      "patch_reload",
+      "bundles",
+      "tool_roster",
+      "route",
+      "model",
+      "reasoning_effort",
+      "program_manifest_sha256",
+      "worker"
+     ],
+     "properties": {
+      "version": {
+       "type": "string",
+       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.]+)?$"
+      },
+      "pinned_tag": {
+       "type": "string",
+       "pattern": "^dsh-v[0-9][0-9A-Za-z.-]*$"
+      },
+      "profile": {
+       "type": "string",
+       "pattern": "^autotqft-[a-z0-9-]+$"
+      },
+      "patch_reload": {
+       "const": "startup"
+      },
+      "bundles": {
+       "type": "array",
+       "minItems": 2,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "version",
+         "digest"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1
+         },
+         "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.]+)?$"
+         },
+         "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+         }
+        }
+       }
+      },
+      "tool_roster": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       }
+      },
+      "route": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "model": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reasoning_effort": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1
+      },
+      "program_manifest_sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "worker": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "module",
+        "module_sha256",
+        "python_version",
+        "exit_state"
+       ],
+       "properties": {
+        "module": {
+         "const": "autotqft.dshworker"
+        },
+        "module_sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "python_version": {
+         "type": "string",
+         "pattern": "^3\\.[0-9]+\\.[0-9]+$"
+        },
+        "exit_state": {
+         "enum": [
+          "disposed",
+          "crashed",
+          "killed"
+         ]
+        }
+       }
+      },
+      "registered_tools": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "description": "every tool name the dsh registry held when the canary ran; the roster the policy allowed is a subset, and any name outside the declared roster plus the profile's permitted base tools is profile_drift"
+      }
+     }
+    },
+    "session": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "session_id",
+      "session_log_artifact",
+      "session_log_sha256",
+      "event_count",
+      "assistant_messages",
+      "tool_calls",
+      "policy_denials",
+      "turn_end_kind",
+      "canary_denied"
+     ],
+     "properties": {
+      "session_id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+      },
+      "session_log_artifact": {
+       "type": "string",
+       "pattern": "^[^/][^\\\\]*\\.jsonl(\\.zstd)?$"
+      },
+      "session_log_sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "event_count": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "assistant_messages": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "tool_calls": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "turn_end_kind": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1
+      },
+      "policy_denials": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "canary_denied": {
+       "const": true
+      },
+      "task_sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$",
+       "description": "sha256 of the task text the session received; equals the standalone S1 runner's task digest under the byte-equality control"
+      }
+     }
+    },
+    "validation_requests": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "ordinal",
+       "candidate_record_id",
+       "requested_by",
+       "stage",
+       "outcome",
+       "seconds",
+       "cpu_seconds",
+       "policy_decision"
+      ],
+      "properties": {
+       "ordinal": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "candidate_record_id": {
+        "type": "string",
+        "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+       },
+       "requested_by": {
+        "enum": [
+         "model",
+         "program"
+        ]
+       },
+       "stage": {
+        "enum": [
+         "completion",
+         "verification",
+         "identity",
+         "retention"
+        ]
+       },
+       "outcome": {
+        "enum": [
+         "malformed_or_off_stratum",
+         "exact_parameter_rejection",
+         "complete_materialization_only",
+         "unsupported",
+         "verifier_rejection",
+         "unresolved",
+         "verifier_positive_identity_terminal",
+         "budget_exhausted"
+        ]
+       },
+       "seconds": {
+        "type": "number",
+        "minimum": 0
+       },
+       "cpu_seconds": {
+        "type": "number",
+        "minimum": 0
+       },
+       "policy_decision": {
+        "enum": [
+         "allow",
+         "deny"
+        ]
+       },
+       "verification_proved": {
+        "type": "boolean",
+        "description": "the qualified exact verifier returned PROVED before the stage that ended this request (an identity or retention stop still means the presentation was proved)"
+       },
+       "complete_verification_root": {
+        "type": "string",
+        "pattern": "^verification/[0-9]{4,}$",
+        "description": "Run-relative independently reopenable whole verification; it can survive a later identity failure and does not establish identity, search success or automatic resume."
+       }
+      }
+     }
+    },
+    "lattice_proposal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "revisions",
+      "response_count",
+      "ledger_artifact"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "response_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "revisions": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "revision",
+         "status",
+         "artifact",
+         "model_binding"
+        ],
+        "properties": {
+         "revision": {
+          "type": "string",
+          "pattern": "^r[0-9]+$"
+         },
+         "status": {
+          "enum": [
+           "definition_valid_proposal",
+           "definition_invalid"
+          ]
+         },
+         "artifact": {
+          "type": "string",
+          "pattern": "^lattice/revisions/r[0-9]+/record.json$"
+         },
+         "model_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "sha256",
+           "byte_count"
+          ],
+          "properties": {
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           },
+           "byte_count": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "numerical_study": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_bindings",
+      "ledger_artifact",
+      "plan_count",
+      "runs",
+      "analysis"
+     ],
+     "properties": {
+      "input_bindings": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "model.json",
+        "policy.json"
+       ],
+       "properties": {
+        "model.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "policy.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "research.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["sha256", "byte_count"],
+         "properties": {
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "byte_count": {"type": "integer", "minimum": 0}
+         }
+        },
+        "history.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "first-round.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "plan_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "runs": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count",
+         "plan",
+         "status"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^numerical/|^(inputs|plans|runs)/|^analysis.json$"
+         },
+         "plan": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+         },
+         "status": {
+          "enum": [
+           "computed",
+           "unavailable",
+           "physical_check_failed",
+           "quality_failed",
+           "implementation_failure"
+          ]
+         }
+        }
+       }
+      },
+      "analysis": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "type": "string",
+           "pattern": "^numerical/|^(inputs|plans|runs)/|^analysis.json$"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "execution": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "job",
+        "request",
+        "state",
+        "collection"
+       ],
+       "description": "Operational job accounting; a completed agent session need not mean that the job has completed.",
+       "properties": {
+        "job": {
+         "type": "string",
+         "pattern": "^nexec-[0-9a-f]{32}$"
+        },
+        "request": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "PREPARED",
+          "QUEUED",
+          "RUNNING",
+          "SUBMISSION_UNKNOWN",
+          "EXECUTION_UNRESOLVED",
+          "SUCCEEDED",
+          "FAILED",
+          "OUTPUT_INVALID",
+          "STOPPED",
+          "CANCELLED",
+          "TIMEOUT",
+          "MEMORY_LIMIT",
+          "RESOURCE_REFUSED",
+          "INPUT_INVALID",
+          "DEPENDENCY_UNAVAILABLE"
+         ]
+        },
+        "collection": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "sha256",
+            "byte_count"
+           ],
+           "properties": {
+            "sha256": {
+             "type": "string",
+             "pattern": "^[0-9a-f]{64}$"
+            },
+            "byte_count": {
+             "type": "integer",
+             "minimum": 0
+            }
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      },
+      "jobs": {
+       "type": "object",
+       "additionalProperties": false,
+       "patternProperties": {
+        "^p[0-9]+$": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "job",
+          "request",
+          "state",
+          "collection"
+         ],
+         "properties": {
+          "job": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/job"
+          },
+          "request": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/request"
+          },
+          "state": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/state"
+          },
+          "collection": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/collection"
+          },
+          "source": {
+           "$ref": "#/$defs/numericalDerivedReference"
+          }
+         }
+        }
+       }
+      },
+      "measurements": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
+      },
+      "size_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
+      },
+      "sector_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
+      }
+     }
+    },
+    "target_comparison": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "ledger_artifact",
+      "assessment"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "assessment": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "const": "assessment.json"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "quantity_comparisons": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^quantities/q[0-9]+\\.json$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "proposal_check": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "ledger_artifact",
+      "report"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "report": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "const": "report.json"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    "symbolic_study": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "context_mode",
+      "research",
+      "ledger_artifact"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "context_mode": {
+       "enum": [
+        "physical-only",
+        "target-aware"
+       ]
+      },
+      "research": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^research/[0-9]{4,}/record\\.json$"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "run_kind": {
+        "const": "proposing"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "firewall": {
+        "properties": {
+         "external_rows_loaded": {
+          "const": false
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "heavy": {
+          "const": true
+         }
+        },
+        "required": [
+         "heavy"
+        ]
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "source": {
+        "properties": {
+         "checkout_kind": {
+          "const": "frozen-snapshot"
+         },
+         "snapshot_root": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "lattice"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "lattice_proposal"
+      ],
+      "properties": {
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "lattice_proposal"
+       ]
+      },
+      "properties": {}
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "numerical"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "numerical_study"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "numerical"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "enum": ["target_blind", "prepared_context"]
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "numerical_study"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "enum": [
+           "category",
+           "symmetry"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "budget": {
+        "properties": {
+         "slots": {
+          "minimum": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "comparison"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "target_comparison"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "comparison"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "target_aware"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "target_comparison"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "check"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "proposal_check"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "check"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "literature_informed"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "proposal_check"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "symbolic"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "symbolic_study"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "symbolic"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "prepared_context"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "symbolic_study"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "$defs": {
+  "numericalDerivedReference": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "resource",
+    "sha256",
+    "byte_count"
+   ],
+   "properties": {
+    "resource": {
+     "type": "string",
+     "pattern": "^(measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+\\.json$"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "byte_count": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

@@ -33,7 +33,7 @@ non-claims:
   is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
 - NO released rule: every emitted artifact carries a `@proposal` ruleset
-  tag, and the released candidate-equivalence adapter is untouched — it
+  tag, and the retained native scalar candidate-equivalence boundary is unchanged — it
   keeps failing closed on matrix pairs at
   `MATRIX_EQUIVALENCE_UNRELEASED`, with no opt-in of any kind, until the
   rule-evolution human gate.
@@ -52,6 +52,12 @@ terminal branch still requires an exactly replayed gauge witness or the
 required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
+
+The category-v2 record owner retains exact pair, finite scope and partition
+validation, including recorded classified subjects. Standalone historical
+evidence/membership formats use their producing reader; their retired
+validators are not a new prerequisite for current proved-parent matrix pairs.
+This contraction does not change C7 mathematics or grant released identities.
 
 ## 2. The decision semantics
 
@@ -265,6 +271,15 @@ argument for each verdict, is
   implementation-independent negative compiler. Process separation is
   established when the CLI is launched in a new process; the receipt does not
   attest launch history, producer/search provenance, or caller isolation.
+- `replay_proved_pair` in the existing matrix executor — takes exact pair,
+  subject, result and positive-parent bytes, checks their common proposition,
+  launches the unchanged persisted checker in a private input directory, and
+  validates its full returned certificate contract. The existing category-v2
+  handoff then assembles the pair and selected partition. There is no separate
+  Python adapter, mutable caller-file observation or serialized-verdict-to-
+  terminal path. Recorded receipt readers remain with this executor; standalone
+  native replay retains its complete-parent checks and differential controls.
+  No mathematical independence or new schema follows from the Python ownership.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
@@ -274,22 +289,29 @@ argument for each verdict, is
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 157-assertion
-  fresh-process battery for all terminal proof kinds, exact envelope/route
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — fresh-process
+  battery for all terminal proof kinds, exact envelope/route
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
-  (candidate, reference, profile, output). The RELEASED
-  candidate-equivalence adapter is deliberately untouched: its
-  implementation snapshot pins a minimal Julia file closure, and wiring the
-  proposal decision into it belongs to the rule-evolution gate, not to this
-  lane. Until then the adapter keeps failing closed on matrix pairs
+  (candidate, reference, profile, output). The retained
+  `prototype/jl/candidate_equivalence_driver.jl` keeps its scalar/N-only
+  mathematics. The existing `solver_verifier_equivalence_executor.py` owns its
+  current process protocol and proved-parent receipt path; matrix execution
+  shares only its public environment selector. The obsolete standalone Python
+  record producer/reader and schema are retired, with old records readable at
+  producing source `259c5da6`, not rewritten under current source. The native
+  scalar boundary still fails closed on matrix pairs
   (`MATRIX_EQUIVALENCE_UNRELEASED`) — the Python gate test asserts exactly
   that, so the proposal lane cannot silently become a release.
-- `prototype/matrix_equivalence_test.py` — pre-push structural gate
-  (proposal markers, reference bindings, released-adapter fail-closed);
-  the pre-push suite invokes `--julia`, so the exact battery is mandatory under
-  the pinned environment rather than being replaced by the structural checks.
+  Its full scalar/N-only and internal-progress controls run through
+  `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
+  scope is not added to every ordinary gate. Canonical pair/receipt and matrix
+  controls remain with their existing owners.
+- `prototype/matrix_equivalence_test.py` — ordinary structural gate for
+  proposal markers, reference bindings and the released-adapter boundary.
+  Its `--julia` battery is selected for affected C7 mathematical claims; it is
+  not an automatic repeated full C7 solve in every development gate.
 
 ## 6. Literature validation (the known example)
 
@@ -303,14 +325,14 @@ exact parents:
 
 Tests, all exact and self-contained:
 
-1. **Positive, genuinely nonabelian:** `mult_control.build()` vs itself
+1. **Positive, genuinely nonabelian:** `representations.alternating_four()` vs itself
    pulled back by the nontrivial ring automorphism `1p <-> 1pp` and gauged by
    a non-diagonal `GL(2)` change on `Hom(3⊗3,3)` plus non-unit scalars
    elsewhere → `EQUIVALENT`, and the emitted witness replays through the
    separate exact dual-basis adapter after every reference label, including the
    unit, is renamed. Run at both profiles (F-only and joint F/R).
-2. **Negative, literature-anchored:** `mult_control.build()` vs
-   `mult_control_a4_twisted.build()` (the strictly `Z3`-invariant nontrivial
+2. **Negative, literature-anchored:** `representations.alternating_four()` vs
+   `representations.alternating_four(twisted=True)` (the strictly `Z3`-invariant nontrivial
    `H^3(V4,U(1))` class) → `DISTINCT` at the fusion profile, with BOTH
    `sigma`s' unit-ideal cofactor identities replayed engine-free. Cross-check:
    this agrees with the pinned EGO two-class theorem certificate and the

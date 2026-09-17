@@ -272,4 +272,102 @@ end
         valid_but_unaddressable)
 end
 
+function artifact_coordinate(row)
+    kind = row["kind"]
+    kind == "F" && return (:F, (Tuple(row["base"]), Tuple(row["indices"])))
+    kind == "associator_inverse" && return (:inverse, (
+        Tuple(row["block"]), Tuple(row["column_path"]), Tuple(row["row_path"])))
+    kind == "duality_bubble_inverse" && return (:bubble_inverse, row["label"])
+    kind == "zero_coordinate_anchor" && return (:algebraic_anchor, nothing)
+    error("unknown artifact coordinate")
+end
+
+function artifact_polynomial(row, scheme)
+    result = zero(scheme.ring)
+    for term in row["terms"]
+        numerator, denominator = BigInt.(term["coefficient"])
+        value = scheme.ring(Singular.QQ(numerator) / Singular.QQ(denominator))
+        for (index, exponent) in term["monomial"]
+            value *= scheme.variables[Int(index)]^Int(exponent)
+        end
+        result += value
+    end
+    result
+end
+
+# This is a direct independent mathematical comparison, not another artifact
+# producer or same-code replay. The pure-Python owner checks the exact JSON,
+# digests and proposal-only envelope; the native kernel reconstructs every
+# coordinate, polynomial and finite path from N alone.
+function test_common_source(artifact; ordering=:degrevlex)
+    payload = artifact["based_ring"]["canonical_identity"]["payload"]
+    labels, unit = String.(payload["labels"]), String(payload["unit"])
+    Nd = Dict((String(a), String(b), String(c)) => BigInt(n)
+        for (a, b, c, n) in payload["N"])
+    scheme = MatrixFusionScheme.matrix_fusion_scheme(labels, unit, Nd; ordering)
+    source, gauge = artifact["source_scheme"], artifact["gauge_action"]
+    @test artifact["product_authority"] === false
+    @test source["rules"]["configured_truncation"] === false
+    @test artifact_coordinate.(source["coordinates"]) == scheme.coordinate_descriptors
+    metadata = Dict(String(k) => v for (k, v) in pairs(scheme.metadata))
+    metadata["configured_truncation"] = !pop!(metadata, "no_configured_truncation")
+    @test source["metadata"] == metadata
+    families = source["equation_families"]
+    @test [row["name"] for row in families] ==
+        ["pentagon", "associator_inverse", "rigidity", "algebraic_anchor"]
+    @test source["complete_equation_count"] == length(scheme.generators)
+    for (family, prefix) in zip(families, (:pentagon, :inverse, :rigidity, :anchor))
+        generators = getproperty(scheme, Symbol(prefix, :_generators))
+        descriptors = getproperty(scheme, Symbol(prefix, :_descriptors))
+        @test family["count"] == length(generators) == length(descriptors)
+        @test length(family["polynomials"]) == length(generators)
+        @test length(family["descriptors"]) == length(descriptors)
+        @test [artifact_polynomial(row, scheme) for row in family["polynomials"]] == generators
+        for (row, descriptor) in zip(family["descriptors"], descriptors)
+            expected = Dict(String(k) => (v isa Tuple ? collect(v) : v)
+                for (k, v) in pairs(descriptor))
+            actual = if prefix == :pentagon
+                merge(row["labels"], row["indices"])
+            elseif prefix == :inverse
+                renamed = Dict("row_path" => "row", "target_row_path" => "target_row",
+                    "column_path" => "col", "target_column_path" => "target_col")
+                Dict(get(renamed, k, k) => v for (k, v) in row)
+            else
+                row
+            end
+            @test actual == expected
+        end
+    end
+    blocks = [Dict("block" => collect(block.key), "dimension" => block.dimension,
+        "left_paths" => collect.(block.rows), "right_paths" => collect.(block.cols))
+        for block in scheme.associator_blocks]
+    @test source["associator_blocks"] == blocks
+    @test gauge["associator_action_blocks"] == blocks
+    factors = [Dict("vertex" => [a, b, c], "dimension" => Nd[(a, b, c)])
+        for a in labels for b in labels for c in labels if get(Nd, (a, b, c), 0) > 0]
+    @test gauge["full_product_gl_factors"] == factors
+    @test gauge["strict_unit_variable_factors"] ==
+        filter(f -> !(unit in f["vertex"][1:2]), factors)
+    @test gauge["strict_unit_fixed_identity_factors"] ==
+        filter(f -> unit in f["vertex"][1:2], factors)
+    @test gauge["theorem_hypotheses_verified_by_this_artifact"] === false
+    @test gauge["negative_orbit_decision_available"] === false
+    @test "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED" in artifact["limitations"]
+    nothing
+end
+
+@testset "independent complete common-source artifact" begin
+    artifact = Verify.SpecIO.parse_exact_json(read(joinpath(
+        @__DIR__, "..", "fixtures", "matrix_fusion_scheme_a4.artifact.proposal.json"), String))
+    test_common_source(artifact)
+    test_common_source(artifact; ordering=:lex)
+    # Additional complete Python-produced inputs can exercise this same check
+    # during an explicitly selected qualification, without a second CLI owner.
+    for filename in ARGS
+        println("MATRIX_COMMON_SOURCE_STARTED ", basename(filename)); flush(stdout)
+        test_common_source(Verify.SpecIO.parse_exact_json(read(filename, String)))
+        println("MATRIX_COMMON_SOURCE_RETURNED ", basename(filename)); flush(stdout)
+    end
+end
+
 println("MATRIX FUSION SCHEME TESTS PASS")

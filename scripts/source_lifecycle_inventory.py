@@ -16,10 +16,11 @@ import subprocess
 REPO = Path(__file__).resolve().parent.parent
 INVENTORY = REPO / "scripts" / "source_lifecycle_inventory.csv"
 LIFECYCLES = {"live-core", "claim-scoped", "historical", "retire"}
-SOURCE_SUFFIXES = {".py", ".jl", ".sh", ".lean"}
+SOURCE_SUFFIXES = {".py", ".jl", ".sh", ".lean", ".ts"}
 WORKFLOW_SUFFIXES = {".yml", ".yaml"}
 JULIA_ROOTS = {
-    "prototype/jl/scalar_closed_driver.jl",
+    "prototype/jl/algebraic_products.jl",
+    "prototype/jl/scientific_local_verification_driver.jl",
     "prototype/jl/scalar_identity_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",
 }

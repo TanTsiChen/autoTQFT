@@ -21,7 +21,7 @@ import os
 import subprocess
 
 import based_ring_canonical_sat as SAT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 CERTIFICATE_SCHEMA = "based-ring-canonicalization-certificate@proposal-v2"

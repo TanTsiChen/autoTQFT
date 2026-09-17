@@ -1,0 +1,678 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "autotqft:autotqft-program@v1",
+ "title": "autotqft-program@v1 -- manifest of one proposal program exposed to dsh as worker verbs",
+ "description": "Documenting schema for program.json committed beside a program. The authoritative semantic validator lands with the Python worker (prototype/autotqft/dshworker.py); the TypeScript tools and policy plugins derive tool schemas, the restrict() set, and budgets from it. A conforming manifest grants no scientific, execution, resume, writer, or product authority; a program is an untrusted method on one coordinate.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "name",
+  "version",
+  "coordinate",
+  "firewall_class",
+  "authority",
+  "heavy",
+  "lifecycle",
+  "description",
+  "verbs",
+  "allowed_dsh_tools",
+  "skill",
+  "backends",
+  "denominator",
+  "output_profile",
+  "theorem_dependencies",
+  "constructor_state"
+ ],
+ "properties": {
+  "schema": {
+   "const": "autotqft-program@v1"
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+   "maxLength": 64
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+  },
+  "coordinate": {
+   "enum": [
+    "category",
+    "symmetry",
+    "lattice",
+    "numerical",
+    "comparison",
+    "check"
+   ]
+  },
+  "firewall_class": {
+   "enum": [
+    "source_blind",
+    "literature_informed",
+    "target_blind",
+    "target_aware",
+    "prepared_context"
+   ]
+  },
+  "authority": {
+   "const": "untrusted_proposal_only_no_verdict_no_writer"
+  },
+  "heavy": {
+   "type": "boolean"
+  },
+  "lifecycle": {
+   "enum": [
+    "live-core",
+    "claim-scoped"
+   ]
+  },
+  "description": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000
+  },
+  "allowed_dsh_tools": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   }
+  },
+  "skill": {
+   "type": "string",
+   "pattern": "^\\.agents/skills/program-[a-z0-9-]+/SKILL\\.md$"
+  },
+  "backends": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "enum": [
+     "julia_process",
+     "gap",
+     "numpy_dense_reference",
+     "local_tmux_execution",
+     "scipy_matrix_free_low_energy",
+     "slepc_hermitian_low_energy"
+    ]
+   }
+  },
+  "denominator": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "finite",
+      "budget"
+     ]
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "finite"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "count"
+    ]
+   }
+  },
+  "output_profile": {
+   "enum": [
+    "scalar-N/F",
+    "scalar-N/F/R",
+    "matrix-N/F",
+    "matrix-N/F/R",
+    "lattice-model@v2",
+    "finite-numerical-study",
+    "target-comparison",
+    "scoped-proposal-check"
+   ]
+  },
+  "theorem_dependencies": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "constructor_state": {
+   "enum": [
+    "exists",
+    "proposal_only"
+   ]
+  },
+  "verbs": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "role",
+     "firewall_class",
+     "module",
+     "function",
+     "output_schema"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 48
+     },
+     "role": {
+      "enum": [
+       "describe",
+       "propose",
+       "materialize",
+       "validate",
+       "knowledge",
+       "propose_program",
+       "author",
+       "check",
+       "plan",
+       "execute",
+       "analyze",
+       "assess"
+      ]
+     },
+     "firewall_class": {
+      "enum": [
+       "source_blind",
+       "literature_informed",
+       "external_rows",
+       "none",
+       "target_blind",
+       "target_aware",
+       "prepared_context"
+      ]
+     },
+     "module": {
+      "type": "string",
+      "pattern": "^autotqft(\\.[a-z_][a-z0-9_]*)+$"
+     },
+     "function": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]*$"
+     },
+     "output_schema": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "firewall_class": {
+      "const": "source_blind"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "firewall_class": {
+         "enum": [
+          "source_blind",
+          "none"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "numerical",
+        "comparison",
+        "check"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "anyOf": [
+       {
+        "contains": {
+         "properties": {
+          "role": {
+           "const": "propose"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "role": {
+           "const": "propose_program"
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "properties": {
+    "allowed_dsh_tools": {
+     "not": {
+      "contains": {
+       "enum": [
+        "bash",
+        "pwsh",
+        "write",
+        "edit",
+        "str_replace_editor",
+        "web_search",
+        "web_fetch",
+        "subagent",
+        "subagent_fork",
+        "workflow",
+        "ralph",
+        "cordis_define",
+        "cordis_run"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "lattice"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "output_profile": {
+      "const": "lattice-model@v2"
+     },
+     "constructor_state": {
+      "const": "proposal_only"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "check",
+          "propose"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "lattice-model@v2"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "firewall_class": {
+      "const": "target_blind"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "coordinate": {
+      "const": "numerical"
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "firewall_class": {
+         "enum": [
+          "target_blind",
+          "none"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "numerical"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "enum": [
+       "target_blind",
+       "prepared_context"
+      ]
+     },
+     "output_profile": {
+      "const": "finite-numerical-study"
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "plan",
+          "execute",
+          "analyze"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "finite-numerical-study"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "comparison"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "target_aware"
+     },
+     "output_profile": {
+      "const": "target-comparison"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "assess"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "target_aware",
+          "none"
+         ]
+        }
+       }
+      },
+      "contains": {
+       "properties": {
+        "role": {
+         "const": "assess"
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "firewall_class": {
+      "not": {
+       "const": "target_aware"
+      }
+     },
+     "output_profile": {
+      "not": {
+       "const": "target-comparison"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "lattice",
+        "check"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "author",
+           "check"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "comparison",
+        "check"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "const": "assess"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "check"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "literature_informed"
+     },
+     "output_profile": {
+      "const": "scoped-proposal-check"
+     },
+     "backends": {
+      "maxItems": 0
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "check",
+          "assess"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "none",
+          "literature_informed"
+         ]
+        }
+       }
+      },
+      "contains": {
+       "properties": {
+        "role": {
+         "const": "assess"
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "output_profile": {
+      "not": {
+       "const": "scoped-proposal-check"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "numerical"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "plan",
+           "execute",
+           "analyze"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "firewall_class": {
+      "const": "prepared_context"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "coordinate": {
+      "enum": [
+       "numerical"
+      ]
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "firewall_class": {
+         "enum": [
+          "none",
+          "prepared_context"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

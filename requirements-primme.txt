@@ -1,0 +1,3 @@
+# Optional requested-count Hermitian ED solver. The default needs only SciPy.
+-r requirements-numerical.txt
+primme==3.2.3

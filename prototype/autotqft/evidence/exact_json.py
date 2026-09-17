@@ -15,6 +15,9 @@ DIGEST_ALGORITHM = "sha256"
 _DOMAIN = re.compile(r"^[a-z0-9][a-z0-9._@/-]*$")
 _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
+_STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
+_INTEGER_ARRAY_ENCODER = json.JSONEncoder(separators=(",", ":"))
 
 
 class IdentityCollisionError(ValueError):
@@ -24,23 +27,10 @@ class IdentityCollisionError(ValueError):
 def _canonical_string(value):
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError("exact JSON strings must already be NFC")
-    out = ['"']
-    escapes = {
-        '"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f",
-        "\n": "\\n", "\r": "\\r", "\t": "\\t",
-    }
-    for character in value:
-        codepoint = ord(character)
-        if 0xD800 <= codepoint <= 0xDFFF:
-            raise ValueError("exact JSON strings cannot contain surrogates")
-        if character in escapes:
-            out.append(escapes[character])
-        elif codepoint < 0x20:
-            out.append("\\u%04x" % codepoint)
-        else:
-            out.append(character)
-    out.append('"')
-    return "".join(out)
+    if _SURROGATE.search(value):
+        raise ValueError("exact JSON strings cannot contain surrogates")
+    # Delegate escaping only: the surrounding exact-value contract stays ours.
+    return _STRING_ENCODER.encode(value)
 
 
 def canonical_json(value):
@@ -54,6 +44,11 @@ def canonical_json(value):
     if isinstance(value, str):
         return _canonical_string(value)
     if isinstance(value, (list, tuple)):
+        # Exact character lattices contain large dense integer rows. The
+        # standard encoder gives identical bytes for plain ints; every other
+        # type still follows the exact-value and Unicode checks below.
+        if all(type(item) is int for item in value):
+            return _INTEGER_ARRAY_ENCODER.encode(value)
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):
@@ -67,6 +62,67 @@ def canonical_json(value):
 
 def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
+
+
+def _source_json_object(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError("duplicate JSON key in source JSON input")
+        out[key] = value
+    return out
+
+
+def loads_source_json(raw, label="source JSON", *, allow_float=False):
+    """Decode historical/source bytes, not canonical scientific evidence.
+
+    Preserve source Unicode and optional floating metadata exactly as supplied.
+    Duplicate keys and non-finite JSON tokens are refused. The exact/canonical
+    readers retain their stronger coordinate and normalization requirements.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("%s is not UTF-8" % label) from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_source_json_object,
+            parse_float=(
+                float if allow_float else
+                lambda _value: (
+                    (_ for _ in ()).throw(
+                        ValueError(
+                            "%s contains a floating-point JSON value" %
+                            label)))),
+            parse_constant=lambda _value: (
+                (_ for _ in ()).throw(
+                    ValueError(
+                        "%s contains a non-finite JSON value" % label))),
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError("%s is not valid JSON" % label) from exc
+
+
+def reject_floats(value):
+    if isinstance(value, float):
+        raise ValueError("source JSON record contains a floating value")
+    if isinstance(value, list):
+        for item in value:
+            reject_floats(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            reject_floats(item)
+
+
+def loads_canonical_document(raw, label="exact document"):
+    """Require canonical exact JSON object bytes at a retained-data boundary."""
+    if not isinstance(raw, bytes):
+        raise ValueError(label + " is not bytes")
+    document = loads_exact_json(raw.decode("utf-8"))
+    if not isinstance(document, dict) or canonical_bytes(document) != raw:
+        raise ValueError(label + " is not a canonical exact JSON object")
+    return document
 
 
 def loads_exact_json(text):
@@ -95,6 +151,92 @@ def loads_exact_json(text):
     return value
 
 
+def iter_canonical_bytes(value):
+    """Stream the same exact bytes, allowing deep DAGs but rejecting cycles."""
+    stack = [("value", value)]
+    active = set()
+    while stack:
+        operation, item = stack.pop()
+        if operation == "raw":
+            yield item
+            continue
+        if operation == "exit":
+            active.remove(item)
+            continue
+        if isinstance(item, (list, tuple, dict)):
+            address = id(item)
+            if address in active:
+                raise ValueError("canonical identity value contains a cycle")
+            active.add(address)
+            stack.append(("exit", address))
+            if isinstance(item, dict):
+                if not all(isinstance(key, str) for key in item):
+                    raise ValueError("exact JSON object keys must be strings")
+                keys = sorted(item)
+                stack.append(("raw", b"}"))
+                for index in range(len(keys) - 1, -1, -1):
+                    key = keys[index]
+                    stack.append(("value", item[key]))
+                    stack.append(("raw", b":"))
+                    stack.append(("raw", canonical_bytes(key)))
+                    if index:
+                        stack.append(("raw", b","))
+                stack.append(("raw", b"{"))
+            else:
+                stack.append(("raw", b"]"))
+                for index in range(len(item) - 1, -1, -1):
+                    stack.append(("value", item[index]))
+                    if index:
+                        stack.append(("raw", b","))
+                stack.append(("raw", b"["))
+        else:
+            yield canonical_bytes(item)
+
+
+def iterative_canonical_bytes(value):
+    return b"".join(iter_canonical_bytes(value))
+
+
+def iterative_canonical_sha256(value):
+    digest = hashlib.sha256()
+    for chunk in iter_canonical_bytes(value):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def iterative_canonical_compare(left, right):
+    """Compare full streams without retaining their complete byte strings."""
+    left_chunks = iter(iter_canonical_bytes(left))
+    right_chunks = iter(iter_canonical_bytes(right))
+    left_chunk = right_chunk = b""
+    left_offset = right_offset = 0
+    left_done = right_done = False
+    while True:
+        if left_offset == len(left_chunk) and not left_done:
+            try:
+                left_chunk = next(left_chunks)
+                left_offset = 0
+            except StopIteration:
+                left_done = True
+        if right_offset == len(right_chunk) and not right_done:
+            try:
+                right_chunk = next(right_chunks)
+                right_offset = 0
+            except StopIteration:
+                right_done = True
+        if left_done or right_done:
+            if left_done and right_done:
+                return 0
+            return -1 if left_done else 1
+        length = min(len(left_chunk) - left_offset, len(right_chunk) - right_offset)
+        left_part = left_chunk[left_offset:left_offset + length]
+        right_part = right_chunk[right_offset:right_offset + length]
+        if left_part != right_part:
+            return -1 if left_part < right_part else 1
+        left_offset += length
+        right_offset += length
+
+
 def _validate_domain_namespace(domain, namespace):
     if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
         raise ValueError("canonical identity domain is invalid")
@@ -102,13 +244,16 @@ def _validate_domain_namespace(domain, namespace):
         raise ValueError("canonical identity namespace is invalid")
 
 
-def _envelope_bytes(domain, namespace, payload):
+def canonical_envelope(domain, namespace, payload):
     _validate_domain_namespace(domain, namespace)
-    return canonical_bytes([
-        PROTOCOL, domain, namespace, CANONICALIZER, payload])
+    return [PROTOCOL, domain, namespace, CANONICALIZER, payload]
 
 
-def _identity_id(namespace, digest):
+def canonical_envelope_bytes(domain, namespace, payload):
+    return canonical_bytes(canonical_envelope(domain, namespace, payload))
+
+
+def identity_id(namespace, digest):
     if not isinstance(namespace, str) or not _NAMESPACE.fullmatch(namespace):
         raise ValueError("canonical identity namespace is invalid")
     if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
@@ -116,9 +261,15 @@ def _identity_id(namespace, digest):
     return "%s2-sha256-%s" % (namespace, digest)
 
 
-def mint_identity(domain, namespace, payload):
-    digest = hashlib.sha256(_envelope_bytes(
-        domain, namespace, payload)).hexdigest()
+def _identity_digest(envelope):
+    """Production SHA-256; a private seam for deterministic collision controls."""
+    return hashlib.sha256(envelope).hexdigest()
+
+
+def mint_identity(domain, namespace, payload, *, streaming=False):
+    envelope = canonical_envelope(domain, namespace, payload)
+    digest = (iterative_canonical_sha256(envelope) if streaming
+              else _identity_digest(canonical_bytes(envelope)))
     return {
         "schema": IDENTITY_SCHEMA,
         "domain": domain,
@@ -126,12 +277,12 @@ def mint_identity(domain, namespace, payload):
         "canonicalizer": CANONICALIZER,
         "digest_algorithm": DIGEST_ALGORITHM,
         "digest": digest,
-        "id": _identity_id(namespace, digest),
+        "id": identity_id(namespace, digest),
         "payload": payload,
     }
 
 
-def validate_identity(identity, expected_domain=None, expected_namespace=None):
+def validate_identity(identity, expected_domain=None, expected_namespace=None, *, streaming=False):
     required = {
         "schema", "domain", "namespace", "canonicalizer",
         "digest_algorithm", "digest", "id", "payload",
@@ -150,25 +301,38 @@ def validate_identity(identity, expected_domain=None, expected_namespace=None):
         raise ValueError("canonical identity domain mismatch")
     if expected_namespace is not None and namespace != expected_namespace:
         raise ValueError("canonical identity namespace mismatch")
-    digest = hashlib.sha256(_envelope_bytes(
-        domain, namespace, identity["payload"])).hexdigest()
-    if identity["digest"] != digest or identity["id"] != _identity_id(
-            namespace, digest):
-        raise ValueError("canonical identity address does not bind its payload")
+    envelope = canonical_envelope(domain, namespace, identity["payload"])
+    digest = (iterative_canonical_sha256(envelope) if streaming
+              else _identity_digest(canonical_bytes(envelope)))
+    if identity["digest"] != digest:
+        raise ValueError("canonical identity digest does not bind its payload")
+    if identity["id"] != identity_id(namespace, digest):
+        raise ValueError("canonical identity ID does not bind its digest")
     return identity
 
 
-def compare_identity_for_write(existing, incoming):
-    """Return equality, rejecting an equal address with unequal envelopes."""
-    validate_identity(existing)
-    validate_identity(incoming)
-    if existing["id"] != incoming["id"]:
+def check_equal_id_content(existing_id, existing_canonical_bytes,
+                           incoming_id, incoming_canonical_bytes):
+    """Equal addresses never replace comparison of the complete content."""
+    if existing_id != incoming_id:
         return False
-    if _envelope_bytes(
-            existing["domain"], existing["namespace"], existing["payload"]) != \
-            _envelope_bytes(
-                incoming["domain"], incoming["namespace"],
-                incoming["payload"]):
+    if existing_canonical_bytes != incoming_canonical_bytes:
         raise IdentityCollisionError(
             "equal canonical identity has different canonical bytes")
     return True
+
+
+def compare_identity_for_write(existing, incoming, *, streaming=False):
+    """Validate addresses and compare full envelopes, including deep streams."""
+    validate_identity(existing, streaming=streaming)
+    validate_identity(incoming, streaming=streaming)
+    if existing["id"] != incoming["id"]:
+        return False
+    left = canonical_envelope(existing["domain"], existing["namespace"], existing["payload"])
+    right = canonical_envelope(incoming["domain"], incoming["namespace"], incoming["payload"])
+    if streaming:
+        if iterative_canonical_compare(left, right) != 0:
+            raise IdentityCollisionError("equal canonical identity has different canonical bytes")
+        return True
+    return check_equal_id_content(existing["id"], canonical_bytes(left),
+                                  incoming["id"], canonical_bytes(right))

@@ -3,11 +3,18 @@
 This file is the sole owner of current work order. Historical execution detail
 belongs in dated reports, the task ledger, Git history, and [STATUS.md](../STATUS.md).
 
-autoTQFT is still in development. The immediate objective is not to reproduce
-every external database or exhaust generic fusion-ring search. It is to run a
-reliable loop that can propose, complete, verify, identify, and retain whole
+autoTQFT is still in development. The immediate theory objective is not to
+reproduce every external database or exhaust generic fusion-ring search. It
+is to run a reliable loop that can propose, complete, verify, identify, and retain whole
 categories while learning which proposal coordinates and exact algorithms
 produce scientific yield efficiently.
+
+The category-to-lattice line develops in parallel under
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md).
+Its bounded research connection and one known-model E2E calibration now execute;
+useful interacting two-dimensional evidence remains a separate next boundary.
+It consumes suitable fixed theory inputs without changing the theory work order
+below.
 
 ## Governing scientific loop
 
@@ -23,405 +30,1285 @@ answer-blind, method-labelled proposal
 For the first braided search pilots, an output counts only when `N`, `F`, and
 `R` are all complete and the exact verifier is positive. LLM output is a
 proposal coordinate, not a substitute for solving or verifying category
-equations. Symmetry and category lanes remain scientifically coequal; the
-symmetry lane is implemented first because it currently reaches complete data
-more cheaply.
+equations. Bounded enumeration/coverage and symmetry/structured construction
+remain scientifically coequal coordinates; symmetry is the first rapid-search
+route because it currently reaches complete data more cheaply. Both produce
+categories. Existing `category_coordinate` contract tags remain unchanged.
+
+Complete outputs and exhaustive search coverage are different requirements.
+Every positive output must meet its full declared category/TQFT profile;
+finding and verifying such an output need not enumerate the surrounding domain.
+Unresolved R4 or another hard instance blocks only claims that actually depend
+on its computation or coverage proof. It does not gate LLM/symmetry search,
+other qualified category constructions, scoped external checks, or P1-R.
+Keep R4 method research scheduled, but do not make its success a prerequisite
+for trial-search milestones or mistake another route's witness for generic
+enumeration closure.
 
 ## Priority order
 
-The current executable slice is:
+The first delivery is a usable, scoped developer scientific release, not an
+unrestricted category census or product/database activation. P1-A is the
+primary scientific line; P1-R is a mandatory concurrent quality axis.
+A passed constructor control does not mean that the runtime search or a
+downstream consumer can use it. Full facts and closed experiments belong in
+[status](../STATUS.md), not an accumulating experiment queue here.
 
-1. use the qualified constrained Z14 solver increment to rebuild its one fixed
-   exact survivor from a clean frozen commit and continue it toward complete F
-   verification in a visible isolated task;
-2. while that task runs, advance P1-A on the existing complete-category bridge:
-   prepare the next source-blind symmetry stratum and deterministic floor, and
-   run the real matched model arm when a provider is configured;
-3. keep the existing R4 and Z5 exact tasks under one-to-one dynamic monitoring
-   and classify only terminal outputs; do not start replacement heavy arms
-   merely because they are slow;
-4. interleave one whole P1-R consumer-cluster contraction after each bounded
-   scientific increment, beginning from the audited Atlas consumers, so code
-   quality does not become a deferred cleanup project; and
-5. keep external-database exhaustion and product activation outside this
-   critical path.
+<a id="next-execution-sequence"></a>
 
-P1-A remains the primary code-development lane. The Z14 item appears first
-only because launching its isolated known-long reconstruction lets that wall
-time overlap the subsequent P1-A work; it does not promote category search
-above the agreed rapid symmetry mainline.
+### P0–P2 delivery sequence and acceptance
 
-This is concurrency of isolated computations and one context-bearing
-development flow, not permission to create parallel scientific frameworks or
-delegate coupled repository development.
+| Order | Delivery | Acceptance |
+| --- | --- | --- |
+| P0 | Receive the accepted shared baseline without losing theory changes | Preserve the qualified theory checkpoint and upstream history; resolve code and document conflicts by scientific semantics; qualify combined public consumers and the ordinary gate. Replay incoming task states through the existing writer. |
+| P1, runtime | Connect existing complete-proof retention and remove avoidable repeated construction | A later identity failure may leave an independently reopenable complete verification, never a false search success. Normal validation constructs once. No general resume/cache framework or completed-DB migration. |
+| P1-A, science | Execute a useful method-neutral structure/parameter or composition question | Select an actually supported complete constructor/identity domain and a strong deterministic floor. Give model/control arms the declared allowed information; account for complete verified distinct identities, failures, duplicates and whole-path cost. A neutral or unfavorable model result closes the experiment too. |
+| P1-R, concurrent | Contract whole scientific consumers and migrate justified control/math ownership | Start with actual attempt/campaign/coverage/quotient and source-adapter dependencies. Preserve full positive/negative and affected historical-read obligations; remove superseded implementation/tests in the same accepted unit. Do not count classification or small unrelated edits as material contraction. |
+| P1, receiving | Deliver usable typed category and symmetry information | Preserve complete N/F versus N/F/R, basis/gauge, exact values, verification and identity scope. Qualify existing scalar automatic transport first; add matrix/fusion receiving only for an actual consumer. Full-chain owns shared integration. |
+| P1/P2, mathematical performance | Reduce the affected full mathematical workload | Review symmetry/selection rules, exact elimination, coefficient fields and contraction reuse. Preserve all original equations, strata and certificate premises. Compare complete downstream cost, including decoding, verification and retention. |
+| P2, bounded enumeration | Extend a named still-open rank/multiplicity/profile window | Preserve the closed ten-original-ring R4 join without restarting it. Admit only a concrete new domain with complete coverage/quotient and internal-progress obligations; do not make unrestricted R4 or higher rank a search prerequisite. |
+| P2, independent external checks | Check selected source-native assertions and fix real affected issues | Separate exact equivalence, decimal compatibility, field/source defects and unresolved mapping. Reproduce complete selected objects when useful, without requiring full external exhaustion. Reconcile current issue state at an authorized publication review. |
+| Profile expansion | Broader matrix identity, independent assurance and physical structures | Extend only the proposition required by a selected consumer. General GL/C7, unitary/pivotal/ribbon/modular and symmetry-action claims need their own witnesses and qualification. |
+| Release closure | Review the combined science, usable entrypoints, maintained source and documentation | Reproduce the advertised profiles and affected historical reads, close release-critical defects, record the maintainability assessment and exact receiving source. Full P1-R remains open until its physical goal is reached. Publication/API/product operations are separate authorities. |
+
+### Sustained execution and self-review
+
+The shared baseline and selected local M3 reference are qualified. Closed
+bounded structural, parameter, subcategory, composition and contrasting-
+braiding experiments retain their full results and unfavorable model comparisons
+in [status](../STATUS.md) and the [structural report](reports/bounded-structural-selection-2026-09-13.md).
+Do not repeat them after a refactor. The active order is:
+
+1. **Keep the qualified complete-consumer baseline.** Complete N/F and
+   parent-bound R execution, five-CLI refinement retirement and the shared
+   canonical exact-literal boundary are qualified. The A1 and floating-integer
+   input gaps and the public receiving import regression are repaired; original
+   data, full mathematical consumers and G0/G1 pass. Do not repeat these closed
+   comparisons merely to start another unit. Preserve legacy decimal profiles,
+   independent mathematics and completed-result reads without new code locks.
+   The C4 diagnostic-prefix/survey retirement and S3 module/discovery controls
+   are now also qualified. Complete native solving and its internal progress
+   remain; do not restore the old prefix experiments or rerun closed model
+   questions merely after this cut.
+   Adapter-to-archive control consolidation and the exact character-dimension
+   reduction in D(S3) construction are also qualified on complete outputs,
+   actual verification/identity/receiving and original reads. They do not
+   close whole P1-R or demonstrate a general category proposer speedup.
+   The subsequent exact sparse-contraction unit qualifies complete constructor
+   outputs and affected consumers; it is mathematical/performance work, not
+   physical repository contraction. Do not repeat this closed storage-layout
+   experiment or count its local gain as whole-search throughput.
+   Complete SP2 exponent aggregation is also qualified against full original
+   identities, native/gauge controls and actual receiving. Keep its bounded
+   arithmetic gain distinct from proposer usefulness; do not repeat that
+   closed comparison as a new search experiment.
+2. **Continue P1-R at complete scientific workflows.** Review the remaining
+   coupled completion, attempt, campaign, coverage, quotient and source/evidence
+   consumers. A cut must replace actual ownership and retire superseded code,
+   not merely move files, remove a tiny guard or add an adapter. Preserve direct
+   emptiness queries, every returned proposal/origin, actual parent/child
+   joins, complete finite denominators, independent mathematics and original
+   result readers. The physical ceiling remains 300 files /120,000 lines;
+   neither M0 extraction nor a gate pass closes it.
+   The current selected-partition unit removes the cyclic-survivor handoff
+   and consolidates full matrix/theorem pair-to-archive controls in their
+   existing owner. Qualification includes complete native parents, the entire
+   ten-parent theorem partition, old archive bytes and all four-object
+   three-state graphs. The coupled attempt-to-result workflow remains an open
+   responsibility review; the partition cut does not justify restarting closed R4 or model
+   experiments. Its physical reduction is small, so it is not whole P1-R.
+   Independent C7 runtime and complete bounded views also have their existing
+   owners. The direct archive-publication unit removes the persistence-session
+   layer and repeated in-transaction graph checks; separate scientific joins
+   and later full reads remain. These cuts are small physical reductions, not
+   whole P1-R. The next review must distinguish current mathematical capability,
+   required recorded-result interpretation and superseded operational protocols
+   across complete execution/result consumers. Keep live production and original
+   scientific outcomes, but do not preserve an obsolete protocol solely because
+   a test names it. Conversely, do not mechanically merge unique progress tests
+   or independent mathematics to lower the file count. Record a concrete
+   replacement and affected consumers before the next implementation unit.
+   Complete external N/FP derivation and source-profile reading now remove
+   repeated same-operation algebra and a current-producer lock. Preserve their
+   independently qualified source semantics and recorded byte closures; this
+   small simplification is not material P1-R progress or a new category result.
+   The finite external rank-window query now belongs to the source-universe
+   owner; its separate preflight envelope/writer is retired. Keep full source
+   occurrence accounting and unresolved maxima in future external checks;
+   do not restore a certificate-like wrapper for this diagnostic query.
+3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
+   constructor/identity domain and an actual category-to-lattice question.
+   After the two source-evidence/rank-window units, this is the next scientific
+   dependency; another diagnostic-envelope optimization is not a substitute.
+   The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness
+   question through the existing exact checker. It is not a new release
+   prerequisite or reason to introduce a metric framework. Further profile
+   expansion requires a real consumer and complete parent/witness binding.
+   For a new model question, predeclare allowed information, the deterministic
+   floor and full output/cost accounting. No advance LLM advantage or novelty
+   is required, and failed or neutral results close experiments honestly.
+4. **Perform mathematics, performance and Python–Julia review in the same unit.**
+   Prefer exact selection rules, elimination and qualified coefficient fields
+   over repeated algebra or higher resource caps. Compare complete downstream
+   output and cost, including ordinary verification, identity and retention.
+   Keep native fallback and independent C6/C7 where their actual scope requires
+   them. Do not add current-source locks, generic proof caches, partial-algebra
+   resume or a second language framework. Completed data remains immutable.
+5. **Obtain downstream acceptance alongside development.** Deliver the reviewed
+   source and typed complete N/F versus N/F/R, gauge, identity and construction
+   information. The other session records its accepting commit; sender-side
+   consumer tests do not substitute for it. Optional double-braiding and the
+   fixed untwisted S3-double public entry/output are accepted at `e7b62804`
+   and included in PR #40. Construction-group/module delivery `8b36b31c` now
+   has its own full-chain accepting commit `78dc9353`, with unchanged original
+   inputs and actual lattice consumers. These three receiving tasks are closed
+   and included in main through PR #40 at `9d568e8f`. The later qualified theory
+   source `fabf7833` has its own [combined receiving](reports/theory-fullchain-closeout-2026-09-15.md),
+   retaining main's full-chain/numerical consumers. Receiving-owner acceptance,
+   publication and scientific release stay distinct.
+   Group or module data alone is not a physical action or fusion-space metric.
+6. **Schedule P2 only for a named open question.** A bounded rank/multiplicity/
+   profile domain or source-native assertion needs its full denominator and
+   a mathematical/resource rationale. Preserve the closed original R4 join,
+   selected R5 windows and old calibrations; do not restart them by default.
+   The R5_011 TY(C4) no-braiding result excludes another R search on that domain.
+   Z17 has complete construction but not its whole positive pentagon proof.
+   Broader enumeration, external union and novelty do not gate useful search.
+7. **Review the combined release at a coherent checkpoint.** Verify advertised
+   profiles, affected original reads, actual receiving, usable entrypoints,
+   current documentation and the real maintenance burden. Fix release-critical
+   defects in their owning consumers. Keep supported M3 readiness, full P1-R,
+   owner acceptance and publication separate. API, trust/product/writer and DB
+   activation still require their own scope and authority.
+
+The [work report](reports/fusion-closure-and-single-construction-2026-09-13.md)
+and ledger own exact revisions, byte comparisons, failed runs and timings;
+this roadmap is not an experiment chronology. The
+[periodic scientific-focus review](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+checks the next dependency after each complete unit, before admitting a model
+or heavy experiment, and roughly hourly during a long unit. Record changed
+conclusions in the existing checkpoint; do not build another planning system.
+
+Known-long work uses persistent immutable source, meaningful internal progress
+and one passive watcher per tmux worker. Main remains available for development.
+Use the approximately 32-GB time-first budget with measured aggregate headroom;
+small controlled overruns are not scientific failure. Parallel work requires
+separate inputs/write roots and a useful independent question, not idle CPU.
+Other owners' worktrees remain separate; no supervisor or development subagent
+is added merely to fill capacity.
+
+## Parallel category-to-lattice development
+
+The current user-authorized integration joins the three session deliveries for
+a development PR. This supersedes the provisional wait for a broader numerical
+release; it does not mark that broader scientific capability complete. The
+[session review](reports/session-integration-2026-09-14.md) records included
+sources, combined validation and remaining limits. After this receiving unit,
+resume useful lattice construction and consequential experience reuse under
+the priorities below. PR #39's original author history is preserved. The
+[subsequent scientific review](reports/symbolic-closeout-review-2026-09-15.md)
+retires its dedicated fixed-field producer and receives optional mathematical
+research through the existing lattice research and check interfaces.
+
+The current deliverable is an executable research loop: LLM-guided
+symmetry/structured category proposal, necessary completion and strict
+verification, lattice proposal, staged numerical assessment and feedback.
+The scientific objective is finite-size evidence supporting the intended
+low-energy TQFT, another legitimate TQFT or a different physical explanation,
+with counterevidence and unresolved outcomes preserved. Known verified
+categories suffice; neither a novel category nor a favorable phase is required
+to qualify the implementation.
+
+Complete rank/ring enumeration, including its agent/system design, is outside
+this increment. Its theoretical or computational difficulty does not block
+this development. Each accepted candidate still needs complete verification
+for its asserted profile. Physical TQFT interpretation remains distinct from
+category validity, and numerical inference remains distinct from either.
+
+PR #38 provides the reviewed shared baseline `0fd3954d`, following PR #36.
+Start new work from the accepted receiving baseline under
+the [working agreement](FULLCHAIN_PARALLEL_WORK.md), selecting a separate
+development branch only for an independently owned task. Earlier publication
+and proposer/C/D copies retain their evidence and local dependencies but no
+longer select new integration work. Reconcile later deltas against their
+declared baselines and preserve other worktrees and completed evidence.
+Reconcile theory/numerical changes at the selected consumer boundary rather
+than importing an ongoing refactor wholesale. Computation, verification and
+runtime information access retain their respective owners.
+
+Reuse the [lattice v2 release](design/lattice-model-v2-release.md),
+[category input exporter](design/category-proposal-input.md),
+[proposal binding](../prototype/autotqft/realization/proposal.py) and
+[physical-only numerical input](design/numerical-input.md). The initial
+[DSH authoring connection](design/lattice-proposer.md#executable-authoring-connection)
+now provides prepared inputs, draft writing, definition checks, frozen proposals
+and feedback decisions, with separate numerical and comparison sessions. Bounded
+actual-model pilots do not establish general research yield or qualify future
+arbitrary-code execution; see the implemented scope in status.
+The [reference study](reports/full-chain-reference-study-2026-09-08.md) and
+[cyclic-double sample](design/examples/cyclic-double-proposal-review.md)
+provide bounded controls. Detailed implemented coverage belongs in
+[status](../STATUS.md), not a second list of unfinished interpreter tasks.
+
+The following priorities apply to this integration line and do not reschedule
+independent theory workstreams. Work through two completion boundaries:
+
+- **Integrated research episode:** one supported category proposal route reaches
+  a complete verified record, a qualified physical target, an actual LLM lattice
+  proposal, independent checks, a computed study with declared hypothesis
+  exposure, frozen comparison and
+  inspectable feedback. Small existing consumers can qualify these connections;
+  inconclusive finite-size evidence remains inconclusive.
+- **Scientifically useful ED study:** a justified size/geometry series uses a
+  qualified low-energy consumer and independent execution, with explicit
+  spectral coverage, manifold splitting, exterior gaps, uncertainty and an
+  actual assessment of scaling adequacy. A completed small handoff does not
+  satisfy this boundary. The result may support, challenge or leave unresolved
+  a candidate; favorable target agreement is not a completion requirement.
+
+The bounded A and B handoffs and the
+[integrated E connection](reports/integrated-research-episode-2026-09-09.md)
+are complete for their qualified routes. E reopens the actual category/proposal
+inputs and two new numerical/comparison/feedback rounds; the first recorded
+continuation caused an executed blind follow-up. These small allocations do
+not satisfy the scientifically useful ED boundary. C's local backend is connected
+through individual numerical experiments. D's reviewed low-energy modules and standalone
+producer/reopener are qualified through C; the optional mixed study policy now
+connects partial-spectrum semantics to the shared role and blind history. C/D gate long
+calculations and the second boundary.
+The letters below identify work packages, not new modules, schemas or agent roles.
+
+The [parallel work handoff](FULLCHAIN_PARALLEL_WORK.md) assigns E/F/G coordination
+to full-chain integration and C/D maintenance to numerical methods, alongside
+the independent theory session. Concrete F sizes, solve scheduling and initial
+analysis belong to isolated numerical roles, not the target-aware development
+session. The temporary C review is closed after its accepted handoff; its execution
+capability remains maintained. Shared consumers have one integration owner.
+Apply the [handoff completion criteria](FULLCHAIN_PARALLEL_WORK.md#starting-and-closing-work):
+method delivery, receiver-qualified integration at a recorded accepting commit,
+and actual publication are separate task states. Proposed public-contract
+improvements follow reviewed acceptance, not a permanent interface freeze.
+
+| Priority / dependency | Work | Reviewable completion boundary |
+| --- | --- | --- |
+| A / P0, complete for the qualified routes | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input. Immediate duplicate feedback informs a subsequent proposal. The strict and opt-in fourth-root pointed-V4 interpretations preserve complete input and conditional predictions; the [changed-associator episode](reports/construction-applicability-results-2026-09-10.md) qualifies the latter through actual research and checks. Broader domains still need their own qualification. |
+| B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
+| C / P0, minimal local job tool qualified | Preserve usable allocation, observation and durable execution | The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md) qualifies explicit CPU/memory admission, private resident-memory credit, deferred requests, independent job lifetime, controls and unchanged collection through the shared consumers. Agents/harnesses own reviews and drivers or existing batch backends own cross-job dependencies. Future behavior needs qualification for its actual workload; a generic scheduler or inference service is not a pending milestone. |
+| D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
+| E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
+| F / P1 physical-evidence milestone; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
+| G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
+
+The [post-qualification capability audit](reports/fullchain-post-qualification-capability-audit-2026-09-13.md)
+separates working interfaces from autonomous construction, cumulative method
+improvement and useful physical evidence. Its findings identify problems to
+investigate, not a list of new components. Apply the
+[minimal-machinery principle](../PROJECT_CONTINUITY.md#prefer-minimal-scientific-machinery):
+preserve scientific and information boundaries while leaving research questions,
+methods and exploratory order to the agents. Prefer existing tool composition,
+simpler interfaces and removal of redundant requirements where they address the
+actual obstacle. A weak scientific result alone does not justify another schema,
+mandatory report, agent or workflow stage.
+
+The completed
+[category-conditioned cohort](reports/category-conditioned-reuse-results-2026-09-10.md)
+retains scoped transfer, candidate proposals, independent checks and transport
+failures. `T-FULLCHAIN-CATEGORY-CONSTRUCTION` closes that bounded increment,
+not general construction yield. New cohorts preserve source exposure, adverse
+controls and operational nonresults. New F data is useful feedback, not an
+entry requirement for G/B research.
+
+**Completed numerical-boundary increment.** The
+[assembled release](reports/assembled-research-release-results-2026-09-13.md)
+closes the declared developer-framework increment, including actual role runs,
+feedback re-entry, numerical isolation and completed-study continuation.
+Preserve its controls when changing an affected interface. A reproduced shared
+correctness, isolation or evidence-loss defect takes precedence over capability
+work; broad scientific coverage is not retrospectively part of that completed
+release. Prior receiving, original failures and producing sources remain in
+their reports and [status](../STATUS.md). The completed boundary increment enabled
+explicit target hypotheses and preserved their input history.
+The input/history/DSH and separate hypothesis-assessment increment is implemented
+through `f5d87bfd`, with focused receiving, DSH integration and ordinary G0/G1
+passing. Actual informed/no-packet episodes, a separate comparison and a bounded
+construction follow-up complete; their final receiving is recorded in the
+[increment report](reports/hypothesis-informed-research-2026-09-13.md).
+Numerical raw-Hamiltonian, complete-path cost, cold recovery and sparse-storage
+deliveries through `39559a7d` were received with original authorship. The ordered
+units below record the completed increment's implementation order and regression
+criteria. Continuing construction work follows below; this developer release
+does not establish improved research yield or a microscopic phase.
+
+### Numerical input policy receiving
+
+Receive numerical recommendation `6d33fdb9`: ordinary numerical research gets no
+supplied target answers and may remain so throughout. Selected hypothesis input
+addresses a concrete need; no mandatory baseline/disclosure sequence is added.
+
+1. **Complete on `c7706ff2`:** full-chain changes existing preparation defaults,
+   removes automatic upstream packet copying, and preserves declared/unknown
+   historical exposure. General methods resources and complete physical
+   definitions remain available.
+2. **Scoped receiving complete:** target substitution with fixed H/settings/
+   eligible history, hidden-resource refusal, selected general/informed inputs,
+   original results and comparison/feedback pass focused controls. One actual
+   numerical role chooses four retained-state measurements, tests an additional
+   finite-pattern hypothesis and freezes its analysis without duplicate ED.
+   The study reopens and comparison input is prepared; no new comparison or
+   lattice-proposer role is executed in this receiving case.
+3. Numerical methods evaluates scientific judgment on grounded physical families,
+   prioritizing two-dimensional intrinsic topological order, changed geometries
+   and useful positive findings. Unknown phase identity can be a correct
+   finite-size result, but habitual inconclusiveness is not evidence of capability.
+4. Qualify informed assistance for a demonstrated question, with adverse
+   predictions and complete cost accounting when selected. Resume lattice
+   construction research; broad blind TQFT recovery is not a full-chain blocker.
+
+The [receiving report](reports/numerical-blind-policy-receiving-2026-09-13.md)
+separates implementation, executable receiving and scientific sufficiency.
+
+### Hypothesis-informed research: implementation order
+
+Full-chain development owns this increment, including the numerical agent's
+shared consumer, research context and orchestration. Numerical methods retains
+solver, coverage, precision and measurement-kernel ownership. A runtime role's
+scientific responsibility does not assign its entire framework to that
+development session. Reuse public theory outputs and numerical operations;
+request a producer change only for a demonstrated missing operation or defect.
+The sequence below orders development, not the agent's scientific experiments.
+
+| Unit | Concrete change and existing owner | Completion evidence |
+| --- | --- | --- |
+| P0.1: receive the numerical delta and settle inputs | Review the pending raw-Hamiltonian and real-product checks from numerical `e4d07ac7` against their base and the shared consumer. Define the small hypothesis input beside the physical model and resource policy, reusing existing prediction, assumption and evidence references. | Received changes preserve producer qualification and original outputs. An input example separates a category's conditional prediction, the lattice proposer's realization hypothesis and a numerical allocation. No new lattice contract or theory enumeration is needed. |
+| P0.2: connect initial tasks, continuations and history | Update `numerical_program` and `study_handoff` input catalogues, readers and briefs, then the `research_loop` routes and DSH context controls. Known-target research may receive hypotheses immediately; blind analysis remains an explicit optional control. | Fresh and continued studies consume the declared inputs. Historical studies retain original bytes and exposure. Undeclared input access remains refused; a hypothesis-informed history cannot be relabelled blind. |
+| P0.3: use hypotheses through existing numerical tools | Let the numerical agent relate a hypothesis to window/precision/geometry choices and query splitting, exterior gaps, errors and size dependence for supported subspaces, including prefixes omitted by the allocation heuristic. Reuse `plan`, `measure`, `compare_sizes` and existing comparison kernels before adding an operation. | Requested q, requested k, returned states and supported coverage remain distinct. An explicit q can guide a request but cannot certify a subspace, change a reliability criterion or exclude physical sectors without justification. An inadequate allocation remains an explicit nonresult. |
+| P1.1: compare several hypotheses on one physical subject | Extend the existing `comparison_program` assessment to give original and alternative hypotheses separate evaluations with the same evidence axes. Retain origin, assumptions and whether an alternative was proposed after observing data. | The same frozen observations support several comparisons without another solve. Equal coarse predictions remain indistinguishable. A target mismatch does not manufacture an alternative TQFT or erase the original target assessment. |
+| P1.2: close research feedback without forcing model changes | Carry the scoped numerical findings and comparison back to the lattice proposer. Route a continued numerical question, construction research, a checked Hamiltonian revision or a reasoned pause through existing decisions. Permit a new hypothesis about the same Hamiltonian without creating a fictitious model revision. | An actual continuation consumes the relevant feedback; changing only the hypothesis reuses eligible data, while changing the Hamiltonian preserves the old evidence as a different physical subject. Original-target performance and alternative scientific outcomes remain separately inspectable. |
+| P1.3: qualify the changed chain and resume G/B | Exercise the controls below and an actual model-driven numerical/comparison/feedback episode. Then resume autonomous construction from the observed G/B limitations, using the improved feedback when a candidate reaches numerics. | The actual trace reopens from category and hypothesis inputs through plans, results, comparison and the lattice proposer's response. No favorable phase verdict or newly discovered model is required. Construction research retains exact and interacting low-energy approaches without a family quota. |
+| P2.1: evaluate research efficiency and cumulative capability | Compare blind and hypothesis-informed research using matched starting evidence, model capability and numerical allocations. Evaluate optional experience or tool reuse on changed inputs when the construction results motivate an intervention. | Report supported conclusions, unresolved questions, unnecessary solves, elapsed cost and actual model outcomes. Small cohorts remain descriptive. Agreement with the target, stored notes or program counts alone do not establish improvement. |
+| P2.2: prepare the scoped release | Update affected designs, operating examples, result views and current status as implementation lands. Run focused producer/consumer controls, actual changed-role checks and ordinary release gates, then review the outbound changes. | A collaborator can run the declared route with their local configuration, inspect hypotheses and evidence, and reopen original and new studies. The release states unresolved scientific scope and does not imply DB admission or beyond-known-framework discovery. |
+
+The hypothesis input supplies a scientific question and its source, relevant
+conditional predictions, applicability and any supplied lattice realization
+mechanism. Full category data may be read through supplied references when the
+question needs them. Missing model-specific gap scales or crossover lengths
+remain unknown. Neither a full-category copy nor a detailed effective-theory
+proof is mandatory for every numerical task. Numerical agents own concrete
+experiments, methods and budgets; a hypothesis is not an execution instruction.
+
+The task/history change must cover the actual coupled surfaces:
+`prepare_initial_task`, `prepare_followup_task`, `task_inputs`, history export
+and validation, completed-study reopening, comparison resource kinds,
+feedback assembly, the real launcher and the linked report. Merely relaxing a
+prompt or adding an unchecked file is insufficient. Record supplied hypothesis
+references and planning context using the existing records; do not build a
+separate provenance service or infer which supplied text the model relied on.
+An analyst unaware of the target may inspect target-directed measurements,
+but this does not make the original study target-blind. Unknown historical
+exposure must remain unknown. Raw spectra do not change when a hypothesis does.
+
+The numerical consumer should distinguish a target's conditional subspace from
+an observed finite low-energy cluster. Where ordered indices are supported,
+report the q-state internal splitting and exterior spacing with their errors;
+retain competing prefixes, unresolved state observables, sector coverage,
+geometry differences and declared fit assumptions. Small-size crossings or a
+poorly isolated prefix can motivate another physical test; q alone cannot
+identify a microscopic subspace or fix an extrapolation. Preserve the existing
+separation between ordered-energy support and eigenstate precision. Do not
+introduce a universal gap-ratio cutoff, forced monotonic fit or fixed q-based
+state padding. The qualified numerical consumer keeps its reliability rules.
+
+Alternative inquiry is conditional on useful evidence or a concrete mechanism.
+Start by reusing available observations and relevant verified category
+predictions. Keep ordinary ordered, trivial, gapless and unresolved explanations
+available. Where another TQFT is plausible, state a discriminating question
+before requesting more computation; do not require exhaustive DB/category
+search after every mismatch. A post-data hypothesis may be useful exploratory output and
+can motivate a subsequent test. It cannot retrospectively change the original
+proposal's target or turn reused evidence into independent confirmation.
+
+Qualification uses small controlled models and retained studies first:
+
+- An incorrect supplied q must not manufacture convergence, complete spectral
+  coverage or physical ground-state multiplicity. Failed/incomplete numerical
+  outputs remain failures or unresolved evidence under every hypothesis.
+- Retained finite-size spectra with competing low-energy prefixes must support
+  several conditional descriptions without rewriting the original analysis or
+  treating a small-cluster mismatch as automatic bulk refutation.
+- Known physical controls with a deliberately incorrect target test preservation
+  of the original tension and evidence-limited alternative inquiry. The known
+  construction is benchmark truth, not permission for an agent to claim that
+  coarse numerical observations identify its TQFT.
+- Two theories with equal measured coarse predictions must remain
+  indistinguishable until additional discriminating evidence exists.
+- Same-model hypothesis changes reuse eligible spectra/states without duplicate
+  solves; changed-model, mixed-history and interruption cases preserve their
+  physical subjects, context and execution boundaries.
+
+Actual role tests retain the shared model interface and declared allocations.
+Use existing evidence to qualify readers and comparisons without repeating ED;
+launch new computation for a specific planning or measurement proposition.
+The agreed small-system test policy remains applicable and is not a production
+limit. Do not expand C, add a central scientific agent or require an initial
+blind run. Standard solver algorithms, physical definitions, independent job
+lifetime and scientific evidence requirements retain their existing owners.
+
+P0.1 defines the shared baseline; input implementation can proceed independently
+of an unrelated producer task. Complete P0.2 and P0.3 before the actual informed
+study, then P1.1 and P1.2 before the alternative-feedback E2E. P1.3 returns to
+G/B construction before broad P2 campaigns. Assess the next construction
+obstacle, make the smallest justified tool or interface improvement, check it
+independently and test changed inputs. Research may still end without a model.
+P2.2 closes this implementation increment; general construction yield and
+thermodynamic TQFT identification remain scientific objectives.
+
+### Continuing construction and supporting work
+
+P0-1's original requests and P0-2's latest-study continuation are received,
+including the supplemental evidence-discovery repair. P1-1's six-object
+microscopic construction episode is received through all three check/feedback
+pairs and its explicit final pause. Both matched changed-category arms now
+complete three check/feedback rounds and explicit pauses; their local methods,
+conditional spectral results and unselected formulas are received at their
+stated scopes. The treatment has 66 principles versus 62 but none of its four
+lattice proposer contexts retrieves the added experience. This closes the
+allocated comparison without demonstrating transfer or construction-yield gain.
+P1-4 and the selected theory/numerical public-interface increments are received.
+Further microscopic construction and consequential method reuse remain open. See
+[matched construction receiving](reports/matched-construction-experience-2026-09-14.md).
+These completed P0 units connect already produced
+research and measurements; they do not add a generic prerequisite for
+candidate research or wait for a new numerical-method release. The following
+P1 order is a development allocation, not a prescribed scientific route for
+the lattice proposer.
+
+| Priority and work unit | Concrete work | Reviewable completion boundary |
+| --- | --- | --- |
+| P0-1: independent finite construction checks — received | Both original honeycomb fourth-order requests and actual feedback are received, including complete finite coefficients, folded terms, quotient multiplicity, winding signs and projection conventions. | [Scoped mathematical and feedback receiving](reports/finite-construction-feedback-receiving-2026-09-13.md) preserves all unperformed claims and original failures. Formal coefficient spaces are not identified with measured bands. No controlled remainder or phase result is inferred. |
+| P0-2: latest evidence through feedback and continuation — received | The actual latest comparison, both allocated construction checks and their lattice proposer feedback complete. A later explicit-reference continuation receives the previously unread finite support and repaired old spectrum views. | [Receiving](reports/finite-construction-feedback-receiving-2026-09-13.md) preserves original evidence, target/alternative assessments and the initial input-use failure. The final actual response pauses on the unchanged candidate. No in-allocation action remains and no new ED was run. |
+| P1-1: autonomous microscopic construction — allocated episodes received | The six-object episode and changed-category pair develop physical trial formulas and scoped methods, then pause without selecting a candidate. Continue with an unanswered microscopic mechanism or correspondence question. | Record consequential progress or failure in physical degrees of freedom, operators, Hamiltonian, low-energy mapping or excitations. Selected candidates receive independent checks. Additional auxiliary derivations alone do not establish improved construction capability. |
+| P1-2: reusable research capability — methods retained; transfer open | Complete methods, immutable programs, premises and failures are retained. Existing recall/read operations expose the added episode, but the actual changed-input research does not use it. | Test consequential retrieval, use, modification or reasoned rejection in a fresh scientific inquiry. Package a new runtime tool only when an observed obstacle and a real second use warrant it. Generated code is not automatically trusted or installed. |
+| P1-3: evaluate cumulative capability — first matched pair received | Both arms finish with matched common inputs, model and allocations; preserve one control transport failure and recovery, all pauses, zero selected candidates and actual costs. | No transfer or causal capability gain is established. A subsequent selected intervention must be evaluated for consequential construction progress, avoided errors, testable predictions and cost; memory size and more notes are not improvement. |
+| P1-4: exact evidence-reading efficiency — received | The existing read operation supports several explicit JSON paths while preserving individual selections, source binding, pagination, missing-path refusal and role isolation. | Retained workloads, adverse controls, runtime qualification and actual lattice proposer use pass. Complete responses equal separate exact reads, with fewer calls for those selected values. No causal LLM speedup or scientific-yield gain is inferred. |
+| P1-5: deterministic physical interpretation — received for the selected profile | The existing interpreter receives the independently qualified self-dual positive-cup calculation and supported conditional physical predictions. | Complete six-object comparison, adverse controls and public task reopening pass after the exact-field conjugation fix. Unsupported profiles remain explicit nonpredictions; no finite-lattice gap, absolute central charge or phase follows. |
+| Parallel P1: numerical receiving — selected increments received | Completed sector, measurement, memory-planning and autonomous-study deliveries pass affected consumer and retained-evidence receiving. Review later completed deliveries against their actual changes. | Preserve authorship, failures, numerical precision/coverage and original studies. Numerical methods retains solver, autonomous ED research and physical-qualification ownership; broader release readiness remains separate. C stays a minimal job tool. |
+| Parallel F: useful physical evidence | Use qualified existing numerical capabilities and justified retained-state or size/geometry studies selected by numerical research. | Keep useful finite evidence separate from controlled two-dimensional scaling, thermodynamic order and TQFT identification. New numerical evidence informs construction but does not block independent G/B research. |
+| Later: broader discrimination and methods | Add further observables, DMRG, dynamics and platform-specific predictions when selected by a concrete scientific question. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Each method has its own applicability and producer/consumer evidence. Materials, analog and digital simulators remain distinct; material DFT/strong-correlation integration is outside this version. |
+
+The active main work is `T-FULLCHAIN-MICROSCOPIC-TRANSFER`; useful physical
+evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scientific
+responsibilities and subsequent work, not new runtime modules or one ticket per
+row. The theory checkpoint and independent numerical backlog keep their owners.
+P1-4's [implementation and retained-workload comparison](reports/multiple-json-read-results-2026-09-13.md)
+now has actual confined-runtime and ordinary-gate qualification. Actual lattice
+proposer use also passes: six multiple-path calls supply 36 values, with all
+28 actual reads equal to the original-byte single-read responses. This closes
+the scoped P1-4 increment; fewer calls do not establish an LLM speedup.
+P1-5's [bounded implementation](reports/self-dual-interpretation-results-2026-09-13.md)
+now passes the complete six-object independent comparison and public task
+reopening. A discovered composite-field conjugation failure is fixed without
+changing any mathematical requirement. See the
+[current receiving](reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md).
+Both changed-category arms use immutable `663e1913`, including the qualified
+compute-side measurement dependency. Both complete episodes are received in
+their separate contexts. All original failures and operational recovery
+costs remain in the comparison. New interface work stays outside this frozen
+comparison. The scoped N-derived context is received for six
+shared category families; the newer dihedral reader requires the theory
+owner's existing prerequisites. All seven original theory-prepared tasks also
+reach the current lattice proposer worker with complete exact reads; this
+qualifies the prepared-input join without extending the older root reader.
+Reciprocal receiving on committed theory `4ac04255` and the current full-chain
+consumers, including their combined public schemas, now passes all seven
+retained-root to mechanical candidate handoffs and 133 affected public controls.
+The same complete receiving also passes on committed theory `ed35148d`
+plus full-chain `1e2c8315`, preserving the original inputs and physical exports.
+Six subsequent actual pointed-proof handoffs also reopen unchanged. A later
+composition receives six A1/SO(5)2/adjoint handoffs on `6d93c9ab`.
+The latest composition uses `62f709c7`: both shared-TY V4/E3 handoffs and all
+133 public controls pass after three fixture calls use the existing V4 object
+directly. The full-chain baseline's 29 category-input tests also pass. Fusion-only
+C4 output is not a complete braided input. No new lattice contract or autonomous
+model result is claimed.
+This qualifies the public composition; it does not merge the theory internals
+or claim physical realization of the fixture. The completed numerical snapshot
+passes affected consumer controls and original archive/measurement receiving.
+Its later memory-planning increment also passes 172 affected controls, G0/G1
+and complete re-planning of eighteen original larger requests. No new
+eigensolves, generic budget service or same-size qualification requirement are
+introduced; new numerical studies and release readiness remain separate
+obligations.
+The completed numerical `c0710ccc` delivery has passed its
+[scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
+later deliveries and publication still receive their own review.
+
+The selected P0, P1-4/P1-5 and public-interface increments are closed; the
+allocated P1-1/P1-3 episodes are received without a selected candidate or
+demonstrated transfer. Next prioritize **one unanswered microscopic construction question
+-> consequential use or rejection of relevant experience -> smallest justified
+capability change and matched evaluation -> selected candidate/check/study/feedback**.
+Use the existing recall/read and research operations before introducing a new
+memory interface or tool. Keep complete analytic TQFT proof optional for a
+testable candidate; numerical planning and evidence production retain their
+owners. Review completed numerical deliveries alongside this work. The plan
+does not require every supporting capability or the numerical release to
+finish before autonomous construction continues.
+
+Exact-ground-space constructions and interacting low-energy mechanisms share
+this loop and may inform one another. Quantum-double/Levin-Wen reconstruction
+is a capability benchmark; independent beyond-known-framework discovery is a
+long-term scientific objective, not a release checkbox. No known parent, model
+family quota, mandatory commutator success or positive phase outcome is required.
+Repeated research-only results remain evidence about the current capability;
+they do not close the microscopic-construction objective. The
+[guided microscopic transfer](reports/construction-transfer-protocol-2026-09-12.md)
+and earlier supplied controls keep their original exposure and authority.
+
+Keep coherent, qualified increments locally reviewable. The next PR is
+provisionally deferred until the numerical ED side establishes its declared
+releasable capability; reassess the publication point against its actual
+progress. This publication plan does not block independent full-chain
+development or require a new category, new lattice model or positive phase
+result. Before publication, review delivered numerical changes, run affected
+producer/consumer checks and ordinary gates, qualify changed agent surfaces
+with actual roles, and reopen representative original evidence. State the
+observed scientific limits. Publication never implies scientific DB admission
+or requires a second release framework.
+
+A retained candidate can exercise C/D/F without waiting for a new category run.
+C/D development does not require a scheduler on every developer machine, but
+an actual long launch requires a qualified persistent backend. This ordering
+does not reschedule the independent theory, enumeration or repository work.
+
+The [standard ED receiving](reports/standard-ed-fullchain-receiving-2026-09-13.md)
+integrates the numerical default/robust delivery and native-memory correction
+through `50397a75`, plus `dfe63cdd` measurement/scaling qualification, `4dbcaec9`
+original-prefix precision repair, `047db0c6` spectral-failure terminology and
+`6ec0e2d7` retained-initial-space reuse. Compact-history and conditional-comparison
+receiving are subsequently repaired through `4891fdc8` without changing solvers.
+Current and historical consumers preserve original assessments; actual blind
+studies and immutable-archive receiving pass. The [autonomous receiving results](reports/autonomous-construction-screening-results-2026-09-13.md)
+include fresh blind measurements of original states without new ED. The
+[conditional screening increment](reports/conditional-ed-screening-results-2026-09-13.md)
+already supplies a deterministic target-prefix and registered-size view of
+frozen evidence. It neither makes the initial study target-aware nor implements
+hypothesis-directed execution. General solver qualification and useful physical
+scaling stay with their declared owners and scopes; autonomous lattice research
+continues independently on its registered source.
+
+Current full-chain development uses the existing local execution environment.
+Support for additional operating systems or CPU architectures is outside the
+current work scope and is not a completion requirement. Generality work targets
+scientific inputs, models, mechanisms and checks. Numerical resource control
+and independent job lifetime remain requirements within the chosen environment.
+
+For open-proposer capability, the completed authoring and sign-repair controls
+motivated the now-connected literature retrieval and proposal calculation tools.
+The initial scoped stop and the subsequent
+[algebra-tool pilot](reports/proposer-algebra-ablation-results-2026-09-09.md)
+support retaining failed mechanisms and optional exact research tools without
+an exact-solution gate. The later read/dependency interface corrections are
+qualified. Successful-session host shutdown remains an operational concern;
+preserve scientific completion separately from idle-host cleanup.
+The optional [mathematical research tools](#mathematical-tools-for-lattice-construction-research)
+support scoped algebra and experimental tool reuse inside lattice construction
+research, without gating the numerical chain.
+The [construction-principle pilot](reports/construction-principle-loop-results-2026-09-09.md)
+now establishes bounded abstraction, separately checked feedback, revision and
+fresh-session reuse through the existing ledger. It does not close E or
+establish autonomous framework discovery. Multi-version retrieval, actual
+question selection and the independently checked order-three transfer are now
+connected. Use the retained criticism to select a target-bearing construction
+question. Extend across mechanisms and suitable complete categorical inputs,
+preserving counterexamples and unsuccessful outcomes. Generated
+program adoption remains a separately qualified boundary.
+Then broaden the prospective scientific sample beyond its single V4 target
+and predominantly mediator-based proposals. Use actual sources, formulas,
+diagnostics and separate checks; report tool nonuse, failures and duplicate
+constructions. Do not infer a diversity benefit from the small first sample or
+require fixed model-family quotas. The
+[concrete research brief](design/examples/first-open-lattice-proposal-task.md#ready-to-use-research-instruction)
+remains a starting point, not a universal selection rule. Qualify generality
+incrementally across microscopic degrees of freedom, geometries and mechanisms.
+Independent numerical preflight/evidence remains a separate follow-up; these
+research calculations do not establish ED feasibility or a phase.
+A successful sign-repair control is neither that generality test nor a new
+lattice-realization result. Do not replace the open proposer with a catalogue
+of fixed constructors or grow the physical contract to carry these checks.
+
+The completed A route and existing complete verified records provide a small development catalogue.
+External records may join through compatible public import/verification readers,
+with their original provenance and full required data. Field-only validation
+cannot substitute for a complete category, and a universal external importer
+is not a prerequisite. Generic category export still does not choose a physical
+TQFT: the selected interpretation must check its extra premises and derive only
+its supported predictions. Preserve useful construction data for proposal;
+target predictions are withheld by default and enter only explicitly prepared
+research packets, with their actual exposure retained.
+
+The [first theory construction-context delivery](reports/category-construction-handoff-delivery-2026-09-10.md)
+implements retained v3 construction reads and checks the V4 group-to-label map
+against complete N. Full-chain's accepting commit `fdd4760e` now qualifies
+automatic staging, both interpretation profiles, old proposal reads and role
+isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
+integration in the already received combined baseline. Full-chain acceptance
+`e7b62804` separately covers the optional double-braiding view and fixed
+untwisted S3-double public entry/output. The construction-group/module delivery
+`8b36b31c` is separately accepted at `78dc9353`, including original-data reads
+and actual lattice submission. No repeat receiving or category-algebra run is
+required merely to transport this already accepted data. Scientific usefulness
+of the extra context remains a research question, not a result of transport.
+Additional group roles, matrix basis/metric witnesses and fusion-only inputs
+follow their actual consumers and proof scopes. Do not make universal structure
+extraction a prerequisite, rerun old category algebra on export, or displace
+the next scientific question and mandatory P1-R work with a new framework.
+
+For E, reuse the existing handoff/preparer and immutable artifact writers, adding
+only missing routing and joins. A continuation carries the physical candidate
+and allowed blind evidence to a fresh numerical study; raw proposer rationale
+and target-aware feedback are excluded. New settings, model revisions and
+follow-up selection remain inspectable. Retention begins with the first attempt
+and includes failures and unresolved results. A small reopenable research index
+serves the initial DB need without imposing scientific admission or product
+release. Neither a proposer nor an execution-success flag decides a TQFT claim.
+
+Use the [numerical research contract](design/first-round-numerical-protocol.md) for
+solver, measurement and evidence requirements and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
+for resource adaptation, supervision and job control. Numerical algorithms,
+convergence checks, study design and initial analysis remain numerical-owned.
+The isolated [numerical foundations delivery](reports/numerical-foundations-and-topological-measurements-2026-09-12.md)
+adds qualified finite-space/sector and state-selection kernels, continuing
+lowest-k/reference adversaries, and common TEE/MES/conditional S/T measurements.
+Receive the actual shared consumers and old evidence before using those new
+capabilities in another research episode. Continue with perturbations and
+useful two-dimensional geometries, public sector archives and matched full
+costs. Finite MES overlap, competing candidate bases and inadequate state or
+size precision remain evidence to analyze; no model-specific constructor or
+benchmark answer becomes a proposer instruction.
+The accepted [sparse/transport receiving increment](reports/numerical-sparse-transport-receiving-2026-09-12.md)
+brings common CSR/tensor actions and public discrete path measurements into
+the current consumers; actual DSH and ordinary gates now pass on `3944228c`.
+The [experience comparison](reports/retained-experience-comparison-2026-09-12.md)
+uses this qualified source for autonomous lattice research with matched common
+inputs. Both original episodes now complete and reopen. They demonstrate
+method composition, criticism-driven repair and explicit stopping with missing
+physical premises, but no candidate yield advantage. Follow the new
+changed-category episode on `83b2c74d`, which receives both complete histories
+and the unchanged general goal. Review actual method applicability, reuse,
+revision or nonuse before selecting another capability increment; do not
+replace this research with successive operator-written physics recipes.
+The [task-reader optimization](reports/research-task-read-performance-2026-09-12.md)
+now halves the measured median complete read on an actual retained input while
+preserving every original byte check. Its frozen `9acf43cd` passes affected
+controls, all 55 DSH tests and G0/G1. Treat that limited operational gain
+separately from autonomous method transfer and microscopic realization yield;
+the completed matched episodes keep their earlier source.
+The [original-PDF research increment](reports/original-pdf-research-views-2026-09-12.md)
+addresses an observed inability to inspect source diagrams. Its real-model
+control exposed a text-only provider declaration despite successful image
+rendering; the correction passes the shared gates and a fresh actual-model
+visual control on the unchanged input. The model directly identifies both
+pages at two resolutions. Make the qualified capability available through the
+existing research roles and assess actual scientific use. Preserve the original
+failed access; no source interpretation, construction route or positive
+candidate is prescribed.
+For numerical receiving, qualify interacting path/size studies, fine-spectrum
+precision and new observations of completed original states through the existing
+history boundary, without changing frozen prior analyses or repeating ED merely
+to recover saved states. The
+[sector-union receiving increment](reports/numerical-sector-union-receiving-2026-09-12.md)
+now accepts complete sector accounting and the original interacting path
+archives. Frozen `639b59f6` passes all 55 DSH tests, unchanged reopening of 1,640
+original files and ordinary G0/G1, including the original-text check handoff
+repair. Missing or partial sector coverage remains unresolved; complete spectra
+are not a universal ED requirement. Useful size scaling and broader completed
+state reuse remain open. Review subsequent numerical deliveries separately.
+The [experiment-memory receiving](reports/numerical-experiment-memory-receiving-2026-09-12.md)
+now qualifies smaller per-plan ceilings, stricter per-experiment quality
+requirements and accurate initial real/complex workspace accounting on
+`83b2c74d`, including original blind continuation, larger two-dimensional and
+concurrent-job evidence. Keep numerical method and scientific precision work
+with its owner; these resource fixes do not add a C management layer or select
+the lattice proposer's next research question.
+An online numerical agent can request an intervention; offline, the accepted
+plan continues to its declared stopping conditions. Target-aware comparison
+still waits for frozen blind results. DMRG examples inform these interfaces
+without bringing DMRG implementation ahead of ED.
+
+The numerical release boundary is a reusable finite ED capability with
+checked results and useful, qualified scientific analysis. The
+[geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),
+[periodic ED](reports/numerical-periodic-ed-qualification-2026-09-14.md),
+[cross-size](reports/numerical-cross-size-p0-closure-2026-09-15.md) and
+[research-workflow](reports/numerical-cost-workflow-closure-2026-09-15.md)
+reports retain the completed owner qualifications and original failures.
+Full-chain [receiving of `a67af6f2`](reports/numerical-research-receiving-2026-09-15.md)
+is complete: the physical/category boundary, lattice proposer consumers,
+sibling-check logging and original numerical/theory outputs are preserved.
+The combined implementation passes affected small controls, DSH and G0/G1;
+publication is separately recorded.
+
+Next, return to lattice proposer construction research and consequential
+method reuse. A concrete candidate or unresolved physical question selects
+numerical follow-up; the numerical agent chooses applicable measurements and
+complete added cost within its existing tool boundary. Reuse qualified larger
+studies as evidence instead of repeating them for each integration revision.
+
+Numerical science can continue independently with growing-width
+pole/splitting/gap comparisons, perturbation stability and other questions
+selected from evidence. Preserve every prefix and coverage limitation and
+review interpretation at consequential decisions. The partial 4x4 record and
+prepared all-momentum request remain available; another large run is not a
+release requirement. There is no mandatory TEE/MES/S/T bundle, per-size
+certification or new agent-management framework. A generic microscopic F/R
+numerical extractor is not a committed requirement for the current ED release. Charge
+Chern response is optional when physical charge/flux data make it a useful
+discriminator. Berry transport remains available for qualified physical paths,
+including modular operations; its existence does not create a measurement
+requirement. An unknown thermodynamic limit is a scientific question.
+
+Keep numerical development qualification separate from those research tasks.
+The [autonomy qualification](reports/numerical-autonomy-qualification-2026-09-15.md)
+closes this ordered development unit: receive the shared version and identify
+uncovered decisions;
+select targeted autonomous studies with independent evaluator references;
+repair observed implementation or information defects; assess transfer of
+reviewed research experience to another problem; then qualify and deliver the
+actual increment. Measurement selection beyond spectral summaries, finite
+geometry and competing physical explanations are current assessment subjects.
+The research agent chooses individual experiments and measurements. Developers
+check their correctness, scientific justification and complete cost, including
+justified nonresults. A prescribed experiment sequence does not qualify
+autonomous planning, and one favorable transfer does not establish general
+improvement. Existing studies supply evidence without mandatory repetition;
+benchmark answers remain outside research inputs.
+The four completed roles add actual MES/rotation interpretation, an informed
+direction correction using retained states, and a matched different-problem
+experience comparison. Both comparison roles reach useful magnetic-origin
+conclusions; no general or causal improvement is established. Future research
+uses these observations as evidence, not a compulsory instruction bundle.
+
+The [informed two-dimensional follow-through](reports/numerical-2d-followthrough-2026-09-15.md)
+subsequently tests prospective field powers and support dependence. Four new
+runs, five measurements and two size comparisons pass independent review;
+an interrupted inference resumes through the existing context without repeated
+numerics. Its useful finite mechanism conclusion leaves fixed-coupling spatial
+growth and competing-order questions open. A separate developer control closes
+the observed diagnostic-cost question for one existing request: the smaller
+existing iteration allowance preserves all returned energies, first-four
+qualification and unresolved wider coverage. No new interface, algorithm or
+universal parameter value is needed. Further cost controls need an observed
+question, not a previously uncomputed size. The next scientific allocation
+should discriminate a remaining physical alternative or address a demonstrated
+scale limit, rather than repeat the now-understood field-halving pattern.
+
+The finite ED foundations are qualified at their declared scopes: physical
+factor ordering and seven-space independent controls; dense and standard
+default/robust sparse solving; reused expansion with separate precision and
+coverage; joint ordinary charge/momentum sectors; comparable size series;
+finite local, string, entropy, MES and conditional modular measurements; and
+persistent jobs with original-state reuse. The
+[action-convention and sector-union delivery](reports/numerical-sector-comparison-review-2026-09-15.md)
+is [received](reports/numerical-union-receiving-2026-09-15.md).
+An unknown phase or unresolved spectrum on a particular request does not by
+itself reopen that implementation qualification. Numerical-owner research
+report `bf4950db` adds no production code. The subsequent shared dependency fix
+`27a38bb8` is received: base dense ED, both double native arithmetic paths and
+six original study records pass focused checks. Detailed evidence is retained
+in `numerical-development-qualification-uwk0kgs5/baseline`; this does not repeat
+the already qualified sparse methods or claim a fresh native installation.
+
+The [finite ED P1 qualification](reports/numerical-ed-p1-release-qualification-2026-09-15.md)
+closes the following developer sequence and is
+[received by the full-chain session](reports/numerical-ed-p1-receiving-2026-09-15.md)
+on the PR #41 baseline. Its actual judgment controls are distinct from an
+obligation to complete a physical model's research program. DMRG is the next
+authorized numerical-method development unit; full-chain lattice-proposer
+research continues independently through the accepted ED interface.
+
+| Priority/order | Development task | Completion boundary |
+| --- | --- | --- |
+| P0 / 1, complete | Close the supported release baseline and environment | Shared SciPy base-dependency correction received. Installed base pins, dense ED with optional native backends excluded, actual float64/complex128 native startup and both standard paths against full references pass. Six completed/unfinished studies reopen without solves and preserve 642 files. The finite supported domain and known limitations below remain. Full-chain receiving and publication have their own owners. |
+| P1 / 2, complete | Audit coverage of research-judgment qualification | Existing evidence covers k/m/q, coverage-limited gaps/geometry, local alternatives, separate entanglement/modular prerequisites, revision, recovery and limited experience. A bounded evaluation selects only deliberately misleading target input and recognition of coexisting components as uncovered decisions. |
+| P1 / 3, complete | Test the uncovered decisions and repair observed causes | The actual misleading-target role preserves magnetic counterevidence. The neutral role resolves ordered and code-like components through full and charge-sector ED, local algebras and loops. A directory-name hint exposed the initial control; its evidence is preserved and a fresh neutral run passes actual-input review. Independent finite references pass all eleven retained runs and twenty measurements. No permanent role instruction or new algorithm was needed; no general or causal improvement is claimed. |
+| P1 / 4, reviewed; no extension required | Extend only a path blocking a selected request | Existing tools suffice for these controls. The three concrete limits below remain explicit; no unneeded gate/transport/fitting extension is introduced. A future selected request must demonstrate the needed operation before adding and independently qualifying the smallest generic extension. |
+| P1 / 5, received locally | Qualify and deliver the actual increment | Fresh base install, real/complex native startup, 175 affected Python tests, sixteen DSH controls and G0/G1 pass at the owner baseline. The full-chain consumer receives five original role records without solves and preserves 547 files, including interrupted/restored research. The report supplies actual scope, evidence and limits; remote publication remains separate. |
+| P2 / 6, next authorized | Introduce DMRG through the ED boundary | Begin with identical Hamiltonians, chain ordering and observables against small ED using a maintained backend. Then qualify bond-dimension/truncation and sweep policy, intermediate convergence review and later parameter changes, finite-size versus finite-bond analysis, MPS storage, general Hamiltonian support and the numerical agent's method-specific judgments. Energy, state and observable convergence remain distinct. Complete torus multiplicity, ED-style MES and one common measurement bundle are not default promises. |
+
+Step 4's concrete capability limits are:
+
+- `observables.compressed_unitary_action` supports physical factor
+  permutations, including transformed coordinates outside the source sector.
+  General parity-even local-gate expansion on compressed coordinates is not
+  implemented. A future consumer must retain that physical leakage instead
+  of silently projecting the action into the original sector.
+- `numerical_program.measure` accepts retained sector unions for local,
+  entanglement and physical-action measurements, but ordered parameter
+  transport/grids currently require individual retained frames. A selected
+  path spanning a union needs qualified physical-frame assembly and source
+  joins; no new eigensolver is implied. Chern remains optional scientific scope.
+- `finite_size.assess` supports declared inverse-power interval models with
+  remainder and range checks. It is not a general scaling-model selector.
+  An exponential, logarithmic or other correction needs a justified selected
+  use and qualified analysis before being added. Few sizes, incompatible
+  geometries or an unknown asymptotic law can require retaining raw comparisons
+  rather than implementing another fit.
+
+The research agent's own backlog remains separate: choose a consequential
+physical uncertainty, select discriminating experiments and applicable
+measurements, inspect the output, and revise or freeze a scoped conclusion.
+Fixed-coupling growth, competing-order checks, an applicable modular operation
+or reuse of experience may be useful research questions. They become a
+development test only with an explicit capability or failure being evaluated.
+No universally successful phase classifier, exhaustive MES search or generic
+microscopic F/R extractor is a finite ED release promise. The
+[measurement design](design/first-round-numerical-protocol.md#cost-of-topological-measurements)
+owns ED/MPS feasibility distinctions. Any observed defect invalidating current
+evidence takes priority over further studies. Cost and memory refinements
+follow an observed discrepancy; the completed single-request iteration
+comparison does not justify another default-tuning campaign.
+
+Qualify changed implementations with small complete references and selected
+representative larger calculations. Ordinary new sizes use the qualified path
+with their own convergence, residual, orthogonality and spectral-window checks;
+they do not require duplicate solves, a full reference or a cost pilot merely
+because their size is new. Further development tests need a changed method or
+representation, a materially different workspace regime, or an observed
+anomaly. A global spectral claim still needs adequate coverage of all relevant
+sectors, or justified bounds on omitted ones. This is part of answering that
+physical question, not requalifying ED for each size. No new solver search or
+automatic instruction accumulation is part of this sequence. Unknown thermodynamic
+limits remain scientific questions. Expected benchmark answers remain
+evaluator-side. DMRG enters through the qualified ED boundary and small-size
+cross-method checks; ED need not establish the thermodynamic phase before
+DMRG supplies longer scales. C remains the existing minimal job interface.
+
+DSH remains the replaceable agent host and role/tool isolation surface. It does
+not own mathematical validity, physical semantics, durable numerical job
+lifetime or scientific admission. Reuse the existing sessions and local-auth
+boundary; provider/account configuration stays local. No required main agent,
+new workflow platform or token-budget optimization gates these work packages.
+Profile category completion/verification when a measured candidate path needs
+it; rank/ring enumeration and new-category discovery remain independent.
+
+At the integrated episode, review the actual target interpretation, proposed
+formula and mechanical model, checks and frozen feedback together. At the
+scientific ED study, review size/geometry coverage and the evidence limitations.
+These are concrete scientific review points; routine implementation and checks
+within the accepted scope continue without a confirmation for each tool call.
+
+The [first open task draft](design/examples/first-open-lattice-proposal-task.md)
+is a concrete starting brief, not a fixed microscopic ansatz. Review the
+actual formula, local Hilbert spaces/operators, coupling definitions,
+source-to-model fidelity and optional mechanism assumptions. A qualified
+category or familiar family name does not construct a Hamiltonian by itself.
+Permit direct and mechanism-guided proposals, deformations and candidates
+without a quantum-double witness. Preserve the
+[construction/method connections](design/realization-protocol.md#3-logical-responsibilities-and-connections),
+the [early-design audit](reports/early-realization-design-preservation-audit-2026-09-04.md)
+and the [authoring worksheet](design/lattice-model-authoring-template.md).
+Expand the physical contract only when an actual term cannot be expressed.
+
+Toric code and Z3 quantum double calibrate different stages of the chain;
+they are not the desired proposal output family. Reuse their existing exact
+action, construction and feedback controls at the affected interfaces.
+Additional constructor families and completion of every Z3 numerical
+measurement do not gate the open proposer. A source-action check is not a
+spectrum or phase result.
+
+For numerical integration, start from the actual
+[hu worker mapping](reports/lattice-ed-input-conformance-2026-09-07.md), the
+[consumer review](reports/lattice-interpreter-consumer-review-2026-09-07.md)
+and the reference consumer's declared scope. Review a newer implementation
+before claiming its additional capabilities. Definition/Hamiltonian
+conformance, applicability, solver quality and physical interpretation remain
+separate checks. A working diagonal example does not qualify general ED.
+
+Numerical study design uses the existing
+[capability audit](reports/numerical-observable-capability-audit-2026-09-07.md)
+and [consumer requirements](design/lattice-contract-consumer-requirements.md).
+For equilibrium low-energy evidence, begin with spectrum, candidate manifold
+dimension, splitting/isolation and feasible size/geometry dependence. The
+numerical side selects coverage and analysis without supplied target answers
+by default. Selected hypothesis inputs and inherited recognition remain explicit;
+neither informed nor undeclared history is a blind control. Add
+discriminating static/dynamical observables according to applicability, cost
+and unresolved evidence. TEE retains its state/region/scale requirements;
+S/T needs the appropriate geometry/path and state-space information. The
+[worked state/region handoff](design/lattice-contract-consumer-requirements.md#worked-pure-state-and-region-handoff)
+and [frozen request](design/examples/pointed-target-study-request.json)
+retain their original scopes; a new run does not silently complete them.
+Target predictions and observation requests remain outside the model contract.
+
+The first milestone retains inspectable model versions, requests, raw results,
+diagnostics, interpretations and both proposers' responses under their actual
+statuses. It does not impose a universal numerical evidence score or automatic
+scientific DB admission. Adequacy of finite-size evidence, competing
+explanations, cross-observable consistency and stronger scientific claims need
+a separate assessment workstream informed by actual studies. Its unresolved
+policy does not prevent recording a result honestly.
+
+Deferred extensions preserve their scientific scope: DMRG when larger systems
+answer a selected question; broader target/input profiles when a proposal needs
+them; and coupled-wire, continuum/FQHE, action or platform work for their own
+justified outputs. Additional mathematical tools follow actual construction
+questions under the existing research boundary. The
+[experimental connections](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+remain part of the eventual DB. Keep real materials and quantum simulators
+distinct, including Hamiltonian, preparation and operation claims. Extend the
+research records with conditional prediction-to-measurement routes, applicable
+platforms, assumptions and discrimination limits when the first consumer needs
+them. A planned or theoretically accessible observable is not a numerical or
+experimental measurement. Actual dynamics and experimental integration can
+follow without delaying the first ED episode. DFT with
+strong-correlation methods remains outside this version.
+
+A missing required target premise, invalid physical definition, failed access
+boundary or inadequate numerical consumer blocks the affected claim/run.
+Return its scoped failure or unknown and continue independent development or
+other suitable candidates. Unfinished enumeration, global classification,
+new-category discovery, public writer/product activation and a complete
+experimental workflow are not global prerequisites.
+
+### Mathematical tools for lattice construction research
+
+The [maintained design](design/symbolic-study.md) makes mathematics an optional
+capability of lattice construction research. The
+[consumer cut](reports/general-symbolic-research-contraction-2026-09-14.md)
+removes the dedicated symbolic producer and fixed-field framework, preserves
+read-only historical receiving and the shared numerical Pauli primitive, and
+repairs binary/reference and request-scope boundaries.
+
+The earlier contraction's P0-1--P0-3 cut and P1-1/P1-2 experiments are complete and received.
+Actual research demonstrates method revision, helper reuse and a new finite
+compression argument prompted by numerical feedback. Two complete numerical
+episodes and the separate nonpointed research pause retain their actual scope;
+the latter is not counted as numerical execution. The report records the
+remaining mathematical qualifications and all nonresults.
+
+Selected closeout and continuing scientific order:
+
+1. P0 closeout — published at `faa1f826`: the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md) covers
+   optional braiding context and S3-double entry, numerical shape/modular results,
+   historical MES reuse and accurate role capabilities. The affected combined
+   tree, ordinary push gate and existing PR update pass. Receiving, the symbolic
+   reflection, affected controls and actual-role reviews are complete. Keep unchanged completed
+   results and their original source; no compulsory rerun of saturated controls.
+   The [closeout audit](reports/symbolic-closeout-review-2026-09-15.md) records
+   the corrected generality defect and the construction-only research pause
+   separately from numerical E2E evidence.
+2. P1-1: select an unanswered microscopic construction or correspondence question
+   through the existing lattice research loop. The nonpointed episode's
+   balanced maps now have independent-context checks, with global premises and
+   separate algorithm qualification still open. The
+   [post-publication microscopic inquiry](reports/lattice-microscopic-followthrough-2026-09-15.md)
+   supplies a defined hard-core flux trial and scoped symmetry obstructions,
+   followed by complete checking and feedback. The changed-category Fibonacci
+   inquiry also completes with an interacting boson trial and a conditional
+   categorical mechanism. Neither trial is selected as a numerical candidate.
+   The allocated construction episodes are received; next use their methods
+   to address a physical correspondence or controlled regime, or choose another
+   mechanism. Further auxiliary algebra alone does not supply that result.
+3. P1-3: use independent evidence and numerical feedback to select a concrete next
+   action: revise the model, resolve a missing premise, distinguish competing
+   interpretations, request a justified study or pause. Preserve frozen original
+   evidence and explicitly supplied hypothesis exposure.
+   The two post-publication reports contain 50 and 40 rows, all explicitly
+   answered. Missing physical premises and separate checker qualification remain
+   visible. No numerical study is forced when no candidate is selected.
+4. P1-2: revise, combine, retain or reject methods based on that feedback. Assess
+   retained-method use, prospective transfer and total construction progress at
+   complete research boundaries. A public adapter or kernel needs an observed
+   obstacle, reviewed mathematics and a useful further application. Exact and
+   interacting mechanisms share this cycle; no new symbolic coordinator is planned.
+   Both allocations develop scoped successor methods. Changed-category research
+   reads and reasons about prior principles but writes new code; it does not
+   execute retained programs. This is applicability/revision evidence, not a
+   measured causal gain. The new all-occupation density-invariance criterion
+   remains a research result, not a mandatory physical constraint or new kernel.
+5. P2: exercise the existing research index and scoped numerical/experimental
+   outputs for human and agent use. Improve observed navigation or evidence
+   gaps without a new DB platform. Larger methods and additional measurements
+   follow an actual unresolved scientific question and their existing owners.
+   The [actual-history navigation review](reports/lattice-research-navigation-2026-09-15.md)
+   receives current outputs and removes repeated check-report payloads from
+   program lookup, preserving complete search and exact reads. Final receiving
+   preserves ten principles, 12 programs and all attempts, and reopens the
+   separate nine-measurement numerical calibration without new computation.
+   The bounded P2 task is complete. Further expansion needs a new observed
+   consumer problem.
+
+Continue the P1-1 → P1-3 → P1-2 cycle after publication. At stage boundaries,
+P1-4 reviews microscopic progress, method applicability/transfer, failures and
+whole research cost, including whether another tool actually helps the next
+question. Both allocated post-publication cycles and their P1-4 reviews are
+complete; neither establishes a new phase or broad autonomous construction
+capability. Their tested implementation and receiving are collected in the
+existing PR. A bounded experiment may complete with an inconclusive result;
+further scientific work follows the same order without treating a pause or a
+completed PR as completion of the project's discovery objective.
+
+The additional [symbolic-selection audit](reports/symbolic-research-selection-audit-2026-09-15.md)
+is complete: four allocations, 13 unique actual roles, explicit scoped feedback
+and no selected Hamiltonian. It fixes a missing guide and a real multi-check
+launch defect without imposing exact solvability or creating another symbolic
+layer. Its unused convenience tools, one target and differing check work do not
+support a causal preference or efficiency claim. The [numerical delivery](reports/numerical-research-receiving-2026-09-15.md) is
+now received at `a127c7c8`. The subsequent
+[S3 construction-context allocation](reports/lattice-construction-context-research-2026-09-15.md)
+also completes: optional original module coordinates inform a recalled
+quantum-double source, a 28-row check and an electric-string successor, with
+no selected numerical candidate. Publish these reviewed increments through
+the existing PR before the next independent allocation.
+
+The next P1-1 inquiry concerns useful microscopic construction and the choice
+between further analytic work, numerical screening and another mechanism.
+Use retained methods and actual evidence; an unresolved low-energy mechanism
+does not preclude a well-defined numerical candidate. Completing the known
+S3 ribbon network is an optional calibration, not a prerequisite for this
+mainline. P1-3 receives actual independent/numerical feedback, P1-2 evaluates
+method changes and transfer, and P1-4 reviews physical progress and full cost.
+The nonidentity fusion-metric interpretation question requires theory co-review
+if selected; it does not block research with unavailable predictions. Receive
+the numerical owner's independent autonomy qualification when a complete
+delivery is available, without waiting to advance lattice research.
+
+No fixed coefficient field, model-name menu or dimension whitelist defines the
+research space. General mathematical libraries, existing retained programs and
+independent checks supply capability without a second CAS or scheduler. Quantum
+double/Levin--Wen reproduction is useful calibration, not the research objective.
+
+
+## Theory development checkpoints
+
+These checkpoints define remaining acceptance boundaries. Closed experiments
+and exact producing revisions belong in [status](../STATUS.md) and its linked
+reports; they are not another queue of tasks to rerun.
 
 ### M0 — active-mainline extraction publication boundary
 
-1. Keep one current owner for each active stage under `prototype/autotqft/`.
-2. Keep only justified exact kernels in the live Julia closure.
-3. Maintain lifecycle coverage for every executable source and zero temporary
-   transitions in the ordinary development gate.
-4. Finish the repository-wide documentation contraction and a second
-   code/document consistency review.
-5. Run focused controls, the complete finite-symmetry vertical, development
-   gates, and frozen-safe-copy regressions.
-6. Review the exact outbound diff, then publish one coherent local-main
-   milestone.
-
-The coherent M0 tree closed these items together; moving only code, only
-documents, or only gate entries would not have closed the milestone.
-Publication of that reviewed tree on `main` is the boundary, and it did not
-wait for the inherited A1 or rank-four computations. M0 extracted and
-qualified the active mainline; it did not finish physical contraction of the
-large claim-scoped corpus or establish the desired repository usability.
+The first live-vertical extraction is closed: current stage owners, justified
+native kernels, lifecycle coverage, the contracted ordinary gate and a complete
+retained finite-symmetry path were qualified together. This is the first
+extraction wave of [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md),
+not satisfaction of that decision's full-repository completion conditions.
+M0 neither finishes physical P1-R nor gates disjoint search on inherited
+R4/Z14 computations.
 
 ### P1-R — physical repository focus and usability
 
-Physical source contraction is a coupled active P1 axis, not a third search
-lane and not a reason to suspend bounded verified search. It is complete only
-through actual repository simplification, not through lifecycle labels:
+P1-R is a mandatory maintainability axis, not a search coordinate. Its physical
+goal remains at most 300 executable sources /120,000 source lines unless a
+later reviewed engineering decision changes it. The
+[current census](../STATUS.md#current-code-state) is far above both ceilings.
+Lifecycle labels, shorter documents, file moves and a gate pass do not close it.
 
-1. map one whole scientific consumer cluster, including owner, backend,
-   launchers, generators, tests, dynamic/path bindings, and selected
-   independent-evidence roles;
-2. state the exact retained proposition and compare its current and proposed
-   implementations statically;
-3. run a proposition-sized dynamic non-weakening control without using a
-   historical answer as solver input;
-4. delete the obsolete cluster in the same increment as a successful cutover,
-   or reject the replacement; and
-5. reduce the ordinary gate and documented entry surface when their old
-   owners no longer serve current science.
+A unit must name a complete replaced consumer or fixed-workload kernel, map
+its static/dynamic/artifact/gate/process/historical dependencies, and preserve
+its actual scientific proposition through a current owner. Acceptance requires
+complete before/after outputs, affected negative and recorded-read controls,
+the scoped development qualification, and removal of the predecessor in the
+same unit. Known-long tests use frozen safe copies; main stays available.
+Do not add a compatibility wrapper, parallel framework or reminted artifact.
 
-The target is a repository in which the scientific vertical and a small set
-of named active experiments dominate normal navigation, execution, and code
-search. A large unstructured flat source corpus is not an acceptable final
-state even when every file is classified. Completed obsolete experiments are
-recoverable from Git and retained artifacts; selected independent evidence
-remains only when its scientific role is named. No bulk deletion follows from
-reachability or file count alone, and no deletion wave may rewrite completed
-databases or released evidence.
+Classify retained obligations by scientific use, not old filenames or tests.
+Age, reachability, size or Git history alone does not authorize deletion.
+Completed data, ADRs, reports and ledger history stay at their evidence
+boundaries. An obsolete executable harness may retire when the still-required
+claim remains reproducible from its results, producing revision and current
+qualified consumer. Operational plumbing is not independent mathematics.
 
-Python/Julia contraction occurs inside the same fixed-workload cutovers:
-Python owns control by default, while a Julia or native exact kernel remains
-only when the differential justifies it. No parallel replacement framework is
-kept after cutover, and generic solver review precedes canonical-verifier
-migration. The current preservation evidence and execution gate are recorded
-in the [2026-08-30 capability-preservation audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md).
+Python owns control, accounting and evidence by default. Keep native kernels
+where exact mathematics, independent assurance or measured workload cost
+justifies them. Review solver cutovers before canonical-verifier migration;
+preserve the full workload, coefficient fields and scientific failure
+semantics. A second unused Python implementation is not a completed cutover.
 
-#### Current P1-R checkpoint
-
-The first forty-six closed units removed whole unselected clusters rather
-than preserving them as wrappers or moving them to a historical directory.
-They covered obsolete replay and handoff chains, speculative product/current-
-view layers, unused writers and launchers, the generic AgentSystem, and
-proposal frameworks without a real consumer. The exact per-unit propositions,
-pre/post controls, immutable-artifact boundaries, and producing revisions are
-recorded in `tasks/ledger.jsonl`, dated reports, and Git; they are not
-duplicated in this current execution-order document.
-
-P1-R40 removes the unconsumed rank-two three-database exact-positive overlay,
-its synthetic control, and its private schema. Its only exercised route
-changed two dispositions in one frozen 34,632-pair control without rerunning
-category algebra, persisting a result, or supplying scientific authority.
-The exact A1 theorem and the complete source-native three-database comparison
-surfaces remain; future comparison work must select their minimum current
-consumer rather than revive this overlay by default.
-
-P1-R41 removes the default-unrun three-database invariant-root bundle producer
-and its sole synthetic control. The bundle had no real result or selected
-consumer after P1-R40; the existing source generators, complete 3,848-record
-reference scope, and rank-two action dossier remain their direct owners.
-
-P1-R42 removes the only non-test leaf above the audited 278-module flat Atlas
-Runtime reverse closure: an unconsumed 336-line scalar/A1 composite CLI with
-old optional durable phase-checkpoint semantics. Its independently owned
-campaign, archive/checkpoint, downstream, exact kernels, candidate artifacts,
-and direct `N` component controls remain. This closes one consumer leaf, not
-the composite Runtime or numbered ladders.
-
-P1-R43 removes the two one-shot writers that could remint the unselected stale
-88-profile/176-callback scalar/A1 snapshot and their sole failing control. The
-frozen snapshot/binding, loaders, current compilers, downstream consumers, and
-selected direct `N` component boundary remain; do not refresh their stale
-digests merely to reopen the composite route.
-
-P1-R44 removes the old complete-envelope A1 Python
-differential/capture/crosswalk owner and controls plus its private schema. Its
-historical source-bound result remains immutable and reproducible from its
-recorded revision; the current complete level-one `N/F/R`, orientation,
-verification, construction, and theorem joins remain under their direct
-owners. The shared Julia replay kernels and frozen Runtime source names remain
-untouched.
-
-P1-R45 removes the five-file fixture-backed scalar/A1 direct-validation
-consumer cluster: the historical integrated test used as a backend, its
-direct candidate, capture owner, and two boundary controls. Its completed
-fixture observation remains in reports, the ledger, and Git, but it never
-consumed the fresh producer handoff and granted no scientific or release
-authority. Current complete proposal, level-one `N/F/R`, verification,
-orientation, construction, theorem, identity, and G5 replay owners remain.
-
-P1-R46 removes the obsolete CR-1/A1 construction-to-product-edge binding, its
-sole control, and its private schema. The binding had no current caller,
-gate, retained result, or authority, and its control already stopped at the
-known stale flat-current callback closure before reaching its optional edge
-proposition. The direct A1 complete-category, theorem/orientation/construction,
-and current finite-symmetry controls remain their independent owners.
-
-After P1-R46 the lifecycle inventory contains 58 `live-core` and
-1,317 `claim-scoped` executable sources. This remains too large for the
-desired repository usability. Classification is an audit boundary, not a
-retention result.
-
-Select later P1-R units in this order:
-
-1. prefer a whole self-consuming owner/backend/glue/test or one-shot-writer
-   cluster whose retained proposition already has a named current owner;
-2. apply the completed Atlas semantic-role selection: retain the fourteen
-   source-closed registry/`N`/based-ring implementations through their direct
-   component boundary, build no compatibility Runtime, and remove stale
-   composite consumers only as whole proposition-sized clusters;
-3. preserve selected independent mathematics, immutable completed evidence,
-   and protected computations even when their old orchestration is removed;
-4. make any Python/Julia cutover on one frozen exact workload and one named
-   consumer, with exact-output and resource differentials; and
-5. keep current documents compact, leaving detailed chronology in the ledger,
-   reports, and Git.
-
-P1-R remains coupled with P1-A rather than serializing it. A contraction unit
-must not delay a safe bounded search increment, and a search increment must not
-reintroduce a second framework or chronological wrapper stack.
+Completed owner retirements and rejected cutovers are recorded in the
+[capability audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md),
+[control-owner report](reports/theory-control-owner-contraction-2026-09-11.md)
+and [current work report](reports/fusion-closure-and-single-construction-2026-09-13.md).
+Do not reschedule them or merge unique progress/independent tests to lower counts.
+The active next-unit order is only in the [execution sequence](#next-execution-sequence).
 
 ### P1-A — active rapid LLM-compatible symmetry search
 
-After the M0 publication:
+Use the common proposal -> exact completion -> complete verification ->
+scoped identity -> retained/public-read chain. Start from an actually supported
+constructor/identity domain and a useful scientific selection or composition
+question; general matrix equivalence is not a prerequisite for the qualified
+scalar route. An isolated constructor is method delivery, not runtime integration.
 
-1. run the real four-plus-four model/deterministic calibration when a real
-   provider is configured;
-2. measure complete verified yield, duplication, latency, and failure classes,
-   without assigning a permanent proposer share;
-3. extend the symmetry parameter domain only where deterministic completion
-   still produces full exact `N/F/R` cheaply;
-4. retain every positive through the same verifier and identity path; and
-5. use observations to improve proposal design, exact construction, logging,
-   and verification efficiency together.
+Before a new model invocation specify allowed information, the full output
+profile, deterministic floor, resources, all possible outcomes and the public
+consumer. Compare complete verified distinct identities within the supported
+domain; retain every duplicate, failed and unresolved slot. Keep a single
+method-neutral executor. Feedback is separately labelled, not silently added
+to a frozen answer-blind observation. Use the configured local development
+model contract; API deployment remains separate.
 
-Provider absence does not block deterministic development. The first bounded
-known-family calibration has run all 64 braided-TY V4 points through one
-family-neutral campaign owner and the unchanged retained-category bridge. All
-members are terminal and the selected cover has twenty exact SP2 classes;
-whole-member continuation and independent terminal reopen pass. This closes
-that pre-S2 calibration only, not a real-model comparison, source-blind
-search, novelty result, or family/global census.
+Closed selection, parameter, subcategory, composition and contrasting-braiding
+questions remain in [status](../STATUS.md#rapid-llm-compatible-symmetry-lane).
+Do not repeat exposed questions after refactoring. They prove neither general
+LLM advantage nor general uselessness; a neutral or unfavorable result closes
+a properly specified experiment.
 
-The [parameter-level automorphism audit](reports/braided-ty-v4-automorphism-quotient-audit-2026-09-01.md)
-now proves all 384 `GL(2,2)` pullbacks and their complete `N/F/R` relabelling
-equalities. Its twenty orbits match the retained twenty SP2 classes exactly.
-Do not add a second campaign representation merely to rerun this completed
-known-family control. If a selected later pilot consumes the quotient, add the
-minimum coverage map from its canonical representatives to all 64 labelled
-points in that consumer. Do not retroactively shrink the completed denominator
-or infer a generic family quotient from this fixed-cover result. Opening S2
-and choosing a method mix still follow the real S1 calibration; absent provider
-configuration remains that experiment's only blocker.
+### P1-B — preserve the closed selected Z5 scientific partition
 
-The retained A1 level-14 A0 is an authority-free performance denominator, not
-an active search owner. Its dedicated real harness was unrun and is retired;
-if this stress point is selected after higher-priority calibration, it must use
-the minimum common execution/evidence boundary and expose the actual long
-verification phases.
+The [selected theorem partition](reports/z5-theorem-partition-2026-09-10.md)
+closes ten positive parents into three classes with seven within-class proofs
+and three between-anchor exclusions. Preserve the complete denominator,
+source/Cuntz/F/metric premises, negative controls and recorded no-algebra reads.
+Never promote a provisional pair or saved Boolean into a fresh theorem.
+General C7 remains necessary outside this scope; partition, family coverage,
+physical refinements and novelty are different claims. This closed reference
+does not hold up another scientific question or P1-R.
 
-### P1-B — close the selected Z5 scientific partition
+### P1-C — bounded generic completion and the closed R4 reference
 
-This runs in parallel with P1-A where resources allow:
+Generic completion remains a scientific coordinate:
+based ring N -> exact F/R completion -> common verification/identity/evidence.
+The [ten original multiplicity-free R4 inputs](../STATUS.md#rank-four-bounded-enumeration-and-coverage)
+have their complete joined positive/empty coverage and quotients, not an
+unrestricted rank-four classification. Do not restart the old R4_005 tasks.
 
-1. rerun the minimal exact source-invariant-to-complete-F byte bridge from a
-   clean frozen snapshot for the selected endpoints;
-2. join source-level Evans--Gannon decisions only to the matching positive
-   general-matrix verification receipts;
-3. never promote the provisional dirty-worktree pair artifacts;
-4. request one exact missing pair at a time until the selected ten-member
-   partition is justified; and
-5. distinguish presentation equality, category equivalence, selected-scope
-   partition, family census, and novelty at every step.
+New work needs a named open rank/multiplicity/profile window or a measured
+bottleneck in a maintained consumer. Preserve every admissible stratum,
+inverse-backed unit, ideal equivalence, root count and quotient premise.
+An early witness proves existence only; a partial/empty proposal stream does
+not prove exhaustion or nonexistence. Alternative engines need the same full
+mathematical input or a proved transformation, not merely a similar presolve
+representation. Partial toric, CAS, numerical and verifier state is not resume.
 
-Ten complete presentations are verifier-positive. Their terminal exact
-category partition is not yet established.
+### P2-A — closed frozen source-blind Z14 calibration
 
-### P1-C — resolve the practical rank-four computation boundary
+The [selected Z14 calibration](../STATUS.md#z14-and-external-sources) is closed.
+The historical 144-slot mechanical plan was not exhausted: its four selected
+coarse directions were misses. Subsequent complete N/F, positive verification
+and source-orbit/parent identity joined a complete retained parent; the earlier
+formal survivor alone was not a category.
 
-Generic rank-four completion is a first-class node of the category coordinate:
+Preserve both sign strata, the denominator-zero exclusion, exact embeddings,
+all 239 source equations and six automorphisms, plus the original model/control
+failure, duplicate and cost accounting. Source identity is not general category
+GL identity; same-implementation artifact replay is not independent mathematics.
+Do not restart the stopped workers, old slots or already exposed allocation.
+A different non-exhausted branch needs a new question and matched deterministic
+floor. Z17's incomplete whole pentagon proof remains a separate open obligation.
+Completed DBs are outside conservative whole-unit attempt resume.
 
-```text
-based ring N -> generic exact F/R completion -> common verifier/identity/evidence
-```
+### P2-B — bounded-enumeration and coverage algorithms
 
-For `R4_005`, distinguish two propositions. Category existence is positively
-closed because a complete verified A1-level-7 even subcategory supplies a
-witness. Generic enumeration and practical category-coordinate completion
-remain open. The latter is a high-priority algorithm and handover problem:
+Preserve the closed original R4, R3_003/R3_004 and selected R5 references at
+their exact scopes. New rank-eight/nine or multiplicity work needs a scientific
+question and justified denominator, not idle CPU or a historical task label.
 
-1. continue observing the retained batch8 run without changing its frozen
-   code; preserve the human-stopped toric-v8 checkout and output as a
-   nonterminal algorithm observation, not a resume source;
-2. classify any batch8 terminal output and the reviewed toric interruption as
-   evidence about the selected algorithms rather than about category
-   nonexistence;
-3. treat the current pair as separate route observations, not a controlled
-   speed comparison: they bind different commits, presolve closure, and
-   localization paths despite sharing the same input and original equations;
-4. retain the v8 code, profile, and preserved nonterminal output unchanged,
-   and cheap-qualify its v9 successor whose only solver-environment difference
-   is a 900-second killable budget on the untrusted toric membership shortcut.
-   A timeout discards the partial Singular state and continues through the
-   unchanged complete exact fallback. That review is complete and the first
-   frozen v9 arm has crossed the bounded branch into localized-v7 exact
-   `basis_start`; keep observing it to a terminal boundary without treating
-   the transition as a result or controlled speed comparison;
-5. make the next comparison on one frozen commit with the same exact input,
-   runtime, equations, gauge, terminal projection, and verifier. An end-to-end
-   route change supports only a route-level claim; attribution to presolve,
-   decomposition, normalization, incremental Gröbner, or an external CAS
-   requires varying that component alone;
-6. require exact transformation replay, complete terminal accounting, and
-   canonical verification before any correctness or performance conclusion;
-7. use internal queue/basis/degree telemetry to decide algorithm changes; and
-8. leave the canonical verifier unchanged until a proposition-scoped
-   differential supports a replacement.
+- Reduce polynomial systems through proved structure, selection rules,
+  elimination and decomposition before adding a large CAS sweep.
+- Compare alternative exact engines through complete scientific outputs and
+  whole downstream costs. GAP is for a justified group/cohomology/orbit
+  replacement, not a generic pentagon-solver assumption.
+- A Python scalar cutover must replace a named whole consumer and pass complete
+  R2/R3 plus affected fixed-input/failure controls. Do not restore the rejected
+  unconsumed shadow implementation.
+- Keep the qualified parent-F/child-R proof reuse. Remeasure only an actually
+  changed or newly selected workload, not the already closed comparison.
+- Keep general multiplicity solving, GL/child quotients and compatible
+  unitary/pivotal/ribbon profiles explicit. They bind claims that need them,
+  not every scalar existence search.
 
-R4 performance must be made understandable enough for another researcher to
-continue; merely writing a handover around an opaque multi-day call is not the
-target.
+Both proposal coordinates must feed observations back into exact algorithms
+and the verifier. Proposer speed cannot compensate for lost completeness or
+an opaque downstream calculation.
 
-### P2-A — first source-blind Z14 trial
+### Broader external coverage and P3 product layers
 
-The [bounded input boundary](reports/z14-seed-trial-readiness-2026-09-01.md)
-now freezes:
+Named source-native assertion checks and relevant selected complete-object
+reproduction are near-term science. Use supplied structure or targeted
+completion where useful; even full DB reproduction does not logically require
+enumerating every category first. Preserve missing fields, unresolved mappings
+and algebraic failures. Exact category equivalence, decimal compatibility and
+a proven source error are different conclusions.
 
-- the exact target bytes and source firewall;
-- one mechanical-only 144-slot proposal denominator and finite coarse/fine
-  budgets;
-- complete-output accounting and exact completion requirements;
-- the intended internal progress throttle, serial policy, one-slot fresh cap,
-  and four-slot resumed cap; and
-- the only eligible recovery unit: one complete slot under exact bindings.
+Full external coverage/union is a later obligation, not the first search-chain
+release gate. Keep source provenance, actual finite comparison scope and
+required independent evidence. Preserve closed FP/S+h controls rather than
+treating them as a fresh allocation. The historical 32 convention observations
+include eight incomplete inputs and eight errors, not 32 violations; neither
+those observations nor a disproved finite transform list proves robustness
+against every convention, gauge, normalization, orientation or entity mapping.
 
-At exact implementation commit `0b0e0753`, the frozen-safe-copy full gate
-passed and global ordinal 1 completed in visible `tmux`. Its coarse route
-ended `COARSE_NUMERICAL_MISS` after 80 iterations, 4,241 residual evaluations,
-and 19.039 seconds of numerical work; fine refinement, exactification,
-complete-F compilation, and general verification did not run. A second
-identical invocation deeply reopened the atomic complete-slot checkpoint with
-the current Julia checker and evaluated zero new slots. This establishes the
-minimal execution/progress/whole-slot-resume mechanism, not a category or
-negative result.
+Product L0/L1/L2, trust/signatures, current-view/writer state and released-DB
+activation require later human review. If that scope opens P3/M4, build the
+minimum approved consumer of live retained results, not a retired compatibility
+product. T-KB-CHAR retains characterization/lineage migration; an L0 artifact
+covers only its exact released finite window. All open tasks are routed below.
 
-The 2026-09-01 science review selected all four mechanical directions of the
-same first exact branch as the minimum useful next denominator for
-distinguishing one bad seed from a broader route limitation. The existing
-owner now implements only that fixed serial continuation: `sample-start`
-creates ordinal 1 under the
-one-new-slot fresh cap, and `sample-resume` deeply reopens the contiguous
-complete prefix before filling the missing suffix through ordinal 4 under the
-four-new-slot resume cap. It creates no campaign schema, root result, generic
-scheduler, or partial numerical resume. Focused controls pass; the exact-tip
-frozen-safe-copy gate passed at exact commit `88a08b57`. The real serial run
-then produced four complete `COARSE_NUMERICAL_MISS` checkpoints, each at the
-80-iteration/4,241-residual-evaluation cap, and a final identical resume
-deeply reopened four while evaluating zero. Fine refinement and every exact
-downstream stage remained unentered. This closed sample required seed-geometry
-and refinement-route analysis plus a matched fixed-workload comparison before
-any route change. Keep the other 140 slots closed. The old Julia Z5 campaign
-CLI remains Z5-only. The LLM arm remains outside this trial and still depends
-on the P1-A real-model calibration; neither arm receives a permanent share
-from this boundary.
+### Remaining task-ledger routing
 
-That route review is now complete at code commit `c631226e`. Exact cyclic
-automorphisms partition the 36 labelled base branches into twelve
-three-member solver orbits; this is a coverage map and does not retroactively
-shrink the completed 144-slot denominator. A matched 12-representative
-diagnostic gave five phase-route numerical survivors versus three direct
-linear-first survivors. The latter used fewer evaluations but lost two phase
-survivors, so the next matched solver experiment is phase basin finding
-followed by equation-(3.3) linear-space precision refinement rather than a
-direct route replacement.
+This table routes all currently open ledger tasks without treating historical
+titles, counts or `in_progress` labels as current capability or running
+processes. Reconcile old engineering tickets against present code before
+closing, superseding or implementing them. The ledger retains exact history;
+this roadmap selects execution order.
 
-One adaptively selected survivor was algebraically recognized and passed the
-unchanged complete 239-residual exact invariant checker. Because that run came
-from an interactive dirty worktree and retained no atomic artifact, it is not
-formal evidence or a category. Commit `c631226e` has passed the clean frozen-
-safe-copy complete G0/G1 development gate. Continue through these exact
-boundaries:
+| Work | Existing tasks | When it enters execution |
+| --- | --- | --- |
+| Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
+| Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
+| DSH program completion | `T-DSH-P3` | Integrate the selected P1-A constructor and complete-proof boundary before adding programs. The extension endpoint is retained; gauging and orbifold remain later scoped capabilities, not prerequisites for the first supported release. |
+| Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
+| Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |
+| External qualification, native-profile reproduction, mappings and negatives | `T-EXT-QUAL`, `T-EXT-CENSUS`, `T-EXT-OBJECT`, `T-EXT-NEG`, `T-DISC-REFS`, `AUD-13` | A named unresolved source-native assertion or complete-record comparison during P1; preserve closed FP/S+h controls. Full census/union remains later. Discharge the comparisons required by a selected external/novelty claim, not every historical comparison before every trial. |
+| Physical-mechanism research and numerical execution | `T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`, `T-FULLCHAIN-F-2D-EVIDENCE`, `T-NUMERICAL-PARALLEL-EXECUTION` | The full-chain and numerical sessions own their research/integration and execution work. Theory supplies qualified category inputs without taking over blind numerical decisions or claiming physical completion. |
+| Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | Category-to-proposal and study integration on the independent full-chain branch, using the released lattice contract and public retained readers. Keep boundary/convention controls and no new-discovery prerequisite. |
+| Historical coverage/bindings and engineering-ticket reconciliation | `T-SPINE`, `AUD-9`, `AUD-2`, `AUD-5` | Audit relevance during P1-R; current runtime/document/gate defects are fixed in their owner, archived-data joins only under the selected immutable-data/product boundary. No automatic expanded CI or rewritten DB. |
+| Blind product regeneration, whole-union closure and activation | `T-50`, `T-45`, `T-STAGE1-RELEASE`, `T-PRODUCT-COMP` | Later reviewed product/release scope. The integrated Stage-I contract retains its selected discovery and complete external-union obligations; trial search does not inherit them. |
 
-1. use the minimum existing-owner seam to rebuild and atomically retain that
-   one exact invariant under the committed route, with no partial numerical
-   resume or new campaign abstraction;
-2. deeply reopen it, compile complete exact N/F with internal progress, and run
-   the qualified general matrix pentagon verifier on the same bytes;
-3. only after a positive complete presentation, run exact identity/equivalence
-   and retained-evidence assembly; and
-4. freeze a matched phase-versus-hybrid denominator before changing the old
-   plan or opening any of its remaining 140 mechanical slots.
+Before a scientific candidate release, package the actual verifier/identity
+implementation and runtime bindings, obtain claim-required independent
+evidence and finish the selected reference comparisons. The missing historical
+G5 artifact bytes remain an explicit availability gap: restore them for an
+applicable historical replay or define a reviewed successor claim, never
+relabel a source hash as the missing proof.
 
-The detailed observations and nonclaims are in the
-[2026-09-02 constrained-route audit](reports/z14-constrained-seed-route-audit-2026-09-02.md).
-This follow-through is a high-value category-coordinate computation that runs
-beside, and never serializes, P1-A symmetry development.
-
-Resume may reuse only independently closed attempt units such as a whole ring,
-level, or proposal member under identical scientific inputs and implementation
-bindings. It never reuses a partial Singular/Gröbner state, survives a
-scientific code change by assumption, or rewrites a completed database.
-
-### P2-B — category-lane algorithm development
-
-Continue category-coordinate work without making exhaustive external-database
-reproduction a gate:
-
-- retain the R2/R3 Python-control experiment as an architectural finding, not
-  as a second implementation: its unconsumed module/test pair was removed
-  after no bounded predecessor consumer cluster could be retired;
-- reopen a generic scalar cutover only after naming one whole replaceable
-  consumer cluster. Rebuild the minimum boundary, rerun the fixed R2/R3 exact
-  output and failure controls, and delete the obsolete cluster in the same
-  increment or reject the candidate again;
-- remeasure parent-F proof reuse at the verifier boundary on a selected heavier
-  fixed workload before retiring the old dependent-verifier capability;
-- reduce polynomial systems using proved structure before invoking a CAS;
-- test decomposition and alternative exact engines on fixed workloads;
-- use GAP where group/cohomology/orbit algorithms genuinely replace custom
-  work, not as a generic pentagon solver;
-- preserve complete proposal accounting and exact verification; and
-- optimize only with before/after scientific differentials.
-
-Category and symmetry observations must feed back into proposal and verifier
-design. A faster proposer is not useful if it weakens completeness or makes
-the verifier opaque.
-
-### P3 — external benchmarks and product layers
-
-External database reproduction remains valuable for calibration, coverage,
-and regression, but it is not the first release gate. Proceed source by source
-with explicit provenance and comparison scope.
-
-Product `L0/L1/L2`, trust/signature activation, public writer state, and a
-released database require a later human review. No current candidate result,
-including a new verified category, automatically authorizes those layers.
-There is no selected current-view or writer implementation. If that review
-opens P3/M4, build the minimum consumer of the live retained-result boundary
-for the approved scope instead of routing through a retired causal-package
-compatibility product.
-
-Registered later obligations remain visible without becoming present
-blockers. `T-KB-CHAR` owns named-family characterization/lineage migration.
-The L0 path provides canonical immutable subtree artifacts only for its exact
-released finite window. The external convention controls retain their
-historical `legacy strong grade`, but a finite curated transform list does not
-prove robustness to every convention, gauge, normalization, orientation, or
-entity mapping.
+Review each intended branch diff before integration; never include protected
+dirty work implicitly. Main remains the primary theory development worktree;
+full-chain/numerical changes are received at their reviewed consumer boundary.
+Clean only inspected, unused local
+branches/worktrees at a safe node; never remote
+branches or frozen sources still needed by a worker or retained claim.
+At a coherent implementation boundary, update all affected current repository
+documentation and perform a second cross-repository consistency review before
+preparing a scoped commit/push. Neither publication nor cleanup waits for R4
+enumeration, and neither is authorized merely by a plan update.
 
 ## Release nodes
+
+The first developer-facing scientific release targets M3 for its explicitly
+supported construction and verification profiles, not M4. Existing M1/M2
+calibrations are evidence to retain, not a reason to rerun model calls after
+every edit. Before declaring readiness, require:
+
+- a documented executable method-neutral proposal/completion/verification/
+  identity/retention path, with real-model calibration and all failure and
+  duplicate outcomes accounted for;
+- complete N/F or N/F/R according to each advertised profile, qualified exact
+  checks and claim-required independent evidence, with no hidden equation cap;
+- original-byte retained reads and usable normalized outputs whose receiving
+  scope is actually checked; group, source-orbit, braided identity and physical
+  interpretation must not be conflated;
+- reproducible selected source/runtime and input bindings, affected scientific
+  controls, and current architecture/operating documentation; and
+- an explicit maintainability assessment. M0 extraction and a gate pass do not
+  complete P1-R or erase the still-unmet whole-repository source ceilings.
+
+Development uses the local proposer contract. Direct API qualification belongs
+to the later API deployment scope; credentials never enter a release bundle.
+New-category novelty, exhaustive external reproduction and generic R4 closure
+are not prerequisites for this bounded release, but any claim that uses them
+must discharge its own evidence. Preparing readiness does not authorize a
+remote push, release tag, product writer or database activation.
 
 | Node | Required outcome | Explicit nonclaim |
 | --- | --- | --- |
@@ -447,14 +1334,8 @@ entity mapping.
 
 ## M0 closure boundary and remaining refactor
 
-The M0 active-mainline extraction closed after all conditions in
-[ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md) were satisfied,
-including code/document agreement and a complete retained finite-symmetry
-vertical. Moving files, adding an inventory, or rewriting documentation alone
-is not completion. The coherent publication tree for this roadmap satisfies
-that first engineering boundary through its reviewed lifecycle inventory,
-contracted live closure, second documentation review, clean Z5/Z14 controls,
-and frozen-safe-copy development gate. It does not complete P1-R, certify a
-new category, retire the claim-scoped research corpus, close Z5/R4, or activate
-a product layer. Current documents must not use M0 to imply that repository
-focus, maintainability, or usability has already reached its end state.
+M0 closes the first extraction wave described above, not all completion
+conditions in [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md).
+Whole P1-R still requires its physical and architectural conditions. Closed
+Z5/selected-R4 science has its own evidence; neither those results nor an M0
+gate supplies repository-wide maintainability, novelty or product authority.

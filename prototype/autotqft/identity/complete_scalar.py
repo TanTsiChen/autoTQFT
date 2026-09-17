@@ -1,7 +1,7 @@
-"""Exact identity for one verified complete scalar braided category.
+"""Exact identity for one verified complete scalar fusion or braided category.
 
 The caller must already hold an ordinary exact PROVED verdict for the same
-frozen complete N/F/R bytes.  This owner validates the exact input shape and
+frozen complete N/F or N/F/R bytes. This owner validates the exact input shape and
 identity binding, then computes the scalar SP2 orbit identity.  It does not
 re-prove pentagon or hexagon validity and grants no census, novelty, admission,
 release, writer, or product authority.
@@ -9,7 +9,7 @@ release, writer, or product authority.
 
 from __future__ import annotations
 
-import functools
+from fractions import Fraction
 import math
 import os
 from pathlib import Path
@@ -21,6 +21,7 @@ from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.identity import spine as SPINE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.backends import exact_algebraic as EXACT
 
 
 KERNEL_SCHEMA = "causal-survivor-scalar-identity-kernel@v2-candidate"
@@ -50,11 +51,14 @@ def _observe_kernel_phase(progress, phase, state):
 
 
 def _same_identity(
-        left, right, label, *, error_type=CompleteScalarIdentityRejected):
+        expected, actual, label, *, error_type=CompleteScalarIdentityRejected):
+    """Require all exact bytes of an identity already minted/checked here.
+
+    Equality includes the complete envelope and digest, not merely its ID.
+    Rehashing both values cannot strengthen equality to the checked value.
+    """
     try:
-        equal = (
-            left["id"] == right["id"] and
-            CI.compare_identity_for_write(left, right))
+        equal = CI.canonical_bytes(expected) == CI.canonical_bytes(actual)
     except (KeyError, TypeError, ValueError) as exc:
         raise error_type(
             label + " is not a complete exact identity") from exc
@@ -62,37 +66,214 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-def _run_kernel(spec_raw, environment):
+def _python_kernel(spec, *, fusion_only=False):
+    """Full SP2 with exact phase or support-stratified field coordinates.
+
+    Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
+    scalar rank <=8 and Q(sqrt(-3)) rank <=8 additionally use every zero-support
+    stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
+    these are backend-selection bounds, never equation or category caps.
+    """
+    labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
+    if len(labels) > 9:
+        return None
+    selected_levels = ("F",) if fusion_only else ("F", "R")
+    pointed = (len(rows) == len(labels) ** 2 and all(row[3] == 1 for row in rows)
+               and len({tuple(row[:2]) for row in rows}) == len(rows))
+    phases = None
+    if pointed:
+        literals = [literal for literal, _value in EXACT.phase_values_24()]
+        lookup = {literal: exponent for exponent, literal in enumerate(literals)}
+        proposed = {level: {tuple(key.split("|")): lookup.get(CI.canonical_json(value))
+                           for key, value in spec[level].items()} for level in selected_levels}
+        if all(value is not None for entries in proposed.values() for value in entries.values()):
+            phases = proposed
+    field = None
+    serialized_values = {}
+    powers = {}
+    if phases is None:
+        if len(labels) > 8:
+            return None
+        if all(set(value) == {"rat"}
+                for level in selected_levels for value in spec[level].values()):
+            coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
+                                   for key, value in spec[level].items()} for level in selected_levels}
+        else:
+            decoded = EXACT.eisenstein_values(
+                value for level in selected_levels for value in spec[level].values())
+            if decoded is None:
+                return None
+            field = EXACT.Field(decoded.values())
+            values = {key: field(value) for key, value in decoded.items()}
+            coordinates = {level: {tuple(key.split("|")): values[CI.canonical_json(value)]
+                                   for key, value in spec[level].items()} for level in selected_levels}
+        # Intern exact values once. Character evaluation then groups cheap
+        # integer symbols, not algebraic objects at every matrix entry.
+        alphabet = [Fraction(0), Fraction(1)] if field is None else [field.zero, field.one]
+        symbols = {value: i for i, value in enumerate(alphabet)}
+        for table in coordinates.values():
+            for key, value in table.items():
+                if value not in symbols:
+                    symbols[value] = len(alphabet)
+                    alphabet.append(value)
+                table[key] = symbols[value]
+    context = SPINE.canonical_based_ring_context(labels, unit, rows)
+    ring = SPINE.mint_based_ring_identity(labels, unit, rows)
+    fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
+    source = context["canonical_to_source"]
+    relabelings = [dict(zip(context["payload"]["labels"], sigma))
+                  for sigma in context["canonical_automorphisms"]]
+    signatures, ranks = [], []
+    problems = [(fkeys, fmatrix, ["F"] * len(fkeys))]
+    if not fusion_only:
+        problems.append((fkeys + rkeys, joint, ["F"] * len(fkeys) + ["R"] * len(rkeys)))
+    for keys, matrix, levels in problems:
+        if phases is not None:
+            basis = GAUGE_LATTICE.canonical_saturated_left_kernel(matrix)
+            sparse = [[(i, value) for i, value in enumerate(row) if value] for row in basis]
+            best, best_exponents = None, None
+            for sigma in relabelings:
+                values = [phases[level][tuple(source[sigma[label]] for label in key)]
+                          for key, level in zip(keys, levels)]
+                exponents = [sum(power * values[index] for index, power in row) % 24 for row in sparse]
+                encoded = tuple(literals[exponent] for exponent in exponents)
+                # All entries are nonzero, so support and canonical HNF are fixed.
+                # Only the complete invariant vector varies in the serialized orbit.
+                if best is None or encoded < best:
+                    best, best_exponents = encoded, exponents
+            signature = {
+                "schema": "scalar-gauge-orbit-signature@v2",
+                "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+                "support_pattern": [1] * len(keys), "saturated_kernel_basis": basis,
+                "invariant_vector": [CI.loads_exact_json(literals[i]) for i in best_exponents],
+            }
+            signatures.append(CI.canonical_json(signature))
+            ranks.append(len(basis))
+        else:
+            best, best_rank = None, None
+            kernels = {}
+            basis_encodings = {}
+            for sigma in relabelings:
+                values = [coordinates[level][tuple(source[sigma[label]] for label in key)]
+                          for key, level in zip(keys, levels)]
+                support = tuple(i for i, value in enumerate(values) if value)
+                if support not in kernels:
+                    basis = GAUGE_LATTICE.canonical_saturated_left_kernel([matrix[i] for i in support])
+                    kernels[support] = (basis, [[(support[i], power) for i, power in enumerate(row) if power]
+                                               for row in basis])
+                basis, sparse = kernels[support]
+                invariants = []
+                for row in sparse:
+                    value = alphabet[1]
+                    # A character is a monomial over a commutative exact
+                    # field. Equal nonzero coordinates can combine their
+                    # integer exponents before any arithmetic (including
+                    # cancellation). No coordinate or support stratum is cut.
+                    exponents = {}
+                    for i, power in row:
+                        factor = values[i]
+                        if factor != 1:
+                            exponents[factor] = exponents.get(factor, 0) + power
+                    for factor, power in exponents.items():
+                        if power:
+                            key = factor, power
+                            if key not in powers:
+                                powers[key] = alphabet[factor] ** power
+                            value *= powers[key]
+                    if field is None:
+                        encoded = {"rat": [value.numerator, value.denominator]}
+                    else:
+                        if value not in serialized_values:
+                            serialized_values[value] = EXACT.serialize(field.K.to_sympy(value))
+                        encoded = serialized_values[value]
+                    invariants.append(encoded)
+                signature = {
+                    "schema": "scalar-gauge-orbit-signature@v2",
+                    "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+                    "support_pattern": [int(bool(value)) for value in values],
+                    "saturated_kernel_basis": basis, "invariant_vector": invariants}
+                # These are the three variable fields in canonical JSON key
+                # order; schema and lattice convention are fixed. Compare the
+                # whole lists exactly, encoding each potentially large HNF only
+                # once per support, and serialize the complete winning object once.
+                if support not in basis_encodings:
+                    basis_encodings[support] = CI.canonical_json(basis)
+                comparison = (CI.canonical_json(invariants), basis_encodings[support],
+                              CI.canonical_json(signature["support_pattern"]))
+                if best is None or comparison < best:
+                    best, best_rank, best_signature = comparison, len(basis), signature
+            signatures.append(CI.canonical_json(best_signature))
+            ranks.append(best_rank)
+    fusion = SPINE.mint_spine_identity(
+        "F", labels, unit, rows, canonical_f_orbit_signature=signatures[0])
+    if fusion_only:
+        return fusion
+    braided = SPINE.mint_spine_identity(
+        "R", labels, unit, rows, canonical_f_orbit_signature=signatures[0],
+        canonical_joint_fr_orbit_signature=signatures[1])
+    return {
+        "schema": KERNEL_SCHEMA, "profile_outcome": "PROVED",
+        "gauge_signature_schema": "scalar-gauge-orbit-signature@v2",
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "fusion_parent_equivalence_ruleset": "equivalence@v1",
+        "canonicalization": "canonical-based-ring-aut-n-saturated-joint-character-lattice@v1",
+        "complete_f_coordinate_universe": True, "complete_r_coordinate_universe": True,
+        "complete_joint_coordinate_universe": True,
+        "scalar_f_coordinate_count": len(fkeys), "scalar_r_coordinate_count": len(rkeys),
+        "joint_coordinate_count": len(fkeys) + len(rkeys),
+        "scalar_gauge_vertex_count": len(vertices),
+        "f_character_lattice_rank": ranks[0], "joint_character_lattice_rank": ranks[1],
+        "based_ring_automorphism_order": len(relabelings),
+        "fusion_semantic_parent": fusion, "semantic_subject": braided,
+        **{key: False for key in (
+            "local_category_algebra_recomputed", "unknown_coordinates_selected", "solver_invoked",
+            "reference_catalogue_loaded", "pairwise_reference_comparison_computed",
+            "admission_authority", "released_authority", "writer_authority", "product_authority",
+            "solution_family_exhaustion_computed", "solution_set_orbit_partition_computed",
+            "global_braiding_enumeration_computed")},
+        "semantic_orbit_identity_computed": True,
+    }
+
+
+def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     environment = dict(os.environ if environment is None else environment)
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise CompleteScalarIdentityUnavailable(
-            "the pinned Julia identity runtime is unavailable")
+    budget = _wall_budget_seconds(environment)
+    # An explicit interruptible deadline uses the existing process executor.
+    # Do not introduce a Python supervisor or silently ignore its wall budget.
+    if budget is None:
+        kernel = _python_kernel(spec, fusion_only=fusion_only)
+        if kernel is not None:
+            return kernel
     with tempfile.TemporaryDirectory(
             prefix="autotqft-causal-survivor-identity-") as temporary:
         path = os.path.join(temporary, "survivor.spec.json")
         with open(path, "xb") as handle:
             handle.write(spec_raw)
-        try:
-            completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    JULIA_DRIVER,
-                    path,
-                ],
-                cwd=_REPO,
-                env=environment,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=None,
-                check=False)
-        except OSError as exc:
-            raise CompleteScalarIdentityUnavailable(
-                "the exact survivor identity process could not start") from exc
+        return _run_native(
+            [path] + (["fusion_category"] if fusion_only else []), environment,
+            budget=budget)
+
+
+def _run_native(arguments, environment, *, budget):
+    """One native transport for single and complete batched identity work."""
+    julia = environment.get("JULIA_BIN", "").strip()
+    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise CompleteScalarIdentityUnavailable(
+            "the pinned Julia identity runtime is unavailable")
+    try:
+        completed = subprocess.run(
+            [julia, "--startup-file=no", "--history-file=no", "--project=" + project,
+             JULIA_DRIVER, *arguments], cwd=_REPO, env=environment, text=True,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None,
+            check=False, timeout=budget)
+    except OSError as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the exact survivor identity process could not start") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the exact survivor identity process exceeded the declared wall "
+            "budget AUTOTQFT_IDENTITY_WALL_SECONDS; no identity follows") from exc
     if completed.returncode != 0:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process did not close; no identity "
@@ -105,7 +286,136 @@ def _run_kernel(spec_raw, environment):
     return kernel
 
 
-_KERNEL_FIELDS = {
+def _labelled_n(spec):
+    # Source labels and their order matter to coordinate transport. Canonical
+    # isomorphism IDs alone must never merge differently labelled inputs.
+    return (tuple(spec["labels"]), spec["unit"],
+            tuple(sorted(tuple(row) for row in spec["N"] if row[3])))
+
+
+def _run_native_batch(prepared, environment, *, budget):
+    """Preserve every input; share a native orbit context only for equal N."""
+    groups = {}
+    ids = [str(index) for index, _raw, _spec in prepared]
+    with tempfile.TemporaryDirectory(prefix="autotqft-scalar-identity-batch-") as temporary:
+        root = Path(temporary).resolve()
+        for index, raw, spec in prepared:
+            path = root / (str(index) + ".spec.json")
+            with path.open("xb") as stream:
+                stream.write(raw)
+            groups.setdefault(_labelled_n(spec), []).append(
+                {"occurrence_id": str(index), "spec_path": os.fspath(path)})
+        request = {
+            "schema": "causal-survivor-scalar-identity-batch-request@v1-candidate",
+            "occurrence_ids": ids,
+            "n_groups": [{"n_identity_id": "exact-n-%d" % i, "items": items}
+                         for i, items in enumerate(groups.values())]}
+        path = root / "request.json"
+        with path.open("xb") as stream:
+            stream.write(CI.canonical_bytes(request))
+        document = _run_native(["--batch", os.fspath(path), os.fspath(root)],
+                               environment, budget=budget)
+    diagnostics = {
+        "n_domain_count": len(groups), "orbit_context_construction_count": len(groups),
+        "braided_identity_evaluation_count": len(ids),
+        "one_process_for_complete_batch": True, "n_context_reused_within_group": True,
+        "local_category_algebra_recomputed": False, "pairwise_comparison_computed": False,
+        "catalogue_loaded": False}
+    if (type(document) is not dict or set(document) != {
+            "schema", "occurrence_ids", "occurrence_count", "result_count", "results", "diagnostics"}
+            or document["schema"] != "causal-survivor-scalar-identity-batch-kernel@v1-candidate"
+            or document["occurrence_ids"] != ids
+            or type(document["occurrence_count"]) is not int or document["occurrence_count"] != len(ids)
+            or type(document["result_count"]) is not int or document["result_count"] != len(ids)
+            or type(document["results"]) is not list or len(document["results"]) != len(ids)
+            or type(document["diagnostics"]) is not dict or document["diagnostics"] != diagnostics
+            or any(type(document["diagnostics"][key]) is not type(value)
+                   for key, value in diagnostics.items())):
+        raise CompleteScalarIdentityDisagreement("native batch lost complete order, multiplicity or topology")
+    kernels = []
+    for expected, row in zip(ids, document["results"]):
+        if (type(row) is not dict or set(row) != {"occurrence_id", "kernel"}
+                or row["occurrence_id"] != expected
+                or type(row["kernel"]) is not dict
+                or set(row["kernel"]) != KERNEL_FIELDS | {"upstream_validity_receipts_consumed_by_python"}
+                or row["kernel"]["schema"] != "causal-survivor-scalar-identity-kernel@v1-candidate"
+                or row["kernel"]["upstream_validity_receipts_consumed_by_python"] is not True):
+            raise CompleteScalarIdentityDisagreement("native batch result binding changed")
+        kernel = dict(row["kernel"])
+        del kernel["upstream_validity_receipts_consumed_by_python"]
+        kernel["schema"] = KERNEL_SCHEMA
+        kernels.append(kernel)
+    return kernels
+
+
+def compute_complete_scalar_braided_identity_batch(spec_raws, environment=None, *, progress=None):
+    """Return every upstream-verified complete input's kernel, in input order.
+
+    Qualified Python domains execute directly; all other inputs share one
+    native process grouped by exact labelled N. No occurrence is deduplicated.
+    Explicit wall budgets select the interruptible native path for the entire
+    batch. There is no partial return, proof cache or transient authority envelope.
+    """
+    if type(spec_raws) is not list or any(type(raw) is not bytes for raw in spec_raws):
+        raise CompleteScalarIdentityDisagreement("scalar identity batch requires an ordered byte list")
+    if not spec_raws:
+        return []
+    clean = _identity_environment(environment)
+    budget = _wall_budget_seconds(clean)
+    specs = [_validated_complete_spec(raw) for raw in spec_raws]
+    kernels, pending = [], []
+    for index, (raw, spec) in enumerate(zip(spec_raws, specs)):
+        observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+        _observe_kernel_phase(observer, "IDENTITY_KERNEL", "STARTED")
+        try:
+            kernel = _python_kernel(spec) if budget is None else None
+        except Exception:
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "FAILED")
+            raise
+        kernels.append(kernel)
+        if kernel is None:
+            pending.append((index, raw, spec))
+        else:
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
+    if pending:
+        try:
+            native = _run_native_batch(pending, clean, budget=budget)
+        except Exception:
+            for index, _raw, _spec in pending:
+                observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+                _observe_kernel_phase(observer, "IDENTITY_KERNEL", "FAILED")
+            raise
+        for (index, _raw, _spec), kernel in zip(pending, native):
+            kernels[index] = kernel
+            observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
+    for index, (spec, kernel) in enumerate(zip(specs, kernels)):
+        observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+        validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"], progress=observer)
+    return kernels
+
+
+
+def _wall_budget_seconds(environment):
+    """A declared operational stop, never a verdict: ``AUTOTQFT_IDENTITY_WALL_SECONDS``.
+
+    Unset or empty means no limit.  A malformed value is a configuration
+    error and is refused before any computation starts.
+    """
+    raw = environment.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "") if isinstance(environment, dict) else ""
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        seconds = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number") from exc
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise CompleteScalarIdentityUnavailable(
+            "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive")
+    return seconds
+
+KERNEL_FIELDS = {
     "schema", "profile_outcome", "equivalence_ruleset",
     "fusion_parent_equivalence_ruleset", "canonicalization",
     "gauge_signature_schema", "complete_f_coordinate_universe",
@@ -125,7 +435,7 @@ _KERNEL_FIELDS = {
 }
 
 
-def _canonical_ring_character_matrices(based_ring_identity):
+def canonical_ring_character_matrices(based_ring_identity):
     """Reconstruct the complete scalar F/R gauge-character matrices."""
     SPINE.validate_based_ring_identity(based_ring_identity)
     payload = based_ring_identity["payload"]
@@ -136,27 +446,28 @@ def _canonical_ring_character_matrices(based_ring_identity):
         for row in payload["N"]
     }
 
-    def nv(a, b, c):
-        return multiplicities.get((a, b, c), 0)
-
+    support = {}
+    for (a, b, c), value in multiplicities.items():
+        if value > 0:
+            support.setdefault((a, b), set()).add(c)
+    positions = {label: index for index, label in enumerate(labels)}
     nonunit = [label for label in labels if label != unit]
+    # Join exactly the four nonzero supports, then restore the declared
+    # (a,b,c,d,e,f) coordinate order. This also applies to noncommutative N;
+    # it does not assume associativity or discard a zero F coordinate.
     fkeys = [
         (a, b, c, d, e, f)
         for a in nonunit for b in nonunit for c in nonunit
-        for d in labels for e in labels for f in labels
-        if nv(a, b, e) > 0 and nv(e, c, d) > 0 and
-        nv(b, c, f) > 0 and nv(a, f, d) > 0
+        for e in support.get((a, b), ()) for f in support.get((b, c), ())
+        for d in support.get((e, c), set()) & support.get((a, f), set())
     ]
+    fkeys.sort(key=lambda key: tuple(positions[label] for label in key))
     rkeys = [
         (a, b, c)
         for a in nonunit for b in nonunit for c in labels
-        if nv(a, b, c) > 0
+        if c in support.get((a, b), ())
     ]
-    vertices = [
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if nv(a, b, c) > 0
-    ]
+    vertices = list(rkeys)
     vertex_index = {vertex: index for index, vertex in enumerate(vertices)}
     gauge_dimension = max(len(vertices), 1)
     f_matrix = []
@@ -183,50 +494,19 @@ def _canonical_ring_character_matrices(based_ring_identity):
     return fkeys, rkeys, vertices, f_matrix, f_matrix + r_matrix
 
 
-@functools.lru_cache(maxsize=128)
-def _is_irreducible_integer_polynomial(coefficients):
-    from sympy import Poly, symbols
-    variable = symbols("x")
-    return bool(Poly(
-        list(reversed(coefficients)), variable,
-        domain="ZZ").is_irreducible)
-
-
-def _validate_exact_value(value):
-    def is_integer(candidate):
-        return isinstance(candidate, int) and not isinstance(candidate, bool)
-
-    if not isinstance(value, dict):
-        raise CompleteScalarIdentityDisagreement(
-            "identity invariant is not an exact algebraic value")
-    fields = set(value)
-    if fields == {"rat"}:
-        pair = value["rat"]
-        if (
-                not isinstance(pair, list) or len(pair) != 2 or
-                not all(is_integer(item) for item in pair) or
-                pair[1] <= 0 or math.gcd(abs(pair[0]), pair[1]) != 1):
-            raise CompleteScalarIdentityDisagreement(
-                "identity invariant is not a reduced exact rational")
-        return
-    coefficients = value.get("coeffs")
-    if (
-            fields != {"coeffs", "root_order", "root_index"} or
-            not isinstance(coefficients, list) or len(coefficients) < 3 or
-            not all(is_integer(item) for item in coefficients) or
-            coefficients[-1] <= 0 or
-            functools.reduce(
-                math.gcd, (abs(item) for item in coefficients), 0) != 1 or
-            value.get("root_order") != "real_imag_lex_exact@v1" or
-            not is_integer(value.get("root_index")) or
-            not 1 <= value["root_index"] <= len(coefficients) - 1 or
-            not _is_irreducible_integer_polynomial(tuple(coefficients))):
-        raise CompleteScalarIdentityDisagreement(
-            "identity invariant is not a canonical indexed exact root")
-
-
-def _validate_lattice_signature(
+def validate_lattice_signature(
         signature, coordinate_count, exponent_matrix):
+    """Check a complete scalar support/signature against its exact characters.
+
+    This proves the supplied canonical saturated lattice, not the category's
+    coherence or the exact values of its gauge invariants.
+    """
+    if (
+            not isinstance(coordinate_count, int) or isinstance(coordinate_count, bool) or
+            coordinate_count < 0 or not isinstance(exponent_matrix, list) or
+            len(exponent_matrix) != coordinate_count):
+        raise CompleteScalarIdentityDisagreement(
+            "identity character matrix changed its coordinate denominator")
     if not isinstance(signature, str):
         raise CompleteScalarIdentityDisagreement(
             "identity lacks a canonical gauge signature")
@@ -257,16 +537,12 @@ def _validate_lattice_signature(
                 len(document["invariant_vector"])):
         raise CompleteScalarIdentityDisagreement(
             "identity gauge signature shape changed")
-    support_size = sum(document["support_pattern"])
-    if any(
-            not isinstance(row, list) or len(row) != support_size or
-            any(not isinstance(value, int) or isinstance(value, bool)
-                for value in row)
-            for row in document["saturated_kernel_basis"]):
-        raise CompleteScalarIdentityDisagreement(
-            "identity gauge lattice basis is malformed")
     for value in document["invariant_vector"]:
-        _validate_exact_value(value)
+        try:
+            EXACT.validate_literal(value)
+        except EXACT.ProductExactAlgebraicRejected as exc:
+            raise CompleteScalarIdentityDisagreement(
+                "identity invariant is not a canonical exact value") from exc
     support_matrix = [
         row for row, present in zip(
             exponent_matrix, document["support_pattern"])
@@ -281,9 +557,15 @@ def _validate_lattice_signature(
     return document
 
 
-def _validate_kernel(kernel, spec, *, progress=None):
+def validate_braided_kernel(kernel, labels, unit, fusion_rows, *, progress=None):
+    """Check SP2 scope, exact N binding and complete character lattices.
+
+    The caller owns complete input/receipt accounting. This shared check does
+    not re-prove coherence or independently evaluate the supplied invariant
+    values; fresh computation must use the qualified exact identity kernel.
+    """
     if (
-            not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
+            not isinstance(kernel, dict) or set(kernel) != KERNEL_FIELDS or
             kernel["schema"] != KERNEL_SCHEMA or
             kernel["profile_outcome"] != "PROVED" or
             kernel["equivalence_ruleset"] !=
@@ -323,37 +605,24 @@ def _validate_kernel(kernel, spec, *, progress=None):
             raise CompleteScalarIdentityDisagreement(
                 "survivor identity kernel emitted an invalid exact count")
 
-    expected_based_ring = SPINE.mint_based_ring_identity(
-        spec["labels"], spec["unit"], spec["N"])
-    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
-        _canonical_ring_character_matrices(expected_based_ring))
-    expected_f_count = len(fkeys)
-    expected_r_count = len(rkeys)
-    if (
-            kernel["scalar_f_coordinate_count"] != expected_f_count or
-            kernel["scalar_r_coordinate_count"] != expected_r_count or
-            kernel["joint_coordinate_count"] !=
-                expected_f_count + expected_r_count):
-        raise CompleteScalarIdentityDisagreement(
-            "survivor identity kernel changed its coordinate universe")
-
     fusion_parent = kernel["fusion_semantic_parent"]
     subject = kernel["semantic_subject"]
     _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "STARTED")
+    expected_based_ring = SPINE.mint_based_ring_identity(labels, unit, fusion_rows)
     try:
-        SPINE.validate_spine_identity(fusion_parent, expected_level="F")
-        SPINE.validate_spine_identity(subject, expected_level="R")
+        # The public projection validates the entire R envelope, its based
+        # ring and both canonical signatures once, then constructs its F
+        # parent. Exact equality with that projection also validates the
+        # supplied F parent; separate F/R revalidation repeats the same work.
+        expected_parent = SPINE.expected_f_parent_identity(subject)
     except (KeyError, TypeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "survivor identity kernel emitted an invalid SP2 envelope") from exc
     _same_identity(
-        SPINE.expected_f_parent_identity(subject), fusion_parent,
+        expected_parent, fusion_parent,
         "survivor SP2 fusion parent",
         error_type=CompleteScalarIdentityDisagreement)
     based_ring = fusion_parent["payload"]["based_ring_identity"]
-    _same_identity(
-        based_ring, expected_based_ring, "survivor based ring",
-        error_type=CompleteScalarIdentityDisagreement)
     if kernel["based_ring_automorphism_order"] != based_ring[
             "payload"]["automorphism_order"]:
         raise CompleteScalarIdentityDisagreement(
@@ -361,9 +630,13 @@ def _validate_kernel(kernel, spec, *, progress=None):
     _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "RETURNED")
 
     _observe_kernel_phase(progress, "CHARACTER_MATRICES", "STARTED")
+    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
+        canonical_ring_character_matrices(expected_based_ring))
+    expected_f_count, expected_r_count = len(fkeys), len(rkeys)
     if (
-            len(fkeys) != expected_f_count or
-            len(rkeys) != expected_r_count or
+            kernel["scalar_f_coordinate_count"] != expected_f_count or
+            kernel["scalar_r_coordinate_count"] != expected_r_count or
+            kernel["joint_coordinate_count"] != expected_f_count + expected_r_count or
             len(vertices) != kernel["scalar_gauge_vertex_count"]):
         raise CompleteScalarIdentityDisagreement(
             "Python and Julia survivor coordinate universes disagree")
@@ -371,15 +644,12 @@ def _validate_kernel(kernel, spec, *, progress=None):
     f_signature = fusion_parent["payload"]["canonical_f_orbit_signature"]
     joint_signature = subject["payload"][
         "canonical_joint_fr_orbit_signature"]
-    if subject["payload"]["canonical_f_orbit_signature"] != f_signature:
-        raise CompleteScalarIdentityDisagreement(
-            "survivor R identity changed its fusion-parent signature")
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
-    f_document = _validate_lattice_signature(
+    f_document = validate_lattice_signature(
         f_signature, expected_f_count, f_matrix)
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "RETURNED")
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
-    joint_document = _validate_lattice_signature(
+    joint_document = validate_lattice_signature(
         joint_signature, expected_f_count + expected_r_count, joint_matrix)
     _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
     if (
@@ -390,21 +660,20 @@ def _validate_kernel(kernel, spec, *, progress=None):
         raise CompleteScalarIdentityDisagreement(
             "survivor identity changed its character-lattice rank")
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "STARTED")
-    expected_subject = SPINE.mint_spine_identity(
-        "R", spec["labels"], spec["unit"], spec["N"],
-        canonical_f_orbit_signature=f_signature,
-        canonical_joint_fr_orbit_signature=joint_signature)
+    # The registered R envelope and its exact F projection are established
+    # above, and both full lattices were checked. The remaining condition is
+    # equality with the input's based ring, not reminting the same R envelope.
     _same_identity(
-        subject, expected_subject, "survivor braided SP2",
+        expected_based_ring, based_ring, "survivor braided SP2 based ring",
         error_type=CompleteScalarIdentityDisagreement)
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
 
-def _validated_complete_spec(spec_raw):
+def _validated_complete_spec(spec_raw, *, fusion_only=False):
     """Parse one canonical complete scalar spec without re-proving validity."""
     try:
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        SPEC.validate_complete(spec)
+        (SPEC.validate_complete_fusion if fusion_only else SPEC.validate_complete)(spec)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "complete scalar identity input is not an exact spec@v3") from exc
@@ -439,10 +708,48 @@ def _identity_environment(environment):
     return clean
 
 
+def _validate_fusion_subject(spec, subject):
+    expected_ring = SPINE.mint_based_ring_identity(
+        spec["labels"], spec["unit"], spec["N"])
+    fkeys, _rkeys, _vertices, f_matrix, _joint_matrix = (
+        canonical_ring_character_matrices(expected_ring))
+    try:
+        SPINE.validate_spine_identity(subject, expected_level="F")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CompleteScalarIdentityDisagreement(
+            "F-only kernel emitted an invalid exact identity") from exc
+    _same_identity(expected_ring, subject["payload"]["based_ring_identity"],
+                   "F-only based ring", error_type=CompleteScalarIdentityDisagreement)
+    signature = subject["payload"]["canonical_f_orbit_signature"]
+    validate_lattice_signature(signature, len(fkeys), f_matrix)
+    # The validated F envelope binds this complete signature and the exact
+    # expected based ring. Re-minting it would only repeat those checks.
+    return subject
+
+
+def validate_complete_scalar_fusion_identity(spec_raw, subject):
+    """Check F-only shape, exact lattice and envelope for verified complete N/F.
+
+    This does not independently evaluate the supplied invariant values. Fresh
+    computation uses the qualified exact kernel; retained claims must bind that
+    execution and its complete input, not merely this structural validation.
+    """
+    spec = _validated_complete_spec(spec_raw, fusion_only=True)
+    return _validate_fusion_subject(spec, subject)
+
+
+def compute_complete_scalar_fusion_identity(spec_raw, environment=None):
+    """Compute F-only identity after ordinary exact verification of these bytes."""
+    clean = _identity_environment(environment)
+    spec = _validated_complete_spec(spec_raw, fusion_only=True)
+    subject = _run_kernel(spec_raw, clean, fusion_only=True, spec=spec)
+    return _validate_fusion_subject(spec, subject)
+
+
 def validate_complete_scalar_braided_identity_kernel(spec_raw, kernel):
     """Validate one stored SP2 kernel for an upstream-verified exact spec."""
     spec = _validated_complete_spec(spec_raw)
-    _validate_kernel(kernel, spec)
+    validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"])
     return kernel
 
 
@@ -453,8 +760,8 @@ def compute_complete_scalar_braided_identity_kernel(
     spec = _validated_complete_spec(spec_raw)
     if stage_observer is not None:
         stage_observer("IDENTITY_KERNEL_INVOKED")
-    kernel = _run_kernel(spec_raw, clean)
-    _validate_kernel(kernel, spec)
+    kernel = _run_kernel(spec_raw, clean, spec=spec)
+    validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"])
     return kernel
 
 

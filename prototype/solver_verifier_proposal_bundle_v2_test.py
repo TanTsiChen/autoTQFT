@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Adversarial controls for additive proposal-accounting v2."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as V1
-import solver_verifier_proposal_bundle_v2 as V2
 
 
 def reject(callable_):
@@ -25,7 +25,7 @@ def request(query="enumerate_declared_finite_solution_domain", *, route="test-ro
             inputs=None):
     if inputs is None:
         inputs = [reference("input-a")]
-    return V1.build_solver_request(
+    return COMPLETION.build_request(
         query_kind=query,
         target_profile="test-target@v1",
         presentation_profile="test-presentation@v1",
@@ -54,12 +54,12 @@ def assignment(row, origin_id):
 
 
 def remint_invocation(row):
-    row["invocation_id"] = V2._invocation_id({
+    row["invocation_id"] = COMPLETION._invocation_id({
         key: value for key, value in row.items() if key != "invocation_id"})
 
 
 def remint_bundle(bundle):
-    bundle["bundle_id"] = V2._bundle_id(bundle["body"])
+    bundle["bundle_id"] = COMPLETION._mint(COMPLETION.BUNDLE_V2_SCHEMA, bundle["body"])["bundle_id"]
 
 
 def base_bundle():
@@ -69,25 +69,25 @@ def base_bundle():
         proposal("proposal-b", ["origin-3"]),
     ]
     invocations = [
-        V2.build_invocation(
-            req, 1, V2.NORMAL_RETURN,
+        COMPLETION.build_invocation(
+            req, 1, COMPLETION.NORMAL_RETURN,
             [assignment(proposals[0], "origin-1"),
              assignment(proposals[0], "origin-2")],
             [reference("return-batch-1", "solver-return-batch@v1")]),
-        V2.build_invocation(
-            req, 2, V2.NORMAL_RETURN,
+        COMPLETION.build_invocation(
+            req, 2, COMPLETION.NORMAL_RETURN,
             [assignment(proposals[1], "origin-3")],
             [reference("return-batch-2", "solver-return-batch@v1")]),
     ]
-    bundle = V2.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle_v2(
         req, "COMPLETED", proposals, [], [], invocations,
-        V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     return req, bundle
 
 
 def main():
     req, bundle = base_bundle()
-    V2.validate_solver_proposal_bundle(bundle, req)
+    COMPLETION.validate_bundle_v2(bundle, req)
     accounting = bundle["body"]["proposal_accounting"]
     assert accounting[
         "adapter_declared_normal_return_presentations_observed"] == 3
@@ -99,7 +99,7 @@ def main():
         "invocation_ordinal"] = 3
     remint_invocation(broken["body"]["proposal_accounting"]["invocations"][1])
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     # Origin ownership is part of the exact invocation declaration, not merely
     # a set-level union of origin IDs.
@@ -113,11 +113,11 @@ def main():
     remint_invocation(first)
     remint_invocation(second)
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     # Invocation identity and reuse bind the exact request, not merely a route
     # label and an input-artifact list.
-    other_request = V1.build_solver_request(
+    other_request = COMPLETION.build_request(
         query_kind=req["body"]["query_kind"],
         target_profile="different-target@v1",
         presentation_profile=req["body"]["presentation_profile"],
@@ -127,15 +127,15 @@ def main():
         equivalence_profile=req["body"]["equivalence_profile"],
         source_mode=req["body"]["source_mode"])
     req_invocation = bundle["body"]["proposal_accounting"]["invocations"][0]
-    other_invocation = V2.build_invocation(
-        other_request, 1, V2.NORMAL_RETURN,
+    other_invocation = COMPLETION.build_invocation(
+        other_request, 1, COMPLETION.NORMAL_RETURN,
         req_invocation["observed_presentations"],
         req_invocation["return_batch_artifacts"])
     assert req_invocation["invocation_id"] != other_invocation["invocation_id"]
     broken = copy.deepcopy(bundle)
     broken["body"]["proposal_accounting"]["invocations"][0] = other_invocation
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     # Different artifact labels cannot split one exact byte presentation into
     # two purportedly distinct proposals.
@@ -151,14 +151,14 @@ def main():
             "verification_state": "NOT_YET_VERIFIED",
             "source_mode": "synthetic_regression",
         })
-    aliased_invocation = V2.build_invocation(
-        req, 1, V2.NORMAL_RETURN,
+    aliased_invocation = COMPLETION.build_invocation(
+        req, 1, COMPLETION.NORMAL_RETURN,
         [assignment(aliased_proposals[0], "alias-origin-a"),
          assignment(aliased_proposals[1], "alias-origin-b")],
         [reference("aliased-return-batch", "solver-return-batch@v1")])
-    reject(lambda: V2.build_solver_proposal_bundle(
+    reject(lambda: COMPLETION.build_bundle_v2(
         req, "COMPLETED", aliased_proposals, [], [], [aliased_invocation],
-        V2.raw_candidates_not_exposed()))
+        COMPLETION.raw_candidates_not_exposed()))
 
     wrong_profile = copy.deepcopy(bundle)
     proposal_row = wrong_profile["body"]["proposals"][0]
@@ -172,52 +172,52 @@ def main():
                     proposal_row["proposal_artifact"])
         remint_invocation(invocation)
     remint_bundle(wrong_profile)
-    reject(lambda: V2.validate_solver_proposal_bundle(wrong_profile, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(wrong_profile, req))
 
-    reject(lambda: V2.build_invocation(
-        req, 1, V2.NORMAL_RETURN, [], []))
+    reject(lambda: COMPLETION.build_invocation(
+        req, 1, COMPLETION.NORMAL_RETURN, [], []))
 
     broken = copy.deepcopy(bundle)
     row = broken["body"]["proposal_accounting"]["invocations"][0]
     row["observed_presentations"] = row["observed_presentations"][:1]
     remint_invocation(row)
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     broken = copy.deepcopy(bundle)
     row = broken["body"]["proposal_accounting"]["invocations"][1]
     row["observed_presentations"][0]["origin_id"] = "origin-extra"
     remint_invocation(row)
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     broken = copy.deepcopy(bundle)
     row = broken["body"]["proposal_accounting"]["invocations"][1]
     row["observed_presentations"][0]["origin_id"] = "origin-1"
     remint_invocation(row)
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(broken, req))
+    reject(lambda: COMPLETION.validate_bundle_v2(broken, req))
 
     stopped_request = request(query="find_one_presentation")
-    stopped_invocation = V2.build_invocation(
-        stopped_request, 1, V2.NO_NORMAL_RETURN, [], [])
-    stopped = V2.build_solver_proposal_bundle(
+    stopped_invocation = COMPLETION.build_invocation(
+        stopped_request, 1, COMPLETION.NO_NORMAL_RETURN, [], [])
+    stopped = COMPLETION.build_bundle_v2(
         stopped_request, "RESOURCE_STOPPED", [], [], [],
-        [stopped_invocation], V2.raw_candidates_not_exposed())
-    V2.validate_solver_proposal_bundle(stopped, stopped_request)
+        [stopped_invocation], COMPLETION.raw_candidates_not_exposed())
+    COMPLETION.validate_bundle_v2(stopped, stopped_request)
     broken = copy.deepcopy(stopped)
     broken["body"]["execution_outcome"] = "COMPLETED"
     remint_bundle(broken)
-    reject(lambda: V2.validate_solver_proposal_bundle(
+    reject(lambda: COMPLETION.validate_bundle_v2(
         broken, stopped_request))
 
-    empty_return = V2.build_solver_proposal_bundle(
+    empty_return = COMPLETION.build_bundle_v2(
         stopped_request, "COMPLETED", [], [], [],
-        [V2.build_invocation(
-            stopped_request, 1, V2.NORMAL_RETURN, [],
+        [COMPLETION.build_invocation(
+            stopped_request, 1, COMPLETION.NORMAL_RETURN, [],
             [reference("empty-return-batch", "solver-return-batch@v1")])],
-        V2.raw_candidates_not_exposed())
-    V2.validate_solver_proposal_bundle(empty_return, stopped_request)
+        COMPLETION.raw_candidates_not_exposed())
+    COMPLETION.validate_bundle_v2(empty_return, stopped_request)
     assert empty_return["body"]["certificate_candidates"] == []
     assert empty_return["body"]["search_exhaustion_authority"] is False
 
@@ -228,21 +228,21 @@ def main():
             "coverage-candidate", "coverage-candidate@v1", certificate_raw),
         "scientific_authority": False,
     }
-    with_coverage = V2.build_solver_proposal_bundle(
+    with_coverage = COMPLETION.build_bundle_v2(
         req, "COMPLETED", bundle["body"]["proposals"], [coverage], [],
         bundle["body"]["proposal_accounting"]["invocations"],
-        V2.raw_candidates_not_exposed())
-    V2.validate_solver_proposal_bundle(with_coverage, req)
-    normalized = V2.normalized_proposal_accounting(with_coverage, req)
-    assert normalized["raw_candidate_accounting_state"] == V2.RAW_NOT_EXPOSED
+        COMPLETION.raw_candidates_not_exposed())
+    COMPLETION.validate_bundle_v2(with_coverage, req)
+    normalized = COMPLETION.normalized_proposal_accounting(with_coverage, req)
+    assert normalized["raw_candidate_accounting_state"] == COMPLETION.RAW_NOT_EXPOSED
     assert normalized["c8_set_claim_authority"] is False
 
-    manifest_state = V2.raw_candidate_disposition_manifest_bound(
+    manifest_state = COMPLETION.raw_candidate_disposition_manifest_bound(
         reference("raw-disposition-manifest", "raw-disposition-manifest@v1"))
-    manifest_bundle = V2.build_solver_proposal_bundle(
+    manifest_bundle = COMPLETION.build_bundle_v2(
         req, "COMPLETED", bundle["body"]["proposals"], [], [],
         bundle["body"]["proposal_accounting"]["invocations"], manifest_state)
-    assert V2.normalized_proposal_accounting(
+    assert COMPLETION.normalized_proposal_accounting(
         manifest_bundle, req)["c8_set_claim_authority"] is False
 
     parameter = reference("a1-parameter", "symmetry-constructor-parameter@v1-candidate")
@@ -251,21 +251,21 @@ def main():
         query="complete_partial_presentation",
         route="a1-wzw-q6j-fr-constructor@v1",
         inputs=[parameter, ruleset])
-    a1_state = V2.raw_candidates_not_applicable_constructor(
+    a1_state = COMPLETION.raw_candidates_not_applicable_constructor(
         a1_request, [parameter], [ruleset])
-    a1_bundle = V2.build_solver_proposal_bundle(
+    a1_bundle = COMPLETION.build_bundle_v2(
         a1_request, "COMPLETED", [], [], [],
-        [V2.build_invocation(
-            a1_request, 1, V2.NORMAL_RETURN, [],
+        [COMPLETION.build_invocation(
+            a1_request, 1, COMPLETION.NORMAL_RETURN, [],
             [reference("a1-return-batch", "solver-return-batch@v1")])],
         a1_state)
-    V2.validate_solver_proposal_bundle(a1_bundle, a1_request)
+    COMPLETION.validate_bundle_v2(a1_bundle, a1_request)
     wrong = copy.deepcopy(a1_state)
     wrong["constructor_profile"] = "test-route@v1"
-    reject(lambda: V2.build_solver_proposal_bundle(
+    reject(lambda: COMPLETION.build_bundle_v2(
         a1_request, "COMPLETED", [], [], [],
-        [V2.build_invocation(
-            a1_request, 1, V2.NORMAL_RETURN, [],
+        [COMPLETION.build_invocation(
+            a1_request, 1, COMPLETION.NORMAL_RETURN, [],
             [reference("a1-return-batch", "solver-return-batch@v1")])],
         wrong))
 
@@ -274,10 +274,10 @@ def main():
     substituted_parameter["byte_count"] += 1
     substituted_parameter["sha256"] = "0" * 64
     substituted["constructor_parameter_artifacts"] = [substituted_parameter]
-    reject(lambda: V2.build_solver_proposal_bundle(
+    reject(lambda: COMPLETION.build_bundle_v2(
         a1_request, "COMPLETED", [], [], [],
-        [V2.build_invocation(
-            a1_request, 1, V2.NORMAL_RETURN, [],
+        [COMPLETION.build_invocation(
+            a1_request, 1, COMPLETION.NORMAL_RETURN, [],
             [reference("a1-return-batch", "solver-return-batch@v1")])],
         substituted))
 
@@ -287,45 +287,45 @@ def main():
         query="complete_partial_presentation",
         route="a1-wzw-q6j-fr-constructor@v1",
         inputs=[unrelated_parameter, unrelated_ruleset])
-    unrelated_state = V2.raw_candidates_not_applicable_constructor(
+    unrelated_state = COMPLETION.raw_candidates_not_applicable_constructor(
         unrelated_a1_request, [unrelated_parameter], [unrelated_ruleset])
-    reject(lambda: V2.build_solver_proposal_bundle(
+    reject(lambda: COMPLETION.build_bundle_v2(
         unrelated_a1_request, "COMPLETED", [], [], [],
-        [V2.build_invocation(
-            unrelated_a1_request, 1, V2.NORMAL_RETURN, [],
+        [COMPLETION.build_invocation(
+            unrelated_a1_request, 1, COMPLETION.NORMAL_RETURN, [],
             [reference("unrelated-return-batch", "solver-return-batch@v1")])],
         unrelated_state))
 
     # A self-consistent declared subset remains structurally representable, but
     # the generic layer explicitly has no D5 authority until returned-batch
     # artifacts are replayed by the registered producer-specific checker.
-    subset = V2.build_solver_proposal_bundle(
+    subset = COMPLETION.build_bundle_v2(
         req, "COMPLETED", [bundle["body"]["proposals"][0]], [], [],
         [bundle["body"]["proposal_accounting"]["invocations"][0]],
-        V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     assert subset["body"]["proposal_accounting"][
         "d5_lossless_accounting_authority"] is False
-    assert V2.normalized_proposal_accounting(
+    assert COMPLETION.normalized_proposal_accounting(
         subset, req)["d5_lossless_accounting_authority"] is False
 
-    v1_true = V1.build_solver_proposal_bundle(
-        req, "COMPLETED", [], [], [], 0, 0, True)
-    v1_false = V1.build_solver_proposal_bundle(
-        req, "COMPLETED", [], [], [], 0, 0, False)
-    assert V2.normalized_proposal_accounting(
+    v1_true = COMPLETION.build_bundle(
+        req, "COMPLETED", [], 0, 0, True)
+    v1_false = COMPLETION.build_bundle(
+        req, "COMPLETED", [], 0, 0, False)
+    assert COMPLETION.normalized_proposal_accounting(
         v1_true, req)["raw_candidate_accounting_state"] == (
-            V2.LEGACY_V1_OPAQUE_TRUE)
-    assert V2.normalized_proposal_accounting(
+            COMPLETION.LEGACY_V1_OPAQUE_TRUE)
+    assert COMPLETION.normalized_proposal_accounting(
         v1_false, req)["raw_candidate_accounting_state"] == (
-            V2.LEGACY_V1_OPAQUE_FALSE)
-    assert V2.normalized_proposal_accounting(
+            COMPLETION.LEGACY_V1_OPAQUE_FALSE)
+    assert COMPLETION.normalized_proposal_accounting(
         v1_true, req)["batch_boundary_state"] == "NOT_EXPRESSED_IN_V1"
-    assert V2.normalized_proposal_accounting(
+    assert COMPLETION.normalized_proposal_accounting(
         v1_true, req)[
             "adapter_declared_normal_return_presentations_observed"] is None
-    assert V2.normalized_proposal_accounting(
+    assert COMPLETION.normalized_proposal_accounting(
         v1_true, req)["legacy_complete_presentations_materialized"] == 0
-    assert V2.normalized_proposal_accounting(
+    assert COMPLETION.normalized_proposal_accounting(
         v1_true, req)["c8_set_claim_authority"] is False
 
     print("solver_verifier_proposal_bundle_v2_test: all controls pass")

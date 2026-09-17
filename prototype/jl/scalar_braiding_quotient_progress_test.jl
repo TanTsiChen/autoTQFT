@@ -1,10 +1,12 @@
 #!/usr/bin/env julia
 
 using Test
-using SHA
 import Nemo
 
-include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
+include(joinpath(@__DIR__, "scientific_scalar_quotient_driver.jl"))
+module Proposal
+    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
+end
 
 @testset "scalar braided quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
@@ -29,12 +31,16 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
             classified["membership_witnesses"]; progress=progress)
 
     baseline = replay()
-    baseline_raw =
-        ScientificExactVerifierProgress.CanonicalIdentity.canonical_bytes(
-            baseline)
-    @test bytes2hex(sha256(baseline_raw)) ==
-        "3665dce188eeed149ae96c1fce646f24bfffb15a07db4990227df152dace2678"
-    @test length(baseline_raw) == 208
+    # Compare the whole mathematical result, not an opaque historical digest.
+    @test baseline == Dict(
+        "replayed" => true,
+        "checks" => Dict(
+            "complete_joint_key_universe" => true,
+            "binding_gauge_classes" => true,
+            "binding_edge_cardinality" => true,
+            "edge_partition_exhaustive" => true,
+            "all_memberships_exact" => true,
+            "binding_orbits" => true))
     events = Any[]
     observed = replay(event -> push!(events, event))
     broken_calls = Ref(0)
@@ -106,8 +112,8 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
             "route" => "exact_joint_aut_gauge_orbits",
             "membership_witnesses" => classified["membership_witnesses"])
         body = Dict{String,Any}(
-            "authority" => CANDIDATE_AUTHORITY,
-            "quotient_ruleset" => RULESET,
+            "authority" => BRAIDING.authority,
+            "quotient_ruleset" => BRAIDING.ruleset,
             "scientific_verdict" => "NONE",
             "solution_family_exhaustion_authority" => false,
             "exact_equivalence_authority" => false,
@@ -119,7 +125,7 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
             "pair_bindings" => [Dict("pair_index" => 1)],
             "quotient_claim" => claim)
         candidate = Dict{String,Any}(
-            "schema" => CANDIDATE_SCHEMA,
+            "schema" => BRAIDING.candidate_schema,
             "canonicalizer" => "autotqft-exact-json@v1",
             "digest_algorithm" => "sha256",
             "candidate_id" => "focused-progress-candidate",
@@ -133,6 +139,11 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
             candidate_path, pair_root;
             progress=event -> push!(driver_events, event))
         @test full["outcome"] == "PROVED"
+        @test full["schema"] == BRAIDING.schema
+        @test full["scope"] == BRAIDING.scope
+        @test all(full[field] === false for field in BRAIDING.unrecomputed)
+        @test_throws ErrorException _strict_candidate(
+            FUSION, candidate_path)
         pair_events = [
             event for event in driver_events
             if event.phase == "PAIR_RECONSTRUCTION"]
@@ -140,8 +151,40 @@ include(joinpath(@__DIR__, "scientific_scalar_braiding_quotient_driver.jl"))
         @test last(pair_events).state == "RETURNED"
         @test all(event.total == 1 for event in pair_events)
         replay_quotient(
-            candidate_path, pair_root; progress=_progress_callback())
+            candidate_path, pair_root; progress=_progress_callback(BRAIDING))
+        proposed = Proposal.propose("braiding",nothing,pair_root,1)
+        @test proposed["quotient_claim"] == merge(claim,Dict(
+            "certified"=>true,"equivalence"=>BRAIDING.ruleset,
+            "gauge_action_ruleset"=>GaugeClasses.JOINT_GAUGE_RULESET))
+        @test proposed["scientific_verdict"] == "NONE"
+        @test all(proposed[k] === false for k in (
+            "exact_equivalence_authority","global_quotient_authority",
+            "category_identity_authority","writer_authority","product_authority"))
+        second_path = joinpath(pair_root,"pair-000002.json")
+        other = deepcopy(spec)
+        other["R"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in rkeys)
+        open(io->JSON.print(io,other),second_path,"w")
+        full_family = Proposal.propose("braiding",nothing,pair_root,2)
+        @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+        candidate["body"]["pair_bindings"] = [Dict("pair_index"=>i) for i in 1:2]
+        candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(candidate_path,pair_root)["outcome"] == "PROVED"
+        pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
+        open(io->JSON.print(io,candidate),candidate_path,"w")
+        @test replay_quotient(candidate_path,pair_root)["outcome"] != "PROVED"
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,1)
+        empty!(other["R"])
+        open(io->JSON.print(io,other),second_path,"w")
+        @test Proposal.propose("braiding",nothing,pair_root,2)["execution_outcome"] == "UNRESOLVED"
+        open(io->JSON.print(io,spec),second_path,"w")
+        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,2)
     end
 end
+
+@test_throws ErrorException main(String[])
+@test_throws ErrorException main(["unknown", "candidate", "pairs", "runtime", "output"])
+@test_throws ErrorException main(["fusion", "candidate", "pairs", "runtime", "output"])
+@test_throws ErrorException main(["braiding", "domain", "candidate", "pairs", "runtime", "output"])
 
 println("scalar_braiding_quotient_progress_test: PASS")

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "autotqft:algorithm-proposal@v1",
  "title": "algorithm-proposal@v1 -- advisory proposal for an operational theory wall",
- "description": "Documenting schema. The authoritative semantic validator is prototype/algorithm_contracts.py. An accepted document is a well-formed experiment proposal, never a proof, scientific verdict, verifier mutation, or completeness claim.",
+ "description": "Historical documenting schema for the retired advisory scheduler. Semantic validation uses the producing revision's algorithm_contracts.py, not this schema alone. An accepted document is a well-formed experiment proposal, never a proof, scientific verdict, verifier mutation, or completeness claim.",
  "type": "object",
  "required": [
   "schema",

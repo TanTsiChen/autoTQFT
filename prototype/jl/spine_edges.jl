@@ -19,7 +19,7 @@
 #
 # Usage: julia --project=<env> spine_edges.jl [ring ...]      (default: every ring with spines)
 # Env: KB_DIR, RESULTS_JSONL. Rows are legacy migration evidence only;
-# kb_spine.py public edge mutation is compatibility-only and refuses writes.
+# The legacy Python edge writer is retired; these rows do not mutate the KB.
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 import .Spine
 import .Spine: Solve, GaugeClasses

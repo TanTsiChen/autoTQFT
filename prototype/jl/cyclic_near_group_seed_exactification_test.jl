@@ -69,6 +69,38 @@ end
     @test reconstructed.b == primary.b
     @test reconstructed.invariants == primary
     @test reconstructed.recognition_parameters == [(8, 64), (8, 64)]
+    # Exercise Nemo's actual found=false path, not just a mocked rejection.
+    miss = try
+        recognize_b_approximation(branch, exact_approximation;
+            precision_bits=512, enclosure_radius=big"1e-120",
+            recognition_schedule=[(1, 1)])
+    catch error
+        error
+    end
+    @test miss isa SeedExactificationRejected
+    @test miss.reason == :RECOGNITION_MISS
+    for failure in (ErrorException("injected backend failure"),
+                    ArgumentError("invalid backend input"), InterruptException())
+        caught = try
+            recognize_b_approximation(branch, exact_approximation;
+                recognizer=(_args...) -> throw(failure))
+        catch error
+            error
+        end
+        @test caught === failure
+    end
+    recognition_events = Any[]
+    recognized = recognize_b_approximation(branch, exact_approximation;
+        precision_bits=512, enclosure_radius=big"1e-120",
+        recognition_schedule=[(4, 32), (8, 64)],
+        progress=event -> push!(recognition_events, event))
+    @test recognized.b == reconstructed.b
+    @test recognized.recognition_parameters == reconstructed.recognition_parameters
+    @test recognized.enclosure_radius == reconstructed.enclosure_radius
+    @test !hasproperty(recognized, :invariants)
+    @test all(event.phase == "CYCLIC_NEAR_GROUP_ALGEBRAIC_RECOGNITION"
+        for event in recognition_events)
+    @test last(recognition_events).state == "RETURNED"
     @test first(reconstruction_progress).state == "STARTED"
     @test last(reconstruction_progress).state == "RETURNED"
     @test all(
@@ -84,6 +116,10 @@ end
     @test first(exact_residual_progress).total == 19
     @test last(exact_residual_progress).state == "RETURNED"
     @test last(exact_residual_progress).completed == 19
+    @test findfirst(event -> event.phase == "CYCLIC_NEAR_GROUP_ALGEBRAIC_RECOGNITION" &&
+        event.state == "RETURNED", reconstruction_progress) <
+        findfirst(event -> event.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS",
+            reconstruction_progress)
 
     perturbed = copy(exact_approximation)
     perturbed[2] += Complex{BigFloat}(big"2e-3", big"-1e-3")
@@ -117,11 +153,26 @@ end
 
     wrong = copy(exact_approximation)
     wrong[2] = Complex{BigFloat}(0, 0)
+    untrusted = recognize_b_approximation(branch, wrong;
+        precision_bits=512, enclosure_radius=big"1e-120",
+        recognition_schedule=[(4, 32), (8, 64)])
+    @test iszero(untrusted.b[2])
+    @test any(!iszero(row.residual) for row in b_equation_residuals(branch, untrusted.b))
+    @test_throws ErrorException complete_invariants(branch, untrusted.b)
     @test_throws SeedExactificationRejected exactify_b_approximation(
         branch, wrong;
         precision_bits=512,
         enclosure_radius=big"1e-120",
         recognition_schedule=[(4, 32), (8, 64)])
+    invalid_exact = try
+        exactify_b_approximation(branch, wrong;
+            precision_bits=512, enclosure_radius=big"1e-120",
+            recognition_schedule=[(4, 32), (8, 64)])
+    catch error
+        error
+    end
+    @test invalid_exact isa SeedExactificationRejected
+    @test invalid_exact.reason == :EXACT_SOURCE_REJECTED
     irrelevant_b_zero = copy(exact_approximation)
     irrelevant_b_zero[1] = Complex{BigFloat}(19, -7)
     @test exactify_b_approximation(
@@ -357,6 +408,16 @@ end
     z14_linear_seed = cyclic_phase_b_seed(
         z14_linear_branch, z14_turns;
         self_inverse_sign=1, precision_bits=256)
+    z14_fixed_phase = refine_cyclic_phase_seed(
+        z14_linear_branch, z14_turns;
+        self_inverse_sign=1,
+        precision_bits=256,
+        target_bits=72,
+        maximum_iterations=80,
+        maximum_residual_evaluations=4_500)
+    @test z14_fixed_phase.status == :CONVERGED
+    @test z14_fixed_phase.maximum_residual <= ldexp(big"1.0", -72)
+    @test z14_fixed_phase.residual_evaluations < 250
     z14_linear_progress = Any[]
     z14_linear = refine_linear_b_seed(
         z14_linear_branch, z14_linear_seed;

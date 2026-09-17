@@ -1,20 +1,17 @@
 """Focused controls for parent-dependent one-R-child verification."""
 
 import copy
-import hashlib
 import os
 import pickle
 
-import canonical_identity as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.evidence import exact_json as CI
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_frozen_family as FAMILY
-import solver_verifier_object_executor as OBJECT
+import solver_verifier_solution_domain as DOMAIN
+from autotqft.verification import closed_object as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE_BRAIDED_CHILD_KERNEL_SHA256 = (
-    "c9cd451c8ab69d063dca972a7e20061a23a8b75438f4a1adc5ff82bdc18d05a0")
 
 
 def rejects(action, label):
@@ -44,7 +41,7 @@ def _exercise_progress_transport():
 
     try:
         CHILD.subprocess.run = fake_run
-        kernel = CHILD._run_kernel(
+        kernel = CHILD._run_child_kernel(
             b"{}", b"{}", b"{}", {},
             implementation_snapshot={
                 relative: b"source"
@@ -61,10 +58,46 @@ def _exercise_progress_transport():
     assert observed["kwargs"]["stdout"] is CHILD.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
+    assert observed["argv"][-6] == "child"
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
         CHILD._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
         CHILD._JULIA_SNAPSHOT_FILES)
+
+
+def _assembly_roundtrip(parent, execution):
+    """Whole dependent results reopen and assemble without another kernel."""
+    body = execution.receipt["body"]
+    raw = lambda ref: execution.artifact_bytes(ref["artifact_id"])
+    implementation_raw = raw(body["implementation"])
+    implementation = CI.loads_exact_json(implementation_raw.decode("utf-8"))
+    kernel_ref = next(ref for row in body["execution_trace"]
+                      for ref in row["evidence_artifacts"]
+                      if ref["artifact_schema"] == CHILD.CHILD_KERNEL_SCHEMA)
+    arguments = dict(
+        runtime=(body["runtime_contract"], raw(body["runtime_contract"])),
+        implementation=(implementation, implementation_raw,
+                        body["implementation"], body["component_closure"],
+                        {row["logical_name"]: raw(row["artifact"])
+                         for row in implementation["body"]["components"]}),
+        verification_route_profile=body["verification_route_profile"],
+        fresh_process=body["fresh_process"])
+    parent_state = CHILD.validate_fusion_parent(parent)
+    subject = body["subject"], raw(body["subject"])
+    kernel = CI.loads_exact_json(raw(kernel_ref).decode("utf-8"))
+    rebuild = lambda **changes: CHILD.BraidedChildExecution.from_validated_kernel(
+        parent, parent_state, subject, kernel, **(arguments | changes))
+    rebuilt = rebuild()
+    assert rebuilt.artifact_ids == execution.artifact_ids
+    assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key)
+               for key in execution.artifact_ids)
+    rejects(lambda: rebuild(runtime=(body["runtime_contract"], b"{}")),
+            "changed runtime evidence in assembly")
+    rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))),
+            "repeated batch evidence identity")
+    rejects(lambda: rebuild(batch_evidence=(
+        CONTRACT.artifact_reference("assembly-batch", "test-batch@v1", b"{}"),
+        b"changed")), "batch evidence bytes outside their reference")
 
 
 def main():
@@ -132,25 +165,33 @@ def main():
         "evidence_artifacts"][0]
     kernel_raw = execution.artifact_bytes(
         kernel_reference["artifact_id"])
-    assert hashlib.sha256(kernel_raw).hexdigest() == (
-        BASE_BRAIDED_CHILD_KERNEL_SHA256)
     kernel = CI.loads_exact_json(
         kernel_raw.decode("utf-8"))
-    assert kernel["outcome"] == "PROVED"
-    assert kernel["parent_fusion_receipt_consumed"] is True
-    assert kernel["fusion_validity_recomputed"] is False
-    assert kernel["braided_child_predicate_evaluated"] is True
-    assert kernel["solver_invoked"] is False
-    assert kernel["solution_family_exhaustion_computed"] is False
-    assert kernel["global_quotient_computed"] is False
+    assert kernel == {
+        "schema": CHILD.CHILD_KERNEL_SCHEMA, "scope": CHILD.CHILD_KERNEL_SCOPE,
+        "outcome": "PROVED", "indexing": "scalar@v1",
+        "detail": "both hexagon equations hold",
+        "contract": {"outcome": "PROVED", "detail":
+            "exact parent receipt and complete parent/child spec@v3 bytes loaded"},
+        "parent_binding": {"outcome": "PROVED", "detail":
+            "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
+        "braided": {"outcome": "PROVED", "detail": "both hexagon equations hold"},
+        "parent_fusion_receipt_consumed": True,
+        "braided_child_predicate_evaluated": True,
+        **{field: False for field in (
+            "fusion_validity_recomputed", "unknown_coordinates_selected", "solver_invoked",
+            "heuristic_pruning_used", "solution_family_exhaustion_computed",
+            "equivalence_computed", "global_quotient_computed",
+            "category_identity_computed", "writer_invoked")},
+    }
 
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "braided-fusion-category-validity@v1", [{
             "subject_reference": braided_reference,
             "subject_bytes": braided_raw,
             "receipt": receipt,
         }])
-    resolved_family = FAMILY.resolve_frozen_parent_family(
+    resolved_family = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={
             braided_reference["artifact_id"]: braided_raw},
@@ -193,6 +234,9 @@ def main():
     ] == [
         "parent_receipt_contract", "parent_nf_binding",
         "braided_coherence"]
+
+    for result in (execution, changed_f_execution, bad_r_execution):
+        _assembly_roundtrip(parent, result)
 
     rejects(
         lambda: CHILD.execute_braided_child_presentation(

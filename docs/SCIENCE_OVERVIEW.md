@@ -1,8 +1,63 @@
 # Scientific overview
 
-autoTQFT studies exact discovery, verification, and classification of fusion
-and braided fusion categories, followed by typed TQFT and realization questions
-only when the categorical input supports them.
+autoTQFT aims to automate propose-and-verify research for topological phases.
+Category proposal/search and exact verification supply fixed targets for
+model proposal, with general lattice models as the development mainline.
+Verifiable finite-size numerical characterization then assesses whether a
+candidate supports the intended TQFT or another legitimate TQFT at low energy,
+excludes a stated realization claim, or leaves the interpretation unresolved.
+Evidence feeds subsequent proposals and tests.
+
+The eventual knowledge base must connect this chain to physical experiments:
+export conditional predictions and feasible measurement routes, and retain
+experimental support, counterevidence, and unresolved interpretations. Real
+materials and quantum simulators require different model-to-system evidence;
+their results cannot be merged into an undifferentiated realization claim.
+
+The central physical question is: given a verified category and the structures
+that specify its intended TQFT, which microscopic models can realize that
+theory at low energies, under which physical constraints, and what evidence
+supports or excludes each proposed realization? Automation must preserve the
+possibility that a construction is unavailable, a candidate fails, or the
+accessible data cannot distinguish the remaining hypotheses.
+
+This supports several distinct scientific outputs:
+
+- complete verified categories, typed TQFT presentations, and scoped identity
+  or classification results;
+- physical candidates and checked construction claims, including new or
+  simpler realizations and independent constructions of a previously studied
+  target;
+- reproducible observations and scoped realization assessments, including
+  affirmative evidence, counterevidence, and unresolved alternatives;
+- parameter-region and mechanism-validity knowledge, with assumptions and
+  untested regions visible;
+- experiment-facing predictions, measurement requirements, and scoped links
+  between theoretical data, numerical studies, and actual measurements; and
+- measured search performance and realization coverage for declared target
+  and route sets, retaining unsuccessful attempts and informative exclusions.
+
+A new model for a known phase, a new category, a solvable model, and improved
+evidence for a known candidate are different achievements. The knowledge base
+preserves their relations and histories; none is inferred from a generic
+success flag. Global classification and universal decidability of physical
+realization are not prerequisites or promises of this research loop.
+
+The current end-to-end design can use known verified categories, including a
+small development collection derived from explicit external inputs. Complete
+supplied category data, or outputs of applicable known constructions, cross
+the required exact verification boundary. Source-data self-consistency alone
+does not establish a category. Discovering an unknown category, completing a
+high-rank search, or closing an external database is not required to exercise
+category input, lattice proposal, numerical assessment, and feedback.
+
+Preserve external origin, useful construction lineage, available structural
+data, and graded realization seeds for downstream model proposal. This target
+collection is separate from source-blind production benchmarks and is not a
+claim of internally discovered categories or a public database release.
+Identity deduplication must not erase scientifically distinct sources of
+guidance. The [scientific audit](reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md)
+records the mathematical, source-data, and implementation boundaries.
 
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
@@ -34,7 +89,7 @@ coherence.
 The maintained type boundaries are specified in
 [Theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md).
 
-## Discovery proposition
+## Category discovery proposition
 
 The active scientific loop is:
 
@@ -92,6 +147,10 @@ An LLM is expected to be most useful for compact parameters, structured
 ansätze, decompositions, or heuristics. It does not remove the need to compute
 complete `F/R`. Its allocation is learned from terminal verified and distinct
 identity yield, cost, and failure classes; no permanent percentage is assumed.
+Before assigning model slots, measure the deterministic orbit and cheap-
+invariant floor. A finite family whose deterministic arm already saturates the
+slot-level identity-yield ceiling is a control, not an informative LLM
+proposal question.
 
 GAP is useful for finite groups, characters, cohomology, orbits, and
 representations. It is not assumed to replace a generic symbolic pentagon
@@ -168,10 +227,94 @@ produce a typed TQFT presentation. A realization target then states which
 topological data, symmetry action, anomaly, boundary/defect content, and
 observable conventions a Hamiltonian is intended to reproduce.
 
-Numerical studies retain raw data, finite-size assumptions, analysis choices,
-uncertainty, and competing interpretations. They may support, disfavor, or
-leave a realization proposition inconclusive; they do not inherit the
-epistemic status of exact category verification.
+General lattice models are the primary realization and framework design
+route. Coupled-wire constructions, continuum many-body models including
+fractional quantum Hall candidates, and topological action presentations
+remain complementary scientific outputs. They may yield independently useful
+results and inform lattice proposals; producing a lattice counterpart is not
+a prerequisite for retaining their own scoped claims.
+
+Distinguish a continuum many-body Hamiltonian whose IR is under investigation
+from a topological action that presents the proposed IR theory. A wire or
+continuum model needs evidence appropriate to its physical realization claim;
+an action presentation needs a checked relation to its typed TQFT. Neither
+inherits evidence for an associated lattice model without a justified bridge.
+The early designs retained these construction and presentation streams in
+[ADR 0004, Sections 3--5](decisions/0004-tqft-boundary-and-realizations.md)
+and [ADR 0005, Sections 1 and 4](decisions/0005-realization-production-topology.md).
+Their historical staging does not set the current execution order.
+
+One realization study binds that fixed target, an explicit Hamiltonian or
+family, microscopic constraints, parameter and finite-system scope, testable
+predictions, and competing explanations. It can start from a suitable target
+without waiting for category classification or external comparison to finish.
+A parameter point is a valid initial question; stability over a region is a
+separate stronger proposition.
+
+The relation is many-to-many: one target can have several physical realizations,
+one Hamiltonian family can support different phase hypotheses in different
+regions, and several mechanisms can explain aspects of the same model. A model
+family therefore has no single authoritative category label. Category and
+symmetry search remain complementary mathematical coordinates; construction
+routes and numerical methods are separate choices within the physical study.
+
+Model specification, implementation conformance, numerical solution,
+observable extraction, and physical interpretation have distinct verification
+obligations. Numerical studies retain raw data, finite-size assumptions,
+analysis choices, uncertainty, and competing interpretations. Their
+conclusions do not inherit the epistemic status of exact category verification.
+Finite-size deviations are interpreted under the predictions' applicability
+conditions, rather than requiring an arbitrary cluster to equal a TQFT.
+
+Target information and theoretical mechanisms can guide proposal and study
+design. They must not substitute expected features for measured ones or
+repair unfavorable observations. Preserve adaptive selection history and
+separate exploratory feedback from confirmation. A model can be characterized
+without a target, and a mechanism can fail while the model remains viable.
+
+Numerical verification is staged by computational cost: definition and
+applicability checks, calibrated small-system screens, then selected more
+expensive computations addressing unresolved questions. The actual order
+depends on model, method, and resources. Screening success does not establish
+the full realization claim; budget-based deferral does not refute it. The
+contract must support this progression without making every expensive
+observation mandatory for every candidate.
+
+Evidence distinguishes support direction, identification within the tested
+hypotheses, robustness to analysis choices, and data adequacy. Supporting a
+different legitimate TQFT is a scientific output: it requires affirmative
+evidence for that interpretation, not merely a mismatch with the intended
+target. A best match in a finite collection need not be an adequate match or
+a unique identification. Missing data, unresolved alternatives, gapless or
+symmetry-breaking explanations, and operational failures remain explicit.
+Evidence for a topological sector coexisting with gapless modes is narrower
+than evidence that a pure TQFT describes the entire low-energy theory.
+
+Known constructions and generic-model search are complementary methods.
+Construction anchors, few-body and local-space simplification, comparisons
+between independent realizations, and tests of mechanism-guided versus direct
+proposal are retained research questions. Experimental platforms are declared
+restrictions of selected studies. Connecting theory, numerics, and experiment
+is a confirmed knowledge-base objective; an experimentally implemented model
+is not required for every lattice study. Distinguish the physical system, the
+actual preparation/control/readout, and the proposition tested. Preparing a
+state, simulating dynamics, measuring a response, and testing a Hamiltonian's
+low-energy phase are different achievements, including on the same device.
+
+Real-material studies will need their own material-to-effective-model
+evidence. A later version may connect DFT with strong-correlation numerical
+methods for that purpose; designing or implementing that chain is outside the
+current version. Quantum-simulator studies instead need a checked relation
+between the intended model or operation and the implemented controls and
+measurements. Analog, digital, and combined implementations do not by
+themselves specify which scientific claim was tested. The
+[experimental knowledge requirements](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
+preserve these distinct paths without enlarging the physical lattice contract.
+
+The [realization design](design/realization-protocol.md) develops these
+requirements while leaving concrete protocols and interfaces for incremental
+confirmation. Current sequencing, including ED before DMRG, belongs in the
+[roadmap](ROADMAP.md).
 
 ## Scientific nonclaims
 

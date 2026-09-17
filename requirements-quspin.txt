@@ -1,0 +1,7 @@
+# Optional independent operator/measurement qualification, never a live ED dependency.
+-r requirements.txt
+-r requirements-numerical.txt
+quspin==1.0.1
+quspin-extensions==0.1.8
+parallel-sparse-tools==0.2.5
+threadpoolctl==3.6.0

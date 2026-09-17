@@ -71,6 +71,12 @@ A maintained document should make these points clear near the beginning:
 Use headings that describe concepts, not dates. Put detailed dated outcomes in
 a report. Prefer a link over copying a paragraph from another current owner.
 
+## Language
+
+Write repository-authored code, comments, docstrings, documentation, and other
+development text in English. Conversation between collaborators may use any
+language. Preserve external scientific source material in its original form.
+
 ## Scientific writing rules
 
 - State the exact object and denominator being discussed.

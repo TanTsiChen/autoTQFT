@@ -4,7 +4,7 @@ import copy
 import os
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_union_selector as SELECTOR
 import source_universe as SOURCE
 

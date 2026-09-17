@@ -1,27 +1,29 @@
 """Negative / rejection testing of the verifier (dimension 4): systematically PERTURB known-good
 objects so a defining equation is broken, and assert the verifier REJECTS (never PROVED).  A
-perturbation that sneaks through as PROVED is a false-negative -- a hole in a checker -- which
+perturbation that sneaks through as PROVED is a false acceptance -- a hole in a checker -- which
 positive fixtures can never reveal.
 
 Perturbations (each breaks one axiom at one symbol; scaling by 2 is a non-phase change that cannot
 be a gauge/relabelling and reliably violates the polynomial constraints):
   F-symbol x2  -> verify_fusion_category must DISPROVE (pentagon broken)
-  R-symbol x2  -> verify_braided must DISPROVE          (hexagon broken)
+  R-symbol x2  -> check_braided must DISPROVE          (hexagon broken)
   N-coeff  +1  -> verify_based_ring must DISPROVE        (associativity / Frobenius broken)
 
 We accept any non-PROVED verdict (DISPROVED / INPUT_*) as a correct rejection; only a PROVED on a
 broken input is a finding.  (Scaling by 2 is chosen precisely because a phase change could land on
 another valid solution -- a magnitude change breaks the equations outright.)
 """
+import argparse
 import copy
 import json
 import os
+from itertools import product
 
 import sympy
 
-import verify_based_ring as BR
-import verify_fusion_category as FC
-import verify_braided as BRD
+from autotqft.verification import based_ring as BR
+import atlas_n_based_ring_independent as INDEPENDENT_N
+from autotqft.verification import scalar as FC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GOOD = ["semion", "fibonacci", "ising", "toric_code"]
@@ -34,6 +36,26 @@ def _load(name):
 
 def _x2(v):
     return str(sympy.simplify(2 * sympy.sympify(v)))
+
+
+def _support_controls(spec):
+    """Omitted hexagons are formal zero polynomials, not numerical cancellations."""
+    labels, _unit, Nc, _F = FC.fusion_data(spec)
+    for order in (labels, list(reversed(labels))):
+        products, right_inputs = FC._fusion_supports(order, Nc)
+        for a, b in product(order, repeat=2):
+            assert products[a, b] == tuple(c for c in order if Nc(a, b, c))
+            assert right_inputs[a, b] == tuple(c for c in order if Nc(a, c, b))
+    def support(a, b, c, d, e, f):
+        return Nc(a,b,e) and Nc(e,c,d) and Nc(b,c,f) and Nc(a,f,d)
+    assert all(Nc(a,b,c) == Nc(b,a,c) for a,b,c in product(labels, repeat=3))
+    for a,b,c,d,e,g in product(labels, repeat=6):
+        if not (Nc(e,b,d) and Nc(a,g,d)) or (Nc(c,a,e) and Nc(c,b,g)):
+            continue
+        # The same support applies to both R and inverse-R orientations.
+        assert not (Nc(c,a,e) and support(a,c,b,d,e,g) and Nc(c,b,g))
+        assert all(not (support(c,a,b,d,e,f) and support(a,b,c,d,f,g)
+                        and Nc(c,f,d)) for f in labels)
 
 
 def perturbations(spec):
@@ -57,39 +79,36 @@ def perturbations(spec):
         yield ("N[%s,%s->%s]+1" % (fc["a"], fc["b"], fc["c"]), "based_ring", s)
 
 
-_LEVEL = {"based_ring": BR, "fusion_category": FC, "braided": BRD}
-
-
-def _is_associative(spec):
-    """Independent associativity check on the (possibly perturbed) fusion tensor -- so an N-
-    perturbation that happens to land on ANOTHER valid fusion ring (e.g. tau^2=1+2tau) is not
-    mistaken for a checker hole."""
+def _is_based_ring(spec):
+    """Check every based-ring axiom with the existing independent dense oracle."""
     labels = spec["basis_labels"]
-    N = {}
-    for fc in spec["fusion_coefficients"]:
-        N[(fc["a"], fc["b"], fc["c"])] = fc["n"]
-
-    def Nc(a, b, c):
-        return N.get((a, b, c), 0)
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
-                    lhs = sum(Nc(a, b, e) * Nc(e, c, d) for e in labels)
-                    rhs = sum(Nc(b, c, e) * Nc(a, e, d) for e in labels)
-                    if lhs != rhs:
-                        return False
-    return True
+    coefficients = {(row["a"], row["b"], row["c"]): row["n"]
+                    for row in spec["fusion_coefficients"]}
+    logical = {
+        "schema": "atlas-n-logical-coordinate-presentation@v2",
+        "artifact_profile": "n_coordinates", "basis_labels": labels,
+        "unit_label": spec["unit_label"],
+        "dual_labels": [spec["dual"][a] for a in labels],
+        "coordinate_order": "basis-label-order-a-major-b-middle-c-minor@v1",
+        "fusion_convention": "N_ab^c=dim_Hom(c,a_tensor_b)@v1",
+        "value_language": "nonnegative-arbitrary-precision-integers@v1",
+        "coefficients": [coefficients.get((a,b,c),0) for a in labels for b in labels for c in labels],
+    }
+    return INDEPENDENT_N.replay(logical)["outcome"] == "PROVED"
 
 
 def test_object(name):
     spec = _load(name)
+    _support_controls(spec)
+    assert FC.check_braided(spec)["outcome"] == "PROVED"
     results = []
     for label, level, broken in perturbations(spec):
-        out = _LEVEL[level].check(broken)["outcome"]
-        # an N-perturbation that stays associative is a VALID alternative ring, not a broken input;
+        check = {"based_ring": BR.check, "fusion_category": FC.check,
+                 "braided": FC.check_braided}[level]
+        out = check(broken)["outcome"]
+        # an N-perturbation satisfying every based-ring axiom is a valid alternative;
         # PROVED there is correct, not a hole.
-        valid_alt = level == "based_ring" and out == "PROVED" and _is_associative(broken)
+        valid_alt = level == "based_ring" and out == "PROVED" and _is_based_ring(broken)
         rejected = out != "PROVED"
         results.append({"perturbation": label, "level": level, "outcome": out,
                         "rejected": rejected, "valid_alternative": valid_alt})
@@ -99,7 +118,10 @@ def test_object(name):
             "valid_alternatives": valid_alts, "sneak_through": sneak, "results": results}
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", help="Optional new diagnostic JSON file; never overwrite an existing report.")
+    args = parser.parse_args(argv)
     reports = [test_object(n) for n in GOOD]
     print("Negative / rejection tests (break one equation, expect the verifier to REJECT):")
     total, total_rej, sneaks = 0, 0, []
@@ -112,9 +134,14 @@ if __name__ == "__main__":
         for s in r["sneak_through"]:
             sneaks.append((r["object"], s))
             print("     SNEAK-THROUGH (PROVED on broken input!): %s [%s]" % (s["perturbation"], s["level"]))
-    out = os.path.join(_HERE, "fixtures", "negative_report.json")
-    with open(out, "w") as fh:
-        json.dump({"schema": "NegativeReport@v0", "reports": reports}, fh, indent=2)
+    if args.output:
+        with open(args.output, "x", encoding="utf-8") as fh:
+            json.dump({"schema": "NegativeReport@v0", "reports": reports}, fh, indent=2)
     print("\n%s (%d perturbations, %d correctly rejected, %d sneak-through)"
           % ("ALL BROKEN INPUTS REJECTED" if not sneaks else "SNEAK-THROUGHS PRESENT (checker holes)",
              total, total_rej, len(sneaks)))
+    return 1 if sneaks else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "symmetry-pointed-quadratic-form-z2-z4-parameter@v1-candidate",
+  "title": "Bounded Z2 x Z4 pointed braided quadratic-form parameter",
+  "type": "object",
+  "required": [
+    "schema",
+    "parameter_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symmetry-pointed-quadratic-form-z2-z4-parameter@v1-candidate"
+    },
+    "parameter_id": {
+      "type": "string",
+      "pattern": "^symmetry-pointed-quadratic-form-z2-z4-parameter-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "stratum_id",
+        "family",
+        "group_decomposition",
+        "coordinate_order",
+        "point_ordinal",
+        "parameter_code",
+        "p_parameters",
+        "q01_parameter",
+        "requested_output",
+        "scientific_verdict",
+        "authorities"
+      ],
+      "properties": {
+        "authority": {
+          "const": "untrusted_symmetry_parameter_only_no_verdict_no_writer"
+        },
+        "stratum_id": {
+          "type": "string",
+          "pattern": "^symmetry-pointed-quadratic-form-z2-z4-stratum-sha256-[0-9a-f]{64}$"
+        },
+        "family": {
+          "const": "pointed-braided-z2-z4-abelian-quadratic-form@v1"
+        },
+        "group_decomposition": {
+          "const": ["Z/2", "Z/4"]
+        },
+        "coordinate_order": {
+          "const": ["e1", "e2"]
+        },
+        "point_ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "parameter_code": {
+          "type": "string",
+          "pattern": "^p[0-3][0-7]-q[01]$"
+        },
+        "p_parameters": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            }
+          ],
+          "items": false
+        },
+        "q01_parameter": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "requested_output": {
+          "const": "complete-exact-nfr-presentation@v1"
+        },
+        "scientific_verdict": {
+          "const": "NONE"
+        },
+        "authorities": {
+          "$ref": "#/$defs/falseAuthorities"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "falseAuthorities": {
+      "type": "object",
+      "required": [
+        "scientific_authority",
+        "constructor_validity_authority",
+        "family_exhaustion_authority",
+        "category_validity_authority",
+        "category_identity_authority",
+        "equivalence_authority",
+        "novelty_authority",
+        "admission_authority",
+        "release_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "scientific_authority": {"const": false},
+        "constructor_validity_authority": {"const": false},
+        "family_exhaustion_authority": {"const": false},
+        "category_validity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -65,14 +65,15 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 39,
-        "claim_scoped_selector_count": 15,
+        "entry_count": len(document["entries"]),
+        "claim_scoped_selector_count": len(document["claim_scoped_selectors"]),
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 36,
-            "shell": 2,
-            "julia": 1,
-        },
+            kind: sum(entry["exact_command"].startswith(prefix)
+                      for entry in document["entries"])
+            for kind, prefix in (("python", '"$PY" '),
+                                 ("shell", './scripts/'),
+                                 ("julia", '"$JULIA_BIN" '))},
     }
     assert document["selection_semantics"]["gate_enforcement"] == (
         "active_ordinary_prepush")
@@ -90,20 +91,12 @@ def main():
     }
     assert selector_ids == {
         "g0-python-schema-contracts",
-        "g0-kb-spine-fixture-mechanics",
         "g0-kb-validity-events",
         "g1-trace-form-independent-differential",
-        "g1-nocat-whole-set-recertification",
-        "g1-atlas-admission-boundary",
-        "g1-atlas-record-assembly",
-        "g1-atlas-record-state",
-        "g0-ops-process-control",
-        "g0-ring-pipeline-process-tree",
-        "g1-legacy-acceptance-manifest",
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
-        "g1-source-blind-own-canon-known-match",
+        "g2-dsh-bundle-vitest",
     }
     assert all(
         selector["gates"] and selector["exact_proposition"]
@@ -148,17 +141,17 @@ def main():
             aggregate_texts=aggregate_texts)
 
     loop_reordered = prepush_text.replace(
-        "kb_legacy_writer_boundary_test.py", "__FIRST__", 1)
+        "fusion_rings_test.py", "__FIRST__", 1)
     loop_reordered = loop_reordered.replace(
-        "fusion_rings_test.py", "kb_legacy_writer_boundary_test.py", 1)
+        "fusion_realization_test.py", "fusion_rings_test.py", 1)
     loop_reordered = loop_reordered.replace(
-        "__FIRST__", "fusion_rings_test.py", 1)
+        "__FIRST__", "fusion_realization_test.py", 1)
     _reject(module, document, "reordered aggregate loop entries",
             prepush_text=loop_reordered, aggregate_texts=aggregate_texts)
 
     status_label_drift = prepush_text.replace(
         'echo "suite: matrix_equivalence_test.py (structural)"',
-        'echo "suite: canonical_identity_test.py"',
+        'echo "suite: autotqft/evidence/exact_json_test.py"',
         1,
     )
     _reject(module, document, "a status label naming the wrong command",
@@ -199,18 +192,10 @@ def main():
             prepush_text=predecessor_substitution,
             aggregate_texts=aggregate_texts)
 
-    own_canon_full = _insert_before(
-        prepush_text,
-        'echo "prepush suites: DEVELOPMENT PUSH GATE PASS"',
-        '"$PY" solver_verifier_own_canon_scalar_reference_index_integration_test.py')
-    _reject(module, document, "own-canon full integration as a default entry",
-            prepush_text=own_canon_full, aggregate_texts=aggregate_texts)
-
     g5_default = _insert_before(
         prepush_text,
         "cd prototype",
-        "./scripts/scientific_milestone_suites.sh --archive-directory X "
-        "--package-id Y --output Z")
+        "./scripts/hypothetical_g5.sh --scope X")
     _reject(module, document, "G5 milestone execution as a default entry",
             prepush_text=g5_default, aggregate_texts=aggregate_texts)
 
@@ -420,12 +405,12 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 39-entry ordering, "
-        "transition-free schema, 15 retained claim-scoped selectors, "
+        f"development_gate_entry_inventory_test: exact {counts['entry_count']}-entry ordering, "
+        f"transition-free schema, {counts['claim_scoped_selector_count']} retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "
-        "vertical with no predecessor/full-own-canon/G4/G5 "
+        "vertical with no predecessor substitution or G4/G5 "
         "default, active enforcement, and no path/learned/semantic selector "
         "authority PASS")
 

@@ -1,0 +1,575 @@
+"""Focused controls for the Deligne-product constructor."""
+
+from __future__ import annotations
+
+from autotqft.identity import spine as FUSION
+
+import unittest
+import copy
+import random
+import io
+import itertools
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
+from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import scalar_subcategory as SUBCATEGORY
+from autotqft.verification import scalar_spec as SPEC
+from autotqft.backends import algebraic_products as PRODUCTS
+from autotqft.evidence import exact_json as CI
+
+
+def _v4(index):
+    return POINTED.construct(POINTED.all_parameters()[index])["body"]["spec"]
+
+
+def _z2(*, semion=False, label="x", unit="1"):
+    return {"schema": "spec@v3", "indexing": "scalar@v1", "labels": [unit, label],
+            "unit": unit, "ring": "Z2", "cat": "Z2-control",
+            "N": [[unit, unit, unit, 1], [unit, label, label, 1],
+                  [label, unit, label, 1], [label, label, unit, 1]],
+            "F": {"|".join((label,) * 4 + (unit,) * 2): {"rat": [-1 if semion else 1, 1]}},
+            "R": {"|".join((label, label, unit)): (
+                {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+                if semion else {"rat": [1, 1]})},
+            "unrecognised": [], "multiplicity_free": True}
+
+
+class StackedScalarTest(unittest.TestCase):
+    def test_grading_matches_complete_independent_low_rank_profiles(self):
+        import based_ring_exact_structure_independent as INDEPENDENT
+        cases = []
+        root = Path(__file__).resolve().parents[3]
+        for rank in range(1, 8):
+            for ring in json.loads((root / "rings" / ("rings_rank%d.json" % rank)).read_bytes())["replay"]["rings"]:
+                cases.append(dict(labels=[str(i) for i in range(1, rank+1)], unit="1", N=ring["N"]))
+        self.assertEqual(len(cases), 115)
+        permutations = list(itertools.permutations(range(3)))
+        cases.append(dict(labels=[str(p) for p in permutations], unit=str((0, 1, 2)),
+            N=[[str(p), str(q), str(tuple(p[q[i]] for i in range(3))), 1]
+               for p in permutations for q in permutations]))
+        for spec in cases:
+            original = copy.deepcopy(spec)
+            tensor = dict(rank=len(spec["labels"]), labels=spec["labels"], unit_label=spec["unit"],
+                          coefficients=spec["N"], zero_coefficients_implicit=True)
+            expected = INDEPENDENT.reconstruct(tensor)
+            with patch.object(FUSION, "fusion_subrings", side_effect=AssertionError("unrequested subring census")), \
+                    patch.object(SPEC, "validate_complete", side_effect=AssertionError("N-only query inspected F/R")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native work")):
+                actual = FUSION.fusion_grading(dict(spec, F=None, R=None))
+            self.assertEqual(actual["adjoint_simple_labels"], expected["adjoint_subring"])
+            self.assertEqual(FUSION.full_fusion_subcategories(spec), expected["fusion_subrings"])
+            self.assertEqual(actual["universal_grading"], expected["universal_grading"])
+            self.assertEqual(actual["universal_grading"]["components"][0]["basis_labels"], actual["adjoint_simple_labels"])
+            self.assertIn("conditional", actual["scope"])
+            self.assertEqual(spec, original)
+        table = actual["universal_grading"]["multiplication_table"]
+        self.assertTrue(any(table[i][j] != table[j][i] for i in range(6) for j in range(6)))
+
+    def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search.braided_ty import V4 as TY
+        parents = [REP.dihedral(3), REP.dihedral(6),
+                   TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        for parent, adjoint_rank, group_order, invertibles in zip(parents, (3, 3, 4), (1, 2, 2), (2, 4, 4)):
+            view = FUSION.fusion_grading(parent)
+            selected = view["adjoint_simple_labels"]
+            self.assertEqual(len(selected), adjoint_rank)
+            self.assertEqual(len(view["universal_grading"]["components"]), group_order)
+            self.assertEqual(len(FUSION.invertible_fusion_group(parent)["simple_labels"]), invertibles)
+            self.assertEqual(FUSION.fusion_grading(dict(parent, N=list(reversed(parent["N"])), F={}, R={})), view)
+            child = SUBCATEGORY.restrict_spec(parent, selected)
+            SPEC.validate_complete(child)
+            for component in view["universal_grading"]["components"][1:]:
+                with self.assertRaisesRegex(ValueError, "contain the parent unit"):
+                    SUBCATEGORY.restrict_spec(parent, component["basis_labels"])
+            reordered = dict(parent, labels=list(reversed(parent["labels"])))
+            changed = FUSION.fusion_grading(reordered)
+            self.assertEqual(changed["adjoint_simple_labels"], list(reversed(selected)))
+            self.assertEqual(changed["universal_grading"]["components"][0]["degree"], "1")
+
+    def test_grading_refuses_incomplete_unit_dual_and_product_data(self):
+        parent = _v4(0)
+        for rows in (parent["N"] + [parent["N"][0]], parent["N"][1:],
+                     [row for row in parent["N"] if row[0] != row[1] or row[0] == parent["unit"]],
+                     [row for row in parent["N"] if row[:2] != parent["labels"][1:3]]):
+            with self.assertRaises(ValueError):
+                FUSION.fusion_grading(dict(parent, N=rows))
+        for n in (True, -1, 1.5, 2):
+            with self.assertRaises(ValueError):
+                FUSION.fusion_grading(dict(parent, N=[parent["N"][0][:3] + [n]] + parent["N"][1:]))
+
+    def test_invertible_group_equals_independent_dense_fusion_action(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search.braided_ty import V4 as TY
+        subjects = [_z2(), _z2(semion=True), _v4(0),
+                    REP.dihedral(3), REP.dihedral(6),
+                    TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        # An independent finite group law also exercises noncommutative N.
+        permutations = list(itertools.permutations(range(3)))
+        subjects.append(dict(labels=[str(p) for p in permutations], unit=str((0, 1, 2)),
+            N=[[str(p), str(q), str(tuple(p[q[i]] for i in range(3))), 1]
+               for p in permutations for q in permutations]))
+        for spec in subjects:
+            original = copy.deepcopy(spec)
+            for labels in (spec["labels"], list(reversed(spec["labels"]))):
+                view = FUSION.invertible_fusion_group(dict(spec, labels=labels))
+                dense = [[[sum(n for x, y, z, n in spec["N"] if (x, y, z) == (a, b, c))
+                           for c in labels] for b in labels] for a in labels]
+                # Left multiplication by an invertible simple is a permutation
+                # matrix. This oracle does not search for an inverse-to-unit row.
+                expected = [a for a, matrix in zip(labels, dense)
+                            if all(sum(row) == 1 for row in matrix) and
+                            all(sum(col) == 1 for col in zip(*matrix))]
+                self.assertEqual(view["simple_labels"], expected)
+                expected_table = [[a, b, c] for a in expected for b in expected for c in labels
+                                  if dense[labels.index(a)][labels.index(b)][labels.index(c)]]
+                self.assertEqual(view["multiplication_table"], expected_table)
+                self.assertEqual(view["inverses"], {
+                    a: b for a, b, c in expected_table if c == spec["unit"]})
+                self.assertEqual(view["abelian"], spec is not subjects[-1])
+                self.assertIn("conditional", view["scope"])
+                self.assertNotIn("F", view)
+                self.assertNotIn("R", view)
+                if "F" in spec:
+                    child = SUBCATEGORY.restrict_spec(spec, expected)
+                    SPEC.validate_complete(child)
+            self.assertEqual(spec, original)
+        self.assertEqual([len(FUSION.invertible_fusion_group(s)["simple_labels"])
+                          for s in subjects], [2, 2, 4, 2, 4, 4, 6])
+        # Same fusion group does not imply the same braiding or physical role.
+        self.assertEqual(FUSION.invertible_fusion_group(_z2()),
+                         FUSION.invertible_fusion_group(_z2(semion=True)))
+
+    def test_invertible_group_rejects_invalid_tables_without_native_or_fr_work(self):
+        parent = _z2()
+        expected = FUSION.invertible_fusion_group(parent)
+        with patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native code")), \
+                patch.object(SPEC, "validate_complete", side_effect=AssertionError("repeated full spec check")):
+            self.assertEqual(FUSION.invertible_fusion_group(dict(parent, F=None, R=None)), expected)
+            self.assertEqual(FUSION.invertible_fusion_group(dict(parent, N=parent["N"] + [["x", "x", "x", 0]])), expected)
+            bad_rows = [parent["N"] + [parent["N"][0]], parent["N"][1:]]
+            for value in (-1, True, 1.0, 2):
+                bad_rows.append([["1", "1", "1", value]] + parent["N"][1:])
+            for rows in bad_rows:
+                with self.assertRaises(ValueError):
+                    FUSION.invertible_fusion_group(dict(parent, N=rows))
+            for labels in ([], ["1", "1"], ["1", False]):
+                with self.assertRaises(ValueError):
+                    FUSION.invertible_fusion_group(dict(parent, labels=labels))
+            # Two-sided inverses alone do not prove a group on unverified N.
+            labels = ["u", "a", "b"]
+            loop = [["u", "a", "b"], ["a", "u", "a"], ["b", "a", "u"]]
+            with self.assertRaisesRegex(ValueError, "not associative"):
+                FUSION.invertible_fusion_group(dict(labels=labels, unit="u",
+                    N=[[a, b, loop[i][j], 1] for i, a in enumerate(labels) for j, b in enumerate(labels)]))
+
+    def test_transparency_has_complete_channels_and_exact_witnesses(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search.braided_ty import V4 as TY
+        from autotqft.search.pointed_quadratic import V4
+        from autotqft.backends import exact_algebraic as EXACT
+        import sympy
+        subjects = [_z2(), _z2(semion=True),
+                    *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
+                    *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
+                    REP.dihedral(3), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        for spec in subjects:
+            before = CI.canonical_bytes(spec)
+            result = SUBCATEGORY.braiding_transparency(spec)
+            # Independent exact SymPy arithmetic covers every ordered channel,
+            # including unit channels; no shared unordered-support shortcut.
+            decoded = {key: EXACT.decode(value) for key, value in spec["R"].items()}
+            expected, channel_count = set(spec["labels"]), 0
+            centralizers = {a: set(spec["labels"]) for a in spec["labels"]}
+            for a, b, c, n in spec["N"]:
+                if not n:
+                    continue
+                channel_count += 1
+                value = sympy.simplify(decoded.get("|".join((a, b, c)), 1) *
+                                       decoded.get("|".join((b, a, c)), 1))
+                if value != 1:
+                    expected.discard(a)
+                    centralizers[a].discard(b)
+            self.assertEqual(result["transparent_simple_objects"], [a for a in spec["labels"] if a in expected])
+            self.assertEqual(result["nonzero_fusion_channel_count"], channel_count)
+            self.assertEqual(result["centralizing_simple_objects"], {
+                a: [b for b in spec["labels"] if b in centralizers[a]]
+                for a in spec["labels"]})
+            for a, witness in result["nontransparent_witnesses"].items():
+                b, c = witness["partner"], witness["fusion_channel"]
+                self.assertIn([a, b, c, 1], spec["N"])
+                actual = decoded["|".join((a, b, c))] * decoded["|".join((b, a, c))]
+                self.assertEqual(sympy.simplify(actual - EXACT.decode(witness["double_braiding"])), 0)
+                self.assertNotEqual(witness["double_braiding"], {"rat": [1, 1]})
+            self.assertEqual(CI.canonical_bytes(spec), before)
+        self.assertEqual(SUBCATEGORY.braiding_transparency(_z2())["transparent_simple_objects"], ["1", "x"])
+        self.assertEqual(SUBCATEGORY.braiding_transparency(_z2(semion=True))["transparent_simple_objects"], ["1"])
+        # R = -1 is symmetric, not semionic: it squares to one. Transparency
+        # alone therefore cannot identify a bosonic rather than fermionic sector.
+        fermion = _z2()
+        fermion["R"]["x|x|1"] = {"rat": [-1, 1]}
+        self.assertEqual(SUBCATEGORY.braiding_transparency(fermion)["transparent_simple_objects"], ["1", "x"])
+
+    def test_full_subcategory_label_transport_preserves_all_coordinates(self):
+        parent = _v4(1)
+        before = copy.deepcopy(parent)
+        for images in itertools.permutations(["unit-image", "a", "b", "c"]):
+            mapping = dict(zip(parent["labels"], images, strict=True))
+            child = SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+            self.assertEqual(child["unit"], mapping[parent["unit"]])
+            self.assertEqual(child["labels"], list(images))
+            self.assertEqual(child["N"], [[mapping[a], mapping[b], mapping[c], n] for a, b, c, n in parent["N"]])
+            for name in ("F", "R"):
+                self.assertEqual(child[name], {"|".join(mapping[a] for a in key.split("|")): value
+                                               for key, value in parent[name].items()})
+            SPEC.validate_complete(child)
+        self.assertEqual(parent, before)
+        for mapping in ({}, {a: "same" for a in parent["labels"]},
+                        {a: (None if a == parent["unit"] else a) for a in parent["labels"]}):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+
+    def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
+        parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
+        parents += [_z2(), _z2(semion=True),
+                    STACKED.product_spec(_z2(semion=True), _z2(semion=True))]
+        for parent in parents:
+            with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
+                view = SUBCATEGORY.subcategory_structure(parent)
+            self.assertEqual(products.call_count, 1)
+            expected = []
+            for mask in range(1 << len(parent["labels"])):
+                labels = [a for i, a in enumerate(parent["labels"]) if mask & (1 << i)]
+                try:
+                    child = SUBCATEGORY.restrict_spec(parent, labels)
+                except ValueError:
+                    continue
+                expected.append((labels, SUBCATEGORY.braiding_transparency(child)["transparent_simple_objects"]))
+            expected.sort(key=lambda row: (len(row[0]), tuple(parent["labels"].index(a) for a in row[0])))
+            self.assertEqual(view["total_subcategory_count"], len(expected))
+            for row, (labels, center) in zip(view["subcategories"], expected, strict=True):
+                self.assertEqual(row["simple_labels"], labels)
+                self.assertEqual(row["transparent_simple_labels"], center)
+                self.assertEqual(row["nondegenerate"], center == [parent["unit"]])
+                SUBCATEGORY.restrict_spec(parent, row["centralizer_simple_labels"])
+            changed = copy.deepcopy(parent)
+            changed["labels"] = list(reversed(parent["labels"]))
+            reordered = SUBCATEGORY.subcategory_structure(changed)
+            def unordered(rows):
+                return {frozenset(r["simple_labels"]): (frozenset(r["centralizer_simple_labels"]),
+                        frozenset(r["transparent_simple_labels"]), r["nondegenerate"]) for r in rows}
+            self.assertEqual(unordered(view["subcategories"]), unordered(reordered["subcategories"]))
+            self.assertEqual(parent["labels"], list(reversed(changed["labels"])))
+
+    def test_centralizer_selection_is_not_ambient_transparency(self):
+        parent = STACKED.product_spec(_z2(semion=True), _z2(semion=True))
+        with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
+            view = SUBCATEGORY.braiding_transparency(parent)
+        self.assertEqual(products.call_count, 1)
+        self.assertEqual(view["transparent_simple_objects"], [parent["unit"]])
+        factor = ["1*1", "x*1"]
+        selected = set.intersection(*(set(view["centralizing_simple_objects"][a]) for a in factor))
+        self.assertEqual(selected, {"1*1", "1*x"})
+        child = SUBCATEGORY.restrict_spec(parent, list(reversed(sorted(selected))))
+        self.assertEqual(child["labels"], ["1*1", "1*x"])
+        self.assertEqual((len(child["N"]), len(child["F"]), len(child["R"])), (4, 1, 1))
+        self.assertEqual(next(iter(child["F"].values())), {"rat": [-1, 1]})
+        self.assertEqual(SUBCATEGORY.braiding_transparency(child)["transparent_simple_objects"], [child["unit"]])
+        # All closed subsets use the same relation: the result must remain
+        # unit/dual/tensor closed, even for degenerate pointed parents.
+        for parameter in POINTED.all_parameters():
+            spec = POINTED.construct(parameter)["body"]["spec"]
+            relation = SUBCATEGORY.braiding_transparency(spec)["centralizing_simple_objects"]
+            for mask in range(1 << len(spec["labels"])):
+                subset = [a for i, a in enumerate(spec["labels"]) if mask & (1 << i)]
+                try:
+                    SUBCATEGORY.restrict_spec(spec, subset)
+                except ValueError:
+                    continue
+                centralizer = set.intersection(*(set(relation[a]) for a in subset))
+                SUBCATEGORY.restrict_spec(spec, sorted(centralizer))
+        self.assertEqual(len(products.call_args.args[0]), view["evaluated_nonunit_channel_products"])
+
+    def test_transparency_refuses_missing_coordinates_and_keeps_failures_nonterminal(self):
+        parent = _z2(semion=True)
+        for table in ("F", "R"):
+            incomplete = copy.deepcopy(parent)
+            incomplete[table].clear()
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.braiding_transparency(incomplete)
+        with patch.object(PRODUCTS, "multiply", side_effect=ValueError("exact arithmetic unavailable")):
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                SUBCATEGORY.braiding_transparency(parent)
+
+    def test_every_z2_product_subset_equals_complete_ambient_restriction(self):
+        for left_phase, right_phase in itertools.product((False, True), repeat=2):
+            left, right = _z2(semion=left_phase), _z2(semion=right_phase)
+            whole = STACKED.product_spec(left, right)
+            pairs = list(itertools.product(left["labels"], right["labels"]))
+            accepted = 0
+            for mask in range(1 << len(pairs)):
+                chosen = [pair for i, pair in enumerate(pairs) if mask & (1 << i)]
+                selected = {a + "*" + b for a, b in chosen}
+                closed = (whole["unit"] in selected and all(
+                    c in selected for a, b, c, m in whole["N"]
+                    if m and a in selected and b in selected))
+                if not closed:
+                    with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
+                        with self.assertRaises(STACKED.StackedScalarRejected):
+                            STACKED.product_spec(left, right, simple_pairs=chosen)
+                    continue
+                actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
+                expected = copy.deepcopy(whole)
+                expected["labels"] = [a for a in whole["labels"] if a in selected]
+                expected["N"] = [row for row in whole["N"] if row[0] in selected and row[1] in selected]
+                for table in ("F", "R"):
+                    expected[table] = {key: value for key, value in whole[table].items()
+                                       if set(key.split("|")).issubset(selected)}
+                if len(selected) != len(pairs):
+                    for field in ("ring", "cat"):
+                        expected[field] = "tensor-closed(" + expected[field] + ")"
+                self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
+                # The public parent-restriction constructor retains the very
+                # same complete child, including unit-output coordinates.
+                restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
+                self.assertEqual({k: v for k, v in restricted.items() if k not in {"ring", "cat"}},
+                                 {k: v for k, v in expected.items() if k not in {"ring", "cat"}})
+                parameter = SUBCATEGORY.build_parameter("retained-control", whole, expected["labels"])
+                construction = SUBCATEGORY.construct(parameter)
+                self.assertEqual(construction["body"]["spec"], restricted)
+                self.assertEqual(construction["body"]["scientific_verdict"], "NONE")
+                accepted += 1
+            self.assertEqual(accepted, 5)
+
+    def test_full_subcategory_refuses_partial_parents_unclosed_sets_and_tampering(self):
+        parent = STACKED.product_spec(_z2(), _z2(semion=True))
+        original = copy.deepcopy(parent)
+        labels = parent["labels"]
+        for selected in ([], [labels[1]], [parent["unit"], "missing"],
+                         [parent["unit"]] * 2, labels[:3], [True]):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.build_parameter("retained-control", parent, selected)
+        for table in ("F", "R"):
+            incomplete = copy.deepcopy(parent)
+            incomplete[table].pop(next(iter(incomplete[table])))
+            # Even selecting only the unit does not accept a partial parent.
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.restrict_spec(incomplete, [parent["unit"]])
+        parameter = SUBCATEGORY.build_parameter("retained-control", parent, labels)
+        for key, value in (("simple_labels", [parent["unit"]]),
+                           ("scientific_verdict", "PROVED"), ("unexpected", False)):
+            changed = copy.deepcopy(parameter)
+            changed["body"][key] = value
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.validate_parameter(changed)
+        self.assertEqual(parent, original)
+        # Duality is checked even for a tensor-closed finite monoid.
+        monoid = _z2()
+        monoid["N"][-1][2] = "x"
+        monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
+        monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
+        with self.assertRaisesRegex(ValueError, "dual"):
+            SUBCATEGORY.restrict_spec(monoid, monoid["labels"])
+
+    def test_restriction_validates_pairs_full_factors_and_duals(self):
+        z2 = _z2()
+        for selection in (["1", "x"], [["1", "1", "1"]], [["1", 1]],
+                          [["1", "1"], ["1", "1"]], [["unknown", "1"]]):
+            with self.assertRaises(STACKED.StackedScalarRejected):
+                STACKED.product_spec(z2, z2, simple_pairs=selection)
+        incomplete = copy.deepcopy(z2)
+        incomplete["F"].clear()
+        with self.assertRaises(STACKED.StackedScalarRejected):
+            STACKED.product_spec(incomplete, z2, simple_pairs=[("1", "1")])
+        # Structurally complete monoid input, but x has no dual: no arithmetic
+        # or inherited-category assertion is allowed for its closed subset.
+        monoid = copy.deepcopy(z2)
+        monoid["N"][-1][2] = "x"
+        monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
+        monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
+        SPEC.validate_complete(monoid)
+        with self.assertRaisesRegex(STACKED.StackedScalarRejected, "dual closed"):
+            STACKED.product_spec(monoid, z2, simple_pairs=[("1", "1"), ("x", "1")])
+        nested = STACKED.product_spec(z2, z2)
+        selected = [(a, "1") for a in nested["labels"]]
+        actual = STACKED.product_spec(nested, z2, simple_pairs=selected)
+        self.assertEqual(actual["labels"], [CI.canonical_json(pair) for pair in selected])
+        self.assertEqual((len(actual["N"]), len(actual["F"]), len(actual["R"])), (16, 27, 9))
+
+    def test_product_of_two_pointed_v4_is_complete_rank_sixteen(self):
+        left, right = _v4(0), _v4(1)
+        parameter = STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, left,
+                                            "finite-symmetry-verified-category-sha256-" + "b" * 64, right)
+        construction = STACKED.construct(parameter)
+        spec = construction["body"]["spec"]
+        SPEC.validate_complete(spec)
+        self.assertEqual(len(spec["labels"]), 16)
+        self.assertEqual(spec["unit"], "0*0")
+        self.assertEqual(len(spec["N"]), 256)
+        self.assertEqual(len(spec["F"]), 15 ** 3)
+        self.assertEqual(len(spec["R"]), 15 ** 2)
+        # A braiding coordinate is the product of the factor coordinates.
+        self.assertEqual(spec["R"]["e12*e12|e12*e12|0*0"]["rat"][0], left["R"]["e12|e12|0"]["rat"][0] * right["R"]["e12|e12|0"]["rat"][0])
+        # Deterministic: same inputs give the same construction id.
+        self.assertEqual(STACKED.construct(parameter)["construction_id"], construction["construction_id"])
+        STACKED.validate_construction(construction, parameter=parameter)
+
+    def test_malformed_or_incomplete_factor_is_refused(self):
+        left = _v4(0)
+        broken = dict(left); broken["R"] = dict(left["R"]); broken["R"]["e12|e12|0"] = {"root": {"poly": [1, 0, 1], "index": 0}}
+        with self.assertRaises(ValueError):
+            STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, broken,
+                                    "finite-symmetry-verified-category-sha256-" + "b" * 64, left)
+        incomplete = dict(left); incomplete["F"] = dict(list(left["F"].items())[:-1])
+        with self.assertRaises(ValueError):
+            STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, incomplete,
+                                    "finite-symmetry-verified-category-sha256-" + "b" * 64, left)
+
+    def test_nested_products_and_delimiter_collisions_keep_all_objects(self):
+        z2 = _z2()
+        two = STACKED.construct(STACKED.build_parameter("a", z2, "b", z2))["body"]["spec"]
+        three = STACKED.construct(STACKED.build_parameter("ab", two, "c", z2))["body"]["spec"]
+        SPEC.validate_complete(three)
+        self.assertEqual((len(three["labels"]), len(three["N"]), len(three["F"]), len(three["R"])),
+                         (8, 64, 343, 49))
+        self.assertEqual(len(set(three["labels"])), 8)
+        tricky = STACKED.construct(STACKED.build_parameter(
+            "left", _z2(unit="a", label="a*b"), "right", _z2(unit="b*c", label="c")))
+        self.assertEqual(len(set(tricky["body"]["spec"]["labels"])), 4)
+        SPEC.validate_complete(tricky["body"]["spec"])
+
+    def test_rational_products_need_no_native_backend(self):
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native rational multiplication")):
+            self.assertEqual(PRODUCTS.multiply([[{"rat": [-2, 3]}, {"rat": [3, 4]}]]),
+                             [{"rat": [-1, 2]}])
+            STACKED.construct(STACKED.build_parameter("a", _z2(), "b", _z2()))
+            self.assertEqual(PRODUCTS.multiply(iter([[{"rat": [2, 1]}, {"rat": [3, 1]}]])),
+                             [{"rat": [6, 1]}])
+
+    def test_native_product_failure_is_visible_and_observer_is_inert(self):
+        root = {"coeffs": [-7, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        pair = [[root, root]]
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native forbidden")):
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                PRODUCTS.multiply([[{"rat": [1, 1]}, {"rat": [2, 1]}], *pair], allow_native=False)
+        PRODUCTS._native_products.cache_clear()
+        progress = io.StringIO()
+        with patch.object(PRODUCTS.sys, "stderr", progress):
+            expected = PRODUCTS.multiply(pair)
+        events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+                  for line in progress.getvalue().splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
+        self.assertEqual([e["state"] for e in events], ["STARTED", "RETURNED"])
+        self.assertEqual(expected, [{"rat": [7, 1]}])
+        self.assertEqual(events[-1]["unit_count"], 1)
+        PRODUCTS._native_products.cache_clear()
+        with patch.object(PRODUCTS.sys, "stderr") as broken:
+            broken.write.side_effect = OSError("observer unavailable")
+            self.assertEqual(PRODUCTS.multiply(pair), expected)
+        malformed = copy.deepcopy(root)
+        malformed["root_index"] = 99
+        progress = io.StringIO()
+        with patch.object(PRODUCTS.sys, "stderr", progress):
+            with self.assertRaisesRegex(ValueError, "did not complete"):
+                PRODUCTS.multiply([[malformed, root]])
+        events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+                  for line in progress.getvalue().splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
+        self.assertEqual([e["state"] for e in events], ["STARTED", "FAILED"])
+        self.assertEqual(PRODUCTS._native_products.cache_info().currsize, 1)
+
+    def test_cyclotomic_products_equal_native_codec_without_native_work(self):
+        import sympy
+        from autotqft.backends import exact_algebraic as EXACT
+        # Independently encode every phase; do not build the oracle from the
+        # integer root-order table under test. All 48^2 products are checked.
+        phases = [EXACT.serialize(sympy.expand_complex(sympy.exp(
+            2 * sympy.pi * sympy.I * sympy.Rational(k, 48)))) for k in range(48)]
+        pairs = [[a, b] for a in phases for b in phases]
+        expected = CI.loads_exact_json(PRODUCTS._native_products(
+            CI.canonical_bytes(pairs)).decode("utf-8"))
+        self.assertEqual(expected, [phases[(i+j) % 48] for i in range(48) for j in range(48)])
+        original = copy.deepcopy(pairs)
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("phase CAS call")):
+            self.assertEqual(PRODUCTS.multiply(pairs), expected)
+            self.assertEqual(PRODUCTS.multiply(pairs, allow_native=False), expected)
+            product = STACKED.construct(STACKED.build_parameter(
+                "semion", _z2(semion=True), "semion", _z2(semion=True)))
+            SPEC.validate_complete(product["body"]["spec"])
+        self.assertEqual(pairs, original)
+        result = PRODUCTS.multiply(pairs)
+        result[0]["rat"][0] = 99
+        self.assertEqual(PRODUCTS.multiply(pairs), expected)
+
+    def test_constructor_source_references_preserve_native_language(self):
+        components = STACKED.ruleset_document()["body"]["components"]
+        native = [row for row in components if row["logical_name"].endswith(".jl")]
+        self.assertTrue(native)
+        self.assertTrue(all(row["artifact"]["artifact_schema"] == "julia-source@v1" for row in native))
+
+    def test_exact_algebraic_products_and_complete_semion_product(self):
+        root = lambda n: {"coeffs": [-n, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        i = {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        pairs = [[i, i], [root(2), root(3)], [root(2), root(2)],
+                 [{"rat": [0, 1]}, i], [i, i]]
+        values = PRODUCTS.multiply(pairs)
+        self.assertEqual(values, [{"rat": [-1, 1]}, root(6), {"rat": [2, 1]},
+                                  {"rat": [0, 1]}, {"rat": [-1, 1]}])
+        self.assertIsNot(values[0], values[-1])
+        parameter = STACKED.build_parameter("semion", _z2(semion=True), "semion", _z2(semion=True))
+        construction = STACKED.construct(parameter)
+        spec = construction["body"]["spec"]
+        SPEC.validate_complete(spec)
+        self.assertEqual((len(spec["N"]), len(spec["F"]), len(spec["R"])), (16, 27, 9))
+        self.assertEqual(spec["R"]["x*x|x*x|1*1"], {"rat": [-1, 1]})
+        self.assertFalse(construction["body"]["structural_checks"]["all_coordinates_exact_rational"])
+        STACKED.validate_construction(construction, parameter=parameter)
+        changed = copy.deepcopy(construction)
+        changed["body"]["spec"]["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
+        changed["construction_id"] = STACKED._content_id(
+            STACKED._CONSTRUCTION_PREFIX, "CONSTRUCTION", changed["body"])
+        with self.assertRaises(ValueError):
+            STACKED.validate_construction(changed, parameter=parameter)
+
+    def test_old_rational_parameter_remains_readable_without_reconstruction(self):
+        parameter = STACKED.build_parameter("a", _z2(), "b", _z2())
+        parameter["body"]["stratum_id"] = STACKED.stratum_document(rational_only=True)["stratum_id"]
+        parameter["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", parameter["body"])
+        with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("arithmetic on parameter read")):
+            self.assertEqual(STACKED.validate_parameter(parameter), parameter)
+        parameter["body"]["left"]["spec"] = _z2(semion=True)
+        parameter["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", parameter["body"])
+        with self.assertRaises(ValueError):
+            STACKED.validate_parameter(parameter)
+
+    def test_fusion_support_join_equals_full_coordinate_oracle(self):
+        rng = random.Random(8419)
+        for rank in range(1, 6):
+            labels = [str(i) for i in range(rank)]
+            for _ in range(20):
+                # Not assumed associative, commutative or unit-normalized.
+                rows = [[a, b, c, rng.randrange(2)] for a in labels for b in labels for c in labels
+                        if rng.randrange(3) == 0]
+                support = {tuple(row[:3]) for row in rows if row[3]}
+                nonunit = labels[1:]
+                expected_f = {"|".join((a, b, c, d, e, f))
+                              for a in nonunit for b in nonunit for c in nonunit
+                              for d in labels for e in labels for f in labels
+                              if (a, b, e) in support and (e, c, d) in support
+                              and (b, c, f) in support and (a, f, d) in support}
+                expected_r = {"|".join((a, b, c)) for a in nonunit for b in nonunit
+                              for c in labels if (a, b, c) in support}
+                self.assertEqual(SPEC._coordinate_universe({"labels": labels, "unit": "0", "N": rows}),
+                                 (expected_f, expected_r))
+
+    def test_tampered_parameter_identity_is_refused(self):
+        parameter = STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, _v4(0),
+                                            "finite-symmetry-verified-category-sha256-" + "b" * 64, _v4(0))
+        tampered = dict(parameter); tampered["body"] = dict(parameter["body"]); tampered["body"]["pair_code"] = "0" * 64
+        with self.assertRaises(ValueError):
+            STACKED.validate_parameter(tampered)
+
+
+if __name__ == "__main__":
+    unittest.main()

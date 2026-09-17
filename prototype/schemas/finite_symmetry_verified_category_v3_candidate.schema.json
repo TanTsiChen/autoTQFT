@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/finite_symmetry_verified_category_v3_candidate.schema.json",
+  "description": "Same scientific result body as v2; v3 storage must retain the complete proposal artifact inventory, without constructor replay on reopen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "result_id", "body"],
+  "properties": {
+    "schema": {"const": "finite-symmetry-verified-category@v3-candidate"},
+    "result_id": {"$ref": "finite_symmetry_verified_category_v2_candidate.schema.json#/properties/result_id"},
+    "body": {"$ref": "finite_symmetry_verified_category_v2_candidate.schema.json#/properties/body"}
+  }
+}

@@ -1,0 +1,7 @@
+# Optional local test credential source, selected by --route openai-codex.
+# The home is resolved inside the host from the local environment, never from
+# a serialized plugin setting or a model-visible resource.
+- { id: credentials, disabled: true }
+- insert:
+    - id: autotqft-codex-home-auth
+      name: '@autotqft/dsh-bundle/codex-home-auth'

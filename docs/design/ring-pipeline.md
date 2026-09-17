@@ -1,7 +1,8 @@
-# Category-coordinate ring pipeline
+# Bounded-enumeration and coverage pipeline
 
-This document defines the exact category-coordinate path from a finite based
-ring intent to retained verified presentations. Most current implementations
+This document defines the bounded-enumeration path from a finite based-ring
+intent to retained verified presentations. Existing `category_coordinate`
+artifact identifiers keep their historical meaning. Most current implementations
 of this generic path remain claim-scoped in the flat prototype corpus; it is
 not the first rapid-search critical path.
 
@@ -162,11 +163,22 @@ Do not persist partial Gröbner bases or infer that an interrupted solver state
 is valid. Completed retained databases are immutable scientific inputs and are
 outside attempt-resume policy.
 
+The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
+quarantine and ingestion loop are not a second recovery framework. Use the
+causal attempt and qualified whole-ring recovery consumers for their declared
+scope; every new experiment uses a fresh output root. A directory name or
+terminal status never binds old output to a new scientific request. Native
+one-ring invocation remains a claim-scoped computation, not a recovery or
+database-admission interface.
+
 ## Implementation surfaces
 
 Claim-scoped category-coordinate code includes:
 
-- `prototype/ring_pipeline.py`
+- `prototype/solver_verifier_causal_category_attempt.py`
+- `prototype/causal_discovery_bounded_multi_n_runner_core.py`
+- `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
+- `prototype/jl/ring_runner.jl` for its retained native claim consumers
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`

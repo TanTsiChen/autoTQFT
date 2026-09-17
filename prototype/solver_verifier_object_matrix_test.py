@@ -1,10 +1,16 @@
 """Exact genuine-multiplicity control for the typed object executor."""
 
+import copy
 import os
+from pathlib import Path
+import subprocess
+import tempfile
+from unittest import mock
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
-import solver_verifier_object_executor as EXECUTOR
+from autotqft.verification import closed_object as EXECUTOR
+from solver_verifier_object_executor_test import _exercise_retention, rejects
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,9 +53,68 @@ def main():
     assert kernel["fusion"]["outcome"] == "PROVED"
     assert kernel["solver_invoked"] is False
     assert kernel["equivalence_computed"] is False
+    # Use the existing native arithmetic constructor/codec, not a second
+    # Python implementation of number fields or exact coordinate recognition.
+    with tempfile.TemporaryDirectory(prefix="matrix-coordinate-control-") as temporary:
+        source = Path(temporary) / "subject.json"
+        source.write_bytes(raw)
+        encoded = subprocess.run([
+            os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no",
+            "--project=" + os.environ["JULIA_VERIFY_PROJECT"], "-e", '''
+include(joinpath(ARGS[1], "src", "Verify.jl"))
+import JSON
+loaded = Verify._load_matrix_spec_envelope(ARGS[2])
+original = unique([v for block in values(loaded.data[4]) for v in values(block)])
+inputs = unique(vcat(original, conj.(original), [Verify.QQb(0), Verify.QQb(1)]))
+CF = Verify.CoefficientFields
+home = CF.relative_coefficient_home(inputs; reduced=true, descriptor=false, keep_relative=true)
+JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Exact.serialize_qqbar))
+''', os.path.join(HERE, "jl"), str(source)], check=True, capture_output=True)
+        coordinates = CI.loads_exact_json(encoded.stdout.decode("utf-8"))
+        coordinate_raw = CI.canonical_bytes(coordinates)
+        transported = EXECUTOR.execute_closed_presentation(
+            subject, raw, "fusion_category", coefficient_home_raw=coordinate_raw)
+        transported_body = transported.receipt["body"]
+        assert transported_body["outcome"] == "PROVED"
+        assert transported_body["execution_trace"][-1] == body["execution_trace"][-1]
+        assert transported.artifact_bytes(kernel_reference["artifact_id"]) == execution.artifact_bytes(
+            kernel_reference["artifact_id"])
+        refs = [ref for ref in transported_body["execution_trace"][0]["evidence_artifacts"]
+                if ref["artifact_schema"] == EXECUTOR.COEFFICIENT_COORDINATES_SCHEMA]
+        assert len(refs) == 1
+        assert transported.artifact_bytes(refs[0]["artifact_id"]) == coordinate_raw
+        _exercise_retention(transported)
+        braided = EXECUTOR.execute_closed_presentation(
+            subject, raw, "braided_fusion_category", coefficient_home_raw=coordinate_raw)
+        assert braided.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
+        assert braided.receipt["body"]["execution_trace"][1]["outcome"] == "PROVED"
+
+        missing = copy.deepcopy(presentation)
+        del missing["F"][next(iter(missing["F"]))]
+        missing_raw = CI.canonical_bytes(missing)
+        missing_subject = CONTRACT.artifact_reference("incomplete-matrix-control", "spec@v3", missing_raw)
+        incomplete = EXECUTOR.execute_closed_presentation(
+            missing_subject, missing_raw, "fusion_category", coefficient_home_raw=coordinate_raw)
+        assert incomplete.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
+        broken = copy.deepcopy(coordinates)
+        broken["values"] = []
+        for label, bad in (("missing-images", CI.canonical_bytes(broken)),
+                           ("malformed", b'{"fields":[],"fields":[],"values":[]}')):
+            failed = EXECUTOR.execute_closed_presentation(
+                subject, raw, "fusion_category", coefficient_home_raw=bad)
+            assert failed.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE", label
+            destination = Path(temporary) / label
+            EXECUTOR.persist_closed_execution(failed, destination)
+            with mock.patch.object(EXECUTOR, "_run_kernel", side_effect=AssertionError("no reexecution")):
+                assert EXECUTOR.reopen_closed_execution(destination).receipt == failed.receipt
+        scalar = CI.canonical_bytes(dict(presentation, indexing="scalar@v1"))
+        rejects(lambda: EXECUTOR.execute_closed_presentation(
+            CONTRACT.artifact_reference("wrong-route", "spec@v3", scalar), scalar,
+            "fusion_category", coefficient_home_raw=coordinate_raw), "matrix coordinates on a scalar route")
     print(
         "solver_verifier_object_matrix_test: exact A4 N=2 matrix "
-        "fusion-object receipt and no solver/set/equivalence authority passed")
+        "fusion-object receipt, exact coordinate transport, retained positives/nonresults "
+        "and no solver/set/equivalence authority passed")
 
 
 if __name__ == "__main__":

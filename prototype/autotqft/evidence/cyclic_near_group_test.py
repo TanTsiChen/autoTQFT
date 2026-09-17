@@ -1,0 +1,605 @@
+"""Whole cyclic matrix consumer and Python/native source-orbit qualification.
+
+Run on a frozen checkout with a fresh external output root. The small Z3
+controls are calibration, not discovery. No complete high-rank rerun is hidden
+in this test. The old Julia orbit algorithm supplies the comparison values.
+"""
+
+import argparse
+import copy
+import hashlib
+from itertools import permutations, product
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from autotqft.backends.julia_process import JuliaProcessRuntime
+from autotqft.completion import cyclic_near_group as COMPLETION
+from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
+from autotqft.identity.cyclic_near_group import canonical_source_orbit
+from autotqft.identity import spine as SPINE
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
+
+
+class CompletionCoordinatesTest(unittest.TestCase):
+    def test_noncanonical_or_wrong_arithmetic_refuses_before_launch(self):
+        with patch.object(COMPLETION.subprocess, "run", side_effect=AssertionError("unexpected process")):
+            for raw in (b"", b"[]", b'{"fields":[],"fields":[]}', b'{ "fields":[]}', {}):
+                with self.subTest(raw=raw), self.assertRaises(ValueError):
+                    COMPLETION.complete("source", "output", coefficient_home_raw=raw)
+            with self.assertRaises(ValueError):
+                COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
+                                    coefficient_home_raw=b'{"fields":[],"values":[]}')
+
+
+class CyclicFusionStructureTest(unittest.TestCase):
+    """Synthetic N-only controls; none is a category-verification fixture."""
+
+    def inputs(self, n):
+        # Arbitrary labels, with the unit out of first position.
+        group = ["object-%d" % i for i in range(n)]
+        labels = ["noninvertible", *reversed(group)]
+        data = dict(cyclic_orders=[n], label_coordinates={a: [i] for i, a in enumerate(group)})
+        rows = []
+        for a, b, c in product(labels, repeat=3):
+            if a == b == "noninvertible":
+                value = n if c == "noninvertible" else 1
+            elif "noninvertible" in (a, b):
+                value = int(c == "noninvertible")
+            else:
+                value = int(c == group[(group.index(a) + group.index(b)) % n])
+            if value:
+                rows.append([a, b, c, value])
+        return dict(schema="spec@v3", labels=labels, unit=group[0], N=rows), data
+
+    def check(self, spec, data, *, subject=None):
+        raw = CI.canonical_bytes(spec)
+        subject = subject or EVIDENCE.REFERENCE.build("fusion-structure-control", "spec@v3", raw)
+        return SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "noninvertible")
+
+    def test_complete_N_with_arbitrary_names_and_dense_independent_controls(self):
+        for n in (1, 3, 5, 13):
+            spec, data = self.inputs(n)
+            check = self.check(spec, data)
+            self.assertEqual(check["checked_products"], (n + 1) ** 2)
+            self.assertEqual(check["checked_nonzero_rows"], n * n + 3 * n + 1)
+            self.assertEqual(check["data"], data)
+            self.assertEqual(check["noninvertible_self_multiplicity"], n)
+            # This predicate does not consume or certify any F/R data.
+            altered = dict(spec, F={"unassessed": {"rat": [37, 1]}}, R={})
+            self.assertEqual(self.check(altered, data)["data"], data)
+
+    def test_missing_extra_duplicate_wrong_multiplicity_and_wrong_group_law(self):
+        spec, data = self.inputs(3)
+        for mode in ("missing", "extra", "duplicate", "wrong-product", "wrong-rho", "bool", "zero"):
+            changed = copy.deepcopy(spec)
+            if mode == "missing":
+                changed["N"].pop()
+            elif mode == "extra":
+                changed["N"].append(["object-0", "object-0", "object-1", 1])
+            elif mode == "duplicate":
+                changed["N"][-1] = list(changed["N"][0])
+            else:
+                row = next(r for r in changed["N"] if r[:3] == (
+                    ["noninvertible"] * 3 if mode == "wrong-rho" else ["object-0"] * 3))
+                if mode == "wrong-product":
+                    row[2] = "object-1"
+                else:
+                    row[3] = {"wrong-rho": 2, "bool": True, "zero": 0}[mode]
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                self.check(changed, data)
+
+    def test_bad_maps_changed_subject_and_copy_isolation(self):
+        spec, data = self.inputs(3)
+        for value in ([0], [3], [True], [1.0], [1, 0]):
+            changed = copy.deepcopy(data)
+            changed["label_coordinates"]["object-1"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.check(spec, changed)
+        for orders in ([True], [0], [2], [1, 3], []):
+            with self.subTest(orders=orders), self.assertRaises(ValueError):
+                self.check(spec, dict(data, cyclic_orders=orders))
+        check = self.check(spec, data)
+        wrong = copy.deepcopy(spec)
+        wrong["unit"] = "object-1"
+        with self.assertRaises(ValueError):
+            self.check(wrong, data, subject=check["subject"])
+        check["data"]["label_coordinates"]["object-1"] = [0]
+        self.assertEqual(self.check(spec, data)["data"], data)
+
+
+class AbelianSourceOrbitTest(unittest.TestCase):
+    """Finite mathematics controls, not synthetic category-validity claims."""
+
+    def test_complete_automorphisms_against_independent_label_and_matrix_enumeration(self):
+        actual = set(SPINE.abelian_automorphisms([2, 2]))
+        expected = {p for p in permutations(range(4)) if p[0] == 0 and
+                    all(p[x ^ y] == (p[x] ^ p[y]) for x, y in product(range(4), repeat=2))}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 6)
+        actual = set(SPINE.abelian_automorphisms([4, 4]))
+        expected = {tuple((a*x+b*y) % 4 + 4*((c*x+d*y) % 4) for y in range(4) for x in range(4))
+                    for a, b, c, d in product(range(4), repeat=4) if (a*d-b*c) % 2}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 96)
+        self.assertEqual(len(list(SPINE.abelian_automorphisms([2, 4]))), 8)
+        self.assertEqual(list(SPINE.abelian_automorphisms([])), [(0,)])
+
+    def test_whole_source_orbit_pulls_pairing_a_and_b_together(self):
+        body = dict(order=4, multiplicity=4, group_orders=[2, 2],
+            family="finite_abelian_near_group_n_equals_order",
+            equation_profile="evans_gannon_finite_abelian_n_equals_order@v1",
+            pairing=[[dict(rat=[4*i+j, 1]) for j in range(4)] for i in range(4)],
+            a=[dict(rat=[i, 1]) for i in range(4)], b=[dict(rat=[i+4, 1]) for i in range(4)],
+            c=dict(rat=[1, 1]))
+        def source(b):
+            return dict(schema=COMPLETION.ABELIAN_SOURCE_SCHEMA, body=b,
+                artifact_id="abelian-near-group-exact-invariants-sha256-" + hashlib.sha256(
+                    b"autoTQFT\0abelian-near-group-exact-invariants@v1\0" + CI.canonical_bytes(b)).hexdigest())
+        reference = canonical_source_orbit(source(body))
+        self.assertEqual(reference["orbit_size"], 6)
+        for p in SPINE.abelian_automorphisms([2, 2]):
+            pulled = dict(body, a=[body["a"][i] for i in p], b=[body["b"][i] for i in p],
+                          pairing=[[body["pairing"][i][j] for j in p] for i in p])
+            self.assertEqual(canonical_source_orbit(source(pulled)), reference)
+        for change in (dict(group_orders=[4, 4]), dict(group_orders=[True, 4]),
+                       dict(group_orders=[4]), dict(group_orders=[2, 3], order=6),
+                       dict(group_orders=[4, 2], order=8),
+                       dict(pairing=[[0]]), dict(multiplicity=True)):
+            with self.assertRaises(ValueError):
+                canonical_source_orbit(source(dict(body, **change)))
+        changed = dict(body, c=dict(rat=[-1, 1]))
+        self.assertNotEqual(canonical_source_orbit(source(changed)), reference)
+
+    def test_complete_noncyclic_N_and_wrong_cyclic_relabel(self):
+        labels = ["x0", "x1", "x2", "x3", "r"]
+        rows = [[labels[a], labels[b], labels[a ^ b], 1] for a, b in product(range(4), repeat=2)]
+        for a in labels[:4]:
+            rows.extend([[a, "r", "r", 1], ["r", a, "r", 1], ["r", "r", a, 1]])
+        rows.append(["r", "r", "r", 4])
+        raw = CI.canonical_bytes(dict(schema="spec@v3", labels=labels, unit="x0", N=rows))
+        subject = EVIDENCE.REFERENCE.build("V4-N-only-control", "spec@v3", raw)
+        data = dict(cyclic_orders=[2, 2], label_coordinates={a: [i % 2, i // 2]
+                    for i, a in enumerate(labels[:4])})
+        check = SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "r")
+        self.assertEqual((check["checked_products"], check["checked_nonzero_rows"]), (25, 29))
+        self.assertEqual(check["predicate"], "complete_N_equals_abelian_near_group_n_equals_order")
+        with self.assertRaises(ValueError):
+            SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject,
+                dict(cyclic_orders=[4], label_coordinates={a: [i] for i, a in enumerate(labels[:4])}), "r")
+
+
+REFERENCE_PROGRAM = r'''
+repo, output = ARGS
+include(joinpath(repo, "prototype/jl/src/Verify.jl"))
+include(joinpath(repo, "prototype/jl/src/CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(repo, "prototype/jl/src/CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(repo, "prototype/jl/src/CyclicNearGroupInvariantArtifact.jl"))
+include(joinpath(repo, "prototype/jl/src/CyclicNearGroupCorollary5Equivalence.jl"))
+C = CyclicNearGroupCuntzCategory
+A = CyclicNearGroupInvariantArtifact
+O = CyclicNearGroupCorollary5Equivalence
+primary = C.z3_plus_3_invariants()
+conjugate = C.z3_plus_3_invariants(conjugate_system=true)
+indices = [1,3,2]
+pulled = merge(primary, (pairing=primary.pairing[indices,indices],
+    a=primary.a[indices], b=primary.b[indices], source_branch="automorphism-control"))
+delta = (C.Q(1) + sqrt(C.Q(5))) / 2
+trivial = (order=1, multiplicity=1, delta=delta, pairing=reshape([C.Q(1)],1,1),
+    a=[C.Q(1)], b=[-inv(delta)], c=C.Q(1), source_branch="trivial-control")
+for (name, invs, p) in [("primary",primary,1), ("pulled",pulled,1),
+        ("conjugate",conjugate,2), ("trivial",trivial,0)]
+    document = A.build_exact_invariant_artifact(invs; pairing_parameter=p,
+        ansatz_key=name, producer_kind="deterministic_constructor",
+        producer_ruleset="complete-matrix-calibration@v1")
+    orbit = O.canonical_exact_invariant_orbit(document)
+    encoded = Dict("canonical_tuple"=>orbit.canonical_tuple,
+        "canonical_sha256"=>orbit.canonical_sha256,
+        "automorphism_denominator"=>orbit.automorphism_denominator,
+        "orbit_size"=>orbit.orbit_size)
+    for (suffix,value) in [("source",document),("orbit",encoded)]
+        open(joinpath(output,name*"."*suffix*".json"),"w") do io
+            print(io,Verify.SpecIO.canonical_json(value))
+        end
+    end
+    name=="pulled" && continue
+    home=A.validate_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field).coefficient_home
+    wire=Verify.CoefficientFields.coefficient_home_coordinates(home;
+        encode_scalar=Verify.Exact.serialize_qqbar)
+    open(joinpath(output,name*".coordinates.json"),"w") do io
+        print(io,Verify.SpecIO.canonical_json(wire))
+    end
+    name=="primary" || continue
+    reopened=Verify.CoefficientFields.coefficient_home_from_coordinates(wire;
+        decode_scalar=Verify.SpecIO.rebuild_exact,
+        progress=(args...;kwargs...)->error("coordinate observer failure"))
+    @assert Verify.CoefficientFields.coefficient_home_coordinates(reopened;
+        encode_scalar=Verify.Exact.serialize_qqbar)==wire
+    @assert A.validate_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field,proposed_coefficient_home=reopened,
+        progress=e->error("source observer failure")).document==document
+    changed=copy(invs.b);changed[2]+=1
+    bad=A.encode_exact_invariant_artifact(merge(invs,(b=changed,));
+        pairing_parameter=p,ansatz_key="bad-source",producer_kind="exact_solver",
+        producer_ruleset="matching-coordinate-mutation-control")
+    coordinates=copy(home.val2field)
+    coordinates[changed[2]]=home.val2field[invs.b[2]]+1
+    coordinates[conj(changed[2])]=home.val2field[conj(invs.b[2])]+1
+    proposed=Verify.CoefficientFields.CoefficientHome(home.route,home.field,
+        home.embedding_root,coordinates,nothing)
+    bad_wire=Verify.CoefficientFields.coefficient_home_coordinates(proposed;
+        encode_scalar=Verify.Exact.serialize_qqbar)
+    for (suffix,value) in [("bad-source",bad),("bad-coordinates",bad_wire)]
+        open(joinpath(output,name*"."*suffix*".json"),"w") do io
+            print(io,Verify.SpecIO.canonical_json(value))
+        end
+    end
+end
+'''
+
+
+COMPLETENESS_PROGRAM = r'''
+using JSON, Test
+include(joinpath(ARGS[1], "prototype/jl/src/Verify.jl"))
+document = JSON.parsefile(ARGS[2])
+@test (length(document["N"]),length(document["F"]),length(document["R"])) == (19,263,0)
+# An explicit zero is still a required coordinate, not sparse absence.
+zero_key = first(k for (k,v) in document["F"] if v == Dict("rat"=>Any[0,1]))
+missing = deepcopy(document)
+delete!(missing["F"],zero_key)
+empty_fusion = deepcopy(document)
+empty!(empty_fusion["N"]); empty!(empty_fusion["F"])
+mktempdir() do output
+    for (name,changed) in (("missing-zero",missing),("empty-fusion",empty_fusion))
+        path = joinpath(output,name*".json")
+        open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(changed)); end
+        outcome = first(Verify.verify_fusion_category_v2(path))
+        @test outcome != :PROVED
+        name == "missing-zero" && @test outcome == :INPUT_INCOMPLETE
+    end
+end
+println("COMPLETE_CYCLIC_INPUT_CONTROLS_PASS")
+'''
+
+
+SOURCE_PARENT_PROGRAM = r'''
+using Test
+include(joinpath(ARGS[1], "prototype/jl/cyclic_near_group_source_parent_check.jl"))
+source, parent, other_source = ARGS[2:4]
+before = (read(source), read(parent), read(other_source))
+@eval Verify verify_fusion_category_v2(path; progress=nothing,
+    coefficient_home=nothing) = error("general parent verification must not repeat")
+events = Any[]
+result = check_cyclic_source_parent(source, parent; progress=e -> push!(events,e))
+@test result == check_cyclic_source_parent(source, parent;
+    progress=_ -> error("observer failed"))
+for phase in ("CUNTZ_INVARIANT_REPLAY", "CUNTZ_SOURCE_PARENT_BYTES",
+              "UNITARY_METRIC_POSITIVITY", "UNITARY_ASSOCIATOR_ISOMETRY")
+    selected = filter(e -> e.phase == phase, events)
+    @test first(selected).state == "STARTED"
+    @test last(selected).state == "RETURNED"
+    @test last(selected).completed == last(selected).total > 0
+end
+@test result["N_count"] == result["metric_blocks_checked"] == 19
+@test result["F_count"] == 263
+@test result["R_count"] == 0
+@test !result["parent_verification_repeated"] && !result["category_pair_decided"]
+@test_throws ErrorException check_cyclic_source_parent(other_source, parent)
+document = Verify.SpecIO.parse_exact_json(String(copy(before[2])))
+mktempdir() do root
+    zero_key = first(k for (k,v) in document["F"] if v == Dict("rat"=>Any[0,1]))
+    for mode in ("missing-zero", "wrong-F", "wrong-N")
+        changed = deepcopy(document)
+        if mode == "missing-zero"
+            delete!(changed["F"], zero_key)
+        elseif mode == "wrong-F"
+            changed["F"][zero_key] = Dict("rat"=>Any[1,1])
+        else
+            changed["N"][1][4] += 1
+        end
+        path = joinpath(root, mode * ".json")
+        open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(changed)); end
+        failed = Any[]
+        @test_throws ErrorException check_cyclic_source_parent(source,path;
+            progress=e -> push!(failed,e))
+        @test last(failed).phase == "CUNTZ_SOURCE_PARENT_BYTES"
+        @test last(failed).state == "FAILED"
+    end
+    A = CyclicNearGroupInvariantArtifact
+    original = A.load_exact_invariant_artifact(source).invariants
+    b = copy(original.b); b[2] += one(b[2])
+    bad_source = A.encode_exact_invariant_artifact(merge(original,(b=b,));
+        pairing_parameter=1, ansatz_key="bad-source-control",
+        producer_kind="deterministic_constructor", producer_ruleset="source-parent-control@v1")
+    path = joinpath(root,"bad-source.json")
+    open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(bad_source)); end
+    @test_throws A.InvariantArtifactRejected check_cyclic_source_parent(path,parent)
+end
+@test before == (read(source), read(parent), read(other_source))
+println("COMPLETE_SOURCE_PARENT_NATIVE_CONTROLS_PASS")
+'''
+
+
+def must_fail(callback):
+    try:
+        callback()
+    except (ValueError, OSError, RuntimeError):
+        return
+    raise AssertionError("expected rejection")
+
+
+def qualify_noncyclic_control(root, environment):
+    """One actual complete public V4+4 consumer, including retained reads."""
+    root = Path(root)
+    root.mkdir(exist_ok=False)
+    program = r'''
+repo, output = ARGS
+include(joinpath(repo,"prototype/jl/src/Verify.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantArtifact.jl"))
+C, A = CyclicNearGroupCuntzCategory, CyclicNearGroupInvariantArtifact
+Q=C.Q; i=sqrt(Q(-1)); r=sqrt(Q(2)); coords=vec(collect(Iterators.product(0:1,0:1)))
+invs=(order=4,multiplicity=4,group_orders=(2,2),delta=2+2r,
+    pairing=[Q(-1)^sum(x.*y) for x in coords,y in coords],
+    a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coords],
+    b=[-inv(2+2r),(-1-i)/(2r),(-1+i)/(2r),Q(1)/2],c=Q(1),source_branch="V4-public-control")
+firewall=Dict(field=>false for field in A._FIREWALL_FIELDS)
+firewall["exact_literature_solution_values_available_to_proposer"]=true
+document=A.build_exact_invariant_artifact(invs;ansatz_key="V4-control",
+    producer_kind="deterministic_constructor",producer_ruleset="complete-public-control",
+    source_firewall=firewall)
+A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
+'''
+    subprocess.run(JuliaProcessRuntime.from_environment(environment).command(
+        "-e", program, COMPLETION.PROTOTYPE.parent, root), env=environment, check=True)
+    # Resolve the existing exact-number contract locally, never over the network.
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+    schemas = COMPLETION.PROTOTYPE / "schemas"
+    schema = CI.loads_exact_json((schemas / "abelian_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+    cyclic_schema = CI.loads_exact_json((schemas / "cyclic_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+    registry = Registry().with_resource(cyclic_schema["$id"], Resource.from_contents(cyclic_schema))
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema, registry=registry).validate(
+        CI.loads_canonical_document((root / "source.json").read_bytes()))
+    result = EVIDENCE.run(root / "source.json", root / "result", environment=environment)
+    read = EVIDENCE.inspect_retained_result(root / "result")
+    assert read["completeness"] == "complete_N_F"
+    assert read["presentation_summary"]["stored_coordinate_counts"] == dict(N=29, F=698, R=0)
+    assert result["source_orbit"]["automorphism_denominator"] == 6
+    assert result["construction"]["artifact_schema"] == COMPLETION.ABELIAN_GENERATION_SCHEMA
+    assert read["construction_context"]["structures"][0]["data"]["cyclic_orders"] == [2, 2]
+    generation = CI.loads_canonical_document(read["generation_raw"])
+    for mutation in (dict(schema=COMPLETION.GENERATION_SCHEMA), dict(complete_F_coordinate_emission=False),
+                     dict(F_coordinate_count=1), dict(exact_invariant_artifact_id="wrong-source")):
+        must_fail(lambda: COMPLETION.validate_generation(read["source_raw"], read["complete_spec_raw"],
+                                                        dict(generation, **mutation)))
+    original = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    with patch.object(subprocess, "run", side_effect=AssertionError("recorded read launched algebra")):
+        assert EVIDENCE.reopen(root / "result") == result
+        assert EVIDENCE.inspect_retained_result(root / "result") == read
+        retained = EVIDENCE.retain_completed(root / "result", root / "result" / "verification",
+                                            root / "retained")
+        assert retained == result
+    assert all((root / path).read_bytes() == raw for path, raw in original.items())
+    isolated = EVIDENCE.inspect_retained_result(root / "result")
+    isolated["construction_context"]["structures"][0]["data"]["cyclic_orders"][0] = 99
+    assert isolated["identity"] == result
+    print("COMPLETE_NONCYCLIC_PUBLIC_CONSUMER_PASS", read["presentation_summary"]["stored_coordinate_counts"],
+          flush=True)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output")
+    parser.add_argument("--reference-repo", default=str(EVIDENCE.COMPLETION.PROTOTYPE.parent))
+    args = parser.parse_args()
+    root = Path(args.output).resolve()
+    root.mkdir(exist_ok=False)
+    env = dict(os.environ)
+    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
+        "-e", REFERENCE_PROGRAM, args.reference_repo, root), env=env, check=True)
+    orbits = {}
+    for name in ("primary", "pulled", "conjugate", "trivial"):
+        source = CI.loads_canonical_document((root / (name + ".source.json")).read_bytes())
+        expected = CI.loads_canonical_document((root / (name + ".orbit.json")).read_bytes())
+        orbits[name] = canonical_source_orbit(source)
+        assert orbits[name] == expected
+        source["body"]["b"].pop()
+        must_fail(lambda: canonical_source_orbit(source))
+    assert orbits["primary"] == orbits["pulled"]
+    assert orbits["primary"]["canonical_tuple"] != orbits["conjugate"]["canonical_tuple"]
+    for name in ("trivial", "primary", "conjugate"):
+        result = EVIDENCE.run(root / (name + ".source.json"), root / name, environment=env)
+        assert result["source_orbit"] == orbits[name]
+        spec_raw = (root / name / "spec.json").read_bytes()
+        spec = CI.loads_canonical_document(spec_raw)
+        assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (
+            (5, 5, 0) if name == "trivial" else (19, 263, 0))
+        generation = CI.loads_canonical_document((root / name / "generation.json").read_bytes())
+        coordinate_raw = (root / (name + ".coordinates.json")).read_bytes()
+        transported = root / (name + ".coordinate-spec.json")
+        proposed_generation = COMPLETION.complete(root / (name + ".source.json"), transported,
+            coefficient_home_raw=coordinate_raw, environment=env)
+        assert transported.read_bytes() == spec_raw and proposed_generation == generation
+        assert (root / (name + ".coordinates.json")).read_bytes() == coordinate_raw
+        generation["general_matrix_pentagon_verifier_executed"] = True
+        must_fail(lambda: EVIDENCE.COMPLETION.validate_generation(
+            (root / name / "source.json").read_bytes(), spec_raw, generation))
+        before = {p.relative_to(root / name): p.read_bytes()
+                  for p in (root / name).rglob("*") if p.is_file()}
+        with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=AssertionError("reconstruction")), \
+                patch.object(EVIDENCE.CLOSED, "execute_closed_presentation", side_effect=AssertionError("algebra")), \
+                patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current source")), \
+                patch("subprocess.Popen", side_effect=AssertionError("process on retained read")):
+            assert EVIDENCE.reopen(root / name) == result
+            inspected = EVIDENCE.inspect_retained_result(root / name)
+            assert inspected["identity"] == result
+            assert inspected["complete_spec_raw"] == spec_raw
+            assert inspected["source_raw"] == (root / name / "source.json").read_bytes()
+            assert inspected["generation_raw"] == (root / name / "generation.json").read_bytes()
+            assert inspected["complete_presentation_reference"] == result["subject"]
+            assert inspected["completeness"] == "complete_N_F"
+            assert inspected["verification_receipt"]["receipt_id"] == result["verification_receipt_id"]
+            assert inspected["verification_receipt"]["body"]["proposition_profile"] == "fusion-category-validity@v1"
+            assert inspected["verification_receipt"]["body"]["outcome"] == "PROVED"
+            assert inspected["presentation_summary"]["completeness"] == "complete_N_F"
+            assert inspected["presentation_summary"]["stored_coordinate_counts"] == {
+                key: len(spec[key]) for key in ("N", "F", "R")}
+            structure, = inspected["construction_context"]["structures"]
+            assert structure["role"] == "invertible_objects"
+            assert len(structure["data"]["label_coordinates"]) == len(spec["labels"]) - 1
+            assert "rho" not in structure["data"]["label_coordinates"]
+            assert structure["checks"][0]["subject"] == result["subject"]
+            assert structure["checks"][0]["checked_nonzero_rows"] == len(spec["N"])
+            assert inspected["construction_context"]["relations"] == []
+            retained = root / (name + "-retained")
+            assert EVIDENCE.retain_completed(root / name, root / name / "verification", retained) == result
+            assert before == {p.relative_to(retained): p.read_bytes()
+                              for p in retained.rglob("*") if p.is_file()}
+        assert before == {p.relative_to(root / name): p.read_bytes()
+                          for p in (root / name).rglob("*") if p.is_file()}
+        execution = EVIDENCE.CLOSED.reopen_closed_execution(root / name / "verification")
+        source_raw = (root / name / "source.json").read_bytes()
+        with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
+                          side_effect=AssertionError("repeated parent algebra")):
+            qualified = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env)
+        assert qualified["subject"] == result["subject"]
+        assert qualified["source"] == result["source"]
+        assert qualified["positive_parent_receipt"]["artifact_id"] == result["verification_receipt_id"]
+        assert qualified["check"]["complete_constructed_bytes_equal"] is True
+        assert qualified["check"]["compatible_unitarity"] is True
+        assert qualified["check"]["category_pair_decided"] is False
+        with patch.object(SOURCE_PARENT.subprocess, "run", side_effect=AssertionError("bad dependency launched")):
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution.receipt, environment=env))
+            store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
+            store[result["subject"]["artifact_id"]] += b" "
+            broken = EVIDENCE.CLOSED.ClosedObjectExecution(CI.canonical_bytes(execution.receipt), store)
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, broken, environment=env))
+        with patch.object(SOURCE_PARENT.subprocess, "run",
+                return_value=subprocess.CompletedProcess([], 1, b"")):
+            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
+        wrong = dict(qualified["check"])
+        for key, value in (("F_count", 1), ("subject_sha256", "0" * 64),
+                           ("compatible_unitarity", 1), ("category_pair_decided", True)):
+            changed = {**wrong, key: value}
+            with patch.object(SOURCE_PARENT.subprocess, "run", return_value=
+                    subprocess.CompletedProcess([], 0, CI.canonical_bytes(changed))):
+                must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
+        assert before == {p.relative_to(root / name): p.read_bytes()
+                          for p in (root / name).rglob("*") if p.is_file()}
+        print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
+    coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
+    for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
+        changed = copy.deepcopy(coordinates)
+        source_path = root / "primary.source.json"
+        if mode == "unknown-key":
+            changed["accepted"] = True
+        elif mode == "missing-images":
+            changed["values"] = []
+        elif mode == "wrong-field":
+            changed["fields"][0]["root"] = {"rat": [0, 1]}
+        elif mode == "wrong-image":
+            first, second = next((i,j) for i in range(len(changed["values"]))
+                for j in range(i+1,len(changed["values"]))
+                if changed["values"][i][1] != changed["values"][j][1])
+            changed["values"][first][1] = changed["values"][second][1]
+        else:
+            source_path = root / "primary.bad-source.json"
+            changed = CI.loads_canonical_document((root / "primary.bad-coordinates.json").read_bytes())
+        rejected = root / (mode + ".must-not-exist.json")
+        failures = []
+        actual_run = subprocess.run
+        def capture_failure(*arguments, **options):
+            options["stderr"] = subprocess.PIPE
+            result = actual_run(*arguments, **options)
+            failures.append(result.stderr)
+            return result
+        with patch.object(COMPLETION.subprocess, "run", side_effect=capture_failure):
+            must_fail(lambda: COMPLETION.complete(source_path, rejected,
+                coefficient_home_raw=CI.canonical_bytes(changed), environment=env))
+        FILES.write_bytes_new(root / (mode + ".stderr.log"), b"".join(failures))
+        if mode == "bad-source":
+            assert b"FOURIER" in b"".join(failures)
+        assert not rejected.exists()
+    print("COMPLETE_COORDINATE_TRANSPORT_AND_SOURCE_REFUSAL_PASS", flush=True)
+    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
+        "-e", COMPLETENESS_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
+        root / "primary" / "spec.json"), env=env, check=True)
+    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
+        "-e", SOURCE_PARENT_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
+        root / "primary" / "source.json", root / "primary" / "spec.json",
+        root / "conjugate" / "source.json"), env=env, check=True)
+    with tempfile.TemporaryDirectory(prefix="cyclic-retention-controls-") as temporary:
+        temp = Path(temporary)
+        for name in ("source.json", "spec.json", "generation.json", "IDENTITY.json"):
+            target = temp / name
+            shutil.copytree(root / "primary", target)
+            with (target / name).open("ab") as handle:
+                handle.write(b" ")
+            must_fail(lambda: EVIDENCE.reopen(target))
+            must_fail(lambda: EVIDENCE.inspect_retained_result(target))
+        partial = temp / "partial"
+        shutil.copytree(root / "primary", partial)
+        (partial / "IDENTITY.json").unlink()
+        must_fail(lambda: EVIDENCE.reopen(partial))
+        must_fail(lambda: EVIDENCE.inspect_retained_result(partial))
+        wrong_proof = temp / "wrong-proof"
+        shutil.copytree(root / "primary", wrong_proof)
+        shutil.rmtree(wrong_proof / "verification")
+        shutil.copytree(root / "conjugate" / "verification", wrong_proof / "verification")
+        must_fail(lambda: EVIDENCE.reopen(wrong_proof))
+        must_fail(lambda: EVIDENCE.inspect_retained_result(wrong_proof))
+        for name in ("source.json", "spec.json", "generation.json", "wrong-proof"):
+            rejected = temp / ("reject-" + name)
+            damaged = temp / name
+            must_fail(lambda: EVIDENCE.retain_completed(damaged, damaged / "verification", rejected))
+            assert not rejected.exists()
+        absent = temp / "absent-proof"
+        must_fail(lambda: EVIDENCE.retain_completed(root / "primary", absent, temp / "absent-result"))
+        assert not (temp / "absent-result").exists()
+        incomplete = temp / "incomplete-generation"
+        incomplete.mkdir()
+        for name in ("source.json", "spec.json"):
+            shutil.copyfile(root / "primary" / name, incomplete / name)
+        generation = CI.loads_canonical_document((root / "primary" / "generation.json").read_bytes())
+        generation["complete_F_coordinate_emission"] = False
+        FILES.write_bytes_new(incomplete / "generation.json", CI.canonical_bytes(generation))
+        must_fail(lambda: EVIDENCE.retain_completed(
+            incomplete, root / "primary" / "verification", temp / "incomplete-result"))
+        assert not (temp / "incomplete-result").exists()
+        partial_result = temp / "interrupted-retention"
+        write_new = FILES.write_bytes_new
+        def interrupt_identity(path, raw):
+            if path.name == "IDENTITY.json":
+                raise OSError("interrupted before terminal identity")
+            return write_new(path, raw)
+        with patch.object(FILES, "write_bytes_new", side_effect=interrupt_identity):
+            must_fail(lambda: EVIDENCE.retain_completed(
+                root / "primary", root / "primary" / "verification", partial_result))
+        assert not (partial_result / "IDENTITY.json").exists()
+        must_fail(lambda: EVIDENCE.reopen(partial_result))
+        must_fail(lambda: EVIDENCE.retain_completed(
+            root / "primary", root / "primary" / "verification", root / "primary"))
+        with patch.object(EVIDENCE.COMPLETION, "complete", side_effect=RuntimeError("backend failure")):
+            must_fail(lambda: EVIDENCE.run(root / "primary.source.json", temp / "failure", environment=env))
+        assert not (temp / "failure" / "IDENTITY.json").exists()
+        must_fail(lambda: EVIDENCE.run(root / "primary.source.json", root / "primary", environment=env))
+        for raw in (b'{"a":1,"a":1}', b'{"a":1.2}', b'{ "a":1}', b'[]'):
+            must_fail(lambda: CI.loads_canonical_document(raw))
+        link = temp / "source-link"
+        link.symlink_to(root / "primary.source.json")
+        must_fail(lambda: FILES.read_regular(link))
+    qualify_noncyclic_control(root / "noncyclic", env)
+    print("cyclic_near_group_test: full N/F, independent orbit differential, root-last and no-algebra retain/reopen PASS")
+
+
+if __name__ == "__main__":
+    main()

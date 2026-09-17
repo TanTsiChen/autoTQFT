@@ -20,6 +20,8 @@ The durable direction is summarized by the
 [system overview](SYSTEM_OVERVIEW.md):
 
 - proposals are separated from verification authority;
+- exact category search connects to lattice-model proposal and verifiable
+  numerical evidence through independently evolving scientific boundaries;
 - Python is the default first-party control/search/accounting language; Julia
   is retained for proposition-selected exact kernels, measured threaded
   kernels, and independent/historical replay; cross-route execution is
@@ -36,10 +38,20 @@ The durable direction is summarized by the
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the
-[credibility-grading model](CREDIBILITY_GRADING.md): ADR 0002--0053
+[credibility-grading model](CREDIBILITY_GRADING.md): ADR 0002--0055
 (`docs/ROADMAP.md` places them and records each implementation
 boundary). Acceptance fixes a reviewed design baseline; it does not by itself
 release a checker, current view, writer, database, or scientific result.
+
+[ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
+confirms the coupled category-to-lattice objective, readiness of individual
+targets, independent evidence boundaries, and ED-first development. It
+supersedes the global theory-complete realization gate and overly general
+numerical-protocol rules. Concrete interfaces, algorithms, observations, and
+thresholds remain proposals until jointly confirmed during development with
+relevant evidence. The [realization design](design/realization-protocol.md)
+owns those requirements and open choices; no numerical capability is qualified
+by accepting the direction.
 
 The latest execution decisions are especially important when reading older
 documents: ADR 0039 replaces ADR 0009's monolithic process topology with

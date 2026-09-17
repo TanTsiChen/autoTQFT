@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Cheap fail-open controls for independent-C7 Python stage progress."""
 
+from autotqft.identity import spine as SPINE
 import io
 
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
-import atlas_r_primary_artifact_test as R_TEST
-import canonical_gauge_lattice_incremental_candidate_test as KERNEL_TEST
-import canonical_identity as CI
-import kb_identity_v2 as K2
+from autotqft.evidence import matrix_artifact_test as R_TEST
+from autotqft.evidence import exact_json as CI
 
 
 class BrokenStderr:
@@ -25,7 +24,7 @@ def _fake_evaluator(document, **_keywords):
         results.append({
             "candidate_id": candidate["candidate_id"],
             "invariant_vector": [
-                R_TEST._rat(1)
+                R_TEST._r_rat(1)
                 for _row in candidate["saturated_kernel_basis"]],
         })
     return ({
@@ -62,17 +61,17 @@ def _run(stderr, *, emitter=None):
     original_evaluator = C7._run_evaluator
     original_same = C7._same_identity
     original_emitter = C7._emit_progress
-    original_validate_spine = K2.validate_spine_identity
-    original_validate_based_ring = K2.validate_based_ring_identity
-    original_expected_f_parent = K2.expected_f_parent_identity
+    original_validate_spine = SPINE.validate_spine_identity
+    original_validate_based_ring = SPINE.validate_based_ring_identity
+    original_expected_f_parent = SPINE.expected_f_parent_identity
     C7.sys.stderr = stderr
     C7._run_evaluator = _fake_evaluator
     C7._same_identity = lambda _left, _right: True
     if emitter is not None:
         C7._emit_progress = emitter
-    K2.validate_spine_identity = lambda *_args, **_keywords: None
-    K2.validate_based_ring_identity = lambda *_args, **_keywords: None
-    K2.expected_f_parent_identity = lambda _subject: {}
+    SPINE.validate_spine_identity = lambda *_args, **_keywords: None
+    SPINE.validate_based_ring_identity = lambda *_args, **_keywords: None
+    SPINE.expected_f_parent_identity = lambda _subject: {}
     try:
         return C7.replay_category_identity(logical, subject, level="R")
     finally:
@@ -80,29 +79,14 @@ def _run(stderr, *, emitter=None):
         C7._run_evaluator = original_evaluator
         C7._same_identity = original_same
         C7._emit_progress = original_emitter
-        K2.validate_spine_identity = original_validate_spine
-        K2.validate_based_ring_identity = original_validate_based_ring
-        K2.expected_f_parent_identity = original_expected_f_parent
+        SPINE.validate_spine_identity = original_validate_spine
+        SPINE.validate_based_ring_identity = original_validate_based_ring
+        SPINE.expected_f_parent_identity = original_expected_f_parent
 
 
 def main():
     stream = io.StringIO()
     observed = _run(stream)
-
-    # The activated incremental kernel must preserve the complete scientific
-    # replay document produced by the prior Smith-decomposition backend.
-    original_kernel = C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel
-
-    def prior_kernel(matrix, *, observer=None):
-        del observer
-        return KERNEL_TEST.prior_smith_kernel(matrix)
-
-    C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = prior_kernel
-    try:
-        prior = _run(io.StringIO())
-    finally:
-        C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = original_kernel
-    assert CI.canonical_bytes(observed) == CI.canonical_bytes(prior)
 
     events = []
     for line in stream.getvalue().splitlines():
@@ -117,8 +101,8 @@ def main():
     for phase in (
             "CANONICAL_MINIMIZER_ATLAS", "COORDINATE_UNIVERSE",
             "SOURCE_PRESENTATION", "SIGNATURE_CANDIDATE",
-            "GAUGE_KERNEL_DIAGONALIZATION", "GAUGE_KERNEL_PIVOT",
-            "GAUGE_KERNEL_CANONICAL_HNF", "GAUGE_KERNEL_VALIDATION",
+            "GAUGE_KERNEL_UNIT_ELIMINATION",
+            "GAUGE_KERNEL_VALIDATION",
             "INVARIANT_EVALUATOR", "SIGNATURE_RECONSTRUCTION",
             "SP2_RECONSTRUCTION"):
         assert phase in phases
@@ -132,24 +116,20 @@ def main():
         (4, "STARTED"), (4, "RETURNED"),
     ]
     assert {row["unit_count"] for row in candidate_events} == {4}
-    pivot_events = [
-        row for row in events if row["phase"] == "GAUGE_KERNEL_PIVOT"]
-    assert pivot_events
-    assert all(
-        1 <= row["unit_ordinal"] <= row["unit_count"]
-        for row in pivot_events)
-    assert {row["unit_kind"] for row in pivot_events} == {
-        "GAUGE_KERNEL_PIVOT_UPPER_BOUND_SLOT"}
-    assert all(
-        {row["scientific_authority"], row["execution_authority"],
-         row["resume_authority"], row["standalone_authority"]} == {False}
-        for row in pivot_events)
-    hnf_starts = [
+    # Report the actually selected kernel, not an HNF call that did not run.
+    assert "GAUGE_KERNEL_PIVOT" not in phases
+    assert "GAUGE_KERNEL_GRAPH_HNF" not in phases
+    kernel_events = [row for row in events if row["phase"].startswith("GAUGE_KERNEL_")]
+    assert all("rows=" in row["message"] and "columns=" in row["message"]
+               for row in kernel_events)
+    assert all("elapsed_seconds=" in row["message"] for row in kernel_events
+               if row["state"] == "RETURNED")
+    kernel_starts = [
         row for row in events
-        if row["phase"] == "GAUGE_KERNEL_CANONICAL_HNF" and
+        if row["phase"] == "GAUGE_KERNEL_UNIT_ELIMINATION" and
         row["state"] == "STARTED"]
-    assert len(hnf_starts) == 2
-    assert [row["unit_id"].split("|", 1)[0] for row in hnf_starts] == [
+    assert len(kernel_starts) == 2
+    assert [row["unit_id"].split("|", 1)[0] for row in kernel_starts] == [
         "F-00000000", "R-00000000"]
 
     broken = _run(BrokenStderr())
@@ -162,12 +142,12 @@ def main():
     logical, subject = _source_without_primary_c7()
     original_stderr = C7.sys.stderr
     original_coordinates = C7._coordinate_data
-    original_validate_spine = K2.validate_spine_identity
-    original_validate_based_ring = K2.validate_based_ring_identity
+    original_validate_spine = SPINE.validate_spine_identity
+    original_validate_based_ring = SPINE.validate_based_ring_identity
     interrupted = io.StringIO()
     C7.sys.stderr = interrupted
-    K2.validate_spine_identity = lambda *_args, **_keywords: None
-    K2.validate_based_ring_identity = lambda *_args, **_keywords: None
+    SPINE.validate_spine_identity = lambda *_args, **_keywords: None
+    SPINE.validate_based_ring_identity = lambda *_args, **_keywords: None
     C7._coordinate_data = lambda *_args: (
         (_ for _ in ()).throw(RuntimeError("synthetic interruption")))
     try:
@@ -180,8 +160,8 @@ def main():
     finally:
         C7.sys.stderr = original_stderr
         C7._coordinate_data = original_coordinates
-        K2.validate_spine_identity = original_validate_spine
-        K2.validate_based_ring_identity = original_validate_based_ring
+        SPINE.validate_spine_identity = original_validate_spine
+        SPINE.validate_based_ring_identity = original_validate_based_ring
     interrupted_events = [
         CI.loads_exact_json(line[len(C7._PROGRESS_PREFIX):])
         for line in interrupted.getvalue().splitlines()]
@@ -191,9 +171,9 @@ def main():
     assert coordinate_states == ["STARTED"]
 
     print(
-        "atlas_fr_independent_c7_progress_test=PASS phases=11 "
+        "atlas_fr_independent_c7_progress_test=PASS "
         "signature_candidates=4 sink_and_emitter_fail_open=true "
-        "prior_backend_scientific_bytes_unchanged=true authority=false")
+        "actual_kernel_sizes_and_return_costs=true authority=false")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,143 @@
+{
+  "format": "lattice-model-candidate-1",
+  "id": "honeycomb_source_conversion",
+  "units": {"energy": "E_ref", "length": "nearest_neighbor_distance"},
+  "lattice": {
+    "vectors": [
+      [{"rational": [3, 2]}, {"multiply": [{"rational": [1, 2]}, {"sqrt": 3}]}],
+      [{"rational": [3, 2]}, {"multiply": [-1, {"multiply": [{"rational": [1, 2]}, {"sqrt": 3}]}]}]
+    ],
+    "basis": [{"id": "A", "position": [0, 0]}, {"id": "B", "position": [1, 0]}]
+  },
+  "local_spaces": {
+    "F": {
+      "basis": {"states": [0, 1]},
+      "parity": [1, -1],
+      "operators": {"c": {"matrix": [[0, 1], [0, 0]]}, "c_dag": {"matrix": [[0, 0], [1, 0]]}, "n": {"matrix": [[0, 0], [0, 1]]}}
+    }
+  },
+  "assignment": {"A": "F", "B": "F"},
+  "domains": {
+    "NN_AB": {
+      "members": ["source", "destination"],
+      "patterns": [
+        {
+          "id": "delta_0",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [0, 0]}},
+          "values": {"amplitude": {"parameter": "t"}}
+        },
+        {
+          "id": "delta_1",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [-1, 0]}},
+          "values": {"amplitude": {"multiply": [2, {"parameter": "t"}]}}
+        },
+        {
+          "id": "delta_2",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [0, -1]}},
+          "values": {"amplitude": {"multiply": [3, {"parameter": "t"}]}}
+        }
+      ]
+    },
+    "NNN_A_CCW": {
+      "members": ["source", "destination"],
+      "patterns": [
+        {
+          "id": "p_A_0",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "A", "offset": [1, 0]}},
+          "values": {"amplitude": {"multiply": [{"parameter": "t2"}, {"phase_pi": {"rational": [1, 5]}}]}}
+        },
+        {
+          "id": "p_A_1",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "A", "offset": [0, -1]}},
+          "values": {"amplitude": {"multiply": [2, {"parameter": "t2"}, {"phase_pi": {"rational": [1, 7]}}]}}
+        },
+        {
+          "id": "p_A_2",
+          "members": {"source": {"basis": "A", "offset": [0, 0]}, "destination": {"basis": "A", "offset": [-1, 1]}},
+          "values": {"amplitude": {"multiply": [3, {"parameter": "t2"}, {"phase_pi": {"rational": [1, 11]}}]}}
+        }
+      ]
+    },
+    "NNN_B_CCW": {
+      "members": ["source", "destination"],
+      "patterns": [
+        {
+          "id": "p_B_0",
+          "members": {"source": {"basis": "B", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [1, -1]}},
+          "values": {"amplitude": {"multiply": [5, {"parameter": "t2"}, {"phase_pi": {"rational": [1, 13]}}]}}
+        },
+        {
+          "id": "p_B_1",
+          "members": {"source": {"basis": "B", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [-1, 0]}},
+          "values": {"amplitude": {"multiply": [7, {"parameter": "t2"}, {"phase_pi": {"rational": [1, 17]}}]}}
+        },
+        {
+          "id": "p_B_2",
+          "members": {"source": {"basis": "B", "offset": [0, 0]}, "destination": {"basis": "B", "offset": [0, 1]}},
+          "values": {"amplitude": {"multiply": [11, {"parameter": "t2"}, {"phase_pi": {"rational": [1, 19]}}]}}
+        }
+      ]
+    },
+    "site_A": {"members": ["site"], "patterns": [{"id": "r", "members": {"site": {"basis": "A", "offset": [0, 0]}}}]},
+    "site_B": {"members": ["site"], "patterns": [{"id": "r", "members": {"site": {"basis": "B", "offset": [0, 0]}}}]}
+  },
+  "terms": [
+    {
+      "id": "NN_AB",
+      "domain": "NN_AB",
+      "coefficient": {"multiply": [-1, {"value": "amplitude"}]},
+      "operators": [["F", "c_dag", "destination"], ["F", "c", "source"]],
+      "hc": true
+    },
+    {
+      "id": "NNN_A_CCW",
+      "domain": "NNN_A_CCW",
+      "coefficient": {"value": "amplitude"},
+      "operators": [["F", "c_dag", "destination"], ["F", "c", "source"]],
+      "hc": true
+    },
+    {
+      "id": "NNN_B_CCW",
+      "domain": "NNN_B_CCW",
+      "coefficient": {"value": "amplitude"},
+      "operators": [["F", "c_dag", "destination"], ["F", "c", "source"]],
+      "hc": true
+    },
+    {
+      "id": "mass_A",
+      "domain": "site_A",
+      "coefficient": {"multiply": [1, {"parameter": "m"}]},
+      "operators": [["F", "n", "site"]]
+    },
+    {
+      "id": "mass_B",
+      "domain": "site_B",
+      "coefficient": {"multiply": [-1, {"parameter": "m"}]},
+      "operators": [["F", "n", "site"]]
+    }
+  ],
+  "conditions": [
+    {"ge": [{"extent": 0}, 3]},
+    {"equal": [{"extent": 0}, {"extent": 1}]},
+    {"gt": [{"parameter": "t"}, 0]},
+    {"gt": [{"parameter": "t2"}, 0]},
+    {"gt": [{"parameter": "m"}, 0]}
+  ],
+  "instance": {
+    "shape": [3, 3],
+    "periodic": [true, true],
+    "parameters": {"t": 1, "t2": {"rational": [1, 5]}, "m": {"rational": [2, 7]}}
+  },
+  "source_map": {
+    "input": {
+      "path": "honeycomb-fermion-conversion.json",
+      "sha256": "af3f3dff88bc7d72c1dafed95428ceadb6ab6345874867514c72d9ae0b43c3ca"
+    },
+    "changes": [
+      "Every retained support-row definition becomes one common translated pattern.",
+      "Row-keyed coefficient definitions are stored as pattern values.",
+      "All zero/identity boundary maps use the documented identity default.",
+      "The source size variable L is bound by equal extents and the declared minimum."
+    ]
+  }
+}

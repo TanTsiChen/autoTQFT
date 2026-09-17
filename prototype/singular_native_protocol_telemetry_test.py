@@ -170,8 +170,9 @@ def main() -> int:
     estimate = TELEMETRY.empirical_eta(
         summary, configuration_id="exact-r4-005-batch16",
         terminal_calibrations=calibrations)
-    assert estimate["estimate_kind"] == "EMPIRICAL_SAME_CONFIGURATION"
-    assert estimate["confidence"] == "MEDIUM"
+    assert estimate["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
+    assert estimate["confidence"] == "NONE"
+    assert estimate["eta_seconds"] is None
     assert estimate["completion_fraction"] is None
     assert estimate["terminal_elapsed_seconds_median"] == 42_000
     exceeded = copy.deepcopy(summary)
@@ -179,9 +180,15 @@ def main() -> int:
     overdue = TELEMETRY.empirical_eta(
         exceeded, configuration_id="exact-r4-005-batch16",
         terminal_calibrations=calibrations)
-    assert overdue["estimate_kind"] == "HISTORICAL_MEDIAN_EXCEEDED"
+    assert overdue["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
     assert overdue["eta_seconds"] is None
     assert overdue["elapsed_over_terminal_median_seconds"] == 8_000
+    duplicated = TELEMETRY.empirical_eta(
+        summary, configuration_id="exact-r4-005-batch16",
+        terminal_calibrations=[calibrations[0]] * 8)
+    assert duplicated["matching_terminal_sample_count"] == 8
+    assert duplicated["eta_seconds"] is None
+    assert duplicated["confidence"] == "NONE"
     forged_calibration = copy.deepcopy(calibrations[0])
     forged_calibration["terminal_observation"] = "PROCESS_PRESENT"
     _reject(TELEMETRY.validate_terminal_calibration, forged_calibration)

@@ -4,11 +4,11 @@ import copy
 import os
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER
-import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
+import solver_verifier_proposal_adapters as ADAPTER
 
 
 def _must_fail(action, expected):
@@ -17,6 +17,20 @@ def _must_fail(action, expected):
     except expected:
         return
     raise AssertionError("persistent proposer accepted an off-contract action")
+
+
+def _remint_snapshot(document):
+    """Rebind deliberately changed synthetic metadata, never an archived DB."""
+    rows = [[r["logical_name"], r["byte_count"], r["sha256"]]
+            for r in document["components"]]
+    digest = CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+        "autotqft-persistent-proposer-snapshot@v1", rows]))
+    document["implementation_snapshot_sha256"] = digest
+    document["session_id"] = "causal-proposal-campaign-session-sha256-" + (
+        CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+            "autotqft-causal-proposal-campaign-session@v1",
+            document["session_profile"], document["session_nonce"], digest])))
+    return document
 
 
 def main():
@@ -31,20 +45,20 @@ def main():
     n_document = FIXTURE._vec_z2()
     n_raw = CI.canonical_bytes(n_document)
     hostile = dict(os.environ)
-    for name in CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT:
+    for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
         hostile[name] = os.path.join("/forbidden-external-answer", name)
-    scientific_environment = ADAPTER._scrubbed_environment(hostile)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(hostile)
 
     one_shot_started = time.perf_counter_ns()
     one_shot_f = ADAPTER._run_category_driver(
         "fusion", n_raw, scientific_environment)
-    ADAPTER._validate_category_output(one_shot_f, "fusion", n_document)
+    ADAPTER.validate_category_output(one_shot_f, "fusion", n_document)
     assert one_shot_f["complete_presentations"]
     parent = one_shot_f["complete_presentations"][0]["spec"]
     parent_raw = CI.canonical_bytes(parent)
     one_shot_r = ADAPTER._run_category_driver(
         "braiding", parent_raw, scientific_environment)
-    ADAPTER._validate_category_output(one_shot_r, "braiding", parent)
+    ADAPTER.validate_category_output(one_shot_r, "braiding", parent)
     one_shot_elapsed = time.perf_counter_ns() - one_shot_started
 
     launches = []
@@ -63,7 +77,7 @@ def main():
             session_nonce="focused-vec-z2-f-to-r",
             environment=hostile)
         assert not (
-            CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
+            VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
         assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(
             session.snapshot_manifest_raw) == session.snapshot_manifest
         assert session.snapshot_manifest["session_id"] == session.session_id
@@ -75,6 +89,27 @@ def main():
         assert all(
             name in component_names for name in
             CAMPAIGN_PROPOSER._CONTROLLER_SNAPSHOT_FILES)
+        historical = copy.deepcopy(session.snapshot_manifest)
+        historical["components"][2]["logical_name"] = (
+            "prototype/retired_proposal_owner.py")
+        _remint_snapshot(historical)
+        historical_raw = CI.canonical_bytes(historical)
+        assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(historical_raw) == historical
+        for changed in (historical, _remint_snapshot(dict(
+                copy.deepcopy(historical), components=historical["components"][:-1]))):
+            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+                changed, expected_components=CAMPAIGN_PROPOSER._SESSION_COMPONENT_FILES),
+                CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        for name in ("", ".", "../outside.py", "/absolute.py", "a//b.py", "a\\b.py"):
+            changed = copy.deepcopy(historical)
+            changed["components"][0]["logical_name"] = name
+            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+                _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        changed = copy.deepcopy(historical)
+        changed["components"].append(copy.deepcopy(changed["components"][0]))
+        _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+            _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        assert CI.canonical_bytes(historical) == historical_raw
         changed_snapshot = copy.deepcopy(session.snapshot_manifest)
         changed_snapshot["components"][0]["sha256"] = "0" * 64
         _must_fail(

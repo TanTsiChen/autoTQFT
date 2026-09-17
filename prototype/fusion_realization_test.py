@@ -3,8 +3,166 @@ import copy
 import json
 import os
 import tempfile
+from unittest.mock import patch
 
 import fusion_realization as FR
+
+
+def _recorded_representation_controls():
+    """Decode every supplied module and test its whole finite group action.
+
+    These controls qualify the producing recipe, not a new runtime certificate
+    or a claim that the exported vector bases are orthonormal fusion bases.
+    """
+    from itertools import product
+    import sympy as S
+    from sympy.polys.matrices import DomainMatrix as DM
+    from autotqft.backends import exact_algebraic as EXACT
+    from autotqft.evidence import exact_json as CI
+    for n in range(3, 13):
+        data = FR.REP.representation_construction_data("dihedral-representation", n)
+        assert CI.loads_exact_json(CI.canonical_json(data)) == data
+        assert data["group"]["order"] == 2*n and data["group"]["rotation_order"] == n
+        elements = list(product(range(n), range(2)))
+        multiply = lambda x,y: ((x[0]+(-1)**x[1]*y[0]) % n, (x[1]+y[1]) % 2)
+        assert len(set(elements)) == 2*n
+        assert all(multiply(multiply(x,y),z) == multiply(x,multiply(y,z))
+                   for x,y,z in product(elements, repeat=3))
+        field = S.QQ.algebraic_field(S.expand_complex(S.exp(2*S.pi*S.I/n)))
+        zeta = field.from_sympy(S.expand_complex(S.exp(2*S.pi*S.I/n)))
+        characters, inverses = {}, {x: next(y for y in elements if multiply(x,y) == (0,0))
+                                   for x in elements}
+        for module in data["simple_modules"]:
+            d, recipe = module["vector_space_dimension"], module["rotation_recipe"]
+            assert recipe["order"] == n and recipe["primitive_root"] == "exp(2*pi*i/n)"
+            charges = recipe["diagonal_exponents"]
+            assert len(charges) == d and all(type(k) is int and 0 <= k < n for k in charges)
+            reflection = DM([[field.from_sympy(EXACT.decode(v)) for v in row]
+                             for row in module["reflection_matrix"]], (d,d), field)
+            identity = DM.eye(d,field).to_dense()
+            rotation = DM([[zeta**charges[i] if i == j else field.zero for j in range(d)]
+                           for i in range(d)], (d,d), field)
+            assert rotation**n == identity and reflection**2 == identity
+            assert reflection*rotation*reflection == rotation.inv()
+            actions = {(k,e): rotation**k * (reflection if e else identity) for k,e in elements}
+            assert all(actions[x]*actions[y] == actions[multiply(x,y)]
+                       for x,y in product(elements,repeat=2))
+            characters[module["label"]] = {x: sum((matrix.to_list()[i][i] for i in range(d)),field.zero)
+                                             for x,matrix in actions.items()}
+        assert sum(m["vector_space_dimension"]**2 for m in data["simple_modules"]) == 2*n
+        # Full character inner products in a cyclotomic field, independently
+        # of the producer's charge-count and intertwiner algorithms.
+        labels = list(characters)
+        assert all(sum((characters[a][x]*characters[b][inverses[x]] for x in elements),field.zero)
+                   == field(2*n*int(a == b)) for a,b in product(labels,repeat=2))
+        dense = FR.REP.dihedral_fusion(n)
+        for a,b,c in product(labels,repeat=3):
+            value = sum((characters[a][x]*characters[b][x]*characters[c][inverses[x]]
+                         for x in elements),field.zero)/field(2*n)
+            assert value == field(dense[a,b,c])
+        print("RECORDED_MODULES_PASS", "dihedral", n, len(elements), len(labels), flush=True)
+    data = FR.REP.representation_construction_data("s3-drinfeld-double")
+    assert CI.loads_exact_json(CI.canonical_json(data)) == data
+    group = data["group"]
+    elements, table, identity = group["elements"], group["multiplication_table"], group["identity_index"]
+    assert len(elements) == group["order"] == 6 and elements[identity] == [0,1,2]
+    assert len({tuple(x) for x in elements}) == 6
+    for i,j in product(range(6),repeat=2):
+        assert elements[table[i][j]] == [elements[i][elements[j][k]] for k in range(3)]
+    inverse = {i: next(j for j in range(6) if table[i][j] == identity) for i in range(6)}
+    field = S.QQ.algebraic_field(S.sqrt(3)*S.I)
+    dimensions, decoded = {}, {}
+    for module in data["simple_modules"]:
+        d = module["vector_space_dimension"]
+        dimensions[module["label"]] = d
+        grades = module["basis_grading_indices"]
+        assert len(grades) == d and all(type(g) is int and 0 <= g < 6 for g in grades)
+        matrices = [DM([[field.from_sympy(EXACT.decode(v)) for v in row] for row in matrix],
+                       (d,d),field) for matrix in module["group_action_matrices"]]
+        decoded[module["label"]] = grades, matrices
+        assert len(matrices) == 6 and matrices[identity] == DM.eye(d,field).to_dense()
+        for i,j in product(range(6),repeat=2):
+            assert matrices[i]*matrices[j] == matrices[table[i][j]]
+        for g,matrix in enumerate(matrices):
+            for i,row in enumerate(matrix.to_list()):
+                for j,value in enumerate(row):
+                    assert value == field.zero or grades[i] == table[table[g][grades[j]]][inverse[g]]
+    assert dimensions == dict(A=1,B=1,C=2,D=3,E=3,F=2,G=2,H=2)
+    assert sum(d*d for d in dimensions.values()) == 36 != group["order"]
+    # Independent of both character products and Reynolds projection: solve
+    # every grading-compatible intertwiner equation T*rho = sigma*T directly.
+    # Two checked generators suffice because their closure is the whole group.
+    generators = [elements.index(p) for p in ([1,0,2], [1,2,0])]
+    generated = {identity}
+    while True:
+        enlarged = generated | {table[g][x] for g in generators for x in generated}
+        if enlarged == generated:
+            break
+        generated = enlarged
+    assert generated == set(range(6))
+    def hom_dimension(source, target):
+        source_grades, source_actions = source
+        target_grades, target_actions = target
+        positions = [(i,j) for i,g in enumerate(target_grades)
+                     for j,h in enumerate(source_grades) if g == h]
+        if not positions:
+            return 0
+        rows = []
+        for g in generators:
+            left, right = target_actions[g].to_list(), source_actions[g].to_list()
+            for i,j in product(range(len(target_grades)), range(len(source_grades))):
+                row = [(right[v][j] if i == u else field.zero) -
+                       (left[i][u] if v == j else field.zero) for u,v in positions]
+                if any(row):
+                    rows.append(row)
+        return len(positions) - (DM(rows, (len(rows),len(positions)), field).rank() if rows else 0)
+    fusion = FR.REP.double_s3_fusion()
+    def check_module_fusion(modules):
+        for a,b in product(modules, repeat=2):
+            assert hom_dimension(modules[a], modules[b]) == int(a == b), (a,b)
+        for a,b in product(modules, repeat=2):
+            ga, ma = modules[a]
+            gb, mb = modules[b]
+            grades = [table[g][h] for g in ga for h in gb]
+            actions = {}
+            for g in generators:
+                x,y = ma[g].to_list(), mb[g].to_list()
+                rows = [[x[i][j]*y[k][l] for j in range(len(ga)) for l in range(len(gb))]
+                        for i in range(len(ga)) for k in range(len(gb))]
+                actions[g] = DM(rows, (len(grades),len(grades)), field)
+            for c in modules:
+                assert hom_dimension((grades,actions), modules[c]) == fusion[a,b,c], (a,b,c)
+    check_module_fusion(decoded)
+    # Replacing H by G still satisfies group laws, covariance and all dimension
+    # sums; it is not the declared list of eight inequivalent simple modules.
+    duplicate = {**decoded, "H": decoded["G"]}
+    try:
+        check_module_fusion(duplicate)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("a repeated simple module was accepted")
+    print("RECORDED_S3_HOM_PASS", "64 simple pairs; 512 fusion coefficients; duplicate rejected", flush=True)
+    # C uses the nonorthonormal basis (1,0,-1),(0,1,-1). Its exact Gram
+    # matrix is not identity; this is not an exported fusion-space metric.
+    c = next(m for m in data["simple_modules"] if m["label"] == "C")
+    gram = S.Matrix([[2,1],[1,2]])
+    matrices = [S.Matrix([[EXACT.decode(v) for v in row] for row in m])
+                for m in c["group_action_matrices"]]
+    assert all(m.T*gram*m == gram for m in matrices)
+    assert any(m.T*m != S.eye(2) for m in matrices)
+    original = CI.canonical_bytes(data)
+    c["group_action_matrices"][0][0][0]["rat"][0] = 123
+    assert CI.canonical_bytes(FR.REP.representation_construction_data("s3-drinfeld-double")) == original
+    for kind,n in (("unknown",None),("s3-drinfeld-double",3),
+                   *(("dihedral-representation",n) for n in (True,None,2,3.0,"3"))):
+        try:
+            FR.REP.representation_construction_data(kind,n)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported representation data was accepted")
+    print("RECORDED_MODULES_PASS", "s3-double", 6, 8, flush=True)
 
 
 def _multiplicities(fusion, left, right):
@@ -15,8 +173,116 @@ def _multiplicities(fusion, left, right):
     }
 
 
+def _dihedral_complete_controls():
+    import solver_verifier_causal_product_modular_projection_independent as P
+    for n in range(3, 13):
+        print("COMPLETE_DIHEDRAL_START", n, flush=True)
+        events = []
+        spec = FR.REP.dihedral(n, stage_observer=lambda *row: events.append(row))
+        assert len(spec["labels"]) == ((n+3)//2 if n % 2 else n//2+3)
+        n_events = []
+        dense = FR.REP.dihedral_fusion(n, stage_observer=lambda *row: n_events.append(row))
+        sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
+        metadata = FR.REP.representation_construction_data("dihedral-representation", n)
+        assert [row["label"] for row in metadata["simple_modules"]] == spec["labels"]
+        assert all(sparse.get(key, 0) == value for key, value in dense.items())
+        assert n_events[0] == ("CHARACTER_PRODUCTS", 0, len(spec["labels"])**2)
+        assert n_events[-1] == ("CHARACTER_PRODUCTS", len(spec["labels"])**2, len(spec["labels"])**2)
+        assert {phase for phase, _, _ in events} == {"INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"}
+        for phase in {row[0] for row in events}:
+            rows = [row for row in events if row[0] == phase]
+            assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
+        try:
+            P.project(spec)
+        except P.IndependentProductModularProjectionInapplicable as exc:
+            assert str(exc) == "valid braided category has nontrivial Müger centre"
+        else:
+            raise AssertionError("symmetric Rep(D_n) was called modular")
+        for table in ("F", "R"):
+            bad = copy.deepcopy(spec)
+            key = next(key for key,value in bad[table].items() if value["rat"][0])
+            bad[table][key] = {"rat": [0, 1]}
+            try:
+                P.project(bad)
+            except P.IndependentProductModularProjectionRejected:
+                pass
+            else:
+                raise AssertionError("bad dihedral " + table + " was accepted")
+    def broken_observer(*_row):
+        raise RuntimeError("injected observation failure")
+    assert FR.REP.dihedral(3, stage_observer=broken_observer) == FR.REP.dihedral(3)
+    for n in (True, False, None, 2, 1, 0, -3, 3.0, "3"):
+        try:
+            FR.REP.dihedral(n)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid dihedral order was accepted")
+
+
+def _double_complete_controls():
+    import solver_verifier_causal_product_modular_projection_independent as P
+    n_events = []
+    dense = FR.REP.double_s3_fusion(stage_observer=lambda *row: n_events.append(row))
+    assert n_events[0] == ("CHARACTER_PRODUCTS", 0, 64) and n_events[-1] == ("CHARACTER_PRODUCTS", 64, 64)
+    for labels in (("A", "B", "C"), ("A", "B", "C", "F", "G", "H"), tuple("ABCDEFGH")):
+        print("COMPLETE_S3_START", len(labels), flush=True)
+        events = []
+        spec = FR.REP.double_s3(labels, stage_observer=lambda *row: events.append(row))
+        sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
+        assert all(sparse.get((a,b,c), 0) == dense[a,b,c] for a in labels for b in labels for c in labels)
+        for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"):
+            rows = [row for row in events if row[0] == phase]
+            assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
+        try:
+            P.project(spec)
+        except P.IndependentProductModularProjectionInapplicable as exc:
+            assert len(labels) < 8 and str(exc) == "valid braided category has nontrivial Müger centre"
+        else:
+            assert len(labels) == 8
+        for table in ("F", "R"):
+            bad = copy.deepcopy(spec)
+            key = next(k for k, v in bad[table].items() if v != {"rat": [0, 1]})
+            bad[table][key] = {"rat": [0, 1]}
+            try:
+                P.project(bad)
+            except P.IndependentProductModularProjectionRejected:
+                pass
+            else:
+                raise AssertionError("bad double S3 " + table + " was accepted")
+    def broken_observer(*_row):
+        raise RuntimeError("injected observation failure")
+    labels = ("A", "B", "C")
+    assert FR.REP.double_s3_fusion(stage_observer=broken_observer) == dense
+    assert FR.REP.double_s3(labels, stage_observer=broken_observer) == FR.REP.double_s3(labels)
+    # A scalar constructor may stop at one Reynolds image only after the
+    # exact Hom dimension is known. Wrong dimensions must not truncate or
+    # silently remove a complete tensor channel.
+    for wrong in (0, 2):
+        changed = dict(dense)
+        assert changed["C", "C", "A"] == 1
+        changed["C", "C", "A"] = wrong
+        with patch.object(FR.REP, "_double_fusion", return_value=changed):
+            try:
+                FR.REP.double_s3()
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("wrong Hom dimension was accepted")
+    for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
+        try:
+            FR.REP.double_s3(labels)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid or nonclosed double S3 subset was accepted")
+
+
 def main():
-    fusion = FR.drinfeld_double_s3_fusion()
+    _recorded_representation_controls()
+    _dihedral_complete_controls()
+    _double_complete_controls()
+    fusion = FR.REP.double_s3_fusion()
     # Full published D(S3) fusion table (Cui--Hong--Wang, Quantum
     # Information Processing 14 (2015), Table 2).  The implementation does
     # not consume this table; matching all 64 products is an independent
@@ -75,7 +341,7 @@ def main():
     else:
         raise AssertionError("non-closed Drinfeld-double subset was accepted")
 
-    d11 = FR.dihedral_11_fusion()
+    d11 = FR.REP.dihedral_fusion(11)
     d11_simples = FR._D11_SIMPLES
 
     def normalized(k):

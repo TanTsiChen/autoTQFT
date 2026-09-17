@@ -146,7 +146,6 @@ def _check_native_exact_commit_boundary():
 def _check_installer_boundary():
     required = (
         "prepush_suites.sh",
-        "scientific_milestone_suites.sh",
         "privacy_scan.sh",
         "test_privacy_scan.sh",
     )

@@ -391,6 +391,13 @@
             "d_number_decision_count"
           ],
           "type": "object"
+        },
+        "target": {
+          "enum": [
+            "fusion",
+            "braided",
+            "modular"
+          ]
         }
       },
       "required": [
@@ -406,7 +413,8 @@
         "totals",
         "checks",
         "boundary",
-        "authorities"
+        "authorities",
+        "target"
       ],
       "type": "object"
     },

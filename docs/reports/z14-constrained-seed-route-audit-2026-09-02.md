@@ -132,7 +132,16 @@ the next positive boundary requires complete exact `N/F`, a positive qualified
 matrix-pentagon verification of those same bytes, exact identity/equivalence
 accounting, and retained evidence.  No braiding is supplied or claimed.
 
-## Next controlled step
+## Controlled sequence and execution update
+
+The later clean execution of exact commit `68c22497` completed the first item
+below. It atomically wrote and deeply reopened a 7,032-byte exact-invariant
+artifact after an independent 239/239 persistence replay; the artifact ID is
+`cyclic-near-group-exact-invariants-sha256-393e14524d42427706511516bbeae6da4a69f3cb7a896da653dfce7becbf2721`.
+Frozen commit `6e008955` is now executing the fresh artifact replay and
+complete-F portion of item two. Neither execution update changes the
+diagnostic status of the earlier dirty-worktree run or supplies a category
+verdict.
 
 Commit `c631226e` has passed the complete frozen-safe-copy development gate.
 The remaining controlled sequence is:

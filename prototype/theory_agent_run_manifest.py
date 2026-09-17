@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared strict reader for bounded tool-free ``agent-run@v1`` manifests.
+"""Shared strict reader for bounded ``agent-run@v1`` manifests.
 
 One bounded proposer execution writes one accepted response plus one manifest.
 Downstream proposal bridges consume those bytes as untrusted provenance.  This
@@ -90,8 +90,9 @@ def _validate_usage(generation):
 
 def validate(
         raw, artifact_raw, *, kind, profile, backend, adjudicator,
-        artifact_prefix, wall_time_budget_seconds, max_output_tokens):
-    """Validate one accepted, tool-free, single-response generation record."""
+        artifact_prefix, wall_time_budget_seconds, max_output_tokens,
+        configured_tools=()):
+    """Validate one accepted single-response generation record."""
     if (
             not isinstance(raw, bytes) or not raw or
             not isinstance(artifact_raw, bytes) or not artifact_raw or
@@ -102,8 +103,13 @@ def validate(
             type(artifact_prefix) is not str or not artifact_prefix or
             type(wall_time_budget_seconds) is not int or
             wall_time_budget_seconds <= 0 or
-            type(max_output_tokens) is not int or max_output_tokens <= 0):
+            (max_output_tokens is not None and (
+                type(max_output_tokens) is not int or
+                max_output_tokens <= 0)) or
+            type(configured_tools) not in {tuple, list} or
+            any(type(name) is not str or not name for name in configured_tools)):
         _reject("agent-run validator arguments are invalid")
+    expected_tools = list(configured_tools)
     try:
         manifest = json.loads(raw.decode("utf-8"))
     except (TypeError, UnicodeError, ValueError) as exc:
@@ -146,8 +152,8 @@ def validate(
             generation["configured_wall_time_budget_seconds"] !=
                 wall_time_budget_seconds or
             generation["configured_max_output_tokens"] != max_output_tokens or
-            generation["configured_tools"] != [] or
-            generation["configured_tool_count"] != 0 or
+            generation["configured_tools"] != expected_tools or
+            generation["configured_tool_count"] != len(expected_tools) or
             generation["feedback_round_count"] != 0 or
             generation["actual_hidden_compute_equality_attested"] is not False or
             generation["scientific_authority"] is not False or

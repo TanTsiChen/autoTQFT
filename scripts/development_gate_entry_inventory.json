@@ -116,13 +116,23 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-g5-command-boundary",
+      "entry_id": "g0-dsh-yield-report",
       "shell_group": "direct",
       "working_directory": ".",
-      "exact_command": "\"$PY\" scripts/scientific_milestone_suites_test.py",
+      "exact_command": "\"$PY\" scripts/dsh_yield_report_test.py",
       "current_execution_class": "G0",
-      "exact_proposition": "The explicit G5 entrypoint requires its archive, package, and previously absent output arguments and cannot be entered accidentally as an ordinary no-argument development command.",
-      "owner": "qualification",
+      "exact_proposition": "The dsh yield report groups autotqft-dsh-run manifests by program and method label and counts runs, candidates, allowed and denied validation requests, terminal positives, distinct identities among the scanned runs, and verifier CPU per terminal positive without granting any authority.",
+      "owner": "production",
+      "composite_components": []
+    },
+    {
+      "entry_id": "g0-dsh-allocation-controller",
+      "shell_group": "direct",
+      "working_directory": ".",
+      "exact_command": "\"$PY\" scripts/dsh_allocation_controller_test.py",
+      "current_execution_class": "G0",
+      "exact_proposition": "The dsh allocation controller compares deterministic-enumeration and model-selection proposal methods of one program on terminal outcomes from completed accounted manifests and their worker ledgers only, keeps the calibration split until each method has the required terminal evidence, retains a deterministic floor, moves only discretionary slots, and writes an allocation document that grants no authority.",
+      "owner": "production",
       "composite_components": []
     },
     {
@@ -153,16 +163,6 @@
       "current_execution_class": "G1",
       "exact_proposition": "The accepted AnyonWiki dual-first-index S/h source convention, field availability, polarity, and exact equation profile remain fail-closed under one-fault mutations.",
       "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-kb-unavailable-writer-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_legacy_writer_boundary_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Unavailable public KB writer paths stop before candidate category mathematics and cannot mint scientific state.",
-      "owner": "production",
       "composite_components": []
     },
     {
@@ -239,7 +239,7 @@
       "entry_id": "g1-proposal-canonical-identity",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"canonical_identity_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/evidence/exact_json_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "Proposal-only canonical identity is invariant under its declared transformations and fails closed on collision-policy violations without granting category identity.",
       "owner": "qualification",
@@ -252,26 +252,6 @@
       "exact_command": "\"$PY\" \"identity_domain_registry_test.py\"",
       "current_execution_class": "G0",
       "exact_proposition": "The proposal-only identity-domain registry has its exact finite domain declarations, typed boundaries, and fail-closed unknown-domain behavior.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-normalized-spine-record",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"spine_record_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Normalized immutable spine records preserve exact role typing, content-derived identity, collision rejection, and no-authority defaults.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g0-kb-identity-v2-shape",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_identity_v2_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Full-spine and event identities retain their proposal production shape, content binding, and fail-closed collision behavior without acquiring release authority.",
       "owner": "production",
       "composite_components": []
     },
@@ -296,16 +276,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-frozen-family-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_frozen_family_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "A supplied frozen solution family is distinct from a complete solution-domain or census claim and cannot gain missing-family authority from verifier success.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-equivalence-executor",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -321,7 +291,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "Supplied-family validity, C8 finite-domain exhaustion, and global quotient closure remain distinct propositions with explicit typed operational residuals.",
+      "exact_proposition": "Complete supplied-parent membership/receipt binding, C7 pair equivalence, C8 finite-domain exhaustion and global quotient remain distinct. Every proposal disposition and exact input is accounted; malformed, missing, nonterminal and hidden-authority controls fail closed.",
       "owner": "qualification",
       "composite_components": []
     },
@@ -356,16 +326,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-theory-boundary-phase-gate",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"theory_boundary_gate_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "The theory-boundary phase gate rejects undeclared, hidden, or semantically misclassified bounds and does not convert operational limits into mathematical scope.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-common-number-field",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -383,6 +343,36 @@
       "current_execution_class": "G1",
       "exact_proposition": "One method-labelled finite-symmetry candidate is completed to exact N/F/R, receives a qualified closed-verifier result and SP2 identity, and is published root-last without resume or scientific authority.",
       "owner": "qualification",
+      "composite_components": []
+    },
+    {
+      "entry_id": "g1-dsh-s1-byte-equality-control",
+      "shell_group": "prototype_python_loop",
+      "working_directory": "prototype",
+      "exact_command": "\"$PY\" \"autotqft/search/finite_symmetry_task_control_test.py\"",
+      "current_execution_class": "G1",
+      "exact_proposition": "The standalone tool-free S1 runner and the DeepSeek Harness finite-symmetry arm send byte-identical task and stratum text pinned by digest, so their method labels differ only by tools-on and not by request bytes.",
+      "owner": "qualification",
+      "composite_components": []
+    },
+    {
+      "entry_id": "g1-canonical-based-ring-layout-control",
+      "shell_group": "prototype_python_loop",
+      "working_directory": "prototype",
+      "exact_command": "\"$PY\" \"autotqft/identity/spine_canonical_layout_test.py\"",
+      "current_execution_class": "G1",
+      "exact_proposition": "The pruned canonical based-ring layout of the Python identity re-derivation returns the same payload as the retained exhaustive search on abelian, non-abelian, multiplicity-free, and multiplicity-two based rings in several label orders, and finishes the rank-16 Z2^4 group ring with automorphism order 20160 independent of label order. Full BR/SP2/NOCAT envelopes, exact F parents, typed references and collisions retain their original bytes; independent Smith/HNF, saturation and sparse-annihilation controls qualify the existing gauge lattice. These identities grant no category validity or product authority.",
+      "owner": "qualification",
+      "composite_components": []
+    },
+    {
+      "entry_id": "g1-dsh-worker-bridge",
+      "shell_group": "prototype_python_loop",
+      "working_directory": "prototype",
+      "exact_command": "\"$PY\" \"autotqft/dshworker_test.py\"",
+      "current_execution_class": "G1",
+      "exact_proposition": "The DeepSeek Harness worker serves only the selected program's verbs over stdio JSON-RPC, writes theory-candidate documents under the run root, refuses unknown programs, verbs, and record ids with typed classes, and never exposes a verb that writes scientific state.",
+      "owner": "production",
       "composite_components": []
     },
     {
@@ -440,16 +430,6 @@
       "owner": "compatibility"
     },
     {
-      "selector_id": "g0-kb-spine-fixture-mechanics",
-      "gates": [
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_spine_test.py\"",
-      "exact_proposition": "The legacy KB spine fixture rejects identity collisions and invalid member admission under its frozen fixture mechanics.",
-      "owner": "compatibility"
-    },
-    {
       "selector_id": "g0-kb-validity-events",
       "gates": [
         "G2",
@@ -469,90 +449,6 @@
       "exact_command": "\"$PY\" \"trace_form_independent_test.py\"",
       "exact_proposition": "The independent SymPy implementation agrees with the primary exact trace-form point-count proposition on the registered finite controls.",
       "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-nocat-whole-set-recertification",
-      "gates": [
-        "G5",
-        "G6"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"nocat_recert_test.py\"",
-      "exact_proposition": "The two-phase C4 NOCAT recertification fixture requires exact producer evidence and blocks harvest when the declared whole set is not closed.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-source-blind-own-canon-known-match",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"source_blind_discover_own_canon_known_match_test.py\"",
-      "exact_proposition": "The current source-blind Vec(Z2) sentinel archives and locally verifies one complete normal-return N/F/R candidate, freezes its exact scalar SP2 identity before own-canon access, and establishes one exact known match without novelty, admission, writer, or product authority.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-atlas-admission-boundary",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_admission_deterministic_boundary_test.py\"",
-      "exact_proposition": "Atlas admission versions retain deterministic receipt ordering, exact input binding, and fail-closed no-mint behavior at the tested boundary.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-atlas-record-assembly",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_record_assembly_engine_test.py\"",
-      "exact_proposition": "Atlas assembly consumes complete typed claim inputs, retains conflicts and unknowns, and cannot mint a record from missing or incompatible evidence.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-atlas-record-state",
-      "gates": [
-        "G2",
-        "G5"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"atlas_record_state_engine_test.py\"",
-      "exact_proposition": "The version-neutral Atlas state fold preserves all valid, invalid, unresolved, conflicting, and unavailable claim states without verdict collapse.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g0-ops-process-control",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ops_test.py\"",
-      "exact_proposition": "Campaign operations supervise process groups, interruption, and typed operational outcomes without leaking child work or manufacturing scientific verdicts.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g0-ring-pipeline-process-tree",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ring_pipeline_test.py\"",
-      "exact_proposition": "The ring pipeline measures aggregate process-tree RSS and terminates the complete worker tree while retaining resource exhaustion as an operational result.",
-      "owner": "production"
-    },
-    {
-      "selector_id": "g1-legacy-acceptance-manifest",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"run_manifest.py\"",
-      "exact_proposition": "The registered legacy example fixtures produce their declared verifier-rung outcomes under the current exact fixture runner.",
-      "owner": "compatibility"
     },
     {
       "selector_id": "g1-negative-perturbation-qualification",
@@ -583,6 +479,16 @@
       "exact_command": "\"$PY\" rung0_differential.py",
       "exact_proposition": "Independent Python and Julia rung-0 based-ring checkers agree on every registered finite control and retain mismatches as qualification failures.",
       "owner": "qualification"
+    },
+    {
+      "selector_id": "g2-dsh-bundle-vitest",
+      "gates": [
+        "G2"
+      ],
+      "working_directory": ".",
+      "exact_command": "./scripts/dsh_bundle_vitest.sh",
+      "exact_proposition": "The dsh bundle derives one tool per worker verb, denies the canary and every tool outside the program allowlist, charges validation against the run budget, and turns worker refusals into typed tool errors without tracebacks.",
+      "owner": "production"
     }
   ]
 }

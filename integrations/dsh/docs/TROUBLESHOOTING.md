@@ -1,0 +1,212 @@
+# Troubleshooting: autoTQFT on DeepSeek Harness
+
+Symptoms, causes found by reproduction, and fixes. Every entry names where
+to look first. See [OPERATOR_GUIDE.md](OPERATOR_GUIDE.md) for normal
+operation and [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for internals.
+
+## Where to look
+
+| question | file |
+|---|---|
+| what did the worker do | `<run root>/worker/ledger.json` (candidates, validations with stage and seconds, proposals, typed errors) |
+| what did the owners print | `<run root>/worker.log` (`AUTOTQFT_PROGRESS` events; tracebacks of implementation failures) |
+| what did the model see and say | `<run root>/session/session.jsonl` (accounted runs) or the **Session log** download in the browser |
+| what was denied or budgeted | `<run root>/policy/budget.json` |
+| how the run was launched | `<run root>/launch.json` |
+| the accounted verdict | `<run root>/autotqft-dsh-run.json` (`terminal.state`, `session.turn_end_kind`) |
+| the e2e's view | `<report root>/e2e-report.json`, `screenshots/<program>/`, `ledgers/<program>.json` |
+
+A direct probe bypasses dsh entirely and is the fastest way to isolate a
+worker or owner problem:
+
+```sh
+source .autotqft/env.local; export PYTHONPATH="$(pwd)/prototype"
+AUTOTQFT_RUN_ROOT="$AUTOTQFT_WORK/dsh-runs/probe-$(date +%s)" AUTOTQFT_PROGRAM=finite-symmetry \
+"$AUTOTQFT_PYTHON" -B - <<'EOF'
+import os, json
+from autotqft.dshworker import Worker
+w = Worker(os.environ["AUTOTQFT_RUN_ROOT"], "finite-symmetry")
+r = w.dispatch("finite-symmetry.propose", {"slots": 1})
+print(json.dumps(w.dispatch("finite-symmetry.validate", {"candidate_record_id": r["candidates"][0]["candidate_record_id"]}))[:400])
+EOF
+```
+
+## Launch and composition
+
+**`dsh: NO_ADAPTER: no adapter registered for provider "<route>"`** at the
+first model request, with no earlier diagnostic. dsh refused the whole
+`llm-pi-ai` settings section. The known trigger is a hand-declared route
+with an explicitly empty `models: []`; the launcher now emits a route only
+when it has at least one model (`AUTOTQFT_ANTHROPIC_MODEL` or
+`AUTOTQFT_CODEX_MODEL`, or the selected model). Bisect by editing the run's
+`settings.yaml` and running `dsh --profile headless "Reply OK"` with that
+`DSH_HOME`.
+
+**`autotqft-run: dsh executable not found`** from inside tmux although
+`AUTOTQFT_DSH_BIN` is exported in your shell. A tmux server does not
+inherit the client's environment; export the variable inside the tmux
+command (the e2e driver does this) or put it in `.autotqft/env.local`.
+
+**`autotqft-run: AUTOTQFT_PYTHON and AUTOTQFT_WORK must be set`**. Source
+`.autotqft/env.local` in the same shell that runs the launcher.
+
+**`autotqft-run: run root must be fresh`**. The launcher never reuses a run
+root; pick a new directory.
+
+**`autotqft-run: route <r> has no base URL in the environment`** for a
+keyless route such as `autotqft-mock`. A route the environment does not
+provide is accepted only together with `--dsh-patch`, whose overlay must
+register the adapter.
+
+**Every `propose` after the first is denied `budget_exhausted` although no
+candidate was written.** Before decision 72 the proposal budget was charged
+when a call was admitted, so a malformed first call spent the run's slots;
+the policy now charges on the tool result for the candidates the worker
+wrote. An empty `matrix_codes`/`parameter_codes`/`pairs` list means
+deterministic enumeration (decision 72).
+
+**`patch: name mismatch for <row> ... skipping`** in the boot output. A
+non-insert patch row named a different plugin than the row it targets; dsh
+skips it silently otherwise. Override by `config` or `disabled`, or disable
+the row and `insert` a new one under a new id.
+
+**The browser shows no "autoTQFT proposer" preset or the picker asks for a
+workspace.** The web profile did not compose: check `dsh --profile
+autotqft-web --dump-config` under the run's `DSH_HOME` for the
+`agent-presets` row (`default: autotqft`) and the `autotqft-web-workspace`
+row, and `<run root>/web.json` for the registered workspace.
+
+**The model says a program skill "could not be loaded".** The skill's YAML
+front matter is invalid; a colon inside an unquoted `description` is the
+usual cause. Quote the description. Skills are copied from
+`.agents/skills/program-*` into `$DSH_HOME/skills` at launch, so relaunch
+after fixing.
+
+## Worker
+
+**A tool result reads `implementation_failure: worker verb failed:
+WorkerRefused`.** A typed refusal was not recognized because the worker's
+module was imported twice (as `__main__` and as the package). Fixed: the
+entry point re-enters through the package module and refusals are
+recognized by shape. If it reappears, check that no verbs module imports
+`WorkerRefused` from anywhere but `autotqft.dshworker`.
+
+**The worker exits right after a validation; the manifest says
+`worker.exit_state: crashed` and later tools fail with "worker is not
+running".** An exact backend child that shares the worker's stdin flipped
+it to non-blocking (`O_NONBLOCK` is a property of the shared file
+description), and a read then returned a false end of input. The reader now
+reasserts blocking mode before every read (regression test in
+`dshworker_test.py`). Diagnose with `fcntl(0, F_GETFL)` after a validation
+in a direct probe.
+
+**`worker/ledger.json` lags or lacks a running validation.** The ledger is
+checkpointed after every request and before each validation starts; a
+validation in flight shows `seconds: 0`. If the file is missing, the run
+root is not writable or `AUTOTQFT_RUN_ROOT` was empty.
+
+**A tool call has no visible return for a long time.** Inspect the worker's
+current stage and native internal progress; elapsed time alone does not
+identify the stage or prove a deadlock. The bridge request timer is
+3,600,000 ms. `--identity-budget` bounds identity, not an earlier completion
+or verification call. Known-long jobs need frozen sources and tmux.
+
+## Validation outcomes
+
+**`unsupported` with reason "completion has the wrong finite-symmetry
+verifier binding"** after minutes of completion. The constructor's route is
+outside the shared `autotqft.completion.finite_symmetry.FAMILIES` bindings,
+the public program subset, or the verified-category result schema.
+Review whether the complete constructor and verifier domain are actually
+qualified before extending the binding; a registration is not qualification.
+The verifier/evidence route sets are derived, not separate tables to maintain.
+
+**`unresolved` at stage `identity` with `verification_proved: true`.** The
+exact verifier proved the presentation and the SP2 identity stage stopped:
+either the declared wall budget (`identity_wall_budget_seconds` in the
+ledger entry) or the identity process died (no budget set, the Julia
+process ended after about 30 minutes on the rank-16 product). This is the
+known limit for rank-16 pointed products; it is not a rejection.
+
+**`unresolved` at stage `completion`.** Look for `FiniteSymmetryCompletion*`
+in `worker.log`; usually a candidate envelope or parameter that no longer
+matches its bytes, or a run root moved after propose.
+
+**`verifier_rejection`.** The exact verifier disproved or refused the
+presentation; the reason carries the receipt outcome (`DISPROVED`,
+`INPUT_INVALID`). Reproduce with the direct probe and inspect the receipt
+in the staging output, or run the verifier owner's own tests.
+
+**Completion of a stacked candidate takes minutes.** Rank-32 products spend
+about five minutes in Python (constructor plus schema validation); rank 16
+takes seconds. Prefer the smallest-rank pair.
+
+## Browser surface and e2e
+
+**Playwright times out on `goto` with `networkidle`.** The page holds a
+streaming connection; wait for `domcontentloaded` and then for the composer
+(role `textbox`, name "Message or run a task..." or "Describe what you want
+to build...") as the driver does.
+
+**The driver types into the wrong box.** The hidden session-search input is
+also a `textbox`; select the composer by accessible name.
+
+**The driver reports `model_idle_without_outcome`.** The model stopped
+without calling the expected tool (it asked a question, refused, or
+reported early). Read `screenshots/<program>/NN-outcome.png` and
+`ledgers/<program>.json`; adjust the request in `PLAN` or the program's
+skill.
+
+**The first visit shows an "Internal Testing Notice".** It is dsh's
+onboarding step; the driver clicks **Continue**; a person clicks it once per
+`DSH_HOME`.
+
+**Leftover processes after killing a tmux session.** The worker runs in its
+own process group; `tmux kill-session` does not reach it. The driver kills
+the group; by hand: `pgrep -f "autotqft.dshworker --run-root <run root>"`,
+then `kill -TERM -- -<pgid>`.
+
+**Report directory vanished after cleanup.** Never remove run roots with a
+glob such as `e2e-*`; it matches `e2e-reports`. Delete the explicit
+`e2e-<program>-<stamp>` directories.
+
+## Manifest and gates
+
+**`terminal.state: accounting_mismatch`.** The worker ledger was unavailable
+both over the protocol and on disk, or an installed bundle patch could not
+be digested from `$DSH_HOME` (the run passed `--keep-home`? the manifest is
+built before deletion, so this means the profile directory was not where
+the launcher installs it).
+
+**`terminal.state: profile_drift`.** The installed `@autotqft/dsh-bundle`
+patch or the installed profile patch differs from the checkout's, the
+allowed tool roster differs from what the served manifests declare, or the
+dsh registry holds a tool outside that roster (the stderr line names it,
+for example `registered tools ["bash"]`). A `--dsh-patch` overlay or a
+base-bundle change that re-enables a tool is the usual cause; the bundle
+patch disables the base rows `tool-jobs`, `tool-subagent-control`,
+`tool-subagent-list-agents`, and `plan-mode` for this reason. Rebuild and
+relaunch; do not edit a run's `DSH_HOME`.
+
+**`terminal.state: accounting_mismatch` with `session/contract-violations.json`.**
+The worker checked the manifest body against
+`contracts/autotqft-dsh-run.v1.schema.json` and listed violations; the
+manifest was still written. Fix the surface (or the contract, as a reviewed
+change) and rerun; never hand-edit the manifest.
+
+**`hello` fails with "program manifest ... does not satisfy autotqft-program@v1".**
+The registry validates every `program.json` at load; fix the manifest.
+
+**`autotqft-run: the worker could not name the checkout commit`.** `git
+rev-parse` failed in the checkout (not a git checkout, or git missing); an
+accounted run refuses rather than write an invalid `source.commit`.
+
+**`source_lifecycle_inventory` fails with "calls private cross-stage name"
+or "lack lifecycle review".** Classify new sources in the CSV; never call a
+private helper of another stage from live code (derive what you need from
+public results or exception chains).
+
+**The gate's entry-count test fails after adding a test.** The ordinary gate
+lists exact entries: add the command to `scripts/prepush_suites.sh` in
+order, the entry to `scripts/development_gate_entry_inventory.json`, and
+update the counts asserted in `development_gate_entry_inventory_test.py`.

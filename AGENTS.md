@@ -19,12 +19,51 @@ Then inspect `git status`, active `tmux` sessions/processes, and the task ledger
 plus `tasks/checkpoint.json`. The ledger/checkpoint preserve detailed backlog
 and coordination context; they do not override current priority. Reconcile any
 disagreement instead of silently choosing the most recent-looking paragraph.
+Full-chain development also follows the
+[concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
+at work-unit, interface-change and integration checkpoints.
+
+During sustained development, follow the
+[scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+at complete work-unit boundaries and before new experiments. Keep the review
+in the existing checkpoint; it is not a separate framework or an agent role.
 
 ## Scientific invariants
 
 ### Correctness and scope
 
 - Scientific correctness dominates performance and convenience.
+- All approximate physical numerical work uses double precision: IEEE binary64
+  (`float64`) for real values and two binary64 components (`complex128`) for
+  complex values. This covers Hamiltonians, state/search/work arrays,
+  preconditioners, eigensolvers, residuals, gaps, observables and saved arrays.
+  Single, half, reduced-mantissa and mixed-precision kernels are prohibited;
+  widening their output does not make it acceptable. Exact symbolic,
+  integer/rational proof arithmetic and integer indices remain exact.
+- Use real arithmetic for a Hamiltonian proved real symmetric. Use complex
+  double arithmetic when its represented Hermitian action is complex. Archive
+  conventions must not force real diagonalization into complex arithmetic.
+  Non-Hermitian inputs require a separately qualified method and are refused
+  by the current Hermitian ED consumers.
+- Configure standard-library threading through each job's environment before
+  importing numerical libraries. A thread allocation is a ceiling, not a
+  requirement that every call use every core. Serial execution at small
+  dimensions is normal; follow the [numerical threading rule](PROJECT_CONTINUITY.md#configure-numerical-threads-per-job)
+  before diagnosing or changing parallelism.
+- Use established, widely used and maintained numerical libraries for ED
+  eigensolvers; do not develop or extend a project-owned eigensolver algorithm
+  or adopt an obscure or weakly maintained package for production. Thin calling
+  adapters, documented parameter choices, Hamiltonian actions and focused fixes
+  that preserve the standard algorithm are allowed. Follow the
+  [solver boundary](docs/design/first-round-numerical-protocol.md#standard-eigensolver-boundary)
+  for the default/robust release target and the distinction from custom recovery.
+  QuSpin is an optional independent reference only; production ED, including
+  symmetry reduction, must not depend on it.
+- Follow the [spectral terminology](docs/design/first-round-numerical-protocol.md#spectral-failure-terminology).
+  Distinguish insufficient requested/selected state counts, an observed wrong
+  lowest-k spectrum, partial returns, state precision and unverified correctness.
+  Never use "missing states" alone to conflate these; report k, returned count,
+  selected q and the evidence appropriate to the claimed failure.
 - State the exact subject, proposition, quantifier, denominator, assumptions,
   conventions, output, and nonclaims.
 - A hidden cap, sample, top-k, or clipped equation set is not an optimization.
@@ -57,9 +96,12 @@ claims. Never infer a later claim from an earlier one.
 
 ### Search coordinates and methods
 
-Category and symmetry are complementary scientific coordinates. Category
-search can support finite rank/multiplicity exhaustiveness; symmetry search can
+Bounded enumeration/coverage and symmetry/structured construction are
+complementary scientific coordinates. Enumeration can support finite
+rank/multiplicity exhaustiveness; symmetry search can
 support finite family-parameter coverage. Neither covers the other.
+Both produce categories. Preserve existing `category_coordinate` identifiers
+in immutable contracts; use the less ambiguous lane names in current prose.
 
 LLM, deterministic, GAP, literature-informed, and human proposal are methods
 within those coordinates. Proposal origin has no validity authority. The first
@@ -140,14 +182,27 @@ Scientific code quality is a correctness condition. A reviewer must be able to
 trace one candidate through completion, verification, identity, and evidence
 without following chronological wrappers.
 
+Hashes identify inputs and retained evidence; they do not prove mathematics.
+Do not add current-code/version hash locks or process self-sealing to ordinary
+development and tests. A completed-result reader checks its recorded evidence,
+not equality with today's implementation. Validate once at the owning boundary
+and pass the checked value onward; repeated hashing/schema replay inside that
+same operation needs a concrete scientific or mutable-input reason.
+Test scientific semantics and affected consumers instead of requiring every
+historical candidate to match current code. Ordinary refactors do not require
+new schemas, version envelopes or reminted completed results. Preserve actual
+byte-level contracts and conservative attempt-resume checks at their existing
+boundaries; do not extend them to unrelated changes or completed databases.
+
 ## Files, data, and evidence
 
 Preserve unrelated work in a dirty tree. Do not use destructive Git or broad
 filesystem cleanup to simplify a refactor.
 
 Canonical scientific data, releases, fixtures, and the task ledger are written
-only through their committed writers. Do not hand-edit them. Generated harness
-adapters are rebuilt from `harness/profiles/`; do not edit generated files.
+only through their committed writers. Do not hand-edit them. Typed proposal
+and audit contracts under `harness/contracts/` remain ordinary reviewed source;
+there is no repository-owned generic agent-profile adapter layer.
 
 Released artifacts and completed databases are immutable historical evidence.
 New code must reproduce their declared bytes or produce a scoped successor; it
@@ -196,6 +251,16 @@ release, external-union result, writer state, or product authority.
 
 ### Classify before launch
 
+Use the current approximately 32 GB development memory budget; the 8 GiB
+toy-machine profile is only a preferred lightweight diagnostic. Small,
+controlled overruns are acceptable with measured host headroom. Do not turn
+either target, or an older 3/8/12-GiB benchmark, into an automatic launch veto
+or kill threshold. Review aggregate worker memory and growth; keep scientific
+validity separate from cost. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+Within that budget, prioritize time complexity and complete-path elapsed time
+over lower memory use. A measured space-for-time improvement is welcome;
+do not sacrifice substantial time merely to lower an already safe RSS peak.
+
 Treat a route as known-long when prior same-stage runs were long, it enters an
 opaque/unbounded exact-algebra call, or it covers a large complete denominator.
 Inspect prior logs, ledger/checkpoint, and transitive backends. A wrapper rename,
@@ -206,7 +271,10 @@ Roughly thirty minutes is an escalation reference, not a timeout.
 
 Run known-long work from a clean immutable worktree or equivalent snapshot with
 a fresh output root outside the checkout. Keep the primary `main` worktree for
-development. Prefer one checkout per task.
+development. Prefer one checkout per task. The sole snapshot for a known-long
+task must live under persistent local work storage; system temporary
+directories are only for bounded disposable gates and probes. A machine reboot
+must not erase the exact source snapshot needed to interpret or restart a run.
 
 Before launch expose the exact commit, checkout, input, output, command,
 expected terminal artifact, progress source, watcher, resume boundary, and
@@ -216,18 +284,33 @@ directories, and terminal panes before cleanup.
 
 ### Visible durability and monitoring
 
-Run the computation itself in a descriptively named `tmux` session; name its
-`compute` and `progress` panes/windows. Running only the controlling client in
-`tmux` is insufficient. The repository has no generic durable supervisor.
+For local work outside a batch scheduler, run the computation itself in a
+descriptively named `tmux` session; name its `compute` and `progress`
+panes/windows. Running only the controlling client in `tmux` is insufficient.
+For batch numerical work, the compute-side scheduler must own the driver and
+solvers independently of agent/SSH lifetime, inference availability and credits.
+Declared deterministic stages must progress without agent heartbeats or LLM
+calls. See the [numerical execution boundary](docs/design/numerical-input.md#execution-lifetime-and-backend-choice).
+Use a qualified executor for long automatic numerical work; a synchronous
+tool-owned subprocess alone does not satisfy this requirement. The repository
+has no generic durable supervisor.
+`tmux` protects against client/session loss, not host shutdown or reboot; after
+a host interruption, audit terminal artifacts and the declared resume boundary
+before starting any replacement worker.
 
 One watcher observes one worker. It is read-only: it does not launch, stop,
-resume, validate, or supervise science. Keep monitoring dynamically paced and
+resume, validate, or supervise science. A numerical agent may use those
+observations to request authorized actions through the separate
+[job-control boundary](docs/design/numerical-input.md#live-supervision-and-interventions);
+the watcher itself remains passive. Keep monitoring dynamically paced and
 report meaningful changes, not repetitive liveness spam.
 
 ### Observability-before-launch
 
-Before a known-long real run, exercise the exact progress path with a small
-representative input and fake failure. Require:
+Qualify a new or materially changed progress path with a small representative
+input and fake failure before its first known-long use. Reuse that qualification
+for unchanged paths; a previously uncomputed size does not require another
+pilot, cost trial or observability test. Require:
 
 - pre-call and return/failure events for each expensive transition;
 - exact completed/total for finite loops;
@@ -259,9 +342,31 @@ appear idle.
 
 ## Delegation
 
-Core repository development belongs to the active context-bearing main
-workflow. Do not create subagents to fill capacity, split one coupled edit, or
-compensate for a long computation.
+Every development subagent must use model `gpt-6-astra` with reasoning effort
+`max` (the requested `gpt-6-astra-max` configuration). This applies to all
+delegated development, review and validation tasks, including nested subagents.
+It does not authorize delegation where the scope rules below do not permit it.
+
+Set `model: "gpt-6-astra"` and `reasoning_effort: "max"` explicitly whenever
+the spawning interface permits overrides. A full-context fork that only
+inherits settings is allowed only when the parent's effective model and effort
+are confirmed to match. Otherwise use an explicitly configurable fork with
+the required task context, or continue locally. Never assume a default or
+silently substitute another model or lower effort because a task is small,
+credits are limited or the required model is unavailable. A different setting
+requires an explicit user instruction. Carry this rule into every development
+handoff; existing sessions and other worktrees do not automatically reload it.
+
+Core development belongs to three long-lived context-bearing sessions: theory,
+full-chain integration and numerical methods, under the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Keep each coupled change with its owner and review shared-consumer handoffs;
+development context is not permitted input to a blind scientific role.
+Public contracts may evolve through the agreed proposal and acceptance boundary;
+category-semantic changes need theory co-review. Record method delivery,
+consumer integration with its accepting commit, and publication separately.
+Do not create subagents to fill capacity, split one coupled edit, or compensate
+for a long computation.
 
 Delegation is appropriate only for a bounded independent task: separate
 read-only external reproductions, an exact-byte audit, or a small isolated
@@ -269,6 +374,20 @@ module/contract. Before delegation state immutable inputs, permitted files,
 expected outputs, authority, tests, and whether heavy work is allowed. Avoid
 overlapping edits and use an isolated worktree when an authorized delegated
 edit needs one.
+
+The project Codex defaults are in [.codex/config.toml](.codex/config.toml).
+Defaults are not an enforcement lock: explicit launches and custom agent
+profiles must also comply. This rule does not authorize delegation, change
+permissions, or select models for the project's scientific proposal experiments.
+
+Scientific agent runs use the shared DSH launcher model interface, defaulting
+to `gpt-6-astra` with effort `max` for every role. Explicit CLI or machine-local
+configuration may select another model/effort; never silently downgrade after
+an error. Keep credential and provider configuration local, and retain actual
+effective model/effort in run evidence. See the
+[operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+These configurable scientific defaults are distinct from the development
+subagent requirement above. Frozen experiments retain their declared models.
 
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.

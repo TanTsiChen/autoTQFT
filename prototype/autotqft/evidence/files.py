@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 import os
+import stat
+import hashlib
+import tempfile
+
+from autotqft.evidence import exact_json as CI
 
 
 GUARDED_REPOSITORY_ROOTS = (
@@ -60,3 +65,38 @@ def fsync_directory(path):
         os.fsync(descriptor)
     finally:
         os.close(descriptor)
+
+
+def read_regular(path, label="retained evidence"):
+    """Read a stable ordinary file, refusing symlinks and special leaves."""
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError(label + " is not a regular file")
+    raw = path.read_bytes()
+    after = path.lstat()
+    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+        raise ValueError(label + " changed during read")
+    return raw
+
+
+def raise_identity_collision(quarantine_directory, address, reason, byte_inputs):
+    """Preserve the conflicting input bytes, then refuse the affected write."""
+    os.makedirs(quarantine_directory, exist_ok=True)
+    collision_directory = tempfile.mkdtemp(
+        prefix="identity-collision-", dir=quarantine_directory)
+    inputs = []
+    for index, (role, raw) in enumerate(byte_inputs, start=1):
+        if not isinstance(raw, bytes):
+            raise ValueError("collision quarantine input must be exact bytes")
+        filename = "input-%d.bin" % index
+        with open(os.path.join(collision_directory, filename), "wb") as handle:
+            handle.write(raw)
+        inputs.append({"role": role, "file": filename,
+                       "sha256": hashlib.sha256(raw).hexdigest(), "size_bytes": len(raw)})
+    manifest = {"schema": "canonical-identity-collision@v1", "address": address,
+                "reason": reason, "inputs": inputs}
+    with open(os.path.join(collision_directory, "manifest.json"), "wb") as handle:
+        handle.write(CI.canonical_bytes(manifest))
+    raise CI.IdentityCollisionError(
+        "%s; preserved as %s" % (reason, os.path.basename(collision_directory)))

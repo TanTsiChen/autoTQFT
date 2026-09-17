@@ -7,35 +7,62 @@ plane and it is not scientific authority by language choice.
 
 ## Live closure
 
-The lifecycle inventory currently marks these Julia sources `live-core`:
+Selected theory entrypoints are
+`scientific_local_verification_driver.jl`, `scalar_identity_driver.jl`,
+`scalar_independent_c6_driver.jl`, `cyclic_near_group_cuntz_category_generate.jl`,
+`quantum_group_generate.jl` and `algebraic_products.jl`. The complete
+lifecycle set, including shared exact codecs and optional symbolic consumers,
+is maintained in `scripts/source_lifecycle_inventory.csv`; this guide does not
+duplicate that changing inventory.
 
-- `scalar_closed_driver.jl`
-- `scalar_identity_driver.jl`
-- `scientific_exact_verifier_progress.jl`
-- `exact_runtime_probe.jl`
-- `src/ScalarSpec.jl`
-- `src/ClosedScalar.jl`
-- `src/ScalarIdentity.jl`
-- `src/Exact.jl`
-- `src/CanonicalIdentity.jl`
-- `src/IdentityDomainRegistry.jl`
-- `src/CanonicalGaugeLattice.jl`
+`scientific_local_verification_driver.jl` shares the general exact operation
+across `single`, parent-dependent `child`, `batch` and `campaign` entry modes.
+Only a batch reuses its exact N-domain checks; each presentation still checks
+its complete F/R obligations. Campaigns reuse the process, not a cross-batch
+N cache. Dependent children consume a proved F parent and check complete R,
+without repeating pentagons. Unexpected shared-backend failures poison the
+worker. The modes retain different typed failure and parent-binding boundaries.
 
-`scalar_closed_driver.jl` parses a complete scalar spec and checks the declared
-based-ring, pentagon, and hexagon predicates. `scalar_identity_driver.jl`
+The shared verification driver's scalar mode parses a complete scalar spec
+and checks the declared based-ring, pentagon and hexagon predicates through
+`ClosedScalar.jl`; the separate scalar driver is retired. `scalar_identity_driver.jl`
 computes the exact scalar SP2 identity for the same complete spec. The drivers,
 progress helper, and runtime probe expose verdict-inert observations; they do
 not change a scientific outcome.
 
+The shared Python closed-object owner also selects the general fusion/braided
+and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
+exact bytes/values and finite progress; proposal writers no longer require a
+solver. This explicit closure does not qualify every legacy refinement in
+Verify. The public cyclic matrix consumer now joins the Cuntz generator's
+complete supplied-source output, this shared verifier and Python finite
+Corollary-5 identity. The Julia source-orbit implementation remains a selected
+qualification reference, not a repeated ordinary identity stage.
+
+`CyclicNearGroupInvariantTarget.screen_z14_branch` applies the exact necessary
+linear/norm screen to both sign strata. It shares the linear/norm computation
+with the fixed two-root completion; a surviving sign is still unresolved.
+The obsolete Z5 fresh-verifier compilation-replay launcher is removed; its
+still-needed source/compilation and full source-to-F kernels remain.
+
+`quantum_group_generate.jl` selects the A1 formula or `src/OddMetaplecticSO5.jl`.
+The latter materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
+associativity and orthogonality checks guard the table translation; the
+ordinary scalar verifier still owns all pentagon and hexagon verdicts. They do
+not expose a generic metaplectic solver or campaign.
+
 Python owns input contracts, process invocation, environment scrubbing,
-receipts, retention, and public reopen under `prototype/autotqft/`. The exact
+receipts, retention and public reopen under `prototype/autotqft/`, as well as
+qualified rational, pointed-phase and common quadratic scalar arithmetic.
+Selected public paths require no Julia probe or installation; outside-domain
+and explicitly deadline-bounded identities retain the native route. The exact
 boundary and its provenance limitations are specified in
 [the architecture](../../docs/ARCHITECTURE.md).
 
 ## Claim-scoped files
 
 All other Julia sources remain available only for their named claim: generic
-pentagon solving, R4 experiments, matrix verification, external-source replay,
+pentagon solving, R4 experiments, independent matrix assurance, external-source replay,
 Z5 near-group compilation/equivalence, A1 milestones, qualification controls,
 or historical compatibility.
 
@@ -43,7 +70,7 @@ They are not an alternate current framework. In particular:
 
 - `src/Solve.jl`, `src/Presolve.jl`, `src/MSolveEngine.jl`, and related
   drivers are generic solver research surfaces;
-- the cyclic near-group sources implement the bounded Z5/Z14 research route,
+- the remaining claim-scoped cyclic near-group sources implement the bounded Z5/Z14 research route,
   including proposal-only phase/linear-first seed refinement, exact cyclic
   branch-orbit coverage, full invariant replay, and complete Cuntz F
   compilation;
@@ -100,6 +127,8 @@ The Python wrappers exercise the live process boundary:
 source .autotqft/env.local
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
   -m autotqft.evidence.finite_symmetry_test
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
+  -m autotqft.search.metaplectic_test
 ```
 
 Run claim-scoped drivers only through the command recorded by their test,

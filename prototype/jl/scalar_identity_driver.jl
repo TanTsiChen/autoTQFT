@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 
-"""Compute the exact SP2 identity of one upstream-verified scalar spec@v3.
+"""Compute exact SP2 identities of upstream-verified scalar spec@v3 inputs.
 
 This driver materializes the complete exact presentation and computes only
 its scalar ``Aut(N) ⋉ Gauge`` identity.  It does not recheck pentagon or
@@ -8,10 +8,10 @@ hexagon equations, solve for symbols, compare a catalogue, or grant any
 admission, release, writer, or product authority.
 """
 
-include(joinpath(@__DIR__, "src", "ScalarSpec.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
-using .ScalarSpec
+using .SpecIO
 using .ScalarIdentity
 
 const OUTPUT_SCHEMA =
@@ -30,15 +30,17 @@ function _emit_progress(payload)
         completed = has_total ? Int(payload.completed) : 1
         ordinal = state == "STARTED" ? 1 :
             min(total, max(1, state == "FAILED" ? completed + 1 : completed))
+        batched = hasproperty(payload, :unit_id)
         event = Dict{String,Any}(
             "schema" => PROGRESS_SCHEMA,
-            "lane" => "scalar_identity",
-            "context" => "ONE_COMPLETE_CATEGORY",
+            "lane" => batched ? "sp2_identity_batch" : "scalar_identity",
+            "context" => batched ? "BATCH_KERNEL" : "ONE_COMPLETE_CATEGORY",
             "phase" => phase,
-            "unit_kind" => phase == "EXACT_SPEC_VALUE_RECONSTRUCTION" ?
+            "unit_kind" => batched ? String(payload.unit_kind) :
+                phase == "EXACT_SPEC_VALUE_RECONSTRUCTION" ?
                 "EXACT_VALUE" : "IDENTITY_STAGE",
-            "unit_id" => "subject",
-            "unit_ordinal" => ordinal,
+            "unit_id" => batched ? String(payload.unit_id) : "subject",
+            "unit_ordinal" => batched ? Int(payload.completed) : ordinal,
             "unit_count" => total,
             "state" => state,
             "scientific_authority" => false,
@@ -70,20 +72,11 @@ function _fusion_rows(labels, multiplicities)
         if get(multiplicities, (a, b, c), 0) > 0]
 end
 
-function main()
-    length(ARGS) == 1 ||
-        error("usage: scalar_identity_driver.jl SPEC_V3")
-    loaded = ScalarSpec.load(only(ARGS); progress = _emit_progress)
-    labels, unit, multiplicities, f_table, r_table = loaded.data
-    orbit = ScalarIdentity.braided_orbit_fields(
-        labels, unit, multiplicities, f_table, r_table,
-        _fusion_rows(labels, multiplicities);
-        progress = _emit_progress)
+function _braided_kernel(orbit; batch=false)
     output = Dict{String,Any}(
-        "schema" => OUTPUT_SCHEMA,
+        "schema" => batch ? "causal-survivor-scalar-identity-kernel@v1-candidate" : OUTPUT_SCHEMA,
         "profile_outcome" => "PROVED",
-        "gauge_signature_schema" =>
-            ScalarIdentity.SCALAR_GAUGE_SIGNATURE_SCHEMA,
+        "gauge_signature_schema" => ScalarIdentity.SCALAR_GAUGE_SIGNATURE_SCHEMA,
         "local_category_algebra_recomputed" => false,
         "unknown_coordinates_selected" => false,
         "solver_invoked" => false,
@@ -92,10 +85,119 @@ function main()
         "admission_authority" => false,
         "released_authority" => false,
         "writer_authority" => false,
-        "product_authority" => false,
-    )
+        "product_authority" => false)
+    batch && (output["upstream_validity_receipts_consumed_by_python"] = true)
     merge!(output, orbit)
-    write(stdout, ScalarIdentity.encode(output))
+end
+
+function _within_root(root, value)
+    value isa String && !isempty(value) || error("scalar batch input path is absent")
+    direct = abspath(value)
+    relative = relpath(direct, root)
+    (relative == ".." || startswith(relative, "../") || startswith(relative, "..\\")) &&
+        error("scalar batch input escapes its private root")
+    isfile(direct) || error("scalar batch input is absent")
+    realpath(direct) == direct || error("scalar batch input traverses a symlink")
+    direct
+end
+
+function _batch(request_path, root)
+    request = SpecIO.load_spec_document(request_path)
+    request isa AbstractDict &&
+        Set(keys(request)) == Set(["schema", "occurrence_ids", "n_groups"]) ||
+        error("scalar batch request fields changed")
+    request["schema"] == "causal-survivor-scalar-identity-batch-request@v1-candidate" ||
+        error("scalar batch request schema changed")
+    ids, groups = request["occurrence_ids"], request["n_groups"]
+    ids isa AbstractVector && !isempty(ids) &&
+        all(id -> id isa String && !isempty(id), ids) && length(Set(ids)) == length(ids) ||
+        error("scalar batch occurrence identities are absent or repeated")
+    groups isa AbstractVector && !isempty(groups) || error("scalar batch N groups are absent")
+    declared, seen = Set(ids), Set{String}()
+    results = Dict{String,Any}()
+    for (group_index, group) in enumerate(groups)
+        group isa AbstractDict && Set(keys(group)) == Set(["n_identity_id", "items"]) ||
+            error("scalar batch N group fields changed")
+        n_id, items = group["n_identity_id"], group["items"]
+        n_id isa String && !isempty(n_id) || error("scalar batch N identity is absent")
+        items isa AbstractVector && !isempty(items) || error("scalar batch N group is empty")
+        _emit_progress((; phase="N_GROUP", state="STARTED", unit_kind="EXACT_N_GROUP",
+            unit_id=n_id, completed=group_index, total=length(groups)))
+        presentations, item_ids = Any[], String[]
+        for item in items
+            item isa AbstractDict && Set(keys(item)) == Set(["occurrence_id", "spec_path"]) ||
+                error("scalar batch item fields changed")
+            id = item["occurrence_id"]
+            id isa String && id in declared && !(id in seen) ||
+                error("scalar batch item identity is undeclared or repeated")
+            push!(seen, id)
+            push!(item_ids, id)
+            push!(presentations, SpecIO.load(_within_root(root, item["spec_path"])).data)
+        end
+        offset = length(results)
+        function progress(payload)
+            if payload.phase == "OCCURRENCE"
+                _emit_progress(merge(payload, (unit_kind="SP2_OCCURRENCE",
+                    unit_id=item_ids[payload.completed],
+                    completed=offset + payload.completed, total=length(ids))))
+            else
+                _emit_progress(merge(payload, (unit_kind="IDENTITY_STAGE", unit_id=n_id,
+                    completed=hasproperty(payload, :completed) ? payload.completed : 1,
+                    total=hasproperty(payload, :total) ? payload.total : 1)))
+            end
+        end
+        kernels = ScalarIdentity.braided_orbit_batch(presentations; progress=progress)
+        for (id, orbit) in zip(item_ids, kernels)
+            results[id] = Dict{String,Any}("occurrence_id" => id,
+                "kernel" => _braided_kernel(orbit; batch=true))
+        end
+        _emit_progress((; phase="N_GROUP", state="RETURNED", unit_kind="EXACT_N_GROUP",
+            unit_id=n_id, completed=group_index, total=length(groups)))
+    end
+    seen == declared || error("scalar batch lost an occurrence")
+    Dict{String,Any}(
+        "schema" => "causal-survivor-scalar-identity-batch-kernel@v1-candidate",
+        "occurrence_ids" => ids, "occurrence_count" => length(ids),
+        "result_count" => length(results), "results" => Any[results[id] for id in ids],
+        "diagnostics" => Dict{String,Any}(
+            "n_domain_count" => length(groups),
+            "orbit_context_construction_count" => length(groups),
+            "braided_identity_evaluation_count" => length(results),
+            "one_process_for_complete_batch" => true,
+            "n_context_reused_within_group" => true,
+            "local_category_algebra_recomputed" => false,
+            "pairwise_comparison_computed" => false,
+            "catalogue_loaded" => false))
+end
+
+function main()
+    if length(ARGS) == 3 && ARGS[1] == "--batch"
+        root = abspath(ARGS[3])
+        isdir(root) && realpath(root) == root || error("scalar batch private root is invalid")
+        result = _batch(_within_root(root, ARGS[2]), root)
+        write(stdout, ScalarIdentity.encode(result))
+        return
+    end
+    length(ARGS) in (1, 2) ||
+        error("usage: scalar_identity_driver.jl SPEC_V3 [fusion_category|braided_fusion_category] | --batch REQUEST_JSON PRIVATE_ROOT")
+    profile = length(ARGS) == 2 ? ARGS[2] : "braided_fusion_category"
+    profile in ("fusion_category", "braided_fusion_category") ||
+        error("unsupported scalar identity profile")
+    loaded = SpecIO.load(first(ARGS); progress = _emit_progress)
+    labels, unit, multiplicities, f_table, r_table = loaded.data
+    if profile == "fusion_category"
+        isempty(r_table) || error("F-only identity requires an explicit empty R table")
+        subject = ScalarIdentity.fusion_identity(
+            labels, unit, multiplicities, f_table,
+            _fusion_rows(labels, multiplicities); progress=_emit_progress)
+        write(stdout, ScalarIdentity.encode(subject))
+        return
+    end
+    orbit = ScalarIdentity.braided_orbit_fields(
+        labels, unit, multiplicities, f_table, r_table,
+        _fusion_rows(labels, multiplicities);
+        progress = _emit_progress)
+    write(stdout, ScalarIdentity.encode(_braided_kernel(orbit)))
 end
 
 main()

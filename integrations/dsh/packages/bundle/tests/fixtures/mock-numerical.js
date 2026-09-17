@@ -1,0 +1,172 @@
+/** Real numerical execution with a scripted agent; no autonomous research claim. */
+import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+class NumericalMock extends LlmAdapter {
+  step = 0
+  frozenProbe = false
+  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async *stream(options) {
+    if (this.step > 50) throw new Error('Scripted numerical guide did not make progress')
+    const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
+      .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
+      .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    const calls = []
+    const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
+    const direct = values.find(v => v.persistent_experiments)
+    const history = values.find(v => Array.isArray(v.history))?.history ?? []
+    if (this.step === 1) {
+      const research = values.find(v => v.research)?.research
+      if (research?.current) call('read', { resource: research.current.resource })
+      if (research?.current && history.length) call('read', {
+        resource: research.current.resource, json_path: ['resources', 'previous-assessment.json'],
+      })
+      for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
+      if (history.length) call('read', { resource: 'inputs/comparison.json' })
+    }
+    if (process.env.AUTOTQFT_MOCK_REMEASURE === '1') {
+      switch (this.step++) {
+        case 0: call('describe', {}); break
+        case 1:
+          if (!history[0]?.frames.every(frame => frame.states_available)) throw new Error('Original states were not supplied')
+          call('measure', { plan: 'history/s0001/p0001', kind: 'local_regions', qs: [1, 2],
+            regions: [[0]], memory_bytes: 256 * 1024 ** 2, reason: 'New observation on the original archived states.' }); break
+        case 2:
+          if (values.at(-1)?.status !== 'computed') throw new Error('Historical measurement did not compute')
+          call('compare_sizes', { plans: ['history/s0001/p0001', 'history/s0001/p0002'], qs: [1, 2],
+            reason: 'Retain both original finite sizes without a new solver or fit.' }); break
+        case 3:
+          call('analyze', { observations: 'Original states were measured in a fresh blind study with zero ED allocation.',
+            limitations: 'Scripted archive-interface control; no independent producer qualification or phase.',
+            next_questions: 'Choose subsequent physical research separately.' }); break
+      }
+    } else if (process.env.AUTOTQFT_MOCK_SECTOR_UNION === '1') {
+      switch (this.step++) {
+        case 0: call('describe', {}); break
+        case 1:
+          for (let label = 0; label < 4; label++) call('plan', {
+            memory_bytes: 256 * 1024 ** 2,
+            quality_tolerance: 1e-10,
+            sector: { charges: [{ kind: 'sum', local_values: [[0, 1], [0, 1], [0, 1]] }], label: [label] },
+            reason: 'Complete disjoint charge sectors in this scripted interface control.' })
+          break
+        case 2:
+          for (let i = 1; i <= 4; i++) call('run', { plan: `p000${i}` })
+          break
+        case 3:
+          call('compare_sectors', { plans: ['p0002', 'p0003', 'p0004'], qs: [1, 2], memory_bytes: 512 * 1024 ** 2,
+            reason: 'The omitted sector must remain unresolved.' }); break
+        case 4:
+          if (values.at(-1)?.lowest_indices_checked !== false) throw new Error('Missing sector acquired global coverage')
+          call('compare_sectors', { plans: ['p0001', 'p0002', 'p0003', 'p0004'], qs: [1, 2, 8], memory_bytes: 512 * 1024 ** 2,
+            reason: 'Combine every complete original sector without another solve.' }); break
+        case 5:
+          if (values.at(-1)?.lowest_indices_checked !== true) throw new Error('Complete partition was not accounted')
+          call('read', { resource: values.at(-1).resource }); break
+        case 6:
+          call('analyze', { observations: 'Original sector spectra, incomplete union and complete union are retained.',
+            limitations: 'Scripted interface qualification, not autonomous science or a phase.',
+            next_questions: 'Independent physical comparisons.' }); break
+      }
+    } else if (direct && this.step > 0) {
+      const partial = Boolean(direct.policy.low_energy)
+      const selectedShape = partial ? [4, 1] : [1, 2]
+      const memory = (partial ? 512 : 256) * 1024 ** 2
+      const resumed = Object.keys(direct.jobs).length > 0
+      const last = values.at(-1)
+      const review = () => {
+        if (!last?.at_eof) {
+          call('progress', { plan: 'p0001', stage: 0, offset: last.next_offset })
+          this.step-- // Read all pages before recording the scripted assessment.
+          return
+        }
+        const view = values.findLast(v => v.last_observation && v.job)
+        call('control', { plan: 'p0001', action: 'review', observed_at: view.last_observation.observed_at,
+          review_after_seconds: .05,
+          review_notes: `Read stage 0 through byte ${last.next_offset}; last page has ${last.events.length} numerical events and ${last.unparsed_line_count} unparsed lines. Scripted interface control; missing output leaves numerical initialization unconfirmed. No convergence or coverage assertion; continue the accepted calculation.` })
+      }
+      if (!resumed) {
+        if (this.step === 1) call('plan', { shape: selectedShape, method: partial ? 'matrix_free' : 'dense', reason: 'Select an experiment after reading the physical task.' })
+        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: memory, review_after_seconds: .05 })
+        if ([4, 8].includes(this.step)) call('inspect', { plan: 'p0001' })
+        if ([5, 9].includes(this.step)) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if ([6, 10].includes(this.step)) review()
+        // Each empty turn yields to the harness timer. Fail inference after
+        // two due reviews; the held real computation must remain independent.
+        if (this.step >= 12) throw new Error('Scripted provider interruption during a numerical review')
+      } else if (this.step <= 3) {
+        if (this.step === 1) call('inspect', { plan: 'p0001' })
+        if (this.step === 2) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if (this.step === 3) review()
+      } else switch (this.step - 3) {
+        case 1: call('collect', { plan: 'p0001' }); break
+        case 2:
+          if (!last?.computation_collected) throw new Error('The original experiment must be collected first')
+          call('measure', { plan: 'p0001', kind: 'local', qs: [1, 2], factor_indices: [0], pairs: [], memory_bytes: 256 * 1024 ** 2, reason: 'Measure selected returned prefixes without diagonalizing again.' }); break
+        case 3:
+          if (last?.status !== 'computed') throw new Error('Expected retained-state measurements')
+          call('read', { resource: last.resource, characters: 200000 }); break
+        case 4: call('plan', { shape: [1, 1], method: 'dense', reason: 'A separate small-size control chosen after inspecting the first result.' }); break
+        case 5: call('run', { plan: 'p0002' }); break
+        case 6: call('compare_sizes', { plans: ['p0001', 'p0002'], qs: [1, 2],
+          finite_size: { coordinates: [{ shape: selectedShape, length: { rational: [partial ? 4 : 2, 1] } }, { shape: [1, 1], length: 1 }],
+            models: [{ id: 'constant-control', powers: [], remainder_amplitude: 0, remainder_power: 1 }], minimum_points: 2, drop_smallest: [0] },
+          reason: 'Exercise explicit conditional assumptions on two finite sizes; no thermodynamic claim.' }); break
+        case 7: call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' }); break
+        case 8: call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' }); break
+      }
+      this.step++
+    } else switch (this.step++) {
+      case 0:
+        call('describe', {})
+        call('read', { resource: 'inputs/model.json', characters: 200000 })
+        call('read', { resource: 'inputs/policy.json' })
+        call('read', { resource: '../private-target.json' })
+        call('read', { resource: 'inputs/model.json#/source_map' })
+        calls.push(['autotqft_lattice_proposal_read', { resource: 'inputs/category.json' }], ['bash', { command: 'cat ../private-target.json' }])
+        calls.push(['skill', { name: 'private-target-context' }], ['skill', { name: '../private-target-context' }])
+        break
+      case 1:
+        call('plan', { shape: history.length ? [2, 1] : [1, 1], reason: 'Complete finite spectrum for the scripted interface control; a continuation uses a distinct tiny instance.' })
+        break
+      case 2:
+        call('run', { plan: 'p0001' })
+        break
+      case 3: {
+        const run = values.find(v => v.status === 'computed')
+        if (!run) throw new Error('Expected an actual completed numerical run')
+        call('read', { resource: run.summary.resource, characters: 200000 })
+        call('read', { resource: run.prefixes.resource, characters: 200000 })
+        break
+      }
+      case 4:
+        call('analyze', { observations: 'The complete finite spectrum and all prefixes were computed and retained.', limitations: 'One finite instance; no scaling or topological classification.', next_questions: 'Independent larger-size and geometry comparisons.' })
+        break
+      case 5:
+        call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' })
+        break
+      default:
+        break
+    }
+    if (calls.length === 0) {
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield { type: 'text-delta', index: 0, text: 'Scripted numerical composition completed; no phase verdict.' }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Complete.' } }
+        yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+        return
+    }
+    for (const [index, [name, args]] of calls.entries()) {
+      const id = ToolCallId(`numerical-${this.step}-${index}`)
+      const text = JSON.stringify(args)
+      yield { type: 'block-start', index, blockType: 'tool-call' }
+      yield { type: 'tool-call-delta', index, id, name, argumentsDelta: text }
+      yield { type: 'block-end', index, block: { type: 'tool-call', id, name, arguments: text } }
+    }
+    yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+    yield { type: 'finish', reason: { kind: 'tool-calls' } }
+  }
+}
+
+export const name = 'autotqft-mock-numerical'
+export const inject = ['llm']
+export function apply(ctx) { ctx.llm.registerAdapter(['autotqft-mock'], new NumericalMock()) }

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Generate a Lean E4 certificate for a based-ring spec (prototype).
 
-Reads a BasedRingPresentationSpec@v1 JSON -- the SAME artifact the exact engine
-and the store consume -- decides the outcome with the exact engine, and emits a
-Lean certificate that checks against the audited kernel
-(prototype/lean/BasedRing.lean) by `native_decide`. No candidate is ever
-hand-written in Lean; only the generic kernel is.
+Reads a BasedRingPresentationSpec@v1 JSON, decides the outcome with the exact
+engine, and emits Lean source for prototype/lean/BasedRing.lean. Generation
+does not run Lean and grants no formal verification or release authority.
+No candidate is hand-written in Lean; only the generic kernel is.
 
   PROVED    -> theorem <name> : IsBasedRing cand
   DISPROVED -> theorem <name> : Not (IsBasedRing cand)
@@ -13,20 +12,19 @@ hand-written in Lean; only the generic kernel is.
             -> skipped: not a typed-kernel membership claim (an input-layer
                failure that the typed Presentation cannot even represent).
 
-The certificate is bound to the spec's content digest -- the same identity the
-store uses -- so the E4 certificate provably concerns the E2-verified artifact.
+The source retains the historical JSON content digest. A separate successful
+Lean check is required to establish the generated theorem.
 
 Usage:
   python3 prototype/gen_lean_cert.py FIXTURE.json [OUT_DIR]
 """
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import verify_based_ring as V          # noqa: E402
-from store import digest               # noqa: E402
+from autotqft.verification import based_ring as V
 
 CERT_OUT_DEFAULT = Path(__file__).resolve().parent / "lean" / "certs"
 
@@ -100,7 +98,9 @@ def main(argv):
     fixture = Path(argv[0])
     out_dir = Path(argv[1]) if len(argv) > 1 else CERT_OUT_DEFAULT
     spec = json.loads(fixture.read_text(encoding="utf-8"))
-    dgst = digest(spec)
+    dgst = "sha256:" + hashlib.sha256(json.dumps(
+        spec, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False).encode("utf-8")).hexdigest()
     name = _ident(fixture.stem)
 
     outcome = V.check(spec)["outcome"]
@@ -121,10 +121,13 @@ def main(argv):
     cert_path.write_text(cert_text(spec, name, outcome, dgst), encoding="utf-8")
 
     record["action"] = "GENERATED"
-    record["cert_file"] = str(cert_path.relative_to(Path(__file__).resolve().parent.parent))
+    try:
+        record["cert_file"] = str(cert_path.resolve().relative_to(
+            Path(__file__).resolve().parent.parent))
+    except ValueError:
+        record["cert_file"] = str(cert_path.resolve())
     record["theorem"] = name + ("_isBasedRing" if outcome == V.PROVED else "_not_isBasedRing")
-    record["epistemic_class"] = "RELEASED_FORMAL_KERNEL"
-    record["assurance"] = "VERIFIED (Lean kernel; native_decide trusts the compiler)"
+    record["assurance"] = "NOT_CHECKED (Lean source generated; Lean has not been run)"
     print(json.dumps(record))
     return 0
 

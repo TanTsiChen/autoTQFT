@@ -2855,3 +2855,37 @@ After the incoming dashboard's 94-line addition, census is 542 /246,481
 Whole P1-R remains far from its ceiling; broader model usefulness and pending
 receiving remain open. The accompanying current-state prose contraction
 removes chronological duplication, not scientific evidence or source lines.
+
+## Complete specification intake — 2026-09-17
+
+Baseline `5a84f901`, frozen candidate `1d66586c`, code `e1a62587`, local evidence
+`WORK/theory-spec-input-fpODSNw8`. General partial/legacy/matrix intake and
+complete exact scalar intake have different mathematical contracts and remain
+separate. The mandatory v3 indexing branch already validates every permitted
+coefficient and refuses other coordinates; removing the common duplicate
+`algnum` check preserves the accepted language, not merely the tested examples.
+
+Both versions pass the same 212 refusal controls, including 56 new scalar/
+matrix F/R malformed-value cases. All 316 public calls preserve complete
+decisions and returned values (691,771 bytes). Test-only traversal observation
+confirms one rather than two coefficient validations in both indexing branches.
+Actual Rep(D3)/D(S3) proposal, complete N/F/R verification, identity, retention
+and lattice task/worker reads preserve 22 scientific files /37,847,524 bytes.
+Only the declared implementation receipt and derived references differ.
+All 26 original files /63,178,572 bytes are unchanged; retained reads invoke
+neither constructors nor subprocesses. Rep(D3) remains physically inapplicable
+and the normalized fixed D(S3) remains interpreted by its selected profile.
+
+Full D(S3) validation takes 100.215 /100.642 seconds; **no end-to-end speedup**
+is established. Matrix intake, complete Ising/C6, all 16 historical cohort
+projections, 266 low-rank and 15,974 R4 original files pass unchanged. G0/G1
+passes in 322.89 seconds, peak RSS 2,744,090,624 bytes, zero swaps. The complete
+driver exits zero with `COMPLETE_SPEC_INPUT_QUALIFICATION_ALL_PASS`; source
+matches the frozen candidate and computation/watcher are closed. No schema
+version, mathematical profile, completed DB or remote state changes.
+
+This small simplification adds 18 executable test lines and retires no file:
+542 /246,499. It is not material whole P1-R contraction or new P1-A usefulness.
+Before another local unit, receive the newly published shared baseline and
+review whole obsolete responsibilities rather than treating micro-cuts as
+sufficient progress toward the physical target.

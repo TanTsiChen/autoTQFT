@@ -27,8 +27,8 @@ qualification and individual deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **542 executable files /246,481 lines**:
-165 live-core /63,171, 376 claim-scoped /183,193 and one historical /117.
+The current source has **542 executable files /246,499 lines**:
+165 live-core /63,171, 376 claim-scoped /183,211 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -87,6 +87,9 @@ Current responsibilities, rather than the chronology of individual cuts:
   it is not cross-call proof caching or partial-solver resume.
 - Exact JSON, scalar return and F/joint-character owners remove duplicated
   parsing/assembly/algebra without merging scientific propositions.
+  Exact v3 coefficient schemas now validate each value once; complete public
+  outputs are unchanged, with no measured end-to-end speedup. Partial/legacy
+  specification intake and complete scalar verification remain distinct.
   Localized and toric witnesses share complete sparse trace replay, while
   independent proposer mathematics and their distinct determinant, stratum
   and cofactor premises remain. Current source captures omit retired engines;

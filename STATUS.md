@@ -18,14 +18,17 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `cd85b398` includes PR #49's retained-MPS load accounting,
+Published main `ea5ced44` includes PR #49's retained-MPS load accounting,
 PR #48's native stdout repair, PR #46's received method-development loop and
 corrected validation-cost accounting, and PR #50's scoped theory issue repairs.
 The optional web operator passes its
 [combined receiving](docs/reports/operator-receiving-2026-09-17.md):
 142 Python controls, 25 host controls, and all seven actual category-result
 handoffs to lattice-proposer tasks. These are interface and evidence checks;
-the operator is published through PR #44.
+the operator is published through PR #44. PR #51 isolates its human-operation
+instructions from category exploration. Its actual nine-role remote-head E2E
+completes with finite/sector evidence and an autonomous allocation pause; the
+merged tree matches the tested tree.
 
 Earlier published baseline `cc8cf0a6` contains PR #41's
 [theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
@@ -1231,7 +1234,8 @@ Both original boundary requests now pass their 8 GiB preflight; the unchanged
 periodic pilot completes through C and reopens with its convergence uncertainty.
 Independent full-column checks, 192 native/public controls and original-refusal
 receiving pass. The original evidence remains unchanged. Compact compilation
-does not establish a phase or a minimum MPO bond; full-chain receiving is separate.
+does not establish a phase or a minimum MPO bond. Shared receiving is recorded
+below.
 
 The [combined numerical delivery](docs/reports/numerical-mps-combined-delivery-2026-09-17.md)
 joins these two increments to accepted main `cd85b398`, including PR #49's
@@ -1241,7 +1245,8 @@ the original larger compiler/C pilot reopens without a new solve. All 103
 original files remain unchanged. The compact MPO lowers this matched native
 variance estimate from 3.787 GB to 0.484 GB, with signed roundoff and scientific
 quality limits preserved. Combined ordinary G0/G1 passes with the coherent
-native environment; shared receiving and publication remain separate.
+native environment; shared receiving is recorded below and remote publication
+remains separate.
 
 The [retained entropy increment](docs/reports/numerical-entropy-series-2026-09-17.md)
 adds ED/MPS measurement comparisons for numerical refinement, region changes
@@ -1253,8 +1258,19 @@ and six comparisons with zero new solves, and distinguishes region and pure-stat
 dependence from numerical accuracy. Sixty independent occupation-coordinate
 entropy checks agree within 1.12e-15 nats. The complete episode still costs
 about twenty minutes despite four seconds of tool time; causal learning and
-lower feedback latency are unproven. Final ordinary G0/G1 passes; shared
-receiving and publication remain separate.
+lower feedback latency are unproven. Final ordinary G0/G1 passes on the sender
+source; shared receiving is recorded below and remote publication remains
+separate.
+
+The [full-chain receiving](docs/reports/numerical-mps-fullchain-receiving-2026-09-17.md)
+integrates numerical `ad1f3657` through merge `ffec5148`, preserving original
+history. It repairs the report's entropy selections and a false refinement
+refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
+Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
+through the shared readers with their scientific limits intact. All 304 affected
+Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
+pass on the final executable source. This is local full-chain acceptance;
+remote publication remains separate.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

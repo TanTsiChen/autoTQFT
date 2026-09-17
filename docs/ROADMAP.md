@@ -540,7 +540,7 @@ and a favorable candidate remain optional outcomes.
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, finite measurements, candidate operators and constrained states are received. The [latest receiving](reports/numerical-native-fixes-receiving-2026-09-17.md) accepts native cost, geometry and turn-completion fixes at `0862dd1a`, with the six-case actual-role qualification and unchanged original evidence. | Useful finite planning, candidate accuracy and measurement judgments are qualified at the reported scope; complete ground-manifold discovery, thermodynamic phase identification and causal learning remain open. The general MPO cost/progress repair is [locally qualified](reports/numerical-mps-combined-delivery-2026-09-17.md); shared receiving remains separate. Full-chain owns shared joins and consequential feedback. C remains a minimal job tool. |
+| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, finite measurements, candidate operators and constrained states are received. The [latest receiving](reports/numerical-native-fixes-receiving-2026-09-17.md) accepts native cost, geometry and turn-completion fixes at `0862dd1a`, with the six-case actual-role qualification and unchanged original evidence. | Useful finite planning, candidate accuracy and measurement judgments are qualified at the reported scope; complete ground-manifold discovery, thermodynamic phase identification and causal learning remain open. The general MPO, optional variance and retained entropy delivery is integrated through [full-chain receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md), including shared report and physical-domain comparison repairs; remote publication remains separate. Full-chain owns shared joins and consequential feedback. C remains a minimal job tool. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
@@ -892,8 +892,10 @@ The next development order is:
    The [retained entropy increment](reports/numerical-entropy-series-2026-09-17.md)
    adds finite ED/MPS refinement, region and size comparisons and an actual
    region/state-interpretation evaluation. Its final qualification is complete.
-   Full-chain receiving and publication retain their own ownership and do not
-   gate independent numerical development.
+   The [full-chain receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md)
+   integrates this delivery on published main while preserving the owner history
+   and original evidence. Publication remains separate and does not gate
+   independent numerical development.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.
@@ -956,8 +958,9 @@ supported evidence takes precedence at every step.
 The observed full-chain MPO compilation refusal is handled by the
 [general compiler repair](reports/numerical-mpo-compilation-2026-09-17.md):
 unchanged inputs, independent physical actions and the original periodic C pilot
-now execute. Receive this numerical delivery before interpreting the older
-refusals as a current capability limit. Further model refinements belong to
+now execute. The [shared receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md)
+retains that original result; older refusals no longer describe the current
+compiler capability. Further model refinements belong to
 numerical research; no constructor-specific MPO, new controller or automatic
 larger-size campaign is required by this repair.
 

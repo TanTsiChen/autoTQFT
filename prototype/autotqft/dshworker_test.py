@@ -72,6 +72,11 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(replies[9]["result"], {"ok": True})
             on_disk = json.loads((Path(root) / "worker" / "ledger.json").read_text(encoding="utf-8"))
             self.assertEqual(len(on_disk["candidates"]), 3)
+            self.assertEqual(on_disk["candidates"], ledger["candidates"])
+            self.assertEqual([r["producer_kind"] for r in on_disk["candidates"]],
+                             ["deterministic_enumerator", "deterministic_enumerator", "untrusted_worker"])
+            self.assertTrue(all(r["program"] == "finite-symmetry" and r["ruleset"]
+                                for r in on_disk["candidates"]))
             self.assertEqual(on_disk["authority"], WORKER.AUTHORITY)
             # Validation in a fresh session cannot adopt an old candidate ledger.
             replies = _serve(root, "finite-symmetry", [
@@ -299,6 +304,10 @@ class DshWorkerTest(unittest.TestCase):
                         "family": family, "slots": 1, "parameters": [malformed]})["candidates"][0]
                     self.assertEqual(record["outcome"], "malformed_or_off_stratum")
                     self.assertNotIn("artifact", record)
+                    self.assertEqual(record["producer_kind"], "untrusted_worker")
+                    self.assertEqual(record["program"], "finite-symmetry")
+                    self.assertEqual(record["ruleset"], FINITE.PRODUCER_RULESET if constructor is FINITE.BICHARACTER
+                                     else "dsh-tools-on-" + family + "-selection@v1")
             for params in ({"parameters": [0]}, {"parameters": {}},
                            {"parameters": [{}], "point_ordinals": [1]}):
                 with self.assertRaises(WORKER.WorkerRefused):
@@ -548,6 +557,9 @@ class DshWorkerTest(unittest.TestCase):
                 result = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                     {"parent_id": parent_id, "simple_labels": selected}]})
                 self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
+                self.assertEqual(result["candidates"][0]["program"], "stacking")
+                self.assertEqual(result["candidates"][0]["producer_kind"], "untrusted_worker")
+                self.assertEqual(result["candidates"][0]["ruleset"], result["ruleset"])
             with self.assertRaises(WORKER.WorkerRefused):
                 worker.dispatch("stacking.propose", {"slots": 1, "pairs": [], "subcategories": [
                     {"parent_id": row["result_id"], "simple_labels": chosen}]})
@@ -683,6 +695,9 @@ class DshWorkerTest(unittest.TestCase):
             record = selected["candidates"][0]
             self.assertEqual(record["outcome"], "unresolved")
             self.assertNotIn("candidate_record_id", record)
+            self.assertEqual(record["program"], "stacking")
+            self.assertEqual(record["producer_kind"], "untrusted_worker")
+            self.assertEqual(record["ruleset"], selected["ruleset"])
             self.assertEqual(worker.ledger["candidates"], [record])
             self.assertTrue(selected["unavailable_inputs"])
             self.assertEqual(marker.read_bytes(), original)

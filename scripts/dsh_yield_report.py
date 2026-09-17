@@ -2,7 +2,7 @@
 """Yield report over `autotqft-dsh-run@v1` manifests, grouped by program and method label.
 
 Counts what the manifests and worker ledgers say: runs, proposed candidates,
-validation requests, terminal positive verifier outcomes, distinct braided
+all recorded proposal occurrences, validation requests, terminal positive verifier outcomes, distinct braided
 identities, and verifier CPU per terminal positive.  It reads; it decides
 nothing.  A terminal positive is retained evidence owned by the evidence
 owner, not novelty; a distinct identity is distinct among the runs scanned,
@@ -48,22 +48,62 @@ def load(path):
         document = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if document.get("schema") != "autotqft-dsh-run@v1" or not isinstance(document.get("body"), dict):
+    if not isinstance(document, dict) or document.get("schema") != "autotqft-dsh-run@v1" or not isinstance(document.get("body"), dict):
         return None
     return document
 
 
-def identity_ids(run_dir, body):
-    """Identity ids of terminal positives: from the worker ledger when present, else from RESULT.json files."""
-    ids = []
-    ledger_path = run_dir / "worker" / "ledger.json"
+def worker_ledger(run_dir):
+    """Read recorded operational accounting once; absence is not zero attempts."""
     try:
-        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        ledger = json.loads((run_dir / "worker" / "ledger.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return ledger if isinstance(ledger, dict) else None
+
+
+def proposal_occurrences(body, ledger):
+    """Join every emitted candidate to the full recorded occurrence list.
+
+    Failed parameter/read attempts have no candidate artifact. Missing or
+    contradictory accounting returns None, never a shortened denominator.
+    This checks operational records, not category validity or a source hash.
+    """
+    rows = ledger.get("candidates") if ledger is not None else None
+    advertised = body.get("candidates")
+    if not isinstance(rows, list) or not isinstance(advertised, list) or any(not isinstance(c, dict) for c in advertised):
+        return None
+    emitted = []
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or type(row.get("ordinal")) is not int or row["ordinal"] != i or not isinstance(row.get("outcome"), str):
+            return None
+        if "candidate_record_id" in row or "artifact" in row:
+            if not isinstance(row.get("candidate_record_id"), str) or not isinstance(row.get("artifact"), str):
+                return None
+            emitted.append(row)
+        elif row["outcome"] not in ("malformed_or_off_stratum", "unresolved"):
+            return None
+    if len(emitted) != len(advertised):
+        return None
+    for source, candidate in zip(emitted, advertised):
+        if any(source.get(key) != candidate.get(key)
+               for key in ("ordinal", "candidate_record_id", "artifact", "outcome")):
+            return None
+        if any(key in candidate and source.get(key) != candidate[key]
+               for key in ("program", "ruleset", "producer_kind")):
+            return None
+    return rows
+
+
+def identity_ids(run_dir, body, ledger):
+    """Read reported terminal identities; these operational records grant no new validity."""
+    ids = []
+    try:
         for row in ledger.get("validations", []):
             if row.get("outcome") == TERMINAL_POSITIVE and isinstance(row.get("identity"), dict) and row["identity"].get("id"):
                 ids.append(row["identity"]["id"])
         return ids
-    except (OSError, ValueError, AttributeError):
+    except (TypeError, AttributeError):
         pass
     for candidate in body.get("candidates", []):
         if candidate.get("outcome") != TERMINAL_POSITIVE:
@@ -97,11 +137,15 @@ def report(paths):
         if document is None:
             continue
         body = document["body"]
+        ledger = worker_ledger(Path(path).parent)
+        occurrences = proposal_occurrences(body, ledger)
         key = group_key(body)
         group = groups.setdefault(key, {
             "program": key[0], "route": key[1], "model": key[2], "ruleset": key[3], "reasoning_effort": key[4],
             "feedback_round_count": key[5], "configured_tools_sha8": key[6],
             "runs": 0, "completed_runs": 0, "candidates": 0, "deterministic_candidates": 0, "model_candidates": 0,
+            "proposal_accounting_complete": True, "proposal_occurrences": 0, "proposal_failures": 0,
+            "deterministic_occurrences": 0, "model_occurrences": 0, "unattributed_occurrences": 0,
             "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
             "verifier_cpu_seconds": 0.0, "wall_seconds": 0.0, "run_records": [],
@@ -111,6 +155,15 @@ def report(paths):
         group["candidates"] += len(body.get("candidates", []))
         group["deterministic_candidates"] += sum(1 for c in body.get("candidates", []) if c.get("producer_kind") == "deterministic_enumerator")
         group["model_candidates"] += sum(1 for c in body.get("candidates", []) if c.get("producer_kind") == "untrusted_worker")
+        if occurrences is None:
+            group["proposal_accounting_complete"] = False
+        else:
+            group["proposal_occurrences"] += len(occurrences)
+            group["proposal_failures"] += len(occurrences) - len(body.get("candidates", []))
+            for row in occurrences:
+                field = {"deterministic_enumerator": "deterministic_occurrences", "untrusted_worker": "model_occurrences"}.get(
+                    row.get("producer_kind"), "unattributed_occurrences")
+                group[field] += 1
         for request in body.get("validation_requests", []):
             if request["policy_decision"] == "deny":
                 group["validation_denials"] += 1
@@ -122,13 +175,16 @@ def report(paths):
                 group["verifier_rejections"] += 1
             elif request["outcome"] == "unresolved":
                 group["unresolved"] += 1
-        group["identity_ids"].update(identity_ids(Path(path).parent, body))
+        group["identity_ids"].update(identity_ids(Path(path).parent, body, ledger))
         group["verifier_cpu_seconds"] += float(body["terminal"].get("verifier_cpu_seconds", 0.0))
         group["wall_seconds"] += float(body["terminal"].get("seconds", 0.0))
         group["run_records"].append(document.get("run_record_id"))
     rows = []
     for key in sorted(groups):
         group = groups[key]
+        if not group["proposal_accounting_complete"]:
+            for field in ("proposal_occurrences", "proposal_failures", "deterministic_occurrences", "model_occurrences", "unattributed_occurrences"):
+                group[field] = None
         positives = group["terminal_positive"]
         rows.append({
             **{k: v for k, v in group.items() if k != "identity_ids"},
@@ -142,7 +198,8 @@ def report(paths):
 
 def render(rows):
     columns = ["program", "route", "model", "reasoning_effort", "feedback_round_count", "runs", "completed_runs", "candidates",
-               "deterministic_candidates", "model_candidates", "validation_requests",
+               "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
+               "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
                "verifier_cpu_seconds", "verifier_cpu_per_terminal_positive"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
@@ -150,6 +207,7 @@ def render(rows):
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
     lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
+    lines.append("Candidates have emitted artifacts; proposal occurrences also include recorded parameter/read failures. Missing or contradictory worker accounting is unknown, not zero; absent historical method labels remain unattributed.")
     return "\n".join(lines)
 
 

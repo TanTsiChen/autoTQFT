@@ -90,12 +90,39 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 1 | 3 |", table)
         self.assertEqual(fs["feedback_round_count"], 1)
         self.assertIn("authority: none", table)
+        self.assertFalse(fs["proposal_accounting_complete"])
+        self.assertIsNone(fs["proposal_occurrences"])
 
     def test_example_manifest_is_a_valid_input(self):
         module = _load_module()
         rows = module.report([EXAMPLE])
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["runs"], 1)
+
+    def test_complete_occurrences_include_failures_and_preserve_unknown_old_method_labels(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            run = Path(root)
+            (run / "worker").mkdir()
+            first, second = _candidate(1, "proposed"), _candidate(3, "proposed")
+            first["producer_kind"], second["producer_kind"] = "deterministic_enumerator", "untrusted_worker"
+            candidates = [first, second]
+            ledger = {"candidates": [first,
+                {"ordinal": 2, "outcome": "malformed_or_off_stratum", "producer_kind": "untrusted_worker"},
+                second, {"ordinal": 4, "outcome": "unresolved"}], "validations": []}
+            manifest = run / module.MANIFEST
+            manifest.write_text(json.dumps(_manifest("finite-symmetry", "gpt-x", "high", [], candidates, 0.0)), encoding="utf-8")
+            (run / "worker/ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+            original = (run / "worker/ledger.json").read_bytes()
+            row = module.report([manifest])[0]
+            self.assertTrue(row["proposal_accounting_complete"])
+            self.assertEqual((row["candidates"], row["proposal_occurrences"], row["proposal_failures"]), (2, 4, 2))
+            self.assertEqual((row["deterministic_occurrences"], row["model_occurrences"], row["unattributed_occurrences"]), (1, 2, 1))
+            self.assertEqual((row["terminal_positive"], row["distinct_identities"]), (0, 0))
+            self.assertEqual((run / "worker/ledger.json").read_bytes(), original)
+            for broken in (None, {}, {"candidates": []}, {"candidates": [first, first]},
+                           {"candidates": [dict(first, outcome="verifier_positive_identity_terminal"), *ledger["candidates"][1:]]}):
+                self.assertIsNone(module.proposal_occurrences(json.loads(manifest.read_bytes())["body"], broken))
 
 
 if __name__ == "__main__":

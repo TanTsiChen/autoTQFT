@@ -155,6 +155,8 @@ def propose(params, worker, program):
     for selection in selections:
         ordinal += 1
         subject = {"subcategory": selection} if subcategories is not None else {"pair": selection}
+        record = {"ordinal": ordinal, "program": program_name, **subject,
+                  "ruleset": ruleset, "producer_kind": kind}
         try:
             if subcategories is not None:
                 parent = rows[selection["parent_id"]]
@@ -166,18 +168,17 @@ def propose(params, worker, program):
                 parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"])
         except (KeyError, TypeError, ValueError) as exc:
             unreadable = isinstance(exc, KeyError) and bool(unavailable)
-            record = {"ordinal": ordinal, **subject,
-                      "outcome": "unresolved" if unreadable else "malformed_or_off_stratum",
-                      "reason": "retained input unavailable" if unreadable else
-                                "unknown retained root" if isinstance(exc, KeyError) else str(exc)}
-            worker.ledger["candidates"].append(dict(record)); out.append(record); continue
-        stem = "%04d" % ordinal
-        payload_file = stem + "-parameter.json"
-        (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
-        envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
-        (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "program": program_name, **subject, "candidate_record_id": envelope["candidate_record_id"],
-                  "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
+            record.update(outcome="unresolved" if unreadable else "malformed_or_off_stratum",
+                          reason="retained input unavailable" if unreadable else
+                                 "unknown retained root" if isinstance(exc, KeyError) else str(exc))
+        else:
+            stem = "%04d" % ordinal
+            payload_file = stem + "-parameter.json"
+            (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
+            envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
+            (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
+            record.update(candidate_record_id=envelope["candidate_record_id"],
+                          artifact="candidates/" + stem + "-candidate.json", outcome="proposed")
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out,
             "unavailable_inputs": unavailable}

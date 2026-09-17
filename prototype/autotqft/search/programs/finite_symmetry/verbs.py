@@ -200,6 +200,8 @@ def propose(params, worker, program):
         row = table.get(code) if row_key else code
         selection = {"point_ordinal" if row_key == "ordinal" else row_key or "parameters": code,
                      "family_key": family}
+        record = {"ordinal": ordinal, "program": program_name,
+                  "ruleset": ruleset, "producer_kind": kind}
         try:
             if row is None:
                 raise ValueError("parameter is outside the stratum")
@@ -213,21 +215,19 @@ def propose(params, worker, program):
             elif constructor is QUANTUM_GROUP.SO5:
                 selection["point_ordinal"] = 1
         except (TypeError, ValueError):
-            record = {"ordinal": ordinal, "program": program_name, **selection, "outcome": "malformed_or_off_stratum"}
-            worker.ledger["candidates"].append(dict(record)); out.append(record)
-            continue
-        stem = "%04d" % ordinal
-        payload_file = stem + "-parameter.json"
-        (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
-        envelope = CANDIDATE.build_parameter_candidate(
-            os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
-            "symmetry_coordinate", kind, ruleset)
-        candidate_file = stem + "-candidate.json"
-        (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "program": program_name, **selection,
-                  "candidate_record_id": envelope["candidate_record_id"],
-                  "artifact": "candidates/" + candidate_file,
-                  "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
+            record["outcome"] = "malformed_or_off_stratum"
+        else:
+            stem = "%04d" % ordinal
+            payload_file = stem + "-parameter.json"
+            (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
+            envelope = CANDIDATE.build_parameter_candidate(
+                os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
+                "symmetry_coordinate", kind, ruleset)
+            candidate_file = stem + "-candidate.json"
+            (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
+            record.update(candidate_record_id=envelope["candidate_record_id"],
+                          artifact="candidates/" + candidate_file, outcome="proposed")
+        record.update(selection)
         worker.ledger["candidates"].append(dict(record))
         out.append(record)
     result = {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}

@@ -2221,6 +2221,53 @@ whole P1-R closeout. The next P1-A dependency is correct per-occurrence method
 attribution for failed parameter/composition requests, not another exposed
 model experiment. Whole consumer contraction, broader model usefulness and
 pending actual receiving remain open.
+
+## Complete proposal-occurrence accounting (2026-09-17)
+
+Development base `6ddbed3a`; work `WORK/theory-proposal-occurrence-QNM3Lq`.
+Consumer review found two connected defects: failed finite-family/composition
+records lacked method tags, and report/allocation consumers only counted the
+manifest's emitted candidate files. The host intentionally leaves pre-artifact
+failures in its existing worker ledger. No host schema or new ledger is needed.
+
+The two proposal owners now assemble success/failure records once. Reporting
+and allocation share one complete ledger/manifest join, retain every recorded
+occurrence and distinguish emitted candidates from failed parameter/read slots.
+Missing or contradictory accounting is unknown, not a zero denominator.
+Historical missing method labels remain unattributed; allocation preserves
+calibration for incomplete attribution or incomparable run-method labels.
+No old run is rewritten. Failed slots affect yield, not verified-terminal
+thresholds or mathematical refutations; the policy's budget semantics stay put.
+
+Four worker controls fail on the old code. All **28 worker, three reporting
+and six allocation tests** pass after repair, including source/ledger joins,
+negative inputs, unreadable parents, unknown labels and mixed comparison labels.
+The complete worker comparison makes **55 calls /93 occurrences** across all
+eleven finite families, symmetry, extension, products and full subcategories.
+All **106 emitted files /100,609 bytes** and all 53 proposed candidates are
+unchanged; 39 malformed and one unresolved record receive the missing tags.
+There are no complete-category or model-utility claims from these controls.
+
+The actual report/allocation consumers read those same 93 worker occurrences:
+**16 deterministic /77 selected**, 40 failures, zero unattributed and zero
+verified terminals. Existing files remain unchanged. A controlled allocation
+counterexample keeps deterministic yield at 2/4 and model terminal identities
+at four, but includes eight failed model proposals. The former controller
+counts 4/4 and selects a 1/3 split; the repaired controller counts 4/12 and
+selects 3/1. This demonstrates denominator bias, not an empirical LLM result.
+Missing, contradictory and mixed-label controls also reproduce the old defect.
+
+Lifecycle, ordinary-entry inventory and gate-policy checks pass. Full G0/G1
+on frozen `b7bb4bec` passes in **346.11 seconds**, peak RSS
+**2,706,653,184 bytes**, zero swaps. `qualification-01.log` ends
+`COMPLETE_PROPOSAL_OCCURRENCE_ALL_PASS`; compute exits zero and its passive
+watcher is closed. All seven executable files match the frozen source.
+No native mathematical or TypeScript host source changes in this unit.
+The focused correction adds **155 executable lines**, no files:
+**546 /247,793** (165 live /63,029; 380 claim-scoped /184,647;
+one historical /117). Shared scanning/ledger intake removes duplicated
+control code, but the net increase is counted honestly. Whole P1-R and broader
+category-proposer usefulness remain open; no new model run or profile is added.
 The next complete consumer unit removes the redundant proposal-only registry
 dependency from N/F/R decoding, subject to full mathematical and original-read
 qualification. Broader category proposer usefulness and all remaining P1-A/P1-R

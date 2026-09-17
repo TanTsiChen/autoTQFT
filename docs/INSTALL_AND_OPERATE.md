@@ -968,6 +968,16 @@ python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   
 python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
+Keep each run's existing `worker/ledger.json` with its manifest. Candidate
+counts cover emitted artifacts; `proposal_occurrences` also counts recorded
+parameter/read failures. Missing or contradictory accounting is reported as
+unknown, never zero; old missing method labels remain unattributed. Allocation
+uses all recorded attempts in its yield denominator, including failures, but
+only actual verified terminal outcomes satisfy its evidence threshold.
+Incomplete attribution/accounting or mixed run-method labels retain the
+calibration split. This does not change the host's emitted-candidate budget
+or remint historical manifests.
+
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
 typed nonresult `unresolved`, never as a verdict. `--slots` is the run's

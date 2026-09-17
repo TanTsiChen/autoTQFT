@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **546 executable files /247,638 lines**:
-165 live-core /62,974, 380 claim-scoped /184,547 and one historical /117.
+The last qualified source has **546 executable files /247,793 lines**:
+165 live-core /63,029, 380 claim-scoped /184,647 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -38,6 +38,13 @@ search success. Braided pilots require complete verified N/F/R and scoped
 identity. Every method, duplicate and unsuccessful attempt retains its actual
 denominator. Closed exposed model questions are not rerun after refactoring.
 See [architecture](docs/ARCHITECTURE.md) for current module ownership.
+
+Failed parameter/composition occurrences now retain method labels. Yield
+reporting and allocation join the existing worker ledger to emitted candidates,
+including failures in the attempt denominator without calling them verified
+terminals. Missing accounting is unknown; unattributed or incomparable inputs
+cannot tilt an allocation. This corrects a demonstrated allocation bias, not
+an observed LLM advantage, and adds 155 source lines including controls.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

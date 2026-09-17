@@ -183,6 +183,15 @@ runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
 runs, and verifier CPU per terminal positive.
 
+`candidates` counts emitted artifacts. `proposal_occurrences` additionally
+counts failed parameter/composition/read attempts recorded in the existing
+worker ledger, with deterministic, model-selected and unattributed subtotals.
+Missing or contradictory accounting is unknown, not zero. Keep the ledger;
+do not rewrite old runs to fill missing labels. The allocation controller
+includes these recorded failures in its per-slot attempt denominator, never
+as verified terminal evidence; incomplete accounting or incomparable method
+labels preserve calibration. The policy's emitted-candidate budget is unchanged.
+
 ## 4. Run root layout
 
 ```text

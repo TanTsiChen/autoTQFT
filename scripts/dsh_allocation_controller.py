@@ -2,7 +2,7 @@
 """Allocation controller over `autotqft-dsh-run@v1` manifests (ADR 0051 D3, PRD FR-12).
 
 Compares the deterministic-enumeration and model-selection proposal methods
-of one program on terminal outcomes only, and moves discretionary proposal
+of one program using all recorded proposal occurrences and verified terminal yield, and moves discretionary proposal
 slots toward the method with the better complete-verified distinct-identity
 yield.  It reads completed accounted manifests and their worker ledgers; it
 never reads external answer rows, running jobs, or novelty results.  A
@@ -21,9 +21,10 @@ import argparse
 import datetime as _dt
 import hashlib
 import json
-import os
 from pathlib import Path
 import sys
+
+from dsh_yield_report import find_manifests, group_key, load, worker_ledger, proposal_occurrences
 
 CONTROLLER = "dsh-allocation-controller@v1"
 SCHEMA = "autotqft-dsh-allocation@v1"
@@ -34,33 +35,9 @@ TERMINAL_OUTCOMES = frozenset({TERMINAL_POSITIVE, "verifier_rejection", "exact_p
 METHOD_OF_KIND = {"deterministic_enumerator": "deterministic", "untrusted_worker": "model"}
 
 
-def find_manifests(roots, max_depth=3):
-    for root in roots:
-        root = Path(root)
-        if (root / MANIFEST).is_file():
-            yield root / MANIFEST
-            continue
-        if not root.is_dir():
-            continue
-        base = len(root.parts)
-        for directory, subdirectories, files in os.walk(root):
-            if len(Path(directory).parts) - base >= max_depth:
-                subdirectories[:] = []
-            if MANIFEST in files:
-                yield Path(directory) / MANIFEST
-                subdirectories[:] = []
-
-
-def _load_json(path):
-    try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-
-
 def _empty_metrics():
     return {"runs": set(), "proposed": 0, "validated": 0, "terminal": 0, "terminal_positive": 0,
-            "verifier_rejections": 0, "exact_parameter_rejections": 0, "unresolved": 0,
+            "verifier_rejections": 0, "exact_parameter_rejections": 0, "unresolved": 0, "proposal_failures": 0,
             "identity_ids": set(), "verifier_cpu_seconds": 0.0, "seconds_to_terminal": 0.0}
 
 
@@ -68,9 +45,10 @@ def observe(paths, program):
     """Fold completed accounted manifests of `program` into per-method metrics."""
     metrics = {"deterministic": _empty_metrics(), "model": _empty_metrics()}
     skipped = []
+    eligible, labels = True, set()
     for path in paths:
-        document = _load_json(path)
-        if document is None or document.get("schema") != "autotqft-dsh-run@v1":
+        document = load(path)
+        if document is None:
             skipped.append((str(path), "not a run manifest"))
             continue
         body = document["body"]
@@ -79,16 +57,27 @@ def observe(paths, program):
         if body["terminal"]["state"] != "completed":
             skipped.append((str(path), "terminal " + body["terminal"]["state"]))
             continue
-        ledger = _load_json(Path(path).parent / "worker" / "ledger.json") or {}
+        labels.add(group_key(body))
+        ledger = worker_ledger(Path(path).parent)
+        occurrences = proposal_occurrences(body, ledger)
+        if occurrences is None:
+            eligible = False
+            skipped.append((str(path), "missing or contradictory complete proposal accounting"))
+            continue
         validations = {v.get("candidate_record_id"): v for v in ledger.get("validations", [])}
-        for candidate in body.get("candidates", []):
+        for candidate in occurrences:
             method = METHOD_OF_KIND.get(candidate.get("producer_kind"))
             if method is None:
+                eligible = False
                 skipped.append((str(path), "candidate %s without producer kind" % candidate["ordinal"]))
                 continue
             m = metrics[method]
             m["runs"].add(document["run_record_id"])
             m["proposed"] += 1
+            if "candidate_record_id" not in candidate:
+                m["proposal_failures"] += 1
+                m["unresolved"] += candidate["outcome"] == "unresolved"
+                continue  # An input/read failure is a cost, not a verified terminal.
             validation = validations.get(candidate["candidate_record_id"])
             if validation is None:
                 continue
@@ -109,13 +98,17 @@ def observe(paths, program):
                 m["exact_parameter_rejections"] += 1
             elif outcome == "unresolved":
                 m["unresolved"] += 1
+    if len(labels) > 1:
+        eligible = False
+        skipped.append((program, "incomparable run method labels; choose one declared comparison"))
     rendered = {}
     for method, m in metrics.items():
         distinct = len(m["identity_ids"])
         rendered[method] = {
             **{k: v for k, v in m.items() if k not in ("runs", "identity_ids")},
             "runs": len(m["runs"]), "distinct_identities": distinct,
-            "distinct_identities_per_slot": round(distinct / m["proposed"], 4) if m["proposed"] else None,
+            "comparison_eligible": eligible,
+            "distinct_identities_per_slot": round(distinct / m["proposed"], 4) if eligible and m["proposed"] else None,
             "verifier_cpu_per_distinct_identity": round(m["verifier_cpu_seconds"] / distinct, 3) if distinct else None,
             "verifier_cpu_seconds": round(m["verifier_cpu_seconds"], 3),
             "seconds_to_terminal": round(m["seconds_to_terminal"], 3),
@@ -129,6 +122,9 @@ def decide(metrics, slots, floor, min_terminal):
         raise ValueError("deterministic floor must be at least 1 and leave discretionary slots")
     calibration = {"deterministic_slots": slots // 2 + slots % 2, "model_slots": slots // 2}
     det, mod = metrics["deterministic"], metrics["model"]
+    if any(not method.get("comparison_eligible", True) for method in (det, mod)):
+        return {**calibration, "changed": False,
+                "reason": "incomplete proposal accounting or incomparable method labels; calibration split retained"}
     if det["terminal"] < min_terminal or mod["terminal"] < min_terminal:
         return {**calibration, "changed": False,
                 "reason": "insufficient terminal evidence: deterministic %d, model %d terminal outcomes; %d required per method" % (det["terminal"], mod["terminal"], min_terminal)}

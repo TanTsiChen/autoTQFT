@@ -790,6 +790,15 @@ the other. Every accepted slot uses the same full materialization, verification,
 identity, retention and reopen boundaries. Unsupported, unresolved and exhausted
 attempts remain in outcome/cost accounting rather than becoming negatives.
 
+Finite-family and composition verbs record method, ruleset and program for
+failed slots as well as emitted candidates. Yield reporting and allocation
+share one worker-ledger/manifest occurrence join; candidate-file counts stay
+separate from complete recorded attempt counts. Failure occurrences have no
+invented candidate artifact or verification. Missing or contradictory ledgers
+remain unknown; allocation also requires attributable occurrences and one
+comparable run-method label. This is operational accounting, not validity or
+novelty evidence, and does not change the policy's emitted-candidate budget.
+
 The public program bindings share mathematical owners:
 
 | Program | Current executable scope |

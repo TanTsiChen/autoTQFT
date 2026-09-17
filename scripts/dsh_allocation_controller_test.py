@@ -28,13 +28,18 @@ def _write_run(root, name, program, slots, state="completed"):
     body["program"]["name"] = program
     body["terminal"]["state"] = state
     document["run_record_id"] = "autotqft-dsh-run-sha256:" + ("%064x" % abs(hash(name)))
-    candidates, validations = [], []
+    candidates, validations, occurrences = [], [], []
     for ordinal, (kind, outcome, identity, cpu) in enumerate(slots, start=1):
+        if outcome == "malformed_or_off_stratum":
+            occurrences.append({"ordinal": ordinal, "outcome": outcome, "producer_kind": kind,
+                                "ruleset": "deterministic-x@v1" if kind == "deterministic_enumerator" else "dsh-tools-on-x@v1"})
+            continue
         record = "theory-candidate-sha256:" + ("%064x" % (ordinal + 7 * len(name)))
         candidates.append({"ordinal": ordinal, "candidate_record_id": record, "artifact": "candidates/%04d-candidate.json" % ordinal,
                            "outcome": outcome if outcome != "proposed" else "proposed", "producer_kind": kind,
                            "ruleset": "deterministic-x@v1" if kind == "deterministic_enumerator" else "dsh-tools-on-x@v1",
                            "identity": {"status": "distinct" if identity else "not_computed", "retained_root_reference": "r%d" % ordinal if identity else None}})
+        occurrences.append(candidates[-1])
         if outcome != "proposed":
             validations.append({"ordinal": len(validations) + 1, "candidate_record_id": record, "outcome": outcome, "seconds": 30.0,
                                 "verifier_cpu_seconds": cpu, "identity": {"id": identity, "domain": "SP2"} if identity else None})
@@ -43,7 +48,7 @@ def _write_run(root, name, program, slots, state="completed"):
     run = Path(root) / name
     (run / "worker").mkdir(parents=True)
     (run / "autotqft-dsh-run.json").write_text(json.dumps(document), encoding="utf-8")
-    (run / "worker" / "ledger.json").write_text(json.dumps({"validations": validations, "candidates": []}), encoding="utf-8")
+    (run / "worker" / "ledger.json").write_text(json.dumps({"validations": validations, "candidates": occurrences}), encoding="utf-8")
     return run
 
 
@@ -91,6 +96,59 @@ class DshAllocationControllerTest(unittest.TestCase):
             module.decide(equal, 4, 2, 4)
         with self.assertRaises(ValueError):
             module.decide(equal, 4, 0, 4)
+
+    def test_parameter_failures_change_yield_without_becoming_verified_terminals(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            _write_run(root, "d", "finite-symmetry", [(DET, POS, "D1", 1.0), (DET, POS, "D2", 1.0)] * 2)
+            run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)] +
+                             [(MOD, "malformed_or_off_stratum", None, 0.0)] * 8)
+            original = (run / "worker/ledger.json").read_bytes()
+            result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+            model = result["evidence"]["methods"]["model"]
+            self.assertEqual((model["proposed"], model["proposal_failures"], model["terminal"], model["distinct_identities"]), (12, 8, 4, 4))
+            self.assertEqual(model["distinct_identities_per_slot"], 0.3333)
+            self.assertEqual(result["allocation"], {"deterministic_slots": 3, "model_slots": 1})
+            self.assertEqual((run / "worker/ledger.json").read_bytes(), original)
+
+    def test_missing_contradictory_or_unattributed_accounting_cannot_change_allocation(self):
+        module = _load_module()
+        for damage in ("missing", "empty", "duplicate_ordinal", "unattributed", "mismatched_kind"):
+            with self.subTest(damage=damage), tempfile.TemporaryDirectory() as root:
+                _write_run(root, "d", "finite-symmetry", [(DET, POS, "D", 1.0)] * 4)
+                run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)] +
+                                 [(MOD, "malformed_or_off_stratum", None, 0.0)])
+                path = run / "worker/ledger.json"
+                ledger = json.loads(path.read_bytes())
+                if damage == "missing":
+                    path.unlink()
+                else:
+                    if damage == "empty":
+                        ledger["candidates"] = []
+                    elif damage == "duplicate_ordinal":
+                        ledger["candidates"][-1]["ordinal"] = 1
+                    elif damage == "unattributed":
+                        del ledger["candidates"][-1]["producer_kind"]
+                    else:
+                        ledger["candidates"][0]["producer_kind"] = DET
+                    path.write_text(json.dumps(ledger), encoding="utf-8")
+                result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+                self.assertFalse(result["changed"])
+                self.assertEqual(result["allocation"], {"deterministic_slots": 2, "model_slots": 2})
+                self.assertIsNone(result["evidence"]["methods"]["model"]["distinct_identities_per_slot"])
+
+    def test_incomparable_run_labels_do_not_drive_an_allocation(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            _write_run(root, "d", "finite-symmetry", [(DET, POS, "D", 1.0)] * 4)
+            run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+            path = run / "autotqft-dsh-run.json"
+            document = json.loads(path.read_bytes())
+            document["body"]["program"]["method_label"]["model"] = "different-control-label"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+            self.assertFalse(result["changed"])
+            self.assertTrue(any("incomparable" in reason for _, reason in result["evidence"]["skipped"]))
 
 
 if __name__ == "__main__":

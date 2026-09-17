@@ -386,16 +386,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-matrix-equivalence-structure",
-      "shell_group": "direct",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" matrix_equivalence_test.py",
-      "current_execution_class": "G1",
-      "exact_proposition": "The proposal-only matrix equivalence candidate-pair lane preserves its structural schema, exact endpoint bindings, and fail-closed unsupported-domain behavior without running the separate Julia battery.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-julia-scientific-kernel-aggregate",
       "shell_group": "direct",
       "working_directory": "prototype",

@@ -107,8 +107,6 @@ for t in fusion_rings_test.py \
     echo "suite: $t"
     "$PY" "$t"
 done
-echo "suite: matrix_equivalence_test.py (structural)"
-"$PY" matrix_equivalence_test.py
 echo "suite: development_push_scientific_kernel.jl"
 "$JULIA_BIN" --startup-file=no --history-file=no \
     --project="$JULIA_VERIFY_PROJECT" \

@@ -150,7 +150,7 @@ def main():
             prepush_text=loop_reordered, aggregate_texts=aggregate_texts)
 
     status_label_drift = prepush_text.replace(
-        'echo "suite: matrix_equivalence_test.py (structural)"',
+        'echo "suite: scripts/hooks/prepush_gate_test.py"',
         'echo "suite: autotqft/evidence/exact_json_test.py"',
         1,
     )

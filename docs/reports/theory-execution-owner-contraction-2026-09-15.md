@@ -3206,3 +3206,33 @@ are closed. No real-model call or credential read was needed.
 
 The repair adds 28 executable lines and no file. It corrects provenance, not
 category validity, proposal usefulness, scientific scope or P1-R completion.
+
+## Retire the matrix source-string gate — 2026-09-17
+
+`WORK/theory-matrix-controls-NkBrAJ9g`, frozen combined source `3c565270`,
+removes `prototype/matrix_equivalence_test.py` and its ordinary gate entry.
+That Python file checked source strings and launched existing Julia batteries;
+it did not supply independent mathematics. The full matrix battery remains
+in `development_push_scientific_kernel.jl`, and the parent-receipt battery
+remains directly callable. Scientific-reference binding keeps its existing
+owner. No new launcher replaces the deleted one.
+
+Actual `solver_verifier_equivalence_executor_test.py --standalone` passes in
+**81.18 seconds**, retaining full scalar/N-only dispositions, unsupported
+matrix behavior, failure and internal-progress controls. The parent-receipt
+Julia battery passes in **65.57 seconds**, including native-factor observation,
+coefficient-home round trips and receipt-consuming C7. Combined G0/G1,
+including the unchanged complete matrix mathematics, passes in **327.23
+seconds**, peak RSS **2,832,678,912 bytes**, zero swaps. The snapshot also
+contains the separately qualified Laurent and checkout repairs. Every changed
+code path equals the frozen source; compute exited and its sole passive
+watcher is closed. No completed database or original manifest changed.
+
+This cut removes **one file /192 executable lines**. Across all three changes,
+the net reduction is **one file /157 lines**: **546 /253,100** (171 live /67,552;
+374 claim-scoped /185,431; one historical /117). It is a small maintenance
+improvement, not material whole-repository closure. Self-review confirms the
+next P1-R dependency is the complete generic completion/retention responsibility,
+preserving all query quantifiers, siblings, origins, F-to-R parents, coverage,
+quotient and affected original reads; another source-string cleanup or exposed
+model replay would not address that dependency.

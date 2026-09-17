@@ -302,16 +302,20 @@ argument for each verdict, is
   record producer/reader and schema are retired, with old records readable at
   producing source `259c5da6`, not rewritten under current source. The native
   scalar boundary still fails closed on matrix pairs
-  (`MATRIX_EQUIVALENCE_UNRELEASED`) — the Python gate test asserts exactly
-  that, so the proposal lane cannot silently become a release.
+  (`MATRIX_EQUIVALENCE_UNRELEASED`); actual scalar/native pair controls check
+  this outcome, not the presence of a string in the implementation.
   Its full scalar/N-only and internal-progress controls run through
   `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
   scope is not added to every ordinary gate. Canonical pair/receipt and matrix
   controls remain with their existing owners.
-- `prototype/matrix_equivalence_test.py` — ordinary structural gate for
-  proposal markers, reference bindings and the released-adapter boundary.
-  Its `--julia` battery is selected for affected C7 mathematical claims; it is
-  not an automatic repeated full C7 solve in every development gate.
+- `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
+  controls, already included by `development_push_scientific_kernel.jl`.
+  The redundant source-string inspection/launcher is retired. The separate
+  `prototype/jl/matrix_equivalence_parent_receipt_test.jl` remains directly
+  runnable for parent-receipt and coefficient-home claims. No mathematical
+  case or independent checker is removed, and no extra solver run is added
+  to the ordinary gate. Scientific reference binding retains its existing
+  `scripts/scientific_reference_check.py` owner.
 
 ## 6. Literature validation (the known example)
 

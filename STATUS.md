@@ -31,9 +31,15 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After bounded-field, coverage-consumer and Laurent-reuse qualification, source has
-**547 executable files /253,264 lines**: 171 live-core /67,550,
-375 claim-scoped /185,597 and one historical /117.
+After the current complete-consumer qualifications, source has
+**546 executable files /253,100 lines**: 171 live-core /67,552,
+374 claim-scoped /185,431 and one historical /117.
+The obsolete source-string matrix test and duplicate launcher are retired;
+actual native C7, parent-receipt and complete matrix mathematics remain and
+pass. This removes one file and 192 executable lines. DSH now records the
+observed main/branch/detached checkout instead of unconditionally claiming
+main; detached does not imply a frozen snapshot, and old manifests stay
+unchanged. See the [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-matrix-source-string-gate--2026-09-17).
 The complete scalar F/R coverage-to-quotient qualification now has one test
 owner instead of two duplicate entrypoints: 742 lines become 302, with all
 10 complete captured outputs and 30 named refusal checks preserved. Production

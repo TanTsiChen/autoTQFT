@@ -86,7 +86,6 @@ def main():
                 source_inventory_test_command) < prepush_text.index(
                     policy_command)
     assert prepush_text.count("development_push_scientific_kernel.jl") == 2
-    assert "matrix_equivalence_test.py --julia" not in prepush_text
     for separately_launched_julia in (
             "jl/gate_test.jl",
             "jl/c4_test.jl"):

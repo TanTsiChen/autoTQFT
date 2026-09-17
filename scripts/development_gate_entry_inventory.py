@@ -83,8 +83,6 @@ STATUS_LABEL_OVERRIDES = {
         "privacy scan (incremental, verified frontier)"),
     '"$PY" scripts/hooks/prepush_gate_test.py': (
         "scripts/hooks/prepush_gate_test.py"),
-    '"$PY" matrix_equivalence_test.py': (
-        "matrix_equivalence_test.py (structural)"),
 }
 JULIA_AGGREGATE_ENTRY_ID = "g1-julia-scientific-kernel-aggregate"
 JULIA_AGGREGATE_COMMAND = (

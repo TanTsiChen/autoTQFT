@@ -123,8 +123,8 @@ Final public receiving at `0862dd1a` reopens both episodes and preserves all
 64,282 followthrough files. The generated programs remain research material;
 no extra symbolic framework, model-family menu or scheduler is introduced.
 Broader construction yield, useful two-dimensional scaling and TQFT
-identification remain open. PR #43 tracks publication separately from the
-frozen actual-role source `927cc43c`.
+identification remain open. PR #43 is merged into main at `ea95998b`; its
+publication remains distinct from the frozen actual-role source `927cc43c`.
 
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
@@ -456,6 +456,10 @@ persistent controls, actual causal F/R, positive/empty C8, complete quotients,
 selected Z5/A4 partition, public receiving and G0/G1 pass. Original 266 low-rank
 and 15,974 R4 files and the complete ten-ring join remain unchanged. Its
 workers/watchers are terminal; no replacement R4 computation is running.
+Both scalar proposal entrypoints drain Julia and C diagnostic buffers onto
+stderr before restoring stdout, including thrown requests. Buffered native
+fragments cannot contaminate the result JSON or persistent control markers
+through this request boundary; abnormal requests retain their failure scope.
 Five unconsumed Atlas refinement CLIs are retired, removing 703 executable
 lines. All 18 original complete outputs agree through the retained mathematical
 modules; complete refinement, stabilizer/Drinfeld-lineage, supplied-metric and

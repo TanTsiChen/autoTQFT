@@ -12,7 +12,7 @@ import os
 import sys
 
 from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
-import atlas_n_primary_artifact as N_ARTIFACT
+from autotqft.evidence.matrix_artifact import N as N_ARTIFACT
 from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.evidence import exact_json as CI
@@ -33,7 +33,6 @@ _REPO = os.path.dirname(_HERE)
 _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_causal_survivor_identity.py",
     "prototype/autotqft/evidence/matrix_artifact.py",
-    "prototype/atlas_n_primary_artifact.py",
     "prototype/autotqft/identity/complete_scalar.py",
     "prototype/autotqft/identity/lattice.py",
     "prototype/autotqft/identity/spine.py",
@@ -221,7 +220,7 @@ def _logical_coordinates(spec, *, include_r):
                 N_ARTIFACT.SPARSE_OMISSION_SEMANTICS),
             "fusion_coefficients": rows,
         }
-        logical_n = N_ARTIFACT.decode_n_blob(
+        logical_n = N_ARTIFACT.decode_blob(
             CI.canonical_bytes(n_blob))["logical_presentation"]
         f_blob = F_ARTIFACT.blob_document_from_spec_v3(spec, logical_n)
         logical_f = F_ARTIFACT.decode_blob(

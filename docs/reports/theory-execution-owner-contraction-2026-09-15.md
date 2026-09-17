@@ -2961,3 +2961,34 @@ This is a correctness/ownership repair, not material whole P1-R progress,
 new model usefulness or downstream-owner acceptance. The next review must
 target a complete obsolete execution responsibility while preserving useful
 generic completion, full coverage/quotient, original reads and minimal resume.
+
+## Complete coordinate-artifact owner — 2026-09-17
+
+Baseline `da3ae855`, frozen candidate `b35df397`, evidence
+`WORK/theory-coordinate-owner-65ezdHTL`. The existing matrix-artifact owner
+now also owns N byte/logical/proposition boundaries, retiring its standalone
+301-line implementation and 337-line test predecessor. Shared decoding does
+not merge N axioms, F/R parent propositions or the separate mathematical
+replays. Every former N control remains in the maintained test, including
+noncommutative input, arbitrary-width integers and forged-validity refusal.
+Current survivor captures name the retained owner; old recorded captures and
+completed databases are unchanged. No schema or source lock is added.
+
+Whole before/after comparison preserves all 6,561 rank-two tensor results
+(23,090,291 bytes) and 144 complete N/F/R boundary outputs (1,477,978 bytes).
+The full two runs take 517.59/528.84 seconds; no speedup is established.
+The real archive-to-SP2 consumer preserves all occurrences, native/mixed
+transport, fresh archive reads, parent joins and failure controls. All 16
+original cohort views (1,827,168 bytes), 266 low-rank files, 15,974 R4 files
+and the complete ten-ring join remain unchanged. G0/G1 passes in 316.09
+seconds, peak RSS 2,750,578,688 bytes, zero swaps. Source matches the frozen
+candidate. The driver ends with `COMPLETE_COORDINATE_OWNER_QUALIFICATION_ALL_PASS`;
+the completed computation and passive watcher are closed.
+
+Net contraction is **two executable files /76 lines**, to **548 /254,192**.
+The much larger P1-R ceilings remain unmet. Self-review rejects counting this
+small ownership cleanup as material whole-repository completion. The next
+bounded contraction examines the obsolete expanded SAT relabeling engine,
+whose current certificate producer already uses the shared bit circuit.
+Exhaustive mathematical oracles, all minimizers, independent CNF/proof replay
+and historical result meanings must survive; no deletion is qualified yet.

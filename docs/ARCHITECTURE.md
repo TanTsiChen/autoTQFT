@@ -77,6 +77,12 @@ value language, sorted keys, tuple-to-list conversion and child isolation;
 they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
+The claim-scoped `evidence.matrix_artifact` owner shares N/F/R canonical-byte
+and identity decoding. N retains complete dense/sparse fusion tensors and two
+based-ring checks; F/R retain their full matrix coordinates, exact parents
+and separate ordinary/independent replays. The old standalone N owner is
+removed. This is byte-boundary reuse, not shared verifier mathematics.
+
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical

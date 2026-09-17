@@ -1,8 +1,8 @@
-"""Complete parent-bound F/R artifacts under the existing Atlas contracts.
+"""Complete N and parent-bound F/R artifacts under the existing Atlas contracts.
 
-F and R share canonical decoding, complete-entry accounting and replay
-transport. Their fusion paths, strict-unit formulas, parent propositions and
-ordinary/independent mathematical checkers remain distinct. This claim-scoped
+N, F and R share canonical byte/identity decoding; F/R also share
+complete-entry accounting and replay transport. Their fusion paths, strict-unit
+formulas, parent propositions and ordinary/independent mathematics stay distinct. This claim-scoped
 owner does not compute an equivalence quotient or authorize publication.
 """
 
@@ -14,7 +14,9 @@ import tempfile
 
 import jsonschema
 
-import atlas_n_primary_artifact as N_ARTIFACT
+import atlas_n_based_ring_independent as N_INDEPENDENT
+from autotqft.identity import spine as SPINE
+from autotqft.verification import based_ring as ORDINARY
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as EXACT
 import db_schema as DBS
@@ -33,15 +35,280 @@ def _same_identity(left, right):
         CI.compare_identity_for_write(left, right))
 
 
-class _MatrixArtifact:
-    """Shared mechanics for the two fixed F/R coordinate contracts."""
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
 
-    @functools.lru_cache(maxsize=2)
+
+class _CoordinateArtifact:
+    """Common exact byte/identity boundary; N, F and R keep distinct semantics."""
+
+    @functools.lru_cache(maxsize=3)
     def _blob_validator(self):
         with open(self.BLOB_SCHEMA_PATH, encoding="utf-8") as handle:
             schema = json.load(handle)
         jsonschema.Draft202012Validator.check_schema(schema)
         return jsonschema.Draft202012Validator(schema)
+
+    def decode_blob(self, raw):
+        """Decode canonical exact JSON without issuing a category verdict."""
+        if not isinstance(raw, bytes):
+            raise ValueError(f"{self.LEVEL} physical blob must be exact bytes")
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"{self.LEVEL} physical blob is not UTF-8") from exc
+        if CI.canonical_bytes(document) != raw:
+            raise ValueError(
+                f"{self.LEVEL} physical blob is not canonical exact JSON bytes")
+        decoded = self._decode_document(document)
+        return {
+            "schema": self.DECODING_SCHEMA,
+            "artifact_profile": self.ARTIFACT_PROFILE,
+            "encoding_profile": document["encoding_profile"],
+            "physical_blob": _IDENTITY_REGISTRY.mint_identity(
+                self._BLOB_PROFILE, document),
+            "logical_presentation": _IDENTITY_REGISTRY.mint_identity(
+                self._LOGICAL_PROFILE,
+                self._logical_payload(document, *decoded)),
+            "profile_validity_established": False,
+            "semantic_subject_minted": False,
+            "released_authority": False,
+            "product_authority": False,
+        }
+
+    def validate_blob_identity(self, identity):
+        _IDENTITY_REGISTRY.validate_identity(self._BLOB_PROFILE, identity)
+        self._decode_document(identity["payload"])
+        CI.canonical_bytes(identity["payload"])
+        return identity
+
+    def validate_logical_presentation_identity(self, identity):
+        _IDENTITY_REGISTRY.validate_identity(self._LOGICAL_PROFILE, identity)
+        self._validate_logical_payload(identity["payload"])
+        return identity
+
+    def validate_decoding(self, raw, decoding):
+        expected = self.decode_blob(raw)
+        if CI.canonical_bytes(decoding) != CI.canonical_bytes(expected):
+            raise ValueError(
+                f"{self.LEVEL} blob-to-logical decoding receipt changed")
+        return decoding
+
+    def validate_validity_proposition(self, identity):
+        _IDENTITY_REGISTRY.validate_identity(self._PROPOSITION_PROFILE, identity)
+        payload = identity["payload"]
+        if (
+                not isinstance(payload, dict) or
+                payload.get("schema") != self.PROPOSITION_SCHEMA or
+                "logical_presentation" not in payload or
+                (self.PARENT_PROOF is not None and self.PARENT_PROOF not in payload)):
+            raise ValueError(f"invalid {self.LEVEL} validity proposition body")
+        parents = () if self.PARENT_PROOF is None else (payload[self.PARENT_PROOF],)
+        expected = self.build_validity_proposition(payload["logical_presentation"], *parents)
+        if not _same_identity(identity, expected):
+            raise ValueError(
+                f"{self.LEVEL} validity proposition does not replay exactly")
+        return identity
+
+
+class _NArtifact(_CoordinateArtifact):
+    LEVEL = "N"
+    PARENT_PROOF = None
+
+    ARTIFACT_PROFILE = "n_coordinates"
+    BLOB_SCHEMA = "atlas-n-coordinate-blob@v1-candidate"
+    LOGICAL_SCHEMA = "atlas-n-logical-coordinate-presentation@v2"
+    DECODING_SCHEMA = "atlas-n-artifact-decoding@v1-candidate"
+    PROPOSITION_SCHEMA = "atlas-n-based-ring-validity-proposition@v1-candidate"
+    DENSE_ENCODING = "dense-ordered-n-tensor@v1"
+    SPARSE_ENCODING = "sparse-positive-n-tensor@v1"
+    COORDINATE_ORDER = "basis-label-order-a-major-b-middle-c-minor@v1"
+    FUSION_CONVENTION = "N_ab^c=dim_Hom(c,a_tensor_b)@v1"
+    VALUE_LANGUAGE = "nonnegative-arbitrary-precision-integers@v1"
+    SPARSE_OMISSION_SEMANTICS = (
+        "all-unlisted-ordered-triples-have-coefficient-zero@v1")
+
+    BLOB_SCHEMA_PATH = os.path.join(
+        _HERE, "schemas", "atlas_n_coordinate_blob_v1_candidate.schema.json")
+
+    _BLOB_PROFILE = {
+        "object_kind": "atlas_physical_artifact_blob",
+        "identity_profile": "n-coordinate-physical-blob-body@v1",
+        "equivalence_ruleset":
+            "exact-canonical-blob-bytes-and-encoding-equality@v1",
+    }
+
+    _LOGICAL_PROFILE = {
+        "object_kind": "atlas_logical_coordinate_presentation",
+        "identity_profile": "complete-n-logical-coordinate-presentation@v2",
+        "equivalence_ruleset":
+            "exact-ordered-coordinate-presentation-equality@v2",
+    }
+
+    _PROPOSITION_PROFILE = {
+        "object_kind": "atlas_profile_validity_proposition",
+        "identity_profile": "n-based-ring-validity-proposition-body@v1",
+        "equivalence_ruleset":
+            "exact-n-presentation-validity-proof-body-equality@v1",
+    }
+
+    def _decode_document(self, document):
+        self._blob_validator().validate(document)
+        labels = document["basis_labels"]
+        unit = document["unit_label"]
+        dual = document["dual_labels"]
+        if unit not in labels:
+            raise ValueError("N blob unit is outside the declared object universe")
+        if len(dual) != len(labels) or any(label not in labels for label in dual):
+            raise ValueError("N blob duality is not a total object-valued map")
+        rank = len(labels)
+        size = rank ** 3
+        encoding = document["encoding_profile"]
+        if encoding == self.DENSE_ENCODING:
+            coefficients = document["coefficients"]
+            if (
+                    len(coefficients) != size or
+                    any(not _is_int(value) or value < 0 for value in coefficients)):
+                raise ValueError("dense N blob does not cover every ordered triple")
+            return (list(coefficients),)
+        if encoding != self.SPARSE_ENCODING:
+            raise ValueError("N blob uses an unregistered encoding")
+        positions = {label: index for index, label in enumerate(labels)}
+        coefficients = [0] * size
+        seen = set()
+        for row in document["fusion_coefficients"]:
+            if (
+                    any(row[key] not in positions for key in ("a", "b", "c")) or
+                    not _is_int(row["n"]) or row["n"] <= 0):
+                raise ValueError("sparse N row is outside its exact universe")
+            key = (positions[row["a"]], positions[row["b"]], positions[row["c"]])
+            if key in seen:
+                raise ValueError("sparse N blob repeats one logical coordinate")
+            seen.add(key)
+            a, b, c = key
+            coefficients[(a * rank + b) * rank + c] = row["n"]
+        return (coefficients,)
+
+    def _logical_payload(self, document, coefficients):
+        return {
+            "schema": self.LOGICAL_SCHEMA,
+            "artifact_profile": self.ARTIFACT_PROFILE,
+            "basis_labels": list(document["basis_labels"]),
+            "unit_label": document["unit_label"],
+            "dual_labels": list(document["dual_labels"]),
+            "coordinate_order": document["coordinate_order"],
+            "fusion_convention": document["fusion_convention"],
+            "value_language": document["value_language"],
+            "coefficients": list(coefficients),
+        }
+
+    def _validate_logical_payload(self, payload):
+        fields = ("basis_labels", "unit_label", "dual_labels", "coordinate_order",
+                  "fusion_convention", "value_language", "coefficients")
+        if not isinstance(payload, dict) or not set(fields) <= payload.keys():
+            raise ValueError("invalid N logical presentation")
+        document = {"schema": self.BLOB_SCHEMA, "encoding_profile": self.DENSE_ENCODING,
+                    **{key: payload[key] for key in fields}}
+        expected = self._logical_payload(document, *self._decode_document(document))
+        if CI.canonical_bytes(payload) != CI.canonical_bytes(expected):
+            raise ValueError("N logical presentation differs from its complete decoding")
+        return payload
+
+    def _sparse_rows(self, payload):
+        labels = payload["basis_labels"]
+        rank = len(labels)
+        rows = []
+        for a in range(rank):
+            for b in range(rank):
+                for c in range(rank):
+                    value = payload["coefficients"][(a * rank + b) * rank + c]
+                    if value:
+                        rows.append([labels[a], labels[b], labels[c], value])
+        return rows
+
+    def _ordinary_replay(self, payload):
+        labels = payload["basis_labels"]
+        tokens = ["o%d" % index for index in range(len(labels))]
+        position = {label: index for index, label in enumerate(labels)}
+        rows = []
+        rank = len(labels)
+        for a in range(rank):
+            for b in range(rank):
+                for c in range(rank):
+                    value = payload["coefficients"][(a * rank + b) * rank + c]
+                    if value:
+                        rows.append({
+                            "a": tokens[a], "b": tokens[b], "c": tokens[c],
+                            "n": value,
+                        })
+        spec = {
+            "schema_version": "BasedRingPresentationSpec@v1",
+            "convention_version": "autotqft-basedring-conventions@v0-draft",
+            "basis_labels": tokens,
+            "unit_label": tokens[position[payload["unit_label"]]],
+            "dual": {
+                tokens[index]: tokens[position[dual_label]]
+                for index, dual_label in enumerate(payload["dual_labels"])
+            },
+            "fusion_coefficients": rows,
+        }
+        result = ORDINARY.check(spec)
+        if result["outcome"] not in {ORDINARY.PROVED, ORDINARY.DISPROVED}:
+            raise RuntimeError(
+                "complete N presentation produced a non-scientific checker state")
+        return result
+
+    def _proposition_payload(self, logical_identity):
+        self.validate_logical_presentation_identity(logical_identity)
+        payload = logical_identity["payload"]
+        ordinary = self._ordinary_replay(payload)
+        independent = N_INDEPENDENT.replay(payload)
+        ordinary_valid = ordinary["outcome"] == ORDINARY.PROVED
+        independent_valid = independent["outcome"] == "PROVED"
+        if ordinary_valid != independent_valid:
+            raise RuntimeError("independent based-ring replays disagree")
+        semantic_subject = None
+        outcome = "PROVED_INVALID"
+        if ordinary_valid:
+            semantic_subject = SPINE.mint_based_ring_identity(
+                payload["basis_labels"], payload["unit_label"],
+                self._sparse_rows(payload))
+            SPINE.validate_based_ring_identity(semantic_subject)
+            outcome = "PROVED_VALID"
+        return {
+            "schema": self.PROPOSITION_SCHEMA,
+            "profile": "BasedRingProfile@v1",
+            "logical_presentation": CI.copy_exact(logical_identity),
+            "ordinary_replay": ordinary,
+            "independent_replay": independent,
+            "outcome": outcome,
+            "semantic_subject": semantic_subject,
+            "released_authority": False,
+            "product_authority": False,
+        }
+
+    def build_validity_proposition(self, logical_identity):
+        """Replay exact validity and mint a content-bound proposition identity."""
+        return _IDENTITY_REGISTRY.mint_identity(
+            self._PROPOSITION_PROFILE, self._proposition_payload(logical_identity))
+
+    def semantic_subject_from_proposition(self, proposition_identity):
+        """Return a based-ring identity only after exact positive replay."""
+        self.validate_validity_proposition(proposition_identity)
+        payload = proposition_identity["payload"]
+        if (
+                payload["outcome"] != "PROVED_VALID" or
+                payload["semantic_subject"] is None):
+            raise ValueError("invalid N presentation has no semantic subject")
+        SPINE.validate_based_ring_identity(payload["semantic_subject"])
+        return CI.copy_exact(payload["semantic_subject"])
+
+
+N = _NArtifact()
+
+
+class _MatrixArtifact(_CoordinateArtifact):
+    """Shared mechanics for the two fixed F/R coordinate contracts."""
 
     def _fusion_space_bases(self, parent_data):
         payload, multiplicities = parent_data
@@ -212,23 +479,6 @@ class _MatrixArtifact:
                     f"exact {self.LEVEL} replay emitted an invalid checker row")
         return replay
 
-    def validate_validity_proposition(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._PROPOSITION_PROFILE, identity)
-        payload = identity["payload"]
-        if (
-                not isinstance(payload, dict) or
-                payload.get("schema") != self.PROPOSITION_SCHEMA or
-                "logical_presentation" not in payload or
-                self.PARENT_PROOF not in payload):
-            raise ValueError(f"invalid {self.LEVEL} validity proposition body")
-        expected = self.build_validity_proposition(
-            payload["logical_presentation"], payload[self.PARENT_PROOF])
-        if not _same_identity(identity, expected):
-            raise ValueError(
-                f"{self.LEVEL} validity proposition does not replay exactly")
-        return identity
-
-
 class _FArtifact(_MatrixArtifact):
     LEVEL = "F"
     PARENT_FIELD = "n_logical_presentation"
@@ -290,7 +540,7 @@ class _FArtifact(_MatrixArtifact):
     }
 
     def _parent_data(self, identity):
-        N_ARTIFACT.validate_logical_presentation_identity(identity)
+        N.validate_logical_presentation_identity(identity)
         payload = identity["payload"]
         labels = payload["basis_labels"]
         rank = len(labels)
@@ -443,7 +693,7 @@ class _FArtifact(_MatrixArtifact):
 
     def _proposition_payload(self, logical_identity, n_validity_proposition):
         self.validate_logical_presentation_identity(logical_identity)
-        N_ARTIFACT.validate_validity_proposition(n_validity_proposition)
+        N.validate_validity_proposition(n_validity_proposition)
         n_payload = n_validity_proposition["payload"]
         parent = logical_identity["payload"]["n_logical_presentation"]
         if not _same_identity(n_payload["logical_presentation"], parent):

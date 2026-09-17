@@ -40,8 +40,6 @@ prototype/atlas_fr_independent_c7.py,claim-scoped
 prototype/atlas_fr_independent_c7_progress_test.py,claim-scoped
 prototype/atlas_fr_independent_c7_test.py,claim-scoped
 prototype/atlas_n_based_ring_independent.py,claim-scoped
-prototype/atlas_n_primary_artifact.py,claim-scoped
-prototype/atlas_n_primary_artifact_test.py,claim-scoped
 prototype/atlas_primary_artifact_replay_progress_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core

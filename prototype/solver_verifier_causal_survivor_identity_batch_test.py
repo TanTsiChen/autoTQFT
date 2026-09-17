@@ -197,7 +197,7 @@ def check_archive_batch():
             with patch.object(ATTEMPT, "reopen_archive_qualified_verifications", side_effect=OSError("missing archive")):
                 rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences),
                         (IDENTITY.CausalSurvivorIdentityUnavailable,))
-            with patch.object(IDENTITY.N_ARTIFACT, "decode_n_blob", side_effect=MemoryError("resource limit")):
+            with patch.object(IDENTITY.N_ARTIFACT, "decode_blob", side_effect=MemoryError("resource limit")):
                 rejects(lambda: IDENTITY.resolve_braided_survivor_identity_batch(occurrences), (MemoryError,))
 
             # Sharing a checked archive never skips a later wrapper's joins.

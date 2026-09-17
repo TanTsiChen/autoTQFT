@@ -31,9 +31,15 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After the qualified complete attempt-read repair, current source has
-**550 executable files /254,268 lines**: 171 live-core /67,521,
-378 claim-scoped /186,630 and one historical /117.
+After complete coordinate-artifact qualification, current source has
+**548 executable files /254,192 lines**: 171 live-core /67,521,
+376 claim-scoped /186,554 and one historical /117.
+N/F/R share their existing exact-byte artifact owner; the standalone N
+implementation and test predecessor are retired without merging their
+different mathematical predicates or independent checks. All 6,561 small
+rank-two N inputs, complete F/R outputs, real archive-to-SP2 consumers and
+original DB reads are preserved. This is a small ownership cut, not a
+measured speedup or material whole-repository closure.
 The legacy hexagon/round-trip fixture producers are retired; their complete
 outputs and unique negative controls remain qualified through maintained
 owners. Direct tensor-closed product selection now passes the complete public

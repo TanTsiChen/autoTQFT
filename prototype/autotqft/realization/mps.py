@@ -854,6 +854,11 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
                                        dtype=products.dtype, unit_cell_width=len(initial))
     _check_state(state, products.model, real=products.dtype.kind == 'f')
     _check_sector(state, sector)
+    # TrivialLattice stores every (possibly different) chain site in one unit
+    # cell. Its "sites per ring" is therefore the full finite chain length,
+    # not a physical transverse width. Admit that already costed chain through
+    # the native geometry sanity option instead of its default 18-site limit.
+    options['max_N_sites_per_ring'] = len(products.dimensions)
     start = time.monotonic()
     _emit(observer, 'dmrg_initialize_start', dimension=products.model.dimension, options=deepcopy(options))
     try:

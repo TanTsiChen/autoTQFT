@@ -1086,6 +1086,19 @@ original files unchanged. Missing state error, finite-overlap candidate
 frames and absent thermodynamic evidence remain explicit. This is interface
 receiving, not autonomous measurement-choice qualification.
 
+The [native/job cost correction](docs/reports/numerical-native-job-cost-2026-09-17.md)
+repairs the observed chi=64 non-mixer DMRG underestimate and exposes complete
+C-job costs separately from method storage. Native replay tensors are
+bit-identical; two actual retained-state jobs fit the corrected estimates,
+and 48 native plus 205 public/history/execution tests pass. The subsequent
+four-model Hu autonomy qualification is in progress; stable-version acceptance
+and shared receiving are not inferred from these cost checks.
+The separate [full-chain receiving](docs/reports/numerical-native-fixes-receiving-2026-09-17.md)
+accepts the committed cost, finite-chain geometry and frozen-analysis turn fixes
+through `6df46d92`: 213 affected controls, nine runtime controls and public reads
+of six original roles / 31 jobs pass. Original failures and all numerical bytes
+remain unchanged. This does not close the broader numerical capability task.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

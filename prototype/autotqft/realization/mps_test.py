@@ -251,6 +251,23 @@ class MPSControls(unittest.TestCase):
         self.assertGreater(dense_plan['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
         self.assertTrue(all(row['dense_local_bytes'] == 0 for row in base['local_workspaces']))
 
+    def test_finite_chain_length_is_not_a_native_transverse_width_limit(self):
+        # Native TrivialLattice places all sites in one bookkeeping unit cell.
+        # A long, cheap product Hamiltonian must not hit its default ring cap.
+        # Independent one-site spectra give the exact full-system ground energy.
+        n = 20
+        for complex_action in (False, True):
+            with self.subTest(complex_action=complex_action):
+                doc = document('spin_half', n=n, complex_action=complex_action)
+                doc['terms'] = [term for term in doc['terms'] if len(term['operators']) == 1]
+                expected = -.5*sum(math.sqrt(((i+1)/13)**2+(1/5)**2+
+                    (((i+1)/17)**2 if complex_action else 0.)) for i in range(n))
+                result = mps.solve(doc, options={**OPTIONS, 'trunc_params': {'chi_max': 4}},
+                                   memory_bytes=MEMORY)
+                self.assertAlmostEqual(result.energy, expected, places=10)
+                self.assertLess(max(result.bond_entanglement()['entropy']), 1e-10)
+                self.assertEqual(result.diagnostics['scalar_dtype'], 'complex128' if complex_action else 'float64')
+
     def test_cost_handles_schedules_warm_starts_mixer_and_double_types(self):
         doc, charges = model_for('spinless_fermion', complex_hopping=True)
         sector = {'charges': charges, 'label': [1]}

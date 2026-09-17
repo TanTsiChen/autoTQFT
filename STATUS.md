@@ -18,6 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+PR #46 is published at `bb1a2582`, with the received generated-method loop
+and corrected validation-cost accounting. The optional web operator now
+passes its [combined receiving](docs/reports/operator-receiving-2026-09-17.md):
+142 Python controls, 25 host controls, and all seven actual category-result
+handoffs to lattice-proposer tasks. These are interface and evidence checks;
+publication of the scoped theory and operator changes remains separate.
+
 Published main `cc8cf0a6` contains PR #41's
 [theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
 PR #42's [finite ED receiving](docs/reports/numerical-ed-p1-receiving-2026-09-15.md),

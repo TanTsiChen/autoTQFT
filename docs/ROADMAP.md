@@ -523,8 +523,8 @@ Complete ribbon proof and a favorable candidate remain optional outcomes.
 | P0-1: working baseline aligned | Published main, publication/E2E task state and default-blind versus explicitly informed numerical inputs are reconciled. | [Publication review](reports/fullchain-publication-baseline-2026-09-16.md); original research-only outcomes and owner/frozen sources remain unchanged. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
-| P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
+| P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
 | Parallel P1: numerical receiving complete for the declared increments | Delivery `5d2532e8` is accepted at `e63da693` through [original and actual E2E receiving](reports/fullchain-ed-dmrg-receiving-2026-09-16.md). The existing numerical role chooses and refines MPS trials, freezes its assessment, and reaches target comparison and lattice feedback. Later `ab399411` finite MPS measurements pass [separate original-state receiving](reports/fullchain-mps-topology-receiving-2026-09-16.md). Continue to receive later owner increments at complete boundaries. | The bounded basic ED/DMRG research tools and finite MPS estimators are accepted, with preserved original outcomes and no ground-space or general autonomous-reliability certificate. Actual scientific choices using the new measurements remain to be tested. Numerical methods retains solver/convergence/resource development; full-chain retains public joins and feedback. Investigate the observed non-mixer MPS memory underestimate through its method owner. C remains a minimal job tool. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
@@ -1016,7 +1016,9 @@ episodes and the separate nonpointed research pause retain their actual scope;
 the latter is not counted as numerical execution. The report records the
 remaining mathematical qualifications and all nonresults.
 
-Selected closeout and continuing scientific order:
+Earlier symbolic-cut allocations are recorded below in their historical order.
+The [continuing construction section](#continuing-construction-and-supporting-work)
+owns the current allocation and execution order.
 
 1. P0 closeout — published at `faa1f826`: the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md) covers
    optional braiding context and S3-double entry, numerical shape/modular results,
@@ -1068,14 +1070,14 @@ Selected closeout and continuing scientific order:
    The bounded P2 task is complete. Further expansion needs a new observed
    consumer problem.
 
-Continue the P1-1 → P1-3 → P1-2 cycle after publication. At stage boundaries,
-P1-4 reviews microscopic progress, method applicability/transfer, failures and
+These historical cycles used P1-1 → P1-3 → P1-2. At their stage boundaries,
+P1-4 reviewed microscopic progress, method applicability/transfer, failures and
 whole research cost, including whether another tool actually helps the next
 question. Both allocated post-publication cycles and their P1-4 reviews are
 complete; neither establishes a new phase or broad autonomous construction
 capability. Their tested implementation and receiving are in the merged
 baseline. A bounded experiment may complete with an inconclusive result;
-further scientific work follows the same order without treating a pause or a
+further scientific work follows the current allocation without treating a pause or a
 completed PR as completion of the project's discovery objective.
 
 The additional [symbolic-selection audit](reports/symbolic-research-selection-audit-2026-09-15.md)

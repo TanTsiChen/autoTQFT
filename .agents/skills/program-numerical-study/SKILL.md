@@ -169,6 +169,22 @@ their ED spectral meaning. Begin method choices
 from affordable ED or compatible retained evidence where available; a larger
 DMRG state does not independently establish a phase.
 
+`compare_measurements` reuses saved ED/MPS region entropies or finite TEE
+subtractions, including text-only history, without loading or recomputing states.
+Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with
+each `measurement` reference and one-based `state_index`; entropy samples also
+need a zero-based `region_index` (a prefix index for default MPS cuts).
+`comparison: "refinement"` holds geometry, sector and regions fixed;
+an accounted complete sector partition has the same physical domain as its
+unsplit space, with original coverage and precision kept separately.
+`"region"` holds the actual measured state fixed; `"size"` preserves separate
+boundary families and requires `sector_sequence` for restricted states.
+State the physical region/state `correspondence`. Optional `tolerance` reports
+empirical agreement over all selected values, not an error bound or convergence
+certificate. Different bases or sectors can give different pure-state entropies.
+Geometry grouping does not establish fixed filling, adequate widths or
+correlation-length separation; finite TEE agreement is not thermodynamic gamma.
+
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
 check; an enabled but inapplicable or unresolved check is a different outcome.

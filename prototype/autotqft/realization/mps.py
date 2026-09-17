@@ -141,7 +141,8 @@ def _check_sector(state, sector):
         raise ValueError('The MPS physical charge differs from the explicitly requested sector.')
 
 
-def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogonal_projection=False):
+def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogonal_projection=False,
+                remove_scalar_offset=False):
     """Return checked local products and their finite, untruncated native MPO.
 
     All geometry, winding, operator order and JW strings are already explicit
@@ -151,11 +152,13 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
     Hamiltonian still has a finite open MPS; its
     boundary-crossing interactions remain in the MPO. For explicit orthogonal
     projection only, the MPO includes the recorded scalar energy shift below.
+    Variance measurements may remove an explicit real scalar before building
+    the native grids, so a large energy origin never mixes with small couplings.
     """
     from tenpy.models.lattice import TrivialLattice
     from tenpy.models.model import MPOModel
     from tenpy.networks.mpo import MPOGraph
-    from tenpy.networks.terms import TermList
+    from tenpy.networks.terms import OnsiteTerms, MultiCouplingTerms
 
     start = time.monotonic()
     _emit(observer, 'mpo_compile_start')
@@ -164,12 +167,28 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
                                           real_factors=True, observer=observer)
         sites, evidence = _sites(products, charges)
         products.charge_invariance = evidence
+        products.scalar_offset = 0.0
         terms, strengths = [], []
-        for j, (coefficient, factors) in enumerate(_neutral_products(products, sites)):
+        # The exact-factor compiler and charge splitter already share equal
+        # local matrices. Keep that identity in the native names: MPOGraph
+        # merges shared operator prefixes/suffixes by name, not matrix value.
+        # Retain the arrays as well so their ids cannot be recycled.
+        operators = [{} for _ in sites]
+        stage = time.monotonic()
+        _emit(observer, 'mpo_terms_start', total=len(products.terms))
+        for coefficient, factors in _neutral_products(products, sites):
+            if remove_scalar_offset and not factors:
+                products.scalar_offset += float(np.real(coefficient))
+                coefficient -= np.real(coefficient)
+                if coefficient == 0:
+                    continue
             term = []
             for matrix, i in factors:
-                name = f'product{j}'
-                sites[i].add_op(name, matrix, need_JW=False)
+                if id(matrix) not in operators[i]:
+                    name = f'product{len(operators[i])}'
+                    sites[i].add_op(name, matrix, need_JW=False)
+                    operators[i][id(matrix)] = (matrix, name)
+                name = operators[i][id(matrix)][1]
                 term.append((name, i))
             terms.append(term or [('Id', 0)])
             strengths.append(coefficient)
@@ -183,14 +202,7 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
             # Frobenius bounds grow even for Pauli/JW parity strings. Induced
             # norms keep these signed-permutation factors at norm one and
             # avoid an unnecessarily huge energy shift.
-            bound = 0.0
-            for coefficient, factors in products.terms:
-                term = abs(coefficient)
-                for _, matrix in factors:
-                    term *= min(float(np.linalg.norm(matrix, 'fro')),
-                        math.sqrt(float(np.linalg.norm(matrix, 1)))*
-                        math.sqrt(float(np.linalg.norm(matrix, np.inf))))
-                bound += term
+            bound = _product_norm_bound(products.terms)
             products.projection_norm_upper_estimate = bound
             # Preserve the physical energy scale also when ||H|| << 1. An
             # absolute unit-sized floor would destroy small energy splittings.
@@ -202,21 +214,53 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
         # Keep the exact zero Hamiltonian representable as well.
         if not terms:
             terms, strengths = [[('Id', 0)]], [0.0]
-        graph = MPOGraph.from_term_list(TermList(terms, np.asarray(strengths, dtype=products.dtype)),
-                                       sites, 'finite', unit_cell_width=len(sites))
+        operator_count = sum(len(names) for names in operators)
+        _emit(observer, 'mpo_terms_return', tensor_terms=len(terms), local_operators=operator_count,
+              elapsed_seconds=time.monotonic()-stage)
+        stage = time.monotonic()
+        _emit(observer, 'mpo_graph_start', tensor_terms=len(terms), local_operators=operator_count)
+        onsite, couplings = OnsiteTerms(len(sites)), MultiCouplingTerms(len(sites))
+        for term, strength in zip(terms, np.asarray(strengths, dtype=products.dtype)):
+            if len(term) == 1:
+                name, i = term[0]
+                onsite.add_onsite_term(strength, i, name)
+            else:
+                # Products are already site-sorted and include the physical
+                # JW strings. Split at the middle *operator*: the chain's
+                # spatial midpoint can put almost all factors on one side of
+                # a long boundary-crossing interaction and inflate its graph.
+                couplings.add_multi_coupling_term(strength, [i for _, i in term],
+                    [name for name, _ in term], switchLR='middle_op')
+        graph = MPOGraph.from_terms((onsite, couplings), sites, 'finite', unit_cell_width=len(sites))
         # Graph dimensions are known before constructing the dense local grids.
         # There is no full physical Hilbert-space allocation here.
         bonds = [len(states) for states in graph.states]
         grids = sum(bonds[i]*bonds[i+1] for i in range(len(sites)))
-        entries = sum(bonds[i]*bonds[i+1]*d*d for i, d in enumerate(products.dimensions))
+        # Native MPOGraph uses unbunched virtual legs. grid_outer allocates
+        # blocks only for occupied graph cells, while the Python grids still
+        # contain every slot. Include local charge-block metadata and copies;
+        # a dense virtual-by-physical tensor is not built at this stage.
+        occupied = [sum(len(right) for right in layer.values()) for layer in graph.graph]
+        tensor_workspace = sum(count*(3*products.dtype.itemsize*d*d + 1024*len(site.leg.charges)**2)
+            for count, d, site in zip(occupied, products.dimensions, sites))
         products.compiler_storage_bytes = (getattr(products, 'charge_component_bytes', 0) +
             2048*(1+len(products.exact_terms)+sum(m.rows*m.cols for key in products.exact_terms for _, m in key)) +
             sum(_tensor_bytes(site.get_op(name)) for site in sites for name in site.opnames))
         products.mpo_compile_peak_bytes = max(products.compilation_peak[0]+RUNTIME_ALLOWANCE_BYTES-128*2**20,
-            RUNTIME_ALLOWANCE_BYTES + products.compiler_storage_bytes + 64*grids + 3*products.dtype.itemsize*entries)
+            RUNTIME_ALLOWANCE_BYTES + products.compiler_storage_bytes + 64*grids + tensor_workspace)
+        _emit(observer, 'mpo_graph_return', tensor_terms=len(terms), local_operators=operator_count,
+              maximum_bond=max(bonds), grid_entries=grids, occupied_grid_entries=sum(occupied),
+              estimated_peak_bytes=products.mpo_compile_peak_bytes,
+              allocation_bytes=memory_bytes, elapsed_seconds=time.monotonic()-stage)
         if products.mpo_compile_peak_bytes > memory_bytes:
-            raise ReferenceUnavailable('MPO construction estimate exceeds the compiler allocation.')
+            raise ReferenceUnavailable(f'MPO construction estimates {products.mpo_compile_peak_bytes} bytes, '
+                f'exceeding the {memory_bytes}-byte compiler allocation '
+                f'({len(terms)} tensor terms, {operator_count} site-local operators, '
+                f'maximum graph bond {max(bonds)}, {sum(occupied)}/{grids} occupied local grid entries).')
+        _emit(observer, 'mpo_build_start', maximum_bond=max(bonds), estimated_peak_bytes=products.mpo_compile_peak_bytes)
+        stage = time.monotonic()
         mpo = graph.build_MPO()
+        _emit(observer, 'mpo_build_return', maximum_bond=max(mpo.chi), elapsed_seconds=time.monotonic()-stage)
         require_double_dtype(mpo.dtype, 'MPO', real=products.dtype.kind == 'f')
         native = MPOModel(TrivialLattice(sites, bc_MPS='finite', bc='open'), mpo)
     except Exception as exc:
@@ -226,6 +270,18 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
           bonds=list(mpo.chi), scalar_dtype=products.dtype.name,
           elapsed_seconds=time.monotonic()-start)
     return products, native
+
+
+def _product_norm_bound(terms):
+    bound = 0.0
+    for coefficient, factors in terms:
+        term = abs(coefficient)
+        for _, matrix in factors:
+            term *= min(float(np.linalg.norm(matrix, 'fro')),
+                math.sqrt(float(np.linalg.norm(matrix, 1)))*
+                math.sqrt(float(np.linalg.norm(matrix, np.inf))))
+        bound += term
+    return bound
 
 
 def _tensor_bytes(tensor):
@@ -238,6 +294,100 @@ def state_bytes(state):
                   for i in range(state.L))
     operators = sum(_tensor_bytes(site.get_op(name)) for site in state.sites for name in site.opnames)
     return tensors+operators
+
+
+def energy_variance(result, *, memory_bytes, observer=None):
+    """Optional finite-MPS diagnostic using native centered MPO contractions.
+
+    No full ket, compression, new solver or claim of ground-state accuracy.
+    Return raw signed variance and an explicitly heuristic roundoff scale;
+    never convert a small negative result into zero or a convergence claim.
+    """
+    started = time.monotonic()
+    state = result.state
+    _check_state(state, result.model)
+    resident = state_bytes(state)
+    sector = result.diagnostics.get('sector')
+    products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes-resident,
+        charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
+    mpo = native.H_MPO
+    item = np.dtype(np.result_type(state.dtype, mpo.dtype)).itemsize
+    # Follow MPO.variance's actual double-MPO environment and each sequential
+    # tensordot intermediate. Use dense leg sizes even for conserved arrays;
+    # reserve old/new tensors and native packing workspaces, never a full ket.
+    bonds, largest, entries, grids = [1]+list(map(int, state.chi))+[1], 1, 0, 0
+    for i, d in enumerate(products.dimensions):
+        a, b = bonds[i:i+2]
+        u, v = map(int, mpo.chi[i:i+2])
+        largest = max(largest, a*a*u*u, b*b*v*v,
+                      a*b*d*u*u, a*b*d*u*v, a*b*d*v*v)
+        entries += u*v*d*d
+        grids += u*v
+    workspace = 5*item*largest
+    mpo_bytes = sum(_tensor_bytes(mpo.get_W(i)) for i in range(state.L))
+    base = RUNTIME_ALLOWANCE_BYTES+resident+products.compiler_storage_bytes+2*mpo_bytes
+    peak = max(products.mpo_compile_peak_bytes+resident,
+               base+max(workspace, 64*grids+3*item*entries))
+    estimate = {'estimated_peak_bytes': int((5*peak+3)//4),
+        'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES, 'retained_state_bytes': resident,
+        'compiler_workspace_bytes': products.compiler_storage_bytes,
+        'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
+        'scalar_dtype': np.dtype(np.result_type(state.dtype, mpo.dtype)).name,
+        'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
+    if estimate['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable(f"Native energy variance estimates {estimate['estimated_peak_bytes']} bytes, "
+                                   f"exceeding the {memory_bytes}-byte measurement allocation.")
+    start = time.monotonic()
+    _emit(observer, 'mps_variance_start', estimated_peak_bytes=estimate['estimated_peak_bytes'])
+    try:
+        # MPO expectation/variance ignore psi.norm. Account for the norm of
+        # the internal tensors as well, without mutating the retained MPS.
+        norm = float(np.real(state.overlap(state))) / float(state.norm)**2
+        if not math.isfinite(norm) or norm <= 0:
+            raise FloatingPointError('Invalid MPS variance normalization.')
+        mean = complex(mpo.expectation_value(state))/norm
+        centered = mpo.plus_identity(-mean.real, 1.)
+        require_double_dtype(centered.dtype, 'Centered variance MPO', real=products.dtype.kind == 'f')
+        first = complex(centered.expectation_value(state))/norm
+        second = complex(centered.variance(state, exp_val=0.))/norm
+        variance = second-first*first
+        reduced_bound = _product_norm_bound([(coefficient-np.real(coefficient) if not factors else coefficient,
+            factors) for coefficient, factors in products.terms])
+        scale = reduced_bound+abs(mean.real)
+        squared_scale = scale*scale
+        if not math.isfinite(squared_scale) or scale and squared_scale == 0:
+            raise ReferenceUnavailable('The squared energy scale is outside binary64 variance arithmetic.')
+        # This is a conservative dimensional roundoff *indicator*, qualified
+        # on small controls, not a rigorous error bound or a physical tolerance.
+        relative = 16*np.finfo(np.float64).eps*state.L*max(bonds)*max(mpo.chi)*max(products.dimensions)
+        resolution = relative*squared_scale
+        values = (mean, first, second, variance, resolution)
+        if not all(np.isfinite(value) for value in values):
+            raise FloatingPointError('Nonfinite native variance diagnostic.')
+        imaginary = max(abs(mean.imag), abs(first.imag))
+        if imaginary > relative*scale or abs(variance.imag) > resolution or variance.real < -resolution:
+            status = 'numerically_inconsistent'
+        elif variance.real <= resolution:
+            status = 'roundoff_limited'
+        else:
+            status = 'resolved_above_roundoff_indicator'
+        measured = {'status': status, 'energy': products.scalar_offset+mean.real+first.real,
+            'scalar_offset': products.scalar_offset, 'reduced_energy': mean.real+first.real,
+            'variance': float(variance.real), 'variance_imaginary': float(variance.imag),
+            'centered_mean': {'real': first.real, 'imaginary': first.imag},
+            'centered_second_moment': {'real': second.real, 'imaginary': second.imag},
+            'roundoff_indicator': float(resolution),
+            'roundoff_scope': 'Heuristic contraction roundoff scale, not a certified bound or an observable accuracy tolerance; unresolved signed values are retained.',
+            'residual_norm_estimate': math.sqrt(variance.real) if status == 'resolved_above_roundoff_indicator' else None,
+            'internal_norm_squared': norm, 'resource_estimate': estimate,
+            'scope': 'Normalized energy variance of this finite variational state. Exact excited states also have zero variance; small variance neither certifies a ground state nor bounds a target observable without additional spectral information.'}
+    except Exception:
+        _emit(observer, 'mps_variance_failure', elapsed_seconds=time.monotonic()-start)
+        raise
+    measured['contraction_elapsed_seconds'] = time.monotonic()-start
+    measured['elapsed_seconds'] = time.monotonic()-started
+    _emit(observer, 'mps_variance_return', status=status, elapsed_seconds=measured['elapsed_seconds'])
+    return measured
 
 
 def _options(options):

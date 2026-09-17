@@ -476,6 +476,22 @@ study can use different estimators and geometries in each. Small-size ED
 qualifies a new DMRG Hamiltonian/measurement path; ED need not first establish
 the thermodynamic phase before DMRG supplies the necessary longer scales.
 
+Saved scalar entropy evidence can be compared without another contraction.
+`numerical_program.compare_measurements` selects original ED/MPS pure-state
+region entropies or KP/LW finite combinations. Refinement holds the physical
+model, region and sector fixed; region comparisons hold the actual saved
+state fixed. Size comparisons retain separate boundaries, oriented growth and
+fixed-width families. Restricted inputs need a declared sector sequence;
+that declaration does not prove fixed filling or identify anyon sectors.
+Original state precision, spectral coverage, native stability, state selection,
+failed measurements and absent error estimates remain visible. The maximum
+spread uses all selected values rather than only the last pair. An optional
+tolerance describes empirical agreement, not a certified error, extrapolation
+or thermodynamic TEE. Fermionic chain-prefix diagnostics without a retained
+parity check remain diagnostics; an explicit physical-region measurement can
+supply that missing check. This analysis lives in the existing derived-evidence
+and history path, with no new solver, measurement kernel or workflow controller.
+
 Generic microscopic F/R extraction is outside the committed ED development
 and release scope. This limits the current general numerical estimator
 commitment. Complete category F/R data and physically justified, model-specific

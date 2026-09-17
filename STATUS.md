@@ -31,9 +31,14 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After bounded-field qualification, current source has
-**548 executable files /253,697 lines**: 171 live-core /67,543,
-376 claim-scoped /186,037 and one historical /117.
+After bounded-field and coverage-consumer qualification, current source has
+**547 executable files /253,257 lines**: 171 live-core /67,543,
+375 claim-scoped /185,597 and one historical /117.
+The complete scalar F/R coverage-to-quotient qualification now has one test
+owner instead of two duplicate entrypoints: 742 lines become 302, with all
+10 complete captured outputs and 30 named refusal checks preserved. Production
+and independent mathematics are unchanged; see the
+[consumer contraction](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-coverage-qualification-consumer--2026-09-17).
 Complete normalized D(S3) now uses selected exact Q(zeta_24) arithmetic:
 the full public proposal-to-lattice-read comparison improves from 100.281
 to 67.252 seconds with identical mathematical outputs. Native differentials,

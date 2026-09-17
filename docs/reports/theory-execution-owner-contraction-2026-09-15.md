@@ -3113,3 +3113,37 @@ P1-R consumer is the duplicated scalar F/R coverage-to-quotient qualification
 chain: preserve every distinct parent, route, negative and archive assertion
 while retiring its duplicate entrypoints. No R4 restart, exposed model rerun,
 DB rewrite, other-owner development or remote publication is selected.
+
+## One complete scalar coverage qualification consumer — 2026-09-17
+
+Baseline `dfe957c9`, candidate `0c343506`, work
+`WORK/theory-coverage-controls-2ad5xwDx`. The maintained scalar-coverage owner
+now has one focused F/R test; two predecessor entrypoints retire. Shared
+request/family resolution, receipt and archive checks replace repeated setup.
+Distinct pentagon/hexagon claims, parent dependencies, negative members,
+route rejection before exact replay and complete terminal-R accounting remain.
+Production code and independent mathematics are unchanged. A current-reference
+audit finds no other consumer of the retired test imports; Git preserves them.
+
+Both real native consumers preserve **10 complete captured outputs and all
+30 named refusal checks, 21,763 identical bytes**. Before/after costs are
+48.74/50.13 seconds; no speedup is claimed. G0/G1 passes in **459.32 seconds**,
+peak RSS **2,791,030,784 bytes**, zero swaps, overlapping the separately scoped
+SP2 cost profile. Qualified source matches the frozen candidate and both
+finished workers/watchers are closed. No original result is rewritten.
+
+The tests shrink from 742 to 302 lines: **one file /440 executable lines
+removed**, to **547 /253,257** (171 live /67,543; 375 claim-scoped /185,597;
+one historical /117). Together with the preceding bounded-field improvement,
+this is one file /379 net lines removed, not material whole P1-R closure.
+All 32 open obligations and the 300-file /120,000-line target remain.
+
+Self-review returns to a measured P1-A dependency. The complete normalized
+D(S3) SP2 profile at `dfe957c9`, work `WORK/theory-character-cost-M5OOH6is`,
+preserves the full original identity. It identifies integer-kernel checking,
+canonical serialization and roughly 1.47 million exact multiplications as
+remaining costs; profiling overhead is not an ordinary timing estimate.
+Next test whether combining and reusing equal Laurent monomials within one
+immutable input saves complete-path work. Preserve all automorphisms, supports,
+characters and native/independent comparisons; do not add persistent proof
+caching or reopen an exposed model question merely to launch another worker.

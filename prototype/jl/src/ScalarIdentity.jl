@@ -1048,6 +1048,11 @@ function _orbit_context(labels, unit, Nrows)
         fkeys = fkeys,
         rkeys = rkeys,
         fmatrix = fusion_matrix,
+        # One exact-N operation owns these support-restricted integer kernels.
+        # F and joint characters have different matrices and separate tables;
+        # coordinates/invariants/verdicts are never retained here.
+        f_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
+        joint_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
         joint_matrix = commutative ?
             _joint_gauge_matrix(
                 fusion_matrix, rkeys, canonical_labels,
@@ -1338,7 +1343,8 @@ _signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
 function _minimum_orbit_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
-        index_maps)
+        index_maps;
+        bases_by_support=Dict{Vector{Int},_SparseKernelBasis{BigInt}}())
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
     distinct, own_ids = _intern_coordinates(values)
@@ -1358,7 +1364,10 @@ function _minimum_orbit_signature(
     bases = _SparseKernelBasis{BigInt}[]
     for support in supports
         get!(basis_index, support) do
-            push!(bases, _sparse_kernel_basis(exponent_matrix, support))
+            sparse = get!(bases_by_support, support) do
+                _sparse_kernel_basis(exponent_matrix, support)
+            end
+            push!(bases, sparse)
             length(bases)
         end
     end
@@ -1423,7 +1432,8 @@ function _f_orbit_signature(table, context)
     _minimum_orbit_signature(
         values, context.fmatrix,
         _relabeling_index_maps(
-            context.fkeys, context.labels, context.automorphisms))
+            context.fkeys, context.labels, context.automorphisms);
+        bases_by_support=context.f_bases)
 end
 
 function _joint_orbit_signature(f_table, r_table, context)
@@ -1446,7 +1456,8 @@ function _joint_orbit_signature(f_table, r_table, context)
             f_map,
             Int[index == 0 ? 0 : offset + index for index in r_map])
         for (f_map, r_map) in zip(f_maps, r_maps)]
-    _minimum_orbit_signature(values, context.joint_matrix, index_maps)
+    _minimum_orbit_signature(values, context.joint_matrix, index_maps;
+        bases_by_support=context.joint_bases)
 end
 
 function _mint_spine_identity(

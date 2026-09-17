@@ -167,6 +167,10 @@ def loads_exact_json(text):
     # The decoder and hooks already enforce JSON types, uniqueness and exact
     # numbers. Only decoded string/key normalization remains. Do not allocate
     # and immediately discard a second serialization of the complete value.
+    # Without non-ASCII input or Unicode escapes, every decoded string is
+    # ASCII: there is no normalization/surrogate work in dense integer lattices.
+    if type(text) is str and text.isascii() and "\\u" not in text:
+        return value
     pending = [value]
     while pending:
         item = pending.pop()

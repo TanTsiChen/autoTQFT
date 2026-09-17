@@ -140,6 +140,14 @@ def main():
     decoded = {"nested": [None, False, True, -7, "é", "😀", list(range(1000))]}
     with patch.object(CI, "canonical_json", side_effect=AssertionError("parser re-encoded input")):
         assert CI.loads_exact_json(json.dumps(decoded)) == decoded
+    ascii_value = {"lattice": [list(range(5000))], "other": [None, True, "quote\"\\\n"]}
+    with patch.object(CI, "_exact_string", side_effect=AssertionError("ASCII input needs no Unicode traversal")):
+        assert CI.loads_exact_json(json.dumps(ascii_value)) == ascii_value
+    for value in ("é", "😀", r"\u0301", {r"\ud800": ["\x00", "é"]}):
+        for ensure_ascii in (False, True):
+            assert CI.loads_exact_json(json.dumps(value, ensure_ascii=ensure_ascii)) == value
+    for invalid in ('{"e\\u0301":0}', '{"x":"é"}', '{"x":"\\udfff"}'):
+        rejects(lambda: CI.loads_exact_json(invalid), "decoded Unicode still checked")
     raw = CI.canonical_bytes(decoded)
     assert CI.loads_canonical_document(raw) == decoded
     for bad in (raw.decode(), bytearray(raw), raw+b"\n", b"[]", b"null",

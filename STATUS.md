@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **548 executable files /248,351 lines**:
-165 live-core /62,970, 382 claim-scoped /185,264 and one historical /117.
+The last qualified source has **548 executable files /248,363 lines**:
+165 live-core /62,974, 382 claim-scoped /185,272 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -179,6 +179,12 @@ independent C6 and actual lattice-task reads. All 156 original files remain
 unchanged. Complete public cost rises from 61.168 to 106.409 seconds as the
 coefficient field and applicable interpretation work increase; this is a
 scientific-input improvement, not a speedup. It adds 87 executable lines.
+The subsequent [exact-input cost qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-json-selection-for-complete-retained-character-lattices)
+avoids traversing integer lattices when decoded strings are provably ASCII.
+The unchanged complete D(S3) workload measures 105.701 to 97.677 seconds in
+one pair, preserving all category/physical values and original records.
+Fresh implementation provenance changes as expected; no proof cache, schema
+or scientific profile is added. This adds twelve lines, not a P1-R reduction.
 Receiving-owner acceptance of this basis change is separately pending.
 
 | Theory delivery | Actual full-chain acceptance |

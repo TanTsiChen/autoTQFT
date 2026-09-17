@@ -1948,3 +1948,58 @@ open. Ordinary G0/G1 passes in **345.04 seconds**, peak RSS **2,686,713,856
 bytes**, zero swaps. The three remaining affected source/registry paths match
 the frozen candidate; the obsolete file is absent in both. Its completed
 worker and passive watcher are closed; logs and original evidence remain.
+
+## Exact-JSON selection for complete retained character lattices
+
+The complete public normalized D(S3) cost observation, frozen at `90a2cc2a`
+in `WORK/theory-ds3-cost-IXDXMuBM`, finishes successfully. Its full profile
+includes both freshly produced public results and twelve original retained roots. It
+finds substantial cost in exact-JSON traversal and retained identity checks,
+not repeated construction: each public category is constructed once.
+The profiler adds overhead; its 322.21-second elapsed time is not a benchmark
+against the earlier uninstrumented normalized-basis run. Its compute and
+passive watcher are closed. The initial probe filename shadowed a standard
+library module and failed before scientific execution; the corrected probe
+and both logs remain.
+
+Baseline `2f143713`; frozen `before` and `after-01` in
+`WORK/theory-exact-read-bEbgVtSe`. After the ordinary decoder has rejected
+invalid JSON, duplicate keys, floats and nonfinite values, an ASCII input
+without Unicode escapes can only yield ASCII strings. The parser therefore
+returns that decoded value without traversing every integer in a dense
+character lattice for Unicode checks. Other inputs keep the full decoded
+string/key checks. There is no result cache, skipped lattice equation,
+changed canonical encoding, schema, native kernel or verifier-domain change.
+
+The 854 selected positive/adverse spellings retain identical complete outputs
+or rejection types/messages: 797 accepted, 57 rejected, 163,329 result bytes.
+Controls cover every ASCII code point, escaped/literal Unicode, surrogate
+pairs and lone surrogates, normalization, duplicate keys, floating/nonfinite
+tokens, malformed input and string subclasses. Existing Python exact-byte
+controls and the independent Julia canonical-identity controls also pass.
+
+Both complete public runs preserve Rep(D3) and normalized D(S3). The latter
+retains all 116 N channels, 2,623 F and 101 R entries, exact verification/identity,
+representation data, physical interpretation and actual paginated lattice
+worker reads. All twelve historical exports remain byte-identical; 156
+original files /213,308,783 bytes remain unchanged. Twenty-three complete
+historical-export/scientific-artifact files /124,242,517 bytes agree directly.
+Fresh receipt provenance correctly changes for exactly the edited parser
+component, with the consequent implementation/receipt/result references.
+After explicitly checking that component difference and freshly reopening
+both outputs, every other receipt field and the complete category/physical
+views agree. The initial external comparison incorrectly demanded equal
+fresh provenance too; its failure is retained, and completed science is not
+rerun to correct that comparison. No recorded data is rewritten.
+
+Matched D(S3) proposal-through-physical-consumer cost is **105.701 to 97.677
+seconds**; Rep(D3) is **0.233 to 0.241 seconds**. These are single paired
+observations, not a general speedup claim. This adds twelve executable lines
+and no file; it is a bounded public-consumer improvement, not P1-R contraction
+or broader model usefulness. Ordinary G0/G1 passes in **339.96 seconds**, peak
+RSS **2,740,502,528 bytes**, zero swaps. Both changed executable paths match
+the frozen candidate; the completed worker and passive watcher are closed.
+The qualified census is **548 /248,363** (165 live /62,974; 382 claim-scoped
+/185,272; one historical /117). Full P1-A/P1-R and the separate receiving
+obligations remain open. Next return to whole execution/result ownership;
+do not substitute a sequence of small parser controls for repository contraction.

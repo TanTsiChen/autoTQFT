@@ -1112,6 +1112,24 @@ def main():
         matrix_bad, DBS.validate_spec_v3,
         "v3 multiplicity index exceeds its fusion coefficient")
 
+    # Both indexing branches must check every supplied F and R value, even
+    # though common object shape and branch-specific coordinates are separate.
+    invalid_values = (
+        None, True, 1, "1", [], {}, {"rat": [1]}, {"rat": [1, 0]},
+        {"rat": [True, 1]}, {"rat": [1.0, 1]}, {"rat": [2, 4]},
+        {"rat": [1, 1], "extra": 0},
+        {"coeffs": [1, 0, 1], "re": 0.0, "im": 1.0},
+        {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1",
+         "root_index": 3},
+    )
+    for make_spec in (_spec_v3_scalar, _spec_v3_matrix):
+        for table in ("F", "R"):
+            for value in invalid_values:
+                document = make_spec()
+                document[table][next(iter(document[table]))] = value
+                _rejects(document, DBS.validate_spec_v3,
+                         "invalid exact value accepted by " + table)
+
     verdict_negatives = [
         (lambda d: d.__setitem__("schema", "verdicts@v2"), "verdicts wrong version"),
         (lambda d: d.pop("results"), "verdicts missing results"),
@@ -1696,7 +1714,7 @@ def main():
 
     n = (len(spec_negatives) + len(spec_v2_negatives) + 1 +
          len(duplicate_spec_documents) +
-         len(spec_v3_scalar_negatives) + 1 +
+         len(spec_v3_scalar_negatives) + 1 + 4 * len(invalid_values) +
          len(verdict_negatives) +
          len(ring_result_negatives) + len(toric_result_negatives) +
          len(counterexample_negatives) +

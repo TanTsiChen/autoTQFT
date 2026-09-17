@@ -414,6 +414,62 @@ def _check_state(state, model, *, real=False):
         raise FloatingPointError('Invalid retained MPS norm.')
 
 
+def operator_matrix(results, operands, *, memory_bytes, observer=None):
+    """Normalized <candidate_i|word|candidate_j> from native environments.
+
+    Compile the full ordered physical word once, including its JW strings and
+    repeated sites. No intermediate projection or full ket is constructed.
+    The current route requires identical native sectors; charge-changing terms
+    have zero matrix elements within that sector, including off-diagonal ones.
+    """
+    from tenpy.networks.mps import MPSEnvironment
+
+    if not results or any(r.model.document != results[0].model.document or
+            r.diagnostics.get('sector') != results[0].diagnostics.get('sector') for r in results):
+        raise ValueError('Operator matrices require candidates of the same physical model and native sector.')
+    for r in results:
+        require_double_dtype(r.state.dtype, 'MPS operator-matrix candidate')
+    products = compile_local_products(product_document(results[0].model, operands), memory_bytes=memory_bytes)
+    terms = list(_neutral_products(products, results[0].state.sites))
+    dtype = np.result_type(products.dtype, *(r.state.dtype for r in results))
+    resident = sum(state_bytes(r.state) for r in results)
+    bond = max(max(r.state.chi) for r in results)
+    dimension = max(site.dim for site in results[0].state.sites)
+    compiler = max(products.compilation_peak[0]-128*2**20,
+                   getattr(products, 'charge_component_bytes', 0))
+    q = len(results)
+    workspace = 4*dtype.itemsize*int(bond)**2*int(dimension)**2+2*resident+8*dtype.itemsize*q*q
+    peak = RUNTIME_ALLOWANCE_BYTES+resident+compiler+workspace
+    cost = {'estimated_peak_bytes': (5*peak+3)//4, 'retained_state_bytes': resident,
+            'compiler_workspace_bytes': compiler, 'contraction_workspace_bytes': workspace,
+            'scalar_dtype': dtype.name,
+            'scope': 'One compiled physical word and sequential native MPS cross environments; no full ket or intermediate subspace projection.'}
+    if cost['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('Native MPS operator matrix exceeds the measurement allocation.')
+    started = time.monotonic()
+    _emit(observer, 'mps_operator_start', total=q*q)
+    try:
+        norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
+        if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+            raise FloatingPointError('Invalid MPS operator-matrix normalization.')
+        matrix = np.empty((q, q), dtype=dtype)
+        for i, bra in enumerate(results):
+            for j, ket in enumerate(results):
+                env = MPSEnvironment(bra.state, ket.state)
+                value = sum(coefficient*(env.expectation_value_term(term, autoJW=False)
+                    if term else env.full_contraction(0)) for coefficient, term in terms)
+                matrix[i, j] = value/math.sqrt(norms[i]*norms[j])
+                _emit(observer, 'mps_operator_progress', completed=i*q+j+1, total=q*q)
+        if not np.all(np.isfinite(matrix)):
+            raise FloatingPointError('Nonfinite MPS operator matrix.')
+    except Exception:
+        _emit(observer, 'mps_operator_failure', elapsed_seconds=time.monotonic()-started)
+        raise
+    _emit(observer, 'mps_operator_return', completed=q*q, total=q*q,
+          elapsed_seconds=time.monotonic()-started)
+    return matrix, cost
+
+
 @dataclass
 class MPSResult:
     model: object

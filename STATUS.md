@@ -985,6 +985,16 @@ independent toric references and retained Hu states qualify the finite
 estimators, with public candidate/MES/history bindings. Complete DMRG-manifold
 discovery, controlled compression, general adiabatic MPS transport and
 thermodynamic region/width studies remain separate scientific work.
+Full-chain accepts that `ab399411` delivery at `973b22df`. The subsequent
+[candidate-space increment](docs/reports/numerical-mps-candidate-research-2026-09-16.md)
+adds full local/string MPS transition matrices, Gram-aware span contrasts and
+connected physical products. Seven-space ED and misleading-cat-state controls,
+291 affected tests and final G0/G1 pass. An actual numerical role detects a
+rank-three collection of four accurate toric MPS, obtains a fourth direction,
+qualifies MES after a retained failed search and tests a physical quarter-turn
+against the incomplete span. Independent full-state receiving checks its
+operator, entropy and rotation results. This is one finite research case;
+thermodynamic TEE, general T extraction and autonomous reliability remain open.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
@@ -1033,8 +1043,9 @@ These observations do not establish broad autonomous reliability or causal
 learning. C exposes maximum capacity separately from current availability;
 method/scale/stopping choices remain with the numerical research role.
 This closes the bounded basic ED/DMRG method and research-tool qualification
-locally. Full-chain has received `5d2532e8` and is testing it, per the user;
-publication and receiving of the later MPS measurements remain separate. Literal
+locally. Full-chain has received the basic and finite-MPS estimator increments
+at the commits recorded above. Publication and
+receiving of the new candidate-space increment remain separate. Literal
 paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience

@@ -1464,9 +1464,18 @@ currently keeps the complete MPS in memory and supports native two-site
 sweeps on at least three factors; use ED below that boundary. See the
 [sector/convergence qualification](reports/numerical-mps-sectors-convergence-2026-09-16.md).
 
-Retained MPS also support separate topological measurement requests through
+Retained MPS also support candidate-space and separate topological measurements through
 the same `measure` tool:
 
+- `kind="products"` with ordered `candidate_plans` measures the full normalized
+  candidate operator matrices, their Gram metric and scalar deviations in a
+  resolved orthonormal span. The first candidate is `plan`; model, geometry
+  and native sector must agree. `connected_split` contracts the complete
+  ordered product and its two factors. Dependent candidates retain raw
+  matrices with `result.status="candidate_span_unresolved"`; span averages
+  and scalar deviations are then unset. The outer `status="computed"` only
+  means the requested contractions completed. Selected probes do not certify
+  general local indistinguishability or ground-space completeness.
 - `kind="entanglement"` with `regions` selects physical regions, including
   disconnected ones; omitting regions retains the chain-prefix interface.
 - `kind="tee"` takes three disjoint elementary `regions` and

@@ -216,8 +216,22 @@ def tee(result, *, regions, construction, memory_bytes, state_error=None, tolera
     return answer
 
 
-def _gram(states):
-    return np.asarray([[bra.overlap(ket) for ket in states] for bra in states], np.complex128)
+def _gram(states, observer=None):
+    q = len(states)
+    started = time.monotonic()
+    _emit(observer, 'mps_gram_start', total=q*q)
+    try:
+        gram = np.empty((q, q), np.complex128)
+        for i, bra in enumerate(states):
+            for j, ket in enumerate(states):
+                gram[i, j] = bra.overlap(ket)
+                _emit(observer, 'mps_gram_progress', completed=i*q+j+1, total=q*q)
+    except Exception:
+        _emit(observer, 'mps_gram_failure', elapsed_seconds=time.monotonic()-started)
+        raise
+    _emit(observer, 'mps_gram_return', completed=q*q, total=q*q,
+          elapsed_seconds=time.monotonic()-started)
+    return gram
 
 
 def _whitening(gram, tolerance):
@@ -247,6 +261,71 @@ def _combination(states, coefficients):
     for state, value in selected[1:]:
         combined = combined.add(state, 1., value, cutoff=0.)
     return combined
+
+
+def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, observer=None):
+    """Full candidate operator matrices and basis-independent span contrasts.
+
+    Equal diagonal expectations do not imply local indistinguishability.
+    Report the actual Gram metric and all transition elements. Dependent or
+    unresolved candidates retain raw measurements without inventing a q-state
+    ensemble. Only selected physical probes are assessed, never a phase.
+    """
+    model = _validate(results, tolerance)
+    obs.selected_products(model, products)
+    q = len(results)
+    record_allowance = (len(products)+1)*(2048+2048*q*q)
+    allocation = memory_bytes-record_allowance
+    cost = _allocation(results, [], allocation)
+    gram = _gram([r.state for r in results], observer=observer)
+    norms = np.diag(gram).real
+    if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+        raise FloatingPointError('Invalid MPS candidate normalization.')
+    gram = gram/np.sqrt(norms[:, None]*norms[None, :])
+    frame, reason = None, None
+    try:
+        frame, weights = _whitening(gram, tolerance)
+    except ReferenceUnavailable as exc:
+        weights, reason = linalg.eigvalsh(gram), str(exc)
+    rows = []
+    peak = cost['estimated_peak_bytes']
+    for probe in products:
+        words = [probe['operators']]
+        split = probe.get('connected_split')
+        if split is not None:
+            words += [words[0][:split], words[0][split:]]
+        values = []
+        for word in words:
+            value, estimate = mps.operator_matrix(results, word, memory_bytes=allocation, observer=observer)
+            peak = max(peak, estimate['estimated_peak_bytes'])
+            values.append(value)
+        value = values[0]
+        row = {'operators': probe['operators'], 'connected_split': split,
+               'candidate_matrix': obs.matrix_record(value),
+               'candidate_expectations': obs.matrix_record(np.diag(value)),
+               'orthonormal_span_matrix': None, 'mean_over_span': None,
+               'scalar_deviation_frobenius': None}
+        if split is not None:
+            row['connected_per_candidate'] = obs.matrix_record(np.diag(value)-np.diag(values[1])*np.diag(values[2]))
+            row['connected_over_span'] = None
+        if frame is not None:
+            projected = [frame.conj().T @ v @ frame for v in values]
+            mean = np.trace(projected[0])/q
+            row.update(orthonormal_span_matrix=obs.matrix_record(projected[0]),
+                       mean_over_span=obs.matrix_record(np.asarray(mean)),
+                       scalar_deviation_frobenius=float(np.linalg.norm(projected[0]-mean*np.eye(q), 'fro')))
+            if split is not None:
+                row['connected_over_span'] = obs.matrix_record(np.asarray(
+                    mean-np.trace(projected[1])*np.trace(projected[2])/(q*q)))
+        rows.append(row)
+    return {'status': 'computed' if frame is not None else 'candidate_span_unresolved',
+            'source_count': q, 'candidate_gram_matrix': obs.matrix_record(gram),
+            'candidate_gram_eigenvalues': weights.tolist(), 'candidate_span_reason': reason,
+            'orthonormal_frame_coefficients': None if frame is None else obs.matrix_record(frame),
+            'products': rows, 'resource_estimate': {'estimated_peak_bytes': peak+record_allowance,
+                'record_allowance_bytes': record_allowance, 'retained_state_bytes': cost['retained_state_bytes']},
+            'coefficient_convention': 'original normalized MPS candidates; scalar products use candidate_gram_matrix',
+            'scope': 'Full ordered-word matrix elements on supplied variational candidates. Scalar deviations test only the selected probes in a resolved span; no ground-space completeness, general local-indistinguishability or phase certificate.'}
 
 
 class PurityFunctional(topo.PurityFunctional):

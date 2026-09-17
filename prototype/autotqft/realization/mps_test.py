@@ -823,8 +823,14 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIn('dmrg_initialize_return', process.stdout)
         self.assertIn('dmrg_sweep', process.stdout)
         self.assertIn('Delta_E', process.stdout)
+        persisted = [json.loads(line.removeprefix('numerical-progress '))
+                     for line in process.stdout.splitlines() if line.startswith('numerical-progress ')
+                     and 'mps_persist_' in line]
+        self.assertEqual([event['phase'] for event in persisted], ['mps_persist_start', 'mps_persist_return'])
         output = reopen_numerical(self.root/'compute', doc, stage='computation')
         self.assertEqual(len(output['raw_arrays']), 1)
+        self.assertEqual(persisted[-1]['byte_count'],
+            (self.root/'compute/numerical/runs'/plan['plan']/'state.h5').stat().st_size)
         frame = mps.load_result(self.root/'compute/numerical/runs'/plan['plan']/'state.h5')
         self.assertTrue(np.isfinite(frame.energy))
         self.assertEqual(frame.diagnostics['initial_state'], 'retained_mps_copy')

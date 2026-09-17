@@ -314,8 +314,11 @@ def progress_event(event):
               'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
               'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
+              'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
+              'mps_gram_start', 'mps_gram_progress', 'mps_gram_return', 'mps_gram_failure',
               'mps_gate_start', 'mps_gate_return', 'mps_gate_failure'}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
@@ -327,7 +330,8 @@ def progress_event(event):
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
                  "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
-                 'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes', 'maximum_bond')
+                 'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
+                 'byte_count', 'maximum_bond')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -893,7 +897,7 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector. measure supports products, prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES and conditional modular_s/mapping_class, plus mps_comparison without qs. MES candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES and conditional modular_s/mapping_class, plus mps_comparison without qs. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
@@ -1617,7 +1621,7 @@ def measure(params, session):
 
 def _mps_measurement_request(params):
     common = {'plan', 'kind', 'memory_bytes', 'reason'}
-    selections = {'products': {'products'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
+    selections = {'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
                   'tee': {'regions', 'construction'},
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
@@ -1643,8 +1647,10 @@ def _mps_measurement_request(params):
         raise ValueError('Declare the selected MPS products or comparison state and tolerances.')
     if kind == 'ed_overlap' and not {'other_plan', 'qs'} <= set(params):
         raise ValueError('ED overlap needs the retained ED plan and its selected prefixes.')
-    if any('connected_split' in word for word in params.get('products', [])):
-        raise ValueError('MPS products currently expose ordered expectations; request the factors separately for a connected contrast.')
+    if any('connected_split' in word for word in params.get('products', [])) and 'candidate_plans' not in params:
+        raise ValueError('Select candidate_plans for a connected MPS contrast, or request the factors separately.')
+    if kind == 'products' and 'tolerance' in params and 'candidate_plans' not in params:
+        raise ValueError('The product tolerance qualifies an explicitly selected MPS candidate span.')
     if params.get('other_plan') == params['plan']:
         raise ValueError('Compare two distinct finite trials.')
 
@@ -1696,7 +1702,8 @@ def _mps_contractions(params, session):
     if estimate['estimated_peak_bytes'] <= budget:
         try:
             results = [retained_mps(session, key, budget) for key in keys]
-            if kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params:
+            if (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
+                    or kind == 'products' and 'candidate_plans' in params):
                 measured = _mps_topology(params, session, results, sources, budget-overhead)
                 estimate['contractions'] = [measured['resource_estimate']]
                 estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
@@ -1761,6 +1768,9 @@ def _mps_topology(params, session, results, sources, budget):
         raise ValueError('A modular/cycle interpretation requires a two-dimensional periodic geometry.')
     if kind == 'entanglement':
         return native.entanglement(results[0], regions=params['regions'], **common)
+    if kind == 'products':
+        return native.product_diagnostics(results, products=params['products'],
+            tolerance=params.get('tolerance', 1e-8), **common)
     if kind == 'tee':
         return native.tee(results[0], regions=params['regions'], construction=params['construction'], **common)
     if kind == 'mes':

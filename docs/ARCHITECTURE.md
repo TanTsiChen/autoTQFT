@@ -221,6 +221,10 @@ It preserves physical chain/JW order, explicit additive/parity sectors,
 retained-state refinement and local/string/prefix-entropy measurements.
 `mps_observables` owns physical-region rearrangement, Schmidt entropy,
 candidate-MPS cross contractions and explicit permutation/local-gate actions.
+Candidate local/string products use native `mps.operator_matrix` environments;
+the actual Gram metric controls span averages and basis-independent scalar
+contrasts. Dependent candidates retain their raw matrix elements without a
+silently reduced or invented ensemble.
 It reuses `topological_observables` for entropy subtraction, SciPy MES search
 and conditional modular interpretation. It constructs no full ket and owns
 no DMRG candidate-discovery or phase-classification policy.
@@ -230,7 +234,9 @@ resource planning, public plan/run/measure, retained-state history/refinement
 and C's prepared computation closure are connected and qualified. Actual
 C lifecycle and selected cost-aware ED/DMRG research choices have separate
 receiving evidence; method-side tests do not establish broader autonomous
-reliability or qualify research decisions using the newer MPS measurements.
+reliability. The [candidate-space receiving](reports/numerical-mps-candidate-research-2026-09-16.md)
+separately checks one actual role's candidate completion, MES and physical-action
+decisions; it does not qualify general MPS research or thermodynamic inference.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. The

@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **548 executable files /248,363 lines**:
-165 live-core /62,974, 382 claim-scoped /185,272 and one historical /117.
+The last qualified source has **548 executable files /248,346 lines**:
+165 live-core /62,974, 382 claim-scoped /185,255 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -135,6 +135,17 @@ and timings. The maintained capabilities are:
   the proved full-kernel upper bound, otherwise complete rational elimination.
   The slower rank-nine Python cutover and more complex dual-splitting variant
   remain rejected. Kernel improvements do not imply complete-path speedups.
+- Finite selected partitions share one full equivalence-graph calculation.
+  A path through later-ordered members no longer causes an unnecessary C7
+  request. All 729 four-subject graph controls pass; 33 additional consistent
+  graphs complete from their supplied proofs, while all 118 previously
+  completed partition bytes agree. A full native three-parent control uses
+  two pair executions instead of three and preserves the same selected class;
+  the extra old call costs 41.370 seconds, not a general speedup estimate.
+  Original Z5 theorem archives and full native/adverse controls remain valid.
+  This removes 17 net executable lines, not a whole execution layer; the
+  complete generic cohort/attempt/resume and historical-reader contraction
+  remains open. G0/G1 passes on the frozen candidate.
 - Direct scalar, R-count and C8 work retains native diagnostics without debug
   mode. Witness, atlas, quotient and character-lattice callbacks expose actual
   phases; throwing observers preserve scientific results. Some opaque inner

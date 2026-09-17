@@ -2003,3 +2003,77 @@ The qualified census is **548 /248,363** (165 live /62,974; 382 claim-scoped
 /185,272; one historical /117). Full P1-A/P1-R and the separate receiving
 obligations remain open. Next return to whole execution/result ownership;
 do not substitute a sequence of small parser controls for repository contraction.
+
+## Complete equivalence-graph planning and partition checking
+
+Baseline `410c1d1f`; frozen `before` and `after-01` in
+`WORK/theory-partition-graph-vSu2vV8G`. The category-v2 owner still supplies
+the current finite selected partition and matrix/theorem archive APIs; absence
+of ordinary imports does not make this claim-selected scientific owner dead.
+The review instead found duplicated graph algorithms and an avoidable pair
+request: supplied proofs A~C and B~C did not stop the old planner requesting
+A~B when C followed both subjects in canonical order.
+
+One shared graph calculation now checks every supplied edge, rejects distinct
+endpoints inside an equivalence component, and selects a deterministic spanning
+forest. The planner processes whole components and still requires explicit
+distinctness between their canonical anchors. The partition checker compares
+the claimed classes with the complete proof components. Full member accounting,
+stable-identity collision/consistency checks, terminal pair assurance, positive
+parent joins and actual archive validation remain. This uses the transitivity
+already permitted by ADR 0041; it introduces no scientific profile, schema,
+stable matrix identity, domain-coverage claim or current-source lock.
+
+All 729 three-state graphs on four selected subjects are checked against a
+separate exhaustive path-closure oracle and the prior BFS partition checker.
+Both versions reject all 259 contradictory graphs. Of 470 consistent graphs,
+the old planner completes 118 and the new one completes 151 without another
+pair request. Every old completed partition remains byte-identical, and the
+old checker validates every newly completed partition. Input permutation,
+nonterminal/out-of-scope evidence and later-vertex contradiction controls remain.
+For a partial plan, `processed_member_count` means the number of returned
+component members, not a prefix length; it is not coverage or an ETA.
+
+The complete native control uses three copies of the existing A4 near-group
+fusion presentation with different display labels. Each complete N/F parent
+is exactly verified. After the two supplied terminal C7 proofs, the new planner
+archives the three-member single class; the old planner actually executes its
+extra requested pair and then archives the same class. Both archives contain
+two spanning proofs and reopen through both readers without algebra. All three
+produced pair records remain available. The unnecessary third pair execution
+and replay costs **41.370 seconds** in this control; the first two cost
+42.950 and 40.954 seconds. These timings include native launch and replay;
+they are not a general C7 speedup, novel category or model-usefulness result.
+All 84 complete parent files /2,298,555 bytes remain unchanged.
+
+Both readers also reopen the original ten-parent, three-class Z5 theorem
+archive with subprocesses and fresh verification/source construction forbidden:
+83 artifacts, 84 physical files /2,645,833 bytes, unchanged partition and scope.
+No completed database is reminted. Native pair execution and persisted replay
+are not independent mathematical implementations; the graph oracle/BFS checks
+are separate from category validity assurance.
+
+The first launch selected the wrong depot because local environment setup ran
+inside the frozen copy; setup now runs from its owning worktree before selecting
+the frozen source. The second launch completes all mathematics and old/new
+archive reads but fails to serialize floating diagnostic timings as exact JSON.
+Read-only recovery formats those timings as strings and reopens the completed
+archives, without repeating native mathematics. Both failure logs remain.
+Existing complete native partition/adverse controls pass in **115.09 seconds**,
+peak RSS **2,006,286,336 bytes**. Ordinary G0/G1 passes in **345.75 seconds**,
+peak RSS **2,700,427,264 bytes**. Both have zero swaps. The terminal
+`qualification-03.log` also records the read-only recovery of 92 completed
+old/new archive files /1,827,888 bytes. Both changed executable sources match
+the frozen candidate; its completed worker and passive watcher are closed.
+
+Python retains the finite graph/control owner; no native category kernel is
+migrated or duplicated. Removing the two old graph implementations and adding
+the regression cases gives a **17-line net reduction**, no file retirement:
+**548 executable files /248,346 lines** (165 live /62,974; 382 claim-scoped
+/185,255; one historical /117). This corrects a real mathematical scheduling
+defect but is not material whole-repository contraction. The next complete
+execution unit must review the bounded-cohort executor together with its
+attempt/normal-return, conservative whole-ring resume and historical-result
+consumers; deleting only the cohort wrapper would break those dependencies.
+The full P1-A/P1-R goals, generic enumeration, independent external claims and
+separate receiving obligations remain open. No remote publication occurs.

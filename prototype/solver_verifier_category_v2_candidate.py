@@ -627,18 +627,50 @@ def loads_selected_scope(raw):
     return _loads(raw, validate_selected_scope)
 
 
+def _partition_graph(subject_keys, edges):
+    """Exact equivalence components, a spanning forest and distinct edges."""
+    parent = {key: key for key in subject_keys}
+
+    def find(key):
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    forest, distinct = [], set()
+    for left, right, disposition in sorted(edges):
+        if left not in parent or right not in parent:
+            raise CategoryV2CandidateRejected("partition proof names a subject outside the selected scope")
+        if disposition == "EQUIVALENT":
+            roots = find(left), find(right)
+            if roots[0] != roots[1]:
+                parent[max(roots)] = min(roots)
+                forest.append((left, right))
+        elif disposition == "DISTINCT":
+            distinct.add((left, right))
+        else:
+            raise CategoryV2CandidateRejected("partition requires terminal pairs")
+    if any(find(left) == find(right) for left, right in distinct):
+        raise CategoryV2CandidateRejected("terminal distinctness contradicts the equivalence closure")
+    groups = {}
+    for key in sorted(parent):
+        groups.setdefault(find(key), []).append(key)
+    return tuple(tuple(groups[key]) for key in sorted(groups)), forest, distinct
+
+
 def plan_selected_partition(subjects, pair_dispositions):
     """Request one missing exact pair, or build a finite selected partition.
 
-    Process canonical subject order, joining through the first available
-    equivalence edge; otherwise require distinctness from every class anchor.
+    Use all supplied equivalence paths, then require distinctness between
+    component anchors. Process whole components in canonical anchor order;
+    processed_member_count counts their members, not a subject-order prefix.
     The caller owns the complete selected denominator and qualified pair
     evidence. This planner runs no kernel and grants no additional authority.
     """
     scope = build_selected_scope(tuple(subjects))
     members = scope["canonical_identity"]["payload"]["members"]
     by_key = {member["subject_key"]: member for member in members}
-    pairs, equivalent, predecessors = {}, set(), {}
+    pairs = {}
     for pair in pair_dispositions:
         validate_pair_disposition(pair)
         key = _pair_endpoints(pair)
@@ -648,38 +680,25 @@ def plan_selected_partition(subjects, pair_dispositions):
         if key in pairs:
             raise CategoryV2CandidateRejected("partition plan repeats a pair")
         pairs[key] = pair
-        if disposition == "EQUIVALENT":
-            equivalent.add(key)
-            predecessors.setdefault(key[1], []).append(key[0])
     _validate_pair_subject_scope_binding(scope, pairs.values())
+    components, forest, distinct = _partition_graph(by_key, (
+        (*key, pair["canonical_identity"]["payload"]["disposition"])
+        for key, pair in pairs.items()))
+    class_forest = {group[0]: [] for group in components}
+    anchor = {key: group[0] for group in components for key in group}
+    for edge in forest:
+        class_forest[anchor[edge[0]]].append(edge)
+    classes, required = [], []
 
-    # Check the entire supplied graph, including edges beyond the next request.
-    parent = {key: key for key in by_key}
-
-    def find(key):
-        while parent[key] != key:
-            parent[key] = parent[parent[key]]
-            key = parent[key]
-        return key
-
-    for left, right in equivalent:
-        left, right = find(left), find(right)
-        parent[max(left, right)] = min(left, right)
-    for left, right in pairs.keys() - equivalent:
-        if find(left) == find(right):
-            raise CategoryV2CandidateRejected(
-                "terminal distinctness contradicts the equivalence closure")
-
-    classes, required, class_index = [], [], {}
-
-    def result(processed, next_pair=None):
+    def result(next_pair=None):
         class_keys = tuple(tuple(group) for group in classes)
+        required.sort(key=lambda edge: (edge[1], edge[0]))
         required_pairs = tuple(pairs[key] for key in required)
         return {
             "status": "COMPLETE" if next_pair is None else "PAIR_REQUIRED",
             "selected_scope": scope,
             "selected_member_count": len(members),
-            "processed_member_count": processed,
+            "processed_member_count": sum(map(len, classes)),
             "classes": class_keys,
             "required_pair_keys": tuple(required),
             "required_pair_dispositions": required_pairs,
@@ -698,28 +717,15 @@ def plan_selected_partition(subjects, pair_dispositions):
             "product_authority": False,
         }
 
-    # Classes remain equivalence-connected; distinct anchor edges separate
-    # every two classes. The full-graph check above therefore also excludes
-    # contradictions within/across assigned classes. Index the supplied sparse
-    # edges once instead of scanning all earlier members for every new member.
-    # Canonical endpoint order makes every predecessor already assigned here.
-    for ordinal, key in enumerate(by_key):
-        prior = min(predecessors.get(key, ()), default=None)
-        if prior is not None:
-            index = class_index[prior]
-            classes[index].append(key)
-            class_index[key] = index
-            required.append((prior, key))
-            continue
-        anchor_edges = [(group[0], key) for group in classes]
+    for group in components:
+        anchor_edges = [(prior[0], group[0]) for prior in classes]
         for edge in anchor_edges:
-            if edge not in pairs:
-                # Do not retain tentative distinct edges for an unassigned member.
-                return result(ordinal, tuple(by_key[value] for value in edge))
+            if edge not in distinct:
+                return result(tuple(by_key[value] for value in edge))
         required.extend(anchor_edges)
-        class_index[key] = len(classes)
-        classes.append([key])
-    return result(len(members))
+        required.extend(class_forest[group[0]])
+        classes.append(group)
+    return result()
 
 
 def _pair_endpoints(pair):
@@ -762,49 +768,16 @@ def _validate_partition_semantics(scope, classes, proofs):
             set(flattened) != set(scope_members)):
         raise CategoryV2CandidateRejected(
             "partition does not cover each selected-scope member exactly once")
-    class_by_member = {}
+    components, _forest, distinct_edges = _partition_graph(scope_members, (
+        (proof["left_subject_key"], proof["right_subject_key"], proof["disposition"])
+        for proof in proofs))
+    if tuple(tuple(row["member_subject_keys"]) for row in classes) != components:
+        raise CategoryV2CandidateRejected("partition classes differ from their spanning equivalence proofs")
+    stable_class = {}
     for index, row in enumerate(classes):
         members = row["member_subject_keys"]
         if not members or row["anchor_subject_key"] != members[0]:
-            raise CategoryV2CandidateRejected(
-                "partition class lacks its canonical member anchor")
-        for key in members:
-            class_by_member[key] = index
-
-    adjacency = {key: set() for key in scope_members}
-    distinct_edges = set()
-    for proof in proofs:
-        left = proof["left_subject_key"]
-        right = proof["right_subject_key"]
-        if left not in scope_members or right not in scope_members:
-            raise CategoryV2CandidateRejected(
-                "partition proof names a subject outside the selected scope")
-        if proof["disposition"] == "INDETERMINATE":
-            raise CategoryV2CandidateRejected(
-                "partition retained an indeterminate pair")
-        if proof["disposition"] == "EQUIVALENT":
-            if class_by_member[left] != class_by_member[right]:
-                raise CategoryV2CandidateRejected(
-                    "equivalence proof crosses partition classes")
-            adjacency[left].add(right)
-            adjacency[right].add(left)
-        elif proof["disposition"] == "DISTINCT":
-            if class_by_member[left] == class_by_member[right]:
-                raise CategoryV2CandidateRejected(
-                    "distinctness proof lies inside one partition class")
-            distinct_edges.add(tuple(sorted((left, right))))
-
-    for row in classes:
-        members = set(row["member_subject_keys"])
-        seen, stack = set(), [row["anchor_subject_key"]]
-        while stack:
-            key = stack.pop()
-            if key not in seen:
-                seen.add(key)
-                stack.extend(adjacency[key] - seen)
-        if seen != members:
-            raise CategoryV2CandidateRejected(
-                "partition class lacks a spanning equivalence proof")
+            raise CategoryV2CandidateRejected("partition class lacks its canonical member anchor")
         stable_ids = {
             scope_members[key]["category_identity"]["id"]
             for key in members
@@ -812,6 +785,9 @@ def _validate_partition_semantics(scope, classes, proofs):
         if len(stable_ids) > 1:
             raise CategoryV2CandidateRejected(
                 "partition class contradicts stable candidate identities")
+        for identity in stable_ids:
+            if stable_class.setdefault(identity, index) != index:
+                raise CategoryV2CandidateRejected("equal stable candidate identities were split across classes")
 
     for left_index, left_class in enumerate(classes):
         for right_class in classes[left_index + 1:]:
@@ -821,16 +797,6 @@ def _validate_partition_semantics(scope, classes, proofs):
             if anchors not in distinct_edges:
                 raise CategoryV2CandidateRejected(
                     "partition lacks exact distinctness between class anchors")
-    stable_class = {}
-    for index, row in enumerate(classes):
-        for key in row["member_subject_keys"]:
-            category_identity = scope_members[key]["category_identity"]
-            if category_identity is None:
-                continue
-            prior = stable_class.setdefault(category_identity["id"], index)
-            if prior != index:
-                raise CategoryV2CandidateRejected(
-                    "equal stable candidate identities were split across classes")
 
 
 def _validate_pair_subject_scope_binding(scope, pairs):

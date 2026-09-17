@@ -139,6 +139,23 @@ def _exercise_partition_planner():
     assert plan["status"] == "COMPLETE" and len(plan["classes"]) == 1
     assert plan["required_pair_dispositions"] == tuple(chain[i] for i in (0, 1, 3))
     assert V2.plan_selected_partition(reversed(subjects[:4]), chain) == plan
+    # An equivalence path through a later subject already proves the missing
+    # early pair. Never launch another C7 call merely because of subject order.
+    bridge = [pair(0, 2, "EQUIVALENT"), pair(1, 2, "EQUIVALENT")]
+    plan = V2.plan_selected_partition(subjects[:3], bridge)
+    assert plan["status"] == "COMPLETE" and plan["next_pair"] is None
+    assert plan["classes"] == (tuple(s["subject_key"] for s in subjects[:3]),)
+    assert plan["required_pair_dispositions"] == tuple(bridge)
+    assert V2.validate_partition_with_dependencies(
+        plan["partition"], plan["selected_scope"], bridge) == plan["partition"]
+    assert V2.plan_selected_partition(reversed(subjects[:3]), reversed(bridge)) == plan
+    rejects(lambda: V2.plan_selected_partition(subjects[:3],
+        [*bridge, pair(0, 1, "DISTINCT")]), "distinct pair contradicts later-vertex path")
+    pending = V2.plan_selected_partition(subjects[:5],
+        [pair(0, 4, "EQUIVALENT"), pair(2, 4, "EQUIVALENT")])
+    assert pending["next_pair"] == (subjects[0], subjects[1])
+    assert pending["processed_member_count"] == 3  # Whole component, not prefix.
+    assert pending["partition"] is None
 
 
 def main():

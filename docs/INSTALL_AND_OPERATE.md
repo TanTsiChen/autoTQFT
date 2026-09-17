@@ -490,7 +490,12 @@ for ordinary retained complete parent proofs.
 Supply the full declared parent selection to
 `solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
 It returns one `next_pair` or a terminal selected `partition`; only qualified
-terminal pair dispositions are inputs. A caller-selected family is not proof
+terminal pair dispositions are inputs. All supplied equivalence paths contribute,
+including paths through later-ordered members; connected members do not need
+another C7 comparison. Partial plans process whole components, so
+`processed_member_count` counts the returned class members, not a prefix of
+subject order. Full contradiction checks and exact distinctness between class
+anchors remain mandatory. A caller-selected family is not proof
 of an external inventory or entire mathematical domain. The dedicated Z5
 planner remains retired, without an alias.
 

@@ -414,18 +414,30 @@ class JobsTest(unittest.TestCase):
         worker = self.worker("budget-run", task, receipt)
         plan = worker.dispatch("numerical-study.plan", {"reason": "Preflight with the connected job allocation."})
         estimate = plan["resource_estimate"]["estimated_peak_bytes"]
+        whole = plan['execution_resource_estimate']['estimated_peak_bytes']
         self.assertGreater(estimate, 1)
-        self.assertLess(estimate, 256*MIB)
+        self.assertGreater(whole, estimate)
+        self.assertLess(whole, 256*MIB)
         with self.assertRaises(WorkerRefused):
-            worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": estimate-1})
+            worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": estimate})
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
-        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"]})
+        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": whole})
         self.job_ids.append(launched["job"])
         self.done(launched["job"])
         observed = worker.dispatch("numerical-study.inspect", {"plan": plan["plan"]})
         self.assertFalse(observed["last_observation"]["budget_exceeded"]["memory_bytes"])
         worker.dispatch("numerical-study.collect", {"plan": plan["plan"]})
         self.assertEqual(self.finish(worker)["attempts"], [{"plan": plan["plan"], "status": "computed"}])
+
+    def test_job_cost_retains_method_scope_and_accounts_for_supplied_history(self):
+        request = {'resource_estimate': {'estimated_peak_bytes': 350*MIB}}
+        original = deepcopy(request)
+        ordinary = jobs.execution_estimate(request, {'model.json': b'{}'})
+        history = jobs.execution_estimate(request, {'model.json': b'{}', 'history.json': b' '*MIB})
+        self.assertGreater(history['estimated_peak_bytes'], ordinary['estimated_peak_bytes']+MIB)
+        self.assertEqual(history['method_peak_bytes'], ordinary['method_peak_bytes'])
+        self.assertEqual(request, original)
+        self.assertIsNone(jobs.execution_estimate({'availability': 'unsupported'}, {'model.json': b'{}'}))
 
     def test_preflight_refusal_can_be_frozen_as_a_nonresult(self):
         task, receipt, job = self.prepare(policy={**POLICY, "max_dimension": 1})

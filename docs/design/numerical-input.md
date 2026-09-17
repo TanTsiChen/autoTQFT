@@ -154,6 +154,16 @@ caches, live Krylov/returned vectors and subsequent state/observable storage.
 The [numerical research contract](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
 owns the explicit-H and low-energy-window requirements.
 
+Connected plans distinguish the method's `resource_estimate` from the
+`execution_resource_estimate` for one complete C job. The latter includes the
+separate driver and supplied text-context allowance, and is the estimate to
+compare with C's process-group peak and grant. Native binary state inputs stay
+within method accounting. The separate research agent is outside that job.
+These explicit planning margins do not create runtime termination thresholds;
+historical plans keep their original cost scope. The
+[native/job cost qualification](../reports/numerical-native-job-cost-2026-09-17.md)
+records the observed underestimate, correction and representative real jobs.
+
 For a later DMRG consumer, estimate local dimensions, actual MPS/MPO structure,
 verified block sparsity, environments, local solves and measurements. Begin
 with an affordable bond-dimension schedule and increase it using measured cost

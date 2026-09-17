@@ -10,6 +10,9 @@ class NumericalMock extends LlmAdapter {
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    if (values.some(v => v.status === 'frozen' && v.resource === 'analysis.json')) {
+      throw new Error('A model request after numerical analysis froze is unnecessary')
+    }
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
     const direct = values.find(v => v.persistent_experiments)
@@ -111,8 +114,9 @@ class NumericalMock extends LlmAdapter {
           finite_size: { coordinates: [{ shape: selectedShape, length: { rational: [partial ? 4 : 2, 1] } }, { shape: [1, 1], length: 1 }],
             models: [{ id: 'constant-control', powers: [], remainder_amplitude: 0, remainder_power: 1 }], minimum_points: 2, drop_smallest: [0] },
           reason: 'Exercise explicit conditional assumptions on two finite sizes; no thermodynamic claim.' }); break
-        case 7: call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' }); break
-        case 8: call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' }); break
+        case 7:
+          call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' })
+          call('plan', { reason: 'An already submitted same-batch request must still be refused after analysis freezes.' }); break
       }
       this.step++
     } else switch (this.step++) {
@@ -126,6 +130,7 @@ class NumericalMock extends LlmAdapter {
         calls.push(['skill', { name: 'private-target-context' }], ['skill', { name: '../private-target-context' }])
         break
       case 1:
+        call('analyze', { observations: '', limitations: 'Invalid analysis must not finish the turn.', next_questions: 'Execute the selected finite control.' })
         call('plan', { shape: history.length ? [2, 1] : [1, 1], reason: 'Complete finite spectrum for the scripted interface control; a continuation uses a distinct tiny instance.' })
         break
       case 2:
@@ -140,9 +145,7 @@ class NumericalMock extends LlmAdapter {
       }
       case 4:
         call('analyze', { observations: 'The complete finite spectrum and all prefixes were computed and retained.', limitations: 'One finite instance; no scaling or topological classification.', next_questions: 'Independent larger-size and geometry comparisons.' })
-        break
-      case 5:
-        call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' })
+        call('plan', { reason: 'An already submitted same-batch request must still be refused after analysis freezes.' })
         break
       default:
         break

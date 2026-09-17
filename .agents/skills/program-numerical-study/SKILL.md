@@ -182,6 +182,10 @@ An explicitly conflicting `low_energy.memory_bytes` is refused. Use the frozen
 estimate and solver ceiling to choose a compatible `submit` grant; the study's
 maximum need not be reserved for every experiment. C still owns job admission
 and observation. Memory estimates are not runtime kill thresholds.
+Connected plans also report `execution_resource_estimate`, which adds the
+separate C driver and supplied text-context allowance to the method's
+`resource_estimate`. Use the complete job estimate for its grant and observed
+job peak; the research agent's own process is outside that job.
 
 For a convergence study, `plan.quality_tolerance` can request a stricter
 positive threshold than the study requirement. It applies to that experiment's

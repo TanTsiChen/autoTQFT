@@ -1202,6 +1202,11 @@ def _plan_instance(params, session):
             record['availability'] = 'dimension_budget_exceeded'
         if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
+    if session.executor is not None:
+        from autotqft.realization.numerical_jobs import execution_estimate
+        estimate = execution_estimate(record, session.executor['inputs'])
+        if estimate is not None:
+            record['execution_resource_estimate'] = estimate
     session.store(model_ref["resource"], encoded(document))
     ref = session.store("plans/" + key + "/request.json", encoded(record))
     session.plans[key] = (document, record)

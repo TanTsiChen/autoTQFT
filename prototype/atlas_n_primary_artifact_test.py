@@ -7,7 +7,6 @@ import jsonschema
 
 import atlas_n_primary_artifact as N
 from autotqft.evidence import exact_json as CI
-import identity_domain_registry as IDENTITIES
 
 
 def rejects(action, label):
@@ -136,11 +135,6 @@ def assert_decoding_boundary(owner, raw, decoding):
 
 
 def main():
-    registry = IDENTITIES.open_default_current_identity_registry()
-    assert registry.document["activation"] == "proposal-only"
-    assert registry.entry_count == 125
-    assert registry.product_authority is False
-    assert registry.release_authority is False
     dense_raw = _raw(_dense_fibonacci())
     sparse_raw = _raw(_sparse_fibonacci())
     dense = N.decode_n_blob(dense_raw)

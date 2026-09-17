@@ -18,7 +18,7 @@ import atlas_n_primary_artifact as N_ARTIFACT
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as EXACT
 import db_schema as DBS
-import identity_domain_registry as IDENTITIES
+from autotqft.identity import domains as IDENTITIES
 
 
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(

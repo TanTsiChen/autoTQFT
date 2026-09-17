@@ -28,7 +28,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
-import identity_domain_registry as IDENTITIES
+from autotqft.identity import domains as IDENTITIES
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 import solver_verifier_equivalence_executor as PAIR

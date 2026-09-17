@@ -15,7 +15,6 @@ import atlas_n_primary_artifact as N
 import atlas_n_primary_artifact_test as N_TEST
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import identity_domain_registry as IDENTITIES
 
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(
@@ -308,17 +307,6 @@ def assert_coordinate_universe():
 
 def check_f():
     assert_coordinate_universe()
-    registry = IDENTITIES.open_default_current_identity_registry()
-    assert registry.document["activation"] == "proposal-only"
-    assert registry.entry_count == 125
-    assert registry.product_authority is False
-    assert registry.release_authority is False
-    changed_identity_registry = registry.document
-    changed_identity_registry["entries"][0]["namespace"] = "PB"
-    rejects(
-        lambda: IDENTITIES.loads_current_identity_registry(
-            IDENTITIES.registry_file_bytes(changed_identity_registry)),
-        "registered F identity entry semantics were mutable")
     z2_parent, z2_parent_proposition = _pointed_n(2)
     compact_document = _compact_blob(
         z2_parent, _pointed_entries(2, lambda _a, _b, _c: _rat(1)))
@@ -712,18 +700,6 @@ def _a4_gauged_exact_spec():
             return DBS.validate_spec_v3(json.load(handle))
 
 def check_r():
-    identity_registry = IDENTITIES.open_default_current_identity_registry()
-    assert identity_registry.document["activation"] == "proposal-only"
-    assert identity_registry.entry_count == 125
-    assert identity_registry.product_authority is False
-    assert identity_registry.release_authority is False
-    changed_identity_registry = identity_registry.document
-    changed_identity_registry["entries"][0]["namespace"] = "PB"
-    _r_rejects(
-        lambda: IDENTITIES.loads_current_identity_registry(
-            IDENTITIES.registry_file_bytes(changed_identity_registry)),
-        "registered R identity entry semantics were mutable")
-
     # The semion supplies a non-rational exact R root.  Dense and strict-unit
     # encodings are physically distinct but decode to the same complete
     # logical function and therefore the same local proposition.

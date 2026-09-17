@@ -1033,7 +1033,7 @@
         "prototype/autotqft/identity/lattice.py",
         "prototype/autotqft/evidence/exact_json_test.py",
         "prototype/autotqft/evidence/files.py",
-        "prototype/identity_domain_registry.py",
+        "prototype/autotqft/identity/domains.py",
         "prototype/identity_domain_registry_proposal.json",
         "prototype/identity_domain_registry_test.py",
         "prototype/scalar_refinement_artifact.py",
@@ -1086,8 +1086,8 @@
           "token": "def compare_identity_for_write("
         },
         {
-          "path": "prototype/identity_domain_registry.py",
-          "token": "def validate_registry_binding(document, expected_sha256):"
+          "path": "prototype/autotqft/identity/domains.py",
+          "token": "class ValidatedCurrentIdentityRegistry:"
         },
         {
           "path": "prototype/identity_domain_registry_proposal.json",

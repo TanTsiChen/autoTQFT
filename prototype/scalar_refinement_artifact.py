@@ -19,7 +19,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import identity_domain_registry as IDR
+from autotqft.identity import domains as IDR
 
 
 ARTIFACT_SCHEMA = "scalar-refinement-bundle@proposal-v1"
@@ -39,10 +39,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(
     HERE, "schemas",
     "scalar_refinement_bundle_proposal_v1.schema.json")
-REGISTRY = IDR.load_registry(
-    IDR.proposal_registry_path(),
-    expected_sha256=IDENTITY_DOMAIN_REGISTRY_SHA256,
-    require_released=False)
+# The current table preserves every original refinement domain exactly.
+# The recorded bundle binding above remains the original native contract.
+REGISTRY = IDR.open_default_current_identity_registry()
 
 FUSION_PARENT_PROFILE = {
     "object_kind": "categorical_spine",
@@ -96,13 +95,7 @@ def _schema():
 
 
 def _registered(identity, profile):
-    IDR.validate_registered_identity(
-        REGISTRY,
-        profile,
-        identity,
-        expected_registry_sha256=
-            IDENTITY_DOMAIN_REGISTRY_SHA256)
-    return identity
+    return REGISTRY.validate_identity(profile, identity)
 
 
 def _reference(reference):

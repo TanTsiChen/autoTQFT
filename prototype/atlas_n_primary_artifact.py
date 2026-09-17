@@ -21,7 +21,7 @@ import jsonschema
 
 import atlas_n_based_ring_independent as INDEPENDENT
 from autotqft.evidence import exact_json as CI
-import identity_domain_registry as IDENTITIES
+from autotqft.identity import domains as IDENTITIES
 from autotqft.verification import based_ring as ORDINARY
 
 

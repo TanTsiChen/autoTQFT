@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import functools
-import hashlib
 from itertools import product
-from pathlib import Path
 import re
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import domains as IDR
 
 
 SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
@@ -17,66 +16,29 @@ BASED_RING_CANONICALIZATION = "unit-duality-layout-lexmin@v1"
 IDENTITY_DOMAIN_REGISTRY_SHA256 = (
     "59630fd7729056299c6cf48e0031178b"
     "5c5a1212344720b841e708db63d67439")
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_REGISTRY_PATH = _PROTOTYPE / "identity_domain_registry_proposal.json"
+# The fixed current table includes these original domains unchanged. Retain
+# the original binding above for persisted native scalar artifact contracts.
+_IDENTITIES = IDR.open_default_current_identity_registry()
 _SPINE_RULESETS = {
     "NOCAT": "autotqft-rules@0.2",
     "F": "equivalence@v1",
     "R": "equivalence@v1-joint-fr-gauge@2",
 }
-_BASED_RING_PROFILE = (
-    "based_ring", BASED_RING_KEY_SCHEMA, BASED_RING_CANONICALIZATION)
+_BASED_RING_PROFILE = {
+    "object_kind": "based_ring",
+    "identity_profile": BASED_RING_KEY_SCHEMA,
+    "equivalence_ruleset": BASED_RING_CANONICALIZATION,
+}
 _SPINE_PROFILES = {
-    level: ("categorical_spine", SPINE_KEY_SCHEMA, ruleset)
+    level: {
+        "object_kind": "categorical_spine",
+        "identity_profile": SPINE_KEY_SCHEMA,
+        "equivalence_ruleset": ruleset,
+    }
     for level, ruleset in _SPINE_RULESETS.items()
 }
 _SPINE_ID = re.compile(r"^SP2-sha256-[0-9a-f]{64}$")
 _BASED_RING_ID = re.compile(r"^BR2-sha256-[0-9a-f]{64}$")
-
-
-@functools.lru_cache(maxsize=1)
-def _registry():
-    raw = _REGISTRY_PATH.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != IDENTITY_DOMAIN_REGISTRY_SHA256:
-        raise ValueError("identity-domain registry differs from its bound bytes")
-    document = CI.loads_exact_json(raw.decode("utf-8"))
-    if (
-            raw != CI.canonical_bytes(document) + b"\n" or
-            document.get("schema") != "identity-domain-registry@v1" or
-            document.get("activation") != "proposal-only" or
-            not isinstance(document.get("entries"), list)):
-        raise ValueError("identity-domain registry contract changed")
-    return document
-
-
-def _entry(profile):
-    object_kind, identity_profile, ruleset = profile
-    matches = [
-        row for row in _registry()["entries"]
-        if (
-            row.get("object_kind") == object_kind and
-            row.get("identity_profile") == identity_profile and
-            row.get("equivalence_ruleset") == ruleset and
-            row.get("canonicalizer") == CI.CANONICALIZER and
-            row.get("digest_algorithm") == CI.DIGEST_ALGORITHM and
-            row.get("value_language") == "autotqft-exact-json-values@v1")
-    ]
-    if len(matches) != 1:
-        raise ValueError("identity profile does not resolve exactly once")
-    return matches[0]
-
-
-def _mint(profile, payload):
-    entry = _entry(profile)
-    return CI.mint_identity(entry["domain"], entry["namespace"], payload)
-
-
-def _validate_registered(identity, profile):
-    entry = _entry(profile)
-    CI.validate_identity(
-        identity, expected_domain=entry["domain"],
-        expected_namespace=entry["namespace"])
-    return identity
 
 
 def _canonical_signature(signature, field):
@@ -518,13 +480,13 @@ def canonical_based_ring(labels, unit, fusion_tensor):
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):
-    return _mint(
+    return _IDENTITIES.mint_identity(
         _BASED_RING_PROFILE,
         canonical_based_ring(labels, unit, fusion_tensor))
 
 
 def validate_based_ring_identity(identity):
-    _validate_registered(identity, _BASED_RING_PROFILE)
+    _IDENTITIES.validate_identity(_BASED_RING_PROFILE, identity)
     if not _BASED_RING_ID.fullmatch(identity["id"]):
         raise ValueError("based-ring identity does not use a full BR address")
     payload = identity["payload"]
@@ -567,7 +529,7 @@ def mint_spine_identity(
             "canonical_joint_fr_orbit_signature")
     elif canonical_joint_fr_orbit_signature is not None:
         raise ValueError("F identity cannot carry a joint F/R signature")
-    return _mint(_SPINE_PROFILES[level], payload)
+    return _IDENTITIES.mint_identity(_SPINE_PROFILES[level], payload)
 
 
 def validate_spine_identity(identity, expected_level=None):
@@ -580,7 +542,7 @@ def validate_spine_identity(identity, expected_level=None):
     level = payload["level"]
     if expected_level is not None and level != expected_level:
         raise ValueError("spine identity level mismatch")
-    _validate_registered(identity, _SPINE_PROFILES[level])
+    _IDENTITIES.validate_identity(_SPINE_PROFILES[level], identity)
     if not _SPINE_ID.fullmatch(identity["id"]):
         raise ValueError("spine identity does not use a full SP address")
     required = {
@@ -606,7 +568,7 @@ def validate_spine_identity(identity, expected_level=None):
 def expected_f_parent_identity(r_identity):
     validate_spine_identity(r_identity, expected_level="R")
     payload = r_identity["payload"]
-    return _mint(_SPINE_PROFILES["F"], {
+    return _IDENTITIES.mint_identity(_SPINE_PROFILES["F"], {
         "schema": SPINE_KEY_SCHEMA,
         "level": "F",
         "based_ring_identity": payload["based_ring_identity"],

@@ -39,12 +39,9 @@ def validated_copy(artifact):
 
 def remint_completeness(artifact):
     artifact["completeness_identity"] = (
-        SRA.IDR.mint_registered_identity(
-            SRA.REGISTRY,
+        SRA.REGISTRY.mint_identity(
             SRA.COMPLETENESS_PROFILE,
-            artifact["completeness_identity"]["payload"],
-            expected_registry_sha256=
-                SRA.IDENTITY_DOMAIN_REGISTRY_SHA256))
+            artifact["completeness_identity"]["payload"]))
 
 
 def main():

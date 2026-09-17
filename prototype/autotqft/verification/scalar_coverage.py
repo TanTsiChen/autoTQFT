@@ -76,7 +76,6 @@ class _ScalarCoverage:
         'prototype/jl/src/CoefficientFields.jl',
         'prototype/jl/src/SparsePoly.jl',
         'prototype/jl/src/Presolve.jl',
-        'prototype/jl/src/MSolveEngine.jl',
         'prototype/jl/src/Toric.jl',
         'prototype/jl/src/Solve.jl',
         'prototype/jl/src/Witness.jl',

@@ -37,7 +37,7 @@ Qualify dependency changes in an isolated environment before selecting it in
 this worktree's ignored local configuration; do not mutate another session's
 environment or completed scientific data.
 
-GAP, msolve, PARI/GP, LRAT tools, Lean, and a Julia sysimage are optional and
+GAP, PARI/GP, LRAT tools, Lean, and a Julia sysimage are optional and
 claim-scoped. Their absence is an unavailable capability, not a mathematical
 failure.
 
@@ -145,7 +145,6 @@ from source-blind search.
 Optional tool variables are documented in `.autotqft/env.local.example`:
 
 - `GAP_BIN`
-- `MSOLVE_BIN`
 - `PARI_GP_BIN`
 - `AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN`
 - `AUTOTQFT_LRAT_REFERENCE_CHECKER_BIN`

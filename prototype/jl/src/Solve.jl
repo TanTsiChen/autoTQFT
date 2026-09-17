@@ -16,11 +16,9 @@ module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "SparsePoly.jl"))
 include(joinpath(@__DIR__, "Presolve.jl"))
-include(joinpath(@__DIR__, "MSolveEngine.jl"))
 using .Verify
 import .Verify.SpecIO: canonical_json, emit_spec, emit_matrix_spec
 import .Verify: CoefficientFields
-import .MSolveEngine
 import .Presolve
 import Singular, Nemo, Hecke, JSON
 
@@ -460,7 +458,7 @@ function bubble_product(labels, unit, Nc, U, O)
     bub
 end
 
-# ---- msolve engine lane (UNTRUSTED alternative 0-dim solver; W1 knife candidate) ----
+# ---- exact reconstruction of structurally reduced solutions ----
 
 """evaluate an SPoly (original variable indexing) at a QQBar assignment Dict{Int,QQBar}.
 Negative exponents (Laurent trace expressions from the unit-monomial binomial rule)
@@ -2027,16 +2025,6 @@ function _localized_positive_context(
         :generator_normalization => generator_normalization)
 end
 
-"evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
-function _eval_coeffs_at(coeffs, tau)
-    acc = QQBAR(0); pw = QQBAR(1)
-    for c in coeffs
-        acc += QQBAR(Nemo.QQ(c isa String ? parse(Rational{BigInt}, c) : Rational{BigInt}(c)))* pw
-        pw *= tau
-    end
-    acc
-end
-
 """Exact distinct-assignment filter with expected linear lookup.
 
 Hashing is only an index: every occupied bucket is checked with exact QQBar tuple equality, so a
@@ -2053,60 +2041,6 @@ function _dedup_assignments(solutions, nvars::Int)
         push!(out, solution)
     end
     out
-end
-
-"""Exact solutions from msolve's rational parametrization: roots of w(t) in QQBar, then
-x_i = -v_i(tau)/(den_i * w'(tau)).  Returns Vector{Dict{Int,QQBarFieldElem}} or `nothing`
-(any surprise, a posdim report, an emptiness CLAIM -- an untrusted engine's "no solutions"
-is NEVER promoted to the EMPTY theorem)."""
-function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
-    r = MSolveEngine.solve_zero_dim(varnames, polys)
-    r.kind == :param || return nothing
-    n = length(varnames)
-    # msolve echoes the variables in ITS OWN order -- build the permutation back to the
-    # input positions.  Two legal shapes: (a) same SET as declared; (b) declared set
-    # plus ONE extra variable msolve appended for a GENERIC linear form parameter (the
-    # not-in-shape-position case, seen on the Ising reduced system: linform all-ones,
-    # every declared variable gets its own param entry).  Anything else bails.
-    perm = Union{Nothing,Int}[findfirst(==(v), varnames) for v in r.vars]
-    extras = findall(isnothing, perm)
-    j = 0                       # echoed index of the parameter variable (0 = none)
-    assign_tau = false          # does tau itself assign to a declared variable?
-    if isempty(extras) && length(perm) == n
-        if length(r.params) == n - 1
-            # parameter is one of the declared variables: linform must be a unit vector
-            nz = [i for (i, c) in enumerate(r.linform) if c != 0]
-            (length(nz) == 1 && r.linform[nz[1]] == 1) || return nothing
-            j = nz[1]; assign_tau = true
-        elseif length(r.params) != n
-            return nothing
-        end
-    elseif length(extras) == 1 && length(r.vars) == n + 1 && length(r.params) == n
-        j = extras[1]           # the appended generic-linform variable IS tau
-    else
-        return nothing
-    end
-    Ry, y = Nemo.polynomial_ring(QQBAR, "y")
-    wpoly = sum(_eval_coeffs_at([c], QQBAR(0)) * y^(k - 1) for (k, c) in enumerate(r.w))
-    sols = Dict{Int,Nemo.QQBarFieldElem}[]
-    for tau in Nemo.roots(wpoly)
-        wp_tau = _eval_coeffs_at(r.wp, tau)
-        iszero(wp_tau) && return nothing                   # non-squarefree surprise: bail
-        vals = Dict{Int,Nemo.QQBarFieldElem}()
-        pos = 0
-        for i in 1:length(r.vars)                          # i indexes the ECHOED order
-            if i == j
-                assign_tau && (vals[perm[i]] = tau)
-                continue
-            end
-            pos += 1
-            coeffs, den = r.params[pos]
-            vals[perm[i]] = -_eval_coeffs_at(coeffs, tau) /
-                            (QQBAR(Nemo.QQ(Rational{BigInt}(den))) * wp_tau)
-        end
-        push!(sols, vals)
-    end
-    _dedup_assignments(sols, n)
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -2306,6 +2240,10 @@ function solve_pentagon(labels, unit, Nc)
     end
     br = Verify.verify_based_ring(labels, unit, Nd01)
     br[1] == :PROVED || return PentagonInvalidRing(br[1], br[2])
+    engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular")
+    engine == "singular" || return _unresolved(
+        "unsupported pentagon engine; no fallback was executed";
+        evidence = Dict("stage" => "pentagon.config", "engine" => engine))
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return PentagonSolved(FTable[FTable()],
         Dict{String,Any}("engine" => "none", "method" => "trivial ring"))
@@ -2427,103 +2365,8 @@ function solve_pentagon(labels, unit, Nc)
         end
     end
     exact_gb_progress = _c4_exact_gb_progress_sink("pentagon")
-    # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
-    # proposer path -- solutions reconstructed exactly and individually checker-verified
-    # downstream like every proposal; STRICT (no silent Singular fallback, so benches
-    # measure the engine, not a blend); its emptiness/failure claims -> UNRESOLVED.
-    if get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular") == "msolve"
-        nvv = length(keys)
-        if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
-            # W1 structural-elimination knife (Presolve.jl): exact bijective variable
-            # elimination BEFORE the engine; solutions extend by reverse trace.
-            red, trace, inc, fin = _presolve_reduce(gens, nvv; units = _unit_keys(keys))
-            # survey mode: the wall-tail floor sweep needs ONLY the stats line --
-            # rendering a rank-6 reduced system writes ~270 MB and costs a minute,
-            # pure waste times 75 rings.
-            get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&
-                return _unresolved("presolve statistics-only mode";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "finished" => fin, "n_eliminated" => length(trace)))
-            # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
-            inc && return _unresolved("presolve contradiction flag has no replayed certificate";
-                evidence = Dict("engine" => "presolve", "presolve" => true,
-                                "finished" => fin, "n_eliminated" => length(trace)))
-            kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
-            raw0 = nothing
-            if isempty(kept)
-                raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
-            else
-                name = Dict(i => "y$j" for (j, i) in enumerate(kept))
-                println("presolve: rendering + handing off to msolve (vars=",
-                        length(kept), ", gens=", length(red), ")"); flush(stdout)
-                # probe decoupling: AUTOTQFT_MSOLVE_DRYRUN=<path> writes the exact
-                # msolve input file (same format as MSolveEngine.solve_zero_dim) and
-                # stops -- lets the engine stage run separately under an external
-                # memory watchdog after probe #5's whole process group died silently.
-                rendered = Vector{String}(undef, length(red))
-                for (k, p) in enumerate(red)
-                    rendered[k] = Presolve.sp_to_string(p, name)
-                    k % 20000 == 0 && (println("presolve: rendered ", k, "/",
-                                               length(red)); flush(stdout))
-                end
-                dry = get(ENV, "AUTOTQFT_MSOLVE_DRYRUN", "")
-                if dry != ""
-                    open(dry, "w") do fh
-                        write(fh, join(["y$j" for j in 1:length(kept)], ","), "\n0\n",
-                              join(rendered, ",\n"), "\n")
-                    end
-                    println("presolve: DRYRUN msolve input written (vars=",
-                            length(kept), ", gens=", length(red), ")"); flush(stdout)
-                    return _unresolved("msolve dry-run mode";
-                        evidence = Dict("engine" => "msolve", "presolve" => true,
-                                        "finished" => fin, "n_eliminated" => length(trace)))
-                end
-                r2 = _msolve_solutions(["y$j" for j in 1:length(kept)], rendered)
-                r2 === nothing && return _unresolved(
-                    "msolve did not provide a checkable zero-dimensional parametrization";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "finished" => fin, "n_eliminated" => length(trace)))
-                isempty(r2) && return _unresolved(
-                    "msolve reported no solutions without an independently replayable certificate";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "empty_candidate" => true))
-                raw0 = [Dict(kept[j] => sol[j] for j in 1:length(kept)) for sol in r2]
-            end
-            raw0 === nothing && return _unresolved("reduced system could not be extracted";
-                evidence = Dict("engine" => "msolve", "presolve" => true))
-            tables = _filter_m1_unit_tables(
-                _extend_by_trace(raw0, trace, keys, nvv), keys)
-            isempty(tables) && return _unresolved(
-                "all denominator-cleared candidates lie outside the all-M1-unit open set; " *
-                "localized emptiness unproved";
-                evidence = Dict("engine" => "msolve", "presolve" => true,
-                                "empty_candidate" => true))
-            return PentagonSolved(tables,
-                Dict{String,Any}("engine" => "msolve", "presolve" => true,
-                                 "finished" => fin, "n_eliminated" => length(trace)),
-                _localized_positive_context(
-                    red, trace, kept, _unit_keys(keys), fixed, fin, nvv;
-                    gauge_complement = gauge_complement,
-                    strata_candidates = strata_candidates,
-                    gauge_basis_source = gauge_basis_source))
-        end
-        raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
-        raw === nothing && return _unresolved(
-            "msolve did not provide a checkable zero-dimensional parametrization";
-            evidence = Dict("engine" => "msolve", "presolve" => false))
-        isempty(raw) && return _unresolved(
-            "msolve reported no solutions without an independently replayable certificate";
-            evidence = Dict("engine" => "msolve", "presolve" => false,
-                            "empty_candidate" => true))
-        tables = FTable[Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in raw]
-        return PentagonSolved(tables,
-            Dict{String,Any}("engine" => "msolve", "presolve" => false),
-            plain_positive_context())
-    end
-    # Singular reduced lane (AUTOTQFT_PENTAGON_PRESOLVE=1 on the default engine):
-    # presolve -> rebuild the reduced ideal in a fresh lex ring -> stdfglm -> extract
-    # -> extend by trace.  Reads whether the knife moves Singular's TIME wall (the
-    # engine is memory-light where msolve's F4 is memory-bound).  No saturation retry
+    # Singular reduced lane: presolve -> fresh lex ideal -> stdfglm -> extract
+    # -> extend by trace. No saturation retry
     # on this lane: a non-0-dim reduced ideal returns nothing (operational, never a
     # verdict).  An engine `dimension == -1` is only an EmptyCandidate: C4 requires
     # knife-trace replay, a localized membership witness, and global slice coverage.

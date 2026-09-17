@@ -1906,6 +1906,15 @@ function restore_env()
 end
 
 try
+    # A retired or unknown engine cannot silently select a different solver.
+    # Reject it before constructing a gauge slice or entering exact algebra.
+    for engine in ("msolve", "unknown-engine")
+        ENV["AUTOTQFT_PENTAGON_ENGINE"] = engine
+        unavailable = Solve.solve_pentagon(labels, unit, Nc)
+        @assert unavailable isa Solve.PentagonUnresolved
+        @assert unavailable.evidence == Dict(
+            "stage" => "pentagon.config", "engine" => engine)
+    end
     ENV["AUTOTQFT_PENTAGON_ENGINE"] = "singular"
     delete!(ENV, "AUTOTQFT_PENTAGON_PRESOLVE")
     delete!(ENV, "AUTOTQFT_PRESOLVE_UNITS")

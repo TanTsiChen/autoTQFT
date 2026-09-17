@@ -68,7 +68,7 @@ or historical compatibility.
 
 They are not an alternate current framework. In particular:
 
-- `src/Solve.jl`, `src/Presolve.jl`, `src/MSolveEngine.jl`, and related
+- `src/Solve.jl`, `src/Presolve.jl`, and related
   drivers are generic solver research surfaces;
 - the remaining claim-scoped cyclic near-group sources implement the bounded Z5/Z14 research route,
   including proposal-only phase/linear-first seed refinement, exact cyclic

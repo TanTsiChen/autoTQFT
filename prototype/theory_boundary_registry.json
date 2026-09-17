@@ -1870,31 +1870,26 @@
       "id": "engine_route_controls",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "Pentagon engine selection, exact-GB strategy, dry-run, and component reporting choose an implementation path; only exact verified artifacts can carry scientific force.",
-      "current_scope": "Singular is the default exact ring engine; explicit msolve dry-run cannot admit output",
+      "summary": "Pentagon engine selection is operational; only exact verified artifacts can carry scientific force.",
+      "current_scope": "Singular is the maintained exact ring engine. The optional msolve experiment is retired; unsupported engine selections return UNRESOLVED before algebra without silently falling back.",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
       "source_tokens": [
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "AUTOTQFT_MSOLVE_DRYRUN"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
           "token": "get(ENV, \"AUTOTQFT_PENTAGON_ENGINE\", \"singular\")"
         }
       ],
       "controls": [
-        "AUTOTQFT_PENTAGON_ENGINE",
-        "AUTOTQFT_MSOLVE_DRYRUN"
+        "AUTOTQFT_PENTAGON_ENGINE"
       ],
       "miss_semantics": "An unavailable engine or failed route is UNRESOLVED unless another complete exact route succeeds.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Freeze one strict engine stack for a campaign and retain cross-route exact differential controls.",
       "required_tests": [
-        "dry-run cannot reach admission",
-        "alternative exact routes agree on small complete controls"
+        "unsupported engine selection cannot launch algebra or reach admission",
+        "maintained exact completion preserves full positive and negative controls"
       ]
     },
     {
@@ -2389,8 +2384,7 @@
       "locations": [
         "prototype/verify_parallel.py",
         "prototype/kac_backend.py",
-        "prototype/jl/scientific_scalar_category_proposal_driver.jl",
-        "prototype/jl/src/MSolveEngine.jl"
+        "prototype/jl/scientific_scalar_category_proposal_driver.jl"
       ],
       "source_tokens": [
         {
@@ -2400,10 +2394,6 @@
         {
           "path": "prototype/jl/scientific_scalar_category_proposal_driver.jl",
           "token": "AUTOTQFT_REPLAY_DEBUG"
-        },
-        {
-          "path": "prototype/jl/src/MSolveEngine.jl",
-          "token": "timeout_s = 0"
         }
       ],
       "controls": ["AUTOTQFT_REPLAY_DEBUG"],

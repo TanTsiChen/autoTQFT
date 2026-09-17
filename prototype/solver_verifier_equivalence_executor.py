@@ -707,7 +707,6 @@ _MATRIX_JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/MatrixEquivalence.jl",
     "prototype/jl/src/SparsePoly.jl",
     "prototype/jl/src/Presolve.jl",
-    "prototype/jl/src/MSolveEngine.jl",
     "prototype/jl/src/Toric.jl",
     "prototype/jl/src/Witness.jl",
     "prototype/jl/src/ChildCharts.jl",

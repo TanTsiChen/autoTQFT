@@ -1,8 +1,6 @@
-# Presolve: the W1 structural-elimination knife (algorithm-evolution lane; hypothesis,
-# falsifier and trial protocol recorded on the ledger/T-ASYS4).  Rank-6+ pentagon systems
-# kill every general-purpose engine by SIZE (2979 vars x 156458 gens: Singular by time,
-# msolve by memory) while being ULTRA-sparse with many special short relations -- so
-# eliminate exactly BEFORE any engine:
+# Presolve: exact structural elimination before generic polynomial solving.
+# Large sparse pentagon systems contain short relations that eliminate variables
+# without changing the localized solution domain:
 #
 #   RULE: if x_i occurs in some generator ONLY as a solitary linear term c*x_i (no other
 #   term of that generator contains x_i), then x_i := -(p - c*x_i)/c is an EXACT,
@@ -25,7 +23,7 @@
 module Presolve
 
 using ..SparsePolys
-export presolve, presolve_sparse, sp_from_terms, sp_from_sparse_terms, sp_to_string
+export presolve, presolve_sparse, sp_from_terms, sp_from_sparse_terms
 
 const Q = Rational{BigInt}
 const SM = Vector{Tuple{Int,Int}}   # sparse monomial: (var, pow) pairs, sorted by var
@@ -150,8 +148,8 @@ end
 """One structural-elimination pass with denominator-clear metadata.
 
 The public one-pass wrappers return `(reduced, trace, inconsistent, finished)`;
-`red` below is in the module's SPARSE form (render with `sp_to_string`; at rank-6 scale a
-dense round-trip is a multi-GB allocation burst); `trace` is the ordered [(i, expr)]
+`red` below is in the module's SPARSE form (at rank-6 scale a dense round-trip is a
+multi-GB allocation burst); `trace` is the ordered [(i, expr)]
 as dense SPoly with expr in ORIGINAL variable indexing (solutions of the reduced
 system extend by back-substituting the trace in REVERSE).
 Guards: an elimination fires only when the substituted expression has <= `max_terms`
@@ -476,50 +474,6 @@ function sp_from_sparse_terms(terms)
         iszero(c) || (d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = Q(c))
     end
     d
-end
-
-"""render for msolve (variables renamed via the kept-index map).  SIGN-AWARE join:
-msolve's parser mishandles the `a+-c*mono` form CONTEXT-DEPENDENTLY (verified
-empirically: `y11+-1*y1, y1-2` solves to y11=1 while `y11-1*y1, y1-2` correctly gives
-y11=2) -- never emit `+-`; negative coefficients render as proper `-` terms."""
-function sp_to_string(p::SPoly{Q}, name::Dict{Int,String})
-    isempty(p.terms) && return "0"
-    s = ""
-    first = true
-    for (e, c) in sort(collect(p.terms); by = t -> t[1])
-        mon = String[]
-        for (i, k) in enumerate(e)
-            k == 0 && continue
-            push!(mon, k == 1 ? name[i] : "$(name[i])^$k")
-        end
-        ac = abs(c)
-        coef = denominator(ac) == 1 ? string(numerator(ac)) :
-               "$(numerator(ac))/$(denominator(ac))"
-        body = isempty(mon) ? coef : coef * "*" * join(mon, "*")
-        s *= first ? (c < 0 ? "-" : "") * body : (c < 0 ? "-" : "+") * body
-        first = false
-    end
-    s
-end
-
-"sparse-form render (same sign-aware contract); deterministic term order"
-function sp_to_string(p::SP, name::Dict{Int,String})
-    isempty(p) && return "0"
-    s = ""
-    first = true
-    for (m, c) in sort(collect(p); by = t -> t[1])
-        mon = String[]
-        for (i, k) in m
-            push!(mon, k == 1 ? name[i] : "$(name[i])^$k")
-        end
-        ac = abs(c)
-        coef = denominator(ac) == 1 ? string(numerator(ac)) :
-               "$(numerator(ac))/$(denominator(ac))"
-        body = isempty(mon) ? coef : coef * "*" * join(mon, "*")
-        s *= first ? (c < 0 ? "-" : "") * body : (c < 0 ? "-" : "+") * body
-        first = false
-    end
-    s
 end
 
 end # module

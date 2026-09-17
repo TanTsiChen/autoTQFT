@@ -64,10 +64,11 @@ proved equivalence back to the asserted presentation domain.
 
 ### Solver and certificate boundary
 
-The solver is untrusted. It may use structural elimination, Singular, msolve,
-decomposition, numerical seeding followed by exactification, or another exact
-strategy. It proposes complete solutions or a certificate for a scoped
-negative/completeness claim.
+The solver is untrusted. The maintained generic path uses structural
+elimination, Singular and exact algebraic point extraction. Another strategy
+requires a concrete complete workload and qualification against the same
+normalized input; its engine name grants no authority. It proposes complete
+solutions or a certificate for a scoped negative/completeness claim.
 
 The downstream checker independently validates every complete presentation.
 An engine's “done”, empty list, quotient dimension, or process exit does not by
@@ -221,7 +222,6 @@ Claim-scoped category-coordinate code includes:
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`
-- `prototype/jl/src/MSolveEngine.jl`
 - `prototype/jl/src/MatrixFusionScheme.jl`
 - related exact verifier, witness, and equivalence tests
 

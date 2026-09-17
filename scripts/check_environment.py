@@ -322,49 +322,6 @@ def _check_sysimage(report, env, julia, project):
     return configured
 
 
-def _check_optional_msolve(report, env):
-    configured = env.get("MSOLVE_BIN", "").strip()
-    if not configured:
-        report.info("msolve proposer", "not configured; optional lane remains unavailable")
-        return
-    executable = _resolve_executable(configured, env)
-    if not executable:
-        report.warning(
-            "msolve proposer",
-            "configured optional executable is unavailable",
-        )
-        return
-    try:
-        result = subprocess.run(
-            [executable, "-h"],
-            cwd=REPO,
-            env=env,
-            text=True,
-            capture_output=True,
-            timeout=10,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        report.warning("msolve proposer", "optional executable did not start cleanly")
-        return
-    loader_text = (result.stdout + result.stderr).lower()
-    loader_markers = (
-        "dyld",
-        "error while loading shared libraries",
-        "library not loaded",
-        "image not found",
-    )
-    if result.returncode < 0 or result.returncode in (126, 127) or any(
-            marker in loader_text for marker in loader_markers):
-        report.warning(
-            "msolve proposer",
-            "optional executable has an unresolved native-runtime dependency",
-        )
-    else:
-        report.info(
-            "msolve proposer",
-            "optional untrusted proposal engine starts on this host",
-        )
 
 
 def _check_optional_sat_evidence(report, env):
@@ -456,7 +413,6 @@ def check_theory(report, env):
     julia = _resolve_executable(julia_value, env)
     if not julia:
         report.failed("Julia executable", "JULIA_BIN is missing or not executable")
-        _check_optional_msolve(report, env)
         _check_optional_sat_evidence(report, env)
         return
 
@@ -470,7 +426,6 @@ def check_theory(report, env):
             "Julia project",
             "JULIA_VERIFY_PROJECT must name this checkout's prototype/jl",
         )
-        _check_optional_msolve(report, env)
         _check_optional_sat_evidence(report, env)
         return
     report.passed("Julia project", "current checkout owns the pinned environment")
@@ -541,7 +496,6 @@ def check_theory(report, env):
             "Julia exact-core gate",
             "pinned Singular/Nemo/Hecke/JSON stack executes the gate suite",
         )
-    _check_optional_msolve(report, env)
     _check_optional_sat_evidence(report, env)
 
 

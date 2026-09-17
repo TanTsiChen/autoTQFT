@@ -31,7 +31,6 @@ export build_scalar_refinement_artifact,
 
 const Verify = Solve.Verify
 const CanonicalIdentity = ScalarIdentity.CanonicalIdentity
-const IdentityDomainRegistry = ScalarIdentity.IdentityDomainRegistry
 const QQBAR = Nemo.QQBarField()
 
 const ARTIFACT_SCHEMA =
@@ -343,12 +342,10 @@ function _canonical_child_identity_data(
         "canonical_parent_minimizer_coordinate_orbit" =>
             orbit)
     identity =
-        IdentityDomainRegistry.mint_registered_identity(
+        CanonicalIdentity.mint_registered_identity(
             ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
             profile,
-            payload;
-            expected_registry_sha256 =
-                ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+            payload)
     (
         identity = identity,
         parent_identity = parent_identity,
@@ -553,12 +550,10 @@ function _lineage_identities(
             "ribbon_spherical_agreement" => true)
         push!(
             identities,
-            IdentityDomainRegistry.mint_registered_identity(
+            CanonicalIdentity.mint_registered_identity(
                 ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
                 LINEAGE_PROFILE,
-                payload;
-                expected_registry_sha256 =
-                    ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256))
+                payload))
     end
     length(seen_balanced_ids) == length(balanced_groups) ||
         error(
@@ -709,12 +704,10 @@ function _completeness_identity(
             "drinfeld_action_equivariance_complete" => true,
             "child_parent_stabilizer_quotients_replayed" => true,
             "lineage_orbit_descent_replayed" => true))
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
         COMPLETENESS_PROFILE,
-        payload;
-        expected_registry_sha256 =
-            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _normalized_quotient_groups(groups)
@@ -995,16 +988,12 @@ function _validate_registered_bundle_identities(artifact)
         _validate_identity_reference(
             parent_identities["braided"])[
                 "canonical_identity"]
-    IdentityDomainRegistry.validate_registered_identity(
+    CanonicalIdentity.validate_registered_identity(
         ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
-        ScalarIdentity.F_SPINE_PROFILE, fusion;
-        expected_registry_sha256 =
-            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
-    IdentityDomainRegistry.validate_registered_identity(
+        ScalarIdentity.F_SPINE_PROFILE, fusion)
+    CanonicalIdentity.validate_registered_identity(
         ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
-        ScalarIdentity.R_SPINE_PROFILE, braided;
-        expected_registry_sha256 =
-            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        ScalarIdentity.R_SPINE_PROFILE, braided)
     for kind in ("pivotal", "balanced")
         profile =
             kind == "pivotal" ?
@@ -1013,27 +1002,21 @@ function _validate_registered_bundle_identities(artifact)
         for group in
                 artifact[
                     "quotient_children"][kind]
-            IdentityDomainRegistry.validate_registered_identity(
+            CanonicalIdentity.validate_registered_identity(
                 ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
                 profile,
-                group["identity"];
-                expected_registry_sha256 =
-                    ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+                group["identity"])
         end
     end
     for identity in artifact["lineage_edges"]
-        IdentityDomainRegistry.validate_registered_identity(
+        CanonicalIdentity.validate_registered_identity(
             ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
-            LINEAGE_PROFILE, identity;
-            expected_registry_sha256 =
-                ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+            LINEAGE_PROFILE, identity)
     end
-    IdentityDomainRegistry.validate_registered_identity(
+    CanonicalIdentity.validate_registered_identity(
         ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
         COMPLETENESS_PROFILE,
-        artifact["completeness_identity"];
-        expected_registry_sha256 =
-            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        artifact["completeness_identity"])
     true
 end
 

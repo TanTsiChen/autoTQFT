@@ -9,7 +9,6 @@ loads a catalogue, or grants admission/product authority.
 module ScalarIdentity
 
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
-include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 
 import ..SpecIO: Exact
@@ -31,12 +30,11 @@ const IDENTITY_DOMAIN_REGISTRY_SHA256 =
     "59630fd7729056299c6cf48e0031178b" *
     "5c5a1212344720b841e708db63d67439"
 const IDENTITY_DOMAIN_REGISTRY =
-    IdentityDomainRegistry.load_registry(
+    CanonicalIdentity.load_identity_domains(
         normpath(joinpath(
             @__DIR__, "..", "..",
             "identity_domain_registry_proposal.json"));
-        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256,
-        require_released = false)
+        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
 const BASED_RING_PROFILE = (
     object_kind = "based_ring",
     identity_profile = BASED_RING_KEY_SCHEMA,
@@ -1013,11 +1011,10 @@ _mint_based_ring_identity(labels, unit, Nrows) =
     _mint_based_ring_identity(_canonical_based_ring_layout(labels, unit, Nrows).payload)
 
 function _mint_based_ring_identity(payload)
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         BASED_RING_PROFILE,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _orbit_context(labels, unit, Nrows)
@@ -1482,11 +1479,10 @@ function _mint_spine_identity(
     else
         error("unsupported scalar identity level $level")
     end
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         profile,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _prepare_fusion_orbit(

@@ -1040,10 +1040,8 @@
         "prototype/scalar_refinement_artifact_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
-        "prototype/jl/src/IdentityDomainRegistry.jl",
         "prototype/jl/src/RefinementArtifacts.jl",
         "prototype/jl/canonical_identity_test.jl",
-        "prototype/jl/identity_domain_registry_test.jl",
         "prototype/jl/refinement_artifact_test.jl",
         "prototype/jl/spine_identity_v2_test.jl",
         "prototype/schemas/canonical_identity_v1.schema.json",
@@ -1102,8 +1100,8 @@
           "token": "canonical-parent-signature-minimizer-orbit@v1"
         },
         {
-          "path": "prototype/jl/src/IdentityDomainRegistry.jl",
-          "token": "function validate_registry_binding(registry, expected_sha256)"
+          "path": "prototype/jl/src/CanonicalIdentity.jl",
+          "token": "function IdentityDomains(raw::Vector{UInt8}, expected_sha256::AbstractString)"
         },
         {
           "path": "prototype/jl/src/Spine.jl",

@@ -13,7 +13,6 @@ include(joinpath(@__DIR__, "SpecIO.jl"))
 include(joinpath(@__DIR__, "ScalarIdentity.jl"))
 using .Solve, .GaugeClasses
 const CanonicalIdentity = ScalarIdentity.CanonicalIdentity
-const IdentityDomainRegistry = ScalarIdentity.IdentityDomainRegistry
 const CanonicalGaugeLattice = ScalarIdentity.CanonicalGaugeLattice
 import Nemo, JSON, SHA
 const QQBAR = Nemo.QQBarField()
@@ -183,15 +182,14 @@ function _full_spine_identity(
         error("NOCAT identity cannot carry an F-orbit signature")
     joint_fr_orbit_signature === nothing ||
         error("NOCAT identity cannot carry a joint F/R signature")
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         NOCAT_SPINE_PROFILE,
         Dict{String,Any}(
             "schema" => SPINE_KEY_SCHEMA,
             "level" => level,
             "based_ring_identity" =>
-                _full_based_ring_identity(labels, unit, Nrows));
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+                _full_based_ring_identity(labels, unit, Nrows)))
 end
 """The orbit's CANONICAL signature form, member-subset independent: an Aut(N)⋉Gauge orbit is
 Aut(N)·(one gauge class), so the Aut sweep of ANY single member visits every gauge class in the

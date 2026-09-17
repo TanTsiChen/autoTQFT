@@ -554,9 +554,15 @@ def _check_runner(rank):
     proposer = _Proposer()
     verifier = _Verifier()
     fusion, braiding = _supervisors(cohort, proposer, verifier)
+    attempts = {}
+
+    def recorded_summary(attempt, verifications, role):
+        attempts[attempt.attempt_id] = attempt
+        return _summary(attempt, verifications, role)
+
     with mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=fusion), \
          mock.patch.object(CORE.ATTEMPT, "supervise_scalar_braiding", side_effect=braiding), \
-         mock.patch.object(CORE.ATTEMPT, "summarize_verified_attempt", side_effect=_summary):
+         mock.patch.object(CORE.ATTEMPT, "summarize_verified_attempt", side_effect=recorded_summary):
         ring_runs, live_survivors = RUNNER._search_phase(
             cohort, base_directory=f"/synthetic/rank{rank}", environment=clean,
             proposer=proposer, verifier=verifier)
@@ -572,6 +578,33 @@ def _check_runner(rank):
     assert len(live_survivors) == survivor_count
     assert [row[0]["survivor_ordinal"] for row in live_survivors] == (
         list(range(1, survivor_count + 1)))
+
+    # Reverification uses the same full F/R accounting with a fresh verifier,
+    # no proposer, including rejected F/R proposals and empty returned batches.
+    replay_verifier = _Verifier()
+
+    def reopen(_base, attempt_id, manifest_id):
+        assert manifest_id == "manifest-" + attempt_id
+        prior = attempts[attempt_id]
+        return _Attempt(attempt_id, prior.role, prior.verifications, replay_verifier)
+
+    with mock.patch.object(CORE.ATTEMPT, "load_completed_attempt", side_effect=reopen), \
+         mock.patch.object(CORE.ATTEMPT, "summarize_verified_attempt", side_effect=_summary), \
+         mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=AssertionError("replay proposed F")), \
+         mock.patch.object(CORE.ATTEMPT, "supervise_scalar_braiding", side_effect=AssertionError("replay proposed R")):
+        replayed = []
+        for ring, stored in zip(cohort["rings"], ring_runs):
+            actual, live = RUNNER.verify_ring_attempts(ring, base_directory="recorded",
+                environment=clean, verifier=replay_verifier, recorded_run=stored,
+                survivor_start=len(replayed) + 1)
+            assert actual == stored
+            replayed.extend(live)
+        assert replayed == live_survivors
+        assert (replay_verifier.primary_batches, replay_verifier.child_batches) == (primary_batches, child_batches)
+        broken = copy.deepcopy(ring_runs[0])
+        broken["braiding_attempts"] = []
+        _must_fail(lambda: RUNNER.verify_ring_attempts(cohort["rings"][0], base_directory="recorded",
+            environment=clean, verifier=replay_verifier, recorded_run=broken))
 
     topology = RUNNER._topology_observation(
         proposer.telemetry, verifier.telemetry, ring_runs)

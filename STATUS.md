@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-16. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-17. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **548 executable files /248,346 lines**:
-165 live-core /62,974, 382 claim-scoped /185,255 and one historical /117.
+The last qualified source has **548 executable files /248,325 lines**:
+165 live-core /62,974, 382 claim-scoped /185,234 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -143,9 +143,15 @@ and timings. The maintained capabilities are:
   two pair executions instead of three and preserves the same selected class;
   the extra old call costs 41.370 seconds, not a general speedup estimate.
   Original Z5 theorem archives and full native/adverse controls remain valid.
-  This removes 17 net executable lines, not a whole execution layer; the
-  complete generic cohort/attempt/resume and historical-reader contraction
-  remains open. G0/G1 passes on the frozen candidate.
+  This removes 17 net executable lines, not a whole execution layer.
+- Frozen cohort execution and conservative whole-ring recovery share complete
+  F-to-R verification and recorded archive joins. Full low-rank execution,
+  actual R4_001 reuse with fresh C4/C5, all original cohort reads and G0/G1
+  pass. Both versions retain nine low-rank identity occurrences and 64 R4_001
+  surviving occurrences; the latter is not a ten-ring completion or quotient.
+  Original databases, full denominators and distinct execution topologies
+  remain. This cuts 21 net executable lines, without a measured speedup or
+  retirement of the whole attempt/normal-return layer. Whole P1-R remains open.
 - Direct scalar, R-count and C8 work retains native diagnostics without debug
   mode. Witness, atlas, quotient and character-lattice callbacks expose actual
   phases; throwing observers preserve scientific results. Some opaque inner

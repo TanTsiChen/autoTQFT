@@ -2077,3 +2077,62 @@ attempt/normal-return, conservative whole-ring resume and historical-result
 consumers; deleting only the cohort wrapper would break those dependencies.
 The full P1-A/P1-R goals, generic enumeration, independent external claims and
 separate receiving obligations remain open. No remote publication occurs.
+
+## Shared complete cohort and whole-ring verification (2026-09-17)
+
+Baseline `488b3ff4`, candidate `d0f346c6`, work
+`WORK/theory-cohort-flow-IW6yWJR2`. The cohort executor and conservative
+whole-ring recovery now share the complete F/all-dependent-R verification
+flow and recorded ring-archive join. Superseded loops are removed from the
+recovery adapter and completed-cohort reader. Their containing owners retain
+the full cohort denominator, global versus ring-local request ordinals and
+atomic final SP2 accounting. No scientific kernel, schema, resume boundary,
+completed database or source/runtime compatibility rule changes.
+
+Synthetic rank 1–4 controls compare fresh execution with a newly verified
+recorded run, forbidding proposer calls during replay. They retain every
+positive, negative and empty batch, ordered survivor and failure control.
+Missing R parents are rejected. Existing whole-campaign interruption, drift,
+tamper, invalid-parent, empty-return and final-publication controls pass.
+
+The real before/after comparison executes the entire three-ring rank 1–2
+cohort through completion, exact verification, SP2, persistence and readback.
+Both retain all nine identity occurrences with identical complete ordered
+scientific projections. The respective construction-through-result times are
+**44.455 and 46.194 seconds**. The result reader launches no subprocess.
+
+The R4 comparison executes only the independently closable `R4_001` unit in
+each genuine fixed ten-ring recovery campaign. It deliberately interrupts
+before the second ring, then actually imports the completed first unit into
+a fresh output: **zero producer calls on reuse**. A new verifier checks all
+eight F and 64 R presentations across nine attempts. Every complete proposal
+byte, receipt and survivor locator agrees across versions. All 426 original
+interrupted-run files remain unchanged; neither run publishes a ten-ring
+result or final root. This qualifies the selected recovery unit, not a new
+R4 census or an identity partition of those 64 occurrences. Full campaign
+accounting remains covered by the synthetic and original-result checks.
+
+Production, import and fresh verification take **88.870 and 90.709 seconds**;
+the full native harness takes 134.40 and 138.03 seconds, with peak child RSS
+2,148,139,008 and 2,145,878,016 bytes and zero swaps. These observations show
+no speedup. Python shares the ordered orchestration; qualified Python/native
+mathematics and independent verification owners remain unchanged.
+
+All sixteen original bounded projections /1,827,168 bytes, 266 original
+low-rank files and 15,974 original R4 files remain unchanged in 26.20 seconds,
+with subprocess execution forbidden during original reads. The complete
+ten-ring historical join retains 71 N/F, 31 F classes, 38 F parents,
+20 positive/18 empty R domains, 119 N/F/R and 55 F/R classes.
+Focused cohort, resume and causal-attempt controls pass in 13.08, 2.62 and
+59.48 seconds. Ordinary G0/G1 passes in **341.56 seconds**, peak RSS
+**2,683,961,344 bytes**, zero swaps. `qualification-01.log` ends with
+`COMPLETE_COHORT_FLOW_ALL_PASS`; compute exits zero and its passive watcher
+is closed. All four changed executable files match the frozen candidate.
+
+Production implementation falls by 55 lines, while the additional complete
+replay controls add 34: **21 net executable lines removed**, no files.
+The candidate census is **548 /248,325** (165 live /62,974;
+382 claim-scoped /185,234; one historical /117). Sharing this coupled flow
+does not retire the whole attempt/normal-return layer or meet the physical
+P1-R ceiling. Further complete consumer contraction, broader model usefulness,
+generic enumeration, external checks and separate receiving remain open.

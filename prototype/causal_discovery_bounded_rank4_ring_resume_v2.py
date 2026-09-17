@@ -871,34 +871,10 @@ class _ProductionAdapter:
     def validate_ring(self, ring_path, complete, campaign, ring):
         _validate_complete_join(complete, campaign, ring, ring_path)
         body = complete["body"]
-        run = body["ring_run"]
-        base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
-        session = body["proposer_session_binding"]
         try:
-            fusion_rows = COHORT.ATTEMPT.validate_verification_summary(
-                run["fusion_attempt"], "fusion")
-            RANK4._validate_archive_state(
-                run["fusion_attempt"], "fusion", base, 1, session,
-                [ring["input_reference"]])
-            proved = [
-                index for index, row in enumerate(fusion_rows, 1)
-                if row["receipt"]["body"]["outcome"] == "PROVED"]
-            if [row["parent_verification_ordinal"]
-                    for row in run["braiding_attempts"]] != proved:
-                raise ValueError("not every proved F parent was opened")
-            expected_ordinal = 2
-            for row in run["braiding_attempts"]:
-                if row["request_ordinal"] != expected_ordinal:
-                    raise ValueError("ring-local request ordinal changed")
-                parent, _children = COHORT.ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
-                state = RANK4._validate_archive_state(
-                    row["attempt"], "braiding", base, expected_ordinal,
-                    session)
-                if state["intent"]["body"]["input_artifacts"] != [
-                        row["parent_proposal_reference"],
-                        RECEIPT.document_reference(parent["receipt"], primary_only=False)]:
-                    raise ValueError("R request changed its F parent")
-                expected_ordinal += 1
+            RANK4.validate_ring_run(ring, body["ring_run"],
+                base_directory=os.fspath(ring_path / ATTEMPTS_DIRECTORY),
+                session_binding=body["proposer_session_binding"])
         except (KeyError, TypeError, ValueError) as exc:
             raise BoundedRank4RingResumeRejected(
                 "rank4 COMPLETE ring attempt archives failed deep reopen") from exc
@@ -917,56 +893,16 @@ class _ProductionAdapter:
         try:
             for ring_path, complete, ring in zip(
                     ring_paths, completes, campaign["body"]["cohort"]["rings"]):
-                stored = complete["body"]["ring_run"]
-                base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
-                fusion = COHORT.ATTEMPT.load_completed_attempt(
-                    base, stored["fusion_attempt"]["attempt_id"],
-                    stored["fusion_attempt"]["terminal_manifest_id"])
-                parents = tuple(fusion.verify_many(
-                    environment=environment, verifier_session=verifier))
-                _raws, fusion_summary = (
-                    COHORT.ATTEMPT.summarize_verified_attempt(
-                        fusion, parents, "fusion"))
-                if fusion_summary != stored["fusion_attempt"]:
-                    raise BoundedRank4RingResumeRejected(
-                        "fresh C4 receipt differs from COMPLETE ring gate")
-                child_summaries = []
-                for braiding_ordinal, row in enumerate(
-                        stored["braiding_attempts"], 1):
-                    parent = parents[row["parent_verification_ordinal"] - 1]
-                    child_attempt = COHORT.ATTEMPT.load_completed_attempt(
-                        base, row["attempt"]["attempt_id"],
-                        row["attempt"]["terminal_manifest_id"])
-                    children = tuple(child_attempt.verify_many(
-                        parent_verification=parent, environment=environment,
-                        verifier_session=verifier))
-                    _raws, child_summary = (
-                        COHORT.ATTEMPT.summarize_verified_attempt(
-                            child_attempt, children, "braiding"))
-                    if child_summary != row["attempt"]:
-                        raise BoundedRank4RingResumeRejected(
-                            "fresh C5 receipt differs from COMPLETE ring gate")
-                    exact_row = CI.copy_exact(row)
-                    exact_row["attempt"] = child_summary
-                    child_summaries.append(exact_row)
-                    for child_ordinal, (child, child_row) in enumerate(
-                            zip(children, child_summary["verification_rows"]), 1):
-                        if child_row["receipt"]["body"]["outcome"] != "PROVED":
-                            continue
-                        parent_row = fusion_summary["verification_rows"][
-                            row["parent_verification_ordinal"] - 1]
-                        locator = RANK4._survivor_locator(
-                            ring, row["parent_verification_ordinal"],
-                            braiding_ordinal, child_ordinal, parent_row,
-                            child_row, len(live) + 1)
-                        live.append((locator, parent, child))
-                replayed = CI.copy_exact(stored)
-                replayed["fusion_attempt"] = fusion_summary
-                replayed["braiding_attempts"] = child_summaries
-                if replayed != stored:
-                    raise BoundedRank4RingResumeRejected(
-                        "fresh verifier replay changed the exact ring run")
+                try:
+                    replayed, survivors = RANK4.verify_ring_attempts(ring,
+                        base_directory=os.fspath(ring_path / ATTEMPTS_DIRECTORY),
+                        recorded_run=complete["body"]["ring_run"],
+                        environment=environment, verifier=verifier,
+                        survivor_start=len(live) + 1)
+                except COHORT.BoundedCohortRejected as exc:
+                    raise BoundedRank4RingResumeRejected(str(exc)) from exc
                 ring_runs.append(replayed)
+                live.extend(survivors)
         finally:
             verifier.close()
         return ring_runs, live

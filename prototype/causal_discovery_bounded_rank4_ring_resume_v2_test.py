@@ -64,9 +64,10 @@ def _production_adapter_controls():
     row = {"status": "COMPLETED", "nonterminal_attempt": None, "request_ordinal": 2,
            "parent_verification_ordinal": 1, "parent_proposal_reference": parent.reference,
            "parent_receipt_id": parent.receipt["receipt_id"], "attempt": braided}
-    complete = {"body": {"ring_run": {"fusion_attempt": fusion, "braiding_attempts": [row]},
+    complete = {"body": {"ring_run": {"fusion_attempt": fusion, "braiding_attempts": [row],
+                         "cohort_ordinal": 1, "ring_id": "R4_001", "fusion_request_ordinal": 1},
                          "proposer_session_binding": _reference("production-adapter-session")}}
-    ring = {"input_reference": _reference("production-adapter-N")}
+    ring = {"cohort_ordinal": 1, "ring_id": "R4_001", "input_reference": _reference("production-adapter-N")}
     adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
     state = {"intent": {"body": {"input_artifacts": [parent.reference,
                                                    RECEIPT.document_reference(parent.receipt, primary_only=False)]}}}

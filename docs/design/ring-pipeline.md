@@ -175,6 +175,15 @@ historical reads: absence is not evidence of v1 topology conformance. Original
 manifests and completed results are not migrated, and no extra resume stage or
 route-validation framework is introduced.
 
+The frozen cohort executor and whole-ring recovery share the complete per-ring
+F-to-R verification flow and recorded archive-join check. Fresh recovery
+verification still runs every C4/C5 predicate and compares the entire result
+with the completed ring; it does not reload verifier state. The containing
+cohort or recovery campaign retains ownership of its full ring denominator,
+request-ordinal topology and final atomic identity batch. A completed-result
+read checks the recorded evidence without running algebra or matching today's
+producing source.
+
 The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
 quarantine and ingestion loop are not a second recovery framework. Use the
 causal attempt and qualified whole-ring recovery consumers for their declared

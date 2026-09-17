@@ -586,8 +586,6 @@ class BoundedCohortRunner:
     def _search_phase(
             self, cohort, *, base_directory, environment, proposer, verifier):
         """Execute every ordered F/R attempt in the selected frozen cohort."""
-        attempt_namespace = (
-            "rank2-pilot" if self.rank == 2 else f"rank{self.rank}-bounded")
         try:
             rings = cohort["rings"]
         except (KeyError, TypeError) as exc:
@@ -600,109 +598,120 @@ class BoundedCohortRunner:
         ring_runs = []
         live_survivors = []
         for ring in rings:
-            try:
+            run, live = self.verify_ring_attempts(ring,
+                base_directory=base_directory, environment=environment,
+                proposer=proposer, verifier=verifier,
+                survivor_start=len(live_survivors) + 1)
+            ring_runs.append(run)
+            live_survivors.extend(live)
+        return ring_runs, live_survivors
+
+    def verify_ring_attempts(self, ring, *, base_directory, environment,
+            verifier, proposer=None, recorded_run=None, survivor_start=1):
+        """Verify complete F/all dependent R returns, preserving every occurrence.
+
+        A proposer creates fresh attempts; a recorded run selects completed
+        archives for fresh verification, never partial verifier state. The
+        caller owns campaign compatibility, the ring/source archive join and
+        session lifetime. This shared mathematical flow changes no topology.
+        """
+        if (proposer is None) == (recorded_run is None):
+            raise BoundedCohortRejected("select fresh proposal or recorded ring verification")
+        attempt_namespace = (
+            "rank2-pilot" if self.rank == 2 else f"rank{self.rank}-bounded")
+        try:
+            if recorded_run is None:
                 input_raw = _canonical_bytes(ring["input_spec"])
                 ordinal = proposer.next_request_ordinal
                 nonce_root = _sha256(input_raw)[:20]
-                ring_id = ring["ring_id"]
-                input_reference = ring["input_reference"]
-            except (KeyError, TypeError, ValueError) as exc:
-                raise BoundedCohortRejected(
-                    "bounded search ring input is malformed") from exc
-            try:
                 fusion = ATTEMPT.supervise_scalar_fusion(
-                    input_reference, input_raw,
+                    ring["input_reference"], input_raw,
                     base_directory=base_directory,
                     attempt_nonce=("%s-%s-f-%s" %
-                                   (attempt_namespace, ring_id.lower(),
+                                   (attempt_namespace, ring["ring_id"].lower(),
                                     nonce_root)),
                     invocation_ordinal=ordinal, environment=environment,
                     source_mode="source_blind_discovery",
                     proposal_session=proposer)
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                raise BoundedCohortUnavailable(
-                    "fusion producer did not complete a normal-return archive") from exc
+            else:
+                ordinal = recorded_run["fusion_request_ordinal"]
+                stored = recorded_run["fusion_attempt"]
+                fusion = ATTEMPT.load_completed_attempt(
+                    base_directory, stored["attempt_id"], stored["terminal_manifest_id"])
             fusion_verifications = tuple(fusion.verify_many(
                 environment=environment, verifier_session=verifier))
             _fusion_raws, fusion_summary = ATTEMPT.summarize_verified_attempt(
                 fusion, fusion_verifications, "fusion")
+            if recorded_run is not None and fusion_summary != recorded_run["fusion_attempt"]:
+                raise BoundedCohortRejected("fresh C4 receipt differs from COMPLETE ring gate")
             braiding_attempts = []
+            live_survivors = []
             for parent_ordinal, parent in enumerate(fusion_verifications, 1):
-                try:
-                    parent_row = fusion_summary["verification_rows"][
-                        parent_ordinal - 1]
-                    outcome = parent.receipt["body"]["outcome"]
-                except (AttributeError, KeyError, IndexError, TypeError) as exc:
-                    raise BoundedCohortRejected(
-                        "bounded search F verification summary is malformed") \
-                        from exc
+                parent_row = fusion_summary["verification_rows"][parent_ordinal - 1]
+                outcome = parent.receipt["body"]["outcome"]
                 if outcome != "PROVED":
                     continue
-                request_ordinal = proposer.next_request_ordinal
-                try:
+                if recorded_run is None:
+                    request_ordinal = proposer.next_request_ordinal
                     braided = ATTEMPT.supervise_scalar_braiding(
                         parent, base_directory=base_directory,
                         attempt_nonce=("%s-%s-r-%06d-%s" %
-                                       (attempt_namespace, ring_id.lower(),
+                                       (attempt_namespace, ring["ring_id"].lower(),
                                         parent_ordinal, nonce_root)),
                         invocation_ordinal=request_ordinal,
                         environment=environment,
                         source_mode="source_blind_discovery",
                         proposal_session=proposer)
-                except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                    raise BoundedCohortUnavailable(
-                        "dependent R producer did not complete a normal-return archive") from exc
+                else:
+                    stored = recorded_run["braiding_attempts"][len(braiding_attempts)]
+                    request_ordinal = stored["request_ordinal"]
+                    braided = ATTEMPT.load_completed_attempt(base_directory,
+                        stored["attempt"]["attempt_id"], stored["attempt"]["terminal_manifest_id"])
                 braided_verifications = tuple(braided.verify_many(
                     parent_verification=parent, environment=environment,
                     verifier_session=verifier))
                 _child_raws, child_summary = ATTEMPT.summarize_verified_attempt(
                     braided, braided_verifications, "braiding")
-                try:
-                    row = {
-                        "request_ordinal": request_ordinal,
-                        "parent_verification_ordinal": parent_ordinal,
-                        "parent_proposal_reference": _copy_exact(
-                            parent_row["proposal_reference"]),
-                        "parent_receipt_id": parent_row["receipt"]["receipt_id"],
-                        "status": "COMPLETED",
-                        "attempt": child_summary,
-                        "nonterminal_attempt": None,
-                    }
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BoundedCohortRejected(
-                        "bounded search F parent reference is malformed") from exc
+                row = {
+                    "request_ordinal": request_ordinal,
+                    "parent_verification_ordinal": parent_ordinal,
+                    "parent_proposal_reference": _copy_exact(parent_row["proposal_reference"]),
+                    "parent_receipt_id": parent_row["receipt"]["receipt_id"],
+                    "status": "COMPLETED",
+                    "attempt": child_summary,
+                    "nonterminal_attempt": None,
+                }
+                if recorded_run is not None and row != stored:
+                    raise BoundedCohortRejected("fresh C5 receipt or parent differs from COMPLETE ring gate")
                 braiding_attempts.append(row)
                 braiding_ordinal = len(braiding_attempts)
-                try:
-                    child_rows = child_summary["verification_rows"]
-                except (KeyError, TypeError) as exc:
-                    raise BoundedCohortRejected(
-                        "bounded search R verification summary is malformed") \
-                        from exc
+                child_rows = child_summary["verification_rows"]
                 if len(child_rows) != len(braided_verifications):
                     raise BoundedCohortRejected(
                         "bounded search R verification accounting changed")
                 for child_ordinal, (child, child_row) in enumerate(zip(
                         braided_verifications, child_rows), 1):
-                    try:
-                        child_outcome = child_row["receipt"]["body"]["outcome"]
-                    except (KeyError, TypeError) as exc:
-                        raise BoundedCohortRejected(
-                            "bounded search R receipt is malformed") from exc
+                    child_outcome = child_row["receipt"]["body"]["outcome"]
                     if child_outcome != "PROVED":
                         continue
                     locator = self._survivor_locator(
                         ring, parent_ordinal, braiding_ordinal, child_ordinal,
-                        parent_row, child_row, len(live_survivors) + 1)
+                        parent_row, child_row, survivor_start + len(live_survivors))
                     live_survivors.append((locator, parent, child))
-            ring_runs.append({
+            run = {
                 "cohort_ordinal": ring["cohort_ordinal"],
-                "ring_id": ring_id,
+                "ring_id": ring["ring_id"],
                 "fusion_request_ordinal": ordinal,
                 "fusion_attempt": fusion_summary,
                 "braiding_attempts": braiding_attempts,
-            })
-        return ring_runs, live_survivors
+            }
+            if recorded_run is not None and run != recorded_run:
+                raise BoundedCohortRejected("fresh verifier replay changed the exact ring run")
+            return run, live_survivors
+        except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+            raise BoundedCohortUnavailable("F/R producer did not complete a normal-return archive") from exc
+        except (AttributeError, KeyError, IndexError, TypeError) as exc:
+            raise BoundedCohortRejected("bounded ring F/R verification accounting is malformed") from exc
 
     def _topology_observation(self, proposer_telemetry, verifier_telemetry, ring_runs):
         """Require one persistent pair and exact invocation/transport accounting."""
@@ -899,6 +908,45 @@ class BoundedCohortRunner:
             "child_receipt_id": child_row["receipt"]["receipt_id"],
         }
 
+    def validate_ring_run(self, ring, run, *, base_directory, session_binding,
+            full_archive_reopen=True):
+        """Check one complete ordered F/all-proved-parent R archive join.
+
+        The containing cohort or resume campaign owns the initial ordinal,
+        cross-ring denominator and session topology. No algebra or comparison
+        with current producing source is performed by this recorded reader.
+        """
+        try:
+            if (run["cohort_ordinal"] != ring["cohort_ordinal"] or
+                    run["ring_id"] != ring["ring_id"]):
+                raise ValueError("ring run changed its exact cohort join")
+            fusion_rows = ATTEMPT.validate_verification_summary(run["fusion_attempt"], "fusion")
+            proved = [index for index, row in enumerate(fusion_rows, 1)
+                      if row["receipt"]["body"]["outcome"] == "PROVED"]
+            if [row["parent_verification_ordinal"] for row in run["braiding_attempts"]] != proved:
+                raise ValueError("ring run did not open every proved F parent")
+            ordinal = run["fusion_request_ordinal"]
+            if full_archive_reopen:
+                self._validate_archive_state(run["fusion_attempt"], "fusion",
+                    base_directory, ordinal, session_binding, [ring["input_reference"]])
+            children = []
+            for row in run["braiding_attempts"]:
+                ordinal += 1
+                if row["request_ordinal"] != ordinal:
+                    raise ValueError("ring request ordinals are not consecutive")
+                parent, child_rows = ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
+                if full_archive_reopen:
+                    state = self._validate_archive_state(row["attempt"], "braiding",
+                        base_directory, ordinal, session_binding)
+                    if state["intent"]["body"]["input_artifacts"] != [
+                            row["parent_proposal_reference"],
+                            RECEIPT.document_reference(parent["receipt"], primary_only=False)]:
+                        raise ValueError("R archive changed its exact F request")
+                children.append((parent, child_rows))
+            return fusion_rows, children
+        except (KeyError, TypeError, ValueError) as exc:
+            raise BoundedCohortRejected("ring F/R summaries or archive joins are invalid") from exc
+
     def validate_validity_freeze(
             self, document, *, result_root, repo=REPO, full_archive_reopen=True):
         """Check recorded provenance and complete archives, not today's code hashes.
@@ -964,58 +1012,19 @@ class BoundedCohortRunner:
             os.path.realpath(result_root), ATTEMPT_DIRECTORY)
         session_binding = body["proposer_session_binding"]
         for ring, ring_run in zip(cohort["rings"], ring_runs):
-            if (
-                    ring_run["cohort_ordinal"] != ring["cohort_ordinal"] or
-                    ring_run["ring_id"] != ring["ring_id"]):
-                raise BoundedCohortRejected(
-                    f"rank-{self.rank} ring run changed its exact cohort join")
-            try:
-                fusion_rows = ATTEMPT.validate_verification_summary(
-                    ring_run["fusion_attempt"], "fusion")
-            except (KeyError, TypeError, ValueError) as exc:
-                raise BoundedCohortRejected(
-                    f"rank-{self.rank} F attempt summary is invalid") from exc
-            attempt_ids.append(ring_run["fusion_attempt"]["attempt_id"])
-            terminal_locators.append((
-                ring_run["fusion_attempt"]["attempt_id"],
-                ring_run["fusion_attempt"]["terminal_manifest_id"]))
-            proved = [
-                ordinal for ordinal, row in enumerate(fusion_rows, 1)
-                if row["receipt"]["body"]["outcome"] == "PROVED"]
-            if [row["parent_verification_ordinal"]
-                    for row in ring_run["braiding_attempts"]] != proved:
-                raise BoundedCohortRejected(
-                    f"rank-{self.rank} validity did not open every proved F parent")
-            proved_parent_count += len(proved)
+            _parents, children = self.validate_ring_run(ring, ring_run,
+                base_directory=base_directory, session_binding=session_binding,
+                full_archive_reopen=full_archive_reopen)
+            summaries = [ring_run["fusion_attempt"],
+                         *(row["attempt"] for row in ring_run["braiding_attempts"])]
+            attempt_ids.extend(summary["attempt_id"] for summary in summaries)
+            terminal_locators.extend((summary["attempt_id"], summary["terminal_manifest_id"])
+                                     for summary in summaries)
+            proved_parent_count += len(children)
             ordinals.append(ring_run["fusion_request_ordinal"])
-            if full_archive_reopen:
-                self._validate_archive_state(
-                    ring_run["fusion_attempt"], "fusion", base_directory,
-                    ring_run["fusion_request_ordinal"], session_binding,
-                    [ring["input_reference"]])
-            for braiding_ordinal, row in enumerate(
-                    ring_run["braiding_attempts"], 1):
-                try:
-                    parent, child_rows = ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BoundedCohortRejected(
-                        f"rank-{self.rank} R attempt changed its F parent") from exc
-                attempt_ids.append(row["attempt"]["attempt_id"])
-                terminal_locators.append((
-                    row["attempt"]["attempt_id"],
-                    row["attempt"]["terminal_manifest_id"]))
+            for braiding_ordinal, (row, (parent, child_rows)) in enumerate(
+                    zip(ring_run["braiding_attempts"], children), 1):
                 ordinals.append(row["request_ordinal"])
-                if full_archive_reopen:
-                    state = self._validate_archive_state(
-                        row["attempt"], "braiding", base_directory,
-                        row["request_ordinal"], session_binding)
-                    expected_inputs = [
-                        row["parent_proposal_reference"],
-                        RECEIPT.document_reference(parent["receipt"], primary_only=False),
-                    ]
-                    if state["intent"]["body"]["input_artifacts"] != expected_inputs:
-                        raise BoundedCohortRejected(
-                            f"fresh rank-{self.rank} R archive changed its exact F request")
                 for child_ordinal, child in enumerate(child_rows, 1):
                     if child["receipt"]["body"]["outcome"] == "PROVED":
                         expected_survivors.append(self._survivor_locator(

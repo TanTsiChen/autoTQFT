@@ -464,6 +464,60 @@ def declared_domain_controls():
 def main():
     supplied_family_controls()
     declared_domain_controls()
+    empty_domain_controls()
+
+
+def empty_domain_controls():
+    """An untrusted empty input is not a proof; its full declaration must agree."""
+    from pathlib import Path
+    from autotqft.verification import closed_object as OBJECT
+
+    path = Path(__file__).parent / "fixtures/scalar_refinement_z3_parent.spec.json"
+    original = path.read_bytes()
+    spec = CI.loads_exact_json(original.decode())
+    spec["R"] = {}
+    raw = CI.canonical_bytes(spec)
+    subject = REFERENCE.build("empty-domain-control-parent", "complete-exact-nf-presentation@v1", raw)
+    parent = OBJECT.execute_closed_presentation(subject, raw, "fusion_category", environment={})
+    assert parent.receipt["body"]["outcome"] == "PROVED"
+    parent_receipt = RECEIPT.document_reference(parent.receipt, primary_only=False)
+    candidate = b'{"untrusted":"no emptiness claim"}'
+    candidate_ref = REFERENCE.build("empty-domain-untrusted-candidate", DOMAIN.EMPTY_CANDIDATE_SCHEMA, candidate)
+    for binding in (DOMAIN.EMBEDDED_CANDIDATE, DOMAIN.POST_ARCHIVE_CANDIDATE):
+        embedded = binding == DOMAIN.EMBEDDED_CANDIDATE
+        request_options = dict(
+            query_kind="propose_empty_domain_certificate" if embedded else "enumerate_declared_finite_solution_domain",
+            target_profile=DOMAIN.EMPTY_MEMBER_PROPOSITION_PROFILE,
+            presentation_profile="complete-exact-nfr-presentation@v1",
+            input_artifacts=[subject, parent_receipt], exact_coordinate_domain=subject,
+            solver_route_profile="exact-scalar-hexagon-emptiness@v1" if embedded else "scalar-hexagon-enumeration-normal-return-batch@v1",
+            equivalence_profile="joint-fr-equivalence@v1", source_mode="synthetic_regression")
+        request = COMPLETION.build_request(**request_options)
+        bundle_options = dict(execution_outcome="COMPLETED", proposals=[],
+            raw_engine_candidates_seen=0, complete_presentations_materialized=0,
+            all_raw_candidate_dispositions_accounted=True,
+            certificate_candidates=[{"certificate_kind": "empty_locus", "artifact": candidate_ref,
+                                     "scientific_authority": False}] if embedded else [])
+        bundle = COMPLETION.build_bundle(request=request, **bundle_options)
+        inputs = dict(coverage_candidate_bytes=candidate, coverage_candidate_binding=binding,
+                      coverage_candidate_reference=candidate_ref)
+        document = DOMAIN.build_empty_solution_domain_input(request, bundle, parent, **inputs)
+        resolver = dict(request_bytes=CI.canonical_bytes(request), bundle_bytes=CI.canonical_bytes(bundle),
+                        parent_execution=parent, coverage_candidate_bytes=candidate)
+        resolved = DOMAIN.resolve_empty_solution_domain_input(document, **resolver)
+        assert resolved.document == document and resolved.document["body"]["scientific_verdict"] == "NONE"
+        changed = copy.deepcopy(document)
+        changed["body"]["presentation_profile"] = "unrelated-matrix-profile@v1"
+        changed["input_id"] = DOMAIN._input_id(changed["body"], empty=True)
+        rejects(lambda: DOMAIN.resolve_empty_solution_domain_input(changed, **resolver),
+                "a self-consistent address with a contradictory presentation profile")
+        wrong_request = COMPLETION.build_request(**{**request_options,
+            "presentation_profile": "unrelated-matrix-profile@v1"})
+        wrong_bundle = COMPLETION.build_bundle(request=wrong_request, **bundle_options)
+        rejects(lambda: DOMAIN.build_empty_solution_domain_input(wrong_request, wrong_bundle, parent, **inputs),
+                "an empty scalar route with an unsupported presentation profile")
+    assert path.read_bytes() == original
+    print("solution-domain: complete embedded/post-archive empty declarations agree; no emptiness proof inferred")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import pickle
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
@@ -208,6 +209,19 @@ def main():
         postarchive_execution = COVERAGE.execute_empty_locus(
             resolved_empty_input,
             witness_bytes_by_logical_name=frozen_witnesses)
+        changed = copy.deepcopy(empty_input)
+        changed["body"]["presentation_profile"] = "unrelated-matrix-profile@v1"
+        changed["input_id"] = DOMAIN._input_id(changed["body"], empty=True)
+        forged = DOMAIN.ResolvedSolutionDomainInput(CI.canonical_bytes(changed), {
+            key: resolved_empty_input.artifact_bytes(key) for key in resolved_empty_input.artifact_ids})
+        with patch.object(COVERAGE, "_execute_coverage", side_effect=AssertionError("bad declaration reached algebra")):
+            rejects(lambda: COVERAGE.execute_empty_locus(forged, witness_bytes_by_logical_name=frozen_witnesses),
+                    "a directly constructed empty input with a contradictory presentation profile")
+        changed_request = COMPLETION._mint(COMPLETION.REQUEST_SCHEMA, {
+            **enumeration_request["body"], "presentation_profile": "unrelated-matrix-profile@v1"})
+        rejects(lambda: COVERAGE.build_candidate(changed_request, parent_reference, parent_receipt,
+            [], coverage, {logical_name: witness_raw}, empty_locus=True),
+            "an empty scalar candidate claiming another presentation profile")
         object_path = os.path.join(temporary, "candidate.json")
         with open(object_path, "r+b") as handle:
             first = handle.read(1)

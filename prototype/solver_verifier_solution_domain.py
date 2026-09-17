@@ -843,6 +843,7 @@ def _validate_empty_request_bundle(
             body["query_kind"] != expected_query or
             body["solver_route_profile"] != expected_route or
             body["target_profile"] != EMPTY_MEMBER_PROPOSITION_PROFILE or
+            body["presentation_profile"] != "complete-exact-nfr-presentation@v1" or
             body["equivalence_profile"] != "joint-fr-equivalence@v1" or
             body["exact_coordinate_domain"] != parent_reference or
             body["input_artifacts"] != [
@@ -946,10 +947,6 @@ def resolve_empty_solution_domain_input(
         coverage_candidate_bytes):
     """Resolve every exact artifact before the profile-specific C8 replay."""
     validate_empty_solution_domain_input(document)
-    (
-        _receipt, parent_receipt_reference, parent_receipt_raw,
-        parent_reference, parent_raw,
-    ) = _validated_empty_parent(parent_execution)
     try:
         request = COMPLETION.loads_exact_document(request_bytes)
         bundle = COMPLETION.loads_exact_document(
@@ -958,30 +955,22 @@ def resolve_empty_solution_domain_input(
         raise SolutionDomainInputRejected(
             "resolved empty request or bundle bytes are invalid") from exc
     body = document["body"]
-    if (
-            _document_reference(request, "request_id") !=
-                body["solver_request"] or
-            _document_reference(bundle, "bundle_id") !=
-                body["solver_proposal_bundle"] or
-            parent_reference != body["fusion_parent_subject"] or
-            parent_receipt_reference != body["fusion_parent_receipt"]):
+    rebuilt = build_empty_solution_domain_input(
+        request, bundle, parent_execution,
+        coverage_candidate_bytes=coverage_candidate_bytes,
+        coverage_candidate_binding=body["coverage_candidate_binding"],
+        coverage_candidate_reference=body["coverage_certificate_candidate"])
+    if rebuilt != document:
         raise SolutionDomainInputRejected(
-            "resolved empty-domain dependencies differ from the manifest")
-    _artifact_bytes_match(
-        body["coverage_certificate_candidate"], coverage_candidate_bytes,
-        "resolved empty coverage candidate")
-    _validate_empty_request_bundle(
-        request, bundle, parent_reference, parent_receipt_reference,
-        body["coverage_candidate_binding"],
-        body["coverage_certificate_candidate"])
+            "resolved bytes disagree with the complete empty-domain declaration")
     artifacts = {}
     for reference, raw in (
             (body["solver_request"], request_bytes),
             (body["solver_proposal_bundle"], bundle_bytes),
             (body["coverage_certificate_candidate"],
              coverage_candidate_bytes),
-            (parent_reference, parent_raw),
-            (parent_receipt_reference, parent_receipt_raw)):
+            *((body[field], parent_execution.artifact_bytes(body[field]["artifact_id"]))
+              for field in ("fusion_parent_subject", "fusion_parent_receipt"))):
         _artifact_bytes_match(reference, raw, "resolved empty-domain artifact")
         _put_artifact(artifacts, reference["artifact_id"], raw)
     return ResolvedSolutionDomainInput(

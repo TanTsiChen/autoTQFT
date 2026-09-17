@@ -1700,3 +1700,39 @@ This arithmetic follow-up adds **21 executable lines**, no files:
 /117). Whole P1-R remains far above its physical ceilings. The next review
 returns to the complete attempt/archive/read consumer rather than treating
 another small helper cut as material whole-repository contraction.
+
+## Bind the whole empty-domain declaration to its actual scalar request
+
+Baseline `93456832`; work `WORK/theory-scalar-route-owner-TdAfgSJr-work`,
+frozen candidate `after-01`. The baseline resolver accepts a self-consistently
+reminted manifest whose presentation profile contradicts its actual complete
+scalar N/F/R request. The actual downstream Vec(S3) C8 consumer also returns
+PROVED for that wrongly labelled subject. This is a claim/subject binding
+defect; it does not refute the underlying Vec(S3) no-braiding result.
+
+The reader now rebuilds the full declaration through the existing generator
+and compares the entire value. Both that boundary and the actual C8 consumer
+require the supported complete N/F/R profile. The latter check is necessary
+because a resolved-input value is ordinary data, not an unforgeable factory
+capability. No new schema, authority wrapper or source-version lock is added.
+
+All four complete native empty-domain kernels agree before and after; the
+forged profile changes from PROVED to rejected before algebra. Embedded and
+post-archive declaration controls also pass using an actual complete N/F
+parent, without interpreting dummy candidate bytes as an emptiness theorem.
+The complete old/new empty controls take **88.72 /75.26 seconds**, with peak
+RSS **2,016,854,016 /2,016,722,944 bytes**. These are not speedup measurements:
+the baseline deliberately performs an additional native forged-subject check.
+Full positive R coverage passes in **23.48 seconds**. All **266 low-rank and
+15,974 R4 original files**, with sixteen complete projections, remain unchanged
+in **26.48 seconds**. G0/G1 passes in **431.93 seconds**, peak RSS
+**2,693,382,144 bytes**, zero swaps. Both successful workers and their passive
+watchers are closed; all four changed executable files match the frozen source.
+
+The production declaration duplication shrinks, but adversarial controls make
+this unit a net **59-line increase**, no files: **553 /249,231** (165 live
+/62,881; 387 claim-scoped /186,233; one historical /117). This repairs a real
+scientific boundary and does not count as whole P1-R contraction. No completed
+data, R4 computation, model trial, mathematical profile or downstream-owner
+acceptance changes. The next unit qualifies shared direct-request semantics
+across preparation, verification, normal-return reopening and causal batches.

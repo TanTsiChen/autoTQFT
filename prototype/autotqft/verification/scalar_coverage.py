@@ -1038,6 +1038,7 @@ class _BraidingCoverage(_ScalarCoverage):
         if (
                 request_body["query_kind"] not in expected_query_kinds or
                 request_body["target_profile"] != self.MEMBER_PROPOSITION_PROFILE or
+                request_body["presentation_profile"] != "complete-exact-nfr-presentation@v1" or
                 request_body["exact_coordinate_domain"] !=
                 fusion_parent_subject or
                 {reference["artifact_id"] for reference in
@@ -1311,6 +1312,7 @@ class _BraidingCoverage(_ScalarCoverage):
                     DOMAIN.POST_ARCHIVE_CANDIDATE or
                 empty_body["solver_request"] != request_ref or
                 empty_body["solver_proposal_bundle"] != bundle_ref or
+                empty_body["presentation_profile"] != request_body["presentation_profile"] or
                 empty_body["coverage_certificate_candidate"] != candidate_ref or
                 empty_body["fusion_parent_subject"] != parent_reference or
                 empty_body["fusion_parent_receipt"] != parent_receipt_reference):

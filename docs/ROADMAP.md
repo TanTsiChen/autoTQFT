@@ -849,23 +849,30 @@ controls matter as much as successful identification. The layered observable
 workflow allocates research effort rather than requiring every model to reach
 the most expensive measurements. See the [research workflow](design/first-round-numerical-protocol.md#research-scale-method-choice-and-stopping).
 
-The previous basic ED/DMRG increment and finite MPS estimators are qualified at
-those declared scopes. The current development objective is a stable numerical
-capability release: tools plus an actual numerical agent that can investigate
-an incoming physical model, assess its evidence and return useful bounded
-feedback. Developers select capability tests and independent references; the
-runtime agent selects its experiments and interpretation. Completing a model's
-scientific research program is not a development acceptance condition.
+The [stable numerical capability qualification](reports/numerical-stable-capability-2026-09-17.md)
+closes the seven ordered P0/P1 deliveries: complete cost planning;
+candidate/convergence judgment; geometry/size and method choice; separate
+topological measurements; conditional experience use; complete execution and
+feedback effort; and supported-source/consumer qualification. This is a
+finite ED/MPS capability release with actual agent evidence, not a universal
+phase classifier or causal-learning result. Developers select capability
+tests and independent references; the runtime agent selects experiments and
+interpretation. Completing a model's research program remains outside the
+development acceptance condition.
 
-| Priority/order | Capability delivery | Completion boundary |
-| --- | --- | --- |
-| P0 / 1 | Correct complete numerical cost planning | Resolve the observed native DMRG method underestimate and distinguish compiler, solver/contraction, retained-state/history and driver costs. Qualify representative workspace regimes and reuse original jobs. Estimates include reasonable headroom; no automatic walltime/memory kill or per-size cost pilot. |
-| P0 / 2 | Candidate-state and convergence judgment | Through the ordinary numerical role, qualify detection of repeated/dependent candidates, inaccurate orthogonality references, stable excited states, finite-bond error and fine-state versus wider-span precision. The agent chooses useful independent starts or refinements and retains failed trials. Add a diagnostic only when existing evidence cannot support the selected judgment. |
-| P1 / 3 | Geometry/size analysis and method choice | Qualify separation of optimization, finite-bond, length, width, boundary and spectral-coverage uncertainty. Reuse ED prefix/sector analysis and justified conditional fits; support needed MPS observable comparisons without treating one variational energy as a spectrum. Assess ED, DMRG, a further measurement or stopping from information value and total cost. |
-| P1 / 4 | Separate topological measurement capabilities | Qualify agent choices and interpretation for physical-region TEE, credible-span MES and justified physical S/T operations independently. Preserve scale separation, candidate metric, leakage, gauge and geometry. Useful positive findings and misleading/inconclusive controls are both required; no compulsory observable bundle or repaired finite matrices. |
-| P1 / 5 | Consequential experience use and transfer | Reuse existing bound history and research resources for evidence-backed lessons, conditions and counterexamples. Test actual retrieval, application, revision or rejection on changed inputs, with matched controls where an improvement is claimed. Stored notes, extra instructions and a favorable outcome do not establish learning. |
-| P1 / 6 | Complete autonomous execution and useful feedback cost | Qualify initialization and periodic output review, refinement choices, completed-state reuse, interruption recovery, cumulative effort and reasoned stopping through the same numerical role and minimal C. Address demonstrated model/read latency or data-visibility defects in existing owners. |
-| P1 / 7 | Stable supported version and receiving | On one retained source, pass changed-method small-reference controls, actual Hu-model capability evaluations, affected public consumers, original-result reopening and ordinary gates. Review maintainability and documented limits; deliver coherent increments for separate full-chain receiving/publication. Numerical development does not wait for each increment to be accepted. |
+The next development order is:
+
+1. The qualified native/job cost, finite-chain admission and turn-completion
+   commits are accepted at `9a67cdc4`; the final owner report `ca71b7e4` also
+   passes [full-chain receiving](reports/numerical-native-fixes-receiving-2026-09-17.md).
+   Publication follows the complete integration-stage review.
+2. Prioritize any demonstrated correctness or evidence-interpretation defect
+   in the supported path. Qualify the changed proposition and preserve the
+   original failed episode; a new size alone is not a new developer test.
+3. Select a P2 tool extension only when an actual research consumer is blocked.
+   For agent capability, evaluate a specific missing decision or consequential
+   transfer; use matched controls if claiming improvement, rather than adding
+   instructions or treating a favorable result as learning.
 
 Use the verified Hu toric, checkerboard and honeycomb boson/fermion model set
 as benchmark inputs with affordable representative geometries. Retain the
@@ -883,13 +890,12 @@ pass; blanket inconclusiveness cannot demonstrate useful scientific capability.
 A fix guided by a failed evaluation needs a fresh relevant decision case.
 
 The prior native orthogonality and noncommuting 2x2/2x3 controls remain completed
-developer evidence. Candidate-matrix and constrained-state deliveries have
-separate receiving from finite estimators accepted at `973b22df`; these scopes
-must not be collapsed. The actual non-mixer DMRG estimate gap recorded by the
-full-chain receiving report is resolved by the
-[native/job cost correction](reports/numerical-native-job-cost-2026-09-17.md).
-The actual four-model Hu research cohort now tests the remaining autonomous
-judgment, measurement and execution capabilities; it has not yet passed.
+developer evidence. Candidate-matrix and constrained-state deliveries are
+separately received at `927cc43c`, after finite estimators at `973b22df`.
+The newer stable-capability increment retains separate source, actual-role
+and independent receiving evidence in its report. No unchanged model cohort,
+native dependency build or larger lattice is required merely to accompany
+the receiving commit.
 
 P2 extensions remain demand-driven: controlled measurement compression,
 broader gate/sector and adiabatic transport, justified additional scaling laws,

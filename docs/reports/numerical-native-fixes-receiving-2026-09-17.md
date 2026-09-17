@@ -7,7 +7,10 @@ This receiving combines full-chain `927cc43c` with numerical delivery
 are `478b65af`, `59b52942` and `6df46d92`. Work key
 `fullchain-native-fixes-receiving-2zgty_8x` retains the combined source,
 tests, initial local harness failure and public original-result receiving.
-Publication and broader numerical capability qualification remain separate.
+The subsequent documentation-only owner delivery `ca71b7e4` closes the supported
+numerical capability qualification. Its [final report](numerical-stable-capability-2026-09-17.md)
+is reviewed against the same original role evidence below; it changes none of
+the qualified implementation bytes. Publication remains separate.
 
 The changes are confined to existing owners:
 
@@ -71,8 +74,10 @@ inaccurate or dependent MPS candidates, finite entropy subtractions and
 nonorthogonal MES minima. Receiving preserves those qualifications; it does
 not establish thermodynamic TEE, general T extraction, automatic complete
 DMRG ground-manifold discovery or a new TQFT phase. The numerical owner's
-larger supported-version decision is not inferred from this scoped integration.
+supported-version decision is received at its documented finite scope, without
+turning these six cases into a general reliability or discovery certificate.
 
-Ordinary G0/G1 and final publication review follow on the completed integration
-cut. Actual construction research remains on its original frozen source;
-these fixes are not applied to a running role.
+Ordinary G0/G1 passes on accepting merge `9a67cdc4` in 306.518 seconds with
+2,698,510,336-byte peak child RSS. The later owner report and this receiving
+update change documentation only. Actual construction research remains on its
+original frozen source; these fixes are not applied to a running role.

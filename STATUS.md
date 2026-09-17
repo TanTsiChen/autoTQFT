@@ -1091,13 +1091,29 @@ repairs the observed chi=64 non-mixer DMRG underestimate and exposes complete
 C-job costs separately from method storage. Native replay tensors are
 bit-identical; two actual retained-state jobs fit the corrected estimates,
 and 48 native plus 205 public/history/execution tests pass. The subsequent
-four-model Hu autonomy qualification is in progress; stable-version acceptance
-and shared receiving are not inferred from these cost checks.
-The separate [full-chain receiving](docs/reports/numerical-native-fixes-receiving-2026-09-17.md)
-accepts the committed cost, finite-chain geometry and frozen-analysis turn fixes
-through `6df46d92`: 213 affected controls, nine runtime controls and public reads
-of six original roles / 31 jobs pass. Original failures and all numerical bytes
-remain unchanged. This does not close the broader numerical capability task.
+[stable capability qualification](docs/reports/numerical-stable-capability-2026-09-17.md)
+closes the seven ordered numerical P0/P1 deliveries at their supported scope.
+Four cold Hu-model cases and two targeted actual-role cases exercise useful
+ED/MPS decisions, finite geometry/coverage analysis, candidate accuracy,
+separate TEE/MES/physical-action judgments, conditional experience use and
+startup/progress/refinement/recovery/stopping through minimal C. Thirty of
+31 unique jobs return numerical results; the original initialization failure
+remains retained. All jobs are collected, all reservations released and all
+sampled peaks fit the complete estimates. Initial provider failures remain
+failed records rather than being rewritten as successful runs.
+
+The qualification fixes native finite-chain admission (`59b52942`) and uses
+the standard SDK to finish the numerical turn after analysis freezes
+(`6df46d92`). Fresh actual roles verify both repairs; independent references
+check all six analyses and selected state/measurement results. The combined
+source passes G0/G1, and the shared consumer at `927cc43c` reopens all six
+without solves or changes to 791 original files. This is a local stable
+finite ED/MPS capability boundary with scoped actual-agent evidence. General
+phase recognition and causal learning remain separate claims.
+The [full-chain receiving](docs/reports/numerical-native-fixes-receiving-2026-09-17.md)
+accepts these fixes at `9a67cdc4` and receives the final qualification report
+`ca71b7e4`: 213 affected tests, nine runtime controls, six original role reads
+and combined G0/G1 pass. Publication remains separate.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

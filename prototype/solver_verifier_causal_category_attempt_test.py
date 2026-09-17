@@ -342,6 +342,34 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         original = run_synthetic(
             temporary, "first-use-freshness", scalar_output())
+        # Generic closure profiles check exact bytes and dependencies; an
+        # attempt reader additionally binds the document's own root identity.
+        for role, registry, reader in (
+                ("intent", ATTEMPT._intent_registry(), ATTEMPT._validate_loaded_intent_closure),
+                ("batch", ATTEMPT.BATCH_ARCHIVE.compile_normal_return_batch_archive_profile_registry_candidate(),
+                 ATTEMPT.BATCH_ARCHIVE._state_from_loaded_closure),
+                ("terminal", ATTEMPT._terminal_registry(), None)):
+            manifest_id = (original.terminal_manifest_id if role == "terminal" else
+                           original.terminal["body"][role + "_archive_manifest_id"])
+            loaded = ATTEMPT.CLOSURE.load_archive(os.path.join(
+                ATTEMPT._attempt_directory(temporary, original.attempt_id), role), manifest_id, registry)
+            root_id, = loaded.root_ids
+            reference = loaded.artifact_reference(root_id)
+            alias = REFERENCE.build("alias-" + root_id, reference["artifact_schema"],
+                                    loaded.artifact_bytes(root_id))
+            assignments = [(loaded.artifact_reference(key), loaded.artifact_bytes(key))
+                           for key in loaded.artifact_ids if key not in (root_id, registry.reference["artifact_id"])]
+            renamed, _ = ATTEMPT.CLOSURE.build_and_resolve_closure(
+                [alias], [*assignments, (alias, loaded.artifact_bytes(root_id))], registry)
+            if reader is not None:
+                reject(lambda: reader(renamed), role + " root identity alias", expected=(ValueError,))
+            else:
+                load = ATTEMPT.CLOSURE.load_archive
+                with patch.object(ATTEMPT.CLOSURE, "load_archive", side_effect=lambda path, *args, **kwargs:
+                                  renamed if os.path.basename(path) == "terminal" else load(path, *args, **kwargs)):
+                    reject(lambda: ATTEMPT.load_completed_attempt(
+                        temporary, original.attempt_id, renamed.manifest_id),
+                        "terminal root identity alias", expected=(ATTEMPT.CausalCategoryAttemptRejected,))
         operations = (
             lambda handle: handle.reopen_intent(),
             lambda handle: handle.reopen_proposal_batch(),

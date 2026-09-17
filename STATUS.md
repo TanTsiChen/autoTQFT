@@ -31,8 +31,9 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source at `f2ef3ab4` has **550 executable files /254,283 lines**:
-171 live-core /67,521, 378 claim-scoped /186,645 and one historical /117.
+After the qualified complete attempt-read repair, current source has
+**550 executable files /254,268 lines**: 171 live-core /67,521,
+378 claim-scoped /186,630 and one historical /117.
 The legacy hexagon/round-trip fixture producers are retired; their complete
 outputs and unique negative controls remain qualified through maintained
 owners. Direct tensor-closed product selection now passes the complete public
@@ -99,6 +100,8 @@ Current responsibilities, rather than the chronology of individual cuts:
   repair corrupted completed data. In-operation parent/kernel reuse requires
   exact inputs and keeps every child, support stratum and coordinate check;
   it is not cross-call proof caching or partial-solver resume.
+  Intent, batch and terminal roots also bind their internal document IDs;
+  generic graph validity alone does not establish that semantic identity.
 - Exact JSON, scalar return and F/joint-character owners remove duplicated
   parsing/assembly/algebra without merging scientific propositions.
   Exact v3 coefficient schemas now validate each value once; complete public

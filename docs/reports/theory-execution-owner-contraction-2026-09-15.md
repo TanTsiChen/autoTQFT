@@ -2928,3 +2928,36 @@ is a valid small cut, not material whole P1-R closure. Self-review selects the
 missing public tensor-closed-product consumer next, then whole execution/
 result-owner contraction; it does not authorize another saturated model run,
 R4 restart or deletion of useful matrix/coverage mathematics.
+
+## Complete attempt-read ownership and root identity — 2026-09-17
+
+Baseline `c2e83c19`, frozen candidate `fb5b2f5c`, evidence
+`WORK/theory-attempt-read-3YZsoa3G`. Existing closure validation owns physical
+bytes, profiles and dependency edges; attempt/batch readers retain semantic
+joins and complete producer replay without repeating the same checks. Every
+public operation still freshly reads all physical archives. This adds no
+source lock, proof cache, schema or completed-data migration.
+
+The review found an actual integrity defect: valid generic closures could
+alias the intent, batch or terminal root while retaining a different internal
+document ID. Scoped differential controls show all three accepted before and
+refused after. A terminal-only mock correction strengthens that test after
+freezing; the corrected focused control passes and production source matches
+the frozen candidate. JSON views remain independent copies of checked bytes.
+
+All seven complete archive/selection outputs and all 16 original cohort
+projections (1,827,168 bytes) agree. All 266 low-rank and 15,974 R4 original
+files are unchanged; the complete ten-ring scientific join is preserved.
+Whole original reads take 24.47/22.71 seconds, with no CPU or algebra speedup
+established. Complete native returns, F-to-R attempts, persistent execution,
+minimal resume and both F/R coverage controls pass. G0/G1 passes in 317.17
+seconds, peak RSS 2,753,298,432 bytes, zero swaps. The first external launch
+failed on an empty Bash-3 array before computation; its portable correction
+changes no candidate source. The final driver exits zero with
+`COMPLETE_ATTEMPT_READ_QUALIFICATION_ALL_PASS`; computation and watcher close.
+
+Net reduction is only 15 executable lines, no files: **550 /254,268**.
+This is a correctness/ownership repair, not material whole P1-R progress,
+new model usefulness or downstream-owner acceptance. The next review must
+target a complete obsolete execution responsibility while preserving useful
+generic completion, full coverage/quotient, original reads and minimal resume.

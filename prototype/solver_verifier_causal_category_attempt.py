@@ -828,6 +828,8 @@ def _publish_intent(
 
 
 def _validate_loaded_intent_closure(loaded):
+    # The intent registry already validates every profile, content address
+    # and dependency occurrence. This operation owns only their semantic join.
     if not isinstance(loaded, CLOSURE.ResolvedArtifactClosure):
         raise CausalCategoryAttemptRejected(
             "prelaunch intent did not reopen as a resolved closure")
@@ -835,20 +837,15 @@ def _validate_loaded_intent_closure(loaded):
         raise CausalCategoryAttemptRejected(
             "prelaunch intent archive has multiple roots")
     intent_id = loaded.root_ids[0]
-    intent = loads_intent(loaded.artifact_bytes(intent_id))
+    intent = loaded.artifact_document(intent_id)
+    if intent["attempt_id"] != intent_id:
+        raise CausalCategoryAttemptRejected("intent root aliases another attempt identity")
     body = intent["body"]
     request_reference = body["request_reference"]
-    try:
-        request_raw = loaded.artifact_bytes(request_reference["artifact_id"])
-        _reference_matches_raw(
-            request_reference, request_raw, "archived intent request")
-        request = COMPLETION.loads_exact_document(request_raw)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "archived intent request did not reopen exactly") from exc
+    request = loaded.artifact_document(request_reference["artifact_id"])
     request_body = request["body"]
     if (
-            COMPLETION.document_reference(request) != request_reference or
+            request["request_id"] != request_reference["artifact_id"] or
             body["solver_route_profile"] !=
                 request_body["solver_route_profile"] or
             body["source_mode"] != request_body["source_mode"] or
@@ -857,21 +854,9 @@ def _validate_loaded_intent_closure(loaded):
                 request_body["operational_controls"]):
         raise CausalCategoryAttemptRejected(
             "prelaunch intent differs from its archived exact request")
-    for reference in body["input_artifacts"]:
-        try:
-            raw = loaded.artifact_bytes(reference["artifact_id"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalCategoryAttemptRejected(
-                "prelaunch intent omitted a bound exact artifact") from exc
-        _reference_matches_raw(reference, raw, "prelaunch bound artifact")
     for row in body["producer_components"]:
         reference = row["artifact"]
-        try:
-            raw = loaded.artifact_bytes(reference["artifact_id"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalCategoryAttemptRejected(
-                "prelaunch intent omitted a producer component") from exc
-        _reference_matches_raw(reference, raw, "producer component")
+        raw = loaded.artifact_bytes(reference["artifact_id"])
         expected_id = _COMPONENT_PREFIX + _sha256(CI.canonical_bytes([
             _COMPONENT_TAG, row["role"], len(raw), _sha256(raw)]))
         if reference["artifact_id"] != expected_id:
@@ -879,40 +864,17 @@ def _validate_loaded_intent_closure(loaded):
                 "producer component role/address binding is stale")
     session_reference = body["producer_session_binding"]
     if session_reference is not None:
-        try:
-            raw = loaded.artifact_bytes(session_reference["artifact_id"])
-            _reference_matches_raw(
-                session_reference, raw, "persistent producer session snapshot")
-            if session_reference["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
-                raise CausalCategoryAttemptRejected(
-                    "persistent producer session schema is unsupported")
-            session_manifest = PROPOSAL_CAMPAIGN.loads_snapshot_manifest(raw)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalCategoryAttemptRejected(
-                "persistent producer session snapshot is incomplete") from exc
+        session_manifest = loaded.artifact_document(session_reference["artifact_id"])
         if session_manifest["session_id"] != session_reference["artifact_id"]:
             raise CausalCategoryAttemptRejected(
                 "persistent producer session identity changed")
     upstream = body["upstream_parent_binding"]
     if upstream is not None:
-        for field in (
-                "parent_attempt_terminal",
-                "parent_selection_qualification"):
-            reference = upstream[field]
-            try:
-                raw = loaded.artifact_bytes(reference["artifact_id"])
-            except (KeyError, TypeError, ValueError) as exc:
-                raise CausalCategoryAttemptRejected(
-                    "prelaunch intent omitted an upstream parent snapshot") \
-                    from exc
-            _reference_matches_raw(
-                reference, raw, "upstream parent snapshot")
-        terminal = loads_terminal(loaded.artifact_bytes(
-            upstream["parent_attempt_terminal"]["artifact_id"]))
-        qualification = BATCH_ARCHIVE.loads_selection_qualification(
-            loaded.artifact_bytes(
-                upstream["parent_selection_qualification"]["artifact_id"]))
+        terminal = loaded.artifact_document(upstream["parent_attempt_terminal"]["artifact_id"])
+        qualification = loaded.artifact_document(upstream["parent_selection_qualification"]["artifact_id"])
         if (
+                terminal["terminal_id"] != upstream["parent_attempt_terminal"]["artifact_id"] or
+                qualification["qualification_id"] != upstream["parent_selection_qualification"]["artifact_id"] or
                 terminal["body"]["attempt_id"] !=
                     upstream["parent_attempt_id"] or
                 qualification["body"]["selected_proposal"] !=
@@ -924,13 +886,10 @@ def _validate_loaded_intent_closure(loaded):
                     upstream["positive_parent_receipt"]]):
             raise CausalCategoryAttemptRejected(
                 "upstream parent snapshots differ from their exact binding")
-        receipt_raw = loaded.artifact_bytes(
-            upstream["positive_parent_receipt"]["artifact_id"])
-        receipt = _receipt_document(receipt_raw)
+        receipt = loaded.artifact_document(upstream["positive_parent_receipt"]["artifact_id"])
         receipt_body = receipt["body"]
         if (
-                RECEIPT.document_reference(receipt, primary_only=False) !=
-                    upstream["positive_parent_receipt"] or
+                receipt["receipt_id"] != upstream["positive_parent_receipt"]["artifact_id"] or
                 receipt_body["subject"] !=
                     upstream["parent_presentation"] or
                 receipt_body["verifier_role"] != "primary_exact" or
@@ -1125,24 +1084,16 @@ def _open_completed_attempt_state(
                 "terminal archive has multiple roots")
         terminal_id = terminal_closure.root_ids[0]
         terminal_raw = terminal_closure.artifact_bytes(terminal_id)
-        terminal = loads_terminal(terminal_raw)
-        if terminal["body"]["attempt_id"] != attempt_id:
+        terminal = terminal_closure.artifact_document(terminal_id)
+        if terminal["terminal_id"] != terminal_id or terminal["body"]["attempt_id"] != attempt_id:
             raise CausalCategoryAttemptRejected(
                 "terminal archive belongs to another attempt")
         intent_ref = terminal["body"]["intent_root"]
         batch_root_ref = terminal["body"]["batch_archive_root"]
-        if terminal_closure.artifact_reference(
-                intent_ref["artifact_id"]) != intent_ref or (
-                terminal_closure.artifact_reference(
-                    batch_root_ref["artifact_id"]) != batch_root_ref):
-            raise CausalCategoryAttemptRejected(
-                "terminal cross-archive snapshots changed")
+        # These two references are the terminal profile's checked graph edges.
         intent_raw = terminal_closure.artifact_bytes(intent_ref["artifact_id"])
         batch_root_raw = terminal_closure.artifact_bytes(
             batch_root_ref["artifact_id"])
-        _reference_matches_raw(intent_ref, intent_raw, "terminal intent snapshot")
-        _reference_matches_raw(
-            batch_root_ref, batch_root_raw, "terminal batch-root snapshot")
 
         intent_closure = CLOSURE.load_archive(
             os.path.join(attempt_directory, "intent"),

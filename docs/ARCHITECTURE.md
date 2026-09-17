@@ -755,6 +755,10 @@ historical readers independently reconstruct their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
 Normal-return reading reconstructs both complete v1 and v2 projections from
 the original producer bytes, including counts, certificates and every origin.
+Attempt and batch readers decode already checked closure bytes without
+repeating profile/edge validation in that operation. They still bind internal
+root IDs and every semantic join; all three physical attempt archives are
+freshly reopened. A valid generic graph cannot alias another document identity.
 The direct scalar/A1 row-count convention is local to those routes; it does
 not constrain generic solvers' internal candidate counts. Reconstructed v2
 evidence also owns its certificate list, not the caller's declaration.

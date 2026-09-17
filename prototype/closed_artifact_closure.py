@@ -762,6 +762,16 @@ class ResolvedArtifactClosure:
             raise ArtifactClosureUnresolved(
                 "artifact is outside the resolved closure") from exc
 
+    def artifact_document(self, artifact_id):
+        """Decode a JSON member of this operation's already checked byte view.
+
+        Each call returns independent data, not a validation token. Public
+        completed-result reads must still load the physical archive afresh.
+        """
+        if self.artifact_reference(artifact_id)["media_type"] != "application/json":
+            raise ArtifactClosureRejected("archive member is not a JSON document")
+        return CI.loads_exact_json(self.artifact_bytes(artifact_id).decode("utf-8"))
+
 
 def build_and_resolve_closure(
         root_references, artifact_assignments, registry):

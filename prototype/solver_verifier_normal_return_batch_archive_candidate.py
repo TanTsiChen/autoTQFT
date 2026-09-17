@@ -1311,21 +1311,6 @@ def _build_archive_root(state):
     return validate_archive_root(document)
 
 
-def _resolved_artifact(resolved, reference, label):
-    try:
-        if resolved.artifact_reference(reference["artifact_id"]) != reference:
-            raise NormalReturnBatchArchiveRejected(
-                label + " reference differs from the loaded closure")
-        raw = resolved.artifact_bytes(reference["artifact_id"])
-        _reference_matches_raw(reference, raw, label)
-        return raw
-    except NormalReturnBatchArchiveRejected:
-        raise
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            label + " is absent from the loaded closure") from exc
-
-
 def _state_from_loaded_closure(resolved):
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         raise NormalReturnBatchArchiveRejected(
@@ -1338,13 +1323,15 @@ def _state_from_loaded_closure(resolved):
     if root_reference["artifact_schema"] != ROOT_SCHEMA:
         raise NormalReturnBatchArchiveRejected(
             "loaded closure root has the wrong artifact schema")
-    root = loads_archive_root(_resolved_artifact(
-        resolved, root_reference, "normal-return archive root"))
+    root = resolved.artifact_document(root_id)
+    if root["root_id"] != root_id:
+        raise NormalReturnBatchArchiveRejected("normal-return root aliases another batch identity")
     body = root["body"]
-    resolver = {}
-    for reference in body["artifact_index"]:
-        resolver[reference["artifact_id"]] = _resolved_artifact(
-            resolved, reference, "archived bridge artifact")
+    # The root profile extracts exactly this complete index as graph edges.
+    # Fresh physical loading already checked each reference and its bytes.
+    # Producer replay below still reconstructs every proposal and origin.
+    resolver = {ref["artifact_id"]: resolved.artifact_bytes(ref["artifact_id"])
+                for ref in body["artifact_index"]}
 
     request = COMPLETION.loads_exact_document(
         resolver[body["request_reference"]["artifact_id"]])

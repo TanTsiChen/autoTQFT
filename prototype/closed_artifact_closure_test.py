@@ -260,6 +260,15 @@ def main():
         fixture["proof_right"]["artifact_id"]) == fixture["proof_right"]
     assert resolved.scientific_authority is False
     assert resolved.independent_evidence is False
+    root_id = resolved.root_ids[0]
+    document = resolved.artifact_document(root_id)
+    original = CI.canonical_bytes(document)
+    document.clear()
+    assert CI.canonical_bytes(resolved.artifact_document(root_id)) == original
+    rejects(lambda: resolved.artifact_document(fixture["proof_left"]["artifact_id"]),
+            "opaque member decoded as JSON", CLOSURE.ArtifactClosureRejected)
+    assert counters == {"node_validate": 3, "node_extract": 3,
+                        "proof_validate": 2, "proof_extract": 2}
 
     CLOSURE.resolve_closure(
         fixture["manifest_raw"], fixture["assignments"], fixture["registry"])

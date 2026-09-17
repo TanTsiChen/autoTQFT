@@ -25,7 +25,8 @@ from autotqft.verification.scalar_spec import validate_complete
 PROFILE = "strict-pointed-v4-positive-ribbon@v1"
 FOURTH_ROOT_PROFILE = "pointed-v4-fourth-root-positive-ribbon@v1"
 SELF_DUAL_PROFILE = "self-dual-scalar-positive-cups@v1"
-PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE)
+UNITARY_SELF_DUAL_PROFILE = "self-dual-scalar-positive-ribbon@v1"
+PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE)
 SOURCES = {
     "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
     "ribbon_and_modular_data": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
@@ -234,28 +235,32 @@ def _interpretation_roots(coefficients):
     return tuple(exact_algebraic.canonical_exact_roots(polynomial)), None, None
 
 
-def derive_self_dual(spec, *, progress=None):
-    """Interpret coherent complete scalar data in an explicit positive-cup gauge.
+def derive_self_dual(spec, *, profile=SELF_DUAL_PROFILE, progress=None):
+    """Interpret coherent scalar data in an explicitly selected self-dual profile.
 
-    Every simple must be self-dual. Ordered F blocks use identity vertex
-    metrics, R must be unitary, and d(a) F_aaa^a[1,1]=1 with d(a)>0 must hold.
-    Dimensions are derived from those entries and checked against every fusion
-    product; no category name, supplied dimension vector or predicted S is used.
+    The historical default requires positive vacuum F entries. The expanded
+    profile permits either normalized Frobenius--Schur sign, retains that sign
+    and checks its vacuum-braiding relation. Both require complete identity-
+    metric F/R unitarity, positive fusion dimensions and modular consistency.
+    No category name, supplied dimension vector or predicted S selects data.
     A different gauge, pivotal structure or unsupported scalar domain remains
     an unavailable interpretation, never an invalid category or no-model result.
     Category coherence is an upstream premise, not reverified here.
     """
     validate_complete(spec)
+    if profile not in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
+        return {"profile": profile, "status": "unsupported",
+                "reason": "No implemented self-dual interpretation for the requested profile.", "derived_data": None}
     try:
-        return _derive_self_dual(spec, progress)
+        return _derive_self_dual(spec, progress, profile)
     except _UnsupportedScalar as exc:
-        return {'profile': SELF_DUAL_PROFILE, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
+        return {'profile': profile, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
     except exact_algebraic.ProductExactAlgebraicOperationalUnavailable as exc:
-        return {'profile': SELF_DUAL_PROFILE, 'status': 'unresolved',
+        return {'profile': profile, 'status': 'unresolved',
                 'reason': 'Exact scalar conversion did not complete: ' + str(exc), 'derived_data': None}
 
 
-def _derive_self_dual(spec, progress):
+def _derive_self_dual(spec, progress, profile):
     labels, unit = spec['labels'], spec['unit']
     rank = len(labels)
     n = {(a,b,c): value for a,b,c,value in spec['N'] if value}
@@ -268,7 +273,7 @@ def _derive_self_dual(spec, progress):
                 pass  # Observation failure never changes the mathematical result.
 
     def unavailable(reason, *, status='inapplicable', **diagnostics):
-        return {'profile': SELF_DUAL_PROFILE, 'status': status, 'reason': reason,
+        return {'profile': profile, 'status': status, 'reason': reason,
                 'diagnostics': diagnostics, 'derived_data': None}
 
     if any(n.get((a,b,unit), 0) != int(a == b) for a,b in product(labels, repeat=2)):
@@ -296,14 +301,26 @@ def _derive_self_dual(spec, progress):
         return literals[tuple(raw['rat']) if 'rat' in raw else (tuple(raw['coeffs']), raw['root_index'])]
     f_expr = {tuple(key.split('|')): value(raw) for key,raw in spec['F'].items()}
     d_expr = {unit: sp.Integer(1)}
+    indicators = {unit: 1}
+    signed = profile == UNITARY_SELF_DUAL_PROFILE
     for a in labels:
         if a == unit:
             continue
         cup = f_expr[a,a,a,a,unit,unit]
-        if cup.is_positive is not True:
-            return unavailable('The supplied vacuum F entry does not establish the positive-cup gauge.',
-                               status='inapplicable' if cup.is_positive is False else 'unresolved', label=a)
-        d_expr[a] = 1/cup
+        if signed:
+            if cup.is_positive is True:
+                indicators[a] = 1
+            elif cup.is_negative is True:
+                indicators[a] = -1
+            else:
+                return unavailable('The normalized vacuum F entry must be nonzero real in this unitary self-dual profile.',
+                    status='inapplicable' if cup.is_zero is True or cup.is_real is False else 'unresolved', label=a)
+        else:
+            if cup.is_positive is not True:
+                return unavailable('The supplied vacuum F entry does not establish the positive-cup gauge.',
+                                   status='inapplicable' if cup.is_positive is False else 'unresolved', label=a)
+            indicators[a] = 1
+        d_expr[a] = indicators[a]/cup
     total_expr = sp.sqrt(sum(v*v for v in d_expr.values()))
     generators = list(literals.values())+list(d_expr.values())+[total_expr]
     generators += [sp.conjugate(v) for v in literals.values()]
@@ -354,9 +371,12 @@ def _derive_self_dual(spec, progress):
         return unavailable('A supplied braiding coordinate is not unitary.')
     if any(d[a]*d[b] != sum((n.get((a,b,c),0)*d[c] for c in labels),zero)
            for a,b in product(labels, repeat=2)):
-        return unavailable('The positive-cup dimensions do not satisfy the complete fusion products.')
+        return unavailable('The positive dimensions do not satisfy the complete fusion products.' if signed else
+                           'The positive-cup dimensions do not satisfy the complete fusion products.')
     observe('ribbon_and_modular_data', state='started')
     theta = {a:sum((d[c]*r(a,a,c) for c in labels if n.get((a,a,c),0)),zero)/d[a] for a in labels}
+    if signed and any(r(a,a,unit)*theta[a] != indicators[a]*one for a in labels):
+        return unavailable('The vacuum braiding and positive trace twist disagree with the normalized self-dual indicator.')
     if any(theta[c] != theta[a]*theta[b]*r(a,b,c)*r(b,a,c) for a,b,c in n):
         return unavailable('The positive trace twist does not satisfy ribbon balancing.')
     transparent = [a for a in labels if all(r(a,b,c)*r(b,a,c)==one for b in labels for c in labels if n.get((a,b,c),0))]
@@ -417,14 +437,16 @@ def _derive_self_dual(spec, progress):
             return unavailable('The closed-surface prediction is not a positive exact integer.', genus=g)
         genus.append({'genus':g,'dimension':int(count)})
     observe('encode_predictions', state='started')
-    result = {'profile':SELF_DUAL_PROFILE,'status':'interpreted','reason':None,
+    result = {'profile':profile,'status':'interpreted','reason':None,
         'physical_scope':{'spacetime_dimension':'2+1','type':'bosonic_unitary_modular',
             'unitary_structure':'Identity inner product on every multiplicity-one fusion vertex; every complete ordered F block and R isometry checked.',
-            'rigidity_and_ribbon':'Self-duals and positive cups/caps of magnitude sqrt(d) with d F_aaa^a[1,1]=1; canonical positive spherical structure and its positive trace twist.',
+            'rigidity_and_ribbon':('Self-duals with oriented conjugate vectors sqrt(d)|1> and kappa sqrt(d)|1>; kappa=d F_aaa^a[1,1] is +/-1. Canonical positive spherical structure and positive trace twist; R_aa^1 theta_a=kappa_a.' if signed else
+                'Self-duals and positive cups/caps of magnitude sqrt(d) with d F_aaa^a[1,1]=1; canonical positive spherical structure and its positive trace twist.'),
             'framing_convention':'S normalized by D; topological T=diag(theta), with no absolute framing phase.'},
         'derived_data':{'labels':list(labels),'unit':unit,'vacuum_index':vacuum,'duals':list(labels),
             'exact_encoding':'spec@v3 rationals and canonically ordered algebraic roots',
             'quantum_dimensions':[encode(d[a]) for a in labels],'total_quantum_dimension':encode(total),
+            **({'frobenius_schur_indicators':[indicators[a] for a in labels]} if signed else {}),
             'normalized_S':[[encode(v) for v in row] for row in s],'twists':[encode(theta[a]) for a in labels],
             'topological_T':[[encode(theta[a] if i==j else zero) for j in range(rank)] for i,a in enumerate(labels)],
             'multiplicative_central_charge':xi_encoded,'chiral_central_charge_mod_8':charge,
@@ -438,12 +460,14 @@ def _derive_self_dual(spec, progress):
                 'discrimination':'Total quantum dimension alone does not identify the TQFT.'}},
         'checks':{'all_F_blocks':blocks,'nonunit_F_blocks':nonunit,'stored_F_coordinates':len(F),
             'stored_R_isometries':len(R),'positive_dimension_products':rank**2,'self_dual_triangle_components':rank,
+            **({'oriented_duality_equations':2*rank,'vacuum_braid_indicator_relations':rank} if signed else {}),
             'balancing_channels':len(n),'S_unitarity':True,'projective_modular_relation':True,
             'Verlinde_coefficients':rank**3,'coherence_reverified':False},
         'limitations':['Conditional theory predictions, not a microscopic model, lattice measurement, phase or admission certificate.',
-            'This explicit self-dual positive-cup gauge and supported scalar conversion are sufficient domains, not requirements on valid categories or lattice research.',
+            ('This unit-normalized self-dual scalar unitary presentation and supported exact scalar conversion are sufficient domains, not requirements on valid categories or lattice research.' if signed else
+             'This explicit self-dual positive-cup gauge and supported scalar conversion are sufficient domains, not requirements on valid categories or lattice research.'),
             'No absolute chiral central charge, invertible-sector lift, numerical plan or finite-size gap follows.'],
-        'sources':dict(SOURCES)}
+        'sources':{**SOURCES, **({'self_dual_indicators':'https://arxiv.org/abs/cond-mat/0506438v3'} if signed else {})}}
     observe('encode_predictions', state='returned')
     return result
 
@@ -455,8 +479,8 @@ def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",
                   "derived_data": None}
-    elif profile == SELF_DUAL_PROFILE:
-        result = derive_self_dual(category['complete_presentation'], progress=progress)
+    elif profile in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
+        result = derive_self_dual(category['complete_presentation'], profile=profile, progress=progress)
     else:
         result = derive_pointed_v4(category["complete_presentation"], profile=profile)
     return {

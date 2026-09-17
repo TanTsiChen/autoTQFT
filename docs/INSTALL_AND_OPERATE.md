@@ -1003,6 +1003,11 @@ bounded self-dual scalar interpretation. It requires the supplied positive-cup
 gauge and checked unitary vertex metrics; review its
 [qualification and remaining limits](reports/self-dual-interpretation-results-2026-09-13.md)
 before selecting it for a study. A profile is not inferred from a category name.
+`--profile self-dual-scalar-positive-ribbon@v1` additionally admits either
+normalized self-dual indicator sign under the reviewed identity-metric unitary
+premises. It retains those indicators and the complete category proof binding;
+the default and earlier profile outputs stay unchanged. See the
+[optional-profile receiving](reports/self-dual-ribbon-receiving-2026-09-16.md).
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known

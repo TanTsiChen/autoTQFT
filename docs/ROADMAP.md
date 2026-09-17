@@ -496,13 +496,15 @@ Historical-program transfer, broader construction yield and a new framework
 remain open. Neither exhaustive nonflat analysis nor
 complete analytic TQFT proof is a submission gate. Keep the reviewed size
 domain and test/production resource distinction; numerical methods owns
-qualified study representations, sizes and measurements. Co-review the
-existing interpretation's negative-indicator limitation with theory using the
-[original reproduction and exact diagnostic](reports/physical-interpretation-indicator-handoff-2026-09-16.md)
-before mechanically predicting physical target quantities from this presentation.
-Its current inapplicability neither invalidates the category nor blocks
-construction research. Use the existing interpretation and research-input
-boundaries rather than introducing a new contract or inference authority.
+qualified study representations, sizes and measurements. The theory-co-reviewed
+[optional self-dual positive-ribbon profile](reports/self-dual-ribbon-receiving-2026-09-16.md)
+now supplies conditional predictions for the unchanged negative-indicator
+presentation through existing consumers. Select it explicitly for fresh
+research inputs; preserve the positive-cup default and historical comparisons.
+Weighted metrics, non-self-duals and broader physical profiles remain separate
+needs when an actual input requires them. Their absence neither invalidates
+the category nor blocks construction research. Reuse the existing
+interpretation and research-input boundaries.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |

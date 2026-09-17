@@ -140,10 +140,13 @@ scope. The lattice proposer retains it and completes the finite audit with
 one research round still available. The physical target remains unresolved:
 no unrestricted ground manifold, physical gap, scaling or full TQFT evidence
 is established, and the supplied positive-cup interpretation is inapplicable.
-The [indicator co-review](docs/reports/physical-interpretation-indicator-handoff-2026-09-16.md)
-reproduces that public boundary and checks exact diagnostic identities with
-the original negative indicator retained. It proposes a general domain review;
-no accepted physical profile or target prediction is changed.
+The [optional positive-ribbon receiving](docs/reports/self-dual-ribbon-receiving-2026-09-16.md)
+installs the theory-co-reviewed self-dual profile with both Frobenius--Schur
+signs. The unchanged complete A1 level 2 input now has conditional physical
+predictions when this profile is explicitly selected. The positive-cup
+default and historical target inputs remain unchanged; complete coherence
+verification remains an upstream premise, separately tested with a defect
+that the local interpretation checks alone do not reject.
 Public receiving on `b0e3035e` preserves all 5,428 original evidence files and
 joins the final research feedback to the original numerical episode without
 new calculations. This is actual consequential research and feedback on a
@@ -854,8 +857,8 @@ representation constructions. Old absence stays absent; the identity-metric
 physical interpreter is unchanged. The same receiving connects the named
 `symmetry` entry to the existing bounded A1/SO(5)2 constructors, with unchanged
 complete verification/identity and no new mathematical domain. The
-pointed and selected self-dual positive-cup profiles yield conditional modular,
-genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
+pointed and selected self-dual positive-cup or optional positive-ribbon profiles
+yield conditional modular, genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
 remain unavailable. Complete matrix/NF and other physical profiles still need
 an applicable consumer, not coercion into a scalar braided input.
 

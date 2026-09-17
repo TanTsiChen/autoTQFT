@@ -358,6 +358,22 @@ records the later mixed-conjugate input, scalar failure controls, actual
 six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
 representation does not qualify a new physical interpretation profile.
 
+The explicit `self-dual-scalar-positive-ribbon@v1` option also admits negative
+normalized self-dual Frobenius--Schur indicators. It requires an already
+verified complete scalar category, strict normalized units, self-dual simples
+and identity-metric F/R unitarity. For the real nonzero vacuum entry `u_a`,
+it derives `d_a=1/abs(u_a)` and retains `kappa_a=d_a*u_a` in
+`frobenius_schur_indicators`. The two oriented conjugate vectors have
+coefficients `sqrt(d_a)` and `kappa_a*sqrt(d_a)`; the original F data stays
+unchanged. The positive trace twist must also satisfy
+`R_aa^1*theta_a=kappa_a`, every balancing channel and the existing complete
+modular/Verlinde checks. The duality-equation counts follow by construction;
+they do not replay the upstream coherence proof. The
+[receiving report](../reports/self-dual-ribbon-receiving-2026-09-16.md)
+records the theory co-review, counterexample and public consumers. The
+positive-cup default and historical outputs remain unchanged. Neither profile
+selects a numerical study or turns a conditional prediction into a measurement.
+
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
 source/spec/generation bytes, the positive fusion receipt, explicit completeness

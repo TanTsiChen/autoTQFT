@@ -44,36 +44,55 @@ def tee(result, count, *, regions, construction, state_error=None, memory_bytes=
     or the required separation from the correlation length.
     """
     states, tolerance = _frame(result, count)
+    indices = getattr(result, 'physical_indices', None)
+    parities = obs.column_parities(result.model, states, tolerance, physical_indices=indices)
+    def entropy(region):
+        if indices is None:
+            columns = obs.subsystem_columns(result.model, states, region)
+            return [obs.schmidt_data(columns[:, :, i], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
+        if memory_bytes is None:
+            raise ValueError('Compressed entropy measurements need an explicit memory allocation.')
+        blocks, _ = obs.compressed_subsystem_blocks(result.model, states, indices, region, memory_bytes=memory_bytes)
+        return [obs.schmidt_block_data([b[:, :, i] for b in blocks], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
+    return entropy_subtraction(result.model, parities, entropy, regions=regions,
+                               construction=construction, state_error=state_error)
+
+
+def subtraction_regions(model, regions, construction):
+    """Physical supports and coefficients shared by ED and MPS KP/LW routes."""
     if construction not in {'kitaev_preskill', 'levin_wen'} or len(regions) != 3:
         raise ValueError('Declare a KP/LW construction with three disjoint regions A,B,C.')
-    obs.selected_regions(result.model, regions)
+    obs.selected_regions(model, regions)
     sets = [set(region) for region in regions]
     if any(a & b for a, b in combinations(sets, 2)):
         raise ValueError('The elementary regions A,B,C must be disjoint.')
-    if len(set.union(*sets)) == len(result.model.assignment):
+    if len(set.union(*sets)) == len(model.assignment):
         raise ValueError('The entropy subtraction needs a nonempty physical exterior.')
     weights = ({(0,): -1., (1,): -1., (2,): -1., (0, 1): 1., (0, 2): 1.,
                 (1, 2): 1., (0, 1, 2): -1.} if construction == 'kitaev_preskill' else
                {(0, 1): .5, (1, 2): .5, (1,): -.5, (0, 1, 2): -.5})
-    indices = getattr(result, 'physical_indices', None)
-    parities = obs.column_parities(result.model, states, tolerance, physical_indices=indices)
+    return [(sorted(set.union(*(sets[i] for i in pieces))), coefficient)
+            for pieces, coefficient in weights.items()]
+
+
+def entropy_subtraction(model, parities, entropy, *, regions, construction, state_error=None):
+    """Evaluate the same finite subtraction using a representation-owned entropy.
+
+    The callback returns one entropy per supplied state. Geometry and length
+    scales remain physical obligations, not consequences of these set checks.
+    """
+    selected = subtraction_regions(model, regions, construction)
     if state_error is not None and (not math.isfinite(state_error) or not 0 <= state_error <= 1):
         raise ValueError('state_error must be a declared trace-distance upper estimate in [0,1].')
-    values, error, terms = np.zeros(count, np.float64), 0., []
-    for pieces, coefficient in weights.items():
-        region = sorted(set.union(*(sets[i] for i in pieces)))
-        if indices is None:
-            columns = obs.subsystem_columns(result.model, states, region)
-            entropies = [obs.schmidt_data(columns[:, :, i], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
-        else:
-            if memory_bytes is None:
-                raise ValueError('Compressed entropy measurements need an explicit memory allocation.')
-            blocks, _ = obs.compressed_subsystem_blocks(result.model, states, indices, region, memory_bytes=memory_bytes)
-            entropies = [obs.schmidt_block_data([b[:, :, i] for b in blocks], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
-        values += coefficient*np.asarray(entropies, np.float64)
-        terms.append({'factor_indices': region, 'coefficient': coefficient, 'entropy_nats': entropies})
+    values, error, terms = np.zeros(len(parities), np.float64), 0., []
+    for region, coefficient in selected:
+        entropies = double_array(entropy(region), 'Region entropies', real=True)
+        if entropies.shape != values.shape or not np.all(np.isfinite(entropies)) or np.min(entropies) < -1e-12:
+            raise ValueError('Supply one finite nonnegative region entropy per physical state.')
+        values += coefficient*entropies
+        terms.append({'factor_indices': region, 'coefficient': coefficient, 'entropy_nats': entropies.tolist()})
         if state_error is not None:
-            d = math.prod(result.model.spaces[result.model.assignment[i]].dimension for i in region)
+            d = math.prod(model.spaces[model.assignment[i]].dimension for i in region)
             # A trace-distance *upper bound* saturates at the maximum entropy
             # difference log(d). For d > 2**53, 1-1/d can round to one;
             # treating that endpoint as zero would discard the error bound.
@@ -187,12 +206,26 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
     never removed by orthogonalizing the measured minima. This is finite search
     evidence, not a global-optimization or direction-error certificate.
     """
+    search_storage = starts*(2048+256*count) + 256*count*count
+    objective = PurityFunctional(result, count, region,
+        memory_bytes=memory_bytes-search_storage, observer=observer)
+    return mes_search(objective, region=region, starts=starts, seed=seed, memory_bytes=memory_bytes,
+                      tolerance=tolerance, max_iterations=max_iterations, observer=observer)
+
+
+def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iterations=400, observer=None):
+    """Shared standard SciPy search for a checked physical purity functional.
+
+    Representation owners provide the cached tensor and an independent direct
+    contraction. This routine never decides whether the input is a ground span.
+    """
+    count = objective.count
     if (type(starts) is not int or starts < 2 or type(seed) is not int or seed < 0 or
             type(max_iterations) is not int or max_iterations < 1 or not 0 < tolerance < 1):
         raise ValueError('Declare positive optimizer work and a numerical tolerance.')
     search_storage = starts*(2048+256*count) + 256*count*count
-    objective = PurityFunctional(result, count, region,
-        memory_bytes=memory_bytes-search_storage, observer=observer)
+    if objective.estimated_peak_bytes+search_storage > memory_bytes:
+        raise ReferenceUnavailable('MES objective and optimizer storage exceed the measurement allocation.')
     rng = np.random.default_rng(seed)
     minima, attempts = [], []
     for number in range(starts):
@@ -435,8 +468,13 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     if v.ndim != 2 or not all(v.shape) or changed.shape != v.shape or not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)):
         raise ValueError('Use two finite frames in the same physical product ordering.')
     q = v.shape[1]
-    source_defect = float(np.linalg.norm(v.conj().T @ v-np.eye(q), 'fro'))
-    changed_defect = float(np.linalg.norm(changed.conj().T @ changed-np.eye(q), 'fro'))
+    source_gram = v.conj().T @ v
+    changed_gram = changed.conj().T @ changed
+    source_defect = float(np.linalg.norm(source_gram-np.eye(q), 'fro'))
+    changed_defect = float(np.linalg.norm(changed_gram-np.eye(q), 'fro'))
+    gram_change = float(np.linalg.norm(changed_gram-source_gram, 'fro'))
+    normalization = float(max(np.max(np.abs(np.diag(source_gram)-1)),
+                              np.max(np.abs(np.diag(changed_gram)-1))))
     value = v.conj().T @ changed
     # VV† is a projector only for an orthonormal frame. Measure the actual
     # distance to its span with standard SVD, without changing V or V†AV.
@@ -446,12 +484,79 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     span = span[:, :rank]
     leakage = float(np.linalg.norm(changed-span @ (span.conj().T @ changed), 'fro'))
     unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
-    return {'status': 'computed_conditional' if max(source_defect, changed_defect, leakage, unitary) <= tolerance else 'failed_subspace_checks',
+    # A normalized, independent finite MES frame need not be orthogonal.
+    # V†AV then need not be unitary even for an exactly invariant span and
+    # unitary A. Keep that finite estimate distinct from a leaking action,
+    # rank loss or a norm-changing operation; do not repair the raw overlap.
+    span_preserved = rank == q and max(leakage, gram_change, normalization) <= tolerance
+    status = ('computed_conditional' if span_preserved and
+              max(source_defect, changed_defect, unitary) <= tolerance else
+              'finite_overlap_projection' if span_preserved else 'failed_subspace_checks')
+    return {'status': status,
         'matrix': obs.matrix_record(value), 'leakage_frobenius': leakage, 'unitarity_error': unitary,
+        'source_gram_matrix': obs.matrix_record(source_gram),
+        'transformed_gram_matrix': obs.matrix_record(changed_gram),
+        'gram_preservation_error': gram_change, 'normalization_error': normalization,
+        'gram_condition_number': float((singular[0]/singular[-1])**2) if rank == q else None,
         'span_rank': rank, 'span_singular_values': singular.tolist(),
         'leakage_method': 'distance_to_SVD_span; raw_frame_and_projected_matrix_unchanged',
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
         'scope': 'supplied physical action in the declared basis; cycle/framing, gap and transport convergence require separate evidence'}
+
+
+def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
+    """Physical projection from contracted MPS Gram/cross-overlap matrices.
+
+    Tr(G_image - M* G_source^+ M) is the squared distance to the actual
+    source span. Unlike a direct vector residual it subtracts close numbers;
+    retain a conditioning-dependent binary64 allowance and use its upper
+    estimate for acceptance. Never polar-repair a physical overlap.
+    """
+    source_gram, changed_gram, value = [double_array(a, 'Physical overlap matrix')
+                                      for a in (source_gram, changed_gram, value)]
+    if (source_gram.ndim != 2 or not len(source_gram) or
+            source_gram.shape[0] != source_gram.shape[1] or
+            any(a.shape != source_gram.shape or not np.all(np.isfinite(a))
+                for a in (source_gram, changed_gram, value)) or
+            not math.isfinite(tolerance) or not 0 < tolerance < 1):
+        raise ValueError('Supply finite square source/image Gram and cross-overlap matrices.')
+    q = len(value)
+    if max(np.linalg.norm(a-a.conj().T, 'fro') for a in (source_gram, changed_gram)) > tolerance:
+        raise ValueError('Physical Gram matrices must be Hermitian.')
+    weights, vectors = linalg.eigh(source_gram)
+    floor = 128*np.finfo(np.float64).eps*max(1., float(weights[-1]))
+    if min(weights[0], linalg.eigvalsh(changed_gram)[0]) < -floor:
+        raise ValueError('Physical Gram matrices must be positive semidefinite.')
+    retained = weights > max(tolerance*tolerance, floor)
+    rank = int(retained.sum())
+    inverse = (vectors[:, retained]/weights[retained]) @ vectors[:, retained].conj().T
+    squared = float(np.trace(changed_gram-value.conj().T @ inverse @ value).real)
+    condition = float(weights[-1]/weights[retained][0]) if rank else 1.
+    allowance = 128*np.finfo(np.float64).eps*q*condition*max(1., float(np.linalg.norm(changed_gram, 2)))
+    if squared < -allowance:
+        raise ValueError('Inconsistent physical overlaps give negative squared leakage.')
+    leakage = math.sqrt(max(0., squared))
+    upper = math.sqrt(max(0., squared)+allowance)
+    source_defect = float(np.linalg.norm(source_gram-np.eye(q), 'fro'))
+    changed_defect = float(np.linalg.norm(changed_gram-np.eye(q), 'fro'))
+    gram_change = float(np.linalg.norm(changed_gram-source_gram, 'fro'))
+    normalization = float(max(np.max(np.abs(np.diag(source_gram)-1)), np.max(np.abs(np.diag(changed_gram)-1))))
+    unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
+    preserved = rank == q and max(upper, gram_change, normalization) <= tolerance
+    status = ('computed_conditional' if preserved and max(source_defect, changed_defect, unitary) <= tolerance
+              else 'finite_overlap_projection' if preserved else 'failed_subspace_checks')
+    return {'status': status, 'matrix': obs.matrix_record(value),
+        'leakage_frobenius': upper, 'leakage_central_estimate': leakage,
+        'leakage_squared_roundoff_allowance': allowance,
+        'leakage_method': 'Gram pseudoinverse span distance with conditioning-dependent binary64 upper allowance',
+        'unitarity_error': unitary, 'source_gram_matrix': obs.matrix_record(source_gram),
+        'transformed_gram_matrix': obs.matrix_record(changed_gram),
+        'gram_preservation_error': gram_change, 'normalization_error': normalization,
+        'gram_condition_number': condition if rank == q else None, 'span_rank': rank,
+        'span_singular_values': np.sqrt(np.maximum(weights[::-1], 0)).tolist(),
+        'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
+        'tolerance': tolerance,
+        'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
 
 
 def modular_generator_candidates(projection, *, word, tolerance=1e-7):
@@ -464,9 +569,10 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
     data. U includes the framing phase; normalized spins are U_aa/U_vv.
     A candidate is conditional even when its floating-point checks pass.
 
-    Nonorthogonal MES frames or a leaking physical action remain failed
-    projections. Their algebraic decompositions are retained as diagnostics;
-    phase fixing never orthogonalizes a frame or replaces the measured R.
+    Nonorthogonal finite MES frames retain finite estimates and their defects;
+    a leaking physical action remains a failed projection. Neither receives
+    exact modular-data acceptance. Phase fixing never orthogonalizes a frame
+    or replaces the measured R.
     """
     if word != 'U*S^-1':
         raise ValueError('The qualified generator word is U*S^-1 in the measured action direction.')
@@ -480,6 +586,11 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
                          'transformed_orthogonality_error')
     valid_projection = (projection.get('status') == 'computed_conditional' and
         all(math.isfinite(projection[k]) and 0 <= projection[k] <= tolerance for k in projection_checks))
+    finite_projection = (projection.get('status') == 'finite_overlap_projection' and
+        projection.get('span_rank') == q and
+        all(math.isfinite(projection.get(k, float('inf'))) and
+            0 <= projection[k] <= tolerance for k in
+            ('leakage_frobenius', 'gram_preservation_error', 'normalization_error')))
     for vacuum in range(q):
         anchor = np.min(np.abs(raw[vacuum]))
         column = np.min(np.abs(raw[:, vacuum]))
@@ -500,15 +611,19 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
             'vacuum_row_imaginary_norm': float(np.linalg.norm(s[vacuum].imag))}
         qualified = valid_projection and max(errors.values()) <= tolerance and np.min(s[vacuum].real) > 0
         candidates.append({'vacuum_column': vacuum,
-            'status': 'computed_conditional' if qualified else 'finite_decomposition_only',
+            'status': ('computed_conditional' if qualified else
+                       'finite_overlap_estimate' if finite_projection else 'finite_decomposition_only'),
             'basis_phases': obs.matrix_record(gauge[:, None]),
             'S': obs.matrix_record(s), 'U': obs.matrix_record(np.diag(u)),
             'relative_twist': obs.matrix_record(np.diag(theta)),
             'errors': errors})
     count = sum(c.get('status') == 'computed_conditional' for c in candidates)
-    return {'status': 'conditional_candidates' if count else 'unresolved_modular_interpretation',
+    finite_count = sum(c.get('status') == 'finite_overlap_estimate' for c in candidates)
+    return {'status': ('conditional_candidates' if count else 'finite_overlap_estimates'
+                       if finite_count else 'unresolved_modular_interpretation'),
         'S': None, 'T': None, 'word': word, 'projection': projection,
         'candidates': candidates, 'conditional_candidate_count': count,
+        'finite_estimate_count': finite_count,
         'tolerance': tolerance,
         'matrix_convention': 'V.adjoint @ physical_action @ V; columns use the same retained MES basis',
         'assumptions': 'physical action realizes the declared word on a complete torus ground span; basis columns are MES flux states; the vacuum row of S is positive and U is diagonal in this basis',

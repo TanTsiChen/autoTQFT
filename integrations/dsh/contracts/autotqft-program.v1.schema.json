@@ -95,7 +95,8 @@
      "numpy_dense_reference",
      "local_tmux_execution",
      "scipy_matrix_free_low_energy",
-     "slepc_hermitian_low_energy"
+     "slepc_hermitian_low_energy",
+     "tenpy_finite_dmrg"
     ]
    }
   },

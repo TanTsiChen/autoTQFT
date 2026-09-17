@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-17. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,15 +18,43 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The [theory closeout receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md)
-joins qualified theory `fabf7833` with main `9d568e8f` after PR #40, preserving
-both original histories. All 236 affected consumer tests, complete verification
-and scalar identity controls pass. Five historical category pairs and four
-original numerical roles reopen without rewriting evidence or rerunning their
-science. All 12 program advertisements compile in the unchanged DSH host.
-The native publication gate remains a separate check of the final commit.
-Later numerical development is outside this receiving; broader category
-proposer usefulness and lattice construction research remain open.
+Published main `cc8cf0a6` contains PR #41's
+[theory receiving](docs/reports/theory-fullchain-closeout-2026-09-15.md) and
+PR #42's [finite ED receiving](docs/reports/numerical-ed-p1-receiving-2026-09-15.md),
+with original histories preserved. Publication and the separate actual E2E
+scopes are reconciled in the
+[baseline review](docs/reports/fullchain-publication-baseline-2026-09-16.md).
+
+Subsequent local receiving accepts selected
+[category inputs](docs/reports/category-public-receiving-2026-09-16.md) at
+`fa732519`/`cafcb937` and the broader
+[finite ED/DMRG research delivery](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
+`5d2532e8` at `e63da693`, preserving the numerical history. Original-evidence
+receiving, affected controls and a real three-role numerical/comparison/lattice
+feedback episode pass. The agent improves unrestricted finite variational
+energies but correctly withholds ground-manifold, gap and TQFT claims. Its
+`continue` now leads to an [executed public-loop continuation](docs/reports/fullchain-automatic-continuation-2026-09-16.md):
+one new numerical study, comparison, lattice construction research, independent
+checking and an autonomous pause of the unchanged candidate. A provider quota
+interruption requires explicit completed-stage recovery without another solve;
+this is not uninterrupted execution. The pause leaves one numerical-study
+round unused. A reusable physical cycle-algebra argument gains scoped support,
+but does not resolve state accuracy, full-space energy ordering or the phase.
+Ordinary G0/G1 passes in 351.001 seconds;
+the test-only composition fix at `4b2c7438` passes the full selected DSH suite.
+The [validation-cost correction](docs/reports/fullchain-cost-accounting-2026-09-16.md)
+includes recorded Python-parent work. These are local accepting commits;
+broader category proposer usefulness, autonomous microscopic construction and
+numerical-owner method/cost development remain open.
+
+The [child construction receiving](docs/reports/subcategory-construction-receiving-2026-09-16.md)
+at `b0e3035e` accepts theory `19ef4289` with public-reader increments `078a9226`
+and `f075c551`. Both original rank-three children reach the actual lattice worker
+with all eleven supplied channels; all 65 original files remain unchanged.
+Completed-evidence reading checks the full proof once per inspection and keeps
+unreadable inputs distinct from absent categories. This adds construction
+context and reliable failure reporting, without expanding physical interpretation.
+The receiving source passes ordinary G0/G1 in 308.437 seconds.
 
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
@@ -56,6 +84,47 @@ pauses without selecting a numerical candidate. Full microscopic ribbon
 correspondence, separate check qualification and construction-efficiency gains
 remain open. Optional mechanism research is not a numerical eligibility gate;
 two existing routing controls and the trial's physical/budget boundary pass.
+
+The later [normalized fusion-basis receiving](docs/reports/s3-normalized-fusion-receiving-2026-09-16.md)
+accepts the isolated theory increment `f0538dbb`. Fresh public D(S3) output
+reaches the existing positive-cup TQFT interpreter with complete 116-N/2,623-F/101-R
+and consistently transformed fusion injections. Object/module metrics remain
+unchanged. The low-level original basis and historical records keep their
+behavior. Full mathematics, 108 affected tests and actual public
+category/interpretation/lattice-worker/comparison receiving pass; all 14
+original roots and 182 files remain unchanged. Interface qualification alone
+does not establish construction usefulness. The subsequent
+[positive-filter S3 inquiry](docs/reports/lattice-positive-filter-research-2026-09-16.md)
+uses that input in five actual research/check/feedback roles. It develops a
+noncommuting, frustration-free deformation within a recalled quantum-double/RK
+lineage, with scoped all-orbit gap and boundary arguments. Two independent-context
+reports support their declared claims without phase assessment or general
+checker qualification. Final feedback pauses without a mechanical model
+submission or numerical candidate; its new limit-state arguments remain
+unchecked author research. Public receiving preserves all 1,939 prior files
+and matches 223 delivered selections. This closes the allocated research cycle,
+not general construction capability, a new framework or a causal yield gain.
+
+The subsequent [construction and method-use allocation](docs/reports/lattice-method-evolution-2026-09-17.md)
+now closes P1-1 -> P1-2 -> P1-3 and its P1-4 scientific review. It defines and
+selects explicit S3 and qubit Hamiltonians; the changed-category inquiry
+executes a retained coefficient program, respects its domain refusal and
+derives a different expansion. Twenty actual roles complete, with one retained
+provider-overload failure and explicit completed-stage recovery. S3 numerical
+planning yields three representation/resource nonresults and feedback develops
+an unqualified tensor representation. Qubit numerical research independently
+selects conserved sectors and completes three small ED jobs plus seven
+measurements. The comparison finds limited, non-exclusive finite support for
+the original target, retaining incomplete global coverage, fixed-width sizes,
+real local distinguishability and nonorthogonal MES. Final feedback proposes
+a new local-algebra bound; both candidates reach their declared research-round
+limits with new questions pending, not scientific acceptance or rejection.
+Final public receiving at `0862dd1a` reopens both episodes and preserves all
+64,282 followthrough files. The generated programs remain research material;
+no extra symbolic framework, model-family menu or scheduler is introduced.
+Broader construction yield, useful two-dimensional scaling and TQFT
+identification remain open. PR #43 tracks publication separately from the
+frozen actual-role source `927cc43c`.
 
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
@@ -97,9 +166,41 @@ measurement or phase conclusion is inferred.
 The existing physical action tool also accepts saved JSON state arrays through
 each role's resource reader. Affected controls, runtime composition and actual
 100-factor sparse-column receiving pass without a full matrix or eigensolve.
-The next scientific work is a justified microscopic correspondence or controlled
-regime using these methods, with a different interacting mechanism equally
-eligible. No additional symbolic platform or scheduler is introduced.
+The [A1 level 2 microscopic inquiry](docs/reports/lattice-microscopic-followthrough-2026-09-16.md)
+and its [finite-consequence followthrough](docs/reports/lattice-finite-consequence-research-2026-09-16.md)
+develop the literature-informed four-state spin-orbital construction through
+physical projection, restricted flat-orbit spectra and spin response. The
+subsequent [hypothesis-selection allocation](docs/reports/lattice-hypothesis-selection-2026-09-16.md)
+selects the unchanged model and completes eight actual roles: candidate check,
+blind ED, frozen target comparison, lattice research, a new independent check
+and final feedback. Numerical research excludes its measured maximal-spin
+quartet as the full ground manifold and preserves the deformed control's
+different Hamiltonian. Feedback develops a complete 1,024-orbit rank argument
+and a finite total-spin constraint, independently checked at its declared
+scope. The lattice proposer retains it and completes the finite audit with
+one research round still available. The physical target remains unresolved:
+no unrestricted ground manifold, physical gap, scaling or full TQFT evidence
+is established, and the supplied positive-cup interpretation is inapplicable.
+The [optional positive-ribbon receiving](docs/reports/self-dual-ribbon-receiving-2026-09-16.md)
+installs the theory-co-reviewed self-dual profile with both Frobenius--Schur
+signs. The unchanged complete A1 level 2 input now has conditional physical
+predictions when this profile is explicitly selected. The positive-cup
+default and historical target inputs remain unchanged; complete coherence
+verification remains an upstream premise, separately tested with a defect
+that the local interpretation checks alone do not reject.
+Public receiving on `b0e3035e` preserves all 5,428 original evidence files and
+joins the final research feedback to the original numerical episode without
+new calculations. This is actual consequential research and feedback on a
+known-model hypothesis, not a new constructor, causal yield gain or phase
+discovery. No additional symbolic platform or scheduler is introduced.
+The [flux-penalty and orbital-field allocation](docs/reports/lattice-flux-penalty-research-2026-09-16.md)
+now completes five actual research/check/feedback roles. It changes the
+Hamiltonian, develops conditional finite selection and interacting effective
+blocks, and corrects the perturbative convention in feedback. It finishes
+without selecting a numerical candidate; exact internal splitting, inherited
+premises and TQFT correspondence remain open. Public receiving on `4b2c7438`
+preserves all 3,474 original files. This is useful evolution within a known
+construction lineage, without a demonstrated cross-family transfer or yield gain.
 
 The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
 closes four actual Fibonacci research allocations: 13 unique role sessions,
@@ -374,7 +475,7 @@ its original failure remains recorded. All workers/watchers for this unit
 are terminal. Full P1-R still requires whole-consumer cuts, not only this
 bounded validation consolidation.
 The
-approximately 32-GB memory budget is time-first
+approximately 32-GB local development memory budget is time-first
 with aggregate headroom. Other owners' worktrees and tasks are untouched.
 
 
@@ -403,7 +504,7 @@ interpretations:
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
 | Ordinary and coherent three-fermion/S3 S4 constructions | Both complete 43-N/566-F/34-R, full verification and scalar identity; two F/joint classes match the two exact source counterparts |
-| Untwisted D(S3) through the public category proposer | Two complete 116-N/2,623-F/101-R outputs from default/explicit parameter selection, one exact identity, ordinary/C6 proofs and two actual lattice receiving controls; 231.36 seconds overall. A conditional trivial double-braiding center is not ribbon or physical qualification |
+| Untwisted D(S3) through the public category proposer | Complete 116-N/2,623-F/101-R, ordinary/C6 proofs and one exact identity. The received constructor increment selects normalized fusion bases for fresh public output; the existing self-dual positive-cup interpreter checks applicability separately. Original retained presentations and the low-level original-gauge default remain unchanged. |
 | D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
 The [construction and receiving evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md)
@@ -771,6 +872,13 @@ Counts from separate scopes cannot be added into a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+PRs #41 and #42 are merged; the shared published baseline is `cc8cf0a6`.
+The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
+distinguishes actual open construction research from the separate known-model
+numerical calibration. The latter completes checking, three ED runs, six
+measurements, comparison and lattice proposer feedback. Open S3 research
+produces checked construction progress but selects no numerical candidate.
+
 Three context-bearing development sessions own theory, full-chain integration
 and numerical methods under the [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md).
 Full-chain owns lattice proposer research, shared numerical consumers,
@@ -784,8 +892,14 @@ Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.
 Public theory enrichment performs no new F/R verification on export. The
-pointed and selected self-dual positive-cup profiles yield conditional modular,
-genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
+received [splitting-basis delivery](docs/reports/category-public-receiving-2026-09-16.md)
+adds original injections and coordinate-metric candidates for supported fresh
+representation constructions. Old absence stays absent; the identity-metric
+convention remains required by the current physical profiles. The same receiving connects the named
+`symmetry` entry to the existing bounded A1/SO(5)2 constructors, with unchanged
+complete verification/identity and no new mathematical domain. The
+pointed and selected self-dual positive-cup or optional positive-ribbon profiles
+yield conditional modular, genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
 remain unavailable. Complete matrix/NF and other physical profiles still need
 an applicable consumer, not coercion into a scalar braided input.
 
@@ -873,8 +987,8 @@ selector and fixes full-coordinate region-memory admission. Its original
 three 512 MB refusals replay successfully. The numerical owner records 219
 affected Python tests, 16 DSH controls and G0/G1. Combined receiving additionally
 passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
-reopening, preserving the setup failures recorded in its report. Publication
-remains separate. C only adds the required source files to its
+reopening, preserving the setup failures recorded in its report. This delivery
+is included in the merged baseline. C only adds the required source files to its
 numerical closure; no scheduler or management layer is introduced.
 
 The subsequent [numerical autonomy qualification](docs/reports/numerical-autonomy-qualification-2026-09-15.md)
@@ -944,19 +1058,174 @@ G0/G1; fresh base installation and original/new evidence reopening also pass.
 No solver or research-controller increment is introduced. Finite coverage,
 measurement applicability and general-agent reliability limits remain explicit.
 The [full-chain receiving review](docs/reports/numerical-ed-p1-receiving-2026-09-15.md)
-accepts `eb85e947` locally on the PR #41 baseline. Five original role records
-reopen with solves disabled, preserving 547 files and the interrupted/restored
-research boundary. Publication remains separate. The next authorized numerical
-development is DMRG through small-ED qualification; lattice-proposer research
-continues through the accepted ED interface.
+accepts `eb85e947` at `81ab4ad5`, included in the received main `cc8cf0a6`.
+Five original role records reopen without solves, preserving 547 files and
+the interrupted/restored research boundary. Later numerical increments below
+remain separately owned deliveries. The [selected Hu benchmark receiving](docs/reports/numerical-hu-benchmark-receiving-2026-09-16.md)
+reopens toric/checkerboard evidence and recovers the existing honeycomb 4x4 MES
+and rotation measurements. Checkerboard's momenta, finite S, entropies and
+one-body model identity are checked; a normalization inconsistency in a quoted
+reference overlap remains explicit. Finite MES overlap is now distinguished
+from actual leakage, rank loss and norm/Gram changes without repairing matrices.
+Five selected scientific interpretation decisions pass an actual numerical
+role evaluation using retained observations and genuine same-family history;
+this is informed evidence review, not general-agent reliability or new ED.
+Honeycomb's within-sector and global lowest-index coverage remain open;
+its finite entropy contrast retains a reference discrepancy. The fermion 4x6
+reference is unexecuted and exceeds the current local implementation budget.
+Following the benchmark-size scope correction, it is a deferred literature/scale
+target, not an ED-release or DMRG-entry prerequisite. Fermionic release evidence
+instead uses the independently checked representative instances and their
+actual finite-size interpretation. Five original collections reopen with all
+183 outputs unchanged; current state readers receive 3x2/3x3/4x3/6x2 and 5x3.
+The four smaller cases retain independent full-spectrum comparisons and 1672
+same-state measurement controls. The finite-MES correction passes 88 affected
+tests and G0/G1. This closes the representative ED development/receiving unit;
+its delivery does not claim a complete honeycomb spectrum, a thermodynamic
+phase or 4x6 reproduction. The [finite MPS integration](docs/reports/numerical-finite-mps-integration-2026-09-15.md)
+provides standard TeNPy MPO/DMRG through the shared physical compiler, native
+real/complex double arithmetic, explicit additive/parity/joint sectors,
+retained-state refinement and local/string, prefix-entanglement and trial
+comparisons. [Small ED/Hu controls](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
+qualify operator/JW conventions and measurements while preserving stable
+excited states and finite-bond errors. The MPS remains memory-resident;
+translation-sector MPS is not implemented.
+The subsequent [topological-measurement increment](docs/reports/numerical-mps-topological-measurements-2026-09-16.md)
+adds physical-region Schmidt spectra and KP/LW subtraction, candidate-MPS
+Renyi-2 MES, metric-aware two-/three-cut overlaps and explicit physical
+permutation/local-gate modular projections. These share ED analysis and native
+TeNPy contractions; all nonzero singular values are retained. Small ED,
+independent toric references and retained Hu states qualify the finite
+estimators, with public candidate/MES/history bindings. Complete DMRG-manifold
+discovery, controlled compression, general adiabatic MPS transport and
+thermodynamic region/width studies remain separate scientific work.
+Full-chain [receiving of `ab399411`](docs/reports/fullchain-mps-topology-receiving-2026-09-16.md)
+passes 262 affected controls and an additional MPS-to-comparison regression.
+Four new measurements on two actual retained, unconverged MPS states reach
+comparison and the lattice feedback reader with zero new solves and 915
+original files unchanged. Missing state error, finite-overlap candidate
+frames and absent thermodynamic evidence remain explicit. This is interface
+receiving, not autonomous measurement-choice qualification.
+
+The [native/job cost correction](docs/reports/numerical-native-job-cost-2026-09-17.md)
+repairs the observed chi=64 non-mixer DMRG underestimate and exposes complete
+C-job costs separately from method storage. Native replay tensors are
+bit-identical; two actual retained-state jobs fit the corrected estimates,
+and 48 native plus 205 public/history/execution tests pass. The subsequent
+[stable capability qualification](docs/reports/numerical-stable-capability-2026-09-17.md)
+closes the seven ordered numerical P0/P1 deliveries at their supported scope.
+Four cold Hu-model cases and two targeted actual-role cases exercise useful
+ED/MPS decisions, finite geometry/coverage analysis, candidate accuracy,
+separate TEE/MES/physical-action judgments, conditional experience use and
+startup/progress/refinement/recovery/stopping through minimal C. Thirty of
+31 unique jobs return numerical results; the original initialization failure
+remains retained. All jobs are collected, all reservations released and all
+sampled peaks fit the complete estimates. Initial provider failures remain
+failed records rather than being rewritten as successful runs.
+
+The qualification fixes native finite-chain admission (`59b52942`) and uses
+the standard SDK to finish the numerical turn after analysis freezes
+(`6df46d92`). Fresh actual roles verify both repairs; independent references
+check all six analyses and selected state/measurement results. The combined
+source passes G0/G1, and the shared consumer at `927cc43c` reopens all six
+without solves or changes to 791 original files. This is a local stable
+finite ED/MPS capability boundary with scoped actual-agent evidence. General
+phase recognition and causal learning remain separate claims.
+The [full-chain receiving](docs/reports/numerical-native-fixes-receiving-2026-09-17.md)
+qualifies these fixes at `9a67cdc4` and integrates the final qualification
+report `ca71b7e4` at `0862dd1a`: 213 affected tests, nine runtime controls,
+six original role reads and combined G0/G1 pass. Implementation bytes are
+unchanged between the qualified and integrated cuts. Publication remains
+separate.
+
+[Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
+share planning, durable C execution, binary history and completed-state
+refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
+expose original-coordinate state accuracy separately from the requested or
+physically selected subspace. The retained 3x2, N=3 near-degenerate example
+still demonstrates slow global variational convergence despite accurate
+same-state contractions, zero discarded weight and agreement between native
+local solvers. A longer continuation reaches energy error 1.54e-10 but
+single-state span distance 5.98e-4; its lowest-pair distance is 3.59e-7.
+No physical twofold degeneracy or bulk phase follows.
+
+The [actual execution and research receiving](docs/reports/numerical-dmrg-live-receiving-2026-09-16.md)
+resolves the former process/native environment blockers. All 161 affected
+ED/history/MPS checks and complete G0/G1 pass. Actual minimal-C MPS submission,
+startup/sweep reviews, fresh-context collection and original-ED comparison
+pass; completed jobs survive model transport loss. Time/memory overruns are
+reported without automatic interruption. Long sweep histories exposed a
+serialization defect: native scalar-by-scalar HDF5 diagnostics raised a job
+peak to 8.604 GB. Complete diagnostics now occupy one JSON dataset alongside
+native MPS tensors. The same completed state and all updates reopen unchanged;
+its archive falls from 353.946 MB to 10.713 MB and isolated persistence
+receiving peaks at 409.158 MB. This is not a new complete-job memory bound.
+Old archives now load each diagnostic entry through the native reader with
+a bounded handle-memo lifetime; the original long archive and full comparison
+peak at 473.334 MB. Complete records, tensors and original bytes are preserved.
+Method estimates and aggregate driver/history costs retain distinct scopes.
+
+One actual numerical-role episode reuses four completed runs and chooses six
+measurements, correctly distinguishing single-state precision, candidate-pair
+membership, complete selected-charge ED, finite local distinguishability and
+fixed-width versus two-dimensional scaling. Its five scoped judgment criteria
+pass without a phase verdict or new solve. A fresh two-run continuation makes
+and monitors actual refinement choices, recovers after model interruptions,
+and completes endpoint analysis without another solve. It predicts opposite
+row-density shifts from doublet coherence, tests them with new contractions,
+and retains nonconvergence, observable errors and the original cost failure.
+Independent receiving reproduces that prediction within 4.16e-9.
+Fresh spinless-fermion transfer passes all five
+scoped criteria: affordable complete-sector ED on 3x2 and 3x3, matched local
+algebra measurements, explicit geometry/coverage limits and a bounded
+nonresult. All 882 energies match the original independently qualified spectra.
+The 788-second role loop is dominated by model/read interaction; its two
+numerical jobs total about 13 seconds.
+These observations do not establish broad autonomous reliability or causal
+learning. C exposes maximum capacity separately from current availability;
+method/scale/stopping choices remain with the numerical research role.
+This closes the bounded basic ED/DMRG method and research-tool qualification
+locally. Full-chain has accepted the basic `5d2532e8` increment at `e63da693`
+and separately received the finite MPS measurement increment `ab399411`.
+The [candidate-operation receiving](docs/reports/fullchain-mps-candidate-receiving-2026-09-17.md)
+also accepts `b67e7961` and `e8700593`: full candidate operator matrices and
+explicit native orthogonality constraints with original frozen reference inputs.
+All 356 actual focused tests, original 13-run reopening, public matrix feedback
+and frozen-source G0/G1 pass. No receiving solve is repeated. Candidate
+completeness, eigenvalue indices and physical phase claims retain their original
+limits. Subsequent numerical benchmark development remains with its owner.
+Publication remains separate. Literal
+paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative
-numerical follow-up when a candidate warrants it. The prepared numerical
-4x4 all-momentum request remains unrun; its partial original spectrum retains
-unresolved coverage. Larger studies must address a physical question.
-Broader two-dimensional scaling and DMRG remain independently owned numerical
-work. Material/DFT and distinct analog or digital simulator outputs remain
+numerical follow-up when a candidate warrants it. Exact rotation accounting
+reduces the honeycomb 4x4 momenta to four distinct spectral orbits. The redundant
+sixteen-sector preparation is stopped before dispatch, preserving its records.
+The missing (1,2) representative completes a fixed two-state request in 592.099
+seconds, sampled peak 6.718 GB, with both returned-pair checks passing. Its
+energies do not change the observed candidate pair or exterior separation;
+within-sector lowest-index coverage remains unresolved. Public C collection
+now completes from the original pool, preserving result bytes and releasing
+the reservation without another solve.
+Larger studies must address a physical question.
+The previously accepted [finite MPS method](docs/reports/finite-mps-fullchain-receiving-2026-09-16.md)
+is the baseline for this broader numerical delivery. Full-chain
+[receiving of `5d2532e8`](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
+is accepted at `e63da693`. Original completed and interrupted episodes retain
+their outcomes. The actual automatic continuation and its research pause are
+recorded in [current code state](#current-code-state). Non-mixer MPS trials exceed
+their method memory estimates while remaining within their grants; native
+contraction/allocator-cost calibration remains an explicit numerical-owner
+followthrough item.
+
+The lattice construction research continues independently. Its 3x3 four-state
+trial would need 1 TiB for one complete complex state. The numerical agent's
+two new MPS trials instead fit below 1.4 GB sampled RSS, but both retain failed
+native sweep-stability flags and supply no ground-manifold or phase verdict.
+Numerical research selects further methods against the authorized allocation
+and the physical question.
+Broader two-dimensional scaling remains independently owned numerical work. Material/DFT and distinct analog or digital simulator outputs remain
 later scope. C has no general solver-state resume, live retuning, reboot
 recovery or cluster adapter.
 

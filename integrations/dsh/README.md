@@ -30,8 +30,8 @@ depends on a small named set of `autotqft` packages.
 | program | number | constructor | verbs |
 |---|---|---|---|
 | `rings` | 1 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `symmetry` | 2 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `finite-symmetry` | 3 | pointed bicharacter V4, quadratic V4/Z2 x Z4/Z3 x Z3 and braided TY V4/(Z2)^3 | `describe`, `stratum`, `task`, `propose`, `validate` |
+| `symmetry` | 2 | A1 levels 1–4 and fixed SO(5)₂, through the existing shared constructor path | `describe`, `stratum`, `propose`, `validate` |
+| `finite-symmetry` | 3 | ten bounded pointed, TY, representation and quantum-group families; `describe` lists the exact domains | `describe`, `stratum`, `parameter_orbits`, `propose`, `validate` |
 | `gauging` | 4 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `validate` |
 | `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |

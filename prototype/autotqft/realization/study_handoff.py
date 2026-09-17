@@ -105,7 +105,7 @@ def reopen_proposal(run, revision, category_root):
 
 def reopen_plan_jobs(root, ledger, plans, physical, files):
     """Join each collected experiment to its original complete C output."""
-    from autotqft.realization.numerical_program import encoded
+    from autotqft.realization.numerical_program import encoded, mps_input_references
     owners = {}
     for key, job in ledger.get("jobs", {}).items():
         if key not in plans or not job.get("collection") or job.get("source", {}).get("resource") != "jobs/" + key + ".json":
@@ -126,6 +126,8 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
         document = json.loads(read_file(root, plan["model"]["resource"], plan["model"]))
         expected_inputs = {"task/" + name: ref for name, ref in ledger["input_bindings"].items()}
         expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": plan}))
+        for name, reference in mps_input_references(plan).items():
+            expected_inputs[name] = {k: reference['arrays'][k] for k in ('sha256', 'byte_count')}
         if {name.removeprefix("input/"): ref for name, ref in request["files"].items() if name.startswith("input/")} != expected_inputs:
             raise ValueError("The job's original request differs from this experiment or research input.")
         succeeded = result["state"] == "SUCCEEDED"
@@ -239,7 +241,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     def read(ref):
         name = ref["resource"]
         if name.startswith('history/'):
-            if name.endswith('.npz'):
+            if name.endswith(('.npz', '.h5')):
                 read_file(root, name, ref, check_only=True)
                 return None
             raw = files.get(name)
@@ -249,7 +251,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "sector-analyses/", "jobs/")) else data_root
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
-        if name.endswith(".npz"):
+        if name.endswith((".npz", ".h5")):
             read_file(owner, name, ref, check_only=True)
             raw_arrays.append(deepcopy(ref))
             return None
@@ -339,7 +341,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("Unknown numerical outcome.")
         from autotqft.realization.numerical_program import read_result
         read_result(record, read, planned_models[key], plans[key])
-        if record["status"] == "computed" and not all(record.get(k) for k in ("arrays", "summary", "prefixes")):
+        required = ("arrays", "summary") if plans[key]["method"] == "finite_mps" else ("arrays", "summary", "prefixes")
+        if record["status"] == "computed" and not all(record.get(k) for k in required):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")

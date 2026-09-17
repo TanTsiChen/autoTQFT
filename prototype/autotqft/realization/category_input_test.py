@@ -200,7 +200,7 @@ class RepresentationInputTest(unittest.TestCase):
         brief = self.parent / "brief.md"
         brief.write_text("Inspect original group/module data without assuming a physical symmetry.\n")
         task = self.parent / "lattice-task"
-        with patch.object(representations, "representation_construction_data",
+        with patch.object(representations, "dihedral",
                           side_effect=AssertionError("reconstructed recorded modules")), \
                 patch.object(DIHEDRAL, "construct", side_effect=AssertionError("reconstructed category")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("native receiving")):
@@ -219,6 +219,10 @@ class RepresentationInputTest(unittest.TestCase):
             self.assertEqual(row["checks"][0]["predicate"], "recorded_construction_data_binding")
             self.assertIn("not independent representation verification", row["checks"][0]["scope"])
             self.assertIn("not fusion-space metrics", row["data"]["scope"])
+            basis = row["data"]["fusion_basis"]
+            self.assertEqual({tuple(r["labels"]) for r in basis["channels"]},
+                             {tuple(r[:3]) for r in exported["complete_presentation"]["N"]})
+            self.assertIn("verification is separate", basis["scope"])
             self.assertEqual(context["relations"], [])
             self.assertEqual(exported["physical_interpretation"]["status"], "not_assessed_by_this_export")
             lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
@@ -236,7 +240,7 @@ class RepresentationInputTest(unittest.TestCase):
     def test_absent_data_is_not_fabricated_and_malformed_data_is_not_refutation(self):
         for mode in ("absent", "malformed"):
             root, original = self.cases[mode]
-            with patch.object(representations, "representation_construction_data",
+            with patch.object(representations, "dihedral",
                               side_effect=AssertionError("source replay")):
                 self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
                 if mode == "absent":
@@ -270,6 +274,29 @@ class RepresentationInputTest(unittest.TestCase):
             if r["role"] != "construction_group_and_modules"]
         category_input.check_category_input(historical_view, exported)
         self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+
+
+class PhysicalCoherenceBoundaryTest(unittest.TestCase):
+    def test_unitary_modular_checks_do_not_replace_complete_coherence(self):
+        from autotqft.realization.tqft_interpretation_test import negative_indicator_presentation
+
+        original = negative_indicator_presentation()
+        incoherent = copy.deepcopy(original)
+        incoherent['F']['psi|psi|sigma|sigma|1|sigma'] = {'rat': [1, 1]}
+        derived = []
+        for name, spec, outcome in (('coherent', original, 'PROVED'),
+                                     ('incoherent', incoherent, 'DISPROVED')):
+            raw = exact_json.canonical_bytes(spec)
+            ref = reference.build('physical-coherence-' + name, 'spec@v3', raw)
+            verified = closed_object.execute_closed_presentation(
+                ref, raw, 'braided_fusion_category', scalar_only=True)
+            self.assertEqual(verified.receipt['body']['outcome'], outcome)
+            conditional = tqft_interpretation.derive_self_dual(
+                spec, profile=tqft_interpretation.UNITARY_SELF_DUAL_PROFILE)
+            self.assertEqual(conditional['status'], 'interpreted')
+            self.assertFalse(conditional['checks']['coherence_reverified'])
+            derived.append(conditional['derived_data'])
+        self.assertEqual(derived[0], derived[1])
 
 
 class CategoryInputTest(unittest.TestCase):
@@ -396,6 +423,41 @@ class CategoryInputTest(unittest.TestCase):
             ref = result["body"]["artifacts"][role]
             self.assertEqual(reference.build(ref["artifact_id"], ref["artifact_schema"],
                                             exact_json.canonical_bytes(exported[field])), ref)
+
+    def test_opt_in_ribbon_profile_reaches_worker_without_inventing_measurements(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+
+        case = self.cases['quadratic_modular']
+        brief = self.parent / 'signed-profile-brief.md'
+        brief.write_text('Physical interpretation input control only.\n')
+        old_task, new_task = (self.parent / name for name in ('signed-old-task', 'signed-new-task'))
+        with patch.object(subprocess, 'Popen', side_effect=AssertionError('No new computation on retained input')):
+            lattice_task.prepare_lattice_task(old_task, category_root=case['root'], brief=brief,
+                interpretation_profile=tqft_interpretation.SELF_DUAL_PROFILE, allow_uninterpreted=True)
+            lattice_task.prepare_lattice_task(new_task, category_root=case['root'], brief=brief,
+                interpretation_profile=tqft_interpretation.UNITARY_SELF_DUAL_PROFILE)
+            old_files = lattice_task.read_task(old_task)[1]
+            files = lattice_task.read_task(new_task)[1]
+            self.assertEqual(files['category.json'], old_files['category.json'])
+            self.assertEqual(json.loads(old_files['interpretation.json'])['status'], 'inapplicable')
+            target = json.loads(files['interpretation.json'])
+            self.assertEqual(target['status'], 'interpreted')
+            worker = Worker(self.parent / 'signed-profile-worker', 'lattice-proposal', new_task)
+            answer = worker.dispatch('lattice-proposal.read', {
+                'resource': 'inputs/interpretation.json', 'json_path': ['derived_data', 'frobenius_schur_indicators']})
+            self.assertEqual(json.loads(answer['text']), target['derived_data']['frobenius_schur_indicators'])
+            self.assertIn(-1, json.loads(answer['text']))
+            worker.checkpoint()
+            comparison = finite_quantity_comparison('closed_surface_dimension', target, {'prefixes': []},
+                {'instance': {'shape': [3, 3], 'periodic': [True, True]}})
+            self.assertEqual(comparison['predicted_dimension'], 4)
+            self.assertIsNone(comparison['ground_state_degeneracy'])
+            self.assertEqual(comparison['hypothesis_analysis']['status'], 'prefix_not_returned')
+            absent = finite_quantity_comparison('tee_gamma', target,
+                {'request': {'kind': 'tee'}, 'status': 'unavailable'}, {})
+            self.assertEqual(absent['status'], 'observation_unavailable')
+        self.assertEqual({p.name: p.read_bytes() for p in case['root'].iterdir()}, case['files'])
 
     def test_normal_research_entry_keeps_valid_uninterpreted_nonpointed_category(self):
         from autotqft.dshworker import Worker

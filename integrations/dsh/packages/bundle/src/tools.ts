@@ -139,6 +139,13 @@ export async function apply(ctx: Context): Promise<void> {
         async execute(args, exec) {
           try {
             const value = await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
+            // Freezing the numerical analysis completes this research turn.
+            // A redundant model request for closing prose can fail after the
+            // complete scientific result has already been retained.
+            if (program.name === 'numerical-study' && verb.name === 'analyze' &&
+                value !== null && typeof value === 'object' && 'status' in value && value.status === 'frozen') {
+              exec.concludeTurn()
+            }
             return (sourceRead
               ? await attachPdfPage(ctx, worker.config.runRoot, value) : value) as never
           } catch (error) {

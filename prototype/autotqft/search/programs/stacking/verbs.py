@@ -46,7 +46,8 @@ def list_retained(params, worker, program):
     include_structure = params.get("include_structure", False)
     if type(include_structure) is not bool:
         _refuse("invalid_request", "include_structure must be boolean")
-    rows = RETAINED.retained_roots(worker)
+    unavailable = []
+    rows = RETAINED.retained_roots(worker, unavailable=unavailable)
     output = []
     for row in rows:
         view = RETAINED.public_view(row)
@@ -64,7 +65,8 @@ def list_retained(params, worker, program):
                 "scope": "exact fusion and self-braiding in the retained basis; not a physical symmetry action",
             }
         output.append(view)
-    return {"authority": AUTHORITY, "retained": output}
+    return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
+            "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}
 
 
 @parameters({"type": "object", "properties": {
@@ -79,8 +81,12 @@ def list_subcategories(params, worker, program):
     if (type(parent_id) is not str or not parent_id or type(start) is not int or start < 1 or
             type(limit) is not int or not 1 <= limit <= 32):
         _refuse("invalid_request", "select one retained parent and positive start/limit, at most 32 rows per page")
-    parents = {row["result_id"]: row for row in RETAINED.retained_roots(worker, result_ids={parent_id})}
+    unavailable = []
+    parents = {row["result_id"]: row for row in RETAINED.retained_roots(
+        worker, result_ids={parent_id}, unavailable=unavailable)}
     if parent_id not in parents:
+        if unavailable:
+            _refuse("unavailable", "a retained input could not be reopened; no subcategory conclusion")
         _refuse("invalid_request", "subcategory selection requires an allowed complete retained parent")
     view = SUBCATEGORY.subcategory_structure(parents[parent_id]["spec"])
     rows = view.pop("subcategories")
@@ -128,10 +134,15 @@ def propose(params, worker, program):
         if not isinstance(pairs, list) or len(pairs) != slots or any(not isinstance(p, list) or len(p) != 2 for p in pairs):
             _refuse("invalid_request", "pairs must list exactly one [left_id, right_id] per slot")
         selected_ids = {identifier for pair in pairs for identifier in pair if isinstance(identifier, str)}
-    rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker, result_ids=selected_ids)}
+    unavailable = []
+    rows = {r["result_id"]: r for r in RETAINED.retained_roots(
+        worker, result_ids=selected_ids, unavailable=unavailable,
+        include_representation=subcategories is not None)}
     if subcategories is None and (pairs is None or pairs == []):
         pairs = [list(pair) for pair in islice(combinations_with_replacement(rows, 2), slots)]
         if len(pairs) < slots:
+            if unavailable:
+                _refuse("unavailable", "unreadable retained inputs prevent the requested pair allocation")
             _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot write candidates")
@@ -147,12 +158,18 @@ def propose(params, worker, program):
         try:
             if subcategories is not None:
                 parent = rows[selection["parent_id"]]
-                parameter = constructor.build_parameter(selection["parent_id"], parent["spec"], selection["simple_labels"])
+                parameter = constructor.build_parameter(
+                    selection["parent_id"], parent["spec"], selection["simple_labels"],
+                    representation_data=parent.get("representation_data"))
             else:
                 left_id, right_id = selection
                 parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"])
         except (KeyError, TypeError, ValueError) as exc:
-            record = {"ordinal": ordinal, **subject, "outcome": "malformed_or_off_stratum", "reason": "unknown retained root" if isinstance(exc, KeyError) else str(exc)}
+            unreadable = isinstance(exc, KeyError) and bool(unavailable)
+            record = {"ordinal": ordinal, **subject,
+                      "outcome": "unresolved" if unreadable else "malformed_or_off_stratum",
+                      "reason": "retained input unavailable" if unreadable else
+                                "unknown retained root" if isinstance(exc, KeyError) else str(exc)}
             worker.ledger["candidates"].append(dict(record)); out.append(record); continue
         stem = "%04d" % ordinal
         payload_file = stem + "-parameter.json"
@@ -162,4 +179,5 @@ def propose(params, worker, program):
         record = {"ordinal": ordinal, "program": program_name, **subject, "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
-    return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
+    return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out,
+            "unavailable_inputs": unavailable}

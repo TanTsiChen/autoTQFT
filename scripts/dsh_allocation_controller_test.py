@@ -83,14 +83,52 @@ class DshAllocationControllerTest(unittest.TestCase):
 
     def test_floor_and_tie_break_rules(self):
         module = _load_module()
-        equal = {"deterministic": {"terminal": 4, "distinct_identities_per_slot": 0.5, "verifier_cpu_per_distinct_identity": 60.0},
-                 "model": {"terminal": 4, "distinct_identities_per_slot": 0.5, "verifier_cpu_per_distinct_identity": 90.0}}
+        equal = {"deterministic": {"terminal": 4, "distinct_identities_per_slot": 0.5, "validation_cpu_per_distinct_identity": 60.0},
+                 "model": {"terminal": 4, "distinct_identities_per_slot": 0.5, "validation_cpu_per_distinct_identity": 90.0}}
         decision = module.decide(equal, 4, 1, 4)
         self.assertEqual((decision["deterministic_slots"], decision["model_slots"], decision["changed"]), (3, 1, True))
         with self.assertRaises(ValueError):
             module.decide(equal, 4, 2, 4)
         with self.assertRaises(ValueError):
             module.decide(equal, 4, 0, 4)
+
+    def test_python_parent_cost_changes_equal_yield_allocation(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            slow = _write_run(root, "python", "symmetry", [(MOD, POS, "SP2-model", 0.0)])
+            _write_run(root, "native", "symmetry", [(DET, POS, "SP2-native", 5.0)])
+            path = slow / "worker/ledger.json"
+            ledger = json.loads(path.read_text())
+            ledger["validations"][0]["cpu_seconds"] = 20.0
+            path.write_text(json.dumps(ledger))
+            result = module.build(list(module.find_manifests([root])), "symmetry", 4, 1, 1)
+            metrics = result["evidence"]["methods"]
+            self.assertEqual(metrics["model"]["validation_cpu_seconds"], 20.0)
+            self.assertEqual(metrics["model"]["verifier_cpu_seconds"], 0.0)
+            self.assertEqual(result["allocation"], {"deterministic_slots": 3, "model_slots": 1})
+            self.assertIn("validation CPU", result["reason"])
+
+    def test_all_attempt_cost_is_charged_once_for_repeated_candidate_rows(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            run = _write_run(root, "repeated", "symmetry", [(MOD, POS, "SP2-model", 4.0)])
+            ledger_path = run / "worker/ledger.json"
+            ledger = json.loads(ledger_path.read_text())
+            latest = ledger["validations"][0]
+            latest["cpu_seconds"] = 3.0
+            ledger["validations"].insert(0, {**latest, "outcome": "unresolved",
+                                            "cpu_seconds": 2.0, "verifier_cpu_seconds": 0.0,
+                                            "identity": None})
+            ledger_path.write_text(json.dumps(ledger))
+            manifest_path = run / module.MANIFEST
+            document = json.loads(manifest_path.read_text())
+            document["body"]["candidates"].append(dict(document["body"]["candidates"][0], ordinal=2))
+            manifest_path.write_text(json.dumps(document))
+            metrics, _ = module.observe([manifest_path], "symmetry")
+            self.assertEqual(metrics["model"]["validation_cpu_seconds"], 9.0)
+            self.assertEqual(metrics["model"]["verifier_cpu_seconds"], 4.0)
+            self.assertEqual(metrics["model"]["proposed"], 2)
+            self.assertEqual(metrics["model"]["distinct_identities"], 1)
 
 
 if __name__ == "__main__":

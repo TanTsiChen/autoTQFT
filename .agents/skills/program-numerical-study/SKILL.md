@@ -89,7 +89,7 @@ ordinary plan identifiers for independent execution; no per-size algorithm or
 rationale is required. A shared reason can state the physical question.
 Additional instances and measurements remain available after inspecting results.
 
-`method` is `auto`, `dense`, `sparse` or `matrix_free`. A `low_energy` object selects the
+For ED, `method` is `auto`, `dense`, `sparse` or `matrix_free`. A `low_energy` object selects the
 initial/max counts, solver and memory options for this experiment; otherwise
 the policy defaults apply. Iterative execution requires explicit low-energy
 allocations. After any complete small pilot, `auto` chooses CSR when its
@@ -101,6 +101,73 @@ and the full eigenbasis. The low-energy consumer retains returned pairs,
 independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
 H. A partial frame never becomes complete by relabelling it.
+
+`method: "dmrg"` selects finite native two-site DMRG. Supply `mps_options`
+with explicit `trunc_params.chi_max` and `max_sweeps`; supported native
+tolerances, mixer, local diagonalization and Lanczos settings appear in the
+tool schema. An optional `seed` selects a product start. Additive/parity sectors
+use the same physical charge definitions as ED; translation-sector MPS is not
+supported. Its feasibility uses tensor/workspace cost and the memory allocation,
+not ED's full-vector `max_dimension` ceiling. `auto` continues to select ED.
+
+DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
+diagnostics and chain-prefix entropies. Native stability is distinct from state
+or observable accuracy. First-sweep energy change is undefined. The binary HDF5
+state remains bound in the original run and history, outside the text catalogue.
+For refinement, `plan.initial_plan` selects a current or supplied historical
+MPS of the identical physical Hamiltonian, geometry and sector; choose explicit
+new native settings. It copies the completed state and preserves the original.
+It does not resume a partial sweep or continue an environment cache. Use a
+fresh `seed` in a separate plan when an independent product start is informative.
+
+`plan.orthogonal_plans` optionally supplies current or historical MPS of the
+identical physical model and native sector as explicit orthogonality references.
+These are frozen job inputs, separately from an optional `initial_plan`.
+The native engine projects against them; a recorded scalar energy shift keeps
+excluded zero modes above the allowed spectrum for dense and Lanczos local
+solves. Reported physical energies and progress undo that shift. Raw native
+sweep statistics retain their documented shifted convention. Costs include all
+references and overlap environments. Final normalized overlaps are diagnostics,
+not proof of an eigenvalue index or complete low-energy manifold: inaccurate
+references can bias an otherwise well-converged constrained result.
+
+For MPS, `measure` accepts ordinary `products`, `entanglement` (all chain
+prefixes or explicit physical `regions`), and `mps_comparison` with
+`other_plan`, `energy_tolerance` and `observable_tolerance`. A comparison may
+also select `products`. Omit ED `qs`. Adding ordered `candidate_plans` to
+`products` measures all transition matrix elements, the actual candidate Gram
+metric and scalar deviations within a resolved span. `connected_split` then
+measures the complete physical product and its factors; intermediate
+subspace projections are not inserted. Dependent candidates retain raw
+matrices without an invented full-rank ensemble. The first candidate must be
+`plan`, and all candidates must share a physical model and native sector.
+
+Separate finite MPS routes also support `tee` with three disjoint physical
+regions and a KP/LW `construction`; `mes` with one region, `mes_options` and
+explicit `candidate_plans`; and conditional `modular_s`/`mapping_class` using
+retained MES bases or an explicitly justified physical circuit. A torus-cut
+`boundary_cycle` is needed for later MES interferometry. The current gate
+route requires contiguous, parity-even, native-charge-preserving unitaries;
+general adiabatic MPS transport is unavailable. Region rearrangement and
+candidate sums can increase bonds; memory estimates include this added work.
+These tools retain finite-state, candidate-span, geometry and operation
+limitations. Their availability does not establish complete ground-space
+coverage, observable convergence or a physical modular interpretation.
+
+For a small-system ED/DMRG comparison, use `kind: "ed_overlap"` with an MPS
+`plan`, an ED `other_plan`, and explicit ED prefix counts `qs`. It returns
+normalized overlaps, distance to each selected span, projected weight and
+reference rank/Gram diagnostics. Both states use the identical physical
+Hamiltonian and geometry; original ED sector/coverage evidence remains bound.
+Membership in a selected span does not identify that span as the physical
+ground manifold. This comparison expands the full physical MPS ket under its
+own memory estimate, including when ED used a small sector. An unavailable
+full-ket comparison does not make the underlying DMRG calculation unavailable.
+
+`compare_sizes` and `compare_sectors` retain
+their ED spectral meaning. Begin method choices
+from affordable ED or compatible retained evidence where available; a larger
+DMRG state does not independently establish a phase.
 
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
@@ -115,6 +182,10 @@ An explicitly conflicting `low_energy.memory_bytes` is refused. Use the frozen
 estimate and solver ceiling to choose a compatible `submit` grant; the study's
 maximum need not be reserved for every experiment. C still owns job admission
 and observation. Memory estimates are not runtime kill thresholds.
+Connected plans also report `execution_resource_estimate`, which adds the
+separate C driver and supplied text-context allowance to the method's
+`resource_estimate`. Use the complete job estimate for its grant and observed
+job peak; the research agent's own process is outside that job.
 
 For a convergence study, `plan.quality_tolerance` can request a stricter
 positive threshold than the study requirement. It applies to that experiment's

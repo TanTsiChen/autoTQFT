@@ -6,7 +6,9 @@ A4 uses exact projection bases, including its genuine multiplicity-two channel.
 S4 shares the Reynolds construction in a rational nonorthonormal gauge.
 All construct complete F/R through the same exact basis-change mathematics.
 Outputs are untrusted spec@v3 presentations, not verifier/identity verdicts,
-family classification, unitary gauges or a physical TQFT interpretation.
+family classification or a physical TQFT interpretation. The S3 double can
+normalize its supplied positive scalar fusion metrics; coherence and unitarity
+still require their separate complete checks.
 """
 from copy import deepcopy
 from itertools import permutations, product
@@ -17,6 +19,7 @@ from sympy import Matrix, eye
 from sympy.polys.matrices import DomainMatrix as DM
 
 from autotqft.backends import exact_algebraic as ALGEBRAIC
+from autotqft.evidence import exact_json as CI
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -201,8 +204,12 @@ def dihedral_fusion(rotation_order, *, stage_observer=None):
     return fusion
 
 
-def dihedral(rotation_order, *, stage_observer=None):
-    """One complete symmetric Rep(D_n); n >= 3, group order 2n."""
+def dihedral(rotation_order, *, stage_observer=None, with_construction_data=False):
+    """One complete symmetric Rep(D_n), optionally with its exact splitting data.
+
+    The optional pair contains the unchanged spec and untrusted construction
+    coordinates. A supplied metric is not a verifier or physical verdict.
+    """
     observe = _observation(stage_observer)
     labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
     images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_sparse()] for a,value in reflections.items()}
@@ -222,6 +229,15 @@ def dihedral(rotation_order, *, stage_observer=None):
         if fusion[a,b,c]:
             left, right = spec["R"]["|".join((a,b,c))]["rat"], spec["R"]["|".join((b,a,c))]["rat"]
             assert left[0]*right[0] == left[1]*right[1]
+    if with_construction_data:
+        data = _representation_construction_data(
+            "dihedral-representation", (labels, dimensions, weights, reflections),
+            rotation_order)
+        metrics = {a: _eye(dimensions[a], S.QQ) for a in labels}
+        data["fusion_basis"] = _fusion_basis_data(
+            labels, {key: values[0] for key, values in maps.items()},
+            metrics, S.QQ, observe)
+        return spec, data
     return spec
 
 
@@ -341,15 +357,10 @@ def _double_intertwiners(observe):
     return labels,dimensions,injections,fusion,field,modules
 
 
-def representation_construction_data(kind, rotation_order=None):
-    """Expose existing module coordinates, without constructing F/R again.
-
-    These are underlying vector-space bases, not orthonormal fusion-space
-    bases or a categorical/physical group action. The complete category and
-    any additional physical structures retain their own verification boundary.
-    """
+def _representation_construction_data(kind, source, rotation_order=None):
+    """Serialize the same module coordinates used in this construction."""
     if kind == "dihedral-representation":
-        labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
+        labels, dimensions, weights, reflections = source
         group = {
             "kind": "dihedral", "order": 2*rotation_order,
             "rotation_order": rotation_order, "generators": ["r", "s"],
@@ -367,7 +378,7 @@ def representation_construction_data(kind, rotation_order=None):
         } for label in labels]
         construction = "ordinary_group_representations"
     elif kind == "s3-drinfeld-double" and rotation_order is None:
-        elements, field, source, dimensions = _s3_modules()
+        elements, field, source, dimensions = source
         positions = {element: i for i, element in enumerate(elements)}
         group = {
             "kind": "permutation_group", "order": len(elements),
@@ -396,8 +407,54 @@ def representation_construction_data(kind, rotation_order=None):
     return {
         "construction": construction, "group": group, "simple_modules": modules,
         "vector_basis_order": "matrix row/column order; no orthonormality assertion",
-        "scope": "Recorded underlying module data in the constructor's simple-label convention; "
-                 "not fusion-space metrics, a categorical group action, physical symmetry or TQFT qualification.",
+        "scope": "Recorded underlying module data in the constructor's simple-label convention. "
+                 "Module inner products are not fusion-space metrics; the separately supplied fusion_basis "
+                 "contains candidate metric coordinates, not a unitary-verifier, categorical group action, "
+                 "physical symmetry or TQFT qualification.",
+    }
+
+
+def _fusion_basis_data(labels, injections, metrics, field, observe):
+    """Retain complete scalar splitting bases and their inverse-norm metrics.
+
+    J^dagger (H_a tensor H_b) J = lambda_ab^c H_c. Stored F rows
+    expand left injections in the right injection basis, so the compatible
+    coordinate metric is G_ab^c = 1/lambda_ab^c, not lambda_ab^c.
+    No square-root gauge change or repeated intertwiner solve is needed.
+    """
+    encoded, conjugates = {}, {}
+    def encode(value):
+        if value not in encoded:
+            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+        return deepcopy(encoded[value])
+    def matrix_values(matrix):
+        return [[encode(value) for value in row] for row in matrix.to_list()]
+    def dagger(matrix):
+        for value in matrix.to_dok().values():
+            if value not in conjugates:
+                conjugates[value] = field.from_sympy(S.conjugate(field.to_sympy(value)))
+        return DM.from_dok({(j,i): conjugates[value] for (i,j),value in matrix.to_dok().items()},
+                           (matrix.shape[1],matrix.shape[0]),field)
+    tensor_metrics = {(a,b): _kron(metrics[a],metrics[b]) for a,b in product(labels,repeat=2)}
+    rows = []
+    selected = [(key,m) for key,m in injections.items() if all(a in labels for a in key)]
+    observe("FUSION_METRICS",0,len(selected))
+    for ordinal,((a,b,c),injection) in enumerate(selected,1):
+        pulled = dagger(injection)*tensor_metrics[a,b]*injection
+        factor = (metrics[c].inv()*pulled).to_list()[0][0]
+        assert pulled == metrics[c].scalarmul(factor)
+        assert field.to_sympy(factor).is_positive is True
+        rows.append({"labels": [a,b,c], "injection": matrix_values(injection),
+                     "coordinate_metric": encode(field.one/factor)})
+        observe("FUSION_METRICS",ordinal,len(selected))
+    return {
+        "indexing": "scalar@v1", "tensor_basis_order": "left index first, right index fastest",
+        "injection_convention": "J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]",
+        "metric_convention": "J^dagger (H_a tensor H_b) J = lambda H_c; fusion coordinate metric G_ab^c = 1/lambda",
+        "object_gram_matrices": {a: matrix_values(metrics[a]) for a in labels},
+        "channels": sorted(rows,key=lambda row: row["labels"]),
+        "scope": "Complete supplied splitting and positive coordinate-metric candidates, including unit channels; "
+                 "exact F/R isometry verification is separate. No ribbon, physical-action or TQFT verdict.",
     }
 
 
@@ -444,8 +501,56 @@ def double_s3_fusion(*, stage_observer=None):
     return _double_fusion(*_s3_modules(), _observation(stage_observer))
 
 
-def double_s3(simple_labels=None, *, stage_observer=None):
-    """Complete Rep(D(S3)), or a specified full tensor-closed subcategory."""
+def _orthonormal_fusion_basis(spec, data, observe):
+    """Normalize this constructor's scalar injections and F/R in place.
+
+    G=1/lambda and J'=sqrt(G) J give G'=1. In the stored row convention,
+    F'=u_left F/u_right and R'_ab^c=u_ab^c R_ab^c/u_ba^c.
+    Values before normalization are rational or in Q(sqrt(-3)); expand those
+    exact quadratic expressions, not a new general RootOf compositum.
+    """
+    decoded, encoded = {}, {}
+    def value(raw):
+        token = CI.canonical_json(raw)
+        if token not in decoded:
+            decoded[token] = S.expand_complex(ALGEBRAIC.decode(raw))
+        return decoded[token]
+    def scale(raw, factor):
+        coefficient = S.expand(value(raw)*factor)
+        if coefficient not in encoded:
+            encoded[coefficient] = ALGEBRAIC.serialize(coefficient)
+        return deepcopy(encoded[coefficient])
+    rows = data["fusion_basis"]["channels"]
+    gauge = {tuple(row["labels"]): S.sqrt(value(row["coordinate_metric"])) for row in rows}
+    assert len(gauge) == len(rows) == len(spec["N"])
+    assert set(gauge) == {tuple(row[:3]) for row in spec["N"]}
+    assert all(u.is_positive is True for u in gauge.values())
+    assert all(u == 1 for (a,b,c),u in gauge.items() if spec["unit"] in (a,b))
+    total = len(spec["F"])+len(spec["R"])+len(rows)
+    observe("ORTHONORMAL_FUSION_BASIS", 0, total)
+    for key, raw in spec["F"].items():
+        a,b,c,d,e,f = key.split("|")
+        spec["F"][key] = scale(raw, S.simplify(gauge[a,b,e]*gauge[e,c,d]/(gauge[b,c,f]*gauge[a,f,d])))
+    for key, raw in spec["R"].items():
+        a,b,c = key.split("|")
+        spec["R"][key] = scale(raw, S.simplify(gauge[a,b,c]/gauge[b,a,c]))
+    for row in rows:
+        u = gauge[tuple(row["labels"])]
+        row["injection"] = [[scale(v,u) for v in r] for r in row["injection"]]
+        row["coordinate_metric"] = {"rat": [1,1]}
+    spec["cat"] = "orthonormal-" + spec["cat"]
+    observe("ORTHONORMAL_FUSION_BASIS", total, total)
+
+
+def double_s3(simple_labels=None, *, stage_observer=None, with_construction_data=False,
+              orthonormal=False):
+    """Complete Rep(D(S3)), optionally in its normalized scalar fusion basis.
+
+    The low-level default retains the original gauge. Normalization changes
+    the F/R presentation and supplied injections together, not the category.
+    """
+    if type(orthonormal) is not bool:
+        raise ValueError("orthonormal must select an explicit Boolean basis choice")
     labels = tuple("ABCDEFGH") if simple_labels is None else simple_labels
     if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != "A" or
             any(type(a) is not str or a not in tuple("ABCDEFGH") for a in labels) or
@@ -466,8 +571,23 @@ def double_s3(simple_labels=None, *, stage_observer=None):
             for k in range(db):
                 rows[k*da+i][i*db+j] = action[k][j]
         return _dm(rows,field)
-    return _complete(labels,dimensions,{key:[m] for key,m in injections.items()},fusion,field,braid,
+    spec = _complete(labels,dimensions,{key:[m] for key,m in injections.items()},fusion,field,braid,
                      "D-S3-rank-%d"%len(labels),"exact-Reynolds-splitting-basis",observe)
+    if with_construction_data or orthonormal:
+        selected = {a: modules[a] for a in labels}
+        group = tuple(permutations(range(3)))
+        data = _representation_construction_data(
+            "s3-drinfeld-double", (group,field,selected,dimensions))
+        metrics = {a: _eye(dimensions[a],field) for a in labels}
+        if "C" in labels:
+            # Euclidean metric induced by the recorded basis e_0-e_2, e_1-e_2.
+            metrics["C"] = _dm([[field(2),field(1)],[field(1),field(2)]],field)
+        data["fusion_basis"] = _fusion_basis_data(
+            labels, injections, metrics, field, observe)
+        if orthonormal:
+            _orthonormal_fusion_basis(spec, data, observe)
+        return (spec, data) if with_construction_data else spec
+    return spec
 
 
 def a4_cocycle(x, y, z):

@@ -10,8 +10,8 @@ not a newly registered scientific contract or an admission record.
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)`
-calls `autotqft.evidence.finite_symmetry.reopen` and then
-`inspect_retained_result`. It accepts the complete scalar braided results
+calls `autotqft.evidence.finite_symmetry.inspect_retained_result` directly for
+one complete recorded-result check. It accepts the complete scalar braided results
 supported by that reader, including its v2 and v3 storage formats. No category
 name, selected target, proposal method or two-record allowlist is used by the
 exporter. The reader's existing domain restrictions still apply.
@@ -205,19 +205,64 @@ intertwiner equations independently of the character and Reynolds algorithms:
 all 64 simple-module pairs and all 512 fusion coefficients agree. Repeating G
 as H is rejected despite preserving group laws, grading covariance and squared
 dimensions. These are producer controls, not a new exported certificate.
-The supplied bases belong to underlying vector spaces, not fusion spaces.
-In particular the S3 module C is not orthonormal in
-its recorded basis. No fusion-space metric, categorical action, physical
-symmetry or microscopic realization follows.
+The module bases belong to underlying vector spaces, not fusion spaces; in
+particular S3 module C is not orthonormal in its recorded basis. Fresh
+constructions additionally retain `representation_data.fusion_basis`, using
+the already-computed intertwiners rather than reconstructing the category:
+
+- Every admissible scalar channel, including units, supplies its exact
+  injection `J_ab^c: V_c -> V_a tensor V_b`. The tensor index order and the
+  relation of the two tree bases to the stored F matrix are explicit.
+- `object_gram_matrices` supplies the module inner products. If
+  `J^dagger (H_a tensor H_b) J = lambda H_c`, the compatible fusion-coordinate
+  metric in the stored convention is **G = 1/lambda**, not lambda. All values
+  retain the existing exact encoding and belong to the supplied F/R basis.
+- These are supplied witness candidates, not a verdict. Complete F/R isometry
+  checks are separate. Qualification against the existing independent native
+  checker covers Rep(D_n), n=3..12, and the full untwisted S3 double. A missing,
+  indefinite or incompatible supplied metric is rejected; it is not a proof
+  that the category admits no other metric.
+
+The fixed public S3-double constructor now chooses normalized scalar fusion
+bases: with positive u = sqrt(G), it supplies J' = u J and G' = 1, and changes
+every F/R coordinate by the corresponding exact basis factors. Object/module
+bases and their Grams are unchanged. Its low-level `double_s3` API retains
+the original basis by default and selects normalization with
+`orthonormal=True`. This is a presentation choice for the same category, not
+a new family parameter or a new identity. Completed results are never regauged
+while reading. Subcategory construction restricts whichever basis was actually
+retained by its parent.
+
+Receiving those coordinates does not itself qualify a physical interpretation.
+The existing self-dual positive-cup profile independently checks all its
+premises and now accepts the fully verified normalized fixed S3 double.
+Original nonorthonormal records retain their original interpretation status.
+No new physical profile, categorical/physical action or microscopic realization
+is introduced by this basis change.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched
 export, not the original category's validity or its completed-DB reader.
 The existing lattice task and resource reader transport the exact records;
 the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
-checks original public results and historical absence through the actual
-lattice worker. No new schema/version, native execution, model allocation or
+records group/module acceptance at `78dc9353` and original public results
+through the actual lattice worker. The later
+[fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
+adds exact splitting and metric candidates, accepted at `fa732519`; scientific
+use remains separate from producer and consumer qualification. No new schema/version, routine native
+execution, model allocation or
 completed-data migration is required for this optional enrichment.
+
+New full-subcategory proposals also retain this information when their original
+parent supplies it. Selection restricts the original simple modules, object
+Gram matrices and every admissible channel, including units. Complete parent
+labels, channel counts and matrix shapes are checked before restriction,
+including unselected coordinates. These checks do not certify representation
+laws or metric compatibility. No intertwiner is reconstructed, no N/F/R gauge
+is changed and no absent field is inferred. The original construction group
+remains provenance, not an identification of the child with all representations
+of that group. The [child receiving](../reports/subcategory-construction-receiving-2026-09-16.md)
+records the separate public-consumer acceptance and unchanged older records.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,
@@ -325,6 +370,22 @@ search or change the two existing pointed outputs. The
 records the later mixed-conjugate input, scalar failure controls, actual
 six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
 representation does not qualify a new physical interpretation profile.
+
+The explicit `self-dual-scalar-positive-ribbon@v1` option also admits negative
+normalized self-dual Frobenius--Schur indicators. It requires an already
+verified complete scalar category, strict normalized units, self-dual simples
+and identity-metric F/R unitarity. For the real nonzero vacuum entry `u_a`,
+it derives `d_a=1/abs(u_a)` and retains `kappa_a=d_a*u_a` in
+`frobenius_schur_indicators`. The two oriented conjugate vectors have
+coefficients `sqrt(d_a)` and `kappa_a*sqrt(d_a)`; the original F data stays
+unchanged. The positive trace twist must also satisfy
+`R_aa^1*theta_a=kappa_a`, every balancing channel and the existing complete
+modular/Verlinde checks. The duality-equation counts follow by construction;
+they do not replay the upstream coherence proof. The
+[receiving report](../reports/self-dual-ribbon-receiving-2026-09-16.md)
+records the theory co-review, counterexample and public consumers. The
+positive-cup default and historical outputs remain unchanged. Neither profile
+selects a numerical study or turns a conditional prediction into a measurement.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original

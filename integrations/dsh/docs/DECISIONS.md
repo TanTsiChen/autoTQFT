@@ -110,6 +110,12 @@ edited. The repository-level acceptance is
 | 84 | `CanonicalGaugeLattice` proves saturation exactly from the row-Hermite basis when every pivot is 1 (the pivot columns carry the identity, so an integer vector in the rational row span has integer coefficients) and consults the Smith form only for a basis with a larger pivot; the canonical object and its `autotqft-saturated-row-hnf@v1` label are unchanged, and `canonical_gauge_lattice_saturation_test.jl` checks that the two criteria agree, that a saturated pivot-2 basis still passes, and that an unsaturated candidate is still rejected. The rank-16 product's F and joint kernel bases (3165 and 3390 rows) have all pivots 1, so the Smith form that ran for over an hour is no longer executed for them | drafter | size-dependent skipping of the Smith form; a new canonicalization label |
 | 85 | The Python re-derivation of the canonical based-ring layout (`autotqft.identity.spine`) uses the same exact pruned search as the Julia kernel, written independently: automorphisms by propagating backtracking, one representative per pointwise-stabilizer orbit, a scan that tightens the domain of a single free position and branches on the first unresolved cell, and a placeability prune; the exhaustive search stays as `_canonical_based_ring_exhaustive` for the G1 control `spine_canonical_layout_test.py` (57 case variants equal, rank 16 in seconds), and the rank-16 Z2^4 payload equals the Julia kernel's key by key | drafter | keep Python exhaustive and trust Julia alone |
 
+## 2026-09-15
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 87 | Bind the named `symmetry` program to the already available A1 levels 1–4 and fixed SO(5)₂ families, reusing finite-symmetry verbs and common validation/retention. This supersedes only program 2's initial unsupported status in 55. Other root data, global forms and parameters remain unsupported; no mathematical domain, second implementation, model-usefulness or modular/TQFT claim is added. Free exploration discovers the constructor-backed entry through its existing registry. | theory implementation under P1-A/P1-R | a misleading unsupported entry for existing exact capabilities |
+
 ## Open
 
 None.

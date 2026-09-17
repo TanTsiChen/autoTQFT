@@ -943,7 +943,7 @@ def schmidt_data(column, *, tolerance):
     column = double_array(column, 'Schmidt coefficient matrix')
     if column.ndim != 2 or not np.all(np.isfinite(column)):
         raise ValueError('Use one finite bipartite coefficient matrix.')
-    return _schmidt_probabilities(np.linalg.svd(column, compute_uv=False)**2, tolerance)
+    return schmidt_probabilities(np.linalg.svd(column, compute_uv=False)**2, tolerance)
 
 
 def schmidt_block_data(blocks, *, tolerance):
@@ -956,12 +956,12 @@ def schmidt_block_data(blocks, *, tolerance):
     if not blocks or any(b.ndim != 2 or not np.all(np.isfinite(b)) for b in blocks):
         raise ValueError('Use nonempty finite bipartite coefficient blocks.')
     probabilities = np.concatenate([np.linalg.svd(b, compute_uv=False)**2 for b in blocks])
-    result = _schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
+    result = schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
     result['spectrum_scope'] = 'all coefficient-block singular values; omitted ambient singular values are exactly zero'
     return result
 
 
-def _schmidt_probabilities(probabilities, tolerance):
+def schmidt_probabilities(probabilities, tolerance):
     norm = float(probabilities.sum())
     if not math.isfinite(norm) or norm <= 0 or abs(norm-1) > tolerance:
         raise ValueError('Schmidt state normalization failed.')

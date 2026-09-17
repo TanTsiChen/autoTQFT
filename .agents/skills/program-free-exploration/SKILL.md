@@ -9,7 +9,7 @@ You are an untrusted proposer. The exact owners decide every outcome.
 
 Call `autotqft_list_programs` first: it lists every program, its constructor
 state, and whether it is served in this session. Then read the skill of each
-served constructor-backed program (`program-finite-symmetry`,
+served constructor-backed program (`program-finite-symmetry`, `program-symmetry`,
 `program-stacking`, `program-extension`) before using its tools. The
 validation budget is shared across all of them.
 

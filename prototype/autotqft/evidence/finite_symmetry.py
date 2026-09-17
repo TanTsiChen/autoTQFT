@@ -603,8 +603,13 @@ def _summary(document):
 def reopen(output_directory, *, repo=DEFAULT_REPO):
     """Validate the complete recorded result without rerunning its producer."""
     del repo
+    return _summary(_read_retained_result(output_directory)[0])
+
+
+def _read_retained_result(output_directory):
+    """One fresh, complete evidence transaction shared by both public views."""
     output = Path(output_directory).absolute()
-    result, _result_raw = _read_exact(
+    result, result_raw = _read_exact(
         output / RESULT_FILE, "stored finite-symmetry result")
     validate_document(result)
     _topology(output, result)
@@ -663,58 +668,37 @@ def reopen(output_directory, *, repo=DEFAULT_REPO):
     expected = _document(
         source, resolved, proof, identity_kernel, identity_raw,
         schema=result["schema"])
-    if validate_document(result) != expected:
+    if result != expected:
         _reject("finite-symmetry result join changed")
-    return _summary(result)
+    return result, result_raw, candidate_raw, parameter_raw, spec_raw
 
 
-def inspect_retained_result(output_directory, reopened):
-    """Read the exact terminal member already validated by run or reopen."""
-    if not isinstance(reopened, dict):
-        _reject("finite-symmetry reopened summary is invalid")
+def inspect_retained_result(output_directory, reopened=None):
+    """Validate and expose one complete recorded result in a single read.
+
+    The optional prior summary is a comparison hint, never proof authority.
+    Each call freshly checks all recorded proof/identity joins. Callers need
+    not first call ``reopen``; no result or current-code state is cached.
+    """
+    result, result_raw, candidate_raw, parameter_raw, spec_raw = (
+        _read_retained_result(output_directory))
     output = Path(output_directory).absolute()
-    result, result_raw = _read_exact(
-        output / RESULT_FILE, "stored finite-symmetry result")
-    result = validate_document(result)
-    _topology(output, result)
-    candidate, candidate_raw = _read_exact(
-        output / _SOURCE_CANDIDATE_FILE, "archived source candidate")
-    parameter, parameter_raw = _read_exact(
-        output / _SOURCE_PARAMETER_FILE, "archived source parameter")
-    spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
-    family = _family(parameter["schema"])
-    parameter = family["constructor"].validate_parameter(parameter)
-    parameter_reference, expected_parameter_raw = family[
-        "constructor"].parameter_reference(parameter)
-    candidate_reference = _reference(
-        candidate["candidate_record_id"], CANDIDATE.SCHEMA, candidate_raw)
-    stored_spec_reference = result["body"]["artifacts"][
-        "complete_presentation"]
-    spec_reference = _reference(
-        stored_spec_reference["artifact_id"],
-        stored_spec_reference["artifact_schema"], spec_raw)
-    result_reference = _reference(result["result_id"], result["schema"], result_raw)
-    if (expected_parameter_raw != parameter_raw or
-            result["body"]["artifacts"]["source_parameter"] !=
-                parameter_reference or
-            result["body"]["artifacts"]["source_candidate"] !=
-                candidate_reference or
-            result["body"]["artifacts"]["complete_presentation"] !=
-                spec_reference or
+    if reopened is not None and (not isinstance(reopened, dict) or
             reopened.get("public_durable_reopen_passed") is not True or
             reopened.get("result_id") != result["result_id"] or
             reopened.get("braided_category_identity_id") !=
                 result["body"]["braided_category_identity"]["id"]):
         _reject("finite-symmetry retained result binding changed")
+    references = result["body"]["artifacts"]
     return {
         "source_parameter_raw": parameter_raw,
         "source_candidate_raw": candidate_raw,
         "complete_spec_raw": spec_raw,
-        "parameter_reference": _copy_exact(parameter_reference),
-        "candidate_reference": _copy_exact(candidate_reference),
-        "complete_presentation_reference": _copy_exact(spec_reference),
+        "parameter_reference": _copy_exact(references["source_parameter"]),
+        "candidate_reference": _copy_exact(references["source_candidate"]),
+        "complete_presentation_reference": _copy_exact(references["complete_presentation"]),
         "result": _copy_exact(result),
-        "result_reference": _copy_exact(result_reference),
+        "result_reference": _reference(result["result_id"], result["schema"], result_raw),
         "construction_artifacts": _construction_artifacts(output, result),
     }
 

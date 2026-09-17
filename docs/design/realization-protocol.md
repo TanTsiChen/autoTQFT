@@ -177,8 +177,11 @@ flowchart TD
 
 These are logical responsibilities, not settled packages or one executable per
 box. All stages retain the artifacts needed to check their claims; the diagram
-shows selected connections rather than every storage operation. Mechanism and
-target predictions stay outside numerical planning and initial analysis.
+shows selected connections rather than every storage operation. Numerical
+planning and initial analysis receive no target answers by default. Explicitly
+selected mechanism or target hypotheses may inform a study, with current and
+historical exposure retained; they cannot establish measured manifolds, spectral
+coverage or agreement. The separate comparison consumes frozen observations.
 Section 8 specifies mechanism connections and the complementary routes.
 The experimental branches describe scientific dependencies, not implemented
 services. The material branch is a future connection only. A simulator study
@@ -579,8 +582,9 @@ In particular:
   attempts with the denominator and selection policy used for any comparison.
 
 Protocol families may depend on model class, geometry, and observable
-applicability. Blinding excludes the intended target, not general mathematical
-and numerical knowledge. Neither a universal observable battery nor an
+applicability. A blind study excludes supplied target answers while retaining
+general mathematical and numerical knowledge. An explicitly informed study
+records that exposure instead of claiming blindness. Neither a universal observable battery nor an
 exhaustive catalogue is required. The tested alternatives must be scientifically
 motivated and visible; a narrowly chosen comparison set cannot establish
 broader identification.

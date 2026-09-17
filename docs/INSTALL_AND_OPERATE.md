@@ -1003,6 +1003,11 @@ bounded self-dual scalar interpretation. It requires the supplied positive-cup
 gauge and checked unitary vertex metrics; review its
 [qualification and remaining limits](reports/self-dual-interpretation-results-2026-09-13.md)
 before selecting it for a study. A profile is not inferred from a category name.
+`--profile self-dual-scalar-positive-ribbon@v1` additionally admits either
+normalized self-dual indicator sign under the reviewed identity-metric unitary
+premises. It retains those indicators and the complete category proof binding;
+the default and earlier profile outputs stay unchanged. See the
+[optional-profile receiving](reports/self-dual-ribbon-receiving-2026-09-16.md).
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known
@@ -1392,6 +1397,115 @@ Focused controls include `autotqft.realization.spectral_window_test`,
 DSH composition suite. They test actual numerical execution, rejected access,
 ambient-context exclusion and frozen analysis. This model-facing boundary
 assumes trusted host code and is not an OS sandbox for arbitrary programs.
+
+### Optional finite MPS method
+
+Install `requirements-mps.txt` for the finite TeNPy method; ordinary ED does
+not require it. Configure each job's standard numerical thread environment
+before importing its libraries, as for ED. The numerical research tools select
+finite DMRG explicitly; they do not switch methods automatically.
+
+For C-connected ED/DMRG research, the pool's Python also needs the pinned
+`psutil` dependency from `requirements-numerical.txt`. Iterative ED additionally
+needs its qualified real-double and complex-double PETSc/SLEPc bindings.
+Install these into the selected runtime before creating the pool; the MPS
+requirements alone provide the finite tensor-network method, not that complete
+shared runtime.
+
+For a retained small-system benchmark, the existing `measure` tool accepts
+`kind: "ed_overlap"`, an MPS `plan`, an ED `other_plan`, and prefix counts
+`qs`. It checks matching physical models/geometries and keeps both original
+state bindings and the ED spectral evidence. The result reports normalized
+overlaps and distances to the selected ED spans. This optional comparison
+expands the full physical MPS ket; its separate memory estimate may refuse it
+even when sector ED and tensor-network calculations themselves fit. It does
+not turn an MPS into an ED spectrum or certify the selected manifold.
+
+```python
+from autotqft.realization import mps
+
+options = {"trunc_params": {"chi_max": 64, "svd_min": 1e-12},
+           "max_sweeps": 20, "max_E_err": 1e-10, "max_S_err": 1e-8}
+cost = mps.storage_estimate(physical_model, options=options, sector=sector,
+                            memory_bytes=512 * 2**20)
+# Review cost against the authorized capacity before admitting this experiment.
+result = mps.solve(
+    physical_model,
+    sector=sector,  # None, or ED's explicit {"charges": [...], "label": [...]}.
+    memory_bytes=512 * 2**20,
+    options=options,
+    observer=record_progress,
+)
+result.save("RUN_ROOT/state.h5")  # a new file in an existing run directory
+reopened = mps.load_result("RUN_ROOT/state.h5")
+```
+
+These example parameters are explicit experiment choices, not a universal
+convergence policy. `storage_estimate` includes compiler/MPO, MPS, environments,
+local solve/decomposition, retained inputs and output workspaces with explicit
+runtime and allocator margins. The caller handles admission; `memory_bytes`
+is a planning allocation, never a running-task kill threshold. The native RAM
+estimate remains a separate approximate diagnostic. A later call may pass
+`initial=reopened` to both planning and solving for a new experiment
+on the same model and sector with a larger bond cap or further sweeps. The earlier MPS
+remains unchanged. Sweep stability alone does not establish ground-state or
+observable convergence.
+
+`result.expectation(operands, memory_bytes=...)` accepts the existing ED
+ordered product format (`factor_index`, `operator`), including string words.
+`result.bond_entanglement()` returns each physical-chain prefix's Schmidt
+probabilities in descending order and entropy. Native charge order is not a
+global Schmidt-value ordering. `result.overlap(other)` and
+`mps.compare_results([...], observables={...}, energy_tolerance=...,
+observable_tolerance=..., memory_bytes=...)` compare explicit retained starts
+or refinements. They report differences without certifying a global ground
+state or interpreting every state-dependent difference as an error.
+`mps.measurement_estimate(result, memory_bytes=..., operands=...)` plans an
+ordered-word expectation; `other=...` selects an overlap and neither selects
+prefix entropies. Larger topological measurements are separate requests.
+See the [resource qualification](reports/numerical-mps-cost-qualification-2026-09-16.md).
+No full ket is stored by these calls. The method
+currently keeps the complete MPS in memory and supports native two-site
+sweeps on at least three factors; use ED below that boundary. See the
+[sector/convergence qualification](reports/numerical-mps-sectors-convergence-2026-09-16.md).
+
+Retained MPS also support candidate-space and separate topological measurements through
+the same `measure` tool:
+
+- `kind="products"` with ordered `candidate_plans` measures the full normalized
+  candidate operator matrices, their Gram metric and scalar deviations in a
+  resolved orthonormal span. The first candidate is `plan`; model, geometry
+  and native sector must agree. `connected_split` contracts the complete
+  ordered product and its two factors. Dependent candidates retain raw
+  matrices with `result.status="candidate_span_unresolved"`; span averages
+  and scalar deviations are then unset. The outer `status="computed"` only
+  means the requested contractions completed. Selected probes do not certify
+  general local indistinguishability or ground-space completeness.
+- `kind="entanglement"` with `regions` selects physical regions, including
+  disconnected ones; omitting regions retains the chain-prefix interface.
+- `kind="tee"` takes three disjoint elementary `regions` and
+  `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
+  terms and a finite estimate, with explicit geometry/length-scale obligations.
+- `kind="mes"` takes one region, `mes_options`, and ordered `candidate_plans`
+  beginning with `plan`. Candidates must share a model, geometry and native
+  charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
+  optional declared torus-cut convention, needed for later MES interferometry.
+- `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
+  ordered candidates. `kind="mapping_class"` accepts those candidates and an
+  explicit physical circuit, plus `mapping_class`, `cycle_action` and `framing`.
+  Use a retained MES basis or explicit `state_coefficients` to change the
+  measurement frame. Gates currently require contiguous ordered support,
+  unitarity, even parity and preservation of the native charge. Nonlocal gates
+  need explicitly supplied physical rearrangements. A declared generator word
+  can use the existing conditional decomposition; no S/T label is inferred.
+
+All requests retain `memory_bytes` and a scientific `reason`. MPS candidate
+counts use `candidate_plans`, never ED `qs`. Method functions are available in
+`autotqft.realization.mps_observables`. Their planning counts all intermediate
+bond growth. The initial path retains all nonzero singular values and does not
+silently compress a state. No full ket is needed. Ordinary MPS overlap and
+prefix measurements remain cheaper when they answer the question. See the
+[separate route qualification](reports/numerical-mps-topological-measurements-2026-09-16.md).
 
 ### Bounded low-energy numerical producer
 
@@ -2261,15 +2375,26 @@ and `tmux` panes before cleanup.
 
 ### Memory budget and host safety
 
-Use approximately **32 GB** as the current design budget for one complete
-heavy task and its worker tree. The **8 GiB** toy-machine profile is a
-preferred lightweight diagnostic, not an admission or automatic-stop limit.
+Use approximately **32 GB** as the current local development/test budget for
+one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
+is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
 Small controlled overruns of the design budget are acceptable when memory
 growth and measured host headroom remain safe. Do not replace the old threshold
 with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
 
-Within that budget, prioritize time complexity and complete-workload elapsed
-time over a smaller RSS peak. Use additional memory when a fixed-workload
+The planned production research machine has approximately **1 TB of RAM**.
+This is deployment context, not a portable default or a per-job reservation.
+Production numerical planning uses the granted execution-node allocation and
+actual available memory, accounting for the complete solver/measurement path,
+concurrent jobs and overhead. Configure that allocation through the existing
+job-local resource inputs; do not increase local test budgets or encode this
+machine capacity in the lattice contract. Local budget exhaustion does not
+establish production infeasibility or reject a candidate. Before a production
+launch, reassess the complete workload against its actual allocation; local
+implementation tests need not reproduce the production size.
+
+Within the selected allocation, prioritize time complexity and complete-workload
+elapsed time over a smaller RSS peak. Use additional memory when a fixed-workload
 comparison demonstrates a net time benefit, including preparation, verification
 and cleanup. Prefer mathematical reduction and removal of repeated work;
 do not add speculative caches or trade substantial time for already-safe space.

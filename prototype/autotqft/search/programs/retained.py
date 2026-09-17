@@ -27,19 +27,21 @@ def _roots(worker):
         if not base.is_dir():
             continue
         for child in sorted(base.iterdir()):
-            if (child / "RESULT.json").is_file() and (child / "SPEC.json").is_file():
+            if (child / "RESULT.json").is_file():
                 yield child
 
 
-def retained_roots(worker, *, result_ids=None):
+def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False):
     """Read allowed roots, optionally selecting exact result IDs before proof reads.
 
     A raw header is only a routing hint. Every selected result still crosses
     the complete evidence boundary, and its checked ID must match the request.
     No path/version cache can hide damage or a repaired result on a later call.
+    Optional operational failures contain scan ordinals and exception types,
+    never paths, raw exception text or negative category conclusions.
     """
     rows = []
-    for directory in _roots(worker):
+    for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
@@ -47,16 +49,23 @@ def retained_roots(worker, *, result_ids=None):
                 header = json.loads(FILES.read_regular(directory / "RESULT.json"))
                 if not isinstance(header, dict) or header.get("result_id") not in result_ids:
                     continue
-            summary = BRIDGE.reopen(directory)
-            if summary.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
-                continue
-            inspected = BRIDGE.inspect_retained_result(directory, summary)
+            inspected = BRIDGE.inspect_retained_result(directory)
             result = inspected["result"]
             if result_ids is not None and result.get("result_id") not in result_ids:
                 continue
             spec = json.loads(inspected["complete_spec_raw"])
-        except Exception:
-            # A failed read skips this directory; it is not a category verdict.
+            representation = None
+            if include_representation:
+                construction = inspected["construction_artifacts"]
+                if construction["availability"] == "retained_v3":
+                    raw = BRIDGE.read_retained_artifact(
+                        directory, construction["references"]["construction"])
+                    representation = json.loads(raw)["body"].get("representation_data")
+        except (OSError, ValueError) as exc:
+            if unavailable is not None:
+                unavailable.append({"input_ordinal": ordinal, "error_type": type(exc).__name__})
+            # Expected unreadable evidence is not a category verdict. Programming
+            # and resource failures propagate instead of becoming an empty pool.
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
@@ -72,6 +81,8 @@ def retained_roots(worker, *, result_ids=None):
             "rational_only": all(set(v) == {"rat"} for v in list(spec.get("F", {}).values()) + list(spec.get("R", {}).values())),
             "spec": spec,
         })
+        if representation is not None:
+            rows[-1]["representation_data"] = representation
     rows.sort(key=lambda r: (r["identity_id"] or "", r["result_id"] or ""))
     return rows
 

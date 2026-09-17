@@ -467,6 +467,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       terminal: {
         state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,
         peak_rss_bytes: process.resourceUsage().maxRSS * 1024, written_last: true, verifier_cpu_seconds: verifierCpu,
+        validation_cpu_seconds: validationRequests.reduce((sum, v) => sum + v.cpu_seconds, 0),
       },
       scientific_authority: false, execution_authority: false, resume_authority: false, standalone_authority: false,
     }

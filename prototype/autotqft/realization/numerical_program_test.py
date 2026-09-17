@@ -562,6 +562,24 @@ class NumericalProgramTest(unittest.TestCase):
         seed = {'phase': 'complement_search_start', 'seed': [912051, 4411463, 14]}
         self.assertEqual(numerical.progress_event(seed), seed)
 
+    def test_persistence_progress_reaches_the_public_stream_without_private_context(self):
+        stream = io.StringIO()
+        events = [{'phase': 'mps_persist_start'},
+                  {'phase': 'mps_persist_return', 'byte_count': 1048576, 'elapsed_seconds': .25},
+                  {'phase': 'mps_persist_failure', 'elapsed_seconds': .5}]
+        with patch('sys.stdout', stream):
+            for event in events:
+                numerical.numerical_progress('p0001', {**event, 'path': 'PRIVATE_NATIVE_PATH'})
+        records = [json.loads(line.removeprefix('numerical-progress '))
+                   for line in stream.getvalue().splitlines()]
+        self.assertEqual(records, [{'plan': 'p0001', **event} for event in events])
+        for event in events:
+            self.assertEqual(numerical.progress_event(event), event)
+        invalid = numerical.progress_event({'phase': 'mps_persist_return', 'byte_count': float('nan')})
+        self.assertEqual(invalid['invalid_numeric_fields'], ['byte_count'])
+        self.assertNotIn('byte_count', invalid)
+        self.assertEqual(numerical.progress_event(invalid), invalid)
+
     def test_majorana_progress_preserves_counts_without_native_context(self):
         for phase in ("majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure"):
             result = numerical.progress_event({"phase": phase, "total": 32, "completed": 16,

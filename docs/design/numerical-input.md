@@ -109,11 +109,17 @@ The intended control loop is:
    For batch work, use the granted execution-node allocation and observations
    made inside it, not the agent or login host's idle resources. A request for
    more memory is not a larger granted allocation.
-2. **Derive a working budget.** Combine current headroom with configured resource
-   allocations, runtime overhead, concurrency and time limits. Distinguish
-   explicit hard limits from soft planning targets. The approximately 32 GB
-   development scenario is not a portable production default. A host-capacity
-   snapshot is neither a reservation nor permission to consume all idle memory.
+2. **Separate study capacity from immediate admission.** Derive the maximum
+   authorized study allocation from declared limits and actual machine/process
+   capacity, with the necessary runtime allowance. Use that stable ceiling to
+   assess whether a method and size can fit on this host. Separately use current
+   headroom, reservations and concurrency to decide when the selected job can
+   start. Temporary competing work must not masquerade as an ED capability
+   limit or silently reduce a research question's scope. The existing C view
+   distinguishes `pool_capacity` from `available`; neither grants more than the
+   user-authorized study allocation. Explicit hard limits remain distinct from
+   soft planning targets. The approximately 32 GB development scenario is not
+   a portable production default or permission to consume all idle RAM.
 3. **Bound memory and estimate cost.** The numerical backend supplies a
    reasonably conservative memory upper estimate from the actual representation,
    dimensions, solver workspaces, simultaneous copies and parallel configuration,
@@ -128,8 +134,12 @@ The intended control loop is:
    widths and auxiliary checks. An initial-block-only estimate cannot qualify
    the larger declared request. Measurements have their own later allocations.
 4. **Select and update numerical work.** The numerical policy chooses useful
-   shapes and solver settings within the available budget, with explicit
-   expansion/stopping rules. Refresh observations before expensive growth;
+   shapes and solver settings within the authorized study budget, with explicit
+   expansion/stopping decisions based on scientific value and complete cost.
+   Begin with affordable ED or compatible retained evidence; consider qualified
+   DMRG for necessary larger scales when it can answer the selected question.
+   A temporary admission wait alone does not select DMRG. Refresh observations
+   before expensive growth;
    coordinate simultaneous jobs so they cannot all claim the same headroom.
    At supported iteration/sweep checkpoints, record pressure and yield, defer
    growth or resume later as appropriate. Preserve completed work and original
@@ -143,6 +153,16 @@ For ED, estimate basis/action construction, sparse entries or matrix-free
 caches, live Krylov/returned vectors and subsequent state/observable storage.
 The [numerical research contract](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
 owns the explicit-H and low-energy-window requirements.
+
+Connected plans distinguish the method's `resource_estimate` from the
+`execution_resource_estimate` for one complete C job. The latter includes the
+separate driver and supplied text-context allowance, and is the estimate to
+compare with C's process-group peak and grant. Native binary state inputs stay
+within method accounting. The separate research agent is outside that job.
+These explicit planning margins do not create runtime termination thresholds;
+historical plans keep their original cost scope. The
+[native/job cost qualification](../reports/numerical-native-job-cost-2026-09-17.md)
+records the observed underestimate, correction and representative real jobs.
 
 For a later DMRG consumer, estimate local dimensions, actual MPS/MPO structure,
 verified block sparsity, environments, local solves and measurements. Begin
@@ -403,6 +423,31 @@ the current adapter does not invent an ETA or implement a learned cost model.
 Exceeding estimated memory or time records `budget_exceeded` and continues all
 declared stages. There is no replacement implicit hard limit. Historical frozen
 drivers and completed records retain their original behavior and bindings.
+
+Separate an individual job's elapsed-time estimate from the cost allowed for
+one Hamiltonian's research episode. The numerical agent reviews cumulative
+compute, remaining questions and expected value before submitting further
+sizes, bond refinements or measurements. Queueing delay is not numerical work;
+retain elapsed time together with actual CPU use and resource allocation when
+comparing costs. Queueing, agent reasoning and tool round trips still contribute
+to feedback latency and must remain visible when evaluating a scalable search.
+There is no universal hours-per-Hamiltonian constant: an
+initial assessment and a selected deeper study may warrant different budgets.
+No new episode budget is implicitly authorized by an expiring estimate.
+
+Staged screening should return reliable early feedback and reserve expensive
+follow-up for informative questions. A supported finite conclusion or an
+explicitly inconclusive assessment can finish the allocated episode; obtaining
+a definitive phase label is not mandatory. Assess the chosen effort and its
+scientific benefit across representative candidates before selecting deployment
+time budgets. The current design introduces no global fixed-hour timeout.
+
+Method choice and the decision to continue research belong to the numerical
+agent. C supplies capacity, admission, execution and observations. It does not
+interpret physics, decide ED versus DMRG or kill a job because its estimated
+duration expired. The current tools expose ED planning and C observations;
+the finite MPS module is qualified separately, and shared DMRG planning,
+execution and research-choice qualification are still outstanding.
 
 The independent C driver continues periodic process/resource sampling. A
 submission immediately requests a startup review: confirm driver and stage
@@ -749,6 +794,11 @@ Gram matrices, independence and repeat-discovery evidence; more isolated minima
 than the span dimension produce multiple candidate bases. Three-cut S labels
 finite-overlap estimates and retains overlap conditioning, unitarity and
 symmetry errors. An unresolved inversion returns no S matrix.
+Mapping-class projections distinguish finite MES overlap from rank loss,
+normalization/Gram changes and actual subspace leakage. A preserved full-rank
+span with normalized, nonorthogonal columns yields a finite-overlap estimate,
+not a failed physical action or exact modular-data acceptance. Original columns,
+raw overlaps and conditional vacuum choices remain unchanged.
 For result inspection, `read.json_path` selects exact object keys and array
 indices within one retained JSON resource. Pagination then covers that complete
 selected value, retaining the original resource binding. This avoids scanning

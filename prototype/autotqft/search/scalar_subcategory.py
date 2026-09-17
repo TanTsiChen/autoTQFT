@@ -170,24 +170,83 @@ def stratum_document():
     })
 
 
-def build_parameter(parent_id, parent, simple_labels):
+def _representation_subset(parent, labels, data):
+    """Restrict supplied original-gauge module/basis data, never reconstruct it.
+
+    Check the complete parent label/channel denominator before selecting. These
+    are still untrusted construction witnesses, not representation/isometry
+    proofs or an identification of the child with all representations of G.
+    """
+    try:
+        data = CI.loads_canonical_document(CI.canonical_bytes(data))
+        modules = data["simple_modules"]
+        by_label = {row["label"]: row for row in modules}
+        if (type(data["group"]) is not dict or len(by_label) != len(modules) or
+                set(by_label) != set(parent["labels"])):
+            raise ValueError("representation data does not contain every parent simple exactly once")
+        dimensions = {a: row["vector_space_dimension"] for a, row in by_label.items()}
+        if any(type(n) is not int or n < 1 for n in dimensions.values()):
+            raise ValueError("module dimensions must be positive integers")
+        data["simple_modules"] = [by_label[a] for a in labels]
+        if "fusion_basis" in data:
+            basis = data["fusion_basis"]
+            channels = basis["channels"]
+            if any(type(row["labels"]) is not list or len(row["labels"]) != 3 for row in channels):
+                raise ValueError("fusion channels must name three simple labels")
+            keys = [tuple(row["labels"]) for row in channels]
+            expected = {(a, b, c) for a, b, c, n in parent["N"] if n}
+            if (basis["indexing"] != "scalar@v1" or len(keys) != len(set(keys)) or
+                    set(keys) != expected or
+                    set(basis["object_gram_matrices"]) != set(parent["labels"])):
+                raise ValueError("supplied fusion basis omits or repeats parent coordinates")
+            def shape(matrix, rows, columns):
+                return (type(matrix) is list and len(matrix) == rows and
+                        all(type(row) is list and len(row) == columns for row in matrix))
+            if any(not shape(basis["object_gram_matrices"][a], n, n) for a, n in dimensions.items()):
+                raise ValueError("object Gram matrix shape differs from its supplied module")
+            for row, (a, b, c) in zip(channels, keys, strict=True):
+                if (not shape(row["injection"], dimensions[a] * dimensions[b], dimensions[c]) or
+                        type(row["coordinate_metric"]) is not dict):
+                    raise ValueError("fusion injection/metric shape differs from its supplied channel")
+            selected = set(labels)
+            basis["channels"] = [row for row in channels if set(row["labels"]) <= selected]
+            basis["object_gram_matrices"] = {a: basis["object_gram_matrices"][a] for a in labels}
+        data["scope"] = (
+            "Supplied original-gauge modules and optional splitting/metric candidates restricted "
+            "to a full fusion subcategory. The original construction group is retained, not "
+            "identified with the child's entire representation category or a physical symmetry. "
+            "Representation laws, F/R isometry, ribbon and physical qualifications are separate.")
+        return data
+    except (KeyError, TypeError) as exc:
+        raise ValueError("malformed supplied parent representation data") from exc
+
+
+def build_parameter(parent_id, parent, simple_labels, *, representation_data=None):
     if type(parent_id) is not str or not parent_id or len(parent_id) > 256:
         raise ValueError("subcategory parent needs a retained provenance identifier")
     labels = _selected_labels(parent, simple_labels)
-    return _document("parameter", {
+    body = {
         "family": FAMILY, "stratum_id": stratum_document()["stratum_id"],
         "parent": {"retained_root_id": parent_id,
                    "spec": CI.loads_canonical_document(CI.canonical_bytes(parent))},
         "simple_labels": labels, "requested_output": "complete-exact-nfr-presentation@v1",
         "scientific_verdict": "NONE",
-    })
+    }
+    if representation_data is not None:
+        # Keep the full input witness so parameter validation cannot hide a
+        # missing unselected channel. No old parameter/record is enriched.
+        _representation_subset(parent, labels, representation_data)
+        body["parent"]["representation_data"] = CI.loads_canonical_document(
+            CI.canonical_bytes(representation_data))
+    return _document("parameter", body)
 
 
 def validate_parameter(document):
     try:
         body = document["body"]
         expected = build_parameter(body["parent"]["retained_root_id"],
-                                   body["parent"]["spec"], body["simple_labels"])
+                                   body["parent"]["spec"], body["simple_labels"],
+                                   representation_data=body["parent"].get("representation_data"))
         if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
             raise ValueError("subcategory parameter changed its exact contract")
         return expected
@@ -222,7 +281,7 @@ def construct(parameter):
     selected = parameter["body"]["simple_labels"]
     parent = parameter["body"]["parent"]["spec"]
     spec = restrict_spec(parent, selected)
-    return _document("construction", {
+    body = {
         "authority": "deterministic_complete_coordinate_materialization_no_verdict",
         "parameter": parameter_reference(parameter)[0], "stratum": stratum_reference()[0],
         "ruleset": ruleset_reference()[0], "constructor_route": CONSTRUCTOR_ROUTE,
@@ -230,4 +289,8 @@ def construct(parameter):
                               "complete_spec_validated": True},
         "spec": spec, "coordinate_closure": "complete-exact-nfr-materialized-unverified",
         "scientific_verdict": "NONE",
-    })
+    }
+    data = parameter["body"]["parent"].get("representation_data")
+    if data is not None:
+        body["representation_data"] = _representation_subset(parent, selected, data)
+    return _document("construction", body)

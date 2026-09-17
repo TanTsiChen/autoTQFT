@@ -29,6 +29,26 @@ PLAN_STAGES = [{"id": "experiment", "argv": ["python", "-B", "-m", "autotqft.rea
     "required_outputs": ["study/worker/ledger.json", "study/numerical/computation.json"]}]
 
 
+def execution_estimate(request, inputs):
+    """Add the persistent driver and text-context allowance to method storage.
+
+    The method already counts the compute interpreter and native workspaces.
+    C observes that process group plus its separate driver. Serialized task
+    text can coexist as bytes, decoded JSON and retained catalogue entries;
+    keep an explicit empirical expansion margin for those copies. Binary MPS
+    inputs are counted by the method and are not charged a second time here.
+    These are planning allowances, not runtime termination thresholds.
+    """
+    method = request.get('resource_estimate', {}).get('estimated_peak_bytes')
+    if method is None:
+        return None
+    driver, context = 64*2**20, 16*sum(len(raw) for raw in inputs.values())
+    return {'estimated_peak_bytes': method+driver+context,
+            'method_peak_bytes': method, 'driver_allowance_bytes': driver,
+            'task_context_allowance_bytes': context,
+            'scope': 'One persistent numerical job including its driver and supplied text context; empirical planning margins, not an RSS guarantee or a kill threshold. The separate research agent is outside this job.'}
+
+
 def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
     """Propose a resource-bounded policy for a fresh task, without submission.
 
@@ -66,8 +86,12 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
         raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     policy.setdefault("memory_bytes", memory)
     validate_policy(policy)
+    preflight = method_request(json.loads(inputs["model.json"]), policy)
+    estimate = execution_estimate(preflight, inputs)
+    if estimate is not None:
+        preflight['execution_resource_estimate'] = estimate
     return {**report, "status": "planned", "admission": admission, "policy": policy,
-            "supplied_instance_preflight": method_request(json.loads(inputs["model.json"]), policy)}
+            "supplied_instance_preflight": preflight}
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
@@ -124,7 +148,8 @@ def connect(session, receipt, inputs):
 
 def submit_plan(session, key, allocation):
     """Bind one agent-selected experiment before launch; retries reuse that job."""
-    from autotqft.realization.numerical_program import encoded
+    from autotqft.realization.numerical_program import encoded, mps_input_references, mps_input_path
+    from autotqft.realization.study_handoff import read_file
     if session.executor is None or key not in session.plans:
         raise ValueError("A connected execution pool and a frozen numerical plan are required.")
     if key in session.jobs:
@@ -152,11 +177,14 @@ def submit_plan(session, key, allocation):
             if (grant["memory_bytes"] > config["allocation"]["memory_bytes"] or
                     request.get("solver_options", {}).get("memory_bytes", 0) > grant["memory_bytes"] or
                     (request["availability"] == "ready" and
-                     request.get("resource_estimate", {}).get("estimated_peak_bytes", 0) > grant["memory_bytes"])):
+                     request.get("execution_resource_estimate", request.get("resource_estimate", {})).get("estimated_peak_bytes", 0) > grant["memory_bytes"])):
                 raise ValueError("The experiment and job must fit the declared research memory allocation.")
             pool = LocalExecution(config["pool"])
             inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}
             inputs["experiment.json"] = encoded(experiment)
+            for name, reference in mps_input_references(request).items():
+                source = mps_input_path(session, request, name, reference)
+                inputs[name] = read_file(source.parent, source.name, reference['arrays'])
             job_id = "nexec-" + hashlib.sha256(config["session_id"].encode() + inputs["experiment.json"]).hexdigest()[:32]
             checkout = Path(__file__).resolve().parents[3]
             if (pool.root / "jobs" / job_id / "request.json").exists():
@@ -197,6 +225,13 @@ class StudyJob:
         self.plan = self.experiment["request"]["plan"]
         expected = {"task/" + name: value for name, value in inputs.items()}
         expected["experiment.json"] = raw
+        from autotqft.realization.numerical_program import binding, mps_input_references
+        for name, source in mps_input_references(self.experiment['request']).items():
+            state = prepared['inputs'].get(name)
+            reference = source['arrays']
+            if not isinstance(state, bytes) or binding(state) != {k: reference[k] for k in ('sha256', 'byte_count')}:
+                raise ValueError('The frozen experiment changed its retained MPS input.')
+            expected[name] = state
         if prepared["request"] != config["request"] or prepared["inputs"] != expected:
             raise ValueError("The numerical job differs from this physical task or frozen experiment.")
         required = self.experiment["request"].get("solver_options", {}).get("memory_bytes", 0)

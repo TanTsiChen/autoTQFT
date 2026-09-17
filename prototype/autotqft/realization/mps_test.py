@@ -1,0 +1,1108 @@
+"""Small ED qualification of the optional finite MPS method and contractions."""
+
+from copy import deepcopy
+import importlib.util
+import itertools
+import json
+import math
+from pathlib import Path
+import shutil
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from scipy.linalg import eigh
+
+from autotqft.lattice.model import interpret
+from autotqft.lattice.operators import standard_local_space
+from autotqft.realization import matrix_free, mps, observables
+from autotqft.realization.numerical_precision import PrecisionError
+from autotqft.realization.conserved_sectors_test import model_for
+
+
+MEMORY = 512*2**20
+FAMILIES = ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+            'spin_half', 'spin_one', 'spin_three_half')
+OPTIONS = {'trunc_params': {'chi_max': 32, 'svd_min': 1e-14}, 'max_sweeps': 16,
+           'max_E_err': 1e-12, 'max_S_err': 1e-11, 'mixer': False,
+           'lanczos_params': {'N_max': 100, 'P_tol': 1e-14, 'E_tol': 1e-14},
+           'P_tol_to_trunc': None}
+
+
+def document(family, *, complex_action=False, n=4, shape=None, axes=None):
+    shape = shape or [n]
+    rank = len(shape)
+    local = standard_local_space(family, **({'cutoff': 2} if family == 'boson' else {}))
+    doc = {'format': 'lattice-model@v2', 'id': 'mps_control',
+           'units': {'energy': 'E0', 'length': 'a'},
+           'lattice': {'vectors': np.eye(rank, dtype=int).tolist(),
+                       'basis': [{'id': 's', 'position': [0]*rank}]},
+           'local_spaces': {'Q': local}, 'assignment': {'s': 'Q'},
+           'domains': {}, 'terms': [],
+           'reference_order': {'axes': axes or list(range(rank)), 'basis': ['s']},
+           'instance': {'shape': shape, 'periodic': [True]*rank, 'parameters': {}}}
+    for i in range(n):
+        if family.startswith('spin_'):
+            add(doc, {'rational': [i+1, 13]}, [('z', i)])
+            add(doc, {'rational': [1, 5]}, [('x', i)])
+            if complex_action:
+                add(doc, {'rational': [i+1, 17]}, [('y', i)])
+        elif family == 'spinful_fermion':
+            for op in ('nu', 'nd'):
+                add(doc, {'rational': [i-3, 11]}, [(op, i)])
+            add(doc, 2, [('nu', i), ('nd', i)])
+            add(doc, {'rational': [1, 7]}, [('ud', i), ('d', i)], hc=True)
+        else:
+            add(doc, {'rational': [i-3, 11]}, [('n', i)])
+    for i in range(n):
+        j = (i+1) % n
+        coefficient = {'complex': [-1, {'rational': [1, 4]}]} if complex_action else -1
+        if family.startswith('spin_'):
+            add(doc, {'rational': [1, 2]}, [('plus', i), ('minus', j)], hc=True)
+            add(doc, 1, [('z', i), ('z', j)])
+        else:
+            for a, ad in ([('u', 'ud'), ('d', 'dd')] if family == 'spinful_fermion'
+                          else [('a', 'ad')]):
+                add(doc, coefficient, [(ad, i), (a, j)], hc=True)
+    return doc
+
+
+def add(doc, coefficient, word, *, hc=False):
+    k = len(doc['terms'])
+    names = [f'm{i}' for i in range(len(word))]
+    doc['domains'][f'd{k}'] = {'members': names, 'records': [{'id': 'r', 'members': {
+        name: {'basis': 's', 'cell': list(map(int, np.unravel_index(site, doc['instance']['shape'])))}
+        for name, (_, site) in zip(names, word)}}]}
+    doc['terms'].append({'id': f't{k}', 'domain': f'd{k}', 'coefficient': coefficient,
+                         'operators': [['Q', op, name] for name, (op, _) in zip(names, word)],
+                         **({'hc': True} if hc else {})})
+
+
+def dense(document):
+    model = interpret(document)
+    matrix = model.matrix(model.full_basis())
+    return np.asarray(matrix, dtype=np.float64 if all(v.is_real is True for v in matrix)
+                      else np.complex128)
+
+
+def ket(state):
+    # Deliberately small reference helper, never used by production MPS calls.
+    if math.prod(site.dim for site in state.sites) > 4096:
+        raise ValueError('Small reference only.')
+    tensor = state.get_theta(0, state.L)
+    labels = ['vL']+[f'p{i}' for i in range(state.L)]+['vR']
+    return tensor.transpose(labels).to_ndarray().reshape(-1)
+
+
+@unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+class MPSControls(unittest.TestCase):
+    def test_constrained_candidates_match_complete_ed_in_all_local_spaces(self):
+        from tenpy.networks.mps import MPS
+        original_theta = MPS.get_theta
+        def local_only(state, i, n=2, **kwargs):
+            if n > 2:
+                raise AssertionError('Constrained DMRG must not expand a physical ket.')
+            return original_theta(state, i, n=n, **kwargs)
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc = document(family, n=3, complex_action=family in ('spin_half', 'spinless_fermion'))
+                H = dense(doc)
+                energies, vectors = eigh(H)
+                results, columns = [], []
+                for k in range(3):
+                    with patch.object(MPS, 'get_theta', local_only):
+                        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                                           seed=k, orthogonal_to=results)
+                    v = ket(result.state)
+                    v /= np.linalg.norm(v)
+                    self.assertLess(abs(result.energy-energies[k]), 2e-9)
+                    self.assertLess(np.linalg.norm(H @ v - result.energy * v), 2e-6)
+                    eigenspace = vectors[:, abs(energies-energies[k]) < 1e-8]
+                    self.assertLess(np.linalg.norm(v-eigenspace@(eigenspace.conj().T@v)), 2e-6)
+                    if results:
+                        self.assertLess(result.diagnostics['orthogonality']['maximum_absolute_overlap'], 2e-7)
+                    results.append(result)
+                    columns.append(v)
+                frame = np.column_stack(columns)
+                np.testing.assert_allclose(frame.conj().T@frame, np.eye(3), atol=2e-7)
+
+    def test_constrained_native_solvers_preserve_energy_zero_and_inputs(self):
+        for method in ('default', 'lanczos', 'ED_block'):
+            unshifted = []
+            for shift in (0, 20):
+                doc = document('spin_half')
+                if shift:
+                    add(doc, 4*shift, [('z', 0), ('z', 0)])
+                options = {**OPTIONS, 'diag_method': method}
+                energies, _ = eigh(dense(doc))
+                ground = mps.solve(doc, options=options, memory_bytes=MEMORY)
+                ground.state.norm = 2.5
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'state.h5'
+                    ground.save(path)
+                    original = path.read_bytes()
+                    excluded = mps.load_result(path)
+                    before = [b.copy() for b in excluded.state._B]
+                    result = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                                       orthogonal_to=[excluded], seed=7)
+                    self.assertEqual(path.read_bytes(), original)
+                    self.assertEqual(excluded.state.norm, 2.5)
+                    from tenpy.linalg import np_conserved as npc
+                    self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, excluded.state._B)))
+                self.assertLess(abs(result.energy-energies[1]), 2e-9)
+                self.assertLess(result.diagnostics['orthogonality']['maximum_absolute_overlap'], 2e-7)
+                self.assertLess(result.diagnostics['projection_energy_shift'], 0.)
+                self.assertEqual(result.diagnostics['sweep_energy_convention'], 'native shifted MPO')
+                unshifted.append(ket(result.state))
+            self.assertAlmostEqual(abs(np.vdot(*unshifted)), 1., places=8)
+
+    def test_constrained_native_sector_costs_and_inaccurate_reference(self):
+        doc = document('spinless_fermion', complex_action=True)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [2]}
+        first = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+        second = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, orthogonal_to=[first])
+        indices = np.array([i for i in range(16) if i.bit_count() == 2])
+        expected = eigh(dense(doc)[np.ix_(indices, indices)], eigvals_only=True)
+        self.assertAlmostEqual(second.energy, expected[1], places=9)
+        self.assertLess(abs(first.overlap(second)), 2e-7)
+        with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('Planning only')):
+            base = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+            plan = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector,
+                                        orthogonal_to=[first, second])
+        self.assertGreater(plan['estimated_peak_bytes'], base['estimated_peak_bytes'])
+        self.assertEqual(plan['orthogonal_state_count'], 2)
+        self.assertGreater(plan['orthogonal_environment_bytes'], 0)
+        self.assertGreater(plan['orthogonal_state_bytes'], 2*mps.state_bytes(first.state))
+        with self.assertRaisesRegex(ValueError, 'identical physical model and native sector'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first])
+        # Orthogonality to an inaccurate variational reference is insufficient
+        # to identify the next true eigenstate, even with a large output bond.
+        doc = document('spin_half')
+        poor = mps.solve(doc, options={**OPTIONS, 'trunc_params': {'chi_max': 1}}, memory_bytes=MEMORY)
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[poor])
+        vector = ket(result.state)
+        self.assertLess(abs(poor.overlap(result)), 1e-7)
+        self.assertGreater(np.linalg.norm(dense(doc)@vector-result.energy*vector), 1e-4)
+        self.assertEqual(result.summary()['quality']['status'], 'variational_state_returned')
+        self.assertNotIn('eigenvalue_index', result.summary())
+
+    def test_projection_shift_does_not_grow_with_unitary_string_length(self):
+        doc = document('spin_half', n=24)
+        doc['terms'], doc['domains'] = [], {}
+        add(doc, -2**24, [('z', i) for i in range(24)])
+        # This dimension-2**24 string has operator norm one, not sqrt(dim).
+        # No dense physical matrix or eigensolve is required to check the bound.
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, orthogonal_projection=True)
+        self.assertEqual(products.projection_norm_upper_estimate, 1.)
+        self.assertEqual(products.projection_energy_shift, -2.)
+        self.assertEqual(native.H_MPO.dtype, np.dtype('float64'))
+
+    def test_constrained_energy_origin_respects_small_physical_units(self):
+        doc = document('spin_half')
+        for term in doc['terms']:
+            term['coefficient'] = {'multiply': [{'rational': [1, 10**12]}, term['coefficient']]}
+        H = dense(doc)
+        energies, columns = eigh(H)
+        ground = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[ground])
+        self.assertLess(abs(result.diagnostics['projection_energy_shift']), 1e-10)
+        self.assertLess(abs(result.energy-energies[1])/np.linalg.norm(H), 1e-12)
+        self.assertAlmostEqual(abs(np.vdot(ket(result.state), columns[:, 1])), 1., places=8)
+
+    def test_constrained_progress_and_passive_observation_failure(self):
+        doc = document('spin_half', n=3)
+        first = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        events = []
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
+        counts = [(e['completed'], e['total']) for e in events if e['phase'] == 'dmrg_orthogonality_progress']
+        self.assertEqual(counts, [(1, 1)])
+        self.assertAlmostEqual([e['E'] for e in events if e['phase'] == 'dmrg_sweep'][-1], result.energy, places=10)
+        def broken(event):
+            raise RuntimeError('passive observer')
+        other = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=broken)
+        self.assertEqual(result.energy, other.energy)
+        np.testing.assert_array_equal(ket(result.state), ket(other.state))
+        events.clear()
+        with patch.object(mps.MPSResult, 'overlap', side_effect=RuntimeError('reference contraction failed')):
+            with self.assertRaisesRegex(RuntimeError, 'reference contraction failed'):
+                mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
+        self.assertIn('dmrg_orthogonality_start', [e['phase'] for e in events])
+        self.assertEqual(events[-1]['phase'], 'dmrg_failure')
+
+    def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
+        doc = document('spin_half', n=12)
+        options = dict(OPTIONS, diag_method='lanczos')
+        options['trunc_params'] = {'chi_max': 32}
+        options['lanczos_params'] = {'N_max': 20}
+        with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('No solve in planning')):
+            base = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY)
+            larger = mps.storage_estimate(doc, options={**options, 'lanczos_params': {'N_max': 80}}, memory_bytes=MEMORY)
+            reduced_cache = mps.storage_estimate(doc, options={**options,
+                'lanczos_params': {'N_max': 80, 'N_cache': 4}}, memory_bytes=MEMORY)
+            dense_plan = mps.storage_estimate(doc, options={**options, 'diag_method': 'ED_block'}, memory_bytes=MEMORY)
+        self.assertEqual(base['bond_dimensions_upper_bound'][0], 1)
+        self.assertEqual(base['bond_dimensions_upper_bound'][-1], 1)
+        self.assertEqual(base['lanczos_cached_vectors'], 20)
+        self.assertEqual(larger['lanczos_cached_vectors'], 80)
+        self.assertGreater(larger['estimated_peak_bytes'], base['estimated_peak_bytes'])
+        self.assertLess(reduced_cache['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
+        self.assertGreater(dense_plan['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
+        self.assertTrue(all(row['dense_local_bytes'] == 0 for row in base['local_workspaces']))
+
+    def test_finite_chain_length_is_not_a_native_transverse_width_limit(self):
+        # Native TrivialLattice places all sites in one bookkeeping unit cell.
+        # A long, cheap product Hamiltonian must not hit its default ring cap.
+        # Independent one-site spectra give the exact full-system ground energy.
+        n = 20
+        for complex_action in (False, True):
+            with self.subTest(complex_action=complex_action):
+                doc = document('spin_half', n=n, complex_action=complex_action)
+                doc['terms'] = [term for term in doc['terms'] if len(term['operators']) == 1]
+                expected = -.5*sum(math.sqrt(((i+1)/13)**2+(1/5)**2+
+                    (((i+1)/17)**2 if complex_action else 0.)) for i in range(n))
+                result = mps.solve(doc, options={**OPTIONS, 'trunc_params': {'chi_max': 4}},
+                                   memory_bytes=MEMORY)
+                self.assertAlmostEqual(result.energy, expected, places=10)
+                self.assertLess(max(result.bond_entanglement()['entropy']), 1e-10)
+                self.assertEqual(result.diagnostics['scalar_dtype'], 'complex128' if complex_action else 'float64')
+
+    def test_cost_handles_schedules_warm_starts_mixer_and_double_types(self):
+        doc, charges = model_for('spinless_fermion', complex_hopping=True)
+        sector = {'charges': charges, 'label': [1]}
+        result = mps.solve(doc, options=OPTIONS, sector=sector, memory_bytes=MEMORY)
+        plan = mps.storage_estimate(doc, options={**OPTIONS, 'chi_list': {0: 8, 2: 64}, 'mixer': True},
+                                   sector=sector, initial=result, memory_bytes=MEMORY)
+        self.assertEqual(plan['planned_bond_cap'], 64)
+        json.dumps(plan, allow_nan=False)
+        self.assertEqual(plan['scalar_dtype'], 'complex128')
+        self.assertGreater(plan['retained_initial_bytes'], 0)
+        tensors = sum(t.size*np.dtype(t.dtype).itemsize for t in
+                      (result.state.get_B(i) for i in range(result.state.L)))
+        self.assertGreaterEqual(plan['mps_bytes_upper_bound'], tensors)
+        real_plan = mps.storage_estimate(document('spin_half'), options=OPTIONS, memory_bytes=MEMORY)
+        self.assertEqual(real_plan['scalar_dtype'], 'float64')
+        measured = mps.measurement_estimate(result, memory_bytes=MEMORY,
+            operands=[{'factor_index': 0, 'operator': 'p'}])
+        self.assertEqual(measured['scalar_dtype'], 'complex128')
+        json.dumps(measured, allow_nan=False)
+        self.assertGreaterEqual(measured['retained_state_bytes'], tensors)
+        overlap = mps.measurement_estimate(result, other=result, memory_bytes=MEMORY)
+        self.assertEqual(overlap['retained_state_bytes'], measured['retained_state_bytes'])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.h5'
+            result.save(path)
+            loaded = mps.load_result(path)
+            json.dumps(mps.measurement_estimate(loaded, memory_bytes=MEMORY,
+                operands=[{'factor_index': 0, 'operator': 'p'}]), allow_nan=False)
+            json.dumps(mps.storage_estimate(doc, options=OPTIONS, sector=sector,
+                initial=loaded, memory_bytes=MEMORY), allow_nan=False)
+        self.assertGreater(plan['estimated_peak_bytes'], plan['compiler_peak_bytes'])
+        for invalid in ({'diag_method': 'arpack'}, {'mixer': 'SubspaceExpansion'},
+                        {'lanczos_params': {'N_cache': 1}}, {'chi_list': {0: -1}}):
+            with self.subTest(invalid=invalid), self.assertRaises((ValueError, matrix_free.ReferenceUnavailable)):
+                mps.storage_estimate(doc, options={**OPTIONS, **invalid}, memory_bytes=MEMORY)
+
+    def test_mpo_cost_refuses_before_native_dense_grid_construction(self):
+        doc = document('spin_half')
+        ordinary = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY)
+        # Compilation has its own working peak before the final MPO exists.
+        with patch('tenpy.networks.mpo.MPOGraph.build_MPO', side_effect=AssertionError('Too early to allocate grids')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.compile_mpo(doc, memory_bytes=ordinary['compiler_peak_bytes']-1)
+
+    def check_sector(self, doc, sector, options=OPTIONS):
+        from tenpy.algorithms.exact_diag import ExactDiag
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=sector['charges'])
+        reference = dense(doc)
+        full = ExactDiag(native)
+        full.build_full_H_from_mpo()
+        # Undo the native combined-leg charge sorting to compare the original
+        # physical basis, not two separately sorted spectra.
+        actual = full.full_H.split_legs().to_ndarray().reshape(reference.shape)
+        np.testing.assert_allclose(actual, reference, atol=3e-14, rtol=3e-14)
+        configurations = np.array(list(itertools.product(*(range(d) for d in products.dimensions))))
+        mask = np.ones(len(reference), bool)
+        for charge, target in zip(sector['charges'], sector['label']):
+            local = np.array([[charge['local_values'][i][v] for i, v in enumerate(row)]
+                              for row in configurations])
+            mask &= (local.sum(axis=1) if charge['kind'] == 'sum' else local.prod(axis=1)) == target
+        indices = np.flatnonzero(mask)
+        energies, frame = eigh(reference[np.ix_(indices, indices)])
+        result = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector)
+        vector = ket(result.state)
+        self.assertLess(np.linalg.norm(vector[~mask]), 1e-14)
+        self.assertLess(abs(result.energy-energies[0]), 2e-10)
+        ground = frame[:, energies-energies[0] < 1e-9]
+        self.assertLess(np.linalg.norm(vector[mask]-ground@(ground.conj().T@vector[mask])), 2e-6)
+        overlap = mps.ed_overlap(result, SimpleNamespace(model=result.model, energies=energies,
+            states=frame, physical_indices=indices), qs=[ground.shape[1]], memory_bytes=MEMORY)
+        self.assertLess(overlap['prefixes'][0]['distance_to_span'], 2e-6)
+        self.assertAlmostEqual(overlap['reference_coordinate_weight'], 1., places=12)
+        self.assertLess(np.linalg.norm(reference @ vector - result.energy*vector), 2e-6)
+        self.assertEqual(result.diagnostics['sector'], sector)
+        self.assertTrue(all(c['status'] == 'exact' for c in result.diagnostics['sector_invariance']))
+        for probabilities in result.bond_entanglement()['probabilities']:
+            self.assertTrue(np.all(np.diff(probabilities) <= 0))
+        return result
+
+    def test_fixed_charges_match_full_ed_in_every_finite_space(self):
+        for family, complex_action in itertools.product((*FAMILIES, 'spin'), (False, True)):
+            with self.subTest(family=family, complex=complex_action):
+                doc, charges = model_for(family, twice_spin=5, complex_hopping=complex_action)
+                spin = family == 'spin' or family.startswith('spin_')
+                target = (len(charges[0]['local_values'][0])-1) % 2 if spin else 2
+                result = self.check_sector(doc, {'charges': charges, 'label': [target]})
+                names = [('x', 0), ('x', 2)] if spin else [('ud', 0), ('u', 2)] if family == 'spinful_fermion' else [('ad', 0), ('p', 1), ('a', 2)]
+                word = [{'factor_index': i, 'operator': name} for name, i in names]
+                vector = ket(result.state)
+                reference = dense(observables.product_document(result.model, word))
+                self.assertLess(abs(result.expectation(word, memory_bytes=MEMORY)
+                                    -np.vdot(vector, reference@vector)), 2e-12)
+
+    def test_joint_charges_parity_and_charge_mixed_factors(self):
+        doc, _ = model_for('spinful_fermion', complex_hopping=True)
+        charges = [{'kind': 'sum', 'local_values': [v]*3} for v in ([0, 1, 0, 1], [0, 0, 1, 1])]
+        self.check_sector(doc, {'charges': charges, 'label': [1, 1]})
+        doc = document('spinless_fermion', complex_action=True)
+        add(doc, {'complex': [1, {'rational': [1, 3]}]}, [('ad', 0), ('ad', 3)], hc=True)
+        parity = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*4}], 'label': [-1]}
+        self.check_sector(doc, parity)
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'conservation'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                      sector={'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1]})
+        doc = document('spin_half'); doc['terms'] = []
+        for i in range(4):
+            for name in ('x', 'y'):
+                add(doc, 1, [(name, i), (name, (i+1) % 4)])
+        self.check_sector(doc, {'charges': [{'kind': 'sum', 'local_values': [[1, -1]]*4}], 'label': [0]})
+
+    def test_sector_native_lanczos_refines_a_short_local_solve(self):
+        for complex_action in (False, True):
+            doc, charges = model_for('spin_one', complex_hopping=complex_action)
+            sector = {'charges': charges, 'label': [0]}
+            options = deepcopy(OPTIONS)
+            options['diag_method'] = 'lanczos'
+            self.check_sector(doc, sector, options)
+            coarse = deepcopy(options)
+            coarse.update(max_sweeps=1, min_sweeps=1)
+            coarse['lanczos_params'].update(N_min=2, N_max=2)
+            poor = mps.solve(doc, options=coarse, memory_bytes=MEMORY, sector=sector)
+            improved = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector, initial=poor)
+            comparison = mps.compare_results([poor, improved], observables={'z0': [{'factor_index': 0, 'operator': 'z'}]},
+                energy_tolerance=1e-9, observable_tolerance=1e-9, memory_bytes=MEMORY)
+            self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+            self.assertFalse(comparison['native_sweep_stable'][0])
+
+    def test_sector_starts_refinement_persistence_and_refusal(self):
+        doc, charges = model_for('spinless_fermion', complex_hopping=True)
+        sector = {'charges': charges, 'label': [1]}
+        first = self.check_sector(doc, sector)
+        before = ket(first.state).copy()
+        improved = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=first)
+        np.testing.assert_array_equal(before, ket(first.state))
+        self.assertLess(abs(first.energy-improved.energy), 1e-11)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'charged.h5'; improved.save(path)
+            loaded = mps.load_result(path)
+            np.testing.assert_array_equal(ket(improved.state), ket(loaded.state))
+            self.assertEqual(loaded.diagnostics['sector'], sector)
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=loaded)
+        with self.assertRaisesRegex(ValueError, 'physical charge'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=[0, 0, 0])
+        with self.assertRaisesRegex(ValueError, 'empty'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                      sector={'charges': charges, 'label': [4]})
+        with self.assertRaisesRegex(ValueError, 'model and sector'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=first)
+        with self.assertRaisesRegex(ValueError, 'ED_all'):
+            mps.solve(doc, options=dict(OPTIONS, diag_method='ED_all'), memory_bytes=MEMORY, sector=sector)
+        with self.assertRaisesRegex(ValueError, 'superpose'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector,
+                      initial=[np.array([1., 1e-20]), 0, 0])
+        with self.assertRaisesRegex(ValueError, 'indices must be in range'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, initial=[-1, 0, 0])
+        bad = deepcopy(doc)
+        bad['terms'].append({'id': 'bad', 'domain': 'cell', 'coefficient': 1,
+                            'operators': [['Q', 'ad', 'a']], 'hc': True})
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'conservation'):
+            mps.compile_mpo(bad, memory_bytes=MEMORY, charges=charges)
+
+    def check_physical(self, doc, options=OPTIONS):
+        from tenpy.algorithms.exact_diag import ExactDiag
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+        reference = dense(doc)
+        full = ExactDiag(native)
+        full.build_full_H_from_mpo()
+        np.testing.assert_allclose(full.full_H.to_ndarray(), reference, atol=2e-14, rtol=2e-14)
+        self.assertEqual(np.dtype(native.H_MPO.dtype), reference.dtype)
+        result = mps.solve(doc, options=options, memory_bytes=MEMORY)
+        self.assertEqual(np.dtype(result.state.dtype), reference.dtype)
+        energies, frame = eigh(reference)
+        vector = ket(result.state)
+        self.assertLess(abs(result.energy-energies[0]), 2e-9)
+        ground = frame[:, energies-energies[0] < 1e-9]
+        self.assertLess(np.linalg.norm(vector - ground @ (ground.conj().T @ vector)), 3e-6)
+        overlap = mps.ed_overlap(result, SimpleNamespace(model=result.model, energies=energies,
+            states=frame), qs=[ground.shape[1]], memory_bytes=MEMORY)
+        self.assertLess(overlap['prefixes'][0]['distance_to_span'], 3e-6)
+        self.assertEqual(overlap['prefixes'][0]['rank'], ground.shape[1])
+        self.assertLess(np.linalg.norm(reference @ vector - result.energy*vector), 3e-6)
+        ent = result.bond_entanglement()
+        for i, actual in enumerate(ent['probabilities'], 1):
+            left = math.prod(products.dimensions[:i])
+            p = np.linalg.svd(vector.reshape(left, -1), compute_uv=False)**2
+            padded = np.pad(actual, (0, len(p)-len(actual)))
+            np.testing.assert_allclose(padded, p, atol=3e-12)
+            entropy = -np.sum(p[p > 0]*np.log(p[p > 0]))
+            self.assertLess(abs(ent['entropy'][i-1]-entropy), 3e-11)
+        return result, reference
+
+    def test_seven_spaces_real_complex_actions_states_and_words(self):
+        for family, complex_action in itertools.product(FAMILIES, (False, True)):
+            with self.subTest(family=family, complex=complex_action):
+                doc = document(family, complex_action=complex_action, shape=[2, 2], axes=[1, 0])
+                result, _ = self.check_physical(doc)
+                vector = ket(result.state)
+                if family.startswith('spin_'):
+                    words = [[('z', 0)], [('plus', 0), ('minus', 3)],
+                             [('x', 0), ('rz', 1), ('rz', 2), ('x', 3)]]
+                elif family == 'spinful_fermion':
+                    words = [[('ud', 3), ('u', 0)], [('u', 0), ('d', 2), ('dd', 2), ('ud', 0)],
+                             [('ud', 0), ('p', 1), ('p', 2), ('u', 3)]]
+                else:
+                    words = [[('ad', 3), ('a', 0)], [('a', 0), ('ad', 0)],
+                             [('ad', 0), ('p', 1), ('p', 2), ('a', 3)]]
+                for word in words:
+                    operands = [{'factor_index': i, 'operator': op} for op, i in word]
+                    exact = dense(observables.product_document(result.model, operands))
+                    self.assertLess(abs(result.expectation(operands, memory_bytes=MEMORY)
+                                        -np.vdot(vector, exact @ vector)), 2e-12)
+
+    def test_native_lanczos_and_passive_observation(self):
+        for complex_action in (False, True):
+            doc = document('spin_half', complex_action=complex_action)
+            options = deepcopy(OPTIONS)
+            options['diag_method'] = 'lanczos'
+            messages = []
+            first = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                              observer=lambda event: messages.append(json.loads(json.dumps(event, allow_nan=False))))
+            def broken(_):
+                raise OSError('observer unavailable')
+            second, _ = self.check_physical(doc, options)
+            failed_observer = mps.solve(doc, options=options, memory_bytes=MEMORY, observer=broken)
+            np.testing.assert_allclose(ket(first.state), ket(second.state), atol=2e-12)
+            np.testing.assert_allclose(ket(first.state), ket(failed_observer.state), atol=2e-12)
+            self.assertIn('dmrg_sweep', [x['phase'] for x in messages])
+            sweep = next(x for x in messages if x['phase'] == 'dmrg_sweep')
+            for name in ('E', 'Delta_E', 'Delta_S', 'max_trunc_err', 'max_chi', 'norm_err'):
+                self.assertIn(name, sweep)
+
+    def test_insufficient_bond_warm_start_and_persistence(self):
+        doc = document('spin_half')
+        options = deepcopy(OPTIONS)
+        options['trunc_params']['chi_max'] = 1
+        poor = mps.solve(doc, options=options, memory_bytes=MEMORY)
+        before = ket(poor.state).copy()
+        improved = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=poor)
+        reference = dense(doc)
+        energies, frame = eigh(reference)
+        self.assertGreater(poor.energy-energies[0], 0.1)
+        self.assertLess(abs(improved.energy-energies[0]), 1e-10)
+        self.assertGreater(max(poor.diagnostics['sweep_stats']['max_trunc_err']), 0.01)
+        np.testing.assert_array_equal(before, ket(poor.state))
+        self.assertGreater(abs(np.vdot(frame[:, 0], ket(improved.state)))**2, 1-1e-10)
+        comparison = mps.compare_results([poor, improved], observables={'z0': [{'factor_index': 0, 'operator': 'z'}]},
+            energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=MEMORY)
+        self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+        self.assertFalse(comparison['pairs'][0]['energy_agrees'])
+        self.assertFalse(comparison['pairs'][0]['selected_observables_agree'])
+        self.assertLess(abs(comparison['pairs'][0]['fidelity']-abs(np.vdot(before, ket(improved.state)))**2), 1e-13)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'state.h5'
+            improved.save(path)
+            with self.assertRaises(FileExistsError):
+                improved.save(path)
+            with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('no solve')):
+                reopened = mps.load_result(path)
+            np.testing.assert_array_equal(ket(improved.state), ket(reopened.state))
+            self.assertEqual(reopened.energy, improved.energy)
+            op = [{'factor_index': 1, 'operator': 'z'}]
+            self.assertEqual(reopened.expectation(op, memory_bytes=MEMORY),
+                             improved.expectation(op, memory_bytes=MEMORY))
+
+    def test_long_diagnostics_persist_completely_without_per_scalar_hdf5_objects(self):
+        import h5py
+        from tenpy.tools import hdf5_io
+        from tenpy.linalg.truncation import TruncationError
+
+        result = mps.solve(document('spin_half', n=3, complex_action=True),
+                           options=OPTIONS, memory_bytes=MEMORY)
+        original = ket(result.state).copy()
+        with tempfile.TemporaryDirectory() as tmp:
+            # Existing archives used the native nested dictionary representation.
+            legacy = Path(tmp)/'legacy.h5'
+            with h5py.File(legacy, 'x') as handle:
+                hdf5_io.save_to_hdf5(handle, {'document': result.model.document,
+                    'state': result.state, 'energy': result.energy, 'diagnostics': result.diagnostics})
+            reopened = mps.load_result(legacy)
+            self.assertEqual(json.loads(json.dumps(reopened.summary())),
+                             json.loads(json.dumps(result.summary())))
+            np.testing.assert_array_equal(ket(reopened.state), original)
+
+            # The same small physical state with a long, unabridged native history.
+            # Distinct scalar objects reproduce the serializer's former memo growth.
+            count = 81940
+            result.diagnostics['update_stats'] = {
+                'E_total': [float(i)/13 for i in range(count)],
+                'err': [TruncationError(float(i)/count, 1.) for i in range(count)]}
+            result.diagnostics['sweep_stats']['Delta_E'][0] = np.nan
+            expected = json.loads(json.dumps(result.summary()))
+            path = Path(tmp)/'long.h5'
+            events = []
+            result.save(path, observer=events.append)
+            with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('no solve')):
+                reopened = mps.load_result(path)
+            self.assertEqual(json.loads(json.dumps(reopened.summary())), expected)
+            np.testing.assert_array_equal(ket(reopened.state), original)
+            self.assertEqual(reopened.state.dtype, np.complex128)
+            self.assertEqual(len(reopened.diagnostics['update_stats']['E_total']), count)
+            self.assertLess(path.stat().st_size, len(json.dumps(expected).encode()) + 2**20)
+            self.assertEqual([e['phase'] for e in events], ['mps_persist_start', 'mps_persist_return'])
+            self.assertEqual(events[-1]['byte_count'], path.stat().st_size)
+            with self.assertRaises(FileExistsError):
+                result.save(path, observer=events.append)
+            self.assertEqual(events[-1]['phase'], 'mps_persist_failure')
+
+    def test_stable_exact_eigenstate_can_be_an_excited_state(self):
+        doc = document('spin_half')
+        doc['terms'] = []
+        for i in range(4):
+            add(doc, -4, [('z', i), ('z', (i+1) % 4)])
+            add(doc, {'rational': [1, 5]}, [('z', i)])
+        metastable = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=[0]*4)
+        ground = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=[1]*4)
+        reference = dense(doc)
+        minimum = eigh(reference, eigvals_only=True)[0]
+        self.assertTrue(metastable.diagnostics['native_sweep_stable'])
+        self.assertGreater(metastable.energy-minimum, 0.7)
+        vector = ket(metastable.state)
+        self.assertLess(np.linalg.norm(reference @ vector - metastable.energy*vector), 1e-13)
+        self.assertLess(abs(ground.energy-minimum), 1e-13)
+        comparison = mps.compare_results([metastable, ground], observables={},
+            energy_tolerance=1e-10, observable_tolerance=1e-10, memory_bytes=MEMORY)
+        self.assertEqual(comparison['native_sweep_stable'], [True, True])
+        self.assertEqual(comparison['higher_trial_energy_indices'], [0])
+        self.assertIsNone(comparison['pairs'][0]['selected_observables_agree'])
+
+    def test_equal_energy_trials_do_not_prove_same_state_or_observables(self):
+        doc = document('spin_half'); doc['terms'] = []
+        for i in range(4):
+            add(doc, -4, [('z', i), ('z', (i+1) % 4)])
+        trials = [mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, initial=[i]*4) for i in (0, 1)]
+        comparison = mps.compare_results(trials, observables={'magnetization': [{'factor_index': 0, 'operator': 'z'}]},
+            energy_tolerance=1e-9, observable_tolerance=1e-8, memory_bytes=MEMORY)
+        self.assertEqual(comparison['higher_trial_energy_indices'], [])
+        self.assertTrue(comparison['pairs'][0]['energy_agrees'])
+        self.assertFalse(comparison['pairs'][0]['selected_observables_agree'])
+        self.assertLess(comparison['pairs'][0]['fidelity'], 1e-12)
+
+    def test_real_action_from_complex_products_and_scalar_zero(self):
+        doc = document('spin_half', n=3)
+        doc['terms'] = []
+        doc['local_spaces']['Q']['operators']['a'] = {'matrix': [[1, {'complex': [0, 1]}],
+                                                               [{'complex': [0, 1]}, 1]]}
+        add(doc, 1, [('a', 0), ('a', 1)], hc=True)
+        self.check_physical(doc)
+        doc['terms'] = []
+        doc['local_spaces']['Q']['operators']['identity'] = {'matrix': [[1, 0], [0, 1]]}
+        for value in (0, 3):
+            doc['terms'] = []
+            add(doc, value, [('identity', 0)], hc=False)
+            products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+            from tenpy.algorithms.exact_diag import ExactDiag
+            full = ExactDiag(native)
+            full.build_full_H_from_mpo()
+            np.testing.assert_array_equal(full.full_H.to_ndarray(), value*np.eye(8))
+
+    def test_general_spin_and_mixed_local_dimensions(self):
+        doc = document('spin_half', n=3)
+        doc['local_spaces']['Q'] = standard_local_space('spin', twice_spin=5)
+        self.check_physical(doc)
+        doc = document('spin_half', n=3)
+        doc['lattice']['basis'] = [{'id': f's{i}', 'position': [{'rational': [i, 3]}]}
+                                   for i in range(3)]
+        doc['reference_order']['basis'] = ['s0', 's1', 's2']
+        doc['local_spaces'] = {f'Q{i}': standard_local_space('spin', twice_spin=i+1)
+                               for i in range(3)}
+        doc['assignment'] = {f's{i}': f'Q{i}' for i in range(3)}
+        doc['instance']['shape'] = [1]
+        for term in doc['terms']:
+            members = doc['domains'][term['domain']]['records'][0]['members']
+            for operand in term['operators']:
+                operand[0] = 'Q'+str(members[operand[2]]['cell'][0])
+        for domain in doc['domains'].values():
+            for member in domain['records'][0]['members'].values():
+                member['basis'] = 's'+str(member['cell'][0])
+                member['cell'] = [0]
+        self.check_physical(doc)
+
+    def test_multisite_hamiltonian_and_degenerate_ground_span(self):
+        doc = document('spin_half', shape=[2, 2])
+        doc['terms'] = []
+        for operator in ('x', 'z'):
+            add(doc, -16, [(operator, i) for i in range(4)])
+        result, reference = self.check_physical(doc)
+        self.assertEqual(np.count_nonzero(abs(eigh(reference, eigvals_only=True)+2) < 1e-12), 4)
+        # One MPS belongs to the full ED ground span; it does not count the span.
+        self.assertNotIn('ground_state_count', result.diagnostics)
+
+    def test_two_dimensional_winding_and_open_boundaries(self):
+        path = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/square-fermion.json'
+        doc = json.loads(path.read_text())
+        self.check_physical(doc)
+        # The existing general domain compiler omits boundary-crossing pattern
+        # occurrences for OBC. Keep explicit same-geometry occurrences intact.
+        doc['instance']['periodic'] = [False, False]
+        for field in ('tau',):
+            doc['instance']['fields'][field] = [x for x in doc['instance']['fields'][field]
+                if not (x['key'][0] == 'x' and x['key'][1][0] == 2)
+                and not (x['key'][0] == 'y' and x['key'][1][1] == 1)]
+        self.check_physical(doc)
+
+    def test_nonhermitian_reduced_precision_and_native_failure(self):
+        doc = document('spin_half', n=3)
+        with self.assertRaises(PrecisionError):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                      initial=[np.ones(2, np.float32)]*3)
+        doc['terms'] = []
+        add(doc, 1, [('plus', 0)])
+        with self.assertRaises(matrix_free.PhysicalCheckFailed):
+            mps.compile_mpo(doc, memory_bytes=MEMORY)
+        messages = []
+        with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine.run', side_effect=RuntimeError('native failure')):
+            with self.assertRaisesRegex(RuntimeError, 'native failure'):
+                mps.solve(document('spin_half', n=3), options=OPTIONS, memory_bytes=MEMORY,
+                          observer=messages.append)
+        self.assertEqual(messages[-1]['phase'], 'dmrg_failure')
+
+    def test_ed_overlap_keeps_rank_coordinates_and_full_ket_cost_explicit(self):
+        result = mps.solve(document('spin_half', n=3, complex_action=True), options=OPTIONS, memory_bytes=MEMORY)
+        vector = ket(result.state); vector /= np.linalg.norm(vector)
+        # Coordinate-space projectors isolate comparison mathematics from
+        # eigensolver accuracy, with nonzero omitted physical amplitudes.
+        indices = np.arange(0, len(vector), 2)
+        frame = SimpleNamespace(model=result.model, energies=np.zeros(len(indices)),
+                                states=np.eye(len(indices), dtype=np.complex128), physical_indices=indices)
+        first = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        expected = float(np.linalg.norm(vector[indices])**2)
+        self.assertGreater(expected, 0.01)
+        self.assertLess(expected, 0.99)
+        self.assertAlmostEqual(first['reference_coordinate_weight'], expected, places=13)
+        self.assertAlmostEqual(first['prefixes'][0]['projected_weight'], expected, places=13)
+        self.assertAlmostEqual(first['prefixes'][0]['distance_to_span'], np.linalg.norm(vector[1::2]), places=13)
+        # A nonsingular, nonorthogonal change keeps the span but its Gram
+        # defect remains visible; a duplicated column reduces the reported rank.
+        frame.states[:, 1] += 0.3j*frame.states[:, 0]
+        changed = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        self.assertGreater(changed['prefixes'][0]['reference_gram_defect'], 0.1)
+        self.assertAlmostEqual(changed['prefixes'][0]['projected_weight'], expected, places=13)
+        frame.states[:, 1] = frame.states[:, 0]
+        deficient = mps.ed_overlap(result, frame, qs=[len(indices)], memory_bytes=MEMORY)
+        self.assertEqual(deficient['prefixes'][0]['rank'], len(indices)-1)
+        cost = mps.ed_overlap_estimate(result, frame, [1])
+        with patch.object(type(result.state), 'get_theta', side_effect=AssertionError('No full ket after cost refusal')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.ed_overlap(result, frame, qs=[1], memory_bytes=cost['estimated_peak_bytes']-1)
+        with self.assertRaisesRegex(ValueError, 'identical physical'):
+            mps.ed_overlap_estimate(result, SimpleNamespace(model=interpret(document('spin_half', n=4))), [1])
+        frame.states = frame.states.astype(np.complex64)
+        with self.assertRaises(PrecisionError):
+            mps.ed_overlap_estimate(result, frame, [1])
+
+    def test_mpo_does_not_require_an_addressable_full_ket(self):
+        doc = document('spin_half', n=64)
+        # Local fields alone suffice to test the representation boundary.
+        doc['terms'] = doc['terms'][:2]
+        with patch.object(type(interpret(doc)), 'full_basis', side_effect=AssertionError('no ket')):
+            products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+        self.assertEqual(products.model.dimension, 2**64)
+        self.assertEqual(len(native.H_MPO.sites), 64)
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'addressable'):
+            matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        doc['terms'] = doc['terms'][:1]  # z field, with explicit additive charge.
+        charges = [{'kind': 'sum', 'local_values': [[1, -1]]*64}]
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=charges)
+        self.assertEqual(products.model.dimension, 2**64)
+        self.assertEqual(native.H_MPO.sites[0].leg.chinfo.qnumber, 1)
+        from tenpy.networks.mps import MPS
+        state = MPS.from_product_state(native.H_MPO.sites, [0]*64, bc='finite', dtype=np.float64)
+        trial = mps.MPSResult(products.model, state, 0., {})
+        reference = SimpleNamespace(model=products.model, energies=np.zeros(1),
+            states=np.ones((1, 1)), physical_indices=np.array([0], dtype=np.int64))
+        # One ED coordinate is cheap, while a full physical ket is not.
+        self.assertGreater(mps.ed_overlap_estimate(trial, reference, [1])['estimated_peak_bytes'], MEMORY)
+        with patch.object(type(state), 'get_theta', side_effect=AssertionError('No inaccessible full ket')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.ed_overlap(trial, reference, qs=[1], memory_bytes=MEMORY)
+
+
+@unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+class MPSPublicControls(unittest.TestCase):
+    def setUp(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root/'model.json'
+        self.source.write_bytes(numerical.encoded(document('spin_half')))
+        self.policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 4,
+                       'memory_bytes': MEMORY, 'quality_tolerance': 1e-9}
+        numerical.prepare_task(self.source, self.root/'input', self.policy)
+        self.worker = Worker(self.root/'run', 'numerical-study', numerical_task=self.root/'input')
+
+    def call(self, verb, **params):
+        return self.worker.dispatch('numerical-study.'+verb, params)
+
+    def test_ed_and_mps_keep_distinct_evidence_and_reopen_history(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        exact = self.call('plan', method='dense')
+        ed = self.call('run', plan=exact['plan'])
+        selected = self.call('plan', method='dmrg', mps_options=OPTIONS, seed=3)
+        result = self.call('run', plan=selected['plan'])
+        session = self.worker.numerical_session
+        summary = json.loads(session.resources[result['summary']['resource']])
+        expected = json.loads(session.resources[ed['summary']['resource']])['energies'][0]
+        self.assertEqual(result['status'], 'computed')
+        self.assertAlmostEqual(summary['energy'], expected, places=10)
+        self.assertEqual(result['quality'], 'variational_state_returned')
+        self.assertNotIn('prefixes', result)
+        self.assertNotIn('energies', summary)
+        self.assertTrue(result['arrays']['resource'].endswith('.h5'))
+        self.assertNotIn(result['arrays']['resource'], session.resources)
+        comparison = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+            qs=[1, 2], memory_bytes=MEMORY, reason='Compare the MPS with selected complete-ED spans.')
+        self.assertEqual(comparison['status'], 'computed')
+        compared = json.loads(session.resources[comparison['resource']])
+        self.assertLess(compared['result']['prefixes'][0]['distance_to_span'], 3e-6)
+        self.assertNotIn('ground_state_count', compared['result'])
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No loading before memory refusal')):
+            limited = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+                qs=[1], memory_bytes=128*2**20, reason='Check pre-load memory refusal.')
+            self.assertEqual(limited['status'], 'unavailable')
+        with patch.object(mps, 'ed_overlap', side_effect=RuntimeError('comparison contraction failure')):
+            failed = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
+                qs=[1], memory_bytes=MEMORY, reason='Retain both original sources after a comparison failure.')
+            self.assertEqual(failed['status'], 'implementation_failure')
+        tampered = deepcopy(compared)
+        tampered['reference_ed']['spectral_evidence_reference'] = compared['reference_ed']['summary_reference']
+        def changed_read(ref):
+            return tampered if ref['resource'] == comparison['resource'] else json.loads(session.resources[ref['resource']])
+        with self.assertRaisesRegex(ValueError, 'coverage'):
+            numerical.read_derived(None, session.ledger, changed_read, session.ledger['input_bindings'])
+        tampered = deepcopy(compared)
+        tampered['request']['qs'] = [0]
+        with self.assertRaisesRegex(ValueError, 'declared request'):
+            numerical.read_derived(None, session.ledger, changed_read, session.ledger['input_bindings'])
+        for verb, args in (
+                ('measure', {'plan': selected['plan'], 'kind': 'products', 'qs': [1],
+                             'products': [{'operators': [{'factor_index': 0, 'operator': 'o0'}]}],
+                             'memory_bytes': MEMORY, 'reason': 'Check method applicability.'}),
+                ('compare_sizes', {'plans': [exact['plan'], selected['plan']], 'reason': 'Check method applicability.'} )):
+            with self.subTest(verb=verb), self.assertRaisesRegex(WorkerRefused, 'ED'):
+                self.call(verb, **args)
+        self.call('analyze', observations='A small MPS energy agrees with a complete ED reference.',
+            limitations='One variational state supplies neither ground-space coverage nor a gap.',
+            next_questions='Compare selected observables and controlled refinements.')
+        self.worker.checkpoint()
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve on completed-result reading')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            self.assertEqual(len(reopened['raw_arrays']), 2)
+            history = blind_history(reopened, session.document)
+            numerical.prepare_task(self.source, self.root/'history-input', {**self.policy, 'max_runs': 0},
+                history=history, history_run=self.worker.run_root)
+            continued = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+            self.assertTrue((continued.numerical_session.root/'history/s0001'/result['arrays']['resource']).is_file())
+            measured = continued.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+selected['plan'],
+                'kind': 'ed_overlap', 'other_plan': 'history/s0001/'+exact['plan'], 'qs': [1, 2],
+                'memory_bytes': MEMORY, 'reason': 'Reuse both original methods without solving again.'})
+            self.assertEqual(measured['status'], 'computed')
+            continued.dispatch('numerical-study.analyze', {'observations': 'Retained ED and MPS evidence read.',
+                'limitations': 'No new numerical experiment.', 'next_questions': 'Refine if useful.'})
+            continued.checkpoint()
+            reopen_numerical(continued.run_root, session.document)
+
+    def test_mps_uses_tensor_cost_instead_of_ed_dimension_limit(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        numerical.prepare_task(self.source, self.root/'limited', {**self.policy, 'max_dimension': 1})
+        self.worker = Worker(self.root/'limited-run', 'numerical-study', numerical_task=self.root/'limited')
+        self.assertEqual(self.call('plan', method='dense')['availability'], 'dimension_budget_exceeded')
+        self.assertEqual(self.call('plan', method='dmrg', mps_options=OPTIONS)['availability'], 'ready')
+        refused = self.call('plan', method='dmrg', mps_options=OPTIONS, memory_bytes=300*2**20)
+        self.assertEqual(refused['availability'], 'mps_memory_estimate_exceeds_allocation')
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve after preflight refusal')):
+            self.assertEqual(self.call('run', plan=refused['plan'])['status'], 'unavailable')
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options={**OPTIONS, 'max_hours': 0.1})
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dense', mps_options=OPTIONS)
+
+    def test_result_reader_preserves_physical_scope_and_failed_summary_keeps_state(self):
+        from autotqft.realization import numerical_program as numerical
+        selected = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        record = self.call('run', plan=selected['plan'])
+        session = self.worker.numerical_session
+        doc, request = session.plans[selected['plan']]
+        def read(ref):
+            return None if ref['resource'].endswith('.h5') else json.loads(session.resources[ref['resource']])
+        numerical.read_result(record, read, doc, request)
+        for changed in ({**request, 'method': 'complete_dense_reference'},
+                        {**request, 'sector': {'charges': [], 'label': []}}):
+            with self.assertRaisesRegex(ValueError, 'variational scope'):
+                numerical.read_result(record, read, doc, changed)
+        with self.assertRaisesRegex(ValueError, 'variational scope'):
+            numerical.read_result(record, read, {**doc, 'instance': {**doc['instance'], 'shape': [3]}}, request)
+        next_plan = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        with patch.object(mps.MPSResult, 'summary', side_effect=RuntimeError('after persistence')):
+            failed = self.call('run', plan=next_plan['plan'])
+        self.assertEqual(failed['status'], 'implementation_failure')
+        self.assertTrue((session.root/failed['arrays']['resource']).is_file())
+        self.assertNotIn('summary', failed)
+
+    def test_refinement_measurements_and_history_keep_original_trials(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        coarse = self.call('plan', method='dmrg', mps_options={**OPTIONS, 'trunc_params': {'chi_max': 1}})
+        old = self.call('run', plan=coarse['plan'])
+        old_bytes = (session.root/old['arrays']['resource']).read_bytes()
+        refined = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=coarse['plan'])
+        result = self.call('run', plan=refined['plan'])
+        self.assertEqual(result['status'], 'computed')
+        summary = json.loads(session.resources[result['summary']['resource']])
+        self.assertEqual(summary['diagnostics']['initial_state'], 'retained_mps_copy')
+        expected, vectors = eigh(dense(session.document))
+        self.assertAlmostEqual(summary['energy'], expected[0], places=10)
+        self.assertGreater(json.loads(session.resources[old['summary']['resource']])['energy']-expected[0], 1e-4)
+        self.assertEqual((session.root/old['arrays']['resource']).read_bytes(), old_bytes)
+        word = [{'factor_index': i, 'operator': 'o0'} for i in range(4)]
+        measured = self.call('measure', plan=refined['plan'], kind='products',
+            products=[{'operators': word}], memory_bytes=MEMORY, reason='Compare a retained string with complete ED.')
+        view = json.loads(session.resources[measured['resource']])
+        action = dense(observables.product_document(interpret(session.document), word))
+        vector = vectors[:, 0]
+        value = np.vdot(vector, action @ vector)
+        actual = observables.matrix_from_record(view['result']['expectations'])[0, 0]
+        self.assertAlmostEqual(abs(actual-value), 0., places=9)
+        events = []
+        with patch.object(numerical, 'numerical_progress', side_effect=lambda key, event: events.append(event)), \
+                patch.object(mps.MPSResult, 'expectation', side_effect=RuntimeError('contraction failure')):
+            failed = self.call('measure', plan=refined['plan'], kind='products', products=[{'operators': word}],
+                memory_bytes=MEMORY, reason='Check failed observation progress.')
+            self.assertEqual(failed['status'], 'implementation_failure')
+        self.assertEqual([e['phase'] for e in events], ['mps_measurement_start', 'mps_measurement_failure'])
+        self.assertEqual((session.root/old['arrays']['resource']).read_bytes(), old_bytes)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No load under a refused allocation')):
+            refused = self.call('measure', plan=refined['plan'], kind='entanglement', memory_bytes=128*2**20,
+                reason='Check memory refusal before state loading.')
+            self.assertEqual(refused['status'], 'unavailable')
+        comparison = self.call('measure', plan=coarse['plan'], kind='mps_comparison', other_plan=refined['plan'],
+            products=[{'operators': word}], energy_tolerance=1e-9, observable_tolerance=1e-8,
+            memory_bytes=MEMORY, reason='Check bond refinement on the same finite problem.')
+        compared = json.loads(session.resources[comparison['resource']])['result']
+        self.assertEqual(compared['higher_trial_energy_indices'], [0])
+        self.assertFalse(compared['pairs'][0]['energy_agrees'])
+        self.call('measure', plan=refined['plan'], kind='entanglement', memory_bytes=MEMORY,
+                  reason='Retain ordinary chain-prefix entropy.')
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=coarse['plan'], seed=1)
+        self.call('analyze', observations='A bond refinement lowers the variational energy toward complete ED.',
+                  limitations='This finite result does not supply a gap or thermodynamic claim.', next_questions='Inspect a fresh start if useful.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        history = blind_history(reopened, session.document)
+        numerical.prepare_task(self.source, self.root/'refinement-history', self.policy,
+            history=history, history_run=self.worker.run_root)
+        continued = Worker(self.root/'refinement-continued', 'numerical-study', numerical_task=self.root/'refinement-history')
+        followup = continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS,
+            'initial_plan': 'history/s0001/'+refined['plan']})
+        new = continued.dispatch('numerical-study.run', {'plan': followup['plan']})
+        self.assertEqual(new['status'], 'computed')
+        continued.dispatch('numerical-study.measure', {'plan': new['plan'], 'kind': 'mps_comparison',
+            'other_plan': 'history/s0001/'+refined['plan'], 'energy_tolerance': 1e-9, 'observable_tolerance': 1e-8,
+            'memory_bytes': MEMORY, 'reason': 'Check a continuation against its immutable original state.'})
+        continued.dispatch('numerical-study.analyze', {'observations': 'Retained refinement reopened.',
+            'limitations': 'Empirical agreement only.', 'next_questions': 'Select useful physical evidence.'})
+        continued.checkpoint()
+        reopened_again = reopen_numerical(continued.run_root, session.document)
+        numerical.validate_history(blind_history(reopened_again, session.document), session.document)
+
+    def test_compute_entrypoint_and_native_progress_preserve_variational_scope(self):
+        import os
+        import shutil
+        import subprocess
+        import sys
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.numerical_execution import numerical_sources
+        from autotqft.realization.study_handoff import reopen_numerical
+        ground = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=ground['plan'])
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[ground['plan']])
+        self.call('run', plan=plan['plan'])
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=plan['plan'],
+                         orthogonal_plans=[ground['plan']])
+        doc, request = self.worker.numerical_session.plans[plan['plan']]
+        selected = self.root/'experiment.json'
+        selected.write_bytes(numerical.encoded({'document': doc, 'request': request}))
+        for name, reference in numerical.mps_input_references(request).items():
+            shutil.copyfile(numerical.mps_input_path(self.worker.numerical_session, request, name, reference), self.root/name)
+        source = Path(__file__).resolve().parents[3]
+        self.assertIn('prototype/autotqft/realization/mps.py', numerical_sources(source))
+        snapshot = self.root/'source'
+        for name in numerical_sources(source):
+            target = snapshot/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source/name, target)
+        env = {**os.environ, 'PYTHONPATH': str(snapshot/'prototype'), 'AUTOTQFT_REPO_ROOT': str(snapshot)}
+        process = subprocess.run([sys.executable, '-B', '-m', 'autotqft.realization.numerical_program', 'execute',
+            '--task', str(self.root/'input'), '--plan', str(selected), '--output', str(self.root/'compute')],
+            env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertIn('dmrg_initialize_return', process.stdout)
+        self.assertIn('dmrg_sweep', process.stdout)
+        self.assertIn('Delta_E', process.stdout)
+        persisted = [json.loads(line.removeprefix('numerical-progress '))
+                     for line in process.stdout.splitlines() if line.startswith('numerical-progress ')
+                     and 'mps_persist_' in line]
+        self.assertEqual([event['phase'] for event in persisted], ['mps_persist_start', 'mps_persist_return'])
+        output = reopen_numerical(self.root/'compute', doc, stage='computation')
+        self.assertEqual(len(output['raw_arrays']), 1)
+        self.assertEqual(persisted[-1]['byte_count'],
+            (self.root/'compute/numerical/runs'/plan['plan']/'state.h5').stat().st_size)
+        frame = mps.load_result(self.root/'compute/numerical/runs'/plan['plan']/'state.h5')
+        self.assertTrue(np.isfinite(frame.energy))
+        self.assertEqual(frame.diagnostics['initial_state'], 'retained_mps_copy')
+        self.assertEqual(frame.diagnostics['orthogonality']['reference_count'], 1)
+        self.assertLess(frame.diagnostics['orthogonality']['maximum_absolute_overlap'], 1e-7)
+        self.assertAlmostEqual(frame.energy, eigh(dense(doc), eigvals_only=True)[1], places=8)
+        self.assertIn('dmrg_orthogonality_return', process.stdout)
+        event = numerical.progress_event({'phase': 'dmrg_sweep', 'E': -1.5, 'sweep': 2,
+            'Delta_E': -0.01, 'native_sweep_stable': False, 'reason': 'NATIVE_PRIVATE_CONTEXT'})
+        self.assertEqual(event['E'], -1.5)
+        self.assertNotIn('reason', event)
+        first = numerical.progress_event({'phase': 'dmrg_sweep', 'sweep': 1, 'Delta_E': None})
+        self.assertIsNone(first['Delta_E'])
+        self.assertNotIn('invalid_numeric_fields', first)
+
+    @unittest.skipUnless(shutil.which('tmux'), 'optional minimal-C preparation control')
+    def test_prepared_refinement_and_constraints_reopen_original_job_inputs(self):
+        from autotqft.realization import numerical_program as numerical, numerical_jobs as jobs
+        from autotqft.realization.numerical_execution import LocalExecution, numerical_sources
+        session = self.worker.numerical_session
+        first = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=first['plan'])
+        excited = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[first['plan']])
+        self.call('run', plan=excited['plan'])
+        second = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=excited['plan'],
+                           orthogonal_plans=[first['plan']])
+        pool = LocalExecution.create(self.root/'pool', threads=4, memory_bytes=MEMORY)
+        inputs = numerical.task_inputs(self.root/'input')
+        config = {'pool': str(pool.root), 'session_id': 'explicit_preparation_control',
+                  'input_bindings': {k: numerical.binding(v) for k, v in inputs.items()},
+                  'allocation': {'threads': 4, 'memory_bytes': MEMORY, 'wall_seconds': None,
+                                 'review_after_seconds': 30}, 'jobs': {}}
+        receipt = self.root/'connection.json'
+        receipt.write_bytes(numerical.encoded(config))
+        jobs.connect(session, receipt, inputs)
+        with patch.object(jobs.StudyJob, 'submit', return_value={'prepared_only': True}):
+            self.assertTrue(self.call('submit', plan=second['plan'])['prepared_only'])
+        identity = json.loads(receipt.read_bytes())['jobs'][second['plan']]
+        retained = pool.prepared(identity['job'])
+        self.assertIn('initial-state.h5', retained['inputs'])
+        self.assertEqual(numerical.binding(retained['inputs']['initial-state.h5']),
+            {k: second['initial_state']['arrays'][k] for k in ('sha256', 'byte_count')})
+        self.assertEqual(numerical.binding(retained['inputs']['orthogonal-state-0000.h5']),
+            {k: second['orthogonal_states'][0]['arrays'][k] for k in ('sha256', 'byte_count')})
+        reopened = jobs.StudyJob({'pool': str(pool.root), **identity}, inputs)
+        self.assertEqual(reopened.experiment['request'], session.plans[second['plan']][1])
+        source = Path(__file__).resolve().parents[3]
+        changed = pool.prepare(source_root=source, source_paths=numerical_sources(source),
+            inputs={**retained['inputs'], 'initial-state.h5': b'different retained state'},
+            stages=jobs.PLAN_STAGES, threads=4, memory_bytes=MEMORY)
+        with self.assertRaisesRegex(ValueError, 'retained MPS input'):
+            jobs.StudyJob({'pool': str(pool.root), **{k: changed[k] for k in ('job', 'request')}}, inputs)
+        # The result reader must account for all native inputs as well as the
+        # preparation/compute boundaries. Original completed tensors are reused.
+        from autotqft.realization.numerical_jobs_test import wait_for
+        from autotqft.realization.study_handoff import reopen_numerical
+        from autotqft.realization.numerical_execution import TERMINAL
+        self.call('submit', plan=second['plan'])
+        def terminal():
+            view = self.call('inspect', plan=second['plan'])
+            return view if view['last_observation']['state'] in TERMINAL and not view['reservation_held'] else None
+        finished = wait_for(terminal)
+        self.assertEqual(finished['last_observation']['state'], 'SUCCEEDED')
+        self.call('collect', plan=second['plan'])
+        self.call('analyze', observations='Original constrained refinement is collected.',
+            limitations='Variational comparison only.', next_questions='Assess measurement convergence.')
+        self.worker.checkpoint()
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve while reopening')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened['runs']), 3)
+        changed = pool.prepare(source_root=source, source_paths=numerical_sources(source),
+            inputs={**retained['inputs'], 'orthogonal-state-0000.h5': b'different constraint'},
+            stages=jobs.PLAN_STAGES, threads=4, memory_bytes=MEMORY)
+        with self.assertRaisesRegex(ValueError, 'retained MPS input'):
+            jobs.StudyJob({'pool': str(pool.root), **{k: changed[k] for k in ('job', 'request')}}, inputs)
+
+    def test_constrained_history_reopens_and_rejects_changed_scientific_scope(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        first = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=first['plan'])
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dense', orthogonal_plans=[first['plan']])
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=first['plan'],
+                      orthogonal_plans=[first['plan']])
+        second = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[first['plan']])
+        record = self.call('run', plan=second['plan'])
+        def read(ref):
+            return None if ref['resource'].endswith('.h5') else json.loads(session.resources[ref['resource']])
+        request = session.plans[second['plan']][1]
+        numerical.read_result(record, read, session.document, request)
+        changed = {k: v for k, v in request.items() if k != 'orthogonal_states'}
+        with self.assertRaisesRegex(ValueError, 'variational scope'):
+            numerical.read_result(record, read, session.document, changed)
+        self.call('analyze', observations='Two variational states are independently retained.',
+            limitations='Constraints do not certify eigenvalue indices.', next_questions='Compare selected finite spans.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        history = blind_history(reopened, session.document)
+        numerical.prepare_task(self.source, self.root/'constraint-history', self.policy,
+            history=history, history_run=self.worker.run_root)
+        continued = Worker(self.root/'constraint-continued', 'numerical-study', numerical_task=self.root/'constraint-history')
+        refs = ['history/s0001/'+p['plan'] for p in (first, second)]
+        new = continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS,
+            'orthogonal_plans': refs})
+        result = continued.dispatch('numerical-study.run', {'plan': new['plan']})
+        summary = json.loads(continued.numerical_session.resources[result['summary']['resource']])
+        self.assertAlmostEqual(summary['energy'], eigh(dense(session.document), eigvals_only=True)[2], places=8)
+        self.assertEqual([r['plan'] for r in new['orthogonal_states']], refs)
+        self.assertEqual(summary['diagnostics']['orthogonality']['reference_count'], 2)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Combined preflight precedes any load')), \
+                patch.object(numerical, 'mps_source', return_value=(None, None, MEMORY)):
+            with self.assertRaises(WorkerRefused):
+                continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS, 'orthogonal_plans': refs})
+
+
+if __name__ == '__main__':
+    unittest.main()

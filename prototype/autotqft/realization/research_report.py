@@ -74,13 +74,19 @@ def numerical_report(run, *, base):
         link(data/('inputs/model.md' if (data/'inputs/model.md').is_file() else 'inputs/model.json'),
              'Physical numerical definition', base)+'; '+
         link(run/'numerical/analysis.json', 'Original frozen numerical analysis', base)+'.\n']
-    for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Size analyses'), ('sector_analyses', 'Sector analyses')]:
+    for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Measurement and size comparisons'), ('sector_analyses', 'Sector analyses')]:
         selected = study.get(field, [])
         if selected:
             result.append('#### '+heading+'\n')
         for ref in selected:
             value = json.loads(files[ref['resource']])
             request = value['request']
+            if field == 'size_analyses' and 'samples' in request:
+                result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
+                    ': retained entropy comparison, '+text(request['comparison'])+', quantity '+
+                    text(request['quantity'])+', selected pure-state samples '+text(request['samples'])+
+                    ', outcome '+text(value['result']['status'])+'.\n')
+                continue
             result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+': '+
                 text(request.get('kind', field))+', plans '+text(request.get('plan', request.get('plans')))+
                 ', prefixes '+text(request.get('qs', 'all returned'))+', outcome '+

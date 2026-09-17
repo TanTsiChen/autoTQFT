@@ -687,6 +687,15 @@ class StudyHandoffTest(unittest.TestCase):
         call('analyze', observations='Retained finite entropies.', limitations='No spectrum or TEE from this comparison.',
              next_questions='Inspect geometry dependence.')
         numerical.checkpoint()
+        from autotqft.realization import research_report
+        report = research_report.numerical_report(numerical.run_root, base=self.root)
+        comparison_line = next(line for line in report.splitlines() if ref['resource'] in line)
+        self.assertIn('retained entropy comparison', comparison_line)
+        self.assertIn(m['resource'], comparison_line)
+        self.assertIn('state\\_index', comparison_line)
+        self.assertIn('region\\_index', comparison_line)
+        self.assertNotIn('all returned', comparison_line)
+        self.assertNotIn('plans None', comparison_line)
         worker = self.quantity_worker(numerical_run=numerical.run_root)
         key = 'inputs/'+worker.comparison_session.index['numerical_resources'][ref['resource']]['name']
         with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):

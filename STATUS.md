@@ -193,8 +193,13 @@ scalar N/F/R with normalized units and checked identity-metric F/R unitarity.
 Exact gauge, oriented-duality and alternate-indicator controls pass; all
 thirteen original files remain unchanged. The deliberately incoherent unitary
 control confirms that the interpreter cannot replace complete verification.
-No new profile is installed here; full-chain owns implementation/receiving,
-and running research inputs retain their original interpretation status.
+Full-chain has now received that co-review at local `c45d0e41`: 25 profile
+controls, 45 input/handoff controls and the original public task/worker read
+pass, with all thirteen files unchanged. Its optional positive-ribbon profile
+is installed in the receiving branch, not this theory tree. Historical defaults
+and existing research inputs retain their original interpretation status.
+Publication, microscopic usefulness and the new normalized D(S3) basis
+receiving remain separate.
 
 Known-long work uses persistent frozen source, meaningful internal progress
 and one passive watcher per tmux worker. The approximately 32-GB budget is

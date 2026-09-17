@@ -116,9 +116,11 @@ The active sequence is:
    path; five supported inputs remain five inputs, not new identities or
    evidence of improved model usefulness.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
-   now establishes the sufficient normalized self-dual unitary domain and
-   positive ribbon conventions. Full-chain owns the candidate's implementation
-   and actual receiving; it remains unapplied in this theory tree. Do not
+   establishes the sufficient normalized self-dual unitary domain and
+   positive ribbon conventions. Full-chain has accepted the implementation
+   locally at `c45d0e41`; it remains unapplied in this theory tree. Keep that
+   closed receiving question separate from the next shared-baseline integration.
+   Do not
    confuse that concrete dependency with broader model usefulness, a general
    metric/profile expansion or permission to alter a running research input.
 4. **Review mathematics, performance and Python–Julia ownership in the same

@@ -131,3 +131,27 @@ Weighted metrics, non-self-duals, general multiplicities, absolute central
 charge, invertible-sector lifts, symmetry actions and microscopic realization
 remain outside this qualification. This closes one real P1-A consumer question,
 not broader model usefulness or whole P1-A/P1-R.
+
+## Subsequent full-chain receiving
+
+Full-chain accepts this co-review (`bf253b6a`) at **`c45d0e41`**, installing
+the optional `self-dual-scalar-positive-ribbon@v1` profile in its existing
+interpretation owner. Its committed report is
+`docs/reports/self-dual-ribbon-receiving-2026-09-16.md` on that receiving
+revision. The theory review remains a mathematical delivery, not a second
+implementation or permission to change the default profile in this tree.
+
+Read-only inspection confirms the accepting code and the completed original
+logs under `WORK/fullchain-profile-mps-receiving-i0ori8vv`: **25 profile
+controls in 43.607 seconds**, **45 category-input/handoff controls in 10.083
+seconds**, and the **original public consumer in 7.275 seconds**, preserving
+all thirteen files. The actual lattice task, complete worker read and target
+comparisons pass with subprocesses and eigensolves forbidden. The deliberate
+incoherent F table still fails the category verifier, and all historical
+default results agree. These are the receiver's completed tests, not fresh
+theory reruns or numerical observations.
+
+This closes implementation/receiving of the bounded co-review. Publication,
+microscopic usefulness and the separately delivered normalized D(S3) fusion
+basis remain separate; none is inferred from this acceptance. Existing
+research inputs are not retroactively reinterpreted.

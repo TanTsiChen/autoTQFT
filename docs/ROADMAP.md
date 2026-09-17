@@ -144,7 +144,10 @@ The active sequence is:
    Its coordination question is closed; publication and actual construction
    usefulness remain separate. Original-gauge child propagation and single-read
    delivery `078a9226` are locally accepted at `b0e3035e`; newer shared-pagination
-   delivery `4f2aa553` needs its own receiving record. Construction groups/modules are not physical
+   delivery `4f2aa553` needs its own receiving record. Normalized D(S3)
+   delivery `f0538dbb` is separately accepted locally at `5541bf70`; do not
+   reopen that coordination question or infer S4 acceptance from it.
+   Construction groups/modules are not physical
    symmetry actions or independently proved fusion metrics.
 6. **Admit P2 for named open mathematics.** A rank/multiplicity/profile window
    or source-native assertion needs its complete denominator and resource

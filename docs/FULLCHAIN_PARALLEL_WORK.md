@@ -232,6 +232,16 @@ also accepts this single-read change locally at `b0e3035e`, with actual
 task/worker reads and 65 unchanged original files. That acceptance does not
 cover the newer normalized D(S3) fusion basis or the S4 public entry.
 
+The normalized D(S3) increment `f0538dbb` has its own local full-chain
+acceptance at `5541bf70`. The receiver's committed
+`docs/reports/s3-normalized-fusion-receiving-2026-09-16.md` records complete
+category-to-lattice consumers, 108 affected controls, ordinary G0/G1 and
+14 original roots /182 unchanged files. Whole presentations and identities
+match the sender; each public validation constructs once. The existing
+positive-cup interpreter applies to normalized D(S3), while Rep(D3) remains
+inapplicable. This accepts the fresh basis and actual consumer connection,
+not S4, new physical symmetry, microscopic usefulness or publication.
+
 The shared navigation correction is delivered at `4f2aa553`:
 `realization.resource_read.text_page` reuses one immutable text/digest view,
 while each request still checks role access and validates JSON selections.

@@ -202,7 +202,10 @@ The unchanged complete D(S3) workload measures 105.701 to 97.677 seconds in
 one pair, preserving all category/physical values and original records.
 Fresh implementation provenance changes as expected; no proof cache, schema
 or scientific profile is added. This adds twelve lines, not a P1-R reduction.
-Receiving-owner acceptance of this basis change is separately pending.
+Full-chain has separately accepted this basis change at local `5541bf70`:
+108 affected controls and the actual complete category-to-lattice consumers
+pass, with all 14 original roots /182 files unchanged. Both complete sender
+presentations and identities agree; each validation constructs once.
 
 | Theory delivery | Actual full-chain acceptance |
 | --- | --- |
@@ -210,6 +213,7 @@ Receiving-owner acceptance of this basis change is separately pending.
 | Construction group/modules | `78dc9353`, included in PR #40 |
 | Fusion basis `461230b2` | Local `fa732519`: 74 controls, 17 original exports, all 11 Rep(D3)/116 D(S3) channels, 221 files unchanged |
 | Original-gauge child propagation and single-read `078a9226` | Local `b0e3035e`: both complete children, all 11 channels, actual task/worker reads, 65 files unchanged |
+| Normalized D(S3) fusion basis `f0538dbb` | Local `5541bf70`: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
 | S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553` | Their separate receiving records remain pending |
 
 Local acceptance is not publication to main or construction-usefulness evidence.
@@ -227,8 +231,8 @@ controls, 45 input/handoff controls and the original public task/worker read
 pass, with all thirteen files unchanged. Its optional positive-ribbon profile
 is installed in the receiving branch, not this theory tree. Historical defaults
 and existing research inputs retain their original interpretation status.
-Publication, microscopic usefulness and the new normalized D(S3) basis
-receiving remain separate.
+The normalized D(S3) basis has the separate acceptance above. Publication and
+microscopic usefulness remain open, distinct claims.
 
 Known-long work uses persistent frozen source, meaningful internal progress
 and one passive watcher per tmux worker. The approximately 32-GB budget is

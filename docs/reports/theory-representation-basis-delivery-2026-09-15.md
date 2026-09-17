@@ -264,3 +264,27 @@ owner acceptance of the new fresh-output basis is pending separately from
 its earlier acceptance of original-gauge fusion bases. No completed DB is
 rewritten; no model trial, new category, novelty, general unitarization,
 physical symmetry, release or remote publication is claimed.
+
+### Receiving-owner confirmation (2026-09-17)
+
+Full-chain now accepts the isolated normalized-basis increment `f0538dbb`
+at **`5541bf70`**, over its `973b22df` baseline. The committed receiving
+report is `docs/reports/s3-normalized-fusion-receiving-2026-09-16.md` in that
+commit. Read-only theory review also checked the receiver's retained
+`WORK/fullchain-s3-receiving-p6d9a65m/acceptance.json`, complete
+`receiving-01/result.json` and passing ordinary gate log.
+
+Both actual public consumers construct once and preserve the sender's whole
+presentation and exact identity: Rep(D3) has 11 N /24 F /6 R and an
+inapplicable modular interpretation; D(S3) has 116 N /2,623 F /101 R and
+the existing positive-cup interpretation. The receiving path includes
+construction, complete verification, identity, retention, export, physical
+interpretation and actual lattice-worker reads. All 14 original roots,
+182 files /276,487,355 bytes remain unchanged. The receiver reports
+108 affected controls and complete fusion-basis mathematics passing.
+
+This closes the basis-specific receiving question above; it does not close
+the separate S4/module/pagination handoffs, model usefulness or microscopic
+construction. The receiver makes no model calls in this receiving test.
+Local acceptance and remote publication remain different claims. No source
+or original data in the receiving worktree was changed by this review.

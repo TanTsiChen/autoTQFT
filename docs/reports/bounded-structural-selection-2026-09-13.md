@@ -640,3 +640,67 @@ It is not physical P1-R contraction. The next work unit must address a whole
 obsolete execution/result responsibility; small producer cuts followed by
 new capabilities do not approach the 300-file /120,000-line goal. No new model
 allocation, R4 restart, completed-DB rewrite or remote publication occurred.
+
+## Nonpointed method synthesis — 2026-09-17
+
+Frozen source `da3ae855`; evidence `WORK/theory-ising-method-LS74Lk2K`.
+The pre-run question asks for complete exact N/F/R on the fusion rules
+`psi*psi=1`, `psi*sigma=sigma*psi=sigma`, `sigma*sigma=1+psi`, with
+`R(sigma,sigma;1)=exp(2*pi*i*nu/16)` for each of the eight odd residues
+`nu=1,3,5,7,9,11,13,15`. It does not ask for a category classification.
+The model receives only these inputs, the presentation kit, exact tool
+conventions, its own feedback and permitted pretrained knowledge. No control
+coordinates, earlier method or external record is supplied.
+
+The strong operator-scripted floor freshly generates A1 level two, then
+applies all eight automorphisms of Q(zeta16) to the entire F/R presentation.
+It has access to an existing qualified constructor that the model does not;
+this is not an equal-information causal comparison. Both routes use the same
+complete verification, SP2 and retained-result boundaries. The model budget
+is twelve total execution slots, including failures and repairs; the floor
+uses eight. Extra model slots are not free retries. An initial provider
+usage-limit failure emits no candidate and is retained separately; the
+user-authorized local credit fallback runs the unchanged question and model.
+No credential or account configuration is committed.
+
+The actual `gpt-6-astra`/`max` episode produces one formula method,
+`rank-three-odd-phase`, without revision. Its finite-domain ansatz uses the
+Z2 sign bicharacter, `tau=(-1)^((nu^2-1)/8)/sqrt(2)`, the associated complete
+Tambara--Yamagami associator, and braiding phases `i^nu`, `zeta16^nu` and
+`zeta16^(-3*nu)`. These are untrusted proposal formulas; all equations are
+checked on every emitted presentation. All eight slots reach complete
+`10 N /14 F /5 R`, positive verification and eight distinct exact SP2
+identities. The worker operationally qualifies version one on the eight
+tested inputs. No slot, target phase, failure or duplicate is discarded.
+
+The receiving comparison checks the full ring and requested phase in each
+result, not merely its positive receipt. Every model identity equals its
+same-phase control identity, despite their different gauges. All sixteen
+complete presentations additionally pass independent native C6; the bound
+zero-R control is DISPROVED. The independent batch keeps all sixteen F and
+seventeen R occurrences, with only the already-qualified exact-parent reuse.
+All sixteen public category exports reach actual lattice-task/worker reads
+with process creation forbidden. All 208 original retained files /796,992
+bytes remain unchanged. These sender-side reads are not a receiving-owner
+acceptance or a microscopic-realization result.
+
+The floor takes 9.33 seconds including its fresh A1 construction. The actual
+model episode takes 309.78 seconds including launcher/shutdown, with 302.802
+seconds in the accounted driver and 1.779 seconds of complete validation
+CPU. The failed launch costs a separate 6.05 seconds. Independent C6 takes
+7.811 seconds; the complete receiving/independent check takes 10.00 seconds,
+peak RSS 1,033,322,496 bytes, zero swaps. Those are separate qualification
+costs, not ordinary model-search work. Provider-side inference CPU/cost is
+unmeasured and is not zero. Both successful drivers exit zero; watchers close.
+
+Self-review: the experiment extends actual generated-method evidence beyond
+pointed cyclic examples, but gains **no additional distinct identity** over
+the deterministic floor and establishes no efficiency advantage. For this
+closed finite question, retain and consume the complete results instead of
+repeating inference or expanding the input domain without a new question.
+Broader usefulness remains open. The existing manifest hard-codes the
+operational `checkout_kind` as `main-worktree`; these runs actually used a
+clean detached persistent source copy at the recorded commit. This metadata
+limitation is reported, not silently corrected in completed evidence, and
+does not change the exercised scientific bytes. Whole P1-R, broader profile
+coverage, category novelty, product activation and publication remain open.

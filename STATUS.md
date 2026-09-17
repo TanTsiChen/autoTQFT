@@ -220,6 +220,17 @@ inputs pass with 393 original files unchanged. No new model run or general
 discovery/usefulness claim is made by this receiving. Method cost reports
 include parent and child CPU; absent or invalid measurements remain unknown.
 
+A separate [nonpointed method-synthesis episode](docs/reports/bounded-structural-selection-2026-09-13.md#nonpointed-method-synthesis--2026-09-17)
+now closes all eight specified Ising-ring unit-channel braiding phases. The
+model writes one formula-based method, uses eight of twelve execution slots
+and obtains eight complete `10 N /14 F /5 R` identities without revision or
+duplicate. Each identity matches the strong A1/Galois deterministic floor.
+All sixteen model/control presentations pass independent native C6 and actual
+lattice input reads; a zero-braiding control is rejected. This demonstrates
+bounded nonpointed method synthesis, not additional yield over that floor,
+classification, novelty or faster search. The now-exposed question is closed;
+its retained categories can be consumed without another model invocation.
+
 Eleven finite-family choices are registered, including bounded dihedral
 representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted
 S3 Drinfeld double, plus the two specified S4-ring tensor constructions.

@@ -316,6 +316,20 @@ function _campaign_command(line, root)
     command
 end
 
+"""Drain request diagnostics before restoring the result-channel descriptor."""
+function _with_proposal_diagnostics(f)
+    redirect_stdout(stderr) do
+        try
+            f()
+        finally
+            # C stdio has its own buffers. Flush while fd 1 still points to
+            # stderr, including when the request throws or is interrupted.
+            Base.Libc.flush_cstdio()
+            flush(stdout)
+        end
+    end
+end
+
 """Reuse the exact proposer in one process; stdout is control-only."""
 function proposal_session(session_root)
     session_root = realpath(session_root)
@@ -334,10 +348,9 @@ function proposal_session(session_root)
         end
         # Redirect the native descriptor too, not only Julia println calls.
         # A Singular protocol fragment need not end with a newline.
-        result = redirect_stdout(stderr) do
+        result = _with_proposal_diagnostics() do
             proposal_request(command["mode"], command["input_path"])
         end
-        flush(stderr)
         ispath(command["output_path"]) &&
             error("proposal campaign output appeared before write")
         open(command["output_path"], "w") do handle
@@ -362,7 +375,7 @@ function main()
     # Reserve stdout for exactly one canonical science-result document.  Every
     # solver/progress diagnostic produced during the request is operational
     # and therefore belongs on stderr, just as in the persistent session.
-    result = redirect_stdout(stderr) do
+    result = _with_proposal_diagnostics() do
         try
             proposal_request(mode, input_path, output_directory)
         catch error

@@ -2348,8 +2348,25 @@ def compare_measurements(params, session):
     mode = params['comparison']
     if mode != 'size' and any(d != documents[0] for d in documents[1:]):
         raise ValueError('Refinement and region comparisons require the identical physical geometry.')
-    if mode == 'refinement' and any(p['sector'] != points[0]['sector'] or p['regions'] != points[0]['regions'] for p in points[1:]):
-        raise ValueError('Refinement must hold the physical regions and sector fixed.')
+    if mode == 'refinement':
+        def domain(point):
+            sector = point['sector']
+            if sector is None:
+                return None
+            if 'selected_sector_union' in sector:
+                union = _read_evidence(session, sector['selected_sector_union'])['result']
+                # Match the actual retained blocks, not the identity of their
+                # comparison file. Keep original coverage and provenance in
+                # the points; this does not complete an incomplete partition.
+                labels = [r['label'] for r in union['sectors'] if r['returned_count'] and
+                          r['status'] in {'passed_returned_pair_checks', 'passed_low_energy_checks'}]
+                return (point['source_plan_sector']['charges'], union.get('translation_axes'), sorted(labels))
+            translation = sector.get('translation', {})
+            return (sector['charges'], translation.get('axes'),
+                    [sector['label']+translation.get('momenta', [])])
+        domains = [domain(p) for p in points]
+        if any(d != domains[0] or p['regions'] != points[0]['regions'] for d, p in zip(domains[1:], points[1:])):
+            raise ValueError('Refinement must hold the physical regions and sector fixed.')
     if mode == 'region' and any((p['plan'], p['state_index'], p['state_context']) !=
             (points[0]['plan'], points[0]['state_index'], points[0]['state_context']) for p in points[1:]):
         raise ValueError('A region comparison must hold the actual measured state fixed.')

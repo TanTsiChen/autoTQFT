@@ -686,13 +686,13 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(self.call('run', plan=p)['status'], 'computed')
             plans.append(p)
         refs = []
-        for selected in (None, plans[1:], plans[1:2]):
+        for selected in (None, plans[1:], plans[1:2], plans[1:2], plans[2:]):
             options = {}
             if selected:
                 union = self.call('compare_sectors', plans=selected, charge_label=[1], qs=[1], memory_bytes=2**28,
                                   reason='Keep complete and incomplete partitions distinct.')
                 options['sector_analysis'] = union['resource']
-            m = self.call('measure', plan=plans[1] if selected else plans[0], kind='entanglement', qs=[1],
+            m = self.call('measure', plan=selected[0] if selected else plans[0], kind='entanglement', qs=[1],
                           regions=[[0]], memory_bytes=2**28, reason='An entropy belongs to the selected physical frame.', **options)
             refs.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
         options = dict(quantity='entropy_nats', comparison='refinement',
@@ -705,6 +705,23 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertNotEqual(points[0]['source_plan_sector'], points[1]['source_plan_sector'])
         self.assertIn('source_sector_analysis', points[1]['state_context'])
         self.assertIsNone(result['result']['families'][0]['within_tolerance'])
+        # Two separately retained partial unions can describe the identical
+        # physical domain. Their resource names do not make different sectors.
+        same = self.call('compare_measurements', samples=refs[2:4], **options)
+        same_points = json.loads(self.worker.numerical_session.resources[same['resource']])['result']['families'][0]['points']
+        self.assertNotEqual(same_points[0]['state_context']['source_sector_analysis'],
+                            same_points[1]['state_context']['source_sector_analysis'])
+        self.assertEqual(same_points[0]['value_nats'], same_points[1]['value_nats'])
+        direct = self.call('measure', plan=plans[1], kind='entanglement', qs=[1], regions=[[0]],
+                           memory_bytes=2**28, reason='The identical block without a sector-union wrapper.')
+        self.call('compare_measurements', samples=[refs[2],
+            {'measurement': direct['resource'], 'state_index': 1, 'region_index': 0}], **options)
+        for point in same_points:
+            retained = point['state_context']['source_sector_analysis']['resource']
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[retained])['result']['status'],
+                             'global_coverage_unresolved')
+        with self.assertRaisesRegex(WorkerRefused, 'regions and sector'):
+            self.call('compare_measurements', samples=[refs[2], refs[4]], **options)
         with self.assertRaisesRegex(WorkerRefused, 'regions and sector'):
             self.call('compare_measurements', samples=[refs[0], refs[2]], **options)
         with self.assertRaisesRegex(WorkerRefused, 'sector_sequence'):

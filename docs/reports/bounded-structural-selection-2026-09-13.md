@@ -574,3 +574,69 @@ current source is **558 files /251,375 lines**, a net reduction of 108 lines.
 This does not close the physical P1-R goal or broader P1-A usefulness. The
 sender-side actual lattice checks are not receiving-owner acceptance; no model
 advantage, novelty or release is claimed.
+
+## Direct tensor-closed product consumer — 2026-09-17
+
+Public delivery `92b2d433`, same-unit exact arithmetic `f17f2aa5`;
+baseline qualification `76807022`, arithmetic qualification `1aae851c`, at
+`WORK/theory-selected-product-consumer-06CYo7AT`. The existing stacking
+parameter and completion owner now accepts explicit simple pairs from two
+permitted retained factors. No new constructor, verifier or schema version is
+introduced. Omitting the selection preserves all seven tested whole-product
+parameters and complete SPECs, 87,693 bytes, including nested/delimited labels.
+
+The public consumer uses the normalized complete D(S3) and a freshly verified
+A1-level-one Semion. Derive the Z2 grading from the retained fusion rules and
+select its graph: all eight pairs `(a, grade(a))`, identifying the neutral
+degree with the Semion unit. Unit, dual and every positive summand stay inside
+this set. The complete child has **116 N /2,623 F /101 R**, compared with an
+unconstructed rank-sixteen ambient product. Every associator and braiding
+coordinate equals the independent graph formula, in the original normalized
+gauge: `F' = (-1)^(g(a)g(b)g(c)) F` and
+`R' = zeta^(g(a)g(b)) R`, with `zeta` the supplied Semion phase and
+`zeta^2 = -1`. No sampled or clipped equation universe is used.
+
+Ordinary native complete verification, SP2 identity and retention pass; the
+child identity differs from the original D(S3) identity, not a global novelty
+claim. Full independent SymPy N/F/R and modular projection passes. Actual
+lattice-task preparation and worker reading preserve the entire category
+export, with construction and subprocess calls forbidden during reads. This
+is an uninterpreted category input, not a new physical interpretation or
+microscopic realization. All 26 original files /63,165,047 bytes are unchanged.
+Construction runs once; no ambient proof, inherited group/module data or
+model-usefulness result is claimed. Receiving-owner acceptance is still owed.
+
+The full independent replay exposed repeated isolation of off-axis even
+quartic roots. For `a*x^4+b*x^2+c` with `D=b^2-4*a*c<0`, set
+`r=sqrt(c/a)`, `h=-b/(2*a)`, `u=sqrt((r+h)/2)` and
+`v=sqrt((r-h)/2)`. Both magnitudes are strictly positive; the four roots in
+exact real/imaginary order are `-u-iv, -u+iv, u-iv, u+iv`.
+Their identities `u^2-v^2=h` and `(u^2+v^2)^2=c/a` prove the full root set.
+This extends the existing radical owner, preserving exact literal validation,
+root indexing and the generic fallback. The complete bounded control compares
+316 polynomials /952 roots against generic isolation, including all five
+actual off-axis quartics and their literal round trips; it passes in 6.79 s.
+
+On the same complete child, independent replay falls from **649.744 to
+2.797 s**. The full independent output, SPEC, verification kernel and identity
+kernel are byte-identical. Whole public/independent/read qualification falls
+from 742.67 s /8,469,577,728-byte peak RSS to 101.99 s /7,104,233,472 bytes.
+Ordinary public construction through retention is 69.526 versus 73.303 s:
+**no ordinary-search speedup** follows. These are full-instance observations,
+not an isolated universal performance benchmark.
+
+Both frozen versions pass all 55 affected controls and G0/G1 (338.88 and
+334.23 s, respectively; zero swaps). Exhaustive small controls retain every
+one of the 64 subset/phase cases, duplicate occurrences and malformed
+selections. The initial new worker test incorrectly expected duplicate
+occurrences to share candidate IDs and omitted its exact-JSON import; both
+test-only faults were corrected before qualification. Afterward only the
+public help sentence was corrected to list all three selection options; its
+focused worker test passes. Both computations exit zero and their passive
+watchers are closed.
+
+This capability adds 117 executable lines and no files: **544 /250,884**.
+It is not physical P1-R contraction. The next work unit must address a whole
+obsolete execution/result responsibility; small producer cuts followed by
+new capabilities do not approach the 300-file /120,000-line goal. No new model
+allocation, R4 restart, completed-DB rewrite or remote publication occurred.

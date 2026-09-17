@@ -115,6 +115,11 @@ The active sequence is:
    connects existing A1/SO(5)₂ capabilities through the shared verb/verification
    path; five supported inputs remain five inputs, not new identities or
    evidence of improved model usefulness.
+   Direct tensor-closed products now use this same complete public path.
+   Their qualified grading-graph consumer is a supported search capability,
+   not a new model-usefulness result; receiving-owner acceptance remains
+   distinct from sender-side actual lattice reads. The next unit returns to
+   whole execution/result-owner contraction, not another interface-only pilot.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
    establishes the sufficient normalized self-dual unitary domain and
    positive ribbon conventions. Full-chain has accepted the implementation

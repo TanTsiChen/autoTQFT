@@ -30,12 +30,18 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source at `d1ec2071` has **544 executable files /250,767 lines**:
-167 live-core /65,501, 376 claim-scoped /185,149 and one historical /117.
+The qualified source at `f17f2aa5` has **544 executable files /250,884 lines**:
+167 live-core /65,561, 376 claim-scoped /185,206 and one historical /117.
 The legacy hexagon/round-trip fixture producers are retired; their complete
 outputs and unique negative controls remain qualified through maintained
-owners. Direct tensor-closed product selection is the next public-search
-consumer under development, not yet a qualified delivery.
+owners. Direct tensor-closed product selection now passes the complete public
+search/identity/retention and actual lattice-read path. Its rank-eight
+D(S3)-Semion grading-graph child has complete 116 N /2,623 F /101 R; this
+does not verify the rank-sixteen ambient product. The same-unit exact
+quartic formula reduces the full independent replay from 649.744 to 2.797
+seconds with identical scientific outputs, not an ordinary-search speedup.
+The [complete consumer report](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17)
+records the scope, original-byte controls and pending receiving-owner acceptance.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.

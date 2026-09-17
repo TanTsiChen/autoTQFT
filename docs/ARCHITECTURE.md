@@ -627,6 +627,13 @@ channel denominator, preserves the selected original-gauge module/basis data,
 and records it in the existing child construction. Retained-root selection
 loads it only when requested by that operation. Missing old data stays missing;
 no native construction, new schema or physical interpretation is introduced.
+The same stacking parameter/completion owner also accepts explicit
+`simple_pairs` from two retained factors. Its shared N-level selection boundary
+requires the unit, duals and every positive tensor summand. Completion builds
+only the child's entire F/R universe; ordinary verification and identity still
+check the complete child. Omitting the field retains the old whole-product
+parameter and SPEC bytes. A child neither proves the ambient product nor
+inherits an invented construction group, representation or physical action.
 `evidence.cyclic_near_group` owns `run_real`, `retain_completed`, `reopen` and
 `inspect` for its scalar/matrix cyclic and noncyclic subjects. Complete N/F with a
 positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary

@@ -210,7 +210,11 @@ def _multiplicities(fusion, left, right):
 
 
 def _check_fusion_basis(spec, data, field=None):
-    """Check every exported embedding and weighted F/R block, not just a norm sample."""
+    """Check complete splitting, actual F/R reconstruction and weighted metrics.
+
+    These qualify supplied construction data, not a new runtime certificate.
+    Group/simple-module controls and direct category verification remain separate.
+    """
     from itertools import product
     import sympy as S
     from sympy.polys.matrices import DomainMatrix as DM
@@ -225,6 +229,9 @@ def _check_fusion_basis(spec, data, field=None):
         return decoded[key]
     def matrix(raw):
         return DM([[value(v) for v in row] for row in raw], (len(raw),len(raw[0])),field)
+    def tensor(left, right):
+        rows = [[a*b for a in u for b in v] for u in left.to_list() for v in right.to_list()]
+        return DM(rows, (left.shape[0]*right.shape[0],left.shape[1]*right.shape[1]),field)
     conjugates = {field.zero:field.zero,field.one:field.one}
     def dagger(m):
         for v in m.to_dok().values():
@@ -239,17 +246,48 @@ def _check_fusion_basis(spec, data, field=None):
     assert len(channels) == len(basis["channels"]) and set(channels) == set(n)
     assert set(basis["object_gram_matrices"]) == set(labels)
     h = {a:matrix(raw) for a,raw in basis["object_gram_matrices"].items()}
+    modules = {row["label"]:row for row in data["simple_modules"]}
+    assert len(modules) == len(data["simple_modules"]) and set(modules) == set(labels)
+    dims = {a:modules[a]["vector_space_dimension"] for a in labels}
+    identities = {a:DM.eye(dims[a],field).to_dense() for a in labels}
+    injections = {key:matrix(row["injection"]) for key,row in channels.items()}
+    ordinary = data["construction"] == "ordinary_group_representations"
+    if ordinary:
+        assert data["group"]["kind"] == "dihedral"
+        order = data["group"]["rotation_order"]
+        charges = {a:modules[a]["rotation_recipe"]["diagonal_exponents"] for a in labels}
+        actions = {a:[matrix(modules[a]["reflection_matrix"])] for a in labels}
+    else:
+        assert data["construction"] == "untwisted_quantum_double_graded_modules"
+        multiplication = data["group"]["multiplication_table"]
+        grades = {a:modules[a]["basis_grading_indices"] for a in labels}
+        actions = {a:list(map(matrix,modules[a]["group_action_matrices"])) for a in labels}
+        assert all(len(row) == len(multiplication) for row in actions.values())
+    for a,b in product(labels,repeat=2):
+        pair = [c for c in labels if (a,b,c) in n]
+        whole = DM.hstack(*[injections[a,b,c] for c in pair])
+        assert whole.shape == (dims[a]*dims[b],dims[a]*dims[b]) and whole.det() != field.zero
+        for c in pair:
+            injection = injections[a,b,c]
+            assert n[a,b,c] == 1 and injection.shape == (dims[a]*dims[b],dims[c])
+            for i,k in injection.to_dok():
+                left,right = divmod(i,dims[b])
+                if ordinary:
+                    assert (charges[a][left]+charges[b][right]-charges[c][k]) % order == 0
+                else:
+                    assert multiplication[grades[a][left]][grades[b][right]] == grades[c][k]
+            assert all(tensor(x,y)*injection == injection*z
+                       for x,y,z in zip(actions[a],actions[b],actions[c]))
     for a,metric in h.items():
-        assert metric == dagger(metric)
+        assert metric.shape == (dims[a],dims[a]) and metric == dagger(metric)
         assert all(field.to_sympy(metric.extract(list(range(k)),list(range(k))).det()).is_positive is True
                    for k in range(1,metric.shape[0]+1))
     g = {}
     for (a,b,c),row in channels.items():
-        injection = matrix(row["injection"])
+        injection = injections[a,b,c]
         g[a,b,c] = value(row["coordinate_metric"])
         assert field.to_sympy(g[a,b,c]).is_positive is True
-        tensor = DM.from_Matrix(S.kronecker_product(h[a].to_Matrix(),h[b].to_Matrix())).convert_to(field)
-        assert (dagger(injection)*tensor*injection).scalarmul(g[a,b,c]) == h[c]
+        assert (dagger(injection)*tensor(h[a],h[b])*injection).scalarmul(g[a,b,c]) == h[c]
         if unit in (a,b):
             assert g[a,b,c] == field.one and injection == DM.eye(h[c].shape[0],field).to_dense()
     f = {tuple(key.split("|")):value(raw) for key,raw in spec["F"].items()}
@@ -266,12 +304,30 @@ def _check_fusion_basis(spec, data, field=None):
         L = DM.from_dok({(i,i):g[a,b,e]*g[e,c,d] for i,e in enumerate(left)},(count,count),field).to_dense()
         R = DM.from_dok({(i,i):g[b,c,e]*g[a,e,d] for i,e in enumerate(right)},(count,count),field).to_dense()
         assert dagger(F)*L*F == R, (a,b,c,d)
+        # Reconstruct the complete stored equality, not only F^dagger L F=R.
+        # Each left injection tree is sum_j right_tree_j * F[i,j].
+        right_trees = [tensor(identities[a],injections[b,c,q])*injections[a,q,d] for q in right]
+        for e,coefficients in zip(left,F.to_list()):
+            actual = tensor(injections[a,b,e],identities[c])*injections[e,c,d]
+            expected = sum((tree.scalarmul(coefficient) for tree,coefficient in zip(right_trees,coefficients)),
+                           DM.zeros(actual.shape,field).to_dense())
+            assert actual == expected, ("F recoupling",a,b,c,d,e)
         blocks += 1
+    braids = {}
+    for a,b in product(labels,repeat=2):
+        da,db = dims[a],dims[b]
+        rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
+        for i,j in product(range(da),range(db)):
+            action = (identities[b] if ordinary else actions[b][grades[a][i]]).to_list()
+            for k in range(db):
+                rows[k*da+i][i*db+j] = action[k][j]
+        braids[a,b] = DM(rows,(da*db,da*db),field)
     for a,b,c in n:
         r = field.one if unit in (a,b) else value(spec["R"]["|".join((a,b,c))])
         conjugate = field.from_sympy(S.conjugate(field.to_sympy(r)))
         assert conjugate*g[a,b,c]*r == g[b,a,c]
-    print("COMPLETE_FUSION_METRIC_PASS",len(labels),len(channels),blocks,flush=True)
+        assert braids[a,b]*injections[a,b,c] == injections[b,a,c].scalarmul(r), ("R intertwining",a,b,c)
+    print("COMPLETE_FUSION_BASIS_PASS",len(labels),len(channels),blocks,flush=True)
 
 
 def _dihedral_complete_controls():
@@ -310,6 +366,38 @@ def _dihedral_complete_controls():
                 pass
             else:
                 raise AssertionError("bad dihedral " + table + " was accepted")
+        if n == 3:
+            double = next(row["label"] for row in metadata["simple_modules"] if row["vector_space_dimension"] == 2)
+            channel = (double,double,spec["unit"])
+            for alteration in ("F-block-phase", "R-phase", "injection-phase"):
+                changed, data = copy.deepcopy(spec), copy.deepcopy(metadata)
+                if alteration == "F-block-phase":
+                    for key,v in changed["F"].items():
+                        if key.split("|")[:4] == [double]*4:
+                            v["rat"][0] *= -1
+                elif alteration == "R-phase":
+                    changed["R"]["|".join(channel)]["rat"][0] *= -1
+                else:
+                    row = next(row for row in data["fusion_basis"]["channels"] if tuple(row["labels"]) == channel)
+                    for r in row["injection"]:
+                        for v in r:
+                            v["rat"][0] *= -1
+                # Each alteration preserves every existing weighted metric.
+                # It does not preserve the supplied F/R-to-basis relationship.
+                try:
+                    _check_fusion_basis(changed,data)
+                except AssertionError as exc:
+                    assert exc.args[0][0] == ("R intertwining" if alteration == "R-phase" else "F recoupling")
+                else:
+                    raise AssertionError("metric-compatible incorrect splitting data accepted")
+                if alteration == "injection-phase":
+                    # Transform F with the same channel gauge: this coherent
+                    # non-default presentation must still pass every check.
+                    for key,v in changed["F"].items():
+                        a,b,c,d,e,f = key.split("|")
+                        v["rat"][0] *= (-1)**sum(t == channel for t in ((a,b,e),(e,c,d),(b,c,f),(a,f,d)))
+                    _check_fusion_basis(changed,data)
+            print("METRIC_INSUFFICIENT_AND_COHERENT_GAUGE_PASS",flush=True)
     def broken_observer(*_row):
         raise RuntimeError("injected observation failure")
     assert (FR.REP.dihedral(3, stage_observer=broken_observer, with_construction_data=True)

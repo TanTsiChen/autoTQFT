@@ -1174,6 +1174,7 @@ def publish_archive(
     # A published root is authoritative only for this physical archive
     # transaction.  It must already flatten to the complete exact closure;
     # a missing/corrupt object cannot be silently repaired under it.
+    existing_root = None
     if os.path.lexists(root_path):
         existing_root = _read_regular(
             root_path, "existing archived manifest root")
@@ -1182,56 +1183,6 @@ def publish_archive(
                 quarantine, "manifest", manifest_id,
                 "EXISTING_EQUAL_ROOT_ADDRESS_HAS_DIFFERENT_BYTES",
                 [("existing", existing_root), ("incoming", manifest_raw)])
-        for artifact_id in sorted(expected_raw):
-            path = _object_path(objects, artifact_id)
-            if not os.path.lexists(path):
-                _raise_collision(
-                    quarantine, "artifact", artifact_id,
-                    "PUBLISHED_ROOT_IS_MISSING_REFERENCED_ARTIFACT",
-                    [("published-root", existing_root),
-                     ("expected-artifact", expected_raw[artifact_id])])
-            existing = _read_regular(
-                path, "published-root archived artifact")
-            if existing != expected_raw[artifact_id]:
-                _raise_collision(
-                    quarantine, "artifact", artifact_id,
-                    "PUBLISHED_ROOT_ARTIFACT_HAS_DIFFERENT_BYTES",
-                    [("existing", existing),
-                     ("incoming", expected_raw[artifact_id]),
-                     ("published-root", existing_root)])
-        try:
-            loaded = _load_from_layout(roots, objects, manifest_id, registry, known=replayed)
-        except (FileNotFoundError, DurableArchiveRejected, ValueError) as exc:
-            _raise_collision(
-                quarantine, "manifest", manifest_id,
-                "PUBLISHED_ROOT_DOES_NOT_RESOLVE_COMPLETE_EXACT_CLOSURE",
-                [("published-root", existing_root),
-                 ("incoming-root", manifest_raw),
-                 ("diagnostic-code",
-                  type(exc).__name__.encode("ascii"))])
-        if loaded.root_ids != replayed.root_ids:
-            raise DurableArchiveRejected(
-                "idempotent archive replay changed the root set")
-        EVIDENCE_FILES.fsync_directory(objects)
-        EVIDENCE_FILES.fsync_directory(roots)
-        EVIDENCE_FILES.fsync_directory(archive_directory)
-        return _validate_result({
-            "schema": RESULT_SCHEMA,
-            "manifest_id": manifest_id,
-            "artifact_count": len(assignments),
-            "root_count": len(replayed.root_ids),
-            "objects_published": 0,
-            "objects_idempotent": len(assignments),
-            "root_publication": "IDEMPOTENT",
-            "physical_closure_replayed": True,
-            "category_algebra_recomputed": False,
-            "archive_persistence_authority": True,
-            "scientific_authority": False,
-            "admission_authority": False,
-            "product_writer_authority": False,
-            "product_authority": False,
-        }), loaded
-
     # Complete every existing-address comparison before the first new
     # object is linked.  This prevents a known collision from leaving a
     # partially advanced transaction.
@@ -1240,15 +1191,24 @@ def publish_archive(
     for artifact_id in sorted(expected_raw):
         path = _object_path(objects, artifact_id)
         if not os.path.lexists(path):
+            if existing_root is not None:
+                _raise_collision(
+                    quarantine, "artifact", artifact_id,
+                    "PUBLISHED_ROOT_IS_MISSING_REFERENCED_ARTIFACT",
+                    [("published-root", existing_root),
+                     ("expected-artifact", expected_raw[artifact_id])])
             missing.append(artifact_id)
             continue
         existing = _read_regular(path, "existing archived artifact")
         if existing != expected_raw[artifact_id]:
+            reason = ("EXISTING_EQUAL_ARTIFACT_ADDRESS_HAS_DIFFERENT_BYTES"
+                      if existing_root is None else
+                      "PUBLISHED_ROOT_ARTIFACT_HAS_DIFFERENT_BYTES")
+            retained = [("existing", existing), ("incoming", expected_raw[artifact_id])]
+            if existing_root is not None:
+                retained.append(("published-root", existing_root))
             _raise_collision(
-                quarantine, "artifact", artifact_id,
-                "EXISTING_EQUAL_ARTIFACT_ADDRESS_HAS_DIFFERENT_BYTES",
-                [("existing", existing),
-                 ("incoming", expected_raw[artifact_id])])
+                quarantine, "artifact", artifact_id, reason, retained)
         idempotent += 1
 
     published = 0
@@ -1266,14 +1226,25 @@ def publish_archive(
     # Every persisted payload must equal its checked immutable input
     # before the root appears. This establishes the same complete graph
     # without another round of identical profile/dependency evaluation.
-    _read_assignments(replayed.manifest, objects, known=replayed)
-
-    root_created = _publish_root(
-        root_path, manifest_raw, manifest_id=manifest_id,
-        quarantine_directory=quarantine)
+    root_created = False
+    if existing_root is None:
+        _read_assignments(replayed.manifest, objects, known=replayed)
+        root_created = _publish_root(
+            root_path, manifest_raw, manifest_id=manifest_id,
+            quarantine_directory=quarantine)
     EVIDENCE_FILES.fsync_directory(roots)
     EVIDENCE_FILES.fsync_directory(archive_directory)
-    final = _load_from_layout(roots, objects, manifest_id, registry, known=replayed)
+    try:
+        final = _load_from_layout(roots, objects, manifest_id, registry, known=replayed)
+    except (FileNotFoundError, DurableArchiveRejected, ValueError) as exc:
+        if existing_root is None:
+            raise
+        _raise_collision(
+            quarantine, "manifest", manifest_id,
+            "PUBLISHED_ROOT_DOES_NOT_RESOLVE_COMPLETE_EXACT_CLOSURE",
+            [("published-root", existing_root),
+             ("incoming-root", manifest_raw),
+             ("diagnostic-code", type(exc).__name__.encode("ascii"))])
     if final.root_ids != replayed.root_ids:
         raise DurableArchiveRejected(
             "durable archive changed after root publication")

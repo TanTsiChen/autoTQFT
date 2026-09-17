@@ -74,6 +74,7 @@ stays; delete it yourself when it is no longer evidence you want.
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
 | `free-exploration` | union plus `propose_program` | "List the programs, propose one finite-symmetry slot and validate it, then propose a new program named `<name>` into quarantine using the manifest template from describe." | a retained root plus `program-proposals/<name>/` |
+| `method-development` | a model-proposed method executed in the confined worker backend; outputs pass through the presented-scalar family | "Read the program-method-development skill and call describe. Develop one method for ..., run it on ..., validate every candidate, read feedback, revise or conclude, and ask for qualification." | `candidate_written` experiments, `verifier_positive_identity_terminal` or `verifier_rejection` per candidate, one `QUALIFICATION.json` when the rule holds; later sessions with `--method-roots` list and apply it |
 | `rings`, `symmetry`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
 
 For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
@@ -157,12 +158,17 @@ The process exits 0 when the manifest's terminal state is `completed` and
 (never an evidence run); `--keep-home` keeps the per-run `DSH_HOME` (it is
 deleted after the manifest by default). `--slots N` is the run's proposal
 budget (default 4): `propose` calls are admitted within it and charged for
-the candidates actually written; the validation budget defaults to one per
-slot; a call beyond either is denied as `budget_exhausted`. `--s1-task`
+the candidates actually written, or for every admitted experiment when the
+verb declares `slots_charged` (`method-development`); the validation budget
+defaults to one per slot; a call beyond either is denied as
+`budget_exhausted`. `--s1-task`
 sends the frozen S1 calibration request as the task (finite-symmetry only;
 the manifest records `session.task_sha256`). `--allocation <file>` applies
 an `autotqft-dsh-allocation@v1` split between deterministic and
-model-selected proposals.
+model-selected proposals. `--method-roots a:b` names earlier run roots whose
+worker-qualified generated methods the `method-development` program may list
+and apply on fresh inputs (a run never reuses its own root; an input equal to
+a qualified input is refused); every reused output is validated again.
 
 Read the manifest with any JSON tool, or summarize many runs:
 
@@ -191,6 +197,7 @@ runs, and verifier CPU per terminal positive.
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
   program-proposals/<name>/   quarantined program proposals (free exploration)
+  method-experiments/         method-development records: <name>/METHOD.json, v000k/{VERSION.json, STATEMENT.json, method.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, CONCLUSION.json, reused/<root>/<name>/v000k/, index.json
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
@@ -252,6 +259,7 @@ matches `e2e-reports`.
 | `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | colon-separated directories of retained roots for stacking |
+| `AUTOTQFT_METHOD_ROOTS`, `AUTOTQFT_METHOD_MAX_VERSIONS` | operator (`--method-roots`; shell) | colon-separated earlier run roots whose qualified generated methods may be reused; the per-method version budget (default 5) |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
 | `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |

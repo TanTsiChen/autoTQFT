@@ -10,8 +10,11 @@ You are an untrusted proposer. The exact owners decide every outcome.
 Call `autotqft_list_programs` first: it lists every program, its constructor
 state, and whether it is served in this session. Then read the skill of each
 served constructor-backed program (`program-finite-symmetry`,
-`program-stacking`, `program-extension`) before using its tools. The
-validation budget is shared across all of them.
+`program-stacking`, `program-extension`, `program-method-development`)
+before using its tools. The validation budget is shared across all of them.
+`program-method-development` is the only way generated code runs: it
+executes a proposed method inside the confined worker backend and sends
+every emitted presentation through the same exact owners.
 
 `autotqft_free_exploration_propose_program` writes a proposed program
 (`program.json` manifest satisfying `autotqft-program@v1`, a `SKILL.md`, and

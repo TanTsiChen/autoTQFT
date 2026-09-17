@@ -637,6 +637,11 @@ family and its evidence; pair identity, a selected partition and global family
 coverage remain separate claims. Every class requires its complete distinct
 anchors and spanning evidence. An absent pair edge proves neither distinctness
 nor exhaustion.
+The claim-scoped native refinement artifact owner calls `ScalarIdentity`
+directly and reuses its canonical based-ring context. It no longer depends on
+the retired short-spine producer. `Spine.jl` retains historical signature and
+residual/edge mathematics only; no short-spine generation or compatibility
+routing endpoint remains. Existing full identities and old records are unchanged.
 F and joint F/R quotient endpoints check their distinct complete prerequisites,
 then share exact replay and receipt assembly; sharing execution does not turn
 a per-parent partition into global coverage.

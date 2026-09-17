@@ -1830,3 +1830,42 @@ a measured execution cutover, not physical P1-R closure, new categories, model
 usefulness or consumer-owner acceptance. The next whole-consumer contraction
 targets the obsolete short-spine producer and the remaining refinement
 dependency on its wrappers, preserving actual identity and refinement math.
+
+## Retire short-spine production, retain refinement and historical mathematics
+
+Baseline `79576b1b`; work `WORK/theory-spine-producer-retirement-WdPjmeSE`,
+frozen candidate `after-01`. Remove the unused short-spine generation command,
+its routing-only tests and the unused A1-specific primary-SP2 transport.
+`RefinementArtifacts` now calls the existing `ScalarIdentity` mathematics
+directly, reusing its canonical based-ring context. The legacy validity-fold
+duplicate and producer assembly disappear. Historical short-ID/signature and
+edge/residual-group mathematics remain because the latter is a distinct exact
+calculation, not a duplicate of current full identity. No current database,
+identity registry or original artifact is rewritten.
+
+All **18 full refinement artifacts /2,728,124 bytes** agree exactly, with
+complete native replays including the original recorded Z3 fixture. Paired
+whole production/replay takes **27.28 /27.50 seconds**, RSS
+2,054,209,536 /2,067,021,824 bytes; this is not a speedup. Both full KB reads
+preserve **5,864 original files /54,141,425 bytes** and identical complete
+validity and four-table projections, with subprocess launch forbidden during
+reading. The tables have 5,560 entries, 98 spine rows, 387 memberships and
+141 events. The read times are 0.89 /0.91 seconds.
+
+Native refinement/adversarial controls pass in **21.26 seconds**, full SP2
+identity in **8.82**, based-ring integration in **10.35**, and SAT controls in
+**6.32**. Python refinement, KB validity and own-canon controls pass. The real
+old A1 archive preserves all 13 files /47,057 bytes; complete C4 passes in
+**58.22 seconds**. All 266 low-rank and 15,974 R4 original files plus sixteen
+full projections reopen unchanged in **24.59 seconds**.
+
+G0/G1 passes in **294.17 seconds**, RSS **2,703,540,224 bytes**, zero swaps.
+All eight affected source/inventory paths match the frozen candidate; compute
+and passive watcher are closed. An initial external input-preparation attempt
+lacked `PYTHONPATH` and failed before writing inputs; correcting that launcher
+did not change the scientific source or denominator.
+
+Net contraction is **three executable files /675 lines**: **550 /248,535**
+(165 live /62,917; 384 claim-scoped /185,501; one historical /117). Deleted
+source remains recoverable from Git. The whole P1-R ceiling remains far unmet;
+no model usefulness, novel category or receiving-owner acceptance is claimed.

@@ -374,8 +374,6 @@ prototype/jl/scientific_scalar_quotient_driver.jl,claim-scoped
 prototype/jl/spec_v3_e2e_driver.jl,claim-scoped
 prototype/jl/spine_edges.jl,claim-scoped
 prototype/jl/spine_identity_v2_test.jl,claim-scoped
-prototype/jl/spine_member_routing_test.jl,claim-scoped
-prototype/jl/spine_mint.jl,claim-scoped
 prototype/jl/src/A1WZW.jl,live-core
 prototype/jl/src/AtlasFIndependent.jl,live-core
 prototype/jl/src/AtlasRIndependent.jl,live-core
@@ -418,7 +416,6 @@ prototype/jl/src/Spine.jl,claim-scoped
 prototype/jl/src/Toric.jl,claim-scoped
 prototype/jl/src/Verify.jl,live-core
 prototype/jl/src/Witness.jl,claim-scoped
-prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
 prototype/jl/sysimage_runtime_fingerprint.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
 prototype/jl/v2_checker_test.jl,claim-scoped

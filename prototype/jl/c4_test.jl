@@ -2304,38 +2304,6 @@ try
     @assert isempty(intersect(Set(admitted.proof["strata"]["m1"]),
                               Set(r["pivot"] for r in admitted.proof["strata"]["strata"])))
 
-    # Spine admission rejects both the historical engine-only entry and the
-    # compact producer grade.  Even when the producer internally replayed its
-    # proof, the KB/spine consumer has not reconstructed and independently
-    # replayed the referenced certificate content.
-    rejected = false
-    try
-        Spine.mint_ring("R4_010", [(:nocat, 0, entry)])
-    catch
-        rejected = true
-    end
-    @assert rejected
-    admitted_entry = deepcopy(entry)
-    st = admitted.proof["strata"]
-    pub(ref) = Dict{String,Any}("file" => ref["file"], "kind" => ref["kind"],
-                                 "sha256" => ref["sha256"], "replayed" => true)
-    admitted_entry["grades"]["no_categorification"] = Dict{String,Any}(
-        "scope" => admitted.proof["scope"], "route" => admitted.proof["route"],
-        "replayed" => true, "pivots" => st["pivots"],
-        "m1_pivots" => st["m1_pivots"], "strata_pivots" => st["strata_pivots"],
-        "m1" => st["m1"], "strata" => [r["pivot"] for r in st["strata"]],
-        "slice_witness" => pub(admitted.proof["slice"]["witness"]),
-        "strata_witnesses" => [pub(r["witness"]) for r in st["strata"]])
-    admitted_entry["window"]["ruleset"] = "autotqft-rules@0.2"
-    admitted_entry["window"]["reach"]["completeness"] = "witnessed"
-    compact_rejected = false
-    try
-        Spine.mint_ring("R4_010", [(:nocat, 0, admitted_entry)])
-    catch err
-        compact_rejected = occursin("UNDER_REVIEW", sprint(showerror, err))
-    end
-    @assert compact_rejected
-
     # The localized route must independently replay the trace and reconstructed reduced ideal.
     ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"
     ENV["AUTOTQFT_C4_CERTIFICATE_FIRST"] = "1"

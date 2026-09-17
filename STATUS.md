@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **546 executable files /247,277 lines**:
-166 live-core /63,189, 379 claim-scoped /183,971 and one historical /117.
+The last qualified source has **546 executable files /247,341 lines**:
+166 live-core /63,275, 379 claim-scoped /183,949 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -50,15 +50,23 @@ The final candidate disposition and all-request reporting remain distinct;
 prior complete proofs are neither revoked nor rewritten by these views.
 These are demonstrated accounting fixes, not observed LLM advantages.
 
-The latest P1-R unit replaces the duplicate Python identity-domain APIs and
-SP2 lookup with the single `identity.domains` owner, preserving original
-domain data, full identity envelopes, completed artifacts and independent
-Julia mathematics. It removes 663 source lines; the validation-cost correction
-adds 147, for a net 516-line reduction and no net file reduction. Complete
-125-profile/19-refinement and 184 N/F/R comparisons, fresh native refinement,
-original cohort reads and the combined G0/G1 pass on `b7d5a756`. A missed
-active capability-index path was corrected without repeating the completed
-mathematical workload. See the [qualified consumer report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-identity-domain-consumer-contraction-2026-09-17).
+The exact file classifier now reuses one in-process proved N/F parent only
+under exact input equality, while parsing every child and checking all R.
+All 119 retained R4 presentations preserve their complete classifications;
+the actual three-run consumer costs fall from 21.5–22.1 to 17.7–18.2 seconds.
+This is re-verification, not another enumeration or a universal speedup. The
+13-record external low-rank check remains unchanged without a measured gain.
+The completed [batch qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-fusion-parent-reuse-in-the-complete-batch-classifier-2026-09-17)
+also preserves original low-rank/R4 reads and full error/progress controls.
+
+P1-R consolidates new/idempotent archive publication without changing root-last
+ordering, exact collision evidence or refusal to repair a completed archive.
+It removes 29 lines; the batch kernel and controls add 93, so this pair of
+units grows executable source by 64 lines and removes no files. The earlier
+663-line identity-domain retirement remains qualified, but neither that cut
+nor this performance result closes substantial whole-repository contraction.
+Combined G0/G1 passes on `6e261424`; both workers/watchers are closed. See the
+[publication qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-new-and-idempotent-archive-publication-flow-2026-09-17).
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

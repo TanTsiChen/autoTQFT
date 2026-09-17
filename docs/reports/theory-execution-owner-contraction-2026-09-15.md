@@ -2343,3 +2343,112 @@ and both tasks' compute/progress windows are closed. No whole-goal closure,
 new model advantage, category profile, DB rewrite or remote publication is
 claimed. Wider scientific usefulness, substantial consumer contraction and
 actual outstanding downstream receiving remain the next obligations.
+
+## Exact fusion-parent reuse in the complete batch classifier (2026-09-17)
+
+Baseline `355f434e`, candidate `f3c1c216`, work
+`WORK/theory-parent-batch-cost-VXwyYOQI`. The selected cost question uses all
+119 retained complete R4 N/F/R presentations, not a new enumeration. Their
+original denominator remains 38 F parents, with 20 positive and 18 empty R
+domains. Empty domains are not input categories and acquire no new verdict.
+
+Three comparisons of the existing standalone and explicit-parent APIs preserve
+every full classifier result. Warm standalone costs are 15.708/15.586 seconds;
+parent-bound costs are 10.972/11.001 seconds. The first standalone run includes
+additional compilation and takes 19.916 seconds. These observations justify
+testing the actual consumer, not an immediate whole-search speedup claim.
+
+The existing file classifier now uses `Verify.verify_modular_batch`. It retains
+at most one process-local proved fusion parent. Every input is parsed again,
+its metadata checked, and reuse requires exact labels/unit/N/F equality.
+Changed presentations receive fresh fusion checks; each R still receives its
+complete hexagon and applicable classification checks. The standalone and
+explicit-parent APIs share the same post-fusion classifier. No proof state is
+serialized, no current-code lock is added, and no new scheduler is introduced.
+Python keeps the existing partition, timeout, full occurrence and source join.
+The native change is confined to its existing exact batch kernel.
+
+All three actual 119-file classifier runs preserve the entire 85,003-byte
+result projection. Controller-through-classification times are respectively
+21.473/21.798/22.100 versus 17.698/18.033/18.152 seconds: approximately 17–18%
+less elapsed time on this workload, not a universal or statistical guarantee.
+The observed native stages contain 20 complete pentagon runs and 119 complete
+hexagon runs. Results remain 46 pseudo-unitary MTC, 36 premodular, 11 symmetric,
+6 degenerate braided nonunitary and 20 nondegenerate braided nonunitary
+presentations. These are occurrences, not 119 category equivalence classes.
+All 195 original parent/bundle/child files remain unchanged.
+
+The actual AnyonWiki rank-one/two path also preserves all 13 full exports,
+classifications and admitted-T-candidate comparisons: 33,870 identical bytes
+and 70 unchanged original files. It costs 6.188/6.542 seconds, with no speedup.
+It establishes neither exact external identity nor full external exhaustion.
+Every default prefix is still written by the existing result consumer; a
+publication failure propagates. Exact-stage observation is visible but inert.
+
+Native intake controls pass in 23.43 seconds, including malformed/missing or
+changed N/F/R, unrecognised data, different valid F, repeated paths changed
+between callbacks, fresh-call proof reconstruction, failed observation and
+failed prefix publication. The existing C4 controls pass in 58.46 seconds;
+they are not a new independent verifier implementation, despite the external
+driver's overbroad stage label. Original low-rank/R4 reads pass in 25.29 seconds.
+G0/G1 passes in 306.23 seconds, peak RSS 2,706,604,032 bytes, zero swaps.
+The compute and passive watcher are closed. The change adds 93 executable
+lines and no files; it is a qualified complete-consumer performance improvement,
+not P1-R physical contraction, a new category, model advantage or publication.
+
+## One new and idempotent archive publication flow (2026-09-17)
+
+The same complete publisher now shares its object inventory, publication,
+final physical read and returned accounting across new roots and idempotent
+retries. The duplicate branch is removed, not moved behind a facade. Existing
+root collisions are still checked before any new object is linked. A missing
+or changed member beneath a published root remains corruption, never a repair
+opportunity. New objects still precede root publication and every return
+follows directory durability and a complete exact-byte read. Later public
+reads still validate the full graph; no mathematics or completed DB changes.
+
+Work `WORK/theory-archive-publish-cut-7ykqCDj3` compares the prior publisher on
+`f3c1c216` with candidate `6e261424`. Three fresh and three idempotent copies of
+the original ten-parent/three-class Z5 theorem archive preserve all 83 artifacts
+and all 84 files /2,645,833 bytes. Actual partition readers preserve every
+subject, proof and class with subprocesses, source reconstruction and fresh
+category verification forbidden. The 84 original files remain unchanged.
+Missing, changed and late-changed published-member controls preserve complete
+collision manifests and all quarantined bytes; their combined output and
+publication accounting compare as 45,305 identical bytes.
+
+Seven normal-return publication/selection repetitions also preserve each
+15-file /53,938-byte archive and all 11,633 selection bytes. Each operation
+still performs one full graph check and one complete return reconstruction;
+later reads repeat both. The small median costs are 0.037968/0.037180 seconds,
+and the full theorem-archive controls take 2.814/2.755 seconds. No meaningful
+performance improvement is claimed for this control-flow contraction.
+
+Existing collision, partial-object, pre-root, root-fsync and post-publication
+failure controls pass. All five native F/R/atlas/A1 return routes pass in
+66.09 seconds. Complete original low-rank/R4 reads pass in 23.88 seconds.
+Final combined G0/G1 passes in 308.24 seconds, peak RSS 2,694,299,648 bytes,
+zero swaps. The compute and passive watcher are closed; all four affected
+runtime/test files match the combined frozen qualification.
+
+The publisher loses 29 executable lines, no file. Combined with the batch
+performance unit's 93 added lines, source grows by 64 to **546 /247,341**:
+166 live /63,275; 379 claim-scoped /183,949; one historical /117. Direct
+file-by-file recount also corrects the earlier inferred lifecycle subtotals:
+baseline `355f434e` has 63,242 live and 183,918 claim-scoped lines, not
+63,189/183,971. Its total remains 247,277; no file classification changed.
+This is not
+material whole-repository contraction or P1-A/P1-R closeout. Self-review
+therefore redirects the next P1-R work to a complete attempt/normal-return
+consumer and its obsolete envelope-generation responsibilities, not more
+small counter fields or monitoring infrastructure. Live callers, complete
+scientific reads, independent mathematics and every proposal origin must be
+mapped before a predecessor is retired. No new supported scientific question
+or model run was selected merely to fill idle resources.
+
+Read-only coordination observes full-chain `fcabf97a` with its P1 construction
+allocation reviewed and separate physical limitations retained. Its newer
+numerical/research deliveries do not establish acceptance of the still-separate
+S4 entry `12fdca6a`, ordinary-S4 group/modules `235e29df` or shared-pagination
+`4f2aa553` theory increments. No other
+worktree, remote branch, product state or original data is changed here.

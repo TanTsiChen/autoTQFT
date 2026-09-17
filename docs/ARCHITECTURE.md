@@ -698,7 +698,9 @@ persistent cache, and a later call rereads every selected archive, including
 unselected sibling bytes.
 
 `closed_artifact_closure` validates and publishes one whole evidence graph
-root-last. Later reads use recorded bytes, not a current-source lock.
+root-last. First publication and idempotent retry share one flow and final
+physical read; missing or changed members beneath an existing root cannot be
+repaired by that operation. Later reads use recorded bytes, not a current-source lock.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are
@@ -707,6 +709,16 @@ artifact bindings remain unchanged; each identity still validates its full
 preimage. The table's fixed data binding is checked on opening, not repeated
 for every identity, and binds neither current code nor mathematical validity.
 The native reader and independent mathematics remain separate.
+
+The legacy external scalar file classifier uses the native
+`Verify.verify_modular_batch` kernel with at most one process-local proved
+fusion parent. Exact labels/unit/N/F equality permits reusing only that lower
+rung; every file is parsed and every applicable R/classification predicate is
+checked anew. A different presentation starts a fresh fusion proof. Native
+stage observations cannot affect results; the existing Python controller owns
+partitioning, watchdog/nonresult accounting and the source-occurrence join.
+No serialized proof cache or new execution framework is involved.
+
 `evidence.matrix_artifact` shares exact F/R decoding,
 complete coordinate checks and replay transport. N retains its Atlas owner.
 These codecs enforce their actual coordinate schemas and registered identity

@@ -45,6 +45,7 @@ export interface WorkerHello {
   readonly python_version: string
   readonly checkout_commit: string
   readonly dirty_tree: boolean
+  readonly checkout_kind: 'main-worktree' | 'branch-worktree' | 'detached-worktree'
   readonly programs: readonly WorkerProgram[]
 }
 

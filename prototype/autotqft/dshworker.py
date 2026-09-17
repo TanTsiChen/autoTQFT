@@ -51,8 +51,9 @@ def _git(*args):
         return subprocess.run(
             ["git", *args], cwd=_REPO, capture_output=True, text=True,
             check=True, timeout=30, stdin=subprocess.DEVNULL).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return ""
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise WorkerRefused(
+            "implementation_failure", "source checkout metadata is unavailable") from exc
 
 
 class Worker:
@@ -104,12 +105,16 @@ class Worker:
     def hello(self, _params):
         commit = _git("rev-parse", "HEAD")
         dirty = _git("status", "--porcelain") != ""
+        branch = _git("rev-parse", "--abbrev-ref", "HEAD")
         return {
             "module": "autotqft.dshworker",
             "module_sha256": hashlib.sha256(_HERE.read_bytes()).hexdigest(),
             "python_version": platform.python_version(),
             "checkout_commit": commit,
             "dirty_tree": dirty,
+            # A detached checkout is observable; its immutability is not.
+            "checkout_kind": ("detached-worktree" if branch == "HEAD" else
+                              "main-worktree" if branch == "main" else "branch-worktree"),
             "selected_program": self.program,
             "programs": [p.advertise() for p in self._served()],
         }

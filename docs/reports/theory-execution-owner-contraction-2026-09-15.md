@@ -3183,3 +3183,26 @@ not a new category, demonstrated model advantage or material P1-R contraction.
 All 32 open obligations remain. The next contraction removes the obsolete
 source-string matrix test entry only after its actual native/math consumers
 pass; ordinary metadata correction is qualified separately.
+
+## Actual checkout observation — 2026-09-17
+
+`WORK/theory-checkout-facts-NOZXNur6`, frozen source `efedddf7`, repairs the
+DSH manifest's unconditional `main-worktree` label. The worker now observes
+main, another branch or detached HEAD and supplies that observation to the
+existing manifest writer. A failed Git query is an implementation nonresult,
+not a clean checkout. Detached does not imply an immutable snapshot;
+`snapshot_root` remains absent and the heavy-program snapshot requirement is
+unchanged. There is no new version lock or runtime framework.
+
+The existing worker suite passes **30 tests**; the actual-host, scripted-model
+DSH suite passes **59 tests**, with one optional PDF test skipped. The latter
+takes **70.86 seconds**, peak process RSS **1,186,086,912 bytes**, zero swaps.
+All six main/branch/detached × clean/dirty controls and unavailable Git pass.
+All eight newly retained manifests report the actual detached checkout. Two
+original Ising manifests, **19,261 bytes**, remain schema-readable and byte
+unchanged; historical labels are not rewritten. All three nonfrozen heavy-run
+controls are rejected. Source equals the qualified copy; its worker and watcher
+are closed. No real-model call or credential read was needed.
+
+The repair adds 28 executable lines and no file. It corrects provenance, not
+category validity, proposal usefulness, scientific scope or P1-R completion.

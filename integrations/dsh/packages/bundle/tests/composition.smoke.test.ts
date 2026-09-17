@@ -804,6 +804,13 @@ print(json_text(result))
       expect(run.workerAlive).toBe('')
       const body = run.manifest?.body
       expect(body).toBeDefined()
+      const checkout = resolve(ROOT, '../..')
+      const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: checkout, encoding: 'utf8' })
+      expect(branch.status).toBe(0)
+      const expectedKind = branch.stdout.trim() === 'HEAD' ? 'detached-worktree'
+        : branch.stdout.trim() === 'main' ? 'main-worktree' : 'branch-worktree'
+      expect(body!.source.checkout_kind).toBe(expectedKind)
+      expect(body!.source.snapshot_root).toBeNull()
       expect(body!.terminal.state).toBe('completed')
       expect(body!.session.canary_denied).toBe(true)
       expect(body!.session.policy_denials).toBeGreaterThanOrEqual(2)

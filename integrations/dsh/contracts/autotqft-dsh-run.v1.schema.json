@@ -72,6 +72,8 @@
       "checkout_kind": {
        "enum": [
         "main-worktree",
+        "branch-worktree",
+        "detached-worktree",
         "frozen-snapshot"
        ]
       },

@@ -35,6 +35,21 @@ def _serve(run_root, program, frames):
 
 
 class DshWorkerTest(unittest.TestCase):
+    def test_checkout_observation_does_not_infer_a_frozen_snapshot(self):
+        for branch, kind in (("main", "main-worktree"), ("research", "branch-worktree"),
+                             ("HEAD", "detached-worktree")):
+            for status in ("", " M changed.py"):
+                with self.subTest(branch=branch, status=status), patch.object(
+                        WORKER, "_git", side_effect=["a" * 40, status, branch]):
+                    hello = WORKER.Worker(None, "finite-symmetry").hello({})
+                    self.assertEqual(hello["checkout_commit"], "a" * 40)
+                    self.assertEqual(hello["checkout_kind"], kind)
+                    self.assertEqual(hello["dirty_tree"], bool(status))
+        with patch.object(WORKER.subprocess, "run", side_effect=OSError("git unavailable")):
+            with self.assertRaises(WORKER.WorkerRefused) as failure:
+                WORKER.Worker(None, "finite-symmetry").hello({})
+            self.assertEqual(failure.exception.cls, "implementation_failure")
+
     def test_hello_propose_validate_and_refusals(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, "finite-symmetry", [

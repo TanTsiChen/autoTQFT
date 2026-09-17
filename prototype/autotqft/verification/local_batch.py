@@ -1152,20 +1152,14 @@ class LocalVerificationCampaignSession:
             driver = os.path.join(
                 snapshot_root,
                 _DRIVER_RELATIVE.removeprefix("prototype/jl/"))
-            julia = self._environment.get("JULIA_BIN", "").strip()
-            project = self._environment.get(
-                "JULIA_VERIFY_PROJECT", "").strip()
-            if not julia or not project:
-                raise LocalVerificationCampaignUnavailable(
-                    "persistent exact worker runtime is not configured")
+            resolved = PROCESS.resolve_configured_julia_process(
+                self._environment, repo=_REPO)
             self._telemetry["worker_process_launch_attempt_count"] = 1
             started = time.perf_counter_ns()
-            self._process = _launch_worker([
-                julia, "--startup-file=no", "--history-file=no",
-                "--project=" + project, driver, "campaign",
-                runtime_paths["primary"],
-                runtime_paths["braided_child"], self._root,
-            ], environment=self._environment)
+            self._process = _launch_worker(
+                resolved.command(driver, "campaign", runtime_paths["primary"],
+                                 runtime_paths["braided_child"], self._root),
+                environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_CAMPAIGN_READY canonical")
             self._telemetry["worker_startup_elapsed_ns"] = (

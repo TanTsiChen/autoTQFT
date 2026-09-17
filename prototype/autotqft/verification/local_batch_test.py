@@ -819,6 +819,9 @@ def _instrumented_session():
 
     def launch(arguments, *, environment):
         counts["worker_launch"] += 1
+        assert arguments[-4] == "campaign"
+        assert arguments == BATCH.PROCESS.configured_julia_command(
+            environment, *arguments[-5:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
     BATCH._implementation_snapshot = implementation

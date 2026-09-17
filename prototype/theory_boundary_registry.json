@@ -1545,6 +1545,18 @@
         {
           "path": "prototype/rank_one_braided_replay_test.py",
           "token": "\"AUTOTQFT_C4_UNBOUNDED_FALLBACK\": \"1\""
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "std"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "slimgb"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "subset_unit_then_std_v1"
         }
       ],
       "controls": [
@@ -1566,8 +1578,8 @@
       "id": "incremental_groebner_batch_size",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The production incremental exact Groebner route fixes each blocking standard-basis batch at 16 generators. Its coverage-aware candidates retain every unchosen row for exact later reduction: v2 maximizes new variable support first, while v3 preserves the lowest term count first and maximizes new support only within that cost class. The v4 experiment retains the original low-term ordering but reduces the fixed batch to 8. The generic helper retains its independent explicit batch parameters and 64-generator adaptive minimum for focused and probe callers. Every pending original generator is still reduced and each route grows to the complete finite ideal.",
-      "current_scope": "production incremental_std_v1 initial_batch=max_batch=16; candidate incremental_coverage_std_v2 uses variable-coverage-first ordering; candidate incremental_term_coverage_std_v3 uses term-count-first then coverage ordering; candidate incremental_batch8_std_v4 uses the original term-count ordering with initial_batch=max_batch=8; generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096",
+      "summary": "Incremental exact Groebner routes retain every pending generator for exact reduction. The production std batch is 16; v2/v3 alter complete row ordering, v4 uses std batches of 8, and v5/v6 use mstd batches of 8/4. Localized v7 first transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then uses the v1 batch engine. It does not assume arbitrary coordinates nonzero or drop other required strata. The generic helper retains explicit batch parameters and its adaptive minimum. Listing a selectable route is not a new performance or scientific qualification.",
+      "current_scope": "incremental_std_v1: std/16; incremental_coverage_std_v2: std/16, variable-coverage-first; incremental_term_coverage_std_v3: std/16, low-term then coverage; incremental_batch8_std_v4: std/8; incremental_batch8_mstd_v5: mstd/8; incremental_batch4_mstd_v6: mstd/4; localized_m1_incremental_std_v7: complete M1 localized presentation followed by std/16. Generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096. The retired Z5/Z14 seed-slot runner is not a surviving control surface; its original plan and budget-miss nonclaims remain historical evidence.",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
@@ -1595,6 +1607,34 @@
         {
           "path": "prototype/jl/src/Solve.jl",
           "token": "incremental_batch8_std_v4"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "incremental_std_v1"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "incremental_batch8_mstd_v5"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "incremental_batch4_mstd_v6"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "localized_m1_incremental_std_v7"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "basis_engine = :mstd"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "all of whose nonvanishing conditions are propagated"
         }
       ],
       "controls": [],

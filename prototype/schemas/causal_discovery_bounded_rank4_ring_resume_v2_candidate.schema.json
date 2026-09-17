@@ -246,6 +246,16 @@
           "required": ["authority", "campaign", "ring_complete_references", "validity", "result", "operational_resume", "scientific_authority", "execution_authority", "identity_authority", "result_authority", "admission_authority", "release_authority", "writer_authority", "product_authority"],
           "properties": {
             "authority": {"const": "operational_rank4_campaign_completion_marker_no_scientific_or_lifecycle_authority"},
+            "execution_topology": {
+              "description": "Explicit for newly produced markers; absent historical markers do not attest v1 execution-topology conformance.",
+              "const": {
+                "frozen_manifest_use": "input_denominator_not_execution_topology",
+                "proposer_sessions": "per_ring",
+                "request_ordinals": "ring_local",
+                "final_verification": "fresh_shared_c4_c5",
+                "final_identity": "single_atomic_sp2_batch"
+              }
+            },
             "campaign": {"$ref": "#/$defs/artifactReference"},
             "ring_complete_references": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/artifactReference"}},
             "validity": {"$ref": "#/$defs/artifactReference"},

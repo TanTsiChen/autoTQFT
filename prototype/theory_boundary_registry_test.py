@@ -164,6 +164,25 @@ def ambiguous_public_bound(content, relative):
                  if not any(start <= match.start() and match.end() <= end for start, end in spans)), None)
 
 
+def _exact_strategy_coverage(source, declared):
+    """Audit this explicit Julia tuple, not arbitrary numeric/source semantics."""
+    block = re.search(r"const C4_EXACT_GB_STRATEGIES = \((.*?)\)", source, re.S)
+    assert block is not None, "exact-GB selectable strategy tuple is absent"
+    strategies = set()
+    for item in block.group(1).split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if not item.startswith('"'):
+            assert re.fullmatch(r"[A-Z][A-Z0-9_]*", item), "review changed strategy declaration"
+            definition = re.search(r"const " + re.escape(item) + r'\s*=\s*("[^"\n]+")', source)
+            assert definition is not None, "review nonliteral strategy alias"
+            item = definition.group(1)
+        strategies.add(json.loads(item))
+    assert strategies <= declared, ("unclassified exact-GB strategies", sorted(strategies - declared))
+    return strategies
+
+
 def main():
     native = "prototype/autotqft/realization/mps.py"
     assert ambiguous_public_bound("options.get('N_max', 20)", native) is None
@@ -306,6 +325,19 @@ def main():
 
     for entry_id in sorted(ids):
         visit(entry_id)
+
+    solve_path = "prototype/jl/src/Solve.jl"
+    solve_source = open(_repo_path(solve_path), encoding="utf-8").read()
+    declared_strategies = {row["token"] for name in (
+        "c4_exact_fallback_and_probe_controls", "incremental_groebner_batch_size")
+        for row in entries_by_id[name]["source_tokens"] if row["path"] == solve_path}
+    for strategy in _exact_strategy_coverage(solve_source, declared_strategies):
+        try:
+            _exact_strategy_coverage(solve_source, declared_strategies - {strategy})
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("missing strategy was not detected: " + strategy)
 
     assert entries_by_id[
         "a1_levels_1_4_released_family_window"]["status"] == "active"

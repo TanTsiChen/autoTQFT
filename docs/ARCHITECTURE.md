@@ -719,7 +719,13 @@ retired, without a compatibility facade. Original domain entries and recorded
 artifact bindings remain unchanged; each identity still validates its full
 preimage. The table's fixed data binding is checked on opening, not repeated
 for every identity, and binds neither current code nor mathematical validity.
-The native reader and independent mathematics remain separate.
+The native `CanonicalIdentity` owner likewise loads the bound table once into
+immutable tuples. `ScalarIdentity`, `Spine` and `RefinementArtifacts` select
+their existing profiles through that value; the separate mutable native
+registry and its duplicate test entrypoints are retired. Both recorded domain
+tables, every full identity preimage and native mathematical independence
+remain. Neither language rechecks an unchanged table for each identity or
+uses its data binding as a current-code lock or mathematical proof.
 
 The legacy external scalar file classifier uses the native
 `Verify.verify_modular_batch` kernel with at most one process-local proved

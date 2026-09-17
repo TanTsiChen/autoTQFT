@@ -2564,3 +2564,50 @@ to remove a registry or an independence check mechanically.
 Broader proposer usefulness, whole P1-R and separate downstream receiving
 remain open. No model question, R4 enumeration, completed DB, other worktree
 or remote state is changed by this unit.
+
+## Complete native identity-domain consumer (2026-09-17)
+
+Baseline `20a2d2fc`; work `WORK/theory-native-identity-consumer-M8Ie90yr`;
+mathematical candidate `575312eb`, final gate candidate `a264b0c1`, committed
+as `715e8705`. Native `ScalarIdentity`, `Spine` and `RefinementArtifacts` now
+select their bound domains through the existing `CanonicalIdentity` owner.
+One immutable tuple table replaces the mutable registry API and per-identity
+table validation. Actual category mathematics and each full identity-preimage
+check remain; there is no registration/activation API or saved mathematical
+proof cache. Both original proposal-only table artifacts are unchanged.
+
+All 19 proposal and 125 current-candidate profiles preserve 144 entire identity
+outputs /130,112 bytes, also agreeing with the independent Python identity
+constructor. Actual native scalar/refinement consumers use the nineteen-entry
+table; this does not claim native mathematical support for every other profile.
+All 18 full native refinements, including generation, loading and full replay,
+preserve 2,728,124 bytes against both baseline and original qualified results.
+The original Z3 refinement fixture and whole spine/NOCAT controls also pass.
+
+Complete profile comparison costs are 3.22/1.90 seconds; full refinement costs
+are 27.31/26.90, and whole spine controls 8.73/8.80. The latter observations
+show no significant whole-mathematics speedup. The consolidated canonical test
+passes 1,358 domain assertions; all 46 refinement adverse controls pass.
+All sixteen original low-rank/R4 views preserve their complete projection;
+266 low-rank and 15,974 R4 files remain unchanged. No enumeration is restarted.
+
+The first gate stopped on a Unicode source-literal text convention. Using the
+existing escaped spelling preserves the complete Julia parsed test AST and
+runtime value. The next gate found stale active boundary-index references to
+the retired module. Updating those references preserves the actual boundary
+check; neither fix changes mathematics or relaxes a gate. Final runtime/test
+sources match the qualified candidate. G0/G1 then passes in **312.80 seconds**,
+peak RSS **2,678,243,328 bytes**, zero swaps. Compute exits zero and its passive
+watcher is closed. The completed mathematical comparison is not repeated for
+these text/index corrections.
+
+The old native registry and two redundant test entrypoints are removed, not
+relabelled: **three files /484 net executable lines**. The physical census is
+**543 /246,841**: 165 live /63,112; 377 claim-scoped /183,612; one historical /117.
+Self-review finds qualified ownership contraction, not whole P1-R completion
+or broader category proposer usefulness. The next bounded review targets the
+duplicated F-only/joint-F/R monomial and classification machinery inside the
+same native gauge-class owner, retaining all support strata, characters,
+orbits, refinement consumers and meaningful progress. Independent mathematics
+and complete original readers must not be merged away. No model trial, new
+profile, DB rewrite, downstream acceptance or remote publication is inferred.

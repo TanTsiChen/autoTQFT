@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **546 executable files /247,325 lines**:
-166 live-core /63,275, 379 claim-scoped /183,933 and one historical /117.
+The last qualified source has **543 executable files /246,841 lines**:
+165 live-core /63,112, 377 claim-scoped /183,612 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -69,6 +69,15 @@ unchanged runtime, committed as `679ea116`. Its worker/watcher is closed. See
 the [whole-return qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reconstruct-the-whole-direct-return-accounting-2026-09-17).
 The earlier unified archive publisher and identity-domain retirement remain
 qualified, including root-last ordering and refusal to repair completed archives.
+
+Native scalar/refinement identities now use the existing `CanonicalIdentity`
+owner's immutable, once-checked domain table. Its generic mutable registry and
+two duplicate test entrypoints are retired; both original tables, all 144 full
+identity outputs and all 18 full native refinement outputs remain unchanged.
+G0/G1 passes at `a264b0c1`, committed as `715e8705`; original low-rank/R4 reads
+also pass. This removes three files and 484 net executable lines, without a
+significant whole-refinement speedup. See the [complete native consumer
+qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-native-identity-domain-consumer-2026-09-17).
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

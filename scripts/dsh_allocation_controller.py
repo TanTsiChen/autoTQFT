@@ -24,7 +24,7 @@ import json
 from pathlib import Path
 import sys
 
-from dsh_yield_report import find_manifests, group_key, load, worker_ledger, proposal_occurrences
+from dsh_yield_report import find_manifests, group_key, load, worker_ledger, proposal_occurrences, sum_cpu_seconds
 
 CONTROLLER = "dsh-allocation-controller@v1"
 SCHEMA = "autotqft-dsh-allocation@v1"
@@ -38,7 +38,8 @@ METHOD_OF_KIND = {"deterministic_enumerator": "deterministic", "untrusted_worker
 def _empty_metrics():
     return {"runs": set(), "proposed": 0, "validated": 0, "terminal": 0, "terminal_positive": 0,
             "verifier_rejections": 0, "exact_parameter_rejections": 0, "unresolved": 0, "proposal_failures": 0,
-            "identity_ids": set(), "verifier_cpu_seconds": 0.0, "seconds_to_terminal": 0.0}
+            "identity_ids": set(), "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+            "validation_requests": 0, "seconds_to_terminal": 0.0}
 
 
 def observe(paths, program):
@@ -64,7 +65,19 @@ def observe(paths, program):
             eligible = False
             skipped.append((str(path), "missing or contradictory complete proposal accounting"))
             continue
-        validations = {v.get("candidate_record_id"): v for v in ledger.get("validations", [])}
+        rows = ledger.get("validations")
+        candidate_ids = {c["candidate_record_id"] for c in occurrences if "candidate_record_id" in c}
+        if not isinstance(rows, list) or any(
+                not isinstance(v, dict) or type(v.get("ordinal")) is not int or v["ordinal"] != i
+                or not isinstance(v.get("candidate_record_id"), str) or v["candidate_record_id"] not in candidate_ids
+                or not isinstance(v.get("outcome"), str)
+                for i, v in enumerate(rows, 1)):
+            eligible = False
+            skipped.append((str(path), "missing or contradictory validation history"))
+            continue
+        validations = {}
+        for validation in rows:
+            validations.setdefault(validation["candidate_record_id"], []).append(validation)
         for candidate in occurrences:
             method = METHOD_OF_KIND.get(candidate.get("producer_kind"))
             if method is None:
@@ -78,12 +91,24 @@ def observe(paths, program):
                 m["proposal_failures"] += 1
                 m["unresolved"] += candidate["outcome"] == "unresolved"
                 continue  # An input/read failure is a cost, not a verified terminal.
-            validation = validations.get(candidate["candidate_record_id"])
-            if validation is None:
+            history = validations.get(candidate["candidate_record_id"], [])
+            if not history:
+                continue
+            # Preserve the final recorded disposition per candidate, but pay
+            # for every request. A retry is not another terminal candidate.
+            validation = history[-1]
+            if validation["outcome"] != candidate["outcome"]:
+                eligible = False
+                skipped.append((str(path), "candidate disposition differs from its final validation"))
                 continue
             m["validated"] += 1
+            m["validation_requests"] += len(history)
+            m["verifier_cpu_seconds"] = sum_cpu_seconds([
+                m["verifier_cpu_seconds"], *(v.get("verifier_cpu_seconds") for v in history)])
+            m["validation_cpu_seconds"] = sum_cpu_seconds([
+                m["validation_cpu_seconds"],
+                *(v.get(field) for v in history for field in ("cpu_seconds", "verifier_cpu_seconds"))])
             outcome = validation.get("outcome")
-            m["verifier_cpu_seconds"] += float(validation.get("verifier_cpu_seconds") or 0.0)
             if outcome in TERMINAL_OUTCOMES:
                 m["terminal"] += 1
                 m["seconds_to_terminal"] += float(validation.get("seconds") or 0.0)
@@ -104,13 +129,17 @@ def observe(paths, program):
     rendered = {}
     for method, m in metrics.items():
         distinct = len(m["identity_ids"])
+        child_cpu, validation_cpu = m["verifier_cpu_seconds"], m["validation_cpu_seconds"]
         rendered[method] = {
             **{k: v for k, v in m.items() if k not in ("runs", "identity_ids")},
             "runs": len(m["runs"]), "distinct_identities": distinct,
             "comparison_eligible": eligible,
             "distinct_identities_per_slot": round(distinct / m["proposed"], 4) if eligible and m["proposed"] else None,
-            "verifier_cpu_per_distinct_identity": round(m["verifier_cpu_seconds"] / distinct, 3) if distinct else None,
-            "verifier_cpu_seconds": round(m["verifier_cpu_seconds"], 3),
+            "verifier_cpu_per_distinct_identity": round(child_cpu / distinct, 3) if child_cpu is not None and distinct else None,
+            "verifier_cpu_seconds": round(child_cpu, 3) if child_cpu is not None else None,
+            "validation_cpu_per_distinct_identity": round(validation_cpu / distinct, 3)
+                if validation_cpu is not None and distinct else None,
+            "validation_cpu_seconds": round(validation_cpu, 3) if validation_cpu is not None else None,
             "seconds_to_terminal": round(m["seconds_to_terminal"], 3),
         }
     return rendered, skipped
@@ -135,13 +164,13 @@ def decide(metrics, slots, floor, min_terminal):
     elif det_yield > mod_yield:
         winner, reason = "deterministic", "deterministic enumeration yields %.4f distinct verified identities per slot against %.4f" % (det_yield, mod_yield)
     else:
-        det_cpu, mod_cpu = det["verifier_cpu_per_distinct_identity"], mod["verifier_cpu_per_distinct_identity"]
+        det_cpu, mod_cpu = det.get("validation_cpu_per_distinct_identity"), mod.get("validation_cpu_per_distinct_identity")
         if det_cpu is not None and mod_cpu is not None and det_cpu != mod_cpu:
             winner = "deterministic" if det_cpu < mod_cpu else "model"
-            reason = "equal yield %.4f per slot; %s spends less verifier CPU per distinct identity (%.3f s against %.3f s)" % (
+            reason = "equal yield %.4f per slot; %s spends less complete validation CPU per distinct identity (%.3f s against %.3f s)" % (
                 det_yield, winner, min(det_cpu, mod_cpu), max(det_cpu, mod_cpu))
         else:
-            return {**calibration, "changed": False, "reason": "equal yield and no verifier-CPU tie-break; calibration split retained"}
+            return {**calibration, "changed": False, "reason": "equal yield and no complete validation-CPU tie-break; calibration split retained"}
     decision = {"deterministic_slots": floor + (discretionary if winner == "deterministic" else 0),
                 "model_slots": floor + (discretionary if winner == "model" else 0)}
     return {**decision, "changed": decision != calibration, "reason": reason}

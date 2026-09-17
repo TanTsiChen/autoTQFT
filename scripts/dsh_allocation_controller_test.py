@@ -42,7 +42,8 @@ def _write_run(root, name, program, slots, state="completed"):
         occurrences.append(candidates[-1])
         if outcome != "proposed":
             validations.append({"ordinal": len(validations) + 1, "candidate_record_id": record, "outcome": outcome, "seconds": 30.0,
-                                "verifier_cpu_seconds": cpu, "identity": {"id": identity, "domain": "SP2"} if identity else None})
+                                "cpu_seconds": 0.0, "verifier_cpu_seconds": cpu,
+                                "identity": {"id": identity, "domain": "SP2"} if identity else None})
     body["candidates"] = candidates
     body["validation_requests"] = []
     run = Path(root) / name
@@ -88,8 +89,8 @@ class DshAllocationControllerTest(unittest.TestCase):
 
     def test_floor_and_tie_break_rules(self):
         module = _load_module()
-        equal = {"deterministic": {"terminal": 4, "distinct_identities_per_slot": 0.5, "verifier_cpu_per_distinct_identity": 60.0},
-                 "model": {"terminal": 4, "distinct_identities_per_slot": 0.5, "verifier_cpu_per_distinct_identity": 90.0}}
+        equal = {"deterministic": {"terminal": 4, "distinct_identities_per_slot": 0.5, "validation_cpu_per_distinct_identity": 60.0},
+                 "model": {"terminal": 4, "distinct_identities_per_slot": 0.5, "validation_cpu_per_distinct_identity": 90.0}}
         decision = module.decide(equal, 4, 1, 4)
         self.assertEqual((decision["deterministic_slots"], decision["model_slots"], decision["changed"]), (3, 1, True))
         with self.assertRaises(ValueError):
@@ -149,6 +150,75 @@ class DshAllocationControllerTest(unittest.TestCase):
             result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
             self.assertFalse(result["changed"])
             self.assertTrue(any("incomparable" in reason for _, reason in result["evidence"]["skipped"]))
+
+    def test_retries_and_python_cpu_are_not_free_in_equal_yield_comparisons(self):
+        module = _load_module()
+        for case in ("retry", "python_cpu"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as root:
+                _write_run(root, "d", "finite-symmetry", [(DET, POS, "D%d" % i, 10.0) for i in range(4)])
+                run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+                path = run / "worker/ledger.json"
+                ledger = json.loads(path.read_text())
+                rows = []
+                for validation in ledger["validations"]:
+                    if case == "retry":
+                        rows.append({**validation, "ordinal": len(rows) + 1, "outcome": "unresolved",
+                                     "identity": None, "verifier_cpu_seconds": 100.0})
+                    rows.append({**validation, "ordinal": len(rows) + 1,
+                                 "cpu_seconds": 100.0 if case == "python_cpu" else 0.0})
+                ledger["validations"] = rows
+                original = json.dumps(ledger).encode()
+                path.write_bytes(original)
+                result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+                model = result["evidence"]["methods"]["model"]
+                self.assertEqual(result["allocation"], {"deterministic_slots": 3, "model_slots": 1})
+                self.assertEqual((model["proposed"], model["validated"], model["terminal"], model["distinct_identities"]), (4, 4, 4, 4))
+                self.assertEqual(model["validation_requests"], 8 if case == "retry" else 4)
+                self.assertEqual(model["validation_cpu_seconds"], 404.0)
+                self.assertEqual(model["verifier_cpu_seconds"], 404.0 if case == "retry" else 4.0)
+                self.assertEqual(path.read_bytes(), original)
+
+    def test_unknown_cpu_keeps_an_equal_yield_comparison_in_calibration(self):
+        module = _load_module()
+        for value in (None, -1.0, float("inf"), float("nan"), "1.0", True):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as root:
+                _write_run(root, "d", "finite-symmetry", [(DET, POS, "D%d" % i, 10.0) for i in range(4)])
+                run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+                path = run / "worker/ledger.json"
+                ledger = json.loads(path.read_text())
+                if value is None:
+                    del ledger["validations"][0]["cpu_seconds"]
+                else:
+                    ledger["validations"][0]["cpu_seconds"] = value
+                path.write_text(json.dumps(ledger))
+                result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+                self.assertFalse(result["changed"])
+                self.assertIsNone(result["evidence"]["methods"]["model"]["validation_cpu_seconds"])
+                self.assertEqual(result["evidence"]["methods"]["model"]["distinct_identities_per_slot"], 1.0)
+
+    def test_final_candidate_disposition_is_not_inflated_by_retries(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            run = _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M", 1.0)])
+            path = run / "worker/ledger.json"
+            ledger = json.loads(path.read_text())
+            ledger["validations"].append({**ledger["validations"][0], "ordinal": 2,
+                                          "outcome": "unresolved", "identity": None})
+            ledger["candidates"][0]["outcome"] = "unresolved"
+            path.write_text(json.dumps(ledger))
+            manifest = run / module.MANIFEST
+            document = json.loads(manifest.read_text())
+            document["body"]["candidates"][0]["outcome"] = "unresolved"
+            manifest.write_text(json.dumps(document))
+            result = module.build([manifest], "finite-symmetry", 4, 1, 4)
+            model = result["evidence"]["methods"]["model"]
+            self.assertEqual((model["terminal"], model["distinct_identities"], model["validation_requests"]), (0, 0, 2))
+            self.assertEqual(model["validation_cpu_seconds"], 2.0)
+            # Contradictory history is not an allocation observation.
+            ledger["validations"][1]["candidate_record_id"] = []
+            path.write_text(json.dumps(ledger))
+            result = module.build([manifest], "finite-symmetry", 4, 1, 4)
+            self.assertFalse(result["evidence"]["methods"]["model"]["comparison_eligible"])
 
 
 if __name__ == "__main__":

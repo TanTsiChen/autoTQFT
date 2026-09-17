@@ -181,7 +181,7 @@ python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
 The report groups by program, route, model, ruleset, and effort and counts
 runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
-runs, and verifier CPU per terminal positive.
+runs, and complete validation CPU per terminal positive.
 
 `candidates` counts emitted artifacts. `proposal_occurrences` additionally
 counts failed parameter/composition/read attempts recorded in the existing
@@ -191,6 +191,16 @@ do not rewrite old runs to fill missing labels. The allocation controller
 includes these recorded failures in its per-slot attempt denominator, never
 as verified terminal evidence; incomplete accounting or incomparable method
 labels preserve calibration. The policy's emitted-candidate budget is unchanged.
+
+Validation CPU includes both the worker process and its children for every
+allowed request, including failed/repeated validations. The old `verifier_cpu`
+fields remain child-process-only diagnostics; they cannot compare native and
+Python validation cost fairly on their own. Equal-yield allocation uses
+`validation_cpu_per_distinct_identity`; absent measurements provide no
+tie-break. Allocation counts each candidate's final recorded disposition once,
+whereas the report counts all requests and retained positives. Historical
+proofs are not revoked or rewritten by these accounting views. This measures
+validation CPU, not model/provider cost or whole research latency.
 
 ## 4. Run root layout
 

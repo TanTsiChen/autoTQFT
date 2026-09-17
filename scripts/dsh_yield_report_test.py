@@ -30,6 +30,9 @@ def _manifest(program, model, effort, validations, candidates, cpu, state="compl
     body["dsh"]["model"] = model
     body["dsh"]["reasoning_effort"] = effort
     body["validation_requests"] = validations
+    allowed = [request for request in validations if request["policy_decision"] == "allow"]
+    for request in allowed:
+        request["cpu_seconds"] += cpu / len(allowed)
     body["candidates"] = candidates
     body["terminal"]["state"] = state
     body["terminal"]["verifier_cpu_seconds"] = cpu
@@ -81,6 +84,8 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(fs["distinct_identities"], 1)
         self.assertEqual(fs["verifier_cpu_seconds"], 63.0)
         self.assertEqual(fs["verifier_cpu_per_terminal_positive"], 31.5)
+        self.assertEqual(fs["validation_cpu_seconds"], 66.0)
+        self.assertEqual(fs["validation_cpu_per_terminal_positive"], 33.0)
         self.assertEqual(fs["reasoning_effort"], "high")
         other = by_key[("finite-symmetry", "other")]
         self.assertEqual(other["terminal_positive"], 0)
@@ -123,6 +128,25 @@ class DshYieldReportTest(unittest.TestCase):
             for broken in (None, {}, {"candidates": []}, {"candidates": [first, first]},
                            {"candidates": [dict(first, outcome="verifier_positive_identity_terminal"), *ledger["candidates"][1:]]}):
                 self.assertIsNone(module.proposal_occurrences(json.loads(manifest.read_bytes())["body"], broken))
+
+    def test_all_allowed_request_cpu_includes_retries_and_preserves_missing_measurements(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            manifest = Path(root) / module.MANIFEST
+            requests = [_validation(1, "unresolved"), _validation(2, module.TERMINAL_POSITIVE),
+                        _validation(3, "budget_exhausted", "deny")]
+            requests[1]["candidate_record_id"] = requests[0]["candidate_record_id"]
+            document = _manifest("finite-symmetry", "gpt-x", "high", requests,
+                                 [_candidate(1, module.TERMINAL_POSITIVE)], 20.0)
+            manifest.write_text(json.dumps(document))
+            row = module.report([manifest])[0]
+            self.assertEqual((row["validation_requests"], row["validation_denials"], row["terminal_positive"]), (2, 1, 1))
+            self.assertEqual(row["validation_cpu_seconds"], 22.0)
+            del document["body"]["validation_requests"][0]["cpu_seconds"]
+            manifest.write_text(json.dumps(document))
+            original = manifest.read_bytes()
+            self.assertIsNone(module.report([manifest])[0]["validation_cpu_seconds"])
+            self.assertEqual(manifest.read_bytes(), original)
 
 
 if __name__ == "__main__":

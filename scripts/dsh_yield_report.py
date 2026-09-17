@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -60,6 +61,19 @@ def worker_ledger(run_dir):
     except (OSError, ValueError):
         return None
     return ledger if isinstance(ledger, dict) else None
+
+
+def sum_cpu_seconds(values):
+    """Missing/invalid operational CPU measurements are unknown, not zero."""
+    values = tuple(values)
+    try:
+        if any(type(value) not in (int, float) or value < 0 or not math.isfinite(value)
+               for value in values):
+            return None
+        total = sum(values)
+        return total if math.isfinite(total) else None
+    except OverflowError:
+        return None
 
 
 def proposal_occurrences(body, ledger):
@@ -148,7 +162,8 @@ def report(paths):
             "deterministic_occurrences": 0, "model_occurrences": 0, "unattributed_occurrences": 0,
             "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
-            "verifier_cpu_seconds": 0.0, "wall_seconds": 0.0, "run_records": [],
+            "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+            "wall_seconds": 0.0, "run_records": [],
         })
         group["runs"] += 1
         group["completed_runs"] += 1 if body["terminal"]["state"] == "completed" else 0
@@ -169,6 +184,10 @@ def report(paths):
                 group["validation_denials"] += 1
                 continue
             group["validation_requests"] += 1
+            # The host already sums worker-process and child-process CPU in
+            # each allowed request. Retries are separate costs, not new slots.
+            group["validation_cpu_seconds"] = sum_cpu_seconds((
+                group["validation_cpu_seconds"], request.get("cpu_seconds")))
             if request["outcome"] == TERMINAL_POSITIVE:
                 group["terminal_positive"] += 1
             elif request["outcome"] == "verifier_rejection":
@@ -186,12 +205,16 @@ def report(paths):
             for field in ("proposal_occurrences", "proposal_failures", "deterministic_occurrences", "model_occurrences", "unattributed_occurrences"):
                 group[field] = None
         positives = group["terminal_positive"]
+        validation_cpu = group["validation_cpu_seconds"]
         rows.append({
             **{k: v for k, v in group.items() if k != "identity_ids"},
             "distinct_identities": len(group["identity_ids"]),
             "verifier_cpu_seconds": round(group["verifier_cpu_seconds"], 3),
+            "validation_cpu_seconds": round(validation_cpu, 3) if validation_cpu is not None else None,
             "wall_seconds": round(group["wall_seconds"], 1),
             "verifier_cpu_per_terminal_positive": round(group["verifier_cpu_seconds"] / positives, 3) if positives else None,
+            "validation_cpu_per_terminal_positive": round(validation_cpu / positives, 3)
+                if validation_cpu is not None and positives else None,
         })
     return rows
 
@@ -201,13 +224,14 @@ def render(rows):
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
                "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
-               "verifier_cpu_seconds", "verifier_cpu_per_terminal_positive"]
+               "validation_cpu_seconds", "validation_cpu_per_terminal_positive"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
     lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     lines.append("Candidates have emitted artifacts; proposal occurrences also include recorded parameter/read failures. Missing or contradictory worker accounting is unknown, not zero; absent historical method labels remain unattributed.")
+    lines.append("Validation CPU includes worker and child processes for every allowed request, including retries and nonresults. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
     return "\n".join(lines)
 
 

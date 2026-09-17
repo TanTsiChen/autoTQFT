@@ -977,6 +977,12 @@ only actual verified terminal outcomes satisfy its evidence threshold.
 Incomplete attribution/accounting or mixed run-method labels retain the
 calibration split. This does not change the host's emitted-candidate budget
 or remint historical manifests.
+`validation_cpu_seconds` counts worker plus child CPU for every allowed
+validation, including retries and nonresults. It supplies the allocation
+tie-break at equal yield; missing measurements keep that comparison in
+calibration. `verifier_cpu_seconds` remains the child-process-only diagnostic.
+Allocation uses each candidate's final recorded disposition once, while the
+yield report counts all requests. Neither view rewrites prior retained proofs.
 
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the

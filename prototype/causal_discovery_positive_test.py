@@ -86,7 +86,7 @@ def main():
                    for row in verifications)
         assert all(
             row["receipt"]["body"]["verification_route_profile"] ==
-                "shared-process-local-batch-exact-scalar-closed-object@v1"
+                "exact-scalar-closed-object@v1"
             and row["receipt"]["body"]["solver_invoked"] is False
             for row in summary["verification_rows"])
         assert all(getattr(attempt, field) is False for field in (
@@ -125,7 +125,7 @@ def main():
 
     print(
         "causal_discovery_positive_test: direct source-blind completion of both "
-        "Vec(Z2) F presentations, full one-process verification, ordered complete "
+        "Vec(Z2) F presentations, full qualified Python verification, ordered complete "
         "recording and no-algebra physical reopening PASS; no braiding, census, "
         "independence, identity or novelty claim")
 

@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **553 executable files /249,208 lines**:
-165 live-core /62,919, 387 claim-scoped /186,172 and one historical /117.
+The last qualified source has **553 executable files /249,210 lines**:
+165 live-core /62,917, 387 claim-scoped /186,176 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -47,8 +47,13 @@ rank-nine batch remains faster. Selected pointed
 rank ≤9 inputs with nonzero 24th-root coordinates also use Python. Complete
 equations, support strata, integer-kernel checks, native fallback and independent
 C6/C7 mathematics remain. Parent-bound R-only batches check every parent
-coordinate without replaying the completed C4 proof. Persistent native protocols
-remain distinct. This is not whole-project Julia removal.
+coordinate without replaying the completed C4 proof. The ordinary
+first-braided-positive search uses that automatic selection, without forcing
+a native verifier campaign. Seven complete low-rank inputs preserve all
+returned F/opened R batches and selected SP2 kernels; aggregate whole cost is
+257.177 /178.340 seconds in the paired observation. Native fallback is not
+uniformly faster. Explicit persistent native protocols remain distinct.
+This is not whole-project Julia removal.
 
 Current local/API proposal transport and the named `symmetry` program reach
 the existing A1/SO(5)₂ owners without fixed S1 prompt/response/hash machinery.

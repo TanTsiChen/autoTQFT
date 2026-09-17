@@ -1901,6 +1901,8 @@ def find_braided_positive(
     Return process-local handles and verifications, not another result schema.
     The selected pair is (proved F parent, proved complete N/F/R child). Archive
     reopening, identity and downstream export remain their existing operations.
+    Ordinary batch verification selects its qualified Python domain or native
+    fallback; this search does not require a native verification campaign.
     """
     if not isinstance(base_directory, str) or not base_directory:
         raise CausalCategoryAttemptRejected("braided search output is absent")
@@ -1914,16 +1916,13 @@ def find_braided_positive(
     result = {"fusion_attempt": None, "fusion_verifications": (),
               "braiding_attempts": [], "selected": None}
     with PROPOSAL_CAMPAIGN.CausalProposalCampaignSession(
-            session_nonce=attempt_nonce, environment=environment) as proposer, \
-            LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
-                environment=environment) as verifier:
+            session_nonce=attempt_nonce, environment=environment) as proposer:
         fusion = supervise_scalar_fusion(
             n_reference, n_raw, base_directory=base,
             attempt_nonce=attempt_nonce + "-fusion",
             invocation_ordinal=proposer.next_request_ordinal,
             environment=environment, proposal_session=proposer)
-        parents = tuple(fusion.verify_many(
-            environment=environment, verifier_session=verifier))
+        parents = tuple(fusion.verify_many(environment=environment))
         result.update(fusion_attempt=fusion, fusion_verifications=parents)
         for ordinal, parent in enumerate(parents, 1):
             if parent.receipt["body"]["outcome"] != "PROVED":
@@ -1934,8 +1933,7 @@ def find_braided_positive(
                 invocation_ordinal=proposer.next_request_ordinal,
                 environment=environment, proposal_session=proposer)
             children = tuple(braided.verify_many(
-                parent_verification=parent, environment=environment,
-                verifier_session=verifier))
+                parent_verification=parent, environment=environment))
             result["braiding_attempts"].append({
                 "parent_verification_ordinal": ordinal,
                 "attempt": braided, "verifications": children})

@@ -247,7 +247,7 @@ def check_braided_search():
             for call in [f.call_args, *r.call_args_list]:
                 assert not forbidden.intersection(call.kwargs['environment'])
             assert proposer.return_value.__exit__.call_count == 1
-            assert verifier.return_value.__exit__.call_count == 1
+            verifier.assert_not_called()
             # No returned F witnesses is not an empty-locus theorem.
             fusion.verify_many.return_value = ()
             r.reset_mock()
@@ -260,7 +260,7 @@ def check_braided_search():
                    (ATTEMPT.CausalCategoryAttemptNonterminal,))
             assert failure.scientific_verdict is None
             assert proposer.return_value.__exit__.call_count == 3
-            assert verifier.return_value.__exit__.call_count == 3
+            verifier.assert_not_called()
 
         if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):
             return
@@ -270,7 +270,11 @@ def check_braided_search():
             assert not forbidden.intersection(kwargs['environment'])
             launches.append(True)
             return original(*args, **kwargs)
-        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, '_launch_worker', side_effect=launch):
+        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, '_launch_worker', side_effect=launch), \
+                patch.object(ATTEMPT.LOCAL_CAMPAIGN, '_launch_worker',
+                             side_effect=AssertionError('selected Python search started a verifier worker')), \
+                patch.object(ATTEMPT.LOCAL_BATCH, '_launch_kernel_process',
+                             side_effect=AssertionError('selected Python search started a native batch')):
             result = search('real')
         assert len(launches) == 1
         parent, child = result['selected']

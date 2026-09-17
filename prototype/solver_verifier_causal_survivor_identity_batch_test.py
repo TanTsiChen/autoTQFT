@@ -81,8 +81,8 @@ def check_transport():
 
     # A genuine unselected coefficient field shares one process; selected
     # inputs keep their Python route, and every repeated occurrence is returned.
-    outside = CI.canonical_bytes(A1.generate_primary(2)["spec"])
-    reference = REFERENCE.build("identity-batch-a1-level-two", "spec@v3", outside)
+    outside = CI.canonical_bytes(A1.generate_primary(3)["spec"])
+    reference = REFERENCE.build("identity-batch-a1-level-three", "spec@v3", outside)
     assert OBJECT.execute_closed_presentation(reference, outside, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
     assert SCALAR._python_kernel(CI.loads_exact_json(outside.decode())) is None
     expected = SCALAR.compute_complete_scalar_braided_identity_kernel(outside)

@@ -1775,3 +1775,58 @@ absence of semantic duplication nor authorizes deletion of independent math.
 The next concrete cost question is the ordinary complete braided search's
 forced native verification, despite the existing qualified Python selector.
 No new model run, open R4 restart, data rewrite or receiving acceptance follows.
+
+## Automatic verification in the complete first-positive consumer
+
+Baseline `8d9784ee`; work `WORK/theory-positive-verifier-selection-MGZL0vIy`,
+frozen candidate `after-02`. The ordinary complete braided-positive search
+keeps its persistent proposal process but now uses the existing batch
+verifier's qualified Python/native selection. It no longer forces a separate
+native verifier campaign. Explicit persistent-verification callers, native
+fallback, full sibling verification and exact F-to-R joins remain unchanged.
+
+All seven existing rank-one through rank-three canonical N inputs retain
+identical complete N/F/R tables, exact verifier kernels, stage dispositions,
+origins, opened-parent ordinals, selected proposals and full selected SP2
+kernels. The 18 opened batches contain 38 returned rows, not just the selected
+positives. Their seven full comparison documents total 182,760 bytes; the
+10,192-byte input denominator also agrees. Completed attempt summaries reopen
+with subprocess launch forbidden.
+
+| Input | Complete search and identity before /after, seconds |
+| --- | ---: |
+| R1_001 | 28.420 /15.068 |
+| R2_001 | 32.158 /17.075 |
+| R2_002 | 41.533 /43.716 |
+| R3_001 | 36.178 /20.755 |
+| R3_002 | 36.162 /19.063 |
+| R3_003 | 46.185 /44.406 |
+| R3_004 | 36.540 /18.257 |
+
+Aggregate complete-path time is **257.177 /178.340 seconds**. Process wall
+time is 258.17 /179.37 seconds, RSS 2,422,767,616 /2,485,878,784 bytes, zero
+swaps. These are single paired observations with partial concurrent work, not
+a statistical benchmark or a uniform improvement of native fallback.
+
+Full causal controls pass in **56.62 seconds**, standalone positive discovery
+in **14.71**, complete identity-batch transport/archive controls in **94.78**,
+and explicit persistent-verification controls in **48.15**. The latter still
+exercise the existing native session. Two stale test expectations are corrected:
+ordinary selected verification has its actual Python route, and A1 level three,
+not the now-qualified level two, is the genuine native-field fallback control.
+All 266 low-rank and 15,974 R4 original files and sixteen full projections
+reopen unchanged in **25.66 seconds**.
+
+G0/G1 passes in **296.52 seconds**, RSS **2,679,275,520 bytes**, zero swaps.
+All four changed executable files match the qualified snapshot. The first
+candidate snapshot failed before science because the external copy harness
+retained a diff header; a fresh corrected snapshot was compared before launch.
+The producing source and completed data were not hot-patched. All workers and
+passive watchers are closed.
+
+Net change is **two additional executable lines**, no files: **553 /249,210**
+(165 live /62,917; 387 claim-scoped /186,176; one historical /117). This is
+a measured execution cutover, not physical P1-R closure, new categories, model
+usefulness or consumer-owner acceptance. The next whole-consumer contraction
+targets the obsolete short-spine producer and the remaining refinement
+dependency on its wrappers, preserving actual identity and refinement math.

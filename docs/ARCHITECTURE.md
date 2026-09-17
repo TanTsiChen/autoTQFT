@@ -690,6 +690,11 @@ outputs with their distinct premises and complete witness/accounting closure.
 The causal executor uses that checked result before archive publication;
 historical readers independently reconstruct their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
+Normal-return reading reconstructs both complete v1 and v2 projections from
+the original producer bytes, including counts, certificates and every origin.
+The direct scalar/A1 row-count convention is local to those routes; it does
+not constrain generic solvers' internal candidate counts. Reconstructed v2
+evidence also owns its certificate list, not the caller's declaration.
 Within one identity batch, the causal-attempt owner opens every distinct
 physical archive completely once, then checks every occurrence against that
 state. Repeated occurrences remain separate identity outputs; terminal,

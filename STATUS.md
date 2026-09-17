@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **546 executable files /247,341 lines**:
-166 live-core /63,275, 379 claim-scoped /183,949 and one historical /117.
+The last qualified source has **546 executable files /247,328 lines**:
+166 live-core /63,275, 379 claim-scoped /183,936 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -59,14 +59,16 @@ This is re-verification, not another enumeration or a universal speedup. The
 The completed [batch qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-fusion-parent-reuse-in-the-complete-batch-classifier-2026-09-17)
 also preserves original low-rank/R4 reads and full error/progress controls.
 
-P1-R consolidates new/idempotent archive publication without changing root-last
-ordering, exact collision evidence or refusal to repair a completed archive.
-It removes 29 lines; the batch kernel and controls add 93, so this pair of
-units grows executable source by 64 lines and removes no files. The earlier
-663-line identity-domain retirement remains qualified, but neither that cut
-nor this performance result closes substantial whole-repository contraction.
-Combined G0/G1 passes on `6e261424`; both workers/watchers are closed. See the
-[publication qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-new-and-idempotent-archive-publication-flow-2026-09-17).
+The normal-return reader now reconstructs the entire direct v1/v2 accounting.
+It rejects consistently reminted counts that disagree with the original
+producer return, while preserving valid archive bytes and all original reads.
+The generic solver count convention is unchanged. This qualified correction
+removes 13 net lines, no files; it is not material whole-repository contraction.
+G0/G1 passes on `7ab4b4e5`; two final declaration controls also pass on the
+unchanged runtime, committed as `679ea116`. Its worker/watcher is closed. See
+the [whole-return qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reconstruct-the-whole-direct-return-accounting-2026-09-17).
+The earlier unified archive publisher and identity-domain retirement remain
+qualified, including root-last ordering and refusal to repair completed archives.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
 domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets

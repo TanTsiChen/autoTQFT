@@ -2452,3 +2452,48 @@ numerical/research deliveries do not establish acceptance of the still-separate
 S4 entry `12fdca6a`, ordinary-S4 group/modules `235e29df` or shared-pagination
 `4f2aa553` theory increments. No other
 worktree, remote branch, product state or original data is changed here.
+
+## Reconstruct the whole direct-return accounting (2026-09-17)
+
+Baseline `bd6fe585`; candidate `7ab4b4e5`; work
+`WORK/theory-whole-return-accounting-7rXViPVT`. The baseline accepts a v1
+batch claiming ten raw candidates for a direct return with three complete
+rows, even after its identity and retained bytes are consistently rebuilt.
+This is an accounting defect, not evidence of ten categories or a failed
+pentagon proof. These direct routes define that legacy count as complete
+rows; generic solver contracts still permit other internal candidate counts.
+
+The reader now reconstructs the entire v1 bundle from the full producer
+replay. The v2 projection takes its certificates from reconstructed evidence,
+so duplicate manual declarations and checks can be removed without dropping
+certificate, frontier, topology or constructor-parameter restrictions. No new
+schema, source lock, mathematical profile or persisted proof cache is added.
+
+Four complete valid synthetic F/R/A1 archive cases preserve every file and selection
+byte. Eight self-consistently generated bad-accounting archives, accepted and
+reopened by the old source, are rejected by the new fresh reader; all original
+files remain unchanged. Seven complete publication/selection repetitions
+preserve 15 files /53,938 bytes and 11,633 selection bytes each. Every
+operation and fresh read still performs one graph check and one whole return
+reconstruction. Median costs are 0.034520/0.034931 seconds, not a speedup.
+
+All five actual native return routes pass in 62.89 seconds, one-shot causal
+controls in 57.84 and persistent controls in 48.04. Original low-rank/R4
+reading passes in 24.37 seconds: 266 and 15,974 files remain unchanged,
+with all sixteen complete projections /1,827,168 bytes preserved. The closed
+ten-ring denominator and full F/R classification are neither re-enumerated nor widened.
+
+G0/G1 passes in 308.41 seconds, peak RSS 2,744,614,912 bytes, zero swaps.
+The runtime matches the frozen source. A final four-line test-only extension
+adds forged certificate-list and resume-frontier controls; the whole focused
+suite passes again. Code is committed as `679ea116`. The worker exits zero
+and its passive watcher is closed. No other worktree or remote is changed.
+
+Net contraction is **13 executable lines**, no files: **546 /247,328**
+(166 live /63,275; 379 claim-scoped /183,936; one historical /117).
+Self-review finds a real correctness repair, but no material P1-R retirement
+or broader proposer result. The remaining complete scalar execution consumer
+must still be reviewed as a unit, preserving generic completion, full
+coverage/quotient, exact F-to-R binding and original reads. A smaller count
+alone cannot justify deleting its distinct scientific obligations; conversely,
+historical readers do not automatically justify keeping obsolete producers.

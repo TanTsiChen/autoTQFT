@@ -48,6 +48,15 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
+Optional research tools must preserve existing scientific paths. Review actual
+tool and skill exposure, defaults and callers: a module's representation limits,
+experimental qualification and execution budget apply to that module, not to
+candidate admissibility elsewhere. An unsupported optional calculation must
+leave other applicable research paths available. Human-operation instructions
+and approvals stay in that interface; autonomous scientific roles must not
+inherit them through shared skill discovery. Test the relevant existing paths
+with the new capability unavailable, as well as testing the new capability.
+
 ### Name proposal roles explicitly
 
 Use the full names **category proposer** and **lattice proposer** whenever

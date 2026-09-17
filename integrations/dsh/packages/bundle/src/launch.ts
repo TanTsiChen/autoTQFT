@@ -199,16 +199,16 @@ function installProfile(dsh: string, profile: string, packages: string[], env: N
   return profileDir
 }
 
-function copySkills(checkout: string, dshHome: string, program: string): void {
+export function copySkills(checkout: string, dshHome: string, program: string): void {
   // Program skills live in the repository's .agents/skills; the scratch
   // workspace cannot see them. Copy only the selected role; category free
-  // exploration retains its category skills and never gains lattice context.
+  // exploration retains its category skills, not realization or operator instructions.
   const skillsSource = resolve(checkout, '.agents', 'skills')
   const skillsTarget = join(dshHome, 'skills')
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
     const selected = program === 'free-exploration'
-      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check'].includes(entry.name)
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check', 'program-operator'].includes(entry.name)
       : entry.name === `program-${program}`
     if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }

@@ -73,3 +73,44 @@ prerequisite.
 Local qualification logs and actual-data receiving receipts are retained under
 `WORK/remote-pr-closeout-2mGwdpmJ`; credentials and machine configuration are
 not publication artifacts.
+
+## Follow-up: optional capabilities must not narrow existing paths
+
+A post-merge review of main `cd85b398` found an instruction-exposure defect
+missed by the receiving tests above. The operator's tools were correctly
+isolated, but the launcher's free-exploration skill-copy rule excluded only
+the four realization roles. It also copied `program-operator`, exposing
+human-approval instructions and unavailable operator-tool descriptions to
+the category role. This establishes unintended context exposure, not an
+observed model stall or measured scientific search bias.
+
+The repair excludes that skill from category free exploration. The regression
+calls the actual skill-copy function and compares its mounted skills with the
+category registry, retaining existing category skills and method-development.
+It fails on the previous rule specifically because `program-operator` appears
+and passes after the repair. Dedicated operator, lattice, numerical, comparison,
+check, method-development and symmetry sessions still receive only their own
+skill. The TypeScript build and all 33 selected host tests pass.
+
+Additional bounded receiving controls make operator construction and generated
+method execution/reconciliation fail if called, and set the generated
+presentation's rank ceiling to zero. The existing finite-symmetry path still
+reaches complete verification, identity and retention. Eight existing controls
+also pass, covering nonpointed proposal access, legacy free exploration,
+lattice revisions, optional-calculation nonresults, initial and continuing
+numerical research, mechanism-failure routing and blind numerical inputs.
+These include small actual dense solves and controlled role responses, not
+a new model-driven E2E episode. The first local harness invocation selected
+handoff tests from the wrong test class; the corrected invocation passes.
+
+Against the pre-PR46 baseline, the five existing free-exploration programs keep
+their advertised interfaces and the default proposal-slot ceiling remains 16;
+method-development is the sole additional program. Its limits and operational
+reuse qualification are not prerequisites for the existing category paths or
+the lattice research loop. These checks do not prove absence of model-choice
+bias from the enlarged category tool set. Future capability evaluation must
+retain that distinction rather than infer neutrality from passing unit tests.
+
+The repair and controls are local follow-up work; this section does not claim
+their remote publication. Evidence remains under the receiving work root in
+`role-isolation-*` logs and receipts.

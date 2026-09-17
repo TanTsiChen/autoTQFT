@@ -2793,3 +2793,65 @@ and no files removed. Census: 543 /246,716 (165 live /63,123;
 377 claim-scoped /183,476; one historical /117). This is a complete duplicate
 replay retirement, not whole P1-R closure, new model usefulness, new category
 coverage, downstream acceptance or publication.
+
+## Complete optional-engine retirement — 2026-09-17
+
+The clean local baseline receives remote `9b0ded9c` at `2eedae88`. Only
+`scripts/dashboard.py` arrives: five run manifests, seven execution-directive
+tasks and static-page rendering pass. The existing coverage view remains RED
+(343 leaks, 5,855 deferred), not a new coverage or release result. No remote
+write occurs and no other owner's worktree is changed.
+
+Work `theory-msolve-retirement-oNWVhbup` freezes that baseline and candidate
+`88f7d200`; the accepted code is `4f1dc470`. The optional msolve subprocess,
+rational-parametrization parser, two polynomial renderers, Solve branch and
+environment check retire together. Current causal, scalar C8 and matrix-pair
+source captures omit that implementation. The generic Singular completion,
+all exact Presolve/Witness mathematics, independent verification and recorded
+artifact readers remain. Explicit unsupported engine selections now return
+UNRESOLVED before algebra rather than silently using another engine.
+
+This is not deletion by age or an engine-performance conclusion. Historical
+ledger events 72/81 record actual complete low-rank msolve successes. Those
+scientific results remain valid at their producing source. The older 8-GB
+resource failures do not establish inferiority under the current 32-GB policy.
+The current binary also fails its native-loader check, so no new msolve speed
+comparison is claimed. Static/dynamic/capture review finds no independent
+verifier, unique maintained completeness proposition or qualified best current
+whole-workload route supplied only by this experiment. A future alternate
+engine needs the same complete normalized mathematical input and a concrete
+consumer; the retired source remains recoverable from Git.
+
+The complete four-ring rank-three comparison starts from the released N
+inputs, not external F/R data. Both sources construct and verify all sixteen
+N/F and thirty-one N/F/R presentations, replay every F/R coverage certificate
+(including six empty R-parent domains), and compute all F/joint quotients.
+The reported partitions contain eleven F and twenty F/R classes. The full
+122,654-byte output agrees after replacing only the qualification-root path.
+It takes 48.03/47.86 seconds, with peak RSS 3,029,860,352/3,003,334,656 bytes.
+This is complete preservation evidence, not a measured speedup, new category
+discovery or newly released classification.
+
+| Candidate consumer | Complete result / seconds |
+| --- | --- |
+| C4, including unsupported-engine and all prior adverse controls | PASS /61.11 |
+| Positive completeness, count/strata/atlas and negative controls | PASS /41.31 |
+| Actual persistent and one-shot causal source captures | PASS /104.29 |
+| Scalar F main-slice /full-atlas C8 captures | PASS /46.93 /141.27 |
+| Scalar R coverage /actual empty-R causal chain | PASS /23.63 /81.24 |
+| Original low-rank/R4 readers and complete ten-ring join | PASS /26.53 |
+| G0/G1, including actual matrix-pair source capture | PASS /324.79 |
+
+All sixteen historical cohort projections agree; all 266 low-rank and 15,974
+R4 original files remain unchanged. G0/G1 peaks at 2,790,932,480 bytes with
+zero swaps. Changed source matches the frozen candidate, the complete driver
+ends with `COMPLETE_OPTIONAL_ENGINE_RETIREMENT_ALL_PASS`, and its computation
+and sole watcher are closed. No packages, local authentication or saved DB
+bytes are changed.
+
+The retirement removes one executable file and 329 net executable lines.
+After the incoming dashboard's 94-line addition, census is 542 /246,481
+(165 live /63,171; 376 claim-scoped /183,193; one historical /117).
+Whole P1-R remains far from its ceiling; broader model usefulness and pending
+receiving remain open. The accompanying current-state prose contraction
+removes chronological duplication, not scientific evidence or source lines.

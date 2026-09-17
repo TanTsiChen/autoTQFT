@@ -91,7 +91,7 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
             'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=()):
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=(), observer=None):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
@@ -107,7 +107,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                   'solver_options': options, 'state_count': 1}
         try:
             from autotqft.realization import mps
-            estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to,
+            estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to, observer=observer,
                 **{k: v for k, v in options.items() if k != 'seed'})
             result['resource_estimate'] = estimate
             if estimate['estimated_peak_bytes'] > memory:
@@ -288,7 +288,7 @@ def encoded(value):
 
 def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
-    phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
+    phases = {"operator_compile_start", "operator_compile_terms", "operator_compile_return", "operator_compile_failure",
               "hermiticity_gram_start", "hermiticity_gram_pairs", "hermiticity_gram_return",
               "reality_gram_start", "reality_gram_pairs", "reality_gram_return",
               "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure", "eigensolve_failure",
@@ -312,6 +312,8 @@ def progress_event(event):
               "chern_link_start", "chern_link_return", "chern_link_failure",
               "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure",
               'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
+              'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
+              'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
               'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
@@ -333,7 +335,8 @@ def progress_event(event):
                  "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
-                 'byte_count', 'maximum_bond')
+                 'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
+                 'occupied_grid_entries', 'allocation_bytes')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -1197,7 +1200,7 @@ def _plan_instance(params, session):
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"),
             sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0),
-            initial=initial, orthogonal_to=constraints))
+            initial=initial, orthogonal_to=constraints, observer=lambda event: numerical_progress(key, event)))
         # The unreduced dimension was checked before expensive compilation.
         # Only an explicit sector changes the dimension to check here.
         if not dmrg and 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':

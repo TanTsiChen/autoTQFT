@@ -1042,6 +1042,15 @@ energy/correlation/entropy goals while retaining ground-state uncertainty.
 All original evidence remains unchanged and final G0/G1 passes. This is
 scoped decision qualification, not causal learning or universal convergence.
 
+The [MPO compilation repair](docs/reports/numerical-mpo-compilation-2026-09-17.md)
+addresses the actual full-chain 18-factor, six-state input through general exact
+operator reuse, native multi-coupling construction and corrected block costs.
+Both original boundary requests now pass their 8 GiB preflight; the unchanged
+periodic pilot completes through C and reopens with its convergence uncertainty.
+Independent full-column checks, 192 native/public controls and original-refusal
+receiving pass. The original evidence remains unchanged. Compact compilation
+does not establish a phase or a minimum MPO bond; full-chain receiving is separate.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

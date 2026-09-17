@@ -158,7 +158,7 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
     from tenpy.models.lattice import TrivialLattice
     from tenpy.models.model import MPOModel
     from tenpy.networks.mpo import MPOGraph
-    from tenpy.networks.terms import TermList
+    from tenpy.networks.terms import OnsiteTerms, MultiCouplingTerms
 
     start = time.monotonic()
     _emit(observer, 'mpo_compile_start')
@@ -169,7 +169,14 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
         products.charge_invariance = evidence
         products.scalar_offset = 0.0
         terms, strengths = [], []
-        for j, (coefficient, factors) in enumerate(_neutral_products(products, sites)):
+        # The exact-factor compiler and charge splitter already share equal
+        # local matrices. Keep that identity in the native names: MPOGraph
+        # merges shared operator prefixes/suffixes by name, not matrix value.
+        # Retain the arrays as well so their ids cannot be recycled.
+        operators = [{} for _ in sites]
+        stage = time.monotonic()
+        _emit(observer, 'mpo_terms_start', total=len(products.terms))
+        for coefficient, factors in _neutral_products(products, sites):
             if remove_scalar_offset and not factors:
                 products.scalar_offset += float(np.real(coefficient))
                 coefficient -= np.real(coefficient)
@@ -177,8 +184,11 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
                     continue
             term = []
             for matrix, i in factors:
-                name = f'product{j}'
-                sites[i].add_op(name, matrix, need_JW=False)
+                if id(matrix) not in operators[i]:
+                    name = f'product{len(operators[i])}'
+                    sites[i].add_op(name, matrix, need_JW=False)
+                    operators[i][id(matrix)] = (matrix, name)
+                name = operators[i][id(matrix)][1]
                 term.append((name, i))
             terms.append(term or [('Id', 0)])
             strengths.append(coefficient)
@@ -204,21 +214,53 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
         # Keep the exact zero Hamiltonian representable as well.
         if not terms:
             terms, strengths = [[('Id', 0)]], [0.0]
-        graph = MPOGraph.from_term_list(TermList(terms, np.asarray(strengths, dtype=products.dtype)),
-                                       sites, 'finite', unit_cell_width=len(sites))
+        operator_count = sum(len(names) for names in operators)
+        _emit(observer, 'mpo_terms_return', tensor_terms=len(terms), local_operators=operator_count,
+              elapsed_seconds=time.monotonic()-stage)
+        stage = time.monotonic()
+        _emit(observer, 'mpo_graph_start', tensor_terms=len(terms), local_operators=operator_count)
+        onsite, couplings = OnsiteTerms(len(sites)), MultiCouplingTerms(len(sites))
+        for term, strength in zip(terms, np.asarray(strengths, dtype=products.dtype)):
+            if len(term) == 1:
+                name, i = term[0]
+                onsite.add_onsite_term(strength, i, name)
+            else:
+                # Products are already site-sorted and include the physical
+                # JW strings. Split at the middle *operator*: the chain's
+                # spatial midpoint can put almost all factors on one side of
+                # a long boundary-crossing interaction and inflate its graph.
+                couplings.add_multi_coupling_term(strength, [i for _, i in term],
+                    [name for name, _ in term], switchLR='middle_op')
+        graph = MPOGraph.from_terms((onsite, couplings), sites, 'finite', unit_cell_width=len(sites))
         # Graph dimensions are known before constructing the dense local grids.
         # There is no full physical Hilbert-space allocation here.
         bonds = [len(states) for states in graph.states]
         grids = sum(bonds[i]*bonds[i+1] for i in range(len(sites)))
-        entries = sum(bonds[i]*bonds[i+1]*d*d for i, d in enumerate(products.dimensions))
+        # Native MPOGraph uses unbunched virtual legs. grid_outer allocates
+        # blocks only for occupied graph cells, while the Python grids still
+        # contain every slot. Include local charge-block metadata and copies;
+        # a dense virtual-by-physical tensor is not built at this stage.
+        occupied = [sum(len(right) for right in layer.values()) for layer in graph.graph]
+        tensor_workspace = sum(count*(3*products.dtype.itemsize*d*d + 1024*len(site.leg.charges)**2)
+            for count, d, site in zip(occupied, products.dimensions, sites))
         products.compiler_storage_bytes = (getattr(products, 'charge_component_bytes', 0) +
             2048*(1+len(products.exact_terms)+sum(m.rows*m.cols for key in products.exact_terms for _, m in key)) +
             sum(_tensor_bytes(site.get_op(name)) for site in sites for name in site.opnames))
         products.mpo_compile_peak_bytes = max(products.compilation_peak[0]+RUNTIME_ALLOWANCE_BYTES-128*2**20,
-            RUNTIME_ALLOWANCE_BYTES + products.compiler_storage_bytes + 64*grids + 3*products.dtype.itemsize*entries)
+            RUNTIME_ALLOWANCE_BYTES + products.compiler_storage_bytes + 64*grids + tensor_workspace)
+        _emit(observer, 'mpo_graph_return', tensor_terms=len(terms), local_operators=operator_count,
+              maximum_bond=max(bonds), grid_entries=grids, occupied_grid_entries=sum(occupied),
+              estimated_peak_bytes=products.mpo_compile_peak_bytes,
+              allocation_bytes=memory_bytes, elapsed_seconds=time.monotonic()-stage)
         if products.mpo_compile_peak_bytes > memory_bytes:
-            raise ReferenceUnavailable('MPO construction estimate exceeds the compiler allocation.')
+            raise ReferenceUnavailable(f'MPO construction estimates {products.mpo_compile_peak_bytes} bytes, '
+                f'exceeding the {memory_bytes}-byte compiler allocation '
+                f'({len(terms)} tensor terms, {operator_count} site-local operators, '
+                f'maximum graph bond {max(bonds)}, {sum(occupied)}/{grids} occupied local grid entries).')
+        _emit(observer, 'mpo_build_start', maximum_bond=max(bonds), estimated_peak_bytes=products.mpo_compile_peak_bytes)
+        stage = time.monotonic()
         mpo = graph.build_MPO()
+        _emit(observer, 'mpo_build_return', maximum_bond=max(mpo.chi), elapsed_seconds=time.monotonic()-stage)
         require_double_dtype(mpo.dtype, 'MPO', real=products.dtype.kind == 'f')
         native = MPOModel(TrivialLattice(sites, bc_MPS='finite', bc='open'), mpo)
     except Exception as exc:

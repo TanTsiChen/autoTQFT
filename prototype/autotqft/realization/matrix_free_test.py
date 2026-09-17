@@ -626,6 +626,24 @@ class MatrixFreeTest(unittest.TestCase):
                 op = mf.compile_hamiltonian(doc, memory_bytes=MEMORY, chunk_rows=19)
                 np.testing.assert_allclose(op @ np.eye(len(ref)), ref, atol=1e-14)
 
+    def test_incremental_compiler_storage_matches_full_counts_through_cancellation(self):
+        from dataclasses import replace
+        original = mf._compile_budget
+        counts = []
+        def checked(terms, working, memory_bytes, memory_peak=None, *, elements=None, workspace_bytes=0):
+            reference = sum(m.rows*m.cols for key in terms for _, m in key)
+            self.assertEqual(elements, reference)
+            counts.append(reference)
+            return original(terms, working, memory_bytes, memory_peak, elements=elements, workspace_bytes=workspace_bytes)
+        for name in ('binary-cell', 'square-fermion', 'edge-qubits'):
+            model = interpret(physical(name))
+            model = replace(model, terms=model.terms+tuple(
+                replace(term, coefficient=-term.coefficient) for term in model.terms))
+            with patch.object(mf, '_compile_budget', checked):
+                self.assertEqual(mf._compile(model, MEMORY, None), {})
+            self.assertEqual(counts[-1], 0)
+        self.assertGreater(max(counts), 0)
+
     def test_matrix_free_solve_never_assembles_or_calls_dense_guard(self):
         for name in ("binary-cell", "square-fermion", "edge-qubits"):
             doc = physical(name)

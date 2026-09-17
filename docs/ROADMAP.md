@@ -924,6 +924,14 @@ management layer, mandatory paper-size reproduction or cluster adapter is
 part of this local stable-release increment. A correctness defect invalidating
 supported evidence takes precedence at every step.
 
+The observed full-chain MPO compilation refusal is handled by the
+[general compiler repair](reports/numerical-mpo-compilation-2026-09-17.md):
+unchanged inputs, independent physical actions and the original periodic C pilot
+now execute. Receive this numerical delivery before interpreting the older
+refusals as a current capability limit. Further model refinements belong to
+numerical research; no constructor-specific MPO, new controller or automatic
+larger-size campaign is required by this repair.
+
 Previously identified ED extension limits remain:
 
 - `observables.compressed_unitary_action` supports physical factor

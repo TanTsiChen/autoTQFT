@@ -431,8 +431,34 @@ class MPSControls(unittest.TestCase):
         ordinary = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY)
         # Compilation has its own working peak before the final MPO exists.
         with patch('tenpy.networks.mpo.MPOGraph.build_MPO', side_effect=AssertionError('Too early to allocate grids')):
-            with self.assertRaises(matrix_free.ReferenceUnavailable):
+            with self.assertRaisesRegex(matrix_free.ReferenceUnavailable,
+                    r'estimates [0-9]+ bytes.*[0-9]+-byte.*tensor terms.*maximum graph bond'):
                 mps.compile_mpo(doc, memory_bytes=ordinary['compiler_peak_bytes']-1)
+
+    def test_shared_local_operators_preserve_complete_long_range_action(self):
+        from tenpy.algorithms.exact_diag import ExactDiag
+        doc = document('spin_half', n=6)
+        doc['terms'], doc['domains'] = [], {}
+        for size in (2, 3, 4):
+            for number, sites in enumerate(itertools.combinations(range(6), size), 1):
+                add(doc, {'rational': [1, number+7]}, [('z', i) for i in sites])
+        for i in range(6):
+            add(doc, {'rational': [i+1, 13]}, [('x', i)])
+            add(doc, {'rational': [i-3, 11]}, [('y', i)])
+        events = []
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, observer=events.append)
+        full = ExactDiag(native)
+        full.build_full_H_from_mpo()
+        actual = full.full_H.split_legs().to_ndarray().reshape((64, 64))
+        np.testing.assert_allclose(actual, dense(doc), atol=3e-14, rtol=3e-14)
+        self.assertEqual(products.dtype, np.dtype('complex128'))
+        graph = next(e for e in events if e['phase'] == 'mpo_graph_return')
+        # Three distinct local actions per site suffice regardless of how many
+        # long-range products contain them. No approximate compression occurs.
+        self.assertLessEqual(graph['local_operators'], 18)
+        self.assertLessEqual(graph['maximum_bond'], 30)
+        self.assertEqual(graph['allocation_bytes'], MEMORY)
+        self.assertTrue(any(e['phase'] == 'mpo_build_return' for e in events))
 
     def check_sector(self, doc, sector, options=OPTIONS):
         from tenpy.algorithms.exact_diag import ExactDiag

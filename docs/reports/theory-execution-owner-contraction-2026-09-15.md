@@ -2889,3 +2889,42 @@ This small simplification adds 18 executable test lines and retires no file:
 Before another local unit, receive the newly published shared baseline and
 review whole obsolete responsibilities rather than treating micro-cuts as
 sufficient progress toward the physical target.
+
+## Standalone proof fixture producers — 2026-09-17
+
+Baseline `c15608f7`, corrected frozen qualification `c3a4fcaa`, code `d1ec2071`,
+evidence `WORK/theory-legacy-proof-producers-X1Z4fXgz`. Retire the standalone
+hexagon and round-trip fixture emitters, not `Solve`, `Witness`, the generic
+F-to-R proposer, complete classifier or independent mathematical kernels.
+The maintained completeness test now owns the actual Ising/Fibonacci
+dimension, cyclotomic hexagon and forged-saturation refusal controls.
+
+All 16 original rank-three F parents preserve every complete R presentation:
+31 N/F/R and six empty R domains, with every classifier field unchanged.
+Comparison excludes only presentation names and timing/ordinal metadata;
+matching uses the entire remaining presentation, not solver position. The
+historical round-trip's five positive and two negative checks pass, and both
+committed fixtures remain byte-identical. Its qualification redirects only
+the final fixture sink to external storage. No completed DB is rewritten.
+
+A per-parent cold-call diagnostic takes 258.09 seconds. The existing primary
+batch and proposal campaign instead complete in 42.42 seconds: 9.89 for all
+16 parent proofs, 24.80 for all R proposals and 7.73 for classification. The
+legacy monolithic emitter takes 23.13 seconds but has no separate complete F
+parent verification, including its empty-R parents. These are different
+control costs, **not a kernel speedup or a matched end-to-end improvement**.
+No new batch framework or algebra cache is introduced.
+
+The migrated test first exposed a duplicated relative-directory prefix in
+the new refusal fixture read; that test-only path was corrected before
+qualification. The full maintained completeness and causal/archive controls
+then pass. G0/G1 passes in 330.62 seconds, RSS 2,818,523,136 bytes, zero swaps;
+an unrelated owner also ran a gate during this interval, so this is not an
+isolated timing comparison. The driver exits zero, qualified source matches
+the delivered files, and its computation/watcher are closed.
+
+Net retirement is two executable files and 115 lines: **544 /250,767**. This
+is a valid small cut, not material whole P1-R closure. Self-review selects the
+missing public tensor-closed-product consumer next, then whole execution/
+result-owner contraction; it does not authorize another saturated model run,
+R4 restart or deletion of useful matrix/coverage mathematics.

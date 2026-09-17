@@ -30,8 +30,12 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The combined source has **546 executable files /250,882 lines**:
-167 live-core /65,501, 378 claim-scoped /185,264 and one historical /117.
+The qualified source at `d1ec2071` has **544 executable files /250,767 lines**:
+167 live-core /65,501, 376 claim-scoped /185,149 and one historical /117.
+The legacy hexagon/round-trip fixture producers are retired; their complete
+outputs and unique negative controls remain qualified through maintained
+owners. Direct tensor-closed product selection is the next public-search
+consumer under development, not yet a qualified delivery.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.

@@ -98,6 +98,128 @@ def ket(state):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSControls(unittest.TestCase):
+    def variance_state(self, doc, vector):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+        sites = native.lat.mps_sites()
+        tensor = npc.Array.from_ndarray(vector.reshape(products.dimensions),
+            [s.leg for s in sites], labels=[f'p{i}' for i in range(len(sites))])
+        state = MPS.from_full(sites, tensor, bc='finite', cutoff=0., normalize=True,
+                              unit_cell_width=len(sites))
+        return mps.MPSResult(products.model, state, 0., {'sector': None})
+
+    def test_native_variance_matches_same_state_ed_without_full_ket(self):
+        from tenpy.networks.mps import MPS
+        original_theta = MPS.get_theta
+        def local_only(state, i, n=2, **kwargs):
+            if n > 2:
+                raise AssertionError('Variance must not expand a physical ket.')
+            return original_theta(state, i, n=n, **kwargs)
+        for family, complex_action in itertools.product(FAMILIES, (False, True)):
+            with self.subTest(family=family, complex=complex_action):
+                doc = document(family, n=3, complex_action=complex_action)
+                H = dense(doc)
+                _, vectors = eigh(H)
+                vector = vectors[:, 0]+.37*vectors[:, -1]
+                vector /= np.linalg.norm(vector)
+                mean = np.vdot(vector, H@vector).real
+                reference = np.linalg.norm(H@vector-mean*vector)**2
+                result = self.variance_state(doc, vector)
+                result.state.norm = 2.5
+                before = [b.copy() for b in result.state._B]
+                with patch.object(MPS, 'get_theta', local_only):
+                    measured = mps.energy_variance(result, memory_bytes=MEMORY)
+                self.assertAlmostEqual(measured['variance']/reference, 1., places=11)
+                self.assertAlmostEqual(measured['energy'], mean, places=11)
+                self.assertEqual(measured['status'], 'resolved_above_roundoff_indicator')
+                self.assertEqual(measured['resource_estimate']['scalar_dtype'], H.dtype.name)
+                from tenpy.linalg import np_conserved as npc
+                self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, result.state._B)))
+                self.assertEqual(result.state.norm, 2.5)
+
+    def test_variance_energy_origins_scales_excited_states_and_signed_roundoff(self):
+        from tenpy.networks.mpo import MPO
+        base = document('spin_half', complex_action=True)
+        H = dense(base)
+        _, vectors = eigh(H)
+        for scale, shift, index in itertools.product((1e-12, 1., 1e6), (0, 10**12), (0, 2, None)):
+            with self.subTest(scale=scale, shift=shift, index=index):
+                doc = deepcopy(base)
+                for term in doc['terms']:
+                    term['coefficient'] = {'multiply': [scale, term['coefficient']]}
+                if shift:
+                    add(doc, 4*shift, [('z', 0), ('z', 0)])
+                vector = vectors[:, index] if index is not None else (vectors[:, 0]+.001*vectors[:, 1])/math.sqrt(1+1e-6)
+                mean = np.vdot(vector, H@vector).real
+                reference = np.linalg.norm(H@vector-mean*vector)**2
+                result = self.variance_state(doc, vector)
+                measured = mps.energy_variance(result, memory_bytes=MEMORY)
+                self.assertLess(abs(measured['variance']/scale**2-reference), 2e-13)
+                self.assertAlmostEqual(measured['reduced_energy']/scale, mean, places=12)
+                self.assertEqual(measured['scalar_offset'], shift)
+                if index is not None:
+                    self.assertEqual(measured['status'], 'roundoff_limited')
+                    self.assertIsNone(measured['residual_norm_estimate'])
+                else:
+                    self.assertEqual(measured['status'], 'resolved_above_roundoff_indicator')
+        doc = document('spin_half'); doc['terms'] = []
+        result = self.variance_state(doc, np.eye(16, dtype=np.float64)[:, 0])
+        self.assertEqual(mps.energy_variance(result, memory_bytes=MEMORY)['variance'], 0.)
+        result = self.variance_state(base, vectors[:, 0])
+        measured = mps.energy_variance(result, memory_bytes=MEMORY)
+        self.assertGreaterEqual(measured['elapsed_seconds'], measured['contraction_elapsed_seconds'])
+        self.assertGreaterEqual(measured['contraction_elapsed_seconds'], 0.)
+        # Admission of MPO construction does not imply admission of the much
+        # larger double-MPO measurement. Report its required planning bytes.
+        allocation = measured['resource_estimate']['estimated_peak_bytes']-1
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'estimates .* bytes'):
+            mps.energy_variance(result, memory_bytes=allocation)
+        for value, status in ((-1e-16, 'roundoff_limited'), (-1., 'numerically_inconsistent'),
+                              (1j, 'numerically_inconsistent')):
+            with patch.object(MPO, 'variance', return_value=value):
+                measured = mps.energy_variance(result, memory_bytes=MEMORY)
+            self.assertEqual(measured['status'], status)
+            self.assertIsNone(measured['residual_norm_estimate'])
+            if value.real < 0:
+                self.assertLess(measured['variance'], 0.)
+        with patch.object(MPO, 'variance', side_effect=AssertionError('No contraction before allocation check')):
+            with self.assertRaises(matrix_free.ReferenceUnavailable):
+                mps.energy_variance(result, memory_bytes=mps.RUNTIME_ALLOWANCE_BYTES+2**20)
+
+        # A tiny but nonzero ground gap permits tiny variance and order-one
+        # observable bias simultaneously, even with a perfectly accurate MPS.
+        doc = document('spin_half', n=3); doc['terms'] = []
+        for i in range(3):
+            add(doc, {'rational': [-1, 10**8]} if i == 0 else -1, [('z', i)])
+        H = dense(doc); energies, vectors = eigh(H)
+        mixed = (vectors[:, 0]+vectors[:, 1])/math.sqrt(2.)
+        result = self.variance_state(doc, mixed)
+        measured = mps.energy_variance(result, memory_bytes=MEMORY)
+        mean = np.vdot(mixed, H@mixed).real
+        self.assertLess(np.linalg.norm(H@mixed-mean*mixed)**2, 1e-14)
+        self.assertGreater(energies[1]-energies[0], 0.)
+        z = dense(observables.product_document(result.model, [{'factor_index': 0, 'operator': 'z'}]))
+        self.assertGreater(abs(np.vdot(mixed, z@mixed)-np.vdot(vectors[:, 0], z@vectors[:, 0])), .49)
+        self.assertEqual(measured['status'], 'roundoff_limited')
+
+    def test_variance_in_conserved_spaces_and_inaccurate_warm_start(self):
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc, charges = model_for(family, complex_hopping=True)
+                target = (len(charges[0]['local_values'][0])-1) % 2 if family.startswith('spin_') else 2
+                options = {**OPTIONS, 'max_sweeps': 1, 'min_sweeps': 1,
+                           'trunc_params': {'chi_max': 1, 'svd_min': 1e-14}}
+                result = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                    sector={'charges': charges, 'label': [target]})
+                measured = mps.energy_variance(result, memory_bytes=MEMORY)
+                vector = ket(result.state); vector /= np.linalg.norm(vector)
+                H = dense(doc); mean = np.vdot(vector, H@vector).real
+                self.assertLess(abs(measured['variance']-np.linalg.norm(H@vector-mean*vector)**2), 2e-11)
+                refined = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                                   sector=result.diagnostics['sector'], initial=result)
+                self.assertLessEqual(refined.energy, result.energy+1e-10)
+
     def test_constrained_candidates_match_complete_ed_in_all_local_spaces(self):
         from tenpy.networks.mps import MPS
         original_theta = MPS.get_theta
@@ -784,6 +906,15 @@ class MPSPublicControls(unittest.TestCase):
         self.assertNotIn('energies', summary)
         self.assertTrue(result['arrays']['resource'].endswith('.h5'))
         self.assertNotIn(result['arrays']['resource'], session.resources)
+        variance = self.call('measure', plan=selected['plan'], kind='energy_variance', memory_bytes=MEMORY,
+            reason='Optional state-quality diagnostic, not a ground-state or observable certificate.')
+        self.assertEqual(variance['status'], 'computed')
+        diagnostic = json.loads(session.resources[variance['resource']])
+        self.assertEqual(diagnostic['result']['status'], 'roundoff_limited')
+        self.assertEqual(diagnostic['source_run'], variance['source_run'])
+        with self.assertRaisesRegex(WorkerRefused, 'ED'):
+            self.call('measure', plan=exact['plan'], kind='energy_variance', qs=[1], memory_bytes=MEMORY,
+                      reason='The native double-MPO diagnostic applies to retained MPS only.')
         comparison = self.call('measure', plan=selected['plan'], kind='ed_overlap', other_plan=exact['plan'],
             qs=[1, 2], memory_bytes=MEMORY, reason='Compare the MPS with selected complete-ED spans.')
         self.assertEqual(comparison['status'], 'computed')
@@ -830,6 +961,9 @@ class MPSPublicControls(unittest.TestCase):
             measured = continued.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+selected['plan'],
                 'kind': 'ed_overlap', 'other_plan': 'history/s0001/'+exact['plan'], 'qs': [1, 2],
                 'memory_bytes': MEMORY, 'reason': 'Reuse both original methods without solving again.'})
+            self.assertEqual(measured['status'], 'computed')
+            measured = continued.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+selected['plan'],
+                'kind': 'energy_variance', 'memory_bytes': MEMORY, 'reason': 'Contract the original retained MPS.'})
             self.assertEqual(measured['status'], 'computed')
             continued.dispatch('numerical-study.analyze', {'observations': 'Retained ED and MPS evidence read.',
                 'limitations': 'No new numerical experiment.', 'next_questions': 'Refine if useful.'})

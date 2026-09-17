@@ -870,7 +870,9 @@ development acceptance condition.
 The next development order is:
 
 1. Deliver the qualified native/job cost, finite-chain admission and
-   turn-completion commits for separate full-chain receiving. The numerical
+   turn-completion commits, followed by the optional
+   [DMRG variance and observable-judgment increment](reports/numerical-dmrg-observable-2026-09-17.md),
+   for separate full-chain receiving. The numerical
    source and original-result compatibility already pass; integration and
    publication retain their own ownership.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
@@ -880,6 +882,15 @@ The next development order is:
    For agent capability, evaluate a specific missing decision or consequential
    transfer; use matched controls if claiming improvement, rather than adding
    instructions or treating a favorable result as learning.
+
+The observable increment qualifies one such missing decision: a cold Hu
+finite-MPS study without matching ED input chooses useful rank limits and
+warm refinements, checks energy plus actual correlations/physical-cut
+entropies, and stops with empirical agreement and explicit ground-selection
+uncertainty. Independent hidden-reference receiving confirms the selected
+accuracy claims. Native variance is optional, numerically qualified and
+explicitly insufficient as a convergence certificate. No matched causal
+learning or parallel-performance improvement is claimed.
 
 Use the verified Hu toric, checkerboard and honeycomb boson/fermion model set
 as benchmark inputs with affordable representative geometries. Retain the

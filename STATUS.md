@@ -1031,6 +1031,17 @@ finite ED/MPS capability boundary with scoped actual-agent evidence. General
 phase recognition, causal learning and receipt/publication of these new fixes
 remain separate claims.
 
+The [DMRG observable increment](docs/reports/numerical-dmrg-observable-2026-09-17.md)
+adds optional centered native energy variance, signed roundoff diagnostics
+and cost feedback. Seven-space/charge controls and a near-degenerate
+counterexample preserve the distinction between small variance and observable
+accuracy. A cold Hu finite-MPS role without matching ED input chooses rank
+limits, independent starts and warm refinements; hidden reference receiving
+confirms that it rejects inaccurate short runs and reaches its selected
+energy/correlation/entropy goals while retaining ground-state uncertainty.
+All original evidence remains unchanged and final G0/G1 passes. This is
+scoped decision qualification, not causal learning or universal convergence.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

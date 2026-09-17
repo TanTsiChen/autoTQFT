@@ -317,6 +317,7 @@ def progress_event(event):
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
+              'mps_variance_start', 'mps_variance_return', 'mps_variance_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
               'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
               'mps_gram_start', 'mps_gram_progress', 'mps_gram_return', 'mps_gram_failure',
@@ -905,7 +906,8 @@ def describe(params, session):
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "energy_variance"],
+                           "mps_energy_variance": "Optional native centered double-MPO contraction with a cost estimate and signed roundoff diagnostics. No full ket. Small variance also occurs for excited states and does not certify target-observable convergence; energy and selected-observable refinement comparisons remain separate.",
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -1488,7 +1490,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": COUNTS,
        "other_plan": TEXT,
        "candidate_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
@@ -1537,7 +1539,7 @@ def measure(params, session):
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     if selected.request['method'] == 'finite_mps':
         return _measure_mps(params, session)
-    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap'}:
+    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
         raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
@@ -1662,7 +1664,7 @@ def measure(params, session):
 
 def _mps_measurement_request(params):
     common = {'plan', 'kind', 'memory_bytes', 'reason'}
-    selections = {'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
+    selections = {'energy_variance': set(), 'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
                   'tee': {'regions', 'construction'},
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
@@ -1743,7 +1745,14 @@ def _mps_contractions(params, session):
     if estimate['estimated_peak_bytes'] <= budget:
         try:
             results = [retained_mps(session, key, budget) for key in keys]
-            if (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
+            if kind == 'energy_variance':
+                measured = mps.energy_variance(results[0], memory_bytes=budget-overhead,
+                    observer=lambda event: numerical_progress(params['plan'], event))
+                estimate['contractions'] = [measured['resource_estimate']]
+                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
+                    measured['resource_estimate']['estimated_peak_bytes']+overhead)
+                output.update(status='computed', result=measured)
+            elif (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
                     or kind == 'products' and 'candidate_plans' in params):
                 measured = _mps_topology(params, session, results, sources, budget-overhead)
                 estimate['contractions'] = [measured['resource_estimate']]

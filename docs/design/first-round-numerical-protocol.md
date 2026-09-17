@@ -177,6 +177,34 @@ reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
 Finite-bond comparisons require the identical Hamiltonian, geometry and sector;
 different sizes belong to a separate physical analysis.
 
+Finite DMRG can also request `plan.orthogonal_plans`: explicit completed MPS
+references from the current study or supplied history, with the identical
+Hamiltonian, geometry and native sector. TeNPy's ordinary two-site engine
+projects against these states; it does not repeatedly subtract a measured
+eigenvalue or introduce a project-owned eigensolver. The references, source
+records and binary tensors are bound alongside any distinct `initial_plan` in
+the original C job. Costs include the simultaneous reference copies, overlap
+environments and local projection work, including references with larger bonds
+than the new trial. Originals remain unchanged.
+
+The native projected operator `P H P` has zero modes in the excluded directions.
+Before projection the adapter adds a recorded negative identity shift, using
+the compiled local-product norm upper estimate with a safety margin, so those
+zeros cannot be the lowest allowed energies merely because of an arbitrary
+physical energy origin. Both native dense and Lanczos local solves follow
+this convention. Returned physical energies and live sweep energies undo the
+shift; raw native sweep statistics retain the declared shifted convention.
+Final normalized overlaps with every reference are reported. Approximate
+references can exclude genuine low-energy components, and finite bonds can
+prevent accurate optimization or orthogonality. Neither a small overlap nor
+the number of references certifies the next eigenvalue index, ground-state
+degeneracy, an excitation gap or complete manifold coverage. Candidate quality
+and the applicability of subsequent MES or modular measurements remain
+scientific analysis obligations.
+The local norm bound uses the smaller of the Frobenius bound and the standard
+`sqrt(norm_1 * norm_infinity)` bound. In particular, long Pauli/JW parity strings
+retain norm one instead of inducing an exponentially inflated energy shift.
+
 Small-system cross-method comparisons can request `measure(kind="ed_overlap")`
 on a retained MPS and an original ED frame of the identical physical model and
 geometry. Explicit prefix counts select mathematical spans, not prescribed GSD.

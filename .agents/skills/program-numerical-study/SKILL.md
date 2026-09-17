@@ -120,6 +120,17 @@ new native settings. It copies the completed state and preserves the original.
 It does not resume a partial sweep or continue an environment cache. Use a
 fresh `seed` in a separate plan when an independent product start is informative.
 
+`plan.orthogonal_plans` optionally supplies current or historical MPS of the
+identical physical model and native sector as explicit orthogonality references.
+These are frozen job inputs, separately from an optional `initial_plan`.
+The native engine projects against them; a recorded scalar energy shift keeps
+excluded zero modes above the allowed spectrum for dense and Lanczos local
+solves. Reported physical energies and progress undo that shift. Raw native
+sweep statistics retain their documented shifted convention. Costs include all
+references and overlap environments. Final normalized overlaps are diagnostics,
+not proof of an eigenvalue index or complete low-energy manifold: inaccurate
+references can bias an otherwise well-converged constrained result.
+
 For MPS, `measure` accepts ordinary `products`, `entanglement` (all chain
 prefixes or explicit physical `regions`), and `mps_comparison` with
 `other_plan`, `energy_tolerance` and `observable_tolerance`. A comparison may

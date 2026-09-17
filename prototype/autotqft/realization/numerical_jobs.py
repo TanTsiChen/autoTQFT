@@ -124,7 +124,7 @@ def connect(session, receipt, inputs):
 
 def submit_plan(session, key, allocation):
     """Bind one agent-selected experiment before launch; retries reuse that job."""
-    from autotqft.realization.numerical_program import encoded, initial_state_path
+    from autotqft.realization.numerical_program import encoded, mps_input_references, mps_input_path
     from autotqft.realization.study_handoff import read_file
     if session.executor is None or key not in session.plans:
         raise ValueError("A connected execution pool and a frozen numerical plan are required.")
@@ -158,9 +158,9 @@ def submit_plan(session, key, allocation):
             pool = LocalExecution(config["pool"])
             inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}
             inputs["experiment.json"] = encoded(experiment)
-            if 'initial_state' in request:
-                initial = initial_state_path(session, request)
-                inputs['initial-state.h5'] = read_file(initial.parent, initial.name, request['initial_state']['arrays'])
+            for name, reference in mps_input_references(request).items():
+                source = mps_input_path(session, request, name, reference)
+                inputs[name] = read_file(source.parent, source.name, reference['arrays'])
             job_id = "nexec-" + hashlib.sha256(config["session_id"].encode() + inputs["experiment.json"]).hexdigest()[:32]
             checkout = Path(__file__).resolve().parents[3]
             if (pool.root / "jobs" / job_id / "request.json").exists():
@@ -201,13 +201,13 @@ class StudyJob:
         self.plan = self.experiment["request"]["plan"]
         expected = {"task/" + name: value for name, value in inputs.items()}
         expected["experiment.json"] = raw
-        if 'initial_state' in self.experiment['request']:
-            from autotqft.realization.numerical_program import binding
-            state = prepared['inputs'].get('initial-state.h5')
-            reference = self.experiment['request']['initial_state']['arrays']
+        from autotqft.realization.numerical_program import binding, mps_input_references
+        for name, source in mps_input_references(self.experiment['request']).items():
+            state = prepared['inputs'].get(name)
+            reference = source['arrays']
             if not isinstance(state, bytes) or binding(state) != {k: reference[k] for k in ('sha256', 'byte_count')}:
-                raise ValueError('The frozen refinement changed its retained MPS input.')
-            expected['initial-state.h5'] = state
+                raise ValueError('The frozen experiment changed its retained MPS input.')
+            expected[name] = state
         if prepared["request"] != config["request"] or prepared["inputs"] != expected:
             raise ValueError("The numerical job differs from this physical task or frozen experiment.")
         required = self.experiment["request"].get("solver_options", {}).get("memory_bytes", 0)

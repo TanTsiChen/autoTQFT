@@ -218,7 +218,11 @@ numerical results, lattice revisions and category verification distinct.
 The optional `mps` owner uses the shared local-product compiler and exact
 diagonal-charge proof with TeNPy's native finite MPO/MPS and two-site DMRG.
 It preserves physical chain/JW order, explicit additive/parity sectors,
-retained-state refinement and local/string/prefix-entropy measurements.
+retained-state refinement and local/string/prefix-entropy measurements. Optional
+explicit same-model/sector orthogonality references use the native DMRG
+projector, with energy-origin handling and measured final overlaps. Their
+original tensors are frozen C inputs and included in memory planning; they
+do not establish a level index or complete manifold.
 `mps_observables` owns physical-region rearrangement, Schmidt entropy,
 candidate-MPS cross contractions and explicit permutation/local-gate actions.
 Candidate local/string products use native `mps.operator_matrix` environments;

@@ -98,6 +98,139 @@ def ket(state):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSControls(unittest.TestCase):
+    def test_constrained_candidates_match_complete_ed_in_all_local_spaces(self):
+        from tenpy.networks.mps import MPS
+        original_theta = MPS.get_theta
+        def local_only(state, i, n=2, **kwargs):
+            if n > 2:
+                raise AssertionError('Constrained DMRG must not expand a physical ket.')
+            return original_theta(state, i, n=n, **kwargs)
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc = document(family, n=3, complex_action=family in ('spin_half', 'spinless_fermion'))
+                H = dense(doc)
+                energies, vectors = eigh(H)
+                results, columns = [], []
+                for k in range(3):
+                    with patch.object(MPS, 'get_theta', local_only):
+                        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY,
+                                           seed=k, orthogonal_to=results)
+                    v = ket(result.state)
+                    v /= np.linalg.norm(v)
+                    self.assertLess(abs(result.energy-energies[k]), 2e-9)
+                    self.assertLess(np.linalg.norm(H @ v - result.energy * v), 2e-6)
+                    eigenspace = vectors[:, abs(energies-energies[k]) < 1e-8]
+                    self.assertLess(np.linalg.norm(v-eigenspace@(eigenspace.conj().T@v)), 2e-6)
+                    if results:
+                        self.assertLess(result.diagnostics['orthogonality']['maximum_absolute_overlap'], 2e-7)
+                    results.append(result)
+                    columns.append(v)
+                frame = np.column_stack(columns)
+                np.testing.assert_allclose(frame.conj().T@frame, np.eye(3), atol=2e-7)
+
+    def test_constrained_native_solvers_preserve_energy_zero_and_inputs(self):
+        for method in ('default', 'lanczos', 'ED_block'):
+            unshifted = []
+            for shift in (0, 20):
+                doc = document('spin_half')
+                if shift:
+                    add(doc, 4*shift, [('z', 0), ('z', 0)])
+                options = {**OPTIONS, 'diag_method': method}
+                energies, _ = eigh(dense(doc))
+                ground = mps.solve(doc, options=options, memory_bytes=MEMORY)
+                ground.state.norm = 2.5
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'state.h5'
+                    ground.save(path)
+                    original = path.read_bytes()
+                    excluded = mps.load_result(path)
+                    before = [b.copy() for b in excluded.state._B]
+                    result = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                                       orthogonal_to=[excluded], seed=7)
+                    self.assertEqual(path.read_bytes(), original)
+                    self.assertEqual(excluded.state.norm, 2.5)
+                    from tenpy.linalg import np_conserved as npc
+                    self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, excluded.state._B)))
+                self.assertLess(abs(result.energy-energies[1]), 2e-9)
+                self.assertLess(result.diagnostics['orthogonality']['maximum_absolute_overlap'], 2e-7)
+                self.assertLess(result.diagnostics['projection_energy_shift'], 0.)
+                self.assertEqual(result.diagnostics['sweep_energy_convention'], 'native shifted MPO')
+                unshifted.append(ket(result.state))
+            self.assertAlmostEqual(abs(np.vdot(*unshifted)), 1., places=8)
+
+    def test_constrained_native_sector_costs_and_inaccurate_reference(self):
+        doc = document('spinless_fermion', complex_action=True)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [2]}
+        first = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+        second = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector, orthogonal_to=[first])
+        indices = np.array([i for i in range(16) if i.bit_count() == 2])
+        expected = eigh(dense(doc)[np.ix_(indices, indices)], eigvals_only=True)
+        self.assertAlmostEqual(second.energy, expected[1], places=9)
+        self.assertLess(abs(first.overlap(second)), 2e-7)
+        with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('Planning only')):
+            base = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+            plan = mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector,
+                                        orthogonal_to=[first, second])
+        self.assertGreater(plan['estimated_peak_bytes'], base['estimated_peak_bytes'])
+        self.assertEqual(plan['orthogonal_state_count'], 2)
+        self.assertGreater(plan['orthogonal_environment_bytes'], 0)
+        self.assertGreater(plan['orthogonal_state_bytes'], 2*mps.state_bytes(first.state))
+        with self.assertRaisesRegex(ValueError, 'identical physical model and native sector'):
+            mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first])
+        # Orthogonality to an inaccurate variational reference is insufficient
+        # to identify the next true eigenstate, even with a large output bond.
+        doc = document('spin_half')
+        poor = mps.solve(doc, options={**OPTIONS, 'trunc_params': {'chi_max': 1}}, memory_bytes=MEMORY)
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[poor])
+        vector = ket(result.state)
+        self.assertLess(abs(poor.overlap(result)), 1e-7)
+        self.assertGreater(np.linalg.norm(dense(doc)@vector-result.energy*vector), 1e-4)
+        self.assertEqual(result.summary()['quality']['status'], 'variational_state_returned')
+        self.assertNotIn('eigenvalue_index', result.summary())
+
+    def test_projection_shift_does_not_grow_with_unitary_string_length(self):
+        doc = document('spin_half', n=24)
+        doc['terms'], doc['domains'] = [], {}
+        add(doc, -2**24, [('z', i) for i in range(24)])
+        # This dimension-2**24 string has operator norm one, not sqrt(dim).
+        # No dense physical matrix or eigensolve is required to check the bound.
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, orthogonal_projection=True)
+        self.assertEqual(products.projection_norm_upper_estimate, 1.)
+        self.assertEqual(products.projection_energy_shift, -2.)
+        self.assertEqual(native.H_MPO.dtype, np.dtype('float64'))
+
+    def test_constrained_energy_origin_respects_small_physical_units(self):
+        doc = document('spin_half')
+        for term in doc['terms']:
+            term['coefficient'] = {'multiply': [{'rational': [1, 10**12]}, term['coefficient']]}
+        H = dense(doc)
+        energies, columns = eigh(H)
+        ground = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[ground])
+        self.assertLess(abs(result.diagnostics['projection_energy_shift']), 1e-10)
+        self.assertLess(abs(result.energy-energies[1])/np.linalg.norm(H), 1e-12)
+        self.assertAlmostEqual(abs(np.vdot(ket(result.state), columns[:, 1])), 1., places=8)
+
+    def test_constrained_progress_and_passive_observation_failure(self):
+        doc = document('spin_half', n=3)
+        first = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        events = []
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
+        counts = [(e['completed'], e['total']) for e in events if e['phase'] == 'dmrg_orthogonality_progress']
+        self.assertEqual(counts, [(1, 1)])
+        self.assertAlmostEqual([e['E'] for e in events if e['phase'] == 'dmrg_sweep'][-1], result.energy, places=10)
+        def broken(event):
+            raise RuntimeError('passive observer')
+        other = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=broken)
+        self.assertEqual(result.energy, other.energy)
+        np.testing.assert_array_equal(ket(result.state), ket(other.state))
+        events.clear()
+        with patch.object(mps.MPSResult, 'overlap', side_effect=RuntimeError('reference contraction failed')):
+            with self.assertRaisesRegex(RuntimeError, 'reference contraction failed'):
+                mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
+        self.assertIn('dmrg_orthogonality_start', [e['phase'] for e in events])
+        self.assertEqual(events[-1]['phase'], 'dmrg_failure')
+
     def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
         doc = document('spin_half', n=12)
         options = dict(OPTIONS, diag_method='lanczos')
@@ -801,13 +934,17 @@ class MPSPublicControls(unittest.TestCase):
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.numerical_execution import numerical_sources
         from autotqft.realization.study_handoff import reopen_numerical
-        plan = self.call('plan', method='dmrg', mps_options=OPTIONS)
-        original = self.call('run', plan=plan['plan'])
-        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=plan['plan'])
+        ground = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=ground['plan'])
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[ground['plan']])
+        self.call('run', plan=plan['plan'])
+        plan = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=plan['plan'],
+                         orthogonal_plans=[ground['plan']])
         doc, request = self.worker.numerical_session.plans[plan['plan']]
         selected = self.root/'experiment.json'
         selected.write_bytes(numerical.encoded({'document': doc, 'request': request}))
-        shutil.copyfile(self.worker.numerical_session.root/original['arrays']['resource'], self.root/'initial-state.h5')
+        for name, reference in numerical.mps_input_references(request).items():
+            shutil.copyfile(numerical.mps_input_path(self.worker.numerical_session, request, name, reference), self.root/name)
         source = Path(__file__).resolve().parents[3]
         self.assertIn('prototype/autotqft/realization/mps.py', numerical_sources(source))
         snapshot = self.root/'source'
@@ -834,6 +971,10 @@ class MPSPublicControls(unittest.TestCase):
         frame = mps.load_result(self.root/'compute/numerical/runs'/plan['plan']/'state.h5')
         self.assertTrue(np.isfinite(frame.energy))
         self.assertEqual(frame.diagnostics['initial_state'], 'retained_mps_copy')
+        self.assertEqual(frame.diagnostics['orthogonality']['reference_count'], 1)
+        self.assertLess(frame.diagnostics['orthogonality']['maximum_absolute_overlap'], 1e-7)
+        self.assertAlmostEqual(frame.energy, eigh(dense(doc), eigvals_only=True)[1], places=8)
+        self.assertIn('dmrg_orthogonality_return', process.stdout)
         event = numerical.progress_event({'phase': 'dmrg_sweep', 'E': -1.5, 'sweep': 2,
             'Delta_E': -0.01, 'native_sweep_stable': False, 'reason': 'NATIVE_PRIVATE_CONTEXT'})
         self.assertEqual(event['E'], -1.5)
@@ -843,13 +984,16 @@ class MPSPublicControls(unittest.TestCase):
         self.assertNotIn('invalid_numeric_fields', first)
 
     @unittest.skipUnless(shutil.which('tmux'), 'optional minimal-C preparation control')
-    def test_prepared_refinement_binds_initial_mps_without_launching_a_job(self):
+    def test_prepared_refinement_and_constraints_reopen_original_job_inputs(self):
         from autotqft.realization import numerical_program as numerical, numerical_jobs as jobs
         from autotqft.realization.numerical_execution import LocalExecution, numerical_sources
         session = self.worker.numerical_session
         first = self.call('plan', method='dmrg', mps_options=OPTIONS)
         self.call('run', plan=first['plan'])
-        second = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=first['plan'])
+        excited = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[first['plan']])
+        self.call('run', plan=excited['plan'])
+        second = self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=excited['plan'],
+                           orthogonal_plans=[first['plan']])
         pool = LocalExecution.create(self.root/'pool', threads=4, memory_bytes=MEMORY)
         inputs = numerical.task_inputs(self.root/'input')
         config = {'pool': str(pool.root), 'session_id': 'explicit_preparation_control',
@@ -866,6 +1010,8 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIn('initial-state.h5', retained['inputs'])
         self.assertEqual(numerical.binding(retained['inputs']['initial-state.h5']),
             {k: second['initial_state']['arrays'][k] for k in ('sha256', 'byte_count')})
+        self.assertEqual(numerical.binding(retained['inputs']['orthogonal-state-0000.h5']),
+            {k: second['orthogonal_states'][0]['arrays'][k] for k in ('sha256', 'byte_count')})
         reopened = jobs.StudyJob({'pool': str(pool.root), **identity}, inputs)
         self.assertEqual(reopened.experiment['request'], session.plans[second['plan']][1])
         source = Path(__file__).resolve().parents[3]
@@ -874,6 +1020,71 @@ class MPSPublicControls(unittest.TestCase):
             stages=jobs.PLAN_STAGES, threads=4, memory_bytes=MEMORY)
         with self.assertRaisesRegex(ValueError, 'retained MPS input'):
             jobs.StudyJob({'pool': str(pool.root), **{k: changed[k] for k in ('job', 'request')}}, inputs)
+        # The result reader must account for all native inputs as well as the
+        # preparation/compute boundaries. Original completed tensors are reused.
+        from autotqft.realization.numerical_jobs_test import wait_for
+        from autotqft.realization.study_handoff import reopen_numerical
+        from autotqft.realization.numerical_execution import TERMINAL
+        self.call('submit', plan=second['plan'])
+        def terminal():
+            view = self.call('inspect', plan=second['plan'])
+            return view if view['last_observation']['state'] in TERMINAL and not view['reservation_held'] else None
+        finished = wait_for(terminal)
+        self.assertEqual(finished['last_observation']['state'], 'SUCCEEDED')
+        self.call('collect', plan=second['plan'])
+        self.call('analyze', observations='Original constrained refinement is collected.',
+            limitations='Variational comparison only.', next_questions='Assess measurement convergence.')
+        self.worker.checkpoint()
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve while reopening')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened['runs']), 3)
+        changed = pool.prepare(source_root=source, source_paths=numerical_sources(source),
+            inputs={**retained['inputs'], 'orthogonal-state-0000.h5': b'different constraint'},
+            stages=jobs.PLAN_STAGES, threads=4, memory_bytes=MEMORY)
+        with self.assertRaisesRegex(ValueError, 'retained MPS input'):
+            jobs.StudyJob({'pool': str(pool.root), **{k: changed[k] for k in ('job', 'request')}}, inputs)
+
+    def test_constrained_history_reopens_and_rejects_changed_scientific_scope(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        first = self.call('plan', method='dmrg', mps_options=OPTIONS)
+        self.call('run', plan=first['plan'])
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dense', orthogonal_plans=[first['plan']])
+        with self.assertRaises(WorkerRefused):
+            self.call('plan', method='dmrg', mps_options=OPTIONS, initial_plan=first['plan'],
+                      orthogonal_plans=[first['plan']])
+        second = self.call('plan', method='dmrg', mps_options=OPTIONS, orthogonal_plans=[first['plan']])
+        record = self.call('run', plan=second['plan'])
+        def read(ref):
+            return None if ref['resource'].endswith('.h5') else json.loads(session.resources[ref['resource']])
+        request = session.plans[second['plan']][1]
+        numerical.read_result(record, read, session.document, request)
+        changed = {k: v for k, v in request.items() if k != 'orthogonal_states'}
+        with self.assertRaisesRegex(ValueError, 'variational scope'):
+            numerical.read_result(record, read, session.document, changed)
+        self.call('analyze', observations='Two variational states are independently retained.',
+            limitations='Constraints do not certify eigenvalue indices.', next_questions='Compare selected finite spans.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        history = blind_history(reopened, session.document)
+        numerical.prepare_task(self.source, self.root/'constraint-history', self.policy,
+            history=history, history_run=self.worker.run_root)
+        continued = Worker(self.root/'constraint-continued', 'numerical-study', numerical_task=self.root/'constraint-history')
+        refs = ['history/s0001/'+p['plan'] for p in (first, second)]
+        new = continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS,
+            'orthogonal_plans': refs})
+        result = continued.dispatch('numerical-study.run', {'plan': new['plan']})
+        summary = json.loads(continued.numerical_session.resources[result['summary']['resource']])
+        self.assertAlmostEqual(summary['energy'], eigh(dense(session.document), eigvals_only=True)[2], places=8)
+        self.assertEqual([r['plan'] for r in new['orthogonal_states']], refs)
+        self.assertEqual(summary['diagnostics']['orthogonality']['reference_count'], 2)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Combined preflight precedes any load')), \
+                patch.object(numerical, 'mps_source', return_value=(None, None, MEMORY)):
+            with self.assertRaises(WorkerRefused):
+                continued.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS, 'orthogonal_plans': refs})
 
 
 if __name__ == '__main__':

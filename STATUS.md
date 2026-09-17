@@ -995,6 +995,15 @@ qualifies MES after a retained failed search and tests a physical quarter-turn
 against the incomplete span. Independent full-state receiving checks its
 operator, entropy and rotation results. This is one finite research case;
 thermodynamic TEE, general T extraction and autonomous reliability remain open.
+The [constrained-candidate increment](docs/reports/numerical-mps-constrained-candidates-2026-09-17.md)
+adds explicit retained MPS orthogonality references to native DMRG, with
+energy-origin handling, final overlaps and complete input/cost accounting.
+Seven local-space controls and actual C/history receiving qualify the method.
+Perturbed 2x2 and 2x3 edge-qubit cases match complete ED low-energy spans;
+finite entropy/MES contractions agree, while a bare T circuit correctly fails
+its leakage test. Finite-overlap MES and sweep-stable inaccurate low-bond
+trials remain explicit. These are developer qualification results, not a new
+autonomous research episode or thermodynamic phase conclusion.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
@@ -1045,7 +1054,7 @@ method/scale/stopping choices remain with the numerical research role.
 This closes the bounded basic ED/DMRG method and research-tool qualification
 locally. Full-chain has received the basic and finite-MPS estimator increments
 at the commits recorded above. Publication and
-receiving of the new candidate-space increment remain separate. Literal
+receiving of the newer candidate-space increments remain separate. Literal
 paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience

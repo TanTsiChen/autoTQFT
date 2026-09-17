@@ -91,7 +91,7 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
             'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None):
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=()):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
@@ -107,7 +107,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                   'solver_options': options, 'state_count': 1}
         try:
             from autotqft.realization import mps
-            estimate = mps.storage_estimate(document, initial=initial,
+            estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to,
                 **{k: v for k, v in options.items() if k != 'seed'})
             result['resource_estimate'] = estimate
             if estimate['estimated_peak_bytes'] > memory:
@@ -314,6 +314,7 @@ def progress_event(event):
               'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
               'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
@@ -465,7 +466,9 @@ def read_result(record, read, physical, request=None):
                     summary.get('sector') != request.get('sector') or
                     summary.get('sector') != request['solver_options'].get('sector') or
                     ('initial_state' in request) !=
-                        (summary.get('diagnostics', {}).get('initial_state') == 'retained_mps_copy'))):
+                        (summary.get('diagnostics', {}).get('initial_state') == 'retained_mps_copy') or
+                    len(request.get('orthogonal_states', [])) !=
+                        summary.get('diagnostics', {}).get('orthogonality', {}).get('reference_count', 0))):
             raise ValueError('The MPS result changed its physical plan or variational scope.')
         return values
     if request is not None and request['method'] == 'finite_mps' and record['status'] == 'computed':
@@ -784,7 +787,7 @@ class Session:
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
         self.root = Path(run_root) / "numerical"
-        self.initial_states = {}  # Frozen compute inputs, never model-supplied paths.
+        self.mps_inputs = {}  # Frozen compute inputs, never model-supplied paths.
         restored = None
         if context is not None:
             from autotqft.realization.study_handoff import read_file, reopen_numerical
@@ -897,7 +900,7 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES and conditional modular_s/mapping_class, plus mps_comparison without qs. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector; optional orthogonal_plans supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES and conditional modular_s/mapping_class, plus mps_comparison without qs. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
@@ -1060,6 +1063,7 @@ def normalize_instance(base, instance, max_cells):
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse", "dmrg"]},
        "mps_options": MPS_OPTIONS_SCHEMA, "seed": {'type': 'integer', 'minimum': 0},
        "initial_plan": TEXT,
+       "orthogonal_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "sector": SECTOR_SCHEMA,
        "memory_bytes": POSITIVE_INT,
        "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
@@ -1098,10 +1102,12 @@ def plan(params, session):
 def _plan_instance(params, session):
     dmrg = params.get('method') == 'dmrg'
     if (dmrg and any(k in params for k in ('low_energy', 'quality_tolerance')) or
-            not dmrg and any(k in params for k in ('mps_options', 'seed', 'initial_plan'))):
+            not dmrg and any(k in params for k in ('mps_options', 'seed', 'initial_plan', 'orthogonal_plans'))):
         raise ValueError('Use ED spectral options or explicit native DMRG options for the selected method.')
     if 'initial_plan' in params and 'seed' in params:
         raise ValueError('Select a retained MPS or a new product-start seed.')
+    if params.get('initial_plan') in params.get('orthogonal_plans', []):
+        raise ValueError('The initial MPS must differ from every explicitly excluded reference.')
     document = deepcopy(session.document)
     for key in ("shape", "periodic"):
         if key in params:
@@ -1145,6 +1151,14 @@ def _plan_instance(params, session):
     validate_policy(effective)
     if availability == "ready":
         initial = None
+        constraints = []
+        # Count all simultaneous retained inputs before loading any native MPS.
+        sources = ([params['initial_plan']] if 'initial_plan' in params else []) + params.get('orthogonal_plans', [])
+        if sources:
+            from autotqft.realization.mps import RUNTIME_ALLOWANCE_BYTES
+            required = RUNTIME_ALLOWANCE_BYTES + sum(mps_source(session, p)[2] for p in sources)
+            if effective.get('memory_bytes') is None or required > effective['memory_bytes']:
+                raise dense_reference.ReferenceUnavailable('The retained MPS inputs exceed their combined load allocation.')
         if 'initial_plan' in params:
             initial = retained_mps(session, params['initial_plan'], effective.get('memory_bytes'))
             source = experiment(session, params['initial_plan']).record
@@ -1152,6 +1166,15 @@ def _plan_instance(params, session):
                 'source_run': experiment_reference(params['initial_plan'],
                     {k: source[k] for k in ('resource', 'sha256', 'byte_count')}),
                 'arrays': experiment_reference(params['initial_plan'], source['arrays'])}
+        if 'orthogonal_plans' in params:
+            record['orthogonal_states'] = []
+            for previous in params['orthogonal_plans']:
+                constraints.append(retained_mps(session, previous, effective.get('memory_bytes')))
+                source = experiment(session, previous).record
+                record['orthogonal_states'].append({'plan': previous,
+                    'source_run': experiment_reference(previous,
+                        {k: source[k] for k in ('resource', 'sha256', 'byte_count')}),
+                    'arrays': experiment_reference(previous, source['arrays'])})
         pilots = []
         if not dmrg and "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -1171,7 +1194,8 @@ def _plan_instance(params, session):
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"),
-            sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0), initial=initial))
+            sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0),
+            initial=initial, orthogonal_to=constraints))
         # The unreduced dimension was checked before expensive compilation.
         # Only an explicit sector changes the dimension to check here.
         if not dmrg and 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
@@ -1207,14 +1231,15 @@ def run(params, session):
         try:
             if request['method'] == 'finite_mps':
                 from autotqft.realization import mps
-                initial = None
-                if 'initial_state' in request:
-                    path = initial_state_path(session, request)
-                    expected = request['initial_state']['arrays']
+                loaded = {}
+                for name, reference in mps_input_references(request).items():
+                    path = mps_input_path(session, request, name, reference)
+                    expected = reference['arrays']
                     if file_binding(path) != {k: expected[k] for k in ('sha256', 'byte_count')}:
-                        raise ValueError('The refinement changed its frozen initial state.')
-                    initial = mps.load_result(path)
-                result = mps.solve(document, initial=initial, **request['solver_options'],
+                        raise ValueError('The experiment changed its frozen MPS input.')
+                    loaded[name] = mps.load_result(path)
+                result = mps.solve(document, initial=loaded.pop('initial-state.h5', None),
+                    orthogonal_to=list(loaded.values()), **request['solver_options'],
                     observer=lambda event: numerical_progress(key, event))
                 path = session.root / prefix / 'state.h5'
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -1327,20 +1352,31 @@ def retained_path(session, plan):
     return experiment(session, plan).root
 
 
-def initial_state_path(session, request):
+def mps_input_references(request):
+    """Names of frozen native inputs, preserving the original warm-start path."""
+    result = {'initial-state.h5': request['initial_state']} if 'initial_state' in request else {}
+    result.update({f'orthogonal-state-{i:04d}.h5': ref
+                   for i, ref in enumerate(request.get('orthogonal_states', []))})
+    return result
+
+
+def mps_input_path(session, request, name, reference):
     """Resolve a bound prior result or the compute-side frozen copy, never caller paths."""
     if request['method'] != 'finite_mps':
-        raise ValueError('Only finite DMRG accepts a retained MPS start.')
-    initial = request['initial_state']
-    if request['plan'] in session.initial_states:
-        return session.initial_states[request['plan']]
+        raise ValueError('Only finite DMRG accepts retained native MPS inputs.')
+    if mps_input_references(request).get(name) != reference:
+        raise ValueError('Unknown retained MPS input.')
+    initial = reference
+    key = request['plan'], name
+    if key in session.mps_inputs:
+        return session.mps_inputs[key]
     selected = experiment(session, initial['plan'])
     record = selected.record
     if (record is None or record['status'] != 'computed' or selected.request['method'] != 'finite_mps' or
             initial['source_run'] != experiment_reference(initial['plan'],
                 {k: record[k] for k in ('resource', 'sha256', 'byte_count')}) or
             initial['arrays'] != experiment_reference(initial['plan'], record['arrays'])):
-        raise ValueError('The refinement lost its original retained MPS source.')
+        raise ValueError('The experiment lost its original retained MPS source.')
     return selected.root / record['arrays']['resource']
 
 
@@ -2731,8 +2767,8 @@ def execute():
     worker = Worker(root, "numerical-study", numerical_task=args.task)
     experiment = json.loads(Path(args.plan).read_bytes())
     install_plan(worker.numerical_session, **experiment)
-    if 'initial_state' in experiment['request']:
-        worker.numerical_session.initial_states[experiment['request']['plan']] = Path(args.plan).parent/'initial-state.h5'
+    for name in mps_input_references(experiment['request']):
+        worker.numerical_session.mps_inputs[experiment['request']['plan'], name] = Path(args.plan).parent/name
     worker.checkpoint()
     with observe_worker_memory():
         worker.dispatch("numerical-study.run", {"plan": experiment["request"]["plan"]})

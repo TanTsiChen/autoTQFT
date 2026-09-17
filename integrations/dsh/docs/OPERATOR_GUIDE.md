@@ -197,8 +197,9 @@ allowed request, including failed/repeated validations. The old `verifier_cpu`
 fields remain child-process-only diagnostics; they cannot compare native and
 Python validation cost fairly on their own. Equal-yield allocation uses
 `validation_cpu_per_distinct_identity`; absent measurements provide no
-tie-break. Allocation counts each candidate's final recorded disposition once,
-whereas the report counts all requests and retained positives. Historical
+tie-break. Allocation preserves every proposal occurrence and final recorded
+disposition, but charges each actual validation request once even if several
+occurrences share a candidate. The report counts all requests and retained positives. Historical
 proofs are not revoked or rewritten by these accounting views. This measures
 validation CPU, not model/provider cost or whole research latency.
 

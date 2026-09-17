@@ -251,6 +251,16 @@ verdict cache and no additional blind-history access. Full-chain's separate
 acceptance of this shared-consumer change remains pending, as recorded in
 [status](../STATUS.md).
 
+The subsequent parent fusion-basis delivery `461230b2` is accepted locally at
+`fa732519`. Full-chain now separately receives original-gauge child propagation
+`19ef4289` and its public-reader dependencies `078a9226`/`f075c551` at
+`b0e3035e` through the
+[child receiving](reports/subcategory-construction-receiving-2026-09-16.md).
+Actual public selection and lattice-worker reads preserve both original child
+inputs, complete supplied channels and missing historical metadata. This is
+consumer integration, not a new physical interpretation or a demonstration of
+lattice construction usefulness. Other theory refactoring remains with its owner.
+
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
 `theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results

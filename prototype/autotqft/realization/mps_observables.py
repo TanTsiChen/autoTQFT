@@ -1,0 +1,544 @@
+"""Finite MPS region entropies, candidate-span MES and physical permutations.
+
+TeNPy owns canonicalization, adjacent swaps, overlap environments and sums.
+No full ket is constructed. All swaps and sums retain every nonzero singular
+value; their increased bonds enter planning. Finite measurements do not prove
+ground-space completeness, a modular interpretation or thermodynamic order.
+"""
+
+import itertools
+import math
+import time
+from types import SimpleNamespace
+
+import numpy as np
+from scipy import linalg
+
+from autotqft.realization import mps, observables as obs, topological_observables as topo
+from autotqft.realization.matrix_free import ReferenceUnavailable
+from autotqft.realization.numerical_precision import double_array, require_double_dtype
+
+
+def _emit(observer, phase, **values):
+    if observer is not None:
+        try:
+            observer({'phase': phase, **values})
+        except Exception:
+            pass
+
+
+def _validate(results, tolerance):
+    if not results or not math.isfinite(tolerance) or not 0 < tolerance < 1:
+        raise ValueError('Supply finite MPS candidates and a positive tolerance below one.')
+    model = results[0].model
+    for result in results:
+        if (result.model.document != model.document or result.state.bc != 'finite' or
+                result.diagnostics.get('sector') != results[0].diagnostics.get('sector')):
+            raise ValueError('MPS candidates require the same physical model and native charge sector.')
+        require_double_dtype(result.state.dtype, 'MPS measurement state')
+    return model
+
+
+def _order(model, region):
+    obs.selected_regions(model, [region])
+    return list(region)+[i for i in range(len(model.assignment)) if i not in region]
+
+
+def _swap_plan(state, order):
+    """Bound every intermediate rank of the explicit adjacent-swap sequence."""
+    n = state.L
+    if any(type(i) is not int for i in order) or sorted(order) != list(range(n)):
+        raise ValueError('Supply a complete physical factor permutation.')
+    current, dimensions = list(range(n)), [int(s.dim) for s in state.sites]
+    bonds = [1]+list(map(int, state.chi))+[1]
+    tensor = lambda: sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
+    largest_tensor, largest_svd, swaps = tensor(), 0, []
+    for destination, source in enumerate(order):
+        position = current.index(source)
+        while position > destination:
+            i = position-1
+            # After swapping, row=(left bond,new left physical), column=(new
+            # right physical,right bond). No guessed chi_max limits this rank.
+            rows, columns = bonds[i]*dimensions[i+1], dimensions[i]*bonds[i+2]
+            # With zero truncation a floating SVD can retain roundoff-sized
+            # singular values even for a mathematical product state. Forecast
+            # native storage, not a smaller exact-arithmetic Kronecker rank.
+            rank = min(rows, columns, math.prod(dimensions[:i])*dimensions[i+1],
+                       dimensions[i]*math.prod(dimensions[i+2:]))
+            # Native SVD workspace depends on matrix shape even at low rank.
+            largest_svd = max(largest_svd, 16*(12*rows*columns+8*min(rows, columns)**2))
+            bonds[i+1] = rank
+            current[i], current[i+1] = current[i+1], current[i]
+            dimensions[i], dimensions[i+1] = dimensions[i+1], dimensions[i]
+            largest_tensor = max(largest_tensor, tensor())
+            swaps.append(i)
+            position -= 1
+    return {'swaps': swaps, 'bond_bounds': bonds, 'dimensions': dimensions,
+            'tensor_bytes': 16*largest_tensor, 'svd_workspace_bytes': largest_svd}
+
+
+def estimate(results, *, orders, superpositions=False):
+    """Upper planning margin for sequential exact rearrangement/contractions.
+
+    Uses actual source bonds and worst ranks along this permutation, including
+    a sum of candidate bonds for native linear combinations. No full product
+    dimension or paper-size target enters this estimate.
+    """
+    model = _validate(results, 1e-8)
+    if not orders:
+        orders = [list(range(len(model.assignment)))]
+    plans = [[_swap_plan(result.state, order) for result in results] for order in orders]
+    resident = sum(mps.state_bytes(r.state) for r in results)
+    workspace, prepared = 0, 0
+    q = len(results)
+    for rows in plans:
+        saved = sum(p['tensor_bytes'] for p in rows)
+        prepared = max(prepared, saved)
+        workspace = max(workspace, max(p['svd_workspace_bytes'] for p in rows))
+        # Canonicalization and native environments. Bound dense charge blocks.
+        workspace = max(workspace, 8*saved)
+        if superpositions:
+            bonds = [1]+[sum(p['bond_bounds'][i] for p in rows)
+                         for i in range(1, results[0].state.L)]+[1]
+            dimensions = rows[0]['dimensions']
+            combined = 16*sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
+            workspace = max(workspace, 12*combined,
+                            16*16*max(bonds)**2*max(dimensions)**2)
+        workspace = max(workspace, 16*(8*q*q*max(max(p['bond_bounds']) for p in rows)**2+8*q**4))
+    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+2*prepared+workspace
+    return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
+            'prepared_state_bytes_upper': prepared, 'workspace_bytes_upper': workspace,
+            'scalar_dtype_bound': 'complex128',
+            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; dense charge-block rank bounds and allocator margin, not an RSS guarantee.'}
+
+
+def _allocation(results, orders, memory_bytes, *, superpositions=False):
+    cost = estimate(results, orders=orders, superpositions=superpositions)
+    if cost['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('MPS measurement rank/workspace estimate exceeds its allocation.')
+    return cost
+
+
+def _prepare(result, order, *, observer=None, state=None):
+    from tenpy.linalg import np_conserved as npc
+
+    started = time.monotonic()
+    normalize_input = state is None
+    source = result.state if state is None else state
+    parities = [result.model.spaces[s].parities for s in result.model.assignment]
+    plan = _swap_plan(source, order)
+    _emit(observer, 'mps_region_start', total=len(plan['swaps']))
+    discarded = 0.
+    try:
+        state = source.copy()
+        # The original remains immutable, including its gauge and norm.
+        state.canonical_form_finite(renormalize=False, cutoff=0.)
+        if normalize_input:
+            state.norm = 1.
+        current = list(range(state.L))
+        for completed, i in enumerate(plan['swaps'], 1):
+            left, right = state.sites[i:i+2]
+            signs = 1.-2.*np.outer(np.asarray(parities[current[i]]) == -1,
+                                  np.asarray(parities[current[i+1]]) == -1)
+            swap = None
+            if np.any(signs < 0):
+                swap = npc.Array.from_ndarray(np.diag(signs.ravel()).reshape(left.dim, right.dim, left.dim, right.dim),
+                    [left.leg, right.leg, left.leg.conj(), right.leg.conj()],
+                    labels=['p1', 'p0', 'p0*', 'p1*'], cutoff=0.)
+            error = state.swap_sites(i, swap_op=swap,
+                trunc_par={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+            # Native swap truncation retains exact null legs when disabled;
+            # get_B(form='A') would subsequently divide by those zeros. Native
+            # canonical SVD with cutoff=0 removes exactly zero singular values.
+            if np.any(state.get_SR(i) == 0):
+                state.canonical_form_finite(renormalize=False, cutoff=0.)
+            discarded += float(error.eps)
+            current[i], current[i+1] = current[i+1], current[i]
+            _emit(observer, 'mps_region_progress', completed=completed, total=len(plan['swaps']),
+                  maximum_bond=int(max(state.chi)), discarded_weight_sum=discarded)
+    except Exception:
+        _emit(observer, 'mps_region_failure', elapsed_seconds=time.monotonic()-started)
+        raise
+    if current != list(order) or not math.isfinite(discarded):
+        raise FloatingPointError('Invalid MPS physical rearrangement.')
+    defect = float(np.linalg.norm(state.norm_test()))
+    _emit(observer, 'mps_region_return', completed=len(plan['swaps']), total=len(plan['swaps']),
+          elapsed_seconds=time.monotonic()-started, canonical_norm_defect=defect)
+    return state, {'factor_order': list(order), 'adjacent_swaps': len(plan['swaps']),
+                   'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': discarded,
+                   'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
+
+
+def parity(result, *, tolerance=1e-8):
+    """Physical total parity; native Site objects intentionally add no JW signs."""
+    from tenpy.linalg import np_conserved as npc
+
+    word = []
+    for i, (site, name) in enumerate(zip(result.state.sites, result.model.assignment)):
+        p = result.model.spaces[name].parities
+        if -1 in p:
+            word.append((npc.Array.from_ndarray(np.diag(np.asarray(p, np.float64)),
+                [site.leg, site.leg.conj()], labels=['p', 'p*']), i))
+    value = complex(result.state.expectation_value_term(word, autoJW=False)) if word else 1.+0j
+    resolved = min(abs(value-1), abs(value+1)) <= tolerance
+    return {'status': 'resolved' if resolved else 'mixed',
+            'value': (1 if value.real >= 0 else -1) if resolved else None,
+            'expectation_real': value.real, 'expectation_imaginary': value.imag}
+
+
+def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
+    model = _validate([result], tolerance)
+    orders = [_order(model, region) for region in regions]
+    cost = _allocation([result], orders, memory_bytes)
+    rows = []
+    for region, order in zip(regions, orders):
+        state, movement = _prepare(result, order, observer=observer)
+        if movement['canonical_norm_defect'] > tolerance:
+            raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
+        probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
+        data = obs.schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
+        rows.append({'factor_indices': list(region), **data, 'rearrangement': movement,
+                     'spectrum_scope': 'native Schmidt values; omitted ambient eigenvalues are zero'})
+    return {'status': 'computed', 'regions': rows, 'resource_estimate': cost,
+            'parity': parity(result, tolerance=tolerance),
+            'scope': 'Physical-region Schmidt spectra in graded chain coordinates; no TEE or phase inference.'}
+
+
+def tee(result, *, regions, construction, memory_bytes, state_error=None, tolerance=1e-8, observer=None):
+    supports = topo.subtraction_regions(result.model, regions, construction)
+    measured = entanglement(result, regions=[r for r, _ in supports], memory_bytes=memory_bytes,
+                            tolerance=tolerance, observer=observer)
+    entropies = {tuple(row['factor_indices']): row['entropy_nats'] for row in measured['regions']}
+    answer = topo.entropy_subtraction(result.model, [measured['parity']],
+        lambda region: [entropies[tuple(region)]], regions=regions, construction=construction, state_error=state_error)
+    answer.update(region_measurements=measured['regions'], resource_estimate=measured['resource_estimate'],
+                  state_accuracy_scope='DMRG state accuracy is an input obligation; exact contractions do not certify the state or length-scale regime.')
+    return answer
+
+
+def _gram(states, observer=None):
+    q = len(states)
+    started = time.monotonic()
+    _emit(observer, 'mps_gram_start', total=q*q)
+    try:
+        gram = np.empty((q, q), np.complex128)
+        for i, bra in enumerate(states):
+            for j, ket in enumerate(states):
+                gram[i, j] = bra.overlap(ket)
+                _emit(observer, 'mps_gram_progress', completed=i*q+j+1, total=q*q)
+    except Exception:
+        _emit(observer, 'mps_gram_failure', elapsed_seconds=time.monotonic()-started)
+        raise
+    _emit(observer, 'mps_gram_return', completed=q*q, total=q*q,
+          elapsed_seconds=time.monotonic()-started)
+    return gram
+
+
+def _whitening(gram, tolerance):
+    if np.linalg.norm(gram-gram.conj().T, 'fro') > tolerance:
+        raise ValueError('MPS candidate Gram matrix is not Hermitian.')
+    weights, vectors = linalg.eigh(gram)
+    # No state is silently dropped. Gram conditioning, not candidate count,
+    # determines whether these variational trials define a usable span.
+    if weights[0] <= max(tolerance*tolerance, 128*np.finfo(np.float64).eps*weights[-1]):
+        raise ReferenceUnavailable('MPS candidate span is linearly dependent or unresolved in double precision.')
+    coefficients = vectors/np.sqrt(weights)[None, :]
+    if np.linalg.norm(coefficients.conj().T @ gram @ coefficients-np.eye(len(weights)), 'fro') > tolerance:
+        raise ReferenceUnavailable('MPS candidate orthonormalization is unresolved at the requested precision.')
+    return coefficients, weights
+
+
+def _combination(states, coefficients):
+    selected = [(state, value) for state, value in zip(states, coefficients) if value != 0]
+    if not selected:
+        raise ValueError('An MPS combination must be nonzero.')
+    state, value = selected[0]
+    combined = state.copy()
+    # Native norm is real and positive; put an arbitrary complex phase on a
+    # tensor while retaining the scalar magnitude in the norm.
+    combined.set_B(0, combined.get_B(0)*value, form=None)
+    combined.canonical_form_finite(renormalize=False, cutoff=0.)
+    for state, value in selected[1:]:
+        combined = combined.add(state, 1., value, cutoff=0.)
+    return combined
+
+
+def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, observer=None):
+    """Full candidate operator matrices and basis-independent span contrasts.
+
+    Equal diagonal expectations do not imply local indistinguishability.
+    Report the actual Gram metric and all transition elements. Dependent or
+    unresolved candidates retain raw measurements without inventing a q-state
+    ensemble. Only selected physical probes are assessed, never a phase.
+    """
+    model = _validate(results, tolerance)
+    obs.selected_products(model, products)
+    q = len(results)
+    record_allowance = (len(products)+1)*(2048+2048*q*q)
+    allocation = memory_bytes-record_allowance
+    cost = _allocation(results, [], allocation)
+    gram = _gram([r.state for r in results], observer=observer)
+    norms = np.diag(gram).real
+    if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+        raise FloatingPointError('Invalid MPS candidate normalization.')
+    gram = gram/np.sqrt(norms[:, None]*norms[None, :])
+    frame, reason = None, None
+    try:
+        frame, weights = _whitening(gram, tolerance)
+    except ReferenceUnavailable as exc:
+        weights, reason = linalg.eigvalsh(gram), str(exc)
+    rows = []
+    peak = cost['estimated_peak_bytes']
+    for probe in products:
+        words = [probe['operators']]
+        split = probe.get('connected_split')
+        if split is not None:
+            words += [words[0][:split], words[0][split:]]
+        values = []
+        for word in words:
+            value, estimate = mps.operator_matrix(results, word, memory_bytes=allocation, observer=observer)
+            peak = max(peak, estimate['estimated_peak_bytes'])
+            values.append(value)
+        value = values[0]
+        row = {'operators': probe['operators'], 'connected_split': split,
+               'candidate_matrix': obs.matrix_record(value),
+               'candidate_expectations': obs.matrix_record(np.diag(value)),
+               'orthonormal_span_matrix': None, 'mean_over_span': None,
+               'scalar_deviation_frobenius': None}
+        if split is not None:
+            row['connected_per_candidate'] = obs.matrix_record(np.diag(value)-np.diag(values[1])*np.diag(values[2]))
+            row['connected_over_span'] = None
+        if frame is not None:
+            projected = [frame.conj().T @ v @ frame for v in values]
+            mean = np.trace(projected[0])/q
+            row.update(orthonormal_span_matrix=obs.matrix_record(projected[0]),
+                       mean_over_span=obs.matrix_record(np.asarray(mean)),
+                       scalar_deviation_frobenius=float(np.linalg.norm(projected[0]-mean*np.eye(q), 'fro')))
+            if split is not None:
+                row['connected_over_span'] = obs.matrix_record(np.asarray(
+                    mean-np.trace(projected[1])*np.trace(projected[2])/(q*q)))
+        rows.append(row)
+    return {'status': 'computed' if frame is not None else 'candidate_span_unresolved',
+            'source_count': q, 'candidate_gram_matrix': obs.matrix_record(gram),
+            'candidate_gram_eigenvalues': weights.tolist(), 'candidate_span_reason': reason,
+            'orthonormal_frame_coefficients': None if frame is None else obs.matrix_record(frame),
+            'products': rows, 'resource_estimate': {'estimated_peak_bytes': peak+record_allowance,
+                'record_allowance_bytes': record_allowance, 'retained_state_bytes': cost['retained_state_bytes']},
+            'coefficient_convention': 'original normalized MPS candidates; scalar products use candidate_gram_matrix',
+            'scope': 'Full ordered-word matrix elements on supplied variational candidates. Scalar deviations test only the selected probes in a resolved span; no ground-space completeness, general local-indistinguishability or phase certificate.'}
+
+
+class PurityFunctional(topo.PurityFunctional):
+    """q^4 purity from native left/right Schmidt cross-overlap environments.
+
+    Tr(rho_ij rho_kl) = Tr(R_ij L_jk R_kl L_li), with Schmidt weights
+    included in each R. This contracts bond matrices, never a physical RDM or
+    ket. Direct checks instead form an exact native MPS sum and read its SVD.
+    """
+
+    def __init__(self, results, region, *, memory_bytes, tolerance=1e-8, observer=None):
+        from tenpy.networks.mps import MPSEnvironment
+
+        model = _validate(results, tolerance)
+        order = _order(model, region)
+        cost = _allocation(results, [order], memory_bytes, superpositions=True)
+        parities = [parity(r, tolerance=tolerance) for r in results]
+        if any(p['status'] == 'mixed' for p in parities) or len({p['value'] for p in parities}) != 1:
+            raise ReferenceUnavailable('MPS MES requires a resolved common physical total parity.')
+        prepared = [_prepare(r, order, observer=observer) for r in results]
+        self.states = [p[0] for p in prepared]
+        self.movements = [p[1] for p in prepared]
+        if max(p['canonical_norm_defect'] for p in self.movements) > tolerance:
+            raise FloatingPointError('MPS candidate canonical precision is unresolved.')
+        self.count, self.cut, self.estimated_peak_bytes = len(results), len(region), cost['estimated_peak_bytes']
+        self.tolerance = tolerance
+        q, left, right = self.count, {}, {}
+        singular = [double_array(s.get_SR(self.cut-1), 'Schmidt values', real=True) for s in self.states]
+        _emit(observer, 'mes_contraction_start', columns=q, total=q*q)
+        try:
+            self.gram = _gram(self.states)
+            self.coefficients, self.gram_eigenvalues = _whitening(self.gram, tolerance)
+            for i, j in itertools.product(range(q), repeat=2):
+                env = MPSEnvironment(self.states[j], self.states[i])
+                left[j, i] = env.get_LP(self.cut, store=False).transpose(['vR*', 'vR']).to_ndarray()
+                right[i, j] = (env.get_RP(self.cut-1, store=False).transpose(['vL', 'vL*']).to_ndarray()
+                               * singular[i][:, None]*singular[j][None, :])
+                _emit(observer, 'mes_contraction_progress', completed=i*q+j+1, total=q*q)
+            tensor = np.empty((q,)*4, np.complex128)
+            for i, j, k, ell in itertools.product(range(q), repeat=4):
+                tensor[i, j, k, ell] = np.trace(right[i, j] @ left[j, k] @ right[k, ell] @ left[ell, i])
+            c = self.coefficients
+            self.tensor = np.einsum('ia,jb,kc,ld,ijkl->abcd', c, c.conj(), c, c.conj(), tensor, optimize=True)
+        except Exception:
+            _emit(observer, 'mes_contraction_failure')
+            raise
+        _emit(observer, 'mes_contraction_return', completed=q*q, total=q*q)
+
+    def direct(self, coefficients):
+        combined = _combination(self.states, self.coefficients @ coefficients)
+        if not math.isfinite(combined.norm) or abs(combined.norm**2-1) > self.tolerance:
+            raise ReferenceUnavailable('Direct MPS combination normalization is unresolved at the requested precision.')
+        probabilities = double_array(combined.get_SR(self.cut-1), 'Combination Schmidt values', real=True)**2
+        probabilities /= np.sum(probabilities)
+        return float(probabilities @ probabilities)
+
+
+def mes(results, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iterations=400, observer=None):
+    objective = PurityFunctional(results, region, memory_bytes=memory_bytes,
+                                tolerance=tolerance, observer=observer)
+    measured = topo.mes_search(objective, region=region, starts=starts, seed=seed,
+        memory_bytes=memory_bytes, tolerance=tolerance, max_iterations=max_iterations, observer=observer)
+    # Report all minima in the original normalized MPS candidate coordinates.
+    # Only the input span is orthonormalized; minima are never repaired.
+    for row in measured['attempts']+measured['minima']+measured['bases']:
+        stored = row['coefficients']
+        c = np.asarray(stored['real'], np.float64)+1j*np.asarray(stored['imaginary'], np.float64)
+        row['coefficients'] = obs.matrix_record(objective.coefficients @ c)
+    measured.update(candidate_gram_matrix=obs.matrix_record(objective.gram),
+        candidate_gram_eigenvalues=objective.gram_eigenvalues.tolist(),
+        orthonormal_frame_coefficients=obs.matrix_record(objective.coefficients),
+        candidate_rearrangements=objective.movements,
+        coefficient_convention='original normalized MPS candidates; scalar product uses candidate_gram_matrix',
+        ground_space_status='unassessed; converged independent variational trials do not establish multiplicity or coverage')
+    return measured
+
+
+def modular_s(results, bases, cycles, *, memory_bytes, tolerance=1e-7):
+    """Reuse finite MES interferometry with the actual candidate Gram metric."""
+    _validate(results, tolerance)
+    _allocation(results, [], memory_bytes)
+    # Normalize each source without altering its phase or gauge.
+    norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
+    gram = _gram([r.state for r in results])/np.sqrt(norms[:, None]*norms[None, :])
+    _, weights = _whitening(gram, tolerance)
+    root = linalg.cholesky(gram, lower=False)
+    matrices = [root @ double_array(b, 'MPS MES coefficients') for b in bases]
+    evaluator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
+    measured = evaluator(matrices, cycles, tolerance=tolerance)
+    measured.update(candidate_gram_matrix=obs.matrix_record(gram), candidate_gram_eigenvalues=weights.tolist())
+    return measured
+
+
+def action_estimate(results, operations):
+    """Plan all intermediate native ranks before a physical circuit runs.
+
+    The selected gate route uses explicitly supplied contiguous parity-even
+    unitary gates. Nonlocal gates need an explicit qualified permutation first.
+    """
+    model = _validate(results, 1e-8)
+    if not operations:
+        raise ValueError('Supply a nonempty physical circuit.')
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    bounds = [[1]+list(map(int, r.state.chi))+[1] for r in results]
+    resident = sum(mps.state_bytes(r.state) for r in results)
+    tensor_peak = resident
+    workspace = gate_storage = 0
+    for step in operations:
+        if set(step) == {'factor_permutation'}:
+            order = step['factor_permutation']
+            if (any(type(i) is not int for i in order) or sorted(order) != list(range(len(dimensions))) or
+                    any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
+                raise ValueError('A physical permutation must preserve local spaces.')
+            sector = results[0].diagnostics.get('sector')
+            if sector and any(c['local_values'][i] != c['local_values'][j]
+                              for c in sector['charges'] for i, j in enumerate(order)):
+                raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
+            for j, row in enumerate(bounds):
+                planned = _swap_plan(SimpleNamespace(L=len(dimensions), chi=row[1:-1], sites=results[j].state.sites), order)
+                bounds[j] = planned['bond_bounds']
+                workspace = max(workspace, planned['svd_workspace_bytes'])
+                tensor_peak = max(tensor_peak, len(results)*planned['tensor_bytes'])
+        elif set(step) == {'factor_indices', 'matrix'}:
+            support = step['factor_indices']
+            if (not support or any(type(i) is not int for i in support) or
+                    support != list(range(support[0], support[-1]+1)) or
+                    support[0] < 0 or support[-1] >= len(dimensions)):
+                raise ReferenceUnavailable('Native MPS gates require contiguous ordered support; supply explicit physical rearrangements for other supports.')
+            a, b = support[0], support[-1]+1
+            d = math.prod(dimensions[a:b])
+            matrix = double_array(step['matrix'], 'MPS physical gate')
+            if matrix.shape != (d, d) or not np.all(np.isfinite(matrix)):
+                raise ValueError('Gate dimensions must match physical support.')
+            gate_storage += matrix.nbytes
+            workspace = max(workspace, 8*matrix.nbytes)
+            for row in bounds:
+                left, right = row[a], row[b]
+                workspace = max(workspace, 16*24*left*d*right)
+                for i in range(a+1, b):
+                    row[i] = min(left*math.prod(dimensions[a:i]), right*math.prod(dimensions[i:b]))
+        else:
+            raise ValueError('Use a physical permutation or one explicit local unitary gate.')
+        tensors = 16*sum(sum(x*d*y for x, d, y in zip(row, dimensions, row[1:])) for row in bounds)
+        tensor_peak = max(tensor_peak, tensors)
+    workspace = max(workspace, 12*tensor_peak)
+    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+3*tensor_peak+workspace+gate_storage
+    return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
+            'prepared_state_bytes_upper': tensor_peak, 'workspace_bytes_upper': workspace,
+            'gate_bytes': gate_storage, 'scalar_dtype_bound': 'complex128',
+            'scope': 'Whole native finite MPS circuit with all intermediate rank bounds and no nonzero singular-value truncation; empirical runtime/allocator margin.'}
+
+
+def _physical_action(result, operations, tolerance, observer):
+    from tenpy.linalg import np_conserved as npc
+
+    state, initial = _prepare(result, list(range(result.state.L)), observer=observer)
+    movements = [initial]
+    for ordinal, step in enumerate(operations):
+        if 'factor_permutation' in step:
+            state, movement = _prepare(result, step['factor_permutation'], state=state, observer=observer)
+            movements.append(movement)
+            continue
+        support, matrix = step['factor_indices'], double_array(step['matrix'], 'MPS physical gate')
+        parity_values = np.array([1], np.int8)
+        for i in support:
+            parity_values = np.kron(parity_values, result.model.spaces[result.model.assignment[i]].parities)
+        if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > tolerance or
+                np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > tolerance):
+            raise ValueError('MPS physical gates must be unitary and parity even; no matrix repair.')
+        sites = [state.sites[i] for i in support]
+        labels = ['p'] if len(support) == 1 else [f'p{i}' for i in range(len(support))]
+        legs = [site.leg for site in sites]
+        try:
+            gate = npc.Array.from_ndarray(matrix.reshape([s.dim for s in sites]*2), legs+[leg.conj() for leg in legs],
+                labels=labels+[p+'*' for p in labels], qtotal=np.zeros(state.chinfo.qnumber, np.int64), cutoff=0.)
+        except ValueError as exc:
+            raise ReferenceUnavailable('The gate changes the native charge sector; this MPS action route does not discard that component.') from exc
+        _emit(observer, 'mps_gate_start', completed=ordinal, total=len(operations), support=support)
+        try:
+            state.apply_local_op(support[0], gate, unitary=True, renormalize=False, cutoff=0.)
+        except Exception:
+            _emit(observer, 'mps_gate_failure', completed=ordinal, total=len(operations))
+            raise
+        _emit(observer, 'mps_gate_return', completed=ordinal+1, total=len(operations), maximum_bond=int(max(state.chi)))
+    return state, {'steps': movements, 'canonical_norm_defect': float(np.linalg.norm(state.norm_test()))}
+
+
+def mapping_class(results, *, memory_bytes, order=None, operations=None, coefficients=None, tolerance=1e-6, observer=None):
+    """Project an explicitly justified physical graded circuit.
+
+    The physical operation is specified separately from its proposed modular
+    meaning. Gram-based leakage carries a cancellation allowance; it cannot
+    certify distances below the overlap precision floor.
+    """
+    model = _validate(results, tolerance)
+    if (order is None) == (operations is None):
+        raise ValueError('Supply either a physical permutation or an explicit circuit.')
+    operations = operations if operations is not None else [{'factor_permutation': order}]
+    cost = action_estimate(results, operations)
+    if cost['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('The complete MPS physical circuit exceeds its memory allocation.')
+    sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
+    prepared = [_physical_action(r, operations, tolerance, observer) for r in results]
+    if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):
+        raise ReferenceUnavailable('Physical-action MPS canonical precision is unresolved.')
+    changed = [p[0] for p in prepared]
+    gram, image_gram = _gram(sources), _gram(changed)
+    cross = np.asarray([[a.overlap(b) for b in changed] for a in sources], np.complex128)
+    c = np.eye(len(results), dtype=np.float64) if coefficients is None else double_array(coefficients, 'MPS action coefficients')
+    if c.ndim != 2 or c.shape[0] != len(results) or not 0 < c.shape[1] <= len(results) or not np.all(np.isfinite(c)):
+        raise ValueError('Use finite candidate-coordinate columns for the physical action.')
+    gram, image_gram, cross = c.conj().T @ gram @ c, c.conj().T @ image_gram @ c, c.conj().T @ cross @ c
+    measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance)
+    measured.update(resource_estimate=cost, action_rearrangements=[p[1] for p in prepared],
+                    action=[{**step, 'matrix': obs.matrix_record(step['matrix'])} if 'matrix' in step else step for step in operations])
+    return measured

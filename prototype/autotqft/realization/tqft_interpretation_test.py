@@ -9,7 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.realization.tqft_interpretation import (
-    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, derive_pointed_v4, derive_self_dual,
+    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE,
+    derive_pointed_v4, derive_self_dual,
     pointed_v4_genus_dimension)
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
@@ -68,6 +69,145 @@ def fibonacci_presentation():
             'F':{key:deepcopy(exact[value]) for key,value in original['f_symbols'].items()},
             'R':{key:deepcopy(exact[value]) for key,value in original['r_symbols'].items()},
             'unrecognised':[],'multiplicity_free':True}
+
+
+def negative_indicator_presentation():
+    """The co-reviewed A1 level-two coordinates in the fixture's fusion labels.
+
+    This is an exact test transcription, not a category constructor. Its
+    complete coherence is checked separately from physical interpretation.
+    """
+    spec = ising_presentation()
+    spec['F']['sigma|sigma|sigma|sigma|1|1']['root_index'] = 1
+    spec['F']['sigma|sigma|sigma|sigma|psi|psi']['root_index'] = 2
+    for key in ('sigma|sigma|psi|psi|1|sigma', 'sigma|psi|psi|sigma|sigma|1',
+                'psi|sigma|sigma|psi|sigma|1', 'psi|psi|sigma|sigma|1|sigma'):
+        spec['F'][key] = {'rat': [-1, 1]}
+    for key, index in (('sigma|sigma|1', 4), ('sigma|sigma|psi', 8),
+                       ('sigma|psi|sigma', 2), ('psi|sigma|sigma', 2)):
+        spec['R'][key]['root_index'] = index
+    return spec
+
+
+class UnitarySelfDualInterpretationTest(unittest.TestCase):
+    def interpret(self, spec, **kwargs):
+        return derive_self_dual(spec, profile=UNITARY_SELF_DUAL_PROFILE, **kwargs)
+
+    def test_negative_indicator_is_retained_without_changing_the_default(self):
+        spec = negative_indicator_presentation()
+        before = deepcopy(spec)
+        old = derive_self_dual(spec)
+        self.assertEqual(old['status'], 'inapplicable')
+        self.assertIsNone(old['derived_data'])
+        result = self.interpret(spec)
+        self.assertEqual(result['status'], 'interpreted', result)
+        data = result['derived_data']
+        positive = derive_self_dual(ising_presentation())['derived_data']
+        for key in ('quantum_dimensions', 'total_quantum_dimension', 'normalized_S',
+                    'closed_surface_ground_space', 'topological_entanglement_entropy'):
+            self.assertEqual(data[key], positive[key])
+        self.assertEqual(data['frobenius_schur_indicators'], [1, -1, 1])
+        self.assertEqual(data['twists'][1]['root_index'], 6)
+        self.assertEqual(data['chiral_central_charge_mod_8'], {'rat': [3, 2]})
+        self.assertNotEqual(data['twists'], positive['twists'])
+        self.assertIsNone(data['absolute_chiral_central_charge'])
+        self.assertFalse(result['checks']['coherence_reverified'])
+        self.assertEqual(spec, before)
+        self.assertEqual(derive_self_dual(spec), old)
+
+    def test_positive_overlap_and_distinct_modular_indicator_identity(self):
+        from itertools import product
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+
+        for spec in (ising_presentation(), fibonacci_presentation()):
+            old = derive_self_dual(spec)['derived_data']
+            new = self.interpret(spec)['derived_data']
+            self.assertEqual(new.pop('frobenius_schur_indicators'), [1]*len(spec['labels']))
+            self.assertEqual(new, old)
+        semions = pointed_quadratic.V4.construct(
+            pointed_quadratic.V4.build_parameter([1, 3], 0))['body']['spec']
+        # Ng--Schauenburg's second-indicator identity is different from the
+        # production vacuum-entry derivation. Scalar decoding is shared.
+        field = sp.QQ.algebraic_field(sp.exp(sp.I*sp.pi/8))
+        decode = lambda value: field.from_sympy(exact.decode(value))
+        for spec in (negative_indicator_presentation(), ising_presentation(), semions):
+            data = self.interpret(spec)['derived_data']
+            labels = spec['labels']
+            dimensions = dict(zip(labels, map(decode, data['quantum_dimensions'])))
+            twists = dict(zip(labels, map(decode, data['twists'])))
+            total = decode(data['total_quantum_dimension'])
+            n = {(a,b,c): m for a,b,c,m in spec['N']}
+            for a, indicator in zip(labels, data['frobenius_schur_indicators']):
+                recovered = sum((n.get((b,c,a), 0)*dimensions[b]*dimensions[c]*
+                                 (twists[b]/twists[c])**2 for b,c in product(labels, repeat=2)),
+                                field.zero)/(total*total)
+                self.assertEqual(recovered, indicator*field.one)
+
+    def test_label_order_and_chirality_are_not_inferred_from_names(self):
+        original = negative_indicator_presentation()
+        names = {'1': 'vacuum', 'sigma': 'a', 'psi': 'b'}
+        changed = deepcopy(original)
+        changed.update(labels=['b', 'vacuum', 'a'], unit='vacuum', ring='misleading', cat='misleading')
+        changed['N'] = [[names[a], names[b], names[c], m] for a,b,c,m in original['N']]
+        for kind in ('F', 'R'):
+            changed[kind] = {'|'.join(names[a] for a in key.split('|')): deepcopy(value)
+                             for key, value in original[kind].items()}
+        for value in changed['R'].values():
+            if 'root_index' in value:
+                value['root_index'] += 1 if value['root_index'] % 2 else -1
+        data = self.interpret(changed)['derived_data']
+        self.assertEqual(data['vacuum_index'], 1)
+        self.assertEqual(data['frobenius_schur_indicators'], [1, 1, -1])
+        self.assertEqual(data['chiral_central_charge_mod_8'], {'rat': [13, 2]})
+        self.assertEqual(data['twists'][2]['root_index'], 5)
+
+    def test_unitary_vertex_gauge_preserves_indicator_and_metric_scope(self):
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+
+        original = negative_indicator_presentation()
+        expected = self.interpret(original)['derived_data']
+        for factor, status in ((sp.I, 'interpreted'), (sp.Integer(2), 'inapplicable')):
+            changed = deepcopy(original)
+            def u(a, b, c):
+                return factor if (a,b,c) == ('sigma','sigma','1') else sp.Integer(1)
+            for key, raw in original['F'].items():
+                a,b,c,d,e,f = key.split('|')
+                coefficient = u(b,c,f)*u(a,f,d)/(u(a,b,e)*u(e,c,d))
+                changed['F'][key] = exact.serialize(exact.decode(raw)*coefficient)
+            self.assertEqual(changed['F']['sigma|sigma|sigma|sigma|1|1'],
+                             original['F']['sigma|sigma|sigma|sigma|1|1'])
+            # This diagonal vertex change leaves every R coordinate intact.
+            result = self.interpret(changed)
+            self.assertEqual(result['status'], status, result)
+            if status == 'interpreted':
+                self.assertEqual(result['derived_data'], expected)
+            else:
+                self.assertIsNone(result['derived_data'])
+                self.assertIn('not unitary', result['reason'])
+
+    def test_invalid_or_unresolved_extra_structure_never_gets_predictions(self):
+        from autotqft.backends import exact_algebraic as exact
+
+        original = negative_indicator_presentation()
+        changed = deepcopy(original)
+        changed['F']['sigma|sigma|sigma|sigma|1|1']['root_index'] = 2
+        near = deepcopy(original)
+        near['R']['psi|psi|1'] = {'rat': [-(2**50+1), 2**50]}
+        transparent = presentation('0010')
+        transparent['R'] = {key: {'rat': [1, 1]} for key in transparent['R']}
+        for spec in (changed, near, transparent):
+            result = self.interpret(spec)
+            self.assertEqual(result['status'], 'inapplicable', result)
+            self.assertIsNone(result['derived_data'])
+        with patch.object(exact, 'serialize', side_effect=exact.ProductExactAlgebraicOperationalUnavailable('injected')):
+            result = self.interpret(original)
+        self.assertEqual(result['status'], 'unresolved')
+        self.assertIsNone(result['derived_data'])
+        result = derive_self_dual(original, profile='unknown-profile')
+        self.assertEqual(result['status'], 'unsupported')
+        self.assertIsNone(result['derived_data'])
 
 
 class SelfDualInterpretationTest(unittest.TestCase):

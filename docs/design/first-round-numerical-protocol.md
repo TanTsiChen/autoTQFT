@@ -32,7 +32,10 @@ assesses the original target and explicitly labelled alternatives separately.
 
 The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is
-not complete by assertion; DMRG integration remains unqualified here.
+not complete by assertion. The finite MPS method has small-system ED
+qualification and shares public planning, execution, retained-state refinement
+and supported measurements. Actual C lifecycle and autonomous ED/DMRG research
+qualification remain pending; direct computation controls do not replace them.
 
 For the project's 2+1D studies of intrinsic topological order, the default research
 order is small-system ED followed by DMRG extensions informed by that evidence.
@@ -44,6 +47,77 @@ The same numerical research role coordinates the two method modules and reads
 their intermediate diagnostics, uncertainties and retained-state references.
 An ED candidate state count is evidence to investigate, not a required DMRG
 answer. Target-data disclosure retains the boundary above.
+
+### Research scale, method choice and stopping
+
+The ordinary study starts with affordable small-system ED, reusing compatible
+qualified history when it exists. Choose a nontrivial geometry and filling that
+test the physical Hamiltonian and the current question; a published production
+size or expected multiplicity is not an initial allocation. Complete small
+spectra provide the strongest local reference. Qualified partial ED at larger
+sizes retains its distinct convergence, state-precision and coverage evidence;
+it is not automatically ground truth merely because the method is called ED.
+
+For method planning, use the maximum authorized local allocation, bounded by
+actual machine/process capacity. Temporary occupation by other jobs affects
+admission and waiting, not the intrinsic feasibility of ED or a reason by itself
+to change the numerical method. The resource boundary is specified in
+[Numerical input](numerical-input.md#cost-estimates-and-numerical-review).
+
+Before an expansion, identify the unresolved physical question, the observation
+expected to distinguish alternatives, and the complete solve-plus-measurement
+cost. Choose a further ED size only when that information is worth its cost.
+If the needed scales exceed affordable ED, consider the already qualified DMRG
+path and its observable/geometry applicability. It is legitimate to move to
+DMRG before exhausting all feasible ED sizes. It is also legitimate to retain
+an unresolved conclusion when neither method can answer the question within
+the allocation; method switching does not promise a result.
+
+The same research role carries forward the physical definition, small-size ED
+reference, observed alternatives and numerical limits. DMRG retains distinct
+finite-bond and finite-size checks. A single converged MPS cannot replace ED's
+full-spectrum ground-space count or gap evidence. A change from torus to
+cylinder is an explicit new geometry, not a silent substitute for the same
+finite problem.
+
+Elapsed-time estimates guide submission and periodic scientific review. A
+study episode should return a useful bounded assessment, including a defensible
+nonresult, rather than expand sizes indefinitely. Continue only for an explicit
+unresolved question with plausible information gain and acceptable remaining
+cost. A time estimate expiring does not kill a running solve. An explicitly
+authorized total cost limit constrains new work and any separately authorized
+intervention; the agent must not silently renew that limit. Reuse original
+states and results at supported boundaries.
+
+The objective is reliable bounded judgment for reasonable effort, not a
+mandatory positive or negative phase assignment. The observable hierarchy
+also allocates effort: inexpensive numerical/physical checks provide early
+feedback, while expensive size growth and entanglement/modular measurements
+need a question they can usefully resolve. An inconclusive affordable study
+may be parked with its evidence and limits. Insufficient resources,
+nonconvergence and unresolved finite-size effects do not refute the phase.
+Do not keep expanding until a literature answer or preferred conclusion appears.
+
+For a search over many Hamiltonians, assess the feedback loop as a whole:
+queue delay, computation, measurement, agent/tool latency and cumulative cost,
+together with scientific correctness and calibrated uncertainty. Reuse
+qualified implementation evidence rather than rerunning developer suites for
+each candidate; per-result quality checks remain. Judge the research benchmark
+by useful reliable feedback per allocated effort, including justified stopping,
+not by the largest size or number of computed observables. Relative candidate
+priority may allocate more effort to a promising unresolved question; the
+numerical role selects experiments within the authorized allocation.
+
+Qualify this behavior with the selected benchmark models through the ordinary
+research path, withholding evaluator reference sizes and target answers. Cover
+affordable ED continuation, temporary resource contention without a false
+method switch, a needed scale beyond the authorized ED capacity, DMRG
+applicability limits, inconclusive finite-size cases that must remain unresolved,
+and low-value growth that should stop. Match achieved
+states/measurements against qualified small ED and assess the actual decisions.
+Literal literature reproduction remains a separately labeled developer task.
+These are integration/behavior qualification requirements, not a new controller,
+fixed size ladder, method-selection formula or additional role prompt.
 
 **DMRG qualification against small-system ED.** Every new or changed DMRG
 model implementation, lattice/chain mapping, solver path or measurement
@@ -79,12 +153,68 @@ satisfy this requirement.
    degenerate basis vectors need not have identical state-specific observables.
 
 Retain matched inputs, reference quality, achieved errors and the validated
-scope. Reuse that qualification within unchanged supported paths; a newly
+scope. A fixed-particle-number or other sector ED reference must be matched by
+an explicitly enforced DMRG sector; a product initialization does not establish
+that optimization remains in it. The finite MPS adapter accepts ED's explicit
+additive integer charges and product parity gradings. It proves conservation,
+keeps the physical basis order and uses native charge blocks throughout the
+optimization. Translation-sector MPS requests are not implemented. Native
+`ED_all`, which may change charge, is refused for a fixed-sector request.
+Reuse that qualification within unchanged supported paths; a newly
 computed larger size does not require a duplicate reference campaign. Its
 actual state and measurement convergence still require assessment. Small-size
 agreement does not establish large-size accuracy, and a larger-size plateau
 does not replace the small-system ED benchmark. These checks qualify numerical
 implementations; they do not impose a fixed observable bundle on every study.
+
+For repeated starts or refinements, `mps.compare_results` reports all pairwise
+energy, normalized overlap and explicitly selected observable differences.
+The declared tolerances are scientific comparison choices, not float formats.
+A lower trial energy challenges the higher-energy result; agreement among
+trials supplies empirical evidence only. Native sweep stability remains a
+separate diagnostic. Equal energies with distinct states or measurements may
+reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
+Finite-bond comparisons require the identical Hamiltonian, geometry and sector;
+different sizes belong to a separate physical analysis.
+
+Finite DMRG can also request `plan.orthogonal_plans`: explicit completed MPS
+references from the current study or supplied history, with the identical
+Hamiltonian, geometry and native sector. TeNPy's ordinary two-site engine
+projects against these states; it does not repeatedly subtract a measured
+eigenvalue or introduce a project-owned eigensolver. The references, source
+records and binary tensors are bound alongside any distinct `initial_plan` in
+the original C job. Costs include the simultaneous reference copies, overlap
+environments and local projection work, including references with larger bonds
+than the new trial. Originals remain unchanged.
+
+The native projected operator `P H P` has zero modes in the excluded directions.
+Before projection the adapter adds a recorded negative identity shift, using
+the compiled local-product norm upper estimate with a safety margin, so those
+zeros cannot be the lowest allowed energies merely because of an arbitrary
+physical energy origin. Both native dense and Lanczos local solves follow
+this convention. Returned physical energies and live sweep energies undo the
+shift; raw native sweep statistics retain the declared shifted convention.
+Final normalized overlaps with every reference are reported. Approximate
+references can exclude genuine low-energy components, and finite bonds can
+prevent accurate optimization or orthogonality. Neither a small overlap nor
+the number of references certifies the next eigenvalue index, ground-state
+degeneracy, an excitation gap or complete manifold coverage. Candidate quality
+and the applicability of subsequent MES or modular measurements remain
+scientific analysis obligations.
+The local norm bound uses the smaller of the Frobenius bound and the standard
+`sqrt(norm_1 * norm_infinity)` bound. In particular, long Pauli/JW parity strings
+retain norm one instead of inducing an exponentially inflated energy shift.
+
+Small-system cross-method comparisons can request `measure(kind="ed_overlap")`
+on a retained MPS and an original ED frame of the identical physical model and
+geometry. Explicit prefix counts select mathematical spans, not prescribed GSD.
+The comparison reports normalized overlaps, span distances and reference
+rank/Gram diagnostics while preserving the ED source's quality, sector and
+coverage evidence. Standard SVD determines the projector without replacing the
+original eigenvectors. The current route expands the full physical MPS ket,
+with load and contraction memory checks; a small ED charge sector does not
+remove that cost. It is an optional affordable reference comparison, not a
+required full-ket operation on every larger DMRG result.
 
 ## Mandatory numerical arithmetic
 
@@ -321,8 +451,10 @@ Select among applicable routes using actual support dimensions, cuts, q,
 precision and new-state requirements, retaining the earlier scientific limits.
 
 The state representation changes which route is practical. The MPS column
-below guides later method selection; it does not claim an integrated or
-qualified DMRG implementation.
+below guides method selection. Supported finite MPS estimators and research
+behavior require their own scoped qualification; an additional route or
+scientific study is not qualified merely by appearing in this table. Current
+capabilities and receiving evidence are recorded in [status](../../STATUS.md).
 
 | Quantity or route | ED feasibility | MPS/DMRG feasibility |
 | --- | --- | --- |
@@ -1956,8 +2088,15 @@ application of a generator word, not a generic interpretation of any rotation.
 For nonorthogonal MES, physical span leakage is the distance of the transformed
 columns from the original span, obtained through standard SVD. Report the
 source and transformed Gram defects and raw projected-matrix unitarity
-separately. The diagnostic orthonormal span never replaces the MES columns or
-repairs their raw projected matrix. Independent physical controls and finite
+separately. A full-rank normalized frame whose Gram matrix is preserved and
+whose span has negligible leakage returns `finite_overlap_projection` when
+only finite nonorthogonality prevents an orthonormal projection. Its generator
+decompositions remain `finite_overlap_estimates`, with none promoted to a
+numerically qualified conditional candidate or selected S/T. Rank loss, norm/Gram changes and actual leakage
+remain failed subspace checks. Report the Gram condition number; finite-data
+comparison uses the stated physical/reference precision rather than treating
+every finite overlap as a solver failure. The diagnostic orthonormal span never
+replaces the MES columns or repairs their raw projected matrix. Independent physical controls and finite
 counterexamples are recorded in the
 [ED science closure report](../reports/numerical-ed-science-closure-2026-09-14.md).
 

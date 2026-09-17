@@ -150,12 +150,34 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertEqual(result['conditional_candidate_count'], 0)
         self.assertGreater(result['projection']['source_orthogonality_error'], .01)
         self.assertLess(result['projection']['leakage_frobenius'], 1e-14)
+        self.assertEqual(result['projection']['status'], 'finite_overlap_projection')
+        self.assertEqual(result['status'], 'finite_overlap_estimates')
+        self.assertEqual(result['finite_estimate_count'], 2)
+        self.assertLess(result['projection']['gram_preservation_error'], 1e-14)
+        self.assertGreater(result['projection']['gram_condition_number'], 1.)
+        self.assertTrue(all(c['status'] == 'finite_overlap_estimate' for c in result['candidates']))
         np.testing.assert_allclose(decoded(result['projection']['matrix']),
                                    nonorthogonal.conj().T @ action @ nonorthogonal, atol=1e-14)
         anchors = topo.modular_generator_candidates(topo.mapping_class_matrix(v, v), word='U*S^-1')
         self.assertTrue(all(c['status'] == 'unresolved_vacuum_anchor' for c in anchors['candidates']))
         with self.assertRaisesRegex(ValueError, 'qualified generator word'):
             topo.modular_generator_candidates(topo.mapping_class_matrix(v, v), word='S*U')
+
+    def test_finite_overlap_is_not_permission_for_norm_or_gram_changes(self):
+        # Same full-rank span and normalized columns do not imply a unitary
+        # action. An independent inner-product check catches this distortion.
+        v = np.eye(4, dtype=np.complex128)[:, :2]
+        changed = v.copy()
+        changed[:, 1] = .1*v[:, 0]+np.sqrt(.99)*v[:, 1]
+        measured = topo.mapping_class_matrix(v, changed)
+        self.assertLess(measured['leakage_frobenius'], 1e-14)
+        self.assertLess(measured['normalization_error'], 1e-14)
+        self.assertGreater(measured['gram_preservation_error'], .1)
+        self.assertEqual(measured['status'], 'failed_subspace_checks')
+        result = topo.modular_generator_candidates(measured, word='U*S^-1')
+        self.assertEqual(result['finite_estimate_count'], 0)
+        scaled = topo.mapping_class_matrix(1.001*v, 1.001*v)
+        self.assertEqual(scaled['status'], 'failed_subspace_checks')
 
     def test_mapping_action_distinguishes_rank_loss_and_true_leakage(self):
         v = np.eye(4, dtype=np.float64)[:, [0, 0]]

@@ -101,6 +101,41 @@ Preserve the other worktree and its running snapshots. Integrate scoped,
 reviewed changes with affected-consumer checks instead of implicitly merging
 its ongoing refactor or copying its private algorithms.
 
+### Review contributed numerical methods and reuse verified evidence
+
+Hu's ED and Xiao's DMRG work are sources of useful ideas, implementations,
+benchmarks and experimental experience. Reuse compatible work; there is no
+requirement to design it again independently. Already explicitly discussed
+and agreed choices remain authorized within that scope, unless new evidence
+requires reconsideration.
+
+Before incorporating a design or implementation whose compatibility is in
+doubt, review its scientific purpose, assumptions and consequences against the
+project's 2+1D intrinsic-topological-order objective and numerical principles.
+Record whether the specific idea is accepted, adapted or rejected in the
+existing review/handoff. Suspected conflicts are not accepted implicitly
+through a branch merge, wrapper or contributor workflow. A confirmed conflict
+cannot be imported unchanged. Preserve general physical interfaces, qualified
+standard solvers, double precision, honest finite-size interpretation and the
+agreed numerical-input boundary; contributor provenance does not override them.
+
+Benchmark model sets may directly supply developer evaluation inputs without
+adopting the contributing architecture. Verify previous tests, experiments and
+lessons before accumulating or reusing their evidence: identify the actual
+physical input, conventions, method, retained outputs and reference scope.
+Repeat only the checks needed to resolve a gap or mismatch. A summary without
+replayable states can still inform a question but does not establish a newly
+verified computation. Benchmark expectations remain evaluator-side for blind
+research roles and do not prescribe constructions to the lattice proposer.
+
+Selecting a benchmark model does not make every published lattice size a
+release requirement. Choose affordable representative instances for the
+implementation, physical-observable and interpretation claims being qualified;
+reuse existing independent checks. A larger literature profile can remain a
+deferred reproduction or scale target without blocking ED release or DMRG
+integration. Smaller instances retain their actual finite-size conclusions;
+do not force the expected order or claim reproduction of another size.
+
 ### Keep development branches and run snapshots distinct
 
 Use one active integration branch and a separate branch only for an independently
@@ -320,11 +355,14 @@ archiving block the replacement experiment or development. This does not
 authorize deleting completed scientific results, stopping another owner's
 task, or silently discarding a still-needed independent comparison.
 
-Do not promote a toy-machine target into a project constraint. Current design
-uses approximately 32 GB per complete heavy task, with small controlled
-overruns; 8 GiB is a lightweight preference. The
+Do not promote a development-machine target into a project constraint. Local
+work primarily develops and tests the implementation; its current approximately
+32 GB budget per complete heavy task permits small controlled overruns, while
+8 GiB is a lightweight preference. Production research uses the execution
+machine's actual allocation, independently of local test budgets. The
 [operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
-separates benchmark targets from actual host-safety stops. Preserve old cost
+records the planned production capacity and separates benchmark targets from
+actual host-safety stops. Preserve old cost
 measurements without making their 3/8/12-GiB thresholds prerequisites for
 current science. Budget clarification must update the roadmap, task context
 and next launcher, not merely the conversational explanation.

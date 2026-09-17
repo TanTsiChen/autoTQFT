@@ -253,26 +253,25 @@ absence stays absence; a malformed optional record prevents that enriched
 export, not the original category's validity or its completed-DB reader.
 The existing lattice task and resource reader transport the exact records;
 the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
-records separate owner acceptance at `78dc9353` and original public results
-through the actual lattice worker. PR #40 includes that group/module delivery.
-The later [fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
-has its own local receiving acceptance at `fa732519`, separately from publication
-to main and demonstrated scientific usefulness. No new schema/version,
-routine native execution, model allocation or
+records group/module acceptance at `78dc9353` and original public results
+through the actual lattice worker. The later
+[fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
+adds exact splitting and metric candidates, accepted at `fa732519` and published
+in PR #43; scientific
+use remains separate from producer and consumer qualification. No new schema/version, routine native
+execution, model allocation or
 completed-data migration is required for this optional enrichment.
 
-New full-subcategory proposals can retain this information when their original
-retained parent supplies it. Selection restricts the original simple modules,
-object Gram matrices and every admissible channel, including units, without
-changing N/F/R gauge or reconstructing an intertwiner. Complete parent labels,
-channel counts and matrix shapes are checked before restriction; these checks
-do not certify representation laws or metric compatibility. The original
-construction group remains provenance, not an identification of the child with
-all representations of that group. Missing modules or `fusion_basis` are not
-inferred, and existing child records are not enriched in place. The ordinary
-child verifier, identity and public reader remain the same owners. Downstream
-acceptance of this child-propagation increment is separate from acceptance of
-the earlier parent metadata.
+New full-subcategory proposals also retain this information when their original
+parent supplies it. Selection restricts the original simple modules, object
+Gram matrices and every admissible channel, including units. Complete parent
+labels, channel counts and matrix shapes are checked before restriction,
+including unselected coordinates. These checks do not certify representation
+laws or metric compatibility. No intertwiner is reconstructed, no N/F/R gauge
+is changed and no absent field is inferred. The original construction group
+remains provenance, not an identification of the child with all representations
+of that group. The [child receiving](../reports/subcategory-construction-receiving-2026-09-16.md)
+records the separate public-consumer acceptance and unchanged older records.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,
@@ -380,6 +379,22 @@ search or change the two existing pointed outputs. The
 records the later mixed-conjugate input, scalar failure controls, actual
 six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
 representation does not qualify a new physical interpretation profile.
+
+The explicit `self-dual-scalar-positive-ribbon@v1` option also admits negative
+normalized self-dual Frobenius--Schur indicators. It requires an already
+verified complete scalar category, strict normalized units, self-dual simples
+and identity-metric F/R unitarity. For the real nonzero vacuum entry `u_a`,
+it derives `d_a=1/abs(u_a)` and retains `kappa_a=d_a*u_a` in
+`frobenius_schur_indicators`. The two oriented conjugate vectors have
+coefficients `sqrt(d_a)` and `kappa_a*sqrt(d_a)`; the original F data stays
+unchanged. The positive trace twist must also satisfy
+`R_aa^1*theta_a=kappa_a`, every balancing channel and the existing complete
+modular/Verlinde checks. The duality-equation counts follow by construction;
+they do not replay the upstream coherence proof. The
+[receiving report](../reports/self-dual-ribbon-receiving-2026-09-16.md)
+records the theory co-review, counterexample and public consumers. The
+positive-cup default and historical outputs remain unchanged. Neither profile
+selects a numerical study or turns a conditional prediction into a measurement.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original

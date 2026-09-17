@@ -85,9 +85,13 @@ checked transfer, not resource-read counts or a required relevance score.
 The lattice proposer is one role in the
 [agent boundary design](realization-protocol.md#agent-roles-and-information-boundaries).
 It owns microscopic proposal and revision, not numerical study design, program
-management or initial data analysis. Those belong to the numerical side in a
-context without the target category. A separate target-aware analysis agent
-compares frozen numerical evidence. The proposer must analyze the original
+management or initial data analysis. Those belong to the numerical side,
+which receives no target answers by default. Explicitly selected hypothesis
+packets may inform a numerical question; their current and historical exposure
+is retained separately from the physical model. Expected multiplicity cannot
+establish spectral coverage, define a measured manifold or relax accuracy.
+A separate comparison agent compares frozen numerical evidence with the target.
+The lattice proposer must analyze the original
 frozen numerical feedback and the distinct target-aware assessment, then decide
 whether to revise, continue or stop the candidate or mechanism. This closes its
 proposal loop; it does not replace numerical initial analysis or decide the

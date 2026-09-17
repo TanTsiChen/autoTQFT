@@ -13,17 +13,20 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { setImmediate } from 'node:timers/promises'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { reviewNumericalJobs } from '../src/run-surface.js'
-
-// Synchronous CLI cases must let pending runner reports drain between tests.
-afterEach(() => new Promise<void>(resolve => setImmediate(resolve)))
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
 const FIXTURES = resolve(import.meta.dirname, 'fixtures')
 const SMOKE_TIMEOUT_MS = 240_000
 const CATEGORY_TASK = 'Exercise two scripted category proposals and retain every outcome; no scientific search requested.'
+
+// Bounded synchronous CLI calls can otherwise starve acknowledgements for
+// earlier test reports across several tests. Yield before starting the next
+// call; keep every scientific assertion and the existing timeouts unchanged.
+beforeEach(async () => { await setImmediate() })
 
 function required(name: string): string {
   const value = process.env[name]
@@ -38,8 +41,9 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
   const runs = join(work, 'dsh-runs')
   mkdirSync(runs, { recursive: true })
   const runRoot = join(runs, `smoke-${label}-${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${String(process.pid)}`)
+  const categoryProgram = environment.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
   const result = spawnSync(process.execPath, [
-    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? (environment.AUTOTQFT_PROGRAM ?? 'finite-symmetry') : 'lattice-proposal', '--route', 'autotqft-mock',
+    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? categoryProgram : 'lattice-proposal', '--route', 'autotqft-mock',
     ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
     '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', CATEGORY_TASK] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
     '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
@@ -694,6 +698,8 @@ print(json_text(result))
       expect(log).not.toContain('RESTRICTED TARGET-AWARE')
       expect(log).toContain('Unknown or non-text resource')
       expect(log).toContain('Analysis is frozen')
+      expect(log).not.toContain('A model request after numerical analysis froze is unnecessary')
+      expect(JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body.session.turn_end_kind).toBe('completed')
       expect(log).toContain('unknown or no longer available')
       expect(log).toContain('invalid skill name')
       expect(log).toContain('passed_finite_matrix_checks')
@@ -829,6 +835,10 @@ print(json_text(result))
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
       expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
       expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+      const requests = run.manifest!.body.validation_requests as { cpu_seconds: number }[]
+      const total = requests.reduce((sum, row) => sum + row.cpu_seconds, 0)
+      expect(total).toBeGreaterThan(0)
+      expect(run.manifest?.body.terminal.validation_cpu_seconds).toBe(total)
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 

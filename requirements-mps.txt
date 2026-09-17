@@ -1,0 +1,4 @@
+# Optional finite MPS method; ED and result-independent base clients do not import it.
+-r requirements.txt
+physics-tenpy==1.1.1
+h5py==3.16.0

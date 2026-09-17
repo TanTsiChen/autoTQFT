@@ -119,7 +119,18 @@ checks their recorded exact module/ring witnesses.
 The exporter also calls the public `identity.spine` invertible-object and
 adjoint/universal-grading queries on complete retained N. They need no full
 subring enumeration or new F/R verification. Neither group defines a categorical
-or microscopic symmetry action. Its [development input](design/category-proposal-input.md)
+or microscopic symmetry action.
+
+The full-subcategory owner can carry supplied parent modules and fusion bases
+through the same construction record. It checks all parent labels, channels
+and matrix shapes before restricting the original coordinates. Retained-root
+selection reads this optional data only when that operation requests it; the
+construction group does not identify the child's whole representation category.
+`evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
+proof and identity in one fresh transaction. Its optional prior summary is a
+comparison hint. Public retained-root selection reports unreadable evidence
+separately from absent categories; programming and resource failures propagate.
+Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
 positive-ribbon profiles: historical strict sign data, or exact fourth-root
@@ -250,6 +261,32 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
+The optional `mps` owner uses the shared local-product compiler and exact
+diagonal-charge proof with TeNPy's native finite MPO/MPS and two-site DMRG.
+It preserves physical chain/JW order, explicit additive/parity sectors,
+retained-state refinement and local/string/prefix-entropy measurements. Optional
+explicit same-model/sector orthogonality references use the native DMRG
+projector, with energy-origin handling and measured final overlaps. Their
+original tensors are frozen C inputs and included in memory planning; they
+do not establish a level index or complete manifold.
+`mps_observables` owns physical-region rearrangement, Schmidt entropy,
+candidate-MPS cross contractions and explicit permutation/local-gate actions.
+Candidate local/string products use native `mps.operator_matrix` environments;
+the actual Gram metric controls span averages and basis-independent scalar
+contrasts. Dependent candidates retain their raw matrix elements without a
+silently reduced or invented ensemble.
+It reuses `topological_observables` for entropy subtraction, SciPy MES search
+and conditional modular interpretation. It constructs no full ket and owns
+no DMRG candidate-discovery or phase-classification policy.
+The MPS trial comparison reports energy, state and measurement differences without
+ground-space certification. The method is independently callable. Complete
+resource planning, public plan/run/measure, retained-state history/refinement
+and C's prepared computation closure are connected and qualified. Actual
+C lifecycle and selected cost-aware ED/DMRG research choices have separate
+receiving evidence; method-side tests do not establish broader autonomous
+reliability. The [candidate-space receiving](reports/numerical-mps-candidate-research-2026-09-16.md)
+separately checks one actual role's candidate completion, MES and physical-action
+decisions; it does not qualify general MPS research or thermodynamic inference.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. Its
@@ -352,6 +389,14 @@ admission readiness. `numerical_program.plan` and `method_request` retain method
 estimates and unavailable sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
+`matrix_free.compile_local_products` exposes the same finite physical sum
+without full-vector addressability. The optional `mps` adapter consumes it
+through TeNPy's MPO, two-site DMRG, contractions and native HDF5 persistence.
+It owns no second physical compiler, convergence policy or scheduling layer.
+ED retains full-vector indexing checks. MPS measurements currently cover
+ordered products and physical-chain prefixes; sweep stability is a native
+diagnostic. This method API is not yet a numerical-study tool route.
+
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
 uses row-contiguous blocks and disjoint row workers within the numerical thread

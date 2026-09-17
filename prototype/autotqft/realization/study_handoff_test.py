@@ -5,6 +5,7 @@ qualified separately. No simulated analysis establishes a physical phase.
 """
 
 from copy import deepcopy
+import importlib.util
 import json
 import math
 import os
@@ -143,6 +144,64 @@ class StudyHandoffTest(unittest.TestCase):
         worker.dispatch("target-comparison.assess", comparison_args(worker))
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
+
+    @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+    def test_retained_mps_subtraction_reaches_comparison_without_spectral_or_state_error_upgrade(self):
+        from autotqft.realization import mps
+        from autotqft.realization.mps_test import OPTIONS
+
+        policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1,
+                  'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        prepare_task(model, self.root/'mps-input', policy)
+        original = Worker(self.root/'mps', 'numerical-study', numerical_task=self.root/'mps-input')
+        plan = original.dispatch('numerical-study.plan', {'shape': [2, 1], 'method': 'dmrg',
+            'mps_options': OPTIONS, 'reason': 'Finite MPS interface control; no topological claim.'})
+        self.assertEqual(original.dispatch('numerical-study.run', {'plan': plan['plan']})['status'], 'computed')
+        analysis = {'observations': 'A retained finite variational state.',
+                    'limitations': 'No state error bound, ground-space or scaling evidence.',
+                    'next_questions': 'Finite observable receiving only.'}
+        original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
+        physical = original.numerical_session.document
+        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve in historical measurement/comparison')):
+            prepare_task(model, self.root/'mps-remeasure-input', {**policy, 'max_runs': 0},
+                history=handoff.blind_history(handoff.reopen_numerical(original.run_root, physical), physical),
+                history_run=original.run_root)
+            numerical = Worker(self.root/'mps-remeasure', 'numerical-study',
+                               numerical_task=self.root/'mps-remeasure-input')
+            measured = numerical.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+plan['plan'],
+                'kind': 'tee', 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill',
+                'memory_bytes': policy['memory_bytes'], 'reason': 'Finite contraction, without a thermodynamic geometry claim.'})
+            self.assertEqual(measured['status'], 'computed')
+            numerical.dispatch('numerical-study.analyze', analysis); numerical.checkpoint()
+            worker = self.quantity_worker(numerical_run=numerical.run_root)
+            session = worker.comparison_session
+            key = 'inputs/'+session.index['numerical_resources'][measured['resource']]['name']
+            answer = worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'tee_gamma', 'observation': key, 'prediction': 'inputs/interpretation.json'})
+            record = json.loads(session.resources[answer['resource']])
+            self.assertEqual(record['status'], 'compared')
+            self.assertIsNone(record['thermodynamic_gamma'])
+            self.assertTrue(record['geometry_obligation'])
+            self.assertNotIn('prefixes', record['data_dependencies'])
+            self.assertTrue(record['data_dependencies']['arrays']['resource'].startswith('history/'))
+            for state in record['states']:
+                self.assertIsNotNone(state['observed_gamma_nats'])
+                self.assertIsNone(state['state_error_allowance_nats'])
+                self.assertIsNone(state['within_stated_numerical_allowance'])
+            worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
+            reopened = handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 1)
+            handoff.prepare_feedback_task(self.root/'mps-feedback-input', comparison_run=worker.run_root)
+            feedback = Worker(self.root/'mps-feedback', 'lattice-proposal', self.root/'mps-feedback-input')
+            _, files, _ = read_task(self.root/'mps-feedback-input')
+            self.assertEqual(files[key.removeprefix('inputs/')], session.resources[key])
+            page = feedback.dispatch('lattice-proposal.read', {'resource': key,
+                'json_path': ['result', 'thermodynamic_gamma']})
+            self.assertIsNone(json.loads(page['text']))
+            feedback.checkpoint()
+        self.assertEqual(before, {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()})
 
     def test_historical_remeasurement_reaches_frozen_quantity_comparison_without_ed(self):
         from autotqft.realization import dense_reference, low_energy, matrix_free

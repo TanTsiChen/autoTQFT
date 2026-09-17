@@ -137,6 +137,10 @@ prototype/autotqft/realization/majorana_reference.py,live-core
 prototype/autotqft/realization/majorana_reference_test.py,claim-scoped
 prototype/autotqft/realization/matrix_free.py,live-core
 prototype/autotqft/realization/matrix_free_test.py,claim-scoped
+prototype/autotqft/realization/mps.py,live-core
+prototype/autotqft/realization/mps_observables.py,live-core
+prototype/autotqft/realization/mps_observables_test.py,claim-scoped
+prototype/autotqft/realization/mps_test.py,claim-scoped
 prototype/autotqft/realization/numerical_execution.py,live-core
 prototype/autotqft/realization/numerical_execution_test.py,claim-scoped
 prototype/autotqft/realization/numerical_input.py,live-core

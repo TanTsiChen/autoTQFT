@@ -35,7 +35,6 @@ Combined ordinary G0/G1 passes in **334.24 seconds**, peak RSS 2,663,170,048
 bytes, zero swaps. The worker and its sole watcher are terminal and closed.
 Whole P1-A/P1-R remain open; this metadata increment needs its own receiving
 acceptance, distinct from the earlier S4 public entry.
-
 ## Scientific question and scope
 
 The PR #40 receiving baseline is `0930a524`. Full-chain's recorded S3 research
@@ -186,7 +185,6 @@ All six tested source files match the frozen qualification copy. The metadata
 increment adds 116 executable lines; with the separate 105-line native F-batch
 cut, the combined census is 559 files /251,529 lines. This is not material
 whole-repository contraction or completion of P1-R.
-
 ## Normalized fusion bases for the fixed public S3 double
 
 The later 2026-09-16 increment addresses the concrete gap between a complete

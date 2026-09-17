@@ -90,6 +90,7 @@ class DshYieldReportTest(unittest.TestCase):
         other = by_key[("finite-symmetry", "other")]
         self.assertEqual(other["terminal_positive"], 0)
         self.assertIsNone(other["verifier_cpu_per_terminal_positive"])
+        self.assertIsNone(other["validation_cpu_per_terminal_positive"])
         self.assertEqual(other["reasoning_effort"], "-")
         table = module.render(rows)
         self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 1 | 3 |", table)
@@ -147,6 +148,30 @@ class DshYieldReportTest(unittest.TestCase):
             original = manifest.read_bytes()
             self.assertIsNone(module.report([manifest])[0]["validation_cpu_seconds"])
             self.assertEqual(manifest.read_bytes(), original)
+
+    def test_original_python_and_mixed_request_costs_do_not_add_terminal_cpu_again(self):
+        module = _load_module()
+        positive = "verifier_positive_identity_terminal"
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / module.MANIFEST
+            requests = [_validation(1, positive), _validation(2, "unresolved"),
+                        _validation(3, "budget_exhausted", "deny")]
+            requests[0]["cpu_seconds"] = 11.0  # Python-only completed validation.
+            requests[1]["cpu_seconds"] = 7.0   # Parent 3 plus child 4.
+            requests[2]["cpu_seconds"] = 0.0
+            document = _manifest("symmetry", "test", "max", requests,
+                                 [_candidate(1, positive)], 0.0)
+            document["body"]["terminal"]["verifier_cpu_seconds"] = 4.0
+            for has_total in (False, True):
+                if has_total:
+                    document["body"]["terminal"]["validation_cpu_seconds"] = 18.0
+                path.write_text(json.dumps(document))
+                original = path.read_bytes()
+                row = module.report([path])[0]
+                self.assertEqual(row["validation_cpu_seconds"], 18.0)
+                self.assertEqual(row["validation_cpu_per_terminal_positive"], 18.0)
+                self.assertEqual(row["verifier_cpu_seconds"], 4.0)
+                self.assertEqual(path.read_bytes(), original)
 
 
 if __name__ == "__main__":

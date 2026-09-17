@@ -367,7 +367,7 @@ def main():
     document = {
         "status": "generated_development_example_not_a_database_or_admission_record",
         "logical_contracts": ["TQFTPresentation", "RealizationTargetSpec", "TopologicalDataRequest", "TopologicalDataManifest", "LatticeBackendContract"],
-        "reader": {"source_revision": revision, "public_functions": ["autotqft.evidence.finite_symmetry.reopen", "autotqft.evidence.finite_symmetry.inspect_retained_result"],
+        "reader": {"source_revision": revision, "public_functions": ["autotqft.evidence.finite_symmetry.inspect_retained_result"],
                    "source_sha256": sha((REPO / "prototype/autotqft/evidence/finite_symmetry.py").read_bytes())},
         "exporter_sha256": sha(Path(__file__).read_bytes()), "scientific_sources": LITERATURE,
         "targets": targets,

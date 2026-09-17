@@ -501,7 +501,13 @@
       },
       "verifier_cpu_seconds": {
        "type": "number",
-       "minimum": 0
+       "minimum": 0,
+       "description": "Legacy child-process CPU total. This excludes Python validation CPU and is not the complete validation cost."
+      },
+      "validation_cpu_seconds": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Sum of validation_requests[].cpu_seconds: recorded Python parent plus child CPU, once per request. Older records may omit this aggregate; their request-level values retain the cost."
       }
      }
     },

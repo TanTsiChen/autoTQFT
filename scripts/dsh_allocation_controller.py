@@ -78,6 +78,7 @@ def observe(paths, program):
         validations = {}
         for validation in rows:
             validations.setdefault(validation["candidate_record_id"], []).append(validation)
+        costed = set()
         for candidate in occurrences:
             method = METHOD_OF_KIND.get(candidate.get("producer_kind"))
             if method is None:
@@ -102,12 +103,16 @@ def observe(paths, program):
                 skipped.append((str(path), "candidate disposition differs from its final validation"))
                 continue
             m["validated"] += 1
-            m["validation_requests"] += len(history)
-            m["verifier_cpu_seconds"] = sum_cpu_seconds([
-                m["verifier_cpu_seconds"], *(v.get("verifier_cpu_seconds") for v in history)])
-            m["validation_cpu_seconds"] = sum_cpu_seconds([
-                m["validation_cpu_seconds"],
-                *(v.get(field) for v in history for field in ("cpu_seconds", "verifier_cpu_seconds"))])
+            if candidate["candidate_record_id"] not in costed:
+                # All proposal occurrences count, but a worker request costs
+                # once even when several occurrences share its candidate.
+                m["validation_requests"] += len(history)
+                m["verifier_cpu_seconds"] = sum_cpu_seconds([
+                    m["verifier_cpu_seconds"], *(v.get("verifier_cpu_seconds") for v in history)])
+                m["validation_cpu_seconds"] = sum_cpu_seconds([
+                    m["validation_cpu_seconds"],
+                    *(v.get(field) for v in history for field in ("cpu_seconds", "verifier_cpu_seconds"))])
+                costed.add(candidate["candidate_record_id"])
             outcome = validation.get("outcome")
             if outcome in TERMINAL_OUTCOMES:
                 m["terminal"] += 1

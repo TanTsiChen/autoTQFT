@@ -12,9 +12,11 @@ silently turn an output prefix into a scientific environment control.
 import ast
 import collections
 import glob
+import io
 import json
 import os
 import re
+import tokenize
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +29,13 @@ CONTROL_IN_SOURCE = re.compile(r"AUTOTQFT_[A-Z0-9_]+")
 SHA_OR_LOCAL_PATH = re.compile(r"/Users/|/home/|[A-Za-z]:\\\\")
 AMBIGUOUS_PUBLIC_BOUND = re.compile(
     r"\b(?:mult_bound|finite_rank_window_max|N_max|maxN|max_N)\b")
+# TeNPy's documented native Lanczos key means maximum Krylov dimension, not
+# categorical rank. Preserve its literal API spelling in its two adapters;
+# variables, comments, other tokens and other files retain the ordinary guard.
+NATIVE_API_BOUND_STRINGS = {
+    "prototype/autotqft/realization/mps.py": {"N_max"},
+    "prototype/autotqft/realization/numerical_program.py": {"N_max"},
+}
 BOUNDARY_CLI_OPTION = re.compile(
     r"(?:^|[-_])(?:rank|multiplicity|max|min|limit|bound|budget|window|"
     r"cap|depth|prefix|threshold|timeout|attempt|retry|batch|chunk|"
@@ -158,8 +167,27 @@ def _exact_strategy_coverage(source, declared):
     assert strategies <= declared, ("unclassified exact-GB strategies", sorted(strategies - declared))
     return strategies
 
+def ambiguous_public_bound(content, relative):
+    allowed = NATIVE_API_BOUND_STRINGS.get(relative, set())
+    spans = []
+    if allowed:
+        offsets = [0]
+        for line in content.splitlines(keepends=True):
+            offsets.append(offsets[-1]+len(line))
+        for token in tokenize.generate_tokens(io.StringIO(content).readline):
+            if token.type == tokenize.STRING and ast.literal_eval(token.string) in allowed:
+                spans.append((offsets[token.start[0]-1]+token.start[1],
+                              offsets[token.end[0]-1]+token.end[1]))
+    return next((match for match in AMBIGUOUS_PUBLIC_BOUND.finditer(content)
+                 if not any(start <= match.start() and match.end() <= end for start, end in spans)), None)
+
 
 def main():
+    native = "prototype/autotqft/realization/mps.py"
+    assert ambiguous_public_bound("options.get('N_max', 20)", native) is None
+    for content, path in (("N_max = 20", native), ("# N_max", native),
+                          ("{'max_N': 20}", native), ("{'N_max': 20}", "prototype/category.py")):
+        assert ambiguous_public_bound(content, path) is not None, (content, path)
     raw = open(REGISTRY_PATH, encoding="utf-8").read()
     assert not SHA_OR_LOCAL_PATH.search(raw), (
         "committed boundary registry contains a machine-local path")
@@ -397,7 +425,7 @@ def main():
                 relative == "prototype/theory_boundary_registry_test.py"):
             continue
         content = open(path, encoding="utf-8").read()
-        assert not AMBIGUOUS_PUBLIC_BOUND.search(content), relative
+        assert ambiguous_public_bound(content, relative) is None, relative
 
     # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [

@@ -1,4 +1,4 @@
-# Theory receives PR #40 and remote main
+# Theory receiving of published main
 
 ## Scope and decision
 
@@ -147,3 +147,63 @@ subsequent theory increment. Fusion-basis delivery `461230b2` and the later
 single-read change `078a9226` still need their receiving-owner acceptance.
 P1-A/P1-R remain open, with the executable census unchanged at 560 files /
 251,699 lines. This merge is local; no push or issue mutation is performed.
+
+## PR #43 receiving — 2026-09-17
+
+The new receiving candidate joins qualified theory `1ef005d2` and published
+main `ea95998b` / PR #43, preserving both histories. Qualification uses frozen
+`43201fe3` at `WORK/theory-pr43-receiving-Qi4RDdzC`. No other owner's checkout,
+credentials, completed database or remote ref is modified.
+
+Twenty-one files have textual conflicts. Resolution keeps later S4/module
+support, full fusion-basis recoupling checks, complete proposal-occurrence
+accounting, unknown-cost semantics and retired S1 ownership. Incoming cost
+accounting charges each actual validation request once when repeated proposal
+occurrences share a candidate; all occurrences still contribute to yield.
+Both sets of adverse controls survive. The two equivalent event-loop-yield
+test hooks become one incoming hook, with unchanged assertions/timeouts.
+No theoretical algorithm is replaced: all tracked files in search, completion,
+verification, identity, evidence and backends equal the qualified theory parent.
+An AST check finds no duplicate top-level or class-method owners in the 25
+changed Python sources.
+
+The existing ledger writer imports 93 upstream events and skips 56 existing
+task creations, preserving the original 2,389,835-byte local prefix. The shared
+ledger has 231 tasks, 32 open. The old source-specific E2E task is superseded
+at the incoming owner's recorded scope; autonomous microscopic-transfer work
+remains open. The current checkpoint contracts completed chronology into links
+to the existing reports/ledger, preserving all twelve remaining work groups.
+
+Complete public Rep(D3) and normalized D(S3) proposal, verification, identity,
+retention and actual lattice-task/worker reads pass in 0.242 /103.233 seconds.
+Each constructs once. Every full N/F/R and verification/identity kernel matches
+the earlier scientific output. All 26 original files /63,178,572 bytes remain
+unchanged; recorded reads forbid constructors and subprocesses. This is not a
+speedup, new model experiment or new category claim.
+
+Shared category, stacking, physical interpretation and handoff tests run 191
+cases in 90.598 seconds: 190 pass and one optional MPS case skips in the theory
+environment. That exact case separately passes in 0.801 seconds using the
+already qualified numerical environment. Its 163 MPS/public numerical and
+sector tests also pass in 74.341 seconds. No new package installation or
+numerical research allocation is required. Original cohort reading preserves
+all 16 projections /1,827,168 bytes, 266 low-rank and 15,974 R4 files and the
+complete ten-ring join. All 16 cost/allocation controls pass. The keyless DSH
+suite passes 58 tests in six files, including 17 actual-host scripted-model
+compositions; one optional graphical-PDF control skips. Whole runtime command
+cost is 69.99 seconds, peak RSS 1,184,595,968 bytes. No actual LLM is invoked.
+
+Ordinary G0/G1 passes in 320.27 seconds, peak RSS 2,970,206,208 bytes, zero
+swaps. The driver ends with `COMPLETE_PR43_THEORY_RECEIVING_ALL_PASS`, exits
+zero, and its worker/watcher are closed. All executable/configuration paths
+match the frozen candidate. All 456 checked current-document relative paths
+resolve; staged privacy and source-lifecycle/gate-policy checks pass. Final
+closure changes documentation and coordination, not the tested implementation.
+The combined census is 546 files /250,882 lines (167 live /65,501, 378
+claim-scoped /185,264, one historical /117): four files and 4,383 lines more
+than the theory parent, primarily incoming numerical capability. Receiving is
+not P1-R contraction. Complete P1-A/P1-R, separate S4/modules/pagination
+receiving and broader scientific/profile obligations remain open. Publication
+of the earlier accepted fusion bases, original-gauge children, signed self-dual
+interpretation and normalized D(S3) is now recorded through PR #43; those
+coordination questions must not be reopened as pending local-only deliveries.

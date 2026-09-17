@@ -1701,6 +1701,11 @@ current-code seal substitutes for those checks.
 `completion.finite_symmetry.complete_candidate` owns the supported finite
 scalar constructor bindings. Evidence and verification use that same table;
 there are no per-family completion wrappers or parallel route inventories.
+`autotqft.search.presented_scalar` is the passthrough family of that table
+(ADR 0057): it binds one complete scalar presentation emitted by an
+untrusted generated method together with the method provenance and exact
+input, copies it, and proves nothing; the unchanged verifier, identity and
+evidence owners decide every presented candidate.
 The mathematical constructor modules and their distinct domains remain intact.
 The live `search.candidate` parameter envelope and its shared
 `theory-candidate@v1` schema remain. The separate flat generic candidate,
@@ -1873,8 +1878,14 @@ owners are `autotqft.dshworker` (one worker per harness process over stdio
 JSON-RPC), `autotqft.search.programs` (program manifests and verbs: the
 constructor-backed `finite-symmetry`, `extension`, and `stacking`, the
 proposal-only `rings`, `symmetry`, `gauging`, and `orbifold` whose `propose`
-is the typed nonresult `unsupported`, and `free-exploration` with its
-quarantined `propose_program`), and `autotqft.search.stacked_scalar` (the
+is the typed nonresult `unsupported`, `free-exploration` with its
+quarantined `propose_program`, and `method-development`, whose verbs
+freeze a model-proposed method, execute it only inside the confined
+execution backend owned by `autotqft.realization.lattice_research`, write
+candidates through the presented-scalar family, return typed diagnostics,
+let the worker alone qualify a version and revoke it after a later blocking
+experiment, and reuse a qualified version only from an explicitly authorized
+method root on fresh inputs), and `autotqft.search.stacked_scalar` (the
 Deligne-product constructor, bound into the finite-symmetry verifier route
 set and the verified-category result schema). The `finite-symmetry` verb owner
 also implements `extension`; there is no second extension verb implementation.

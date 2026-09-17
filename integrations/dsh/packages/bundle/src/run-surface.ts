@@ -104,6 +104,15 @@ interface WorkerLedger {
     context_mode: 'physical-only' | 'target-aware'
     research: Array<{ resource: string; sha256: string; byte_count: number }>
   }
+  method_development?: {
+    methods: Array<{ name: string; latest_version: number; qualified_versions: number[]; concluded: { outcome: string } | null }>
+    versions: Array<{ name: string; version: number; version_id: string; source_sha256: string; qualified: boolean; revoked?: boolean }>
+    experiments: Array<{ name: string; version: number; classification: string | null; reuse_of: string | null; candidate_record_id: string | null }>
+    qualifications: Array<{ name: string; version: number; version_id: string; source_sha256: string; qualified_inputs: unknown[] }>
+    revocations?: Array<{ name: string; version: number; version_id: string }>
+    reuses: Array<{ method_root: string; name: string; version: number; version_id: string; inputs: number }>
+    conclusions: Array<{ name: string; outcome: string }>
+  }
 }
 
 const STAGES = new Set(['completion', 'verification', 'identity', 'retention'])
@@ -463,6 +472,45 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       ...!symbolic || workerLedger.symbolic_study === undefined ? {} : {
         symbolic_study: { ...workerLedger.symbolic_study, ledger_artifact: 'worker/ledger.json' },
+      },
+      // Method development: a summary of the worker's method ledger (the full record
+      // stays in worker/ledger.json and under method-experiments/); no validity follows.
+      ...lattice || numerical || comparison || checking || symbolic || workerLedger.method_development === undefined ? {} : {
+        method_development: {
+          ledger_artifact: 'worker/ledger.json',
+          method_count: workerLedger.method_development.methods.length,
+          version_count: workerLedger.method_development.versions.length,
+          experiment_count: workerLedger.method_development.experiments.length,
+          experiment_classes: workerLedger.method_development.experiments.reduce<Record<string, number>>((acc, e) => {
+            const key = typeof e.classification === 'string' ? e.classification : 'unclassified'
+            acc[key] = (acc[key] ?? 0) + 1
+            return acc
+          }, {}),
+          // One row per frozen version: its ruleset label, experiments by
+          // class and candidates written, so yield and failures attribute to
+          // the exact generated method version (ADR 0057 D6).
+          versions: workerLedger.method_development.versions.map(v => {
+            const own = workerLedger.method_development!.experiments.filter(e => e.name === v.name && e.version === v.version && e.reuse_of === null)
+            return {
+              name: v.name, version: v.version, version_id: v.version_id, source_sha256: v.source_sha256,
+              ruleset: `dsh-generated-method@v1:${v.name}@v${String(v.version)}`,
+              experiment_classes: own.reduce<Record<string, number>>((acc, e) => {
+                const key = typeof e.classification === 'string' ? e.classification : 'unclassified'
+                acc[key] = (acc[key] ?? 0) + 1
+                return acc
+              }, {}),
+              candidates: own.filter(e => typeof e.candidate_record_id === 'string').length,
+              qualified: v.qualified === true, revoked: v.revoked === true,
+            }
+          }),
+          qualified: workerLedger.method_development.qualifications
+            .filter(q => !(workerLedger.method_development!.revocations ?? []).some(r => r.version_id === q.version_id))
+            .map(q => ({
+              name: q.name, version: q.version, version_id: q.version_id, source_sha256: q.source_sha256, qualified_input_count: q.qualified_inputs.length })),
+          revoked: (workerLedger.method_development.revocations ?? []).map(({ name, version, version_id }) => ({ name, version, version_id })),
+          reuses: workerLedger.method_development.reuses.map(({ method_root, name, version, version_id, inputs }) => ({ method_root, name, version, version_id, inputs })),
+          concluded: workerLedger.method_development.conclusions.map(({ name, outcome }) => ({ name, outcome })),
+        },
       },
       terminal: {
         state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,

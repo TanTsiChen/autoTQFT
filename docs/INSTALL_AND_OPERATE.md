@@ -960,6 +960,12 @@ python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   
 python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
+`--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
+worker-qualified generated methods the `method-development` program may list
+and apply on fresh inputs; the interactive e2e keys
+`method-development-natural`, `method-development-injected` (an
+operator-labelled controlled failure injection) and `method-development-reuse`
+exercise that loop with a real model.
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
 typed nonresult `unresolved`, never as a verdict. `--slots` is the run's

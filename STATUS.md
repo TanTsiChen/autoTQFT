@@ -460,6 +460,8 @@ Both scalar proposal entrypoints drain Julia and C diagnostic buffers onto
 stderr before restoring stdout, including thrown requests. Buffered native
 fragments cannot contaminate the result JSON or persistent control markers
 through this request boundary; abnormal requests retain their failure scope.
+PR #48 is merged at `7e110abf`; issue #21 is closed. The integrated `b354dc2f`
+head passed native entrypoint controls and the ordinary G0/G1 publication gate.
 Five unconsumed Atlas refinement CLIs are retired, removing 703 executable
 lines. All 18 original complete outputs agree through the retained mathematical
 modules; complete refinement, stabilizer/Drinfeld-lineage, supplied-metric and
@@ -541,6 +543,38 @@ uses the existing isolated local transport; authentication and command selection
 stay machine-local. Direct API deployment is separately unqualified.
 Constructor-backed programs and proposal-only programs remain distinct; DSH
 accounting does not grant scientific or product authority.
+
+The [method-development loop](docs/reports/method-development-loop-2026-09-17.md)
+(ADR 0057) is implemented: the `method-development` program freezes a
+model-proposed construction method (statement, assumptions, theorem
+dependencies, declared input domain, Python source), executes it only inside
+the confined worker backend, routes every complete emitted scalar N/F/R
+presentation through the unchanged completion, verifier, identity and
+evidence owners via the presented-scalar passthrough family, returns typed
+diagnostics with the verifier's first failing equation, bounds revisions,
+records explicit `withdrawn`/`unresolved` stops, qualifies one exact version
+only from reopened terminal evidence bound to that version and input,
+revokes the qualification when a later in-domain experiment of the same
+version blocks the rule, charges every admitted experiment as a proposal
+slot, and reuses a qualified version only in a later session launched with
+an authorized method root (never its own) on fresh inputs after re-checking
+the digests, the ledger and the evidence. Focused G1 controls cover the
+family and the loop, including invalid mathematical output, implementation
+failure, unsupported domains, resource stops, exhausted revisions and
+experiment budgets, revocation, non-fresh inputs, tampered roots and escape
+attempts. Real-model outcomes (three interactive e2e sessions, one accounted
+run and the deterministic baseline) and the gpt-6-astra review that shaped
+the final boundaries are recorded in the report. A qualified method is an operational availability record for an
+experimental scope; it establishes no method correctness, coverage, novelty,
+trusted installation, release or writer state.
+The [receiving review](docs/reports/method-development-receiving-2026-09-17.md)
+preserves the already served `symmetry` program and corrects method reports to
+include Python-parent validation CPU alongside child CPU. Its first integrated
+source passes 45 Python controls, the TypeScript build and 23 host tests.
+Two actual `gpt-6-astra`/`max` sessions on `a3aa12a7` produce six complete
+verified presentations and reuse the exact method on one fresh input. All
+seven retained roots reopen without processes; 393 original files are unchanged.
+These known-family controls qualify the joined mechanism, not general discovery.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
@@ -1171,8 +1205,8 @@ Method estimates and aggregate driver/history costs retain distinct scopes.
 The [retained-MPS load repair](docs/reports/numerical-retained-mps-load-memory-2026-09-17.md)
 counts native site operators from HDF5 metadata before single or simultaneous
 state loading. Existing archives remain unchanged; 215 affected native,
-public-entry, execution and history tests pass. This closes issue #47's
-implementation scope; remote publication and merge are tracked by its PR.
+public-entry, execution and history tests pass. PR #49 is merged at `dac1953a`,
+and issue #47 is closed.
 
 One actual numerical-role episode reuses four completed runs and chooses six
 measurements, correctly distinguishing single-state precision, candidate-pair

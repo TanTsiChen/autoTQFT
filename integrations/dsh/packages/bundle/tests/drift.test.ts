@@ -1,19 +1,49 @@
 /** Profile drift: the accounted surface refuses to call a run `completed` when the installed bundle or the tool roster differs from what the checkout and the program manifests declare. */
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { profileDrift } from '../src/run-surface.js'
 import { PROGRAM } from './fake-worker.js'
-import { disposableHome } from '../src/launch.js'
+import { copySkills, disposableHome } from '../src/launch.js'
 import { checkParameterSchemas } from '../src/tools.js'
 
 const patch = Buffer.from('- id: system-prompt\n')
 const digest = `sha256:${createHash('sha256').update(patch).digest('hex')}`
 const declared = new Set(['autotqft_list_programs', 'skill', 'autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate'])
+const REPO = fileURLToPath(new URL('../../../../../', import.meta.url))
 
 describe('profile drift', () => {
+  it('mounts only category skills in free exploration, including existing and generated methods', () => {
+    const home = mkdtempSync(join(tmpdir(), 'autotqft-category-skills-'))
+    const programs = resolve(REPO, 'prototype/autotqft/search/programs')
+    const categorySkills = readdirSync(programs, { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && existsSync(join(programs, entry.name, 'program.json')))
+      .map(entry => `program-${JSON.parse(readFileSync(join(programs, entry.name, 'program.json'), 'utf8')).name}`)
+      .filter(name => existsSync(join(REPO, '.agents/skills', name)))
+      .sort()
+    try {
+      copySkills(REPO, home, 'free-exploration')
+      const mounted = readdirSync(join(home, 'skills')).sort()
+      expect(mounted).toEqual(categorySkills)
+      expect(mounted).toContain('program-method-development')
+      expect(mounted).toContain('program-symmetry')
+    } finally {
+      rmSync(home, { recursive: true, force: true })
+    }
+  })
+  it.each(['lattice-proposal', 'numerical-study', 'target-comparison', 'proposal-check', 'operator', 'method-development', 'symmetry'])
+    ('mounts only the selected %s role skill', program => {
+      const home = mkdtempSync(join(tmpdir(), 'autotqft-role-skills-'))
+      try {
+        copySkills(REPO, home, program)
+        expect(readdirSync(join(home, 'skills'))).toEqual([`program-${program}`])
+      } finally {
+        rmSync(home, { recursive: true, force: true })
+      }
+    })
   it('preflights the actual host grammar before model use', () => {
     const program = structuredClone(PROGRAM)
     program.verbs[0].parameters = { type: 'object', properties: { result: { enum: ['unresolved'] } } }

@@ -93,6 +93,7 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
     field = None
     serialized_values = {}
     powers = {}
+    monomials = {}
     if phases is None:
         if all(set(value) == {"rat"}
                 for level in selected_levels for value in spec[level].values()):
@@ -168,7 +169,6 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
                 basis, sparse = kernels[support]
                 invariants = []
                 for row in sparse:
-                    value = alphabet[1]
                     # A character is a monomial over a commutative exact
                     # field. Equal nonzero coordinates can combine their
                     # integer exponents before any arithmetic (including
@@ -178,21 +178,28 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
                         factor = values[i]
                         if factor != 1:
                             exponents[factor] = exponents.get(factor, 0) + power
-                    for factor, power in exponents.items():
-                        if power:
+                    # The alphabet is immutable throughout this operation.
+                    # Equal Laurent monomials have equal exact values across
+                    # characters, relabelings and F/joint problems. Reuse their
+                    # encodings, not results from another input or proof.
+                    monomial = tuple(sorted((factor, power) for factor, power in exponents.items() if power))
+                    if monomial not in monomials:
+                        value = alphabet[1]
+                        for factor, power in monomial:
                             key = factor, power
                             if key not in powers:
                                 powers[key] = alphabet[factor] ** power
                             value *= powers[key]
-                    if field is None:
-                        encoded = {"rat": [value.numerator, value.denominator]}
-                    else:
-                        if value not in serialized_values:
-                            # Keep reduced field coordinates: expanding a
-                            # nested AlgebraicNumber can break or repeat minpoly.
-                            serialized_values[value] = EXACT.serialize(field.K.to_alg_num(value))
-                        encoded = serialized_values[value]
-                    invariants.append(encoded)
+                        if field is None:
+                            encoded = {"rat": [value.numerator, value.denominator]}
+                        else:
+                            if value not in serialized_values:
+                                # Keep reduced coordinates, without expanding
+                                # and rediscovering the minimal polynomial.
+                                serialized_values[value] = EXACT.serialize(field.K.to_alg_num(value))
+                            encoded = serialized_values[value]
+                        monomials[monomial] = encoded
+                    invariants.append(monomials[monomial])
                 signature = {
                     "schema": "scalar-gauge-orbit-signature@v2",
                     "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",

@@ -3147,3 +3147,39 @@ Next test whether combining and reusing equal Laurent monomials within one
 immutable input saves complete-path work. Preserve all automorphisms, supports,
 characters and native/independent comparisons; do not add persistent proof
 caching or reopen an exposed model question merely to launch another worker.
+
+## Operation-local exact Laurent reuse — 2026-09-17
+
+Work `WORK/theory-character-cost-M5OOH6is` compares the production arithmetic
+at `dfe957c9` with frozen candidate `2749b788`. Intervening `dd60e2de` changes
+only qualification ownership and documentation. The existing scalar SP2 owner
+now reuses encoded equal Laurent monomials inside one immutable input alphabet.
+Its grouped nonzero integer exponents identify the formal monomial; exact
+commutative-field evaluation is unchanged, including negative powers and
+cancellation. All support strata, automorphisms, F and joint characters remain.
+There is no persistent cache, partial resume, new schema or current-source lock.
+
+Fresh-process complete SP2, **including its complete kernel checks**, improves
+from **20.142 to 17.207 seconds**. Its full **37,371,079-byte** kernel equals the
+original. In the actual proposal/construction/verification/SP2/retention and
+lattice-input consumer, search-to-retention improves from **27.726 to 25.422
+seconds**, while the entire path is **66.236/65.797 seconds**, effectively flat.
+These are matched single-run observations, not a general speedup estimate.
+Every mathematical kernel and the full **252,932-byte** scientific export
+remain identical. All **13 original files /63,124,572 bytes** stay unchanged;
+sender-side real lattice reads do not establish receiving-owner acceptance.
+
+The entire existing scalar identity suite passes: F-only and F/R, rational,
+phase and selected algebraic fields, gauge/conjugate/relabeling, zero support,
+native comparisons and recorded controls. It takes **960.76 seconds**, peak
+RSS **9,167,503,360 bytes**, zero swaps. G0/G1 passes in **437.13 seconds**, peak
+RSS **2,797,584,384 bytes**, zero swaps. These qualification timings overlap
+separately scoped work and are not performance comparisons. Main production
+source matches the frozen candidate; the finished worker and watcher are closed.
+
+The change adds seven executable lines and no files: **547 /253,264** on this
+qualified main increment. It is a bounded complete-search cost improvement,
+not a new category, demonstrated model advantage or material P1-R contraction.
+All 32 open obligations remain. The next contraction removes the obsolete
+source-string matrix test entry only after its actual native/math consumers
+pass; ordinary metadata correction is qualified separately.

@@ -91,7 +91,7 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
             'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=()):
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=(), observer=None):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
@@ -107,7 +107,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                   'solver_options': options, 'state_count': 1}
         try:
             from autotqft.realization import mps
-            estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to,
+            estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to, observer=observer,
                 **{k: v for k, v in options.items() if k != 'seed'})
             result['resource_estimate'] = estimate
             if estimate['estimated_peak_bytes'] > memory:
@@ -288,7 +288,7 @@ def encoded(value):
 
 def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
-    phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
+    phases = {"operator_compile_start", "operator_compile_terms", "operator_compile_return", "operator_compile_failure",
               "hermiticity_gram_start", "hermiticity_gram_pairs", "hermiticity_gram_return",
               "reality_gram_start", "reality_gram_pairs", "reality_gram_return",
               "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure", "eigensolve_failure",
@@ -312,11 +312,14 @@ def progress_event(event):
               "chern_link_start", "chern_link_return", "chern_link_failure",
               "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure",
               'mpo_compile_start', 'mpo_compile_return', 'mpo_compile_failure',
+              'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
+              'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
               'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
+              'mps_variance_start', 'mps_variance_return', 'mps_variance_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
               'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
               'mps_gram_start', 'mps_gram_progress', 'mps_gram_return', 'mps_gram_failure',
@@ -332,7 +335,8 @@ def progress_event(event):
                  "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
-                 'byte_count', 'maximum_bond')
+                 'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
+                 'occupied_grid_entries', 'allocation_bytes')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -905,7 +909,8 @@ def describe(params, session):
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "energy_variance"],
+                           "mps_energy_variance": "Optional native centered double-MPO contraction with a cost estimate and signed roundoff diagnostics. No full ket. Small variance also occurs for excited states and does not certify target-observable convergence; energy and selected-observable refinement comparisons remain separate.",
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -1195,7 +1200,7 @@ def _plan_instance(params, session):
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"),
             sector=params.get('sector'), mps_options=params.get('mps_options'), seed=params.get('seed', 0),
-            initial=initial, orthogonal_to=constraints))
+            initial=initial, orthogonal_to=constraints, observer=lambda event: numerical_progress(key, event)))
         # The unreduced dimension was checked before expensive compilation.
         # Only an explicit sector changes the dimension to check here.
         if not dmrg and 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
@@ -1490,7 +1495,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": COUNTS,
        "other_plan": TEXT,
        "candidate_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
@@ -1539,7 +1544,7 @@ def measure(params, session):
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     if selected.request['method'] == 'finite_mps':
         return _measure_mps(params, session)
-    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap'}:
+    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
         raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
@@ -1664,7 +1669,7 @@ def measure(params, session):
 
 def _mps_measurement_request(params):
     common = {'plan', 'kind', 'memory_bytes', 'reason'}
-    selections = {'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
+    selections = {'energy_variance': set(), 'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
                   'tee': {'regions', 'construction'},
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
@@ -1745,7 +1750,14 @@ def _mps_contractions(params, session):
     if estimate['estimated_peak_bytes'] <= budget:
         try:
             results = [retained_mps(session, key, budget) for key in keys]
-            if (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
+            if kind == 'energy_variance':
+                measured = mps.energy_variance(results[0], memory_bytes=budget-overhead,
+                    observer=lambda event: numerical_progress(params['plan'], event))
+                estimate['contractions'] = [measured['resource_estimate']]
+                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
+                    measured['resource_estimate']['estimated_peak_bytes']+overhead)
+                output.update(status='computed', result=measured)
+            elif (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
                     or kind == 'products' and 'candidate_plans' in params):
                 measured = _mps_topology(params, session, results, sources, budget-overhead)
                 estimate['contractions'] = [measured['resource_estimate']]

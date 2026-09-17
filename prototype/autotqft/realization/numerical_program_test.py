@@ -566,7 +566,15 @@ class NumericalProgramTest(unittest.TestCase):
         stream = io.StringIO()
         events = [{'phase': 'mps_persist_start'},
                   {'phase': 'mps_persist_return', 'byte_count': 1048576, 'elapsed_seconds': .25},
-                  {'phase': 'mps_persist_failure', 'elapsed_seconds': .5}]
+                  {'phase': 'mps_persist_failure', 'elapsed_seconds': .5},
+                  {'phase': 'operator_compile_terms', 'completed': 12, 'total': 30, 'tensor_terms': 11},
+                  {'phase': 'mpo_terms_start', 'total': 11},
+                  {'phase': 'mpo_terms_return', 'tensor_terms': 11, 'local_operators': 7},
+                  {'phase': 'mpo_graph_start', 'tensor_terms': 11, 'local_operators': 7},
+                  {'phase': 'mpo_graph_return', 'maximum_bond': 4, 'grid_entries': 16,
+                   'estimated_peak_bytes': 1048576, 'allocation_bytes': 2097152},
+                  {'phase': 'mpo_build_start', 'maximum_bond': 4},
+                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25}]
         with patch('sys.stdout', stream):
             for event in events:
                 numerical.numerical_progress('p0001', {**event, 'path': 'PRIVATE_NATIVE_PATH'})

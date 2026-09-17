@@ -1450,6 +1450,17 @@ expands the full physical MPS ket; its separate memory estimate may refuse it
 even when sector ED and tensor-network calculations themselves fit. It does
 not turn an MPS into an ED spectrum or certify the selected manifold.
 
+For an optional MPS quality diagnostic, `measure(kind="energy_variance")`
+uses TeNPy's uncompressed double-MPO contraction without expanding a full
+physical ket. The estimate includes its larger contraction workspace. An
+explicit scalar energy origin is removed before MPO assembly, then the
+native operator is centered at its measured mean. The output retains signed
+variance, a heuristic roundoff indicator and numerical consistency status;
+unresolved or negative roundoff is never clipped to zero. This indicator is
+not a rigorous error bound. Exact excited states also have zero variance.
+Energy agreement and refinement of the actual target observables remain
+separate questions. Valid coarse MPS results remain usable as warm starts.
+
 ```python
 from autotqft.realization import mps
 

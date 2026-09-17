@@ -1037,18 +1037,25 @@ solver experiments precede canonical-verifier migration.
 | Selected Python domain | Primary exact verification | Complete scalar identity (SP2) |
 |---|---|---|
 | Rational scalar | Rank ≤9 | Rank ≤8 |
-| Selected Q(sqrt(-3)) scalar alphabet | Rank ≤9 | Rank ≤9 single input; ≤8 batch |
 | Selected Q(zeta_16) scalar alphabets | Rank ≤9 | Rank ≤9 single input; ≤8 batch |
+| Selected Q(zeta_24) scalar alphabets, including Q(sqrt(-3)) | Rank ≤9 | Rank ≤9 single input; ≤8 batch |
 | Selected pointed, nonzero 24th-root coordinates | Rank ≤9 | Rank ≤9 |
 
 These domains are explicit selection rules, not heuristic fallback acceptance.
 The sixteenth-root selection admits canonical quadratic square classes
--1, 2 and -2, plus the complete roots of Phi_8 and Phi_16. It intersects the
-per-literal domains over the entire alphabet; mixing with Q(sqrt(-3)) stays
-native. This is not a general Q(zeta_16) membership test. SP2 serializes reduced
-number-field coordinates directly, without expanding and rediscovering their
-minimal polynomials. Complete coherence, zero-support and gauge-lattice checks
-remain unchanged.
+-1, 2 and -2, plus the complete roots of Phi_8 and Phi_16. The twenty-fourth
+domain admits the quadratic classes -6, -3, -2, -1, 2, 3, 6 and selected even
+quartics whose roots have real and imaginary parts in rational multiples of
+1, sqrt(2), sqrt(3) or sqrt(6). Exact integer square-class tests establish
+membership in Q(sqrt(2),sqrt(3),i), of degree eight. Every literal and root index
+still passes canonical decoding. The selector intersects domains over the
+whole alphabet: Phi_16 mixed with sqrt(3), for example, remains native.
+These are sufficient selectors, not general field-membership algorithms.
+SP2 serializes reduced number-field coordinates directly, without expanding
+and rediscovering their minimal polynomials. Complete coherence, zero-support
+and gauge-lattice checks remain unchanged. The normalized D(S3) public consumer
+qualifies this arithmetic through full native/independent comparisons and
+actual retained-category/lattice reads, not just a construction microbenchmark.
 The complete TY(E3) comparison selects Python field arithmetic for verification
 and single-input SP2, but keeps grouped rank-nine identity native: amortized
 native startup is faster than separate Python identities over the full sixteen

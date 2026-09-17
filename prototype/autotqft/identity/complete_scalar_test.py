@@ -190,6 +190,7 @@ def main():
     check_rational_backend()
     check_eisenstein_backend()
     check_sixteenth_backend()
+    check_twentyfourth_backend()
     check_ninth_field_backend()
     check_original_gauge_consumers()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
@@ -459,7 +460,7 @@ def check_sixteenth_backend():
     original_raw = original.read_bytes()
     parent = CI.loads_exact_json(original_raw.decode())["construction_replay_identity"]["payload"]["candidate"]["spec"]
     assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (10, 14, 5)
-    _check_sixteenth_orbit(parent, ("1", "2", "1"))
+    _check_eighth_degree_orbit(parent, ("1", "2", "1"), conjugate_distinct=True)
     assert original.read_bytes() == original_raw
 
 
@@ -474,10 +475,20 @@ def check_ninth_field_backend():
     assert IDENTITY._python_kernel(REP.dihedral(12), single_input=True) is None
     vertex = next(tuple(row[:3]) for row in parent["N"]
                   if row[0] != parent["unit"] and row[1] != parent["unit"])
-    _check_sixteenth_orbit(parent, vertex)
+    _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=True)
 
 
-def _check_sixteenth_orbit(parent, weight_vertex):
+def check_twentyfourth_backend():
+    """Complete normalized D(S3), its gauge orbit and conjugate braiding."""
+    from autotqft.completion import representations as REP
+    parent = REP.double_s3(orthonormal=True)
+    assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (116,2623,101)
+    vertex = next(tuple(key.split("|")) for key in parent["R"]
+                  if key.split("|")[0] != key.split("|")[1])
+    _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=False)
+
+
+def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
     import sympy
     from autotqft.backends import exact_algebraic as ALG
     from autotqft.verification import scalar as SCALAR
@@ -503,8 +514,8 @@ def _check_sixteenth_orbit(parent, weight_vertex):
     identities = []
     for ordinal,spec in enumerate((parent, changed, opposite)):
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("sixteenth-%d" % ordinal, "spec@v3", raw)
-        with patch("subprocess.Popen", side_effect=AssertionError("selected sixteenth-field work invoked native")):
+        reference = REFERENCE.build("eighth-degree-%d" % ordinal, "spec@v3", raw)
+        with patch("subprocess.Popen", side_effect=AssertionError("selected field work invoked native")):
             proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
             assert proof.receipt["body"]["outcome"] == "PROVED"
             actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
@@ -515,20 +526,22 @@ def _check_sixteenth_orbit(parent, weight_vertex):
         assert actual == native
         assert _kernel(proof, OBJECT.KERNEL_SCHEMA) == _kernel(native_proof, OBJECT.KERNEL_SCHEMA)
         identities.append(actual)
-        print("COMPLETE_SIXTEENTH_IDENTITY_PASS", len(parent["labels"]), ordinal, flush=True)
-    assert identities[0] == identities[1] and identities[0] != identities[2]
+        print("COMPLETE_EIGHTH_DEGREE_IDENTITY_PASS", len(parent["labels"]), ordinal, flush=True)
+    assert identities[0] == identities[1]
+    assert (identities[0] != identities[2]) is conjugate_distinct
     assert identities[0]["fusion_semantic_parent"] == identities[2]["fusion_semantic_parent"]
+    check_phase_relabeling(parent, identities[0])
     fusion = copy.deepcopy(parent)
     fusion["R"] = {}
     raw = CI.canonical_bytes(fusion)
-    proof = OBJECT.execute_closed_presentation(REFERENCE.build("sixteenth-fusion", "spec@v3", raw), raw, "fusion_category")
+    proof = OBJECT.execute_closed_presentation(REFERENCE.build("eighth-degree-fusion", "spec@v3", raw), raw, "fusion_category")
     assert proof.receipt["body"]["outcome"] == "PROVED"
     assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == identities[0]["fusion_semantic_parent"]
     for table in ("F", "R"):
         bad = copy.deepcopy(parent)
         bad[table][next(iter(bad[table]))] = FIX._rat(0)
         raw = CI.canonical_bytes(bad)
-        ref = REFERENCE.build("sixteenth-bad-"+table, "spec@v3", raw)
+        ref = REFERENCE.build("eighth-degree-bad-"+table, "spec@v3", raw)
         proof = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
         with patch.object(SCALAR, "selected_presentation", return_value=None):
             native = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)

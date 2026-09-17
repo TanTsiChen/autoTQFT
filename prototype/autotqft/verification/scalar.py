@@ -400,7 +400,7 @@ def check_stages(spec):
 
 
 def selected_presentation(raw, *, braided=True):
-    """Select complete small rational/pointed-phase/quadratic input, or native.
+    """Select complete small rational/phase/bounded-field input, or native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
     still needs all based-ring, rigidity, invertibility, pentagon and hexagon

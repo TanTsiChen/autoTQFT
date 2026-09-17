@@ -3041,3 +3041,75 @@ repairs a real consumer and removes an obsolete algorithm, but does not close
 whole P1-R or broader P1-A usefulness. Self-review preserves all open
 obligations, generic completion/coverage, independent mathematics and original
 DB readers; another small helper cut is not a material contraction milestone.
+
+## Complete normalized double bounded-field arithmetic — 2026-09-17
+
+Baseline `99503947`; candidate `a512a2ea`; work
+`WORK/theory-normalized-field-wXi1gk84`. Construction was not the bottleneck:
+the existing normalized D(S3) alphabet unnecessarily selected the native
+verification/identity fallback. Its full 116 N, 2,623 F and 101 R entries use
+71 distinct exact literals in Q(sqrt(2),sqrt(3),i). The existing arithmetic
+selector now admits this bounded degree-eight field without a new executor,
+schema, cache, current-code lock or category construction.
+
+For an even quartic `a*x^4+b*x^2+c` with positive `a,c`, `b^2<4*a*c` and
+integer `sqrt(a*c)`, every root is `±u±i*v`, where
+`u^2=(2*sqrt(a*c)-b)/(4*a)` and `v^2=(2*sqrt(a*c)+b)/(4*a)`.
+Requiring each rational square to have square class 1, 2, 3 or 6 proves
+membership in the same field. Testing numerator times denominator uses only
+exact integers. Quadratic discriminants cover its seven quadratic subfields.
+Intersection over the entire alphabet prevents accidentally selecting a larger
+compositum; canonical decoding still checks minimal polynomials and root indices.
+Other valid algebraic inputs can remain native. No coherence equation,
+coordinate, zero support, gauge chart or identity predicate is sampled away.
+
+The full qualification includes:
+
+- 122 quadratic/quartic literals, all admitted signs and fractional scalings,
+  exact field round trips, outside/mixed fields and malformed canonical roots;
+- complete original, rationally gauged, conjugated and relabelled normalized
+  D(S3), the F-only parent and zero-F/zero-R refutations; full native verifier
+  and SP2 kernels agree. The existing rational, phase, Eisenstein, sixteenth-root
+  and rank-nine controls also pass. The complete suite takes **978.71 seconds**,
+  peak RSS **8,530,903,040 bytes**, zero swaps;
+- independent C6 for both original normalized D(S3) and its selected
+  D(S3)-Semion child, plus independent zero-F/zero-R negatives, in **38.224
+  seconds**. All **26 original files /126,466,939 bytes** remain unchanged;
+- complete Python verification and SP2 for that existing selected product,
+  matching both original full kernels with native processes forbidden, plus
+  its original category reader: **28.169 seconds**; and
+- actual public proposal, one construction, full verification/SP2, retention,
+  physical interpretation, lattice-task preparation and paginated worker reads.
+
+| Complete normalized D(S3) public consumer | Before | After |
+| --- | ---: | ---: |
+| Proposal through retained verification and identity | 61.734 s | 27.982 s |
+| Entire path through actual lattice reads | 100.281 s | 67.252 s |
+
+SPEC, verifier and identity kernels are byte-identical. All 252,932 bytes of
+the complete scientific export agree, including every construction-group,
+representation, basis and metric value. The independent original roots reopen
+without construction or native processes. Peak public-path RSS after the change
+is **2,013,102,080 bytes**. These individual measurements overlap qualification
+work; they are not an isolated statistical benchmark or a new model-yield result.
+
+Both initial public harnesses incorrectly required changed constructor/source
+references to equal their historical references. Preserve those failures;
+the corrected comparison excludes only provenance references after both full
+roots have passed the public reader. It still checks every mathematical and
+construction value. No completed artifact is repaired or reminted in place.
+
+G0/G1 passes in **340.67 seconds**, peak RSS **2,773,401,600 bytes**, zero
+swaps. All five changed code files match the frozen qualification; all owned
+workers and passive watchers are closed. Native fallback, grouped rank-nine
+policy and independent C6/C7 remain. Sender-side lattice reads do not establish
+receiving-owner acceptance or microscopic usefulness.
+
+This mathematical/Python improvement adds **61 executable lines, no files**:
+**548 /253,697**, comprising 171 live /67,543, 376 claim-scoped /186,037 and
+one historical /117. It does not close whole P1-A/P1-R. Self-review retains
+all 32 open obligations and the physical contraction target. The next bounded
+P1-R consumer is the duplicated scalar F/R coverage-to-quotient qualification
+chain: preserve every distinct parent, route, negative and archive assertion
+while retiring its duplicate entrypoints. No R4 restart, exposed model rerun,
+DB rewrite, other-owner development or remote publication is selected.

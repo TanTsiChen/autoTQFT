@@ -70,7 +70,7 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
     """Full SP2 with exact phase or support-stratified field coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=8 and selected Q(sqrt(-3))/Q(zeta_16) alphabets use every zero-support
+    scalar rank <=8 and selected Q(zeta_16)/Q(zeta_24) alphabets use every zero-support
     stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
     A single nonrational field input may use rank nine; the measured native

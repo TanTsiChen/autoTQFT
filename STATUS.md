@@ -31,9 +31,15 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After canonical-SAT/context qualification, current source has
-**548 executable files /253,636 lines**: 171 live-core /67,526,
-376 claim-scoped /185,993 and one historical /117.
+After bounded-field qualification, current source has
+**548 executable files /253,697 lines**: 171 live-core /67,543,
+376 claim-scoped /186,037 and one historical /117.
+Complete normalized D(S3) now uses selected exact Q(zeta_24) arithmetic:
+the full public proposal-to-lattice-read comparison improves from 100.281
+to 67.252 seconds with identical mathematical outputs. Native differentials,
+independent C6, original reads and G0/G1 pass. This adds 61 executable lines,
+not a P1-R contraction or a new-category result; see the
+[bounded-field qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-normalized-double-bounded-field-arithmetic--2026-09-17).
 The obsolete expanded SAT encoding is retired in Python and Julia; the
 retained shared-circuit certificate and independent proof checks preserve
 all 115 released ring inputs, every minimizer and original proof bytes.
@@ -74,7 +80,7 @@ supply a favorable allocation tie-break. These accounting controls do not
 establish model advantage. Closed exposed model questions are not rerun.
 
 Python owns control, evidence and qualified exact arithmetic. Current primary
-domains include rational scalar and selected Q(sqrt(-3))/Q(zeta_16) alphabets
+domains include rational scalar and selected Q(zeta_16)/Q(zeta_24) alphabets
 at rank ≤9. Scalar SP2 keeps rational rank ≤8; those nonrational fields use
 rank ≤9 for single inputs and rank ≤8 for batches. Selected pointed rank ≤9
 inputs with nonzero 24th-root coordinates also use Python. The measured

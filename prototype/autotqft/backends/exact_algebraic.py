@@ -30,17 +30,18 @@ def phase_values_24():
 
 
 def scalar_field_values(values):
-    """Select exact Q(sqrt(-3)) or bounded Q(zeta_16) scalar alphabets.
+    """Select bounded alphabets in Q(zeta_16) or Q(sqrt(2),sqrt(3),i).
 
-    Quadratic discriminants select the square classes -3, or -1/2/-2;
-    Phi_8/Phi_16 additionally admit their complete primitive-root sets. The latter
-    three quadratic fields lie in Q(zeta_16): i=zeta^4 and sqrt(2)=zeta^2+zeta^-2.
-    Intersect domains over the WHOLE alphabet; mixing the two fields stays native.
-    Other Q(zeta_16) elements may also stay native. This is arithmetic selection,
-    not an exhaustive field-membership test, category validity or identity.
+    The latter is Q(zeta_24): its quadratic square classes are +/-1, +/-2,
+    +/-3 and +/-6. Selected even quartics have roots +/-u +/-i*v with rational
+    u^2, v^2 in classes 1,2,3,6; hence they lie in this same degree-eight field.
+    Phi_8/Phi_16 additionally admit their complete primitive-root sets.
+    Intersect domains over the WHOLE alphabet: Phi_16 mixed with sqrt(3), for
+    example, stays native. This is a sufficient arithmetic selection, not an
+    exhaustive field-membership test, category validity or identity.
     Canonical decoding still checks every selected literal and root index.
     """
-    decoded, domains = {}, {"eisenstein", "sixteenth"}
+    decoded, domains = {}, {"sixteenth", "twentyfourth"}
     for value in values:
         key = CI.canonical_json(value)
         if key in decoded:
@@ -51,13 +52,29 @@ def scalar_field_values(values):
             if len(coefficients) == 3:
                 c, b, a = coefficients
                 discriminant = b*b - 4*a*c
-                for square_class, domain in ((-3, "eisenstein"), (-1, "sixteenth"),
-                                             (2, "sixteenth"), (-2, "sixteenth")):
+                for square_class in (-6, -3, -2, -1, 2, 3, 6):
                     square, remainder = divmod(discriminant, square_class)
                     if not remainder and square > 0 and math.isqrt(square)**2 == square:
-                        memberships.add(domain)
-            elif tuple(coefficients) in ((1, 0, 0, 0, 1), (1, 0, 0, 0, 0, 0, 0, 0, 1)):
+                        memberships.add("twentyfourth")
+                        if square_class in (-1, 2, -2):
+                            memberships.add("sixteenth")
+            elif tuple(coefficients) == (1, 0, 0, 0, 0, 0, 0, 0, 1):
                 memberships.add("sixteenth")
+            elif len(coefficients) == 5 and coefficients[1] == coefficients[3] == 0:
+                c, _, b, _, a = coefficients
+                if tuple(coefficients) == (1, 0, 0, 0, 1):
+                    memberships.add("sixteenth")
+                # For a*x^4+b*x^2+c, |x|^2=sqrt(c/a). Negative
+                # discriminant gives u^2=(2*sqrt(a*c)-b)/(4*a) and
+                # v^2=(2*sqrt(a*c)+b)/(4*a). Test their square classes
+                # using numerator*denominator; no approximate root test.
+                if a > 0 and a*c > 0 and b*b < 4*a*c:
+                    radius = math.isqrt(a*c)
+                    if radius*radius == a*c and all(
+                            any((square := product//d) > 0 and product % d == 0
+                                and math.isqrt(square)**2 == square for d in (1,2,3,6))
+                            for product in ((2*radius-b)*4*a, (2*radius+b)*4*a)):
+                        memberships.add("twentyfourth")
             domains &= memberships
             if not domains:
                 return None

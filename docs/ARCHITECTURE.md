@@ -699,9 +699,15 @@ unselected sibling bytes.
 
 `closed_artifact_closure` validates and publishes one whole evidence graph
 root-last. Later reads use recorded bytes, not a current-source lock.
-`identity_domain_registry` owns the read-only identity registry and current
-indexed view; detached lookup results remain checked without factory tokens
-or process sealing. `evidence.matrix_artifact` shares exact F/R decoding,
+`identity.domains` owns the one read-only indexed domain table for N/F/R,
+scalar identities and refinement artifacts. The generic mutable Python
+registry API, separate SP2 lookup and unconsumed metadata interface are
+retired, without a compatibility facade. Original domain entries and recorded
+artifact bindings remain unchanged; each identity still validates its full
+preimage. The table's fixed data binding is checked on opening, not repeated
+for every identity, and binds neither current code nor mathematical validity.
+The native reader and independent mathematics remain separate.
+`evidence.matrix_artifact` shares exact F/R decoding,
 complete coordinate checks and replay transport. N retains its Atlas owner.
 These codecs enforce their actual coordinate schemas and registered identity
 domains directly; the obsolete proposal-only subject/artifact registry has no
@@ -798,6 +804,13 @@ invented candidate artifact or verification. Missing or contradictory ledgers
 remain unknown; allocation also requires attributable occurrences and one
 comparable run-method label. This is operational accounting, not validity or
 novelty evidence, and does not change the policy's emitted-candidate budget.
+Every validation request contributes its worker and child CPU, including
+retries and nonresults. Allocation retains one final recorded disposition per
+candidate; retries do not inflate its terminal denominator. Equal-yield CPU
+comparisons use complete validation CPU, not the historical child-process-only
+diagnostic. Missing measurements cannot supply a CPU tie-break. The yield
+report separately counts all validation requests and their retained positives;
+these operational views neither invalidate nor rewrite earlier complete proofs.
 
 The public program bindings share mathematical owners:
 

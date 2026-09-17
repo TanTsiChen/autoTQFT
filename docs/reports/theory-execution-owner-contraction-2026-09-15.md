@@ -2272,3 +2272,74 @@ The next complete consumer unit removes the redundant proposal-only registry
 dependency from N/F/R decoding, subject to full mathematical and original-read
 qualification. Broader category proposer usefulness and all remaining P1-A/P1-R
 obligations remain open; no database rewrite or remote publication occurs.
+
+## Complete identity-domain consumer contraction (2026-09-17)
+
+From `99f985f1`, `identity.domains` becomes the single indexed Python domain
+owner for N/F/R, SP2 and scalar refinements. The generic mutable registry API,
+separate SP2 reader, unused metadata interface and their exclusive controls
+are removed. The surviving current table belongs to live core; moving it
+does not count as file reduction. The original nineteen-domain data, current
+125-domain data, recorded artifact bindings and independent Julia code remain
+unchanged. Complete identity-envelope validation remains mandatory.
+
+Work `theory-identity-consumer-cut-Bn0ZJH` qualifies source `4b761a79`:
+
+- All 125 profile identities and 19 complete refinement reads retain
+  **2,966,376 identical output bytes**; 19 original files /2,855,460 bytes are
+  unchanged. Whole capture costs 3.42 /2.99 seconds in this paired observation,
+  not a general solver speedup.
+- Native code independently reproduces all 125 identities. All 18 freshly
+  constructed complete refinements match the prior outputs; native schema,
+  identity, gauge/relabeling, parent, lineage and empty-set controls pass.
+- All **184 complete N/F/R decoding and mathematical observations** retain
+  2,023,959 bytes. Full ordinary/independent equations cost 541.47 seconds,
+  RSS 1,769,324,544 bytes, zero swaps. No matrix or generic-N scope is removed.
+- The original 16 projections, 266 low-rank files and 15,974 R4 files remain
+  unchanged through full public reads in 27.51 seconds.
+
+The first ordinary gate found one missed active capability-index path to the
+retired module. Its path/token now names the actual domain owner; the focused
+70-entry boundary check passes. Completed mathematical observations are reused,
+not recomputed for this index correction. The physical cut is **663 source
+lines**, no net files: 546 /247,130 (166 live /63,189; 379 claim-scoped
+/183,824; one historical /117). Final combined qualification is recorded below.
+
+## Complete repeated-validation cost accounting (2026-09-17)
+
+The allocation controller previously discarded all but the last validation's
+cost per candidate and used child CPU alone for an equal-yield tie-break.
+Consequently, retries disappeared and a Python kernel could appear free.
+The existing report/allocation owners now count every request's worker and
+child CPU, including nonresults. Missing measurements are unknown. The final
+recorded disposition still supplies one terminal state per candidate; the
+report separately counts all requests/positives. Neither view revokes or
+rewrites prior complete evidence. Child-only diagnostics remain available.
+
+Work `theory-validation-cost-tUenQW` retains two controlled counterexamples:
+at identical yield, model-labelled cost was reported as 1 or 0 seconds against
+10, reversing the allocation. Complete costs are 101 or 100 against 10, and
+the corrected controller selects the lower-cost method while retaining its
+exploration floor. These are accounting controls, not empirical model results.
+All nine allocation and four reporting tests pass, including unknown costs,
+repeated nonresults, malformed history and read-only original records.
+
+A real worker regression on `4b761a79` completes four public N/F/R validations
+plus one injected runtime interruption, with no model/provider call. All four
+complete 1,695-byte specifications and SP2 identities agree. The report and
+allocator independently account for five requests, two proposal occurrences,
+four retained positives and one shared identity; 186 completed worker files
+/3,642,457 bytes remain unchanged. This sequence is not a method-performance
+experiment: first-call overhead and validation order are uncontrolled. It
+measures validation CPU, not provider cost or whole search latency.
+
+This correction adds **147 executable lines**, no files. Combined source is
+**546 /247,277**, still far beyond whole P1-R's physical ceilings. The final
+combined ordinary gate passes on frozen `b7d5a756` in **305.17 seconds**, peak
+RSS **2,768,633,856 bytes**, zero swaps. All sixteen retained affected
+source/index files match the frozen candidate; the retired module is absent.
+`qualification-02.log` ends `COMPLETE_IDENTITY_AND_VALIDATION_COST_ALL_PASS`,
+and both tasks' compute/progress windows are closed. No whole-goal closure,
+new model advantage, category profile, DB rewrite or remote publication is
+claimed. Wider scientific usefulness, substantial consumer contraction and
+actual outstanding downstream receiving remain the next obligations.

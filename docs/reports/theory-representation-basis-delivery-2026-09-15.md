@@ -186,3 +186,81 @@ All six tested source files match the frozen qualification copy. The metadata
 increment adds 116 executable lines; with the separate 105-line native F-batch
 cut, the combined census is 559 files /251,529 lines. This is not material
 whole-repository contraction or completion of P1-R.
+
+## Normalized fusion bases for the fixed public S3 double
+
+The later 2026-09-16 increment addresses the concrete gap between a complete
+verified D(S3) and the existing identity-metric positive-cup interpretation.
+The original presentation is valid but not unitary in identity fusion metrics.
+Changing its positive scalar fusion bases makes that existing consumer
+applicable without changing the category or expanding its physical profile.
+
+For every channel, let u_ab^c = sqrt(G_ab^c) be the positive exact square root.
+With J'_ab^c = u_ab^c J_ab^c, the new coordinate metric is one. In the recorded
+row convention,
+
+```text
+F'[a,b,c,d,e,f] = (u_ab^e u_ec^d)/(u_bc^f u_af^d) F[a,b,c,d,e,f]
+R'[a,b,c]       = (u_ab^c/u_ba^c) R[a,b,c].
+```
+
+All unit factors are one. Group/module coordinates and object Grams stay
+unchanged; in particular the C module does not acquire an identity Gram.
+The existing Python constructor performs this bounded transformation of its
+rational/Q(sqrt(-3)) inputs using the existing exact codec. It is not a
+general RootOf-compositum algorithm. The low-level default remains the
+original gauge; fresh fixed public S3 output requests normalization. Existing
+parameter/family/stratum identifiers, schemas and scientific scope stay fixed.
+The display category name explicitly identifies the normalized presentation.
+
+Scientific qualification first used a separate QQBar transformation in
+`WORK/theory-orthonormal-double-NbQFA6OG/results-04`. All original and
+normalized Rep(D3)/D(S3) presentations pass complete exact coherence, identical
+scoped SP2 category identity and independent C6. The QQBar control verifies
+the inverse gauge on every coefficient and the metric pullbacks. D(S3) becomes
+interpreted; Rep(D3) remains correctly inapplicable because it is nonmodular.
+This complete probe took 146.18 seconds and 6,256,574,464 bytes peak RSS.
+Earlier generic symbolic probes failed; one unresolved RootOf continuation
+was stopped after 365 seconds. Those failures are operational, not category
+negatives. Production's bounded transformation matches every QQBar F/R and
+channel value, apart from the explicit display-name annotation.
+
+Public qualification uses baseline `fee03342` and frozen `after-01` at
+`WORK/theory-public-orthonormal-double-rUIQmrDJ`:
+
+- Actual category worker proposal, one constructor call, complete verification,
+  SP2, retention, public export, lattice-task preparation and paginated worker
+  reads pass for both Rep(D3) and D(S3). D(S3) has all 116 N channels,
+  2,623 F entries and 101 R entries. The complete constructed SPEC and
+  representation data match the independent transformation.
+- The unchanged physical interpreter returns `interpreted` for fresh normalized
+  D(S3), dimensions [1,1,2,3,3,2,2,2], total dimension 6 and central charge
+  0 modulo 8. Absolute central charge stays unset. This supplies conditional
+  TQFT predictions, not microscopic realization or a model-usefulness result.
+- All twelve original retained roots reopen with constructors and subprocesses
+  forbidden. Complete exports agree byte-for-byte before/after; all
+  156 original files /213,308,783 bytes remain unchanged.
+- Full embedding, Gram pullback and every F/R isometry control passes over
+  the degree-eight field, alongside all original dihedral/S3 controls,
+  observer failure, one-construction and original-default controls:
+  20.34 seconds. The 102 affected worker/input/handoff/interpretation tests
+  pass in 19.896 seconds.
+- Complete public intervals change from 0.231 to 0.230 seconds for Rep(D3)
+  and **61.168 to 106.409 seconds** for D(S3). The latter now performs more
+  expensive coefficient arithmetic and a successful full physical interpretation.
+  This is not a speedup. The full after audit takes 140.20 seconds, peak RSS
+  5,960,450,048 bytes, zero swaps.
+- The initial external public harness incorrectly expected a rational object
+  for the existing API's integer central-charge zero. Its failure is retained;
+  correcting that assertion required no source change. The fresh output in
+  `after-public-02` completes. Ordinary G0/G1 passes in 316.89 seconds,
+  peak RSS 2,690,220,032 bytes, zero swaps. All three scientific source files
+  match the frozen copy; worker and watcher are closed.
+
+The increment adds 87 executable lines and no file: **549 /248,546**
+(165 live /62,970; 383 claim-scoped /185,459; one historical /117).
+It is scientific capability development, not P1-R contraction. Full-chain
+owner acceptance of the new fresh-output basis is pending separately from
+its earlier acceptance of original-gauge fusion bases. No completed DB is
+rewritten; no model trial, new category, novelty, general unitarization,
+physical symmetry, release or remote publication is claimed.

@@ -95,11 +95,15 @@ category-input exporter reads only those retained bytes as
 vector-space bases and group actions on those vector spaces are not categorical
 or physical symmetry actions. This optional record gains no independent
 mathematical authority from its byte binding. Its optional `fusion_basis`
-supplies every original injection, module Gram and inverse-norm scalar
-coordinate-metric candidate; the stored F/R convention and complete isometry
-checks remain explicit. Qualification reuses the existing native checker,
-not a new metric or physical-interpretation framework. Old records are not
-enriched by current-constructor replay.
+supplies every injection, module Gram and inverse-norm scalar coordinate-metric
+candidate in the same basis as F/R. The fixed public S3 constructor applies
+the positive scalar change of fusion basis to all F/R entries and injections,
+yielding identity fusion metrics; its low-level default preserves the original
+gauge. Exact coherence, identity and the existing physical interpreter still
+check their own complete propositions. Python owns the bounded quadratic-input
+normalization; independent QQBar/C6 qualifies its full output. No new physical
+profile or generic basis-change framework is introduced. Old records are not
+enriched or regauged by current-constructor replay.
 Exact recoupling uses a diagonal subsystem when singleton rows cover all
 channels; otherwise it keeps general exact row reduction. Both routes verify
 the full original change-of-basis equation, including nonpivot rows. The old

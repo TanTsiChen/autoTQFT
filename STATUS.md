@@ -23,8 +23,8 @@ PR #42 finite-ED receiving), preserving both histories and later local theory
 changes. The [shared receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 records combined-source qualification; it does not publish later increments.
 
-The last qualified source has **549 executable files /248,459 lines**:
-165 live-core /62,917, 383 claim-scoped /185,425 and one historical /117.
+The last qualified source has **549 executable files /248,546 lines**:
+165 live-core /62,970, 383 claim-scoped /185,459 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 All 32 open ledger tasks remain visible.
@@ -150,11 +150,23 @@ replacement heavy R4 computation is running.
 
 ### Category-to-lattice delivery
 
-Fresh dihedral/S3-double outputs retain original-gauge group/modules, all
-fusion injections and candidate coordinate metrics. Full subcategories preserve
-available parent data in the original gauge; old records remain unchanged and
-unenriched. These are construction data, not categorical or physical symmetry
-actions, independent metric proofs or demonstrated lattice usefulness.
+Fresh dihedral outputs retain their original-gauge group/modules, all fusion
+injections and candidate coordinate metrics. The fixed public S3 double now
+normalizes its positive scalar fusion metrics to identity, transforming every
+F/R entry and injection together. Its complete category identity is unchanged;
+the existing positive-cup physical profile now applies after its separate full
+checks. The low-level constructor still defaults to the original gauge.
+Full subcategories preserve the selected parent's actual gauge; old records
+remain unchanged and unenriched. These construction data do not establish
+categorical/physical symmetry actions or microscopic lattice usefulness.
+
+The [normalized-basis qualification](docs/reports/theory-representation-basis-delivery-2026-09-15.md#normalized-fusion-bases-for-the-fixed-public-s3-double)
+checks all 116 channels, complete 2,623-F/101-R data, unchanged identity,
+independent C6 and actual lattice-task reads. All 156 original files remain
+unchanged. Complete public cost rises from 61.168 to 106.409 seconds as the
+coefficient field and applicable interpretation work increase; this is a
+scientific-input improvement, not a speedup. It adds 87 executable lines.
+Receiving-owner acceptance of this basis change is separately pending.
 
 | Theory delivery | Actual full-chain acceptance |
 | --- | --- |
@@ -209,7 +221,7 @@ interpretations:
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
 | Ordinary and coherent three-fermion/S3 S4 constructions through the public proposer | Both complete 43-N/566-F/34-R, ordinary/independent verification, scalar identity, retention and actual lattice-task reads. Same N, different F and two known joint identities; both nonmodular |
-| Untwisted D(S3) through the public category proposer | Two complete 116-N/2,623-F/101-R outputs from default/explicit parameter selection, one exact identity, ordinary/C6 proofs and two actual lattice receiving controls; 231.36 seconds overall. A conditional trivial double-braiding center is not ribbon or physical qualification |
+| Untwisted D(S3) through the public category proposer | Complete 116-N/2,623-F/101-R, ordinary/C6 proofs and one exact identity. Fresh public output uses normalized fusion bases and passes the existing self-dual positive-cup interpretation through actual lattice-task reads. Original retained presentations remain unchanged; full-chain acceptance of the new basis is separate |
 | D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
 The [construction and receiving evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md)

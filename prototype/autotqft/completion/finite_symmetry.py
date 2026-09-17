@@ -20,6 +20,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
+from autotqft.search import presented_scalar as PRESENTED_SCALAR
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4
@@ -86,6 +87,9 @@ FAMILIES = MappingProxyType({
         (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)",
          lambda _p: "p2-r1-kappa1-lambda1",
          "one fixed odd-metaplectic SO(5) formula parameter materialized one complete unverified exact N/F/R presentation"),
+        (PRESENTED_SCALAR, "presented scalar",
+         lambda p: "method-" + p["body"]["method"]["version_id"][:16],
+         "one complete scalar presentation emitted by an untrusted generated method was bound verbatim as one complete unverified exact N/F/R presentation; the passthrough constructor proves nothing"),
     )
 })
 

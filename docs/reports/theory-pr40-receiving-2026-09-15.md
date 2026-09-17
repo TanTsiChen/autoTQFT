@@ -207,3 +207,72 @@ receiving and broader scientific/profile obligations remain open. Publication
 of the earlier accepted fusion bases, original-gauge children, signed self-dual
 interpretation and normalized D(S3) is now recorded through PR #43; those
 coordination questions must not be reopened as pending local-only deliveries.
+
+## Method loop and two repairs — 2026-09-17
+
+Receive published main `bb1a2582` (PR #46, #48 and #49) over theory `d5360512`.
+Frozen combined source `f2ef3ab4`, evidence
+`WORK/theory-pr46-receiving-jvLcaARW`. Later remote increments are not included
+in this qualification. Eleven merge conflicts are resolved without reviving
+the retired S1 control or replacing either owner's scientific scope. The
+original commits and authors remain ancestors of the local merge.
+
+The new category method-development loop executes generated code only through
+the existing confined backend. Complete output remains untrusted until the
+ordinary completion, exact verifier, identity and evidence owners decide it.
+Operational qualification permits scoped reuse, not a theorem on the method.
+Its version bindings refer to recorded method/kit bytes, not today's source.
+The incoming scalar stdout repair keeps diagnostic buffers off result channels
+through normal, failed and interrupted requests. Retained-MPS operator storage
+is included before native loading; no numerical research policy is changed.
+
+The integrated method report reuses the existing ledger reader and operational
+CPU aggregation rule. Missing/invalid parent, child or diagnostic
+measurements return unknown rather than zero; measured zero remains zero.
+The new 21 adverse measurement cases and the existing complete cost/allocation
+controls pass. Every actual validation, including retries, retains its cost.
+This report is operational, not a mathematical verifier or allocation theorem.
+
+All seven original actual-model roots reopen with constructors and processes
+forbidden. Their entire exports pass actual lattice-task/worker reads; all
+393 original files /8,055,810 bytes remain unchanged. The recorded validation
+CPU totals remain 0.886 and 0.327 seconds. No inference is rerun. The full
+D(S3)-Semion selected child also crosses the combined public path, independent
+proof and actual lattice reads. All 116 N /2,623 F /101 R, full SPEC,
+verification/identity kernels and independent output equal the prior result;
+ordinary completion through retention takes 69.375 seconds. All 26 original
+factor/seed files remain unchanged. This is receiving, not a new speedup,
+category, physical interpretation or model-usefulness experiment.
+
+All 69 affected theory/method controls pass in 58.755 seconds. Both native
+stdout test families pass, preserving real complete one-shot/persistent F/R,
+the exact observed/unobserved basis, diagnostic bursts, errors, interrupts and
+earlier completed output before a later failure. All 215 affected native MPS,
+measurement, execution and handoff tests pass without skips in 85.890 seconds.
+The TypeScript build passes; six host test files pass 59 cases, including all
+17 actual-host scripted-model compositions. One optional graphical-PDF test
+skips. The host command takes 68.97 seconds.
+
+G0/G1 passes in 318.29 seconds, peak RSS 2,777,612,288 bytes, zero swaps.
+The corrected receiving driver exits zero with
+`COMPLETE_PR46_THEORY_RECEIVING_ALL_PASS`; executable/configuration source
+matches the frozen candidate. The first external receiving harness passed its
+seven reads but tried to serialize operational floating-point timings as exact
+scientific JSON. That harness-only mistake was corrected, rerunning into a
+fresh output directory on unchanged source; both logs remain. Computation and
+passive watcher are now closed.
+
+The ledger writer imports the nine new published events with the original
+2,480,471-byte local prefix unchanged; 234 tasks include the same 32 open
+obligations. An initial all-history import stopped on an already received
+creation before writing anything; the successful import uses only the new
+published suffix. No historical ledger, completed DB, other owner's worktree,
+authentication configuration or remote ref is rewritten.
+
+Combined code is **550 files /254,283 lines**: 171 live /67,521, 378
+claim-scoped /186,645 and one historical /117. This receiving adds six files
+and 3,399 executable lines; it is not P1-R contraction. Self-review keeps the
+whole attempt/batch/result responsibility as the next P1-R target. The useful
+independent Lean pruning kernels, matrix equivalence and historical result
+interpretation are not dead code merely because they are claim-scoped.
+Whole P1-A/P1-R and separate downstream acceptance remain open.

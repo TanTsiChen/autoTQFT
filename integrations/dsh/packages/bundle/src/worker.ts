@@ -123,6 +123,10 @@ export default class AutotqftWorker extends Service {
       ...this.config.program !== 'target-comparison' || process.env.AUTOTQFT_COMPARISON_TASK === undefined ? {} : { AUTOTQFT_COMPARISON_TASK: process.env.AUTOTQFT_COMPARISON_TASK },
       ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
       ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },
+      ...process.env.AUTOTQFT_METHOD_ROOTS === undefined ? {} : { AUTOTQFT_METHOD_ROOTS: process.env.AUTOTQFT_METHOD_ROOTS },
+      ...process.env.AUTOTQFT_METHOD_MAX_VERSIONS === undefined ? {} : { AUTOTQFT_METHOD_MAX_VERSIONS: process.env.AUTOTQFT_METHOD_MAX_VERSIONS },
+      // The selected route, model and effort are not secrets; the worker records them as a proposal's origin.
+      ...Object.fromEntries(['AUTOTQFT_DSH_ROUTE', 'AUTOTQFT_DSH_MODEL', 'AUTOTQFT_DSH_EFFORT'].filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]])),
     }
     // The trailing marker is ignored by the worker; it lets an operator find
     // and stop this run's process tree by run root (`pgrep -f`).

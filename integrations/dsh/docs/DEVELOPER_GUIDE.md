@@ -231,6 +231,22 @@ states remaining research and role-isolation qualification.
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
 the `free-exploration` manifest itself (`describe`, `propose_program`).
+`method-development` (`programs/method_development/`) is constructor-backed
+through the presented-scalar passthrough family: its `run_method` and
+`apply_method` verbs carry role `propose` and write ordinary candidates,
+`validate` wraps the shared verb and then reconciles (revokes) affected
+qualifications in the same request, and every artifact of a method lives under
+`<run root>/method-experiments/`. Generated code executes only through
+`autotqft.realization.lattice_research.isolated_python`; the program a
+version executes (a driver that compiles `programs/method_development/kit.py`
+as the module `autotqft_method_kit` and the generated source as its own
+module) is frozen with the version as `program.py.txt` and digested into the
+version identifier. `run_method` and `apply_method` return `slots_charged`
+(every admitted experiment), which the policy charges instead of the
+candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
+excludes the run's own root, recomputes the qualification rule from the
+root's `worker/ledger.json` and reopens the bound evidence before a version
+is listed; `feedback` accepts `method_root` for reused experiments.
 
 ### 4.1 Adding a program
 
@@ -365,6 +381,8 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 |---|---|---|
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
 | generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
+| presented-scalar family: complete contract, refusals, real vertical and DISPROVED counterexample | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_scalar_test.py` (with `PYTHONPATH=prototype`) | G1 entry |
+| method development: confined execution, revision, qualification, scoped reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |

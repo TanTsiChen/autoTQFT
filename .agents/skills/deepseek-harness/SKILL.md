@@ -76,6 +76,12 @@ re-run the autoTQFT dsh integration checks.
   skills for category free exploration, because the workspace is empty scratch.
   The bundle disables default skill discovery and automatic AGENTS/CLAUDE
   loading; the explicit copied directory is the only filesystem skill root.
+- `method-development` (served alone or in free exploration) executes a
+  model-proposed method inside the worker's confined execution backend and
+  routes each emitted presentation through the presented-scalar passthrough
+  family into the unchanged exact owners; a worker-qualified version is
+  reusable only in a later session launched with `--method-roots`. Generated
+  code never becomes a tool, program or constructor (ADR 0057).
 - Category profiles: `autotqft-run` (accounted one-shot surface that writes
   `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
   with the `autotqft` agent preset and approval-gated validation).

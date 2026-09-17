@@ -18,11 +18,12 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Local main receives published PR #43 / main `ea95998b` over qualified theory
-`1ef005d2`, preserving both histories. Frozen combined source `43201fe3` passes
-complete public consumers, native MPS/interfaces, keyless DSH and G0/G1;
-the [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#pr-43-receiving--2026-09-17)
-records exact scopes and optional-test outcomes.
+Local main receives published main `bb1a2582` (PR #43, #46, #48 and #49)
+over theory `d5360512`, preserving both histories. Frozen combined source
+`f2ef3ab4` passes complete public consumers, original method-result reads,
+native MPS/interfaces, keyless DSH and G0/G1;
+the [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#method-loop-and-two-repairs--2026-09-17)
+records exact scopes and the optional-test outcome.
 The incoming finite ED/MPS and autonomous-research scope is described below;
 it does not establish theory P1-A/P1-R completion. The dashboard's existing
 coverage audit remains RED, not complete coverage. Prior qualification and
@@ -30,8 +31,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source at `f17f2aa5` has **544 executable files /250,884 lines**:
-167 live-core /65,561, 376 claim-scoped /185,206 and one historical /117.
+The qualified source at `f2ef3ab4` has **550 executable files /254,283 lines**:
+171 live-core /67,521, 378 claim-scoped /186,645 and one historical /117.
 The legacy hexagon/round-trip fixture producers are retired; their complete
 outputs and unique negative controls remain qualified through maintained
 owners. Direct tensor-closed product selection now passes the complete public
@@ -120,8 +121,10 @@ Current responsibilities, rather than the chronology of individual cuts:
   Original diagnostic observations are not upgraded to exact equivalence.
 - Direct scalar, R-count, C8, witness, atlas, quotient and character-lattice
   stages expose internal work; failed observers preserve scientific output.
-  Some opaque inner calls and the artificial native-pipe burst short-write
-  limitation remain open. No percentage or ETA is invented.
+  Native scalar requests now drain C/Julia diagnostics before restoring the
+  result stream, including failures and interrupts (published issue #21 repair).
+  Some opaque inner calls and the separate artificial nonblocking-pipe burst
+  short-write limitation remain open. No percentage or ETA is invented.
 
 Complete costs, rejected alternatives and adverse controls belong in the
 [execution](docs/reports/theory-execution-owner-contraction-2026-09-15.md),
@@ -198,12 +201,22 @@ near-group inputs through the shared completion and closed-object owners.
 It retains complete N/F and scoped source-orbit identity, not general matrix
 GL equivalence or braiding.
 
+The [method-development loop](docs/reports/method-development-receiving-2026-09-17.md)
+also accepts untrusted generated Python constructions in confined execution.
+Every complete output still crosses ordinary verification, identity and
+retention. Operational qualification and authorized fresh-input reuse do not
+prove the method on its domain. The incoming known-family six-input episode
+and one fresh-input reuse are received: all seven roots and actual lattice
+inputs pass with 393 original files unchanged. No new model run or general
+discovery/usefulness claim is made by this receiving. Method cost reports
+include parent and child CPU; absent or invalid measurements remain unknown.
+
 Eleven finite-family choices are registered, including bounded dihedral
 representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted
 S3 Drinfeld double, plus the two specified S4-ring tensor constructions.
 Further exact representation constructions remain
-ordinary API capabilities, not automatically registered proposers or physical
-interpretations:
+ordinary API capabilities, not automatically registered category proposers or
+physical interpretations:
 
 | Complete construction | Current evidence and limit |
 | --- | --- |
@@ -897,6 +910,11 @@ Old archives now load each diagnostic entry through the native reader with
 a bounded handle-memo lifetime; the original long archive and full comparison
 peak at 473.334 MB. Complete records, tensors and original bytes are preserved.
 Method estimates and aggregate driver/history costs retain distinct scopes.
+The [retained-MPS load repair](docs/reports/numerical-retained-mps-load-memory-2026-09-17.md)
+counts native site operators from HDF5 metadata before single or simultaneous
+state loading. Existing archives remain unchanged; 215 affected native,
+public-entry, execution and history tests pass. PR #49 is merged at `dac1953a`,
+and issue #47 is closed.
 
 One actual numerical-role episode reuses four completed runs and chooses six
 measurements, correctly distinguishing single-state precision, candidate-pair

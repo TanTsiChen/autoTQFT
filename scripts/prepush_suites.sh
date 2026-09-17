@@ -101,7 +101,9 @@ for t in fusion_rings_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
          autotqft/identity/spine_canonical_layout_test.py \
-         autotqft/dshworker_test.py; do
+         autotqft/dshworker_test.py \
+         autotqft/search/presented_scalar_test.py \
+         autotqft/search/programs/method_development_test.py; do
     echo "suite: $t"
     "$PY" "$t"
 done

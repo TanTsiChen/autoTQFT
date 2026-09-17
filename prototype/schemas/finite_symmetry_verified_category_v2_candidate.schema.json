@@ -63,7 +63,8 @@
             "symmetry-s4-tensor-constructions-parameter@v1-candidate",
             "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate",
             "symmetry-a1-wzw-parameter@v1-candidate",
-            "symmetry-odd-metaplectic-so5-parameter@v1-candidate"
+            "symmetry-odd-metaplectic-so5-parameter@v1-candidate",
+            "symmetry-presented-scalar-parameter@v1-candidate"
           ]
         },
         "constructor_route": {

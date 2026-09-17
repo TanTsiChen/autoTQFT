@@ -86,6 +86,17 @@ def _validate_common(document):
     return _coordinate_universe(document)
 
 
+def coordinate_universe(document):
+    """The complete scalar F and R coordinate key sets one presentation must carry.
+
+    Runs the common structural validation first; the returned sets are a
+    diagnostic for a proposer that emitted an incomplete or oversized
+    coordinate table.  They are not a validity statement.
+    """
+    expected_f, expected_r = _validate_common(document)
+    return {"F": sorted(expected_f), "R": sorted(expected_r)}
+
+
 def validate_complete(document):
     """Validate one complete exact scalar braided ``N/F/R`` presentation."""
     expected_f, expected_r = _validate_common(document)

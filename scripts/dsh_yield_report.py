@@ -2,11 +2,15 @@
 """Yield report over `autotqft-dsh-run@v1` manifests, grouped by program and method label.
 
 Counts what the manifests and worker ledgers say: runs, proposed candidates,
-all recorded proposal occurrences, validation requests, terminal positive verifier outcomes, distinct braided
-identities, and verifier CPU per terminal positive.  It reads; it decides
-nothing.  A terminal positive is retained evidence owned by the evidence
-owner, not novelty; a distinct identity is distinct among the runs scanned,
-not against any census.
+all recorded proposal occurrences,
+validation requests, terminal positive verifier outcomes, distinct braided
+identities, and validation CPU per terminal positive.  A second table attributes
+the same counts, the failed executions and the diagnostic verifier CPU to each
+generated-method version label (`dsh-generated-method@v1:<name>@v<k>` and
+`dsh-reused-generated-method@v1:<name>@v<k>`) joined from the worker ledger.
+It reads; it decides nothing.  A terminal positive is retained evidence owned
+by the evidence owner, not novelty; a distinct identity is distinct among the
+runs scanned, not against any census.
 
 Usage:
     python3 scripts/dsh_yield_report.py <run-root-or-parent> [...] [--json]
@@ -20,10 +24,18 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import sys
 
 MANIFEST = "autotqft-dsh-run.json"
 TERMINAL_POSITIVE = "verifier_positive_identity_terminal"
+METHOD_RULESETS = ("dsh-generated-method@v1", "dsh-reused-generated-method@v1")
+# Mirror of the method-development worker's outcome classes: a counterexample
+# is a verifier receipt that says DISPROVED, surfaced by the shared validate
+# verb inside the owner's rejection message; every other exact rejection is a
+# contract rejection (a nonresult).
+DISPROVED = re.compile(r"receipt outcome DISPROVED\b")
+OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections", "unsupported", "unresolved", "not_validated")
 
 
 def find_manifests(roots, max_depth=3):
@@ -219,6 +231,114 @@ def report(paths):
     return rows
 
 
+def _candidate_outcome(validations):
+    if not validations:
+        return "not_validated"
+    if any(v.get("outcome") == "verifier_rejection" and v.get("stage") == "verification" and DISPROVED.search(v.get("reason") or "")
+           for v in validations):
+        return "counterexamples"
+    if any(v.get("outcome") == "verifier_rejection" for v in validations):
+        return "contract_rejections"
+    if any(v.get("outcome") == TERMINAL_POSITIVE for v in validations):
+        return "terminal_positive"
+    return "unsupported" if validations[-1].get("outcome") == "unsupported" else "unresolved"
+
+
+def method_report(paths):
+    """One row per generated-method version label across the scanned runs, joined from each run's worker ledger."""
+    groups = {}
+    for path in paths:
+        document = load(path)
+        if document is None:
+            continue
+        body = document["body"]
+        ledger = worker_ledger(Path(path).parent)
+        if ledger is None:
+            continue
+        state = ledger.get("method_development") or {}
+        label = body["program"]["method_label"]
+        base = (body["program"]["name"], label.get("route") or "-", label.get("model") or "-", body["dsh"].get("reasoning_effort") or "-")
+        validations = {}
+        for row in ledger.get("validations", []):
+            validations.setdefault(row.get("candidate_record_id"), []).append(row)
+        # Rows are keyed by the exact version identity (statement, source and
+        # kit digests), never by name and number alone: two runs proposing
+        # different implementations under one name stay apart.
+        identities = {(v.get("name"), v.get("version")): v.get("version_id") for v in state.get("versions", [])}
+        # A reused experiment names its reuse record (`<root>:<name>@v<k>`), so two
+        # roots holding different implementations of one name stay apart.
+        reuse_identities = {r.get("reuse_of"): r.get("version_id") for r in state.get("reuses", [])}
+
+        def group_of(name, version, reused):
+            ruleset = "%s:%s@v%s" % (METHOD_RULESETS[1] if reused else METHOD_RULESETS[0], name, version)
+            version_id = (reuse_identities.get(reused) if reused else identities.get((name, version))) or "-"
+            return groups.setdefault(base + (ruleset, version_id), {
+                "program": base[0], "route": base[1], "model": base[2], "reasoning_effort": base[3], "ruleset": ruleset,
+                "version_id": version_id,
+                "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "candidates": 0,
+                **{column: 0 for column in OUTCOME_COLUMNS}, "identity_ids": set(),
+                "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+                "diagnostic_cpu_seconds": 0.0, "qualified_runs": 0, "revoked_runs": 0})
+
+        for experiment in state.get("experiments", []):
+            group = group_of(experiment.get("name"), experiment.get("version"), experiment.get("reuse_of") or None)
+            group["run_records"].add(document.get("run_record_id"))
+            group["experiments"] += 1
+            cls = experiment.get("classification") or "unclassified"
+            group["experiment_classes"][cls] = group["experiment_classes"].get(cls, 0) + 1
+            if cls != "candidate_written":
+                group["failed_executions"] += 1
+                continue
+            group["candidates"] += 1
+            rows = validations.get(experiment.get("candidate_record_id"), [])
+            group[_candidate_outcome(rows)] += 1
+            for row in rows:
+                group["verifier_cpu_seconds"] = sum_cpu_seconds((
+                    group["verifier_cpu_seconds"], row.get("verifier_cpu_seconds")))
+                # Worker rows record the Python parent and children separately;
+                # manifest request CPU, used by report(), already combines them.
+                group["validation_cpu_seconds"] = sum_cpu_seconds((
+                    group["validation_cpu_seconds"], row.get("cpu_seconds"), row.get("verifier_cpu_seconds")))
+                if row.get("outcome") == TERMINAL_POSITIVE and isinstance(row.get("identity"), dict) and row["identity"].get("id"):
+                    group["identity_ids"].add(row["identity"]["id"])
+        for diagnosis in state.get("diagnoses", []):
+            version = str(diagnosis.get("reference", "v0000/0000")).split("/", 1)[0].lstrip("v").lstrip("0") or "0"
+            group = group_of(diagnosis.get("name"), int(version), diagnosis.get("reuse_of") or None)
+            group["diagnostic_cpu_seconds"] = sum_cpu_seconds((
+                group["diagnostic_cpu_seconds"], diagnosis.get("cpu_seconds")))
+        revoked = {(r.get("name"), r.get("version")) for r in state.get("revocations", [])}
+        for qualification in state.get("qualifications", []):
+            key = (qualification.get("name"), qualification.get("version"))
+            group = group_of(*key, None)
+            if key in revoked:
+                group["revoked_runs"] += 1
+            else:
+                group["qualified_runs"] += 1
+    rows = []
+    for key in sorted(groups, key=lambda k: tuple(str(part) for part in k)):
+        group = groups[key]
+        rows.append({
+            **{k: v for k, v in group.items() if k not in ("identity_ids", "run_records")},
+            "runs": len(group["run_records"]),
+            "distinct_identities": len(group["identity_ids"]),
+            **{key: round(group[key], 3) if group[key] is not None else None
+               for key in ("verifier_cpu_seconds", "validation_cpu_seconds", "diagnostic_cpu_seconds")},
+        })
+    return rows
+
+
+def render_methods(rows):
+    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "candidates",
+               *OUTCOME_COLUMNS, "distinct_identities", "validation_cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds", "qualified_runs", "revoked_runs"]
+    lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
+    for row in rows:
+        row = {**row, "version_sha8": row["version_id"][-64:][:8] if row.get("version_id") not in (None, "-") else "-"}
+        lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
+    lines.append("")
+    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; failed executions are typed experiment classes other than candidate_written; counterexamples are verifier receipts that say DISPROVED; validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU is the feedback verb's diagnostic-only verifier re-runs. Qualified and revoked runs count the worker's operational availability records per run, not validity.")
+    return "\n".join(lines)
+
+
 def render(rows):
     columns = ["program", "route", "model", "reasoning_effort", "feedback_round_count", "runs", "completed_runs", "candidates",
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
@@ -240,11 +360,16 @@ def main(argv=None):
     parser.add_argument("roots", nargs="+", help="run roots or directories holding run roots (scanned three levels deep)")
     parser.add_argument("--json", action="store_true", help="print JSON rows instead of a table")
     arguments = parser.parse_args(argv)
-    rows = report(list(find_manifests(arguments.roots)))
+    paths = list(find_manifests(arguments.roots))
+    rows = report(paths)
+    methods = method_report(paths)
     if arguments.json:
-        print(json.dumps({"authority": "untrusted_proposal_only_no_verdict_no_writer", "groups": rows}, indent=1, sort_keys=True))
+        print(json.dumps({"authority": "untrusted_proposal_only_no_verdict_no_writer", "groups": rows, "methods": methods}, indent=1, sort_keys=True))
     else:
         print(render(rows))
+        if methods:
+            print("")
+            print(render_methods(methods))
     return 0
 
 

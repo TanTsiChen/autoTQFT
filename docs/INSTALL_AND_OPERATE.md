@@ -982,7 +982,12 @@ tie-break at equal yield; missing measurements keep that comparison in
 calibration. `verifier_cpu_seconds` remains the child-process-only diagnostic.
 Allocation uses each candidate's final recorded disposition once, while the
 yield report counts all requests. Neither view rewrites prior retained proofs.
-
+`--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
+worker-qualified generated methods may be applied on fresh inputs. Every
+admitted method experiment charges one proposal slot, including failures;
+every complete output still needs ordinary validation. The interactive e2e
+keys `method-development-natural`, `method-development-injected` (a labelled
+controlled failure) and `method-development-reuse` exercise this scoped loop.
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
 typed nonresult `unresolved`, never as a verdict. `--slots` is the run's

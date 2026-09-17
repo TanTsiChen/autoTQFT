@@ -198,6 +198,8 @@ prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
+prototype/autotqft/search/presented_scalar.py,live-core
+prototype/autotqft/search/presented_scalar_test.py,claim-scoped
 prototype/autotqft/search/programs/__init__.py,live-core
 prototype/autotqft/search/programs/extension/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/__init__.py,live-core
@@ -205,6 +207,10 @@ prototype/autotqft/search/programs/finite_symmetry/verbs.py,live-core
 prototype/autotqft/search/programs/free_exploration/__init__.py,live-core
 prototype/autotqft/search/programs/free_exploration/verbs.py,live-core
 prototype/autotqft/search/programs/gauging/__init__.py,live-core
+prototype/autotqft/search/programs/method_development/__init__.py,live-core
+prototype/autotqft/search/programs/method_development/kit.py,live-core
+prototype/autotqft/search/programs/method_development/verbs.py,live-core
+prototype/autotqft/search/programs/method_development_test.py,claim-scoped
 prototype/autotqft/search/programs/orbifold/__init__.py,live-core
 prototype/autotqft/search/programs/retained.py,live-core
 prototype/autotqft/search/programs/rings/__init__.py,live-core

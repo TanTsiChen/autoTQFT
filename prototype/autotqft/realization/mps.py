@@ -618,6 +618,27 @@ class MPSResult:
               elapsed_seconds=time.monotonic()-start)
 
 
+def retained_site_operator_bytes(path):
+    """Account native site operators before loading an owned MPS archive.
+
+    Read operator names and block shapes/dtypes, never tensor payloads or a
+    native object. Logical dataset sizes also cover compressed HDF5 blocks.
+    Count aliases per site/operator, as in state_bytes(), with the same block
+    metadata allowance. Both existing diagnostic formats use this site layout.
+    Runtime and deserialization copies belong to the caller's load estimate.
+    """
+    import h5py
+
+    total = 0
+    with h5py.File(Path(path), 'r') as handle:
+        for site in handle['state/sites'].values():
+            for name in site['opnames'].values():
+                operator = site[name.asstr()[()]]
+                total += sum(int(block.size)*block.dtype.itemsize + 256
+                             for block in operator['blocks'].values())
+    return total
+
+
 def load_result(path):
     """Reopen an owned native MPS artifact without a solve or dense expansion."""
     import h5py

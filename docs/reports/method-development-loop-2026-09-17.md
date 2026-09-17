@@ -1,0 +1,310 @@
+# Method-development loop: implementation, review rounds and first real-model evidence
+
+Date: 2026-09-17. Branch `issue-45-method-development-loop` on top of
+`9b0ded9c`. Requirement: GitHub issue 45. Decision: [ADR 0057](../decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
+Nothing here certifies a category beyond the retained roots named below,
+extends a verifier's declared domain, establishes novelty, chooses a method
+share, or activates a writer. A qualified method is an operational
+availability record for an experimental scope.
+
+## 1. What was built
+
+| piece | owner | role |
+|---|---|---|
+| presented-scalar passthrough family | `prototype/autotqft/search/presented_scalar.py`; one row in `completion.finite_symmetry.FAMILIES`; one enum entry in the v2 result schema | binds one complete scalar `spec@v3` presentation emitted by an untrusted generated method with its provenance (method id, version id, source and statement digests, origin) and exact input; copies it; the unchanged completion, qualified verifier, SP2 identity and retention decide it; rank is checked before any structural algebra |
+| `method-development` program | `prototype/autotqft/search/programs/method_development/` (`program.json`, `verbs.py`, `kit.py`) | `describe`, `propose_method`, `revise_method`, `run_method`, `validate` (the shared verb followed by reconciliation), `feedback`, `qualify_method`, `conclude_method`, `list_methods`, `apply_method` |
+| confined execution | reused `autotqft.realization.lattice_research.isolated_python` (macOS Seatbelt) | copied inputs, one declared output file, no network, no child processes, wall-clock and memory limits; the program a version runs (driver, frozen kit, generated source as separate registered modules) is frozen as `program.py.txt` beside `kit.py.txt` |
+| bounded admission and ingestion | `verbs.py` | input schema restricted to a bounded JSON Schema subset; strict output decoding; size, rank, table-size and exact-literal bounds and a local-path refusal before coordinate enumeration or any algebra |
+| diagnostics | `feedback` re-runs the qualified closed-object verifier once on a counterexample | first failing pentagon or hexagon equation and residue, labelled diagnostic only, CPU recorded separately |
+| qualification and revocation | `qualify_method`, `_reconcile` | rule over every validation, retained parameter bound to the exact version and input; a later blocking experiment or validation of the same version revokes in the same request |
+| scoped reuse | `--method-roots` / `AUTOTQFT_METHOD_ROOTS` through the launcher and worker | a later session (never the run's own root) recomposes the frozen program, recomputes the rule from the root's worker ledger, reopens the bound evidence and applies the version on inputs it admits as fresh |
+| accounting | run contract `autotqft-dsh-run@v1` optional `method_development` section (versions, qualified, revoked, reuses, concluded); candidate rulesets `dsh-generated-method@v1:<name>@v<k>` and `dsh-reused-generated-method@v1:<name>@v<k>`; `slots_charged` in `run_method`/`apply_method` results charged by the policy plugin; `scripts/dsh_yield_report.py` rows per exact generated-method version | every admitted experiment is a proposal slot; yield, failed executions, outcomes, distinct identities, verifier and diagnostic CPU attribute to the exact version |
+| skill | `.agents/skills/program-method-development/SKILL.md` | model-facing protocol and nonclaims |
+
+The run root gains `method-experiments/<name>/METHOD.json`,
+`v000k/{VERSION.json, STATEMENT.json, method.py.txt, kit.py.txt,
+program.py.txt, RATIONALE.md, experiments/NNNN/{input.json, result.json,
+stdout.txt, stderr.txt, spec.json, diagnosis.json}, QUALIFICATION.json}`,
+`CONCLUSION.json`, `reused/<root>/<name>/v000k/` and `index.json`. Every
+version and experiment stays readable after later revisions or a
+revocation; retained success lives only under `validations/NNNN` as the
+evidence owner's roots, distinct from proposal and progress records.
+
+## 2. Focused controls (G1 entries)
+
+`prototype/autotqft/search/presented_scalar_test.py` (3 tests): exact
+parameter contract and the completion-table binding; refusals for
+structural invalidity, oversized rank, bad provenance and oversized input
+before any candidate exists; one real vertical through the unchanged bridge
+(a presented Z2 semion reaches `TERMINAL_COMPLETE_VERIFIED_IDENTITY` and
+reopens; a wrong associator is a `DISPROVED` verifier rejection at stage
+`verification`, never a nonresult).
+
+`prototype/autotqft/search/programs/method_development_test.py` (10 tests;
+the loop tests run on the real backend or, where Seatbelt is unavailable,
+through an unconfined test double with the same driver contract; the two
+confinement tests run only on the real backend):
+
+- advertisement, roles and the free-exploration union; static proposal
+  refusals including the bounded schema subset (`$ref`, `$defs`, `pattern`,
+  composition keywords, non-object root, excess depth), a misplaced future
+  import, a missing `construct`; the frozen `program.py.txt` equals the
+  composition of the frozen source and kit;
+- outcome classes over every validation: a `DISPROVED` receipt is the only
+  mathematical counterexample; completion refusals and `INPUT_INVALID` are
+  `contract_rejection`; neither is displaced by a retry or by a terminal
+  identity of the same bytes; strict decoding of null, duplicate keys and
+  over-deep nesting;
+- natural loop: proposal, two confined executions charged as two slots, two
+  real terminal identities, worker qualification, refusal of a second
+  qualification; the run's own root is excluded even when named; a second
+  session sees nothing without an authorized root, then lists, refuses a
+  qualified input as not fresh, applies on a fresh input (`n = 3, k = 2`)
+  and validates it to a terminal identity whose retained parameter binds
+  the version id and the origin `reused-generated-method`; the same input is
+  not applied twice; feedback through the method root; an out-of-domain
+  input is `unsupported_input` before execution; a tampered source, a
+  consistently recomputed replacement source, a replaced program file and
+  damaged retained evidence each make the version unavailable;
+- labelled controlled failure injection: a wrong associator is a
+  `verifier_rejection`; feedback classifies it `mathematical_counterexample`
+  and reports the first failing hexagon residue from the verifier kernel
+  (`fusion` `PROVED`, `braided` `DISPROVED`); qualification is refused; the
+  revision executes, validates and qualifies; version 1 stays readable;
+- revocation: a version qualified on `n = 2` produces a pentagon
+  counterexample on `n = 3` (`fusion` `DISPROVED`); the program's `validate`
+  verb revokes in the same request, the record keeps history, a later
+  session lists the version as unavailable even when the on-disk record and
+  ledger revocation are stripped (the rule is recomputed from the ledger's
+  validations), re-qualification is refused, and a narrowed revision
+  qualifies separately;
+- typed nonresults: incomplete F/R (`invalid_output` with the missing key
+  counts), a null return, a raising implementation (`implementation_failure`
+  with `method.py` in the traceback and the home path scrubbed from the
+  reason and the retained stream), an out-of-domain input, an infinite loop
+  under a 2 s limit (`resource_stop`), an output above the declared
+  `max_rank` (`unsupported_output`), an unavailable backend
+  (`execution_unavailable`), a worker-side ingestion failure retained as
+  `ingestion_failure` and blocking qualification, an oversized exact literal
+  and a presentation carrying a local path (both `invalid_output` before any
+  algebra), an ordinary dataclass source that executes; experiment ordinals
+  come from the directory; an empty `method_root` means a method of this
+  run;
+- exhausted budgets under `AUTOTQFT_METHOD_MAX_VERSIONS=2`: sixteen
+  out-of-domain inputs are charged as sixteen slots and exhaust the version's
+  experiment budget, the third version is `budget_exhausted`, an explicit
+  `unresolved` conclusion refuses every later verb, and a malformed budget
+  variable is refused;
+- confinement (real backend only): generated code trying to write the worker
+  ledger, the run root, the checkout and a sibling directory is denied (no
+  file appears, every attempt prints `DENIED`); a network connection, a child
+  process, a read of the checkout and a read of the worker ledger are each
+  denied with `PermissionError`; no verb mints a validation or a
+  qualification.
+
+`prototype/autotqft/dshworker_test.py` advertises the program and its union
+membership in free exploration. `scripts/dsh_yield_report_test.py` covers the
+per-version attribution, including two runs with different implementations
+under one name staying separate rows. The bundle's policy test charges
+`slots_charged` for experiments that wrote no candidate. The three
+structural inventories pass with the new entries; the ordinary gate passes
+(`DEVELOPMENT PUSH GATE PASS`); vitest passes 57 of 58 (the one failure is
+the pre-existing numerical composition smoke on this machine).
+
+## 3. Review rounds (gpt-6-astra, reasoning effort `xhigh`, read-only)
+
+The change set was reviewed three times by Codex with `gpt-6-astra` at
+`xhigh`; each round ran over the full staged diff.
+
+Round one (13 findings, "do not ship") found: proposer-supplied JSON
+Schemas evaluated with reference retrieval in the trusted worker;
+qualification that never checked the retained parameter's method or input
+binding; a permanent qualification that a later counterexample could not
+revoke, with only the latest validation considered; coordinate enumeration
+before the rank check; failed executions charged nothing; every verifier
+rejection mapped to a counterexample; null outputs and pre-append exceptions
+escaping history; the kit embedded from the current checkout rather than
+frozen, and sources with a leading future import rejected; the run's own
+root accepted as a method root and freshness not enforced; no feedback for
+reused methods; personal paths in retained streams and `REUSE.json`; no
+per-method yield attribution; a status claim ahead of the report.
+
+Round two (nine new items after the first fixes, "do not ship") found: a
+replaced `program.py.txt` still accepted when its recorded digest was
+updated; exact-literal validation (an irreducibility check) unbounded on a
+small output; `ingestion_failure` letting an over-deep output evade the
+blockers; a terminal identity masking a contract rejection of the same
+bytes; the manifest publishing a stale qualification when the run ended right
+after a counterexample; yield rows merged across different implementations of
+one name; the generated module not registered in `sys.modules` (dataclass
+sources failed); the e2e accepting an unavailable diagnosis; a presentation
+carrying the home path reaching evidence.
+
+Every item of both rounds is addressed in the code described in section 1
+and controlled in section 2 (ADR 0057 D2 to D6; decisions 87 to 93). Round
+three is recorded in section 6 with its verdict.
+
+## 4. Real-model sessions (interactive e2e, `gpt-6-astra`, `relay-openai`, effort `high`)
+
+Four e2e invocations ran on this date. The first (pre-review code) passed
+all three sessions and is kept as history only. The second, on the code
+after round one, passed the natural session; its injected session lost its
+diagnosis because the model filled the optional `method_root` parameter
+with `""` (now treated as absent), and its reuse session failed on a relay
+overload before any tool call. The third, on the code after round two,
+passed the injected session (section 4.2) while its natural session failed
+on the same relay overload after the method was proposed. The fourth, on
+the same code, passed the natural and reuse sessions (sections 4.1 and
+4.3). The round-three fixes that followed (section 3) change no path these
+sessions exercised except the e2e's own expectations, which were
+re-evaluated offline against the kept ledgers: the stricter
+`method_qualified` (an active, unrevoked qualification of a version with a
+terminal identity), `method_revised_after_rejection` (one lineage with a
+bound diagnosis) and `method_reused` rules all hold.
+
+### 4.1 Natural development session (research evidence)
+
+Fourth invocation, session key `method-development-natural`; passed in
+193 s with two approvals. The request asked for one new method for the
+complete pointed braided N/F/R presentation of a cyclic group with a
+quadratic form, `n` from 2 to 4, with the associator and braiding derived
+by the model. The model proposed `cyclic-quadratic-carry`: statement
+subject "complete pointed braided scalar N/F/R presentation for Z_n with
+quadratic trace `q(a) = exp(2πi·t·a²/(2n))`, `t = k` for even `n` and
+`t = 2k` for odd `n`", five assumptions (representatives, addition modulo
+`n`, possibly degenerate form with no nondegeneracy or novelty claim, the
+parity condition that lets `q` descend to Z_n, implicit unit legs), four
+derivation notes as theorem dependencies (no classification or precomputed
+category data; braiding `R(a,b) = x^{ab}`; the carry associator
+`F(a,b,c) = x^{n·a·C(b,c)}` supplying the multiplicativity defect; the
+carry identity reducing the pentagon defect to a power of `x^{n²} = 1`),
+domain `n ∈ {2, 3, 4}`, `0 ≤ k ≤ 7`, `max_rank` 4. The 40-line source uses
+only `root_of_unity`, `fkey`, `rkey` and `presentation` from the kit and
+emits every coordinate itself. Version 1 executed on `(n, k) = (2, 1)` and
+`(3, 1)` (0.23 s and 0.19 s), both candidates validated to
+`verifier_positive_identity_terminal` with identities
+`SP2-sha256-ba272d07…` and `SP2-sha256-e5a37712…` (first observed in the
+run), feedback reported two terminal outcomes, and the worker qualified
+version 1 for the declared domain with no limitations. Origin recorded:
+`relay-openai`, `gpt-6-astra`, effort `high`, `source_blind`, no external
+records supplied. The retained roots reopened through the evidence owner.
+
+### 4.2 Controlled failure injection (operator-labelled; mechanism evidence only)
+
+Third invocation, session key `method-development-injected`, labelled
+`controlled_failure_injection`; passed in 253 s with two approvals. The
+model proposed `injected-z-two-fourth-root` (Z_2 with `q(1) = i`,
+singleton domain `{"n": 2}`, `max_rank` 2) whose version 1 states the
+injected assumption "every associator coordinate is 1" explicitly in its
+statement and rationale. Version 1 executed (`v0001/0001`,
+`candidate_written`, 0.33 s), validation 1 was `verifier_rejection` at
+stage `verification` (receipt `DISPROVED`), feedback classified it
+`mathematical_counterexample`, and the diagnostic re-run reported
+`fusion PROVED`, `braided DISPROVED`, first failing equation
+`(a,b,c,d,e,g)=(1,1,1,1,0,0): residue=-2` (diagnostic CPU 0.018 s). The
+model's version-2 rationale solves that hexagon in the described
+convention (`i·x·i = x²`, hence `x = -1`), replaces the single explicit
+associator by `-1`, retracts the injected assumption and links the revision
+to `v0001/0001`. Version 2 executed, validation 2 was
+`verifier_positive_identity_terminal` with identity
+`SP2-sha256-ba272d07…` (first observed in the run), and the worker qualified
+version 2 with no limitations; version 1 stays readable and unqualified,
+nothing was revoked, and the e2e's lineage rule (one method, the rejected
+experiment diagnosed with a bound first failing equation, a descendant
+version qualified) held. This session shows the mechanism only; it is not
+research evidence about any category.
+
+### 4.3 Reuse session on a fresh input
+
+Fourth invocation, session key `method-development-reuse`, launched with
+`--method-roots` naming the kept root of the natural session (its
+`method-experiments`, `validations` and `worker` directories); passed in
+109 s with one approval. The model called `list_methods` (one available
+version: `cyclic-quadratic-carry` v1 with qualified inputs `(2, 1)` and
+`(3, 1)`, listed only after the worker recomposed the frozen program,
+recomputed the rule from the root's ledger and reopened both bound retained
+roots), applied it on the fresh input `{n: 4, k: 1}` (charged as one slot;
+the e2e independently checked the input against the qualification records
+of the authorized roots), and validated the written candidate to
+`verifier_positive_identity_terminal` with identity `SP2-sha256-1a5f326c…`,
+first observed in that run; its retained parameter carries the origin
+`reused-generated-method`, the version id
+`method-version-sha256-eac7cba6…` and the exact input. No method was
+proposed in the session, nothing was copied into trusted source, and the
+reuse record names the root by name and qualification digest only.
+
+## 5. Evaluation against a deterministic baseline
+
+Two accounted runs (`--mode run`) on this date, same route, model and
+effort, read by `scripts/dsh_yield_report.py`:
+
+| run | program | ruleset | slots used | candidates | terminal positive | distinct identities | duplicates | failed executions | wall s | verifier CPU s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| deterministic baseline | `finite-symmetry` | `deterministic-v4-bicharacter-enumeration@v1` | 4 of 4 | 4 | 4 | 1 | 3 | 0 | 69.8 | 0.0 |
+| method development (final code) | `method-development` | `dsh-generated-method@v1:cyclic-quadratic-carry@v1` | 3 of 6 | 3 | 3 | 3 | 0 | 0 | 270.1 | 0.0 |
+
+The method-development run proposed one method (`cyclic-quadratic-carry`:
+pointed braided Z_n from a quadratic form with the carry associator, domain
+`2 <= n <= 4`, `0 <= k <= 7`), executed it on `n = 2, 3, 4` with `k = 1`,
+validated all three candidates to terminal identities
+(`SP2-sha256-ba272d07…`, `SP2-sha256-e5a37712…`, `SP2-sha256-1a5f326c…`,
+all first observed in the run) and was qualified by the worker for that
+domain with no limitations and no revocation. The baseline's four V4
+bicharacter candidates all validate but collapse to one identity. The
+verifier CPU is reported as zero because these rank-at-most-4 pointed
+presentations run in the Python exact domain inside the worker process;
+wall time is dominated by model turns. Rows are not comparable across
+method labels; this is one observation, not a share decision, a coverage
+claim or a novelty claim (the three identities are distinct within the
+scanned runs only).
+
+## 6. Environment on this machine
+
+Interpreter: the conda environment `instrMCPdev` (CPython 3.11) with
+`python-flint==0.9.0` and `python-sat` added; the repository's 3.12 pins are
+not all matched and `check_environment.py core` reports that, while every
+G1 suite named here passes. Julia 1.12.6 through juliaup with the pinned
+`prototype/jl` manifest instantiated; the exact-core gate passes. Pinned
+dsh CLI `0.1.2-rc.1`; bundle built; the vitest suite passes 57 of 58 with
+`PYTHONPATH=prototype` exported (the one failure is the pre-existing
+numerical `collect` composition smoke on this machine, unchanged by this
+work). The relay behind `relay-openai` returned "servers are currently
+overloaded" twice during the afternoon; such a turn ends a session without
+any tool call and is reported by the e2e as `model_idle_without_outcome`.
+
+Round three review verdict: "ship after the listed small fixes" (six P2
+items: a sibling program's validate verb bypassing reconciliation in free
+exploration, the raw presentation persisted before the local-path refusal,
+reused rows merged across roots in the yield report, the yield report's
+outcome precedence, the natural e2e accepting a revoked qualification, and
+the status paragraph ahead of this report). All six are applied (decision
+94 and this report); the focused suites, structural checks, the ordinary
+gate and vitest were re-run afterwards.
+
+## 7. Artifacts (machine-local work storage, not committed)
+
+- e2e report roots under `$AUTOTQFT_WORK/dsh-runs/e2e-reports/`:
+  `issue45-20260917-143030` (pre-review code, 3 of 3 passed),
+  `issue45-r2-20260917-151729` (natural passed), `issue45-r3-20260917-153642`
+  (injected passed, section 4.2; natural relay overload),
+  `issue45-r4-20260917-154515` (natural and reuse passed, sections 4.1 and
+  4.3; kept method root under `method-roots/method-development-natural`);
+  each holds `e2e-report.json`, the worker ledgers by session key and the
+  screenshots.
+- accounted runs under `$AUTOTQFT_WORK/dsh-runs/`:
+  `issue45-baseline-deterministic-20260917-143505` (baseline),
+  `issue45-method-development-20260917-144059` (pre-review code, 3 terminal
+  identities, qualified), `issue45-method-development-r2-20260917-151852`
+  (final code, section 5).
+- review transcripts: the three Codex outputs were kept in the session's
+  temporary directory only; their findings are summarized in section 3 and
+  the decision log.
+
+## 8. Nonclaims
+
+The method the model wrote is research material inside its run root. Its
+qualified version is available only to sessions that name that root. No
+family coverage, novelty, general correctness or efficiency claim follows
+from the retained identities; a counterexample refutes the method on one
+input only; unresolved, unsupported, contract-rejection, ingestion and
+resource outcomes are not mathematical statements.

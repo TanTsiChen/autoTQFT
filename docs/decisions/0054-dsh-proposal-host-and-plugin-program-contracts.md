@@ -217,6 +217,13 @@ holds the details.
   `g2-dsh-bundle-vitest`, not a conditional G1 entry (decision 47); the
   worker test, the S1 byte-equality control, the yield report test, and the
   allocation controller test are ordinary G0/G1 entries.
+- D9 (2026-09-17): [ADR 0057](0057-experimental-execution-and-scoped-reuse-of-generated-methods.md)
+  adds an experimental lane beside quarantine for the `method-development`
+  program: a model-proposed method executes only inside the confined worker
+  backend, its output enters the chain as data through the presented-scalar
+  passthrough family, the worker alone qualifies a version, and reuse is
+  scoped to an explicitly authorized method root (decisions 88 to 92).
+  Quarantine and reviewed adoption into trusted source are unchanged.
 - Completion conditions: the S1 byte-equality control is
   `prototype/autotqft/search/finite_symmetry_task_control_test.py` over the
   shared frozen request module (decision 73); `profile_drift` is

@@ -12,7 +12,7 @@
  *   pre-registered, and validation behind approval; nothing is accounted.
  *
  * Usage: node lib/launch.js [--mode run|web] --program <name> --run-root <dir>
- *        [--route r] [--model m] [--effort e] [--input-modalities auto|text|text,image]
+ *        [--route r] [--model m] [--effort e] [--input-modalities auto|text|text,image] [--method-roots a:b]
  *        [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
@@ -51,6 +51,7 @@ interface Args {
   transport: string
   port: string
   retainedRoots: string
+  methodRoots: string
   identityBudget: string
   keepHome: boolean
   dshHome: string
@@ -76,7 +77,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     model: env.AUTOTQFT_DSH_MODEL ?? 'gpt-6-astra', effort: env.AUTOTQFT_DSH_EFFORT ?? 'max', port: '3080',
     inputModalities: env.AUTOTQFT_DSH_INPUT_MODALITIES ?? 'auto',
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
-    retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
+    retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
     slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
   }
   const rest: string[] = []
@@ -93,6 +94,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--transport') out.transport = next()
     else if (a === '--port') out.port = next()
     else if (a === '--retained-roots') out.retainedRoots = next()
+    else if (a === '--method-roots') out.methodRoots = next()
     else if (a === '--identity-budget') out.identityBudget = next()
     else if (a === '--keep-home') out.keepHome = true
     else if (a === '--dsh-home') out.dshHome = next()
@@ -282,6 +284,10 @@ function main(): number {
   else delete env.AUTOTQFT_ALLOCATION
   if (!separateRole && args.retainedRoots !== '') env.AUTOTQFT_RETAINED_ROOTS = args.retainedRoots
   else delete env.AUTOTQFT_RETAINED_ROOTS
+  // Authorized method roots: earlier run roots whose qualified generated methods
+  // the method-development program may reuse; every reused output is validated again.
+  if (!separateRole && args.methodRoots !== '') env.AUTOTQFT_METHOD_ROOTS = args.methodRoots
+  else delete env.AUTOTQFT_METHOD_ROOTS
   // A declared identity wall budget (seconds) is an operational stop typed as
   // `unresolved` by the worker; unset means no limit.
   if (!separateRole && args.identityBudget !== '') env.AUTOTQFT_IDENTITY_WALL_SECONDS = args.identityBudget
@@ -318,6 +324,7 @@ function main(): number {
     declared_input_modalities: providers[args.route]?.models.find(m => m.id === args.model)?.input ?? null,
     transport: args.transport === '' ? null : args.transport,
     dsh_home: dshHome, workspace, retained_roots: separateRole || args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
+    method_roots: separateRole || args.methodRoots === '' ? null : args.methodRoots.split(':'),
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },

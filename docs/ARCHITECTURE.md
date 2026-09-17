@@ -911,6 +911,7 @@ The public program bindings share mathematical owners:
 | `symmetry` | A1 WZW levels 1–4 and fixed SO(5) odd-metaplectic input |
 | `extension` | Pointed quadratic Z/2 × Z/4 |
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
+| `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar output crosses ordinary validation |
 | `free-exploration` | Union of supported constructors; new program suggestions remain quarantined |
 | `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
 
@@ -919,6 +920,17 @@ not a second constructor or solver. Its public worker and actual DSH-host
 scripted composition are qualified. General root-data/global-form sketches and
 arbitrary metaplectic inputs are not silently translated into this window.
 Scripted-host qualification does not demonstrate real-model usefulness.
+
+The method-development verbs freeze a proposed method and use the existing
+`realization.lattice_research` confined execution backend. The
+`search.presented_scalar` binding in the common completion table copies the
+emitted complete N/F/R and its method/input provenance without proving it.
+Typed feedback, revision and worker-evaluated operational qualification never
+install generated code in trusted source or change the tool roster. Later
+reuse requires an explicitly allowed earlier method root and fresh input;
+each new output crosses the complete verifier and identity owners again.
+Qualification is experimental availability, not a theorem about the method.
+See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
 
 The eleven finite families are V4 sign bicharacters; pointed quadratic V4,
 Z/2 × Z/4 and Z/3 × Z/3; braided TY(V4) and TY((Z/2)^3);

@@ -161,10 +161,14 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   // wrote; a refused or failed call charges nothing, so a malformed attempt
   // never spends the run's slots.
   const admitted = new Map<string, { method: 'deterministic' | 'model'; requested: number }>()
+  // Slots charged by one admitted propose call: a verb that declares
+  // `slots_charged` (method-development experiments, whatever their class)
+  // is charged that count; otherwise the written candidates are charged.
   const candidatesIn = (result: ToolResult): number | null => {
     const text = result.content.map(block => (block.type === 'text' ? block.text : '')).join('')
     try {
-      const parsed = JSON.parse(text) as { candidates?: Array<{ candidate_record_id?: unknown }> }
+      const parsed = JSON.parse(text) as { slots_charged?: unknown; candidates?: Array<{ candidate_record_id?: unknown }> }
+      if (typeof parsed.slots_charged === 'number' && Number.isInteger(parsed.slots_charged) && parsed.slots_charged >= 0) return parsed.slots_charged
       return Array.isArray(parsed.candidates) ? parsed.candidates.filter(c => typeof c.candidate_record_id === 'string').length : null
     } catch {
       return null

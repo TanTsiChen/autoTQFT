@@ -64,7 +64,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(ledger["candidates"]), 3)
             self.assertEqual(ledger["validations"], [])
             listed = {p["name"]: p for p in replies[7]["result"]["programs"]}
-            self.assertEqual(set(listed), {"rings", "symmetry", "finite-symmetry", "gauging", "extension",
+            self.assertEqual(set(listed), {"rings", "symmetry", "finite-symmetry", "gauging", "extension", "method-development",
                                            "stacking", "orbifold", "free-exploration"})
             self.assertTrue(listed["finite-symmetry"]["served_in_this_session"])
             self.assertFalse(listed["rings"]["served_in_this_session"])
@@ -770,9 +770,9 @@ class DshWorkerTest(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
-            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "free-exploration"})
+            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "method-development", "free-exploration"})
             self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
-            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"], ["extension", "finite-symmetry", "stacking", "symmetry"])
+            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"], ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
             quarantine = replies[4]["result"]
             self.assertEqual(quarantine["path"], "program-proposals/near-group-z3")

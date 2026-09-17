@@ -1,0 +1,30 @@
+{
+ "schema": "autotqft-program@v1",
+ "name": "method-development",
+ "version": "0.1.0",
+ "coordinate": "symmetry",
+ "firewall_class": "source_blind",
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "heavy": false,
+ "lifecycle": "live-core",
+ "description": "Autonomous method development: the proposer states a construction method (subject, assumptions, theorem dependencies, input domain, intended benefit) with a Python implementation, executes it inside the confined worker backend on declared inputs, sends every complete emitted scalar N/F/R presentation through the unchanged completion, qualified exact verifier, identity and evidence owners via the presented-scalar passthrough family, reads typed diagnostics, revises or concludes, and asks the worker to qualify one exact version for its declared experimental domain. A qualified version becomes available only in a later session launched with an explicitly authorized method root, where apply_method runs the unchanged bytes on fresh inputs and every output is validated again. Generated code never enters trusted source, the verifiers, retained evidence or the tool roster.",
+ "verbs": [
+  {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "describe", "output_schema": {"type": "object"}},
+  {"name": "propose_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "propose_method", "output_schema": {"type": "object"}},
+  {"name": "revise_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "revise_method", "output_schema": {"type": "object"}},
+  {"name": "run_method", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "run_method", "output_schema": {"type": "object"}},
+  {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "validate", "output_schema": {"type": "object"}},
+  {"name": "feedback", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "feedback", "output_schema": {"type": "object"}},
+  {"name": "qualify_method", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "qualify_method", "output_schema": {"type": "object"}},
+  {"name": "conclude_method", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "conclude_method", "output_schema": {"type": "object"}},
+  {"name": "list_methods", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "list_methods", "output_schema": {"type": "object"}},
+  {"name": "apply_method", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "apply_method", "output_schema": {"type": "object"}}
+ ],
+ "allowed_dsh_tools": ["skill", "todo_write"],
+ "skill": ".agents/skills/program-method-development/SKILL.md",
+ "backends": ["julia_process"],
+ "denominator": {"kind": "budget"},
+ "output_profile": "scalar-N/F/R",
+ "theorem_dependencies": ["each proposed method declares its own theorem dependencies in its statement; the program adds none", "complete coordinate accounting and ordinary exact pentagon/hexagon verification remain mandatory for every emitted presentation"],
+ "constructor_state": "exists"
+}

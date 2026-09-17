@@ -37,6 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
+| `method-development` | loop | a model-proposed method executed in the confined worker backend; outputs bound by the presented-scalar passthrough family (ADR 0057) | `describe`, `propose_method`, `run_method`, `validate`, `feedback`, `revise_method`, `qualify_method`, `conclude_method`, `list_methods`, `apply_method` |
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 
 The normal category path is `propose → validate`: validation owns complete

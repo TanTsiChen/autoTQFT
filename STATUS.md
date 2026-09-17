@@ -456,6 +456,10 @@ persistent controls, actual causal F/R, positive/empty C8, complete quotients,
 selected Z5/A4 partition, public receiving and G0/G1 pass. Original 266 low-rank
 and 15,974 R4 files and the complete ten-ring join remain unchanged. Its
 workers/watchers are terminal; no replacement R4 computation is running.
+The [scoped theory issue receiving](docs/reports/theory-issue-receiving-2026-09-17.md)
+qualifies #11/#13/#28: recovery topology declarations, accurate fibre-independence
+descriptions and selectable exact-GB inventory. Three affected suites pass;
+remote issue closure follows its receiving PR.
 Both scalar proposal entrypoints drain Julia and C diagnostic buffers onto
 stderr before restoring stdout, including thrown requests. Buffered native
 fragments cannot contaminate the result JSON or persistent control markers

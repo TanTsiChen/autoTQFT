@@ -854,7 +854,7 @@ Public theory enrichment performs no new F/R verification on export. The
 received [splitting-basis delivery](docs/reports/category-public-receiving-2026-09-16.md)
 adds original injections and coordinate-metric candidates for supported fresh
 representation constructions. Old absence stays absent; the identity-metric
-physical interpreter is unchanged. The same receiving connects the named
+convention remains required by the current physical profiles. The same receiving connects the named
 `symmetry` entry to the existing bounded A1/SO(5)2 constructors, with unchanged
 complete verification/identity and no new mathematical domain. The
 pointed and selected self-dual positive-cup or optional positive-ribbon profiles
@@ -1048,7 +1048,23 @@ retained-state refinement and local/string, prefix-entanglement and trial
 comparisons. [Small ED/Hu controls](docs/reports/numerical-mps-sectors-convergence-2026-09-16.md)
 qualify operator/JW conventions and measurements while preserving stable
 excited states and finite-bond errors. The MPS remains memory-resident;
-translation-sector MPS and advanced MPS TEE/MES/S/T are not implemented.
+translation-sector MPS is not implemented.
+The subsequent [topological-measurement increment](docs/reports/numerical-mps-topological-measurements-2026-09-16.md)
+adds physical-region Schmidt spectra and KP/LW subtraction, candidate-MPS
+Renyi-2 MES, metric-aware two-/three-cut overlaps and explicit physical
+permutation/local-gate modular projections. These share ED analysis and native
+TeNPy contractions; all nonzero singular values are retained. Small ED,
+independent toric references and retained Hu states qualify the finite
+estimators, with public candidate/MES/history bindings. Complete DMRG-manifold
+discovery, controlled compression, general adiabatic MPS transport and
+thermodynamic region/width studies remain separate scientific work.
+Full-chain [receiving of `ab399411`](docs/reports/fullchain-mps-topology-receiving-2026-09-16.md)
+passes 262 affected controls and an additional MPS-to-comparison regression.
+Four new measurements on two actual retained, unconverged MPS states reach
+comparison and the lattice feedback reader with zero new solves and 915
+original files unchanged. Missing state error, finite-overlap candidate
+frames and absent thermodynamic evidence remain explicit. This is interface
+receiving, not autonomous measurement-choice qualification.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
@@ -1097,7 +1113,9 @@ These observations do not establish broad autonomous reliability or causal
 learning. C exposes maximum capacity separately from current availability;
 method/scale/stopping choices remain with the numerical research role.
 This closes the bounded basic ED/DMRG method and research-tool qualification
-locally. Full-chain receiving and publication remain separate. Literal
+locally. Full-chain has accepted the basic `5d2532e8` increment at `e63da693`
+and separately received the finite MPS measurement increment `ab399411`.
+Publication remains separate. Literal
 paper-size reproduction is not a release prerequisite.
 
 Next work is useful microscopic construction and consequential experience

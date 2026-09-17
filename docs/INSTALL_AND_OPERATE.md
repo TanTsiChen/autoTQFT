@@ -1469,6 +1469,35 @@ currently keeps the complete MPS in memory and supports native two-site
 sweeps on at least three factors; use ED below that boundary. See the
 [sector/convergence qualification](reports/numerical-mps-sectors-convergence-2026-09-16.md).
 
+Retained MPS also support separate topological measurement requests through
+the same `measure` tool:
+
+- `kind="entanglement"` with `regions` selects physical regions, including
+  disconnected ones; omitting regions retains the chain-prefix interface.
+- `kind="tee"` takes three disjoint elementary `regions` and
+  `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
+  terms and a finite estimate, with explicit geometry/length-scale obligations.
+- `kind="mes"` takes one region, `mes_options`, and ordered `candidate_plans`
+  beginning with `plan`. Candidates must share a model, geometry and native
+  charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
+  optional declared torus-cut convention, needed for later MES interferometry.
+- `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
+  ordered candidates. `kind="mapping_class"` accepts those candidates and an
+  explicit physical circuit, plus `mapping_class`, `cycle_action` and `framing`.
+  Use a retained MES basis or explicit `state_coefficients` to change the
+  measurement frame. Gates currently require contiguous ordered support,
+  unitarity, even parity and preservation of the native charge. Nonlocal gates
+  need explicitly supplied physical rearrangements. A declared generator word
+  can use the existing conditional decomposition; no S/T label is inferred.
+
+All requests retain `memory_bytes` and a scientific `reason`. MPS candidate
+counts use `candidate_plans`, never ED `qs`. Method functions are available in
+`autotqft.realization.mps_observables`. Their planning counts all intermediate
+bond growth. The initial path retains all nonzero singular values and does not
+silently compress a state. No full ket is needed. Ordinary MPS overlap and
+prefix measurements remain cheaper when they answer the question. See the
+[separate route qualification](reports/numerical-mps-topological-measurements-2026-09-16.md).
+
 ### Bounded low-energy numerical producer
 
 All numerical floating work follows the

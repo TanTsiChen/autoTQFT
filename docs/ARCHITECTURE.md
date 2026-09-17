@@ -233,12 +233,18 @@ The optional `mps` owner uses the shared local-product compiler and exact
 diagonal-charge proof with TeNPy's native finite MPO/MPS and two-site DMRG.
 It preserves physical chain/JW order, explicit additive/parity sectors,
 retained-state refinement and local/string/prefix-entropy measurements.
-Its trial comparison reports energy, state and measurement differences without
+`mps_observables` owns physical-region rearrangement, Schmidt entropy,
+candidate-MPS cross contractions and explicit permutation/local-gate actions.
+It reuses `topological_observables` for entropy subtraction, SciPy MES search
+and conditional modular interpretation. It constructs no full ket and owns
+no DMRG candidate-discovery or phase-classification policy.
+The MPS trial comparison reports energy, state and measurement differences without
 ground-space certification. The method is independently callable. Complete
 resource planning, public plan/run/measure, retained-state history/refinement
 and C's prepared computation closure are connected and qualified. Actual
-C lifecycle and cost-aware ED/DMRG research decisions remain unqualified;
-method-side tests do not establish those behaviors.
+C lifecycle and selected cost-aware ED/DMRG research choices have separate
+receiving evidence; method-side tests do not establish broader autonomous
+reliability or qualify research decisions using the newer MPS measurements.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. The

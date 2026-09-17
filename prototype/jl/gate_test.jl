@@ -364,6 +364,61 @@ z3_malformed_batch = Solve.Verify.verify_modular_children(
         z3_malformed_standalone
 @assert z3_malformed_standalone[1] == :INPUT_INVALID
 
+# The actual file-stream classifier reuses only exact N/F proof state. Unlike
+# the explicit-parent API, a different valid F starts a new proof rather than
+# being rejected merely because it is not the preceding file's presentation.
+z3_unrecognised_doc = deepcopy(z3_doc)
+z3_unrecognised_doc["unrecognised"] = ["unrecognised source datum"]
+z3_unrecognised_path = write_json_fixture(z3_unrecognised_doc, "z3_unrecognised.json")
+stream_paths = [z3_path, z3_conj_path, z3_zero_r_path, z3_malformed_child_path,
+                z3_bad_n_path, z3_bad_f_path, z3_unrecognised_path,
+                z3_parent_path, z3_g_path, semion_path, renamed_vec_path, z3_path]
+stream_oracle = [Solve.Verify.verify_modular(path) for path in stream_paths]
+stream_results = Any[]
+Solve.Verify.verify_modular_batch(stream_paths) do path, verdict, elapsed
+    @assert path == stream_paths[length(stream_results) + 1]
+    @assert isfinite(elapsed) && elapsed >= 0
+    push!(stream_results, verdict)
+end
+@assert stream_results == stream_oracle
+
+# Exactly one full pentagon run for the two same-F children, with two full
+# hexagon runs. A fresh invocation proves its own parent; observation failure
+# cannot change either mathematical result.
+for broken_observer in (false, true, false)
+    events, results = Any[], Any[]
+    observe = (path, event) -> begin
+        broken_observer && error("injected observation failure")
+        push!(events, (path, event))
+    end
+    Solve.Verify.verify_modular_batch([z3_path, z3_conj_path]; progress = observe) do path, verdict, elapsed
+        push!(results, verdict)
+    end
+    @assert results == z3_standalone
+    if !broken_observer
+        @assert count(row -> row[2].phase == "SCALAR_PENTAGON" && row[2].state == "STARTED", events) == 1
+        @assert count(row -> row[2].phase == "SCALAR_HEXAGON" && row[2].state == "STARTED", events) == 2
+    end
+end
+
+# No path cache: reparse the file even when its path is identical. Mutating F
+# after the first published result must invalidate reuse and expose the defect.
+changing_path = write_json_fixture(z3_doc, "changing-presentation.json")
+changed_results = Any[]
+Solve.Verify.verify_modular_batch([changing_path, changing_path, changing_path]) do path, verdict, elapsed
+    push!(changed_results, verdict)
+    open(path, "w") do out
+        JSON.print(out, length(changed_results) == 1 ? z3_bad_f_doc : z3_doc)
+    end
+end
+@assert changed_results == [z3_standalone[1], Solve.Verify.verify_modular(z3_bad_f_path), z3_standalone[1]]
+published_count = Ref(0)
+@test_throws ErrorException Solve.Verify.verify_modular_batch([z3_path, z3_conj_path]) do path, verdict, elapsed
+    published_count[] += 1
+    error("injected prefix publication failure")
+end
+@assert published_count[] == 1
+
 base_doc = JSON.parsefile(semion_path)
 @assert Solve.Verify.rebuild_algnum(
     first(values(base_doc["F"]))) ==

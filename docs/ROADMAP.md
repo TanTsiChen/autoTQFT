@@ -892,23 +892,27 @@ The next development order is:
    The [retained entropy increment](reports/numerical-entropy-series-2026-09-17.md)
    adds finite ED/MPS refinement, region and size comparisons and an actual
    region/state-interpretation evaluation. Its final qualification is complete.
+   The [correlation increment](reports/numerical-correlation-analysis-2026-09-17.md)
+   also qualifies finite structure factors and conditional second moments,
+   including original Hu ED/MPS receiving and actual agent use.
    Full-chain receiving and publication retain their own ownership and do not
    gate independent numerical development.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.
-3. The entropy episode identifies a concrete next need: general correlation
-   and structure-factor analysis that helps assess physical length scales and
-   competing order. Reuse retained local/product measurements, state the
-   finite-geometry and estimator assumptions, and qualify representative
-   small-size references before evaluating actual choices. A few correlators
-   or a fit on a thin strip do not establish a two-dimensional correlation length.
-4. Evaluate complete decision cost and consequential experience transfer with
-   matched controls. The entropy episode spends most walltime outside its
-   numerical tools; repeated evidence reads and restored-context inspection
-   warrant assessment, not an assumed causal diagnosis. Inspect existing bound
-   JSON selections before adding tools or instructions. A favorable conclusion is
-   not evidence of learning or lower latency.
+3. Evaluate complete decision cost and consequential experience transfer with
+   matched controls. The entropy and correlation episodes spend most walltime
+   outside numerical tools; repeated evidence reads and restored-context
+   inspection warrant assessment, not an assumed causal diagnosis. Inspect
+   existing bound JSON selections before adding tools or instructions. A useful
+   finite conclusion is not evidence of learning or lower latency.
+4. Extend observables only for a demonstrated unsupported research consumer.
+   The qualified correlation path now exposes pure-state/projector differences,
+   sublattice geometry and peak-dependent conditional lengths. It supplies no
+   automatic two-dimensional correlation length, absence of competing order or
+   TEE scale hierarchy. An agent's proposed bond/current or wider-size inquiry
+   is a research task; first assess existing literal-product tools and retained
+   evidence before adding a new estimator or running model studies in development.
 5. Select other P2 tool extensions only for a concrete blocked research
    consumer, preserving the demand-driven scope below.
 

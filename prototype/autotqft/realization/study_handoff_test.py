@@ -684,14 +684,25 @@ class StudyHandoffTest(unittest.TestCase):
         ref = call('compare_measurements', quantity='entropy_nats', comparison='region',
                    samples=[{'measurement': m['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
                    correspondence='Same saved state, different physical regions.', reason='Do not infer a ground-space dimension.')
+        from autotqft.lattice.model import interpret
+        model = interpret(numerical.numerical_session.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if space.matrix(k) == space.matrix(k).H)
+        operators = [{'factor_index': 0, 'operator': name}]
+        moments = call('measure', plan=p, kind='products', qs=[1], correlation_operators=operators,
+                       memory_bytes=2**28, reason='Finite onsite moments for shared-reader correlation scope.')
+        correlation = call('analyze_correlations', measurement=moments['resource'], operators=operators,
+            state={'state_index': 1}, momenta=[[0., 0.]], memory_bytes=2**28,
+            reason='A finite structure factor does not supply a ground-space dimension.')
         call('analyze', observations='Retained finite entropies.', limitations='No spectrum or TEE from this comparison.',
              next_questions='Inspect geometry dependence.')
         numerical.checkpoint()
         worker = self.quantity_worker(numerical_run=numerical.run_root)
-        key = 'inputs/'+worker.comparison_session.index['numerical_resources'][ref['resource']]['name']
-        with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):
-            worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
-                'prediction': 'inputs/interpretation.json', 'observation': key})
+        for selected in (ref, correlation):
+            key = 'inputs/'+worker.comparison_session.index['numerical_resources'][selected['resource']]['name']
+            with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):
+                worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
+                    'prediction': 'inputs/interpretation.json', 'observation': key})
 
     def test_legacy_single_and_size_comparison_use_bound_summaries(self):
         from autotqft.realization.dense_reference import spectral_prefixes

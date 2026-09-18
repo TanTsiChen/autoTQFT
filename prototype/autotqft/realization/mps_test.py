@@ -969,6 +969,48 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_native_correlation_products_and_retained_analysis(self):
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical
+        p = self.call('plan', method='dmrg', mps_options=OPTIONS)['plan']
+        self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+        model = interpret(self.worker.numerical_session.document)
+        local = np.asarray([[0, -.5j], [.5j, 0]], np.complex128)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k), np.complex128), local))
+        operators = [{'factor_index': i, 'operator': name} for i in range(4)]
+        m = self.call('measure', plan=p, kind='products', correlation_operators=operators,
+                      memory_bytes=MEMORY, reason='Complete imaginary-Hermitian spin-channel moments.')
+        self.assertEqual(m['status'], 'computed')
+        state = numerical.retained_mps(self.worker.numerical_session, p, MEMORY)
+        vector = ket(state.state)
+        modes = []
+        for fraction in (0., .25):
+            fourier = np.zeros((16, 16), np.complex128)
+            for i in range(4):
+                term = np.ones((1, 1), np.complex128)
+                for j in range(4):
+                    term = np.kron(term, local if i == j else np.eye(2))
+                fourier += np.exp(2j*np.pi*fraction*i)*term
+            modes.append(np.linalg.norm(fourier @ vector)**2/4)
+        candidate = self.call('measure', plan=p, candidate_plans=[p], kind='products', correlation_operators=operators,
+                              memory_bytes=MEMORY, reason='The resolved one-candidate projector uses the Gram-aware path.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No native load for scalar analysis')):
+            ref = self.call('analyze_correlations', measurement=m['resource'], operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [.25]], memory_bytes=MEMORY,
+                reason='Same-state finite Fourier comparison, independent of variational convergence.')
+            result = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+            np.testing.assert_allclose([r['raw'] for r in result['structure_factors']], modes, atol=2e-13, rtol=0)
+            other = self.call('analyze_correlations', measurement=candidate['resource'], operators=operators,
+                state={'q': 1}, momenta=[[0.], [.25]], memory_bytes=MEMORY,
+                reason='The normalized one-state projector equals the original pure-state expectation.')
+            compared = json.loads(self.worker.numerical_session.resources[other['resource']])['result']
+            np.testing.assert_allclose([r['raw'] for r in compared['structure_factors']], modes, atol=2e-13, rtol=0)
+            self.call('analyze', observations='Qualified same-state moments.', limitations='No ground-state certificate.',
+                      next_questions='Inspect state and geometry dependence.')
+            self.worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, state.model.document)['size_analyses']), 2)
+
     def test_saved_mps_entropy_refinement_and_tee_region_comparison(self):
         from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical

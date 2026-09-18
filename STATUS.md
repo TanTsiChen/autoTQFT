@@ -1256,6 +1256,20 @@ about twenty minutes despite four seconds of tool time; causal learning and
 lower feedback latency are unproven. Final ordinary G0/G1 passes; shared
 receiving and publication remain separate.
 
+[Retained correlation analysis](docs/reports/numerical-correlation-analysis-2026-09-17.md)
+adds complete onsite-moment selection, explicit pure-state/projector choice,
+finite raw/connected structure factors and conditional directional second
+moments to the existing ED/MPS tools. All 242 affected tests and ordinary
+G0/G1 pass. Independent Hu MPS checks agree within 6.67e-16. An actual Hu
+fermion role recovers a transport interruption, chooses four measurements and
+sixteen analyses with no new solves, and retains sublattice, state, peak and
+geometry dependence without inferring bulk order or TEE from finite lengths.
+Independent occupation-coordinate checks agree within 2.34e-15. Original
+context remains unchanged. The complete role still costs about nineteen
+minutes versus ten seconds of tools; lower latency and causal learning remain
+unproven. This is local capability qualification; shared receiving and
+publication remain separate.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

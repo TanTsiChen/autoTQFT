@@ -4509,3 +4509,33 @@ Self-review: **226 native lines removed, 67 test lines added**, net **159 lines
 ceilings. This is a real duplicated-mathematics retirement and a measured
 P1-A verification improvement, not wider search coverage, model advantage or
 downstream acceptance. The five separate receiving candidates remain pending.
+
+## One coordinate byte and identity boundary — 2026-09-18
+
+Baseline `e897de57` has the executable content of `a24e29a4`; candidate
+`6dd8168b` is in `WORK/theory-coordinate-byte-owner-6APCiIqh/source`.
+Four redundant `_MatrixArtifact` overrides are removed in favor of their
+existing `_CoordinateArtifact` owner. Three are AST-identical; decoding only
+differs by explicit versus starred unpacking of the same fixed tuple. Matrix
+coordinate universes, parent binding, value semantics, mathematical replay
+and all original formats remain unchanged. There is no new helper or cache.
+
+The comparison uses all **51 recorded regression inputs** from the preceding
+real F/R qualification, not an external-database universe. It preserves all
+**124 complete decodings** (98 F /26 R), both structurally rejected input
+cases and **4,675 negative controls**. Dense/strict-unit logical identities
+agree, including genuine multiplicities. All **2,939,428 comparison bytes**
+match; original inputs remain unchanged and native subprocesses are forbidden
+throughout this codec-only differential. Complete based-ring and coordinate
+universe controls also pass. No decoding is promoted to category validity.
+
+Full comparison costs **21.79 -> 21.93 s**, peak RSS about **110 MB**, with no
+speedup claim. G0/G1 passes in **314.13 s**, peak RSS **2,784,247,808 bytes**,
+zero swaps. The source matches the frozen candidate; the log ends
+`COMPLETE_COORDINATE_BOUNDARY_ALL_PASS`, and compute/watcher are closed.
+
+Self-review: **45 lines /zero files removed**, leaving **541 /252,792**.
+This completes the intended shared byte boundary, not the physical P1-R goal.
+The unused first C6 sketch checkout was removed only after clean/inactive
+checks; final qualified sources, logs, results and commits remain. No other
+session worktree or completed scientific data was removed.

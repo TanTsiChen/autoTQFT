@@ -97,7 +97,8 @@ draft and error selection preserved. Neither input validity nor mathematical
 proofs are cached; recorded artifacts and contracts are unchanged.
 
 The claim-scoped `evidence.matrix_artifact` owner shares N/F/R canonical-byte
-and identity decoding. N retains complete dense/sparse fusion tensors and two
+and identity decoding through one base owner, without repeated F/R overrides.
+N retains complete dense/sparse fusion tensors and two
 based-ring checks; F/R retain their full matrix coordinates, exact parents
 and separate ordinary/independent replays. The old standalone N owner is
 removed. This is byte-boundary reuse, not shared verifier mathematics.

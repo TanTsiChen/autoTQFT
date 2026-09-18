@@ -374,39 +374,6 @@ class _MatrixArtifact(_CoordinateArtifact):
             values[key] = canonical
         return parent_data, universe, values
 
-    def decode_blob(self, raw):
-        """Decode canonical exact JSON without issuing a category verdict."""
-        if not isinstance(raw, bytes):
-            raise ValueError(f"{self.LEVEL} physical blob must be exact bytes")
-        try:
-            document = CI.loads_exact_json(raw.decode("utf-8"))
-        except UnicodeDecodeError as exc:
-            raise ValueError(f"{self.LEVEL} physical blob is not UTF-8") from exc
-        if CI.canonical_bytes(document) != raw:
-            raise ValueError(
-                f"{self.LEVEL} physical blob is not canonical exact JSON bytes")
-        parent_data, universe, values = self._decode_document(document)
-        return {
-            "schema": self.DECODING_SCHEMA,
-            "artifact_profile": self.ARTIFACT_PROFILE,
-            "encoding_profile": document["encoding_profile"],
-            "physical_blob": _IDENTITY_REGISTRY.mint_identity(
-                self._BLOB_PROFILE, document),
-            "logical_presentation": _IDENTITY_REGISTRY.mint_identity(
-                self._LOGICAL_PROFILE,
-                self._logical_payload(document, parent_data, universe, values)),
-            "profile_validity_established": False,
-            "semantic_subject_minted": False,
-            "released_authority": False,
-            "product_authority": False,
-        }
-
-    def validate_blob_identity(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._BLOB_PROFILE, identity)
-        self._decode_document(identity["payload"])
-        CI.canonical_bytes(identity["payload"])
-        return identity
-
     def _validate_logical_payload(self, payload):
         if not isinstance(payload, dict) or not {
                 self.PARENT_FIELD, "coordinates"} <= payload.keys():
@@ -420,18 +387,6 @@ class _MatrixArtifact(_CoordinateArtifact):
             raise ValueError(
                 f"{self.LEVEL} logical presentation differs from its complete decoding")
         return payload
-
-    def validate_logical_presentation_identity(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._LOGICAL_PROFILE, identity)
-        self._validate_logical_payload(identity["payload"])
-        return identity
-
-    def validate_decoding(self, raw, decoding):
-        expected = self.decode_blob(raw)
-        if CI.canonical_bytes(decoding) != CI.canonical_bytes(expected):
-            raise ValueError(
-                f"{self.LEVEL} blob-to-logical decoding receipt changed")
-        return decoding
 
     def _run_replays(self, logical_identity):
         document = DBS.validate_spec_v3(self._transport_spec(logical_identity))

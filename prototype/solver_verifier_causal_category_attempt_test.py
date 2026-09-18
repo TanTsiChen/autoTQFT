@@ -120,7 +120,7 @@ def counted_local_batch(action):
     batch = ATTEMPT.LOCAL_BATCH
     counts = {"snapshot": 0, "write": 0, "runtime": 0, "launch": 0}
     originals = (
-        batch._implementation_snapshot,
+        batch.snapshot_implementation,
         batch._write_snapshot,
         batch.RUNTIME.observe,
         batch._launch_kernel_process,
@@ -142,13 +142,13 @@ def counted_local_batch(action):
         counts["launch"] += 1
         return originals[3](*arguments, **keywords)
 
-    (batch._implementation_snapshot, batch._write_snapshot,
+    (batch.snapshot_implementation, batch._write_snapshot,
      batch.RUNTIME.observe, batch._launch_kernel_process) = (
         snapshot, write, runtime, launch)
     try:
         result = action()
     finally:
-        (batch._implementation_snapshot, batch._write_snapshot,
+        (batch.snapshot_implementation, batch._write_snapshot,
          batch.RUNTIME.observe, batch._launch_kernel_process) = originals
     return result, counts
 

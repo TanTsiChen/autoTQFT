@@ -555,7 +555,7 @@ def execute_braided_child_presentation(
             parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
         return _braided_executions_from_state(parent_execution, parent_state, items, state)[0]
     (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot(
+     component_closure, implementation_snapshot) = snapshot_implementation(
          "standalone_child", python_exact=True)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
@@ -582,7 +582,7 @@ def execute_braided_child_presentation(
         fresh_process=False)
 
 
-def _implementation_snapshot(mode=None, *, python_exact=False):
+def snapshot_implementation(mode=None, *, python_exact=False):
     if mode not in {None, "primary", "braided_child", "standalone_child"}:
         raise LocalVerificationBatchRejected("local-verification implementation mode is invalid")
     sources, rows = {}, []
@@ -929,7 +929,7 @@ def _batch_reference(batch):
 def _common_execution_state(
         mode, items, categorical_profile, environment, *, parent=None):
     (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = _implementation_snapshot(mode)
+     component_closure, sources) = snapshot_implementation(mode)
     clean = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=sources["prototype/theory_boundary_registry.json"])
     context = PRIMARY_CONTEXT if mode == "primary" else CHILD_CONTEXT
@@ -1149,7 +1149,7 @@ class LocalVerificationCampaignSession:
                 self._implementation, self._implementation_raw,
                 self._implementation_reference, self._component_closure,
                 self._sources,
-            ) = _implementation_snapshot()
+            ) = snapshot_implementation()
             self._telemetry["implementation_snapshot_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._telemetry["implementation_snapshot_count"] = 1

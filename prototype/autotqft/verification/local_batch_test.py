@@ -99,7 +99,7 @@ def _instrumented(action):
         "kernel_launch": 0,
     }
     originals = {
-        "implementation": BATCH._implementation_snapshot,
+        "implementation": BATCH.snapshot_implementation,
         "write": BATCH._write_snapshot,
         "observe": BATCH.RUNTIME.observe,
         "launch": BATCH._launch_kernel_process,
@@ -121,14 +121,14 @@ def _instrumented(action):
         counts["kernel_launch"] += 1
         return originals["launch"](arguments, environment=environment)
 
-    BATCH._implementation_snapshot = implementation
+    BATCH.snapshot_implementation = implementation
     BATCH._write_snapshot = write
     BATCH.RUNTIME.observe = observe
     BATCH._launch_kernel_process = launch
     try:
         result = action()
     finally:
-        BATCH._implementation_snapshot = originals["implementation"]
+        BATCH.snapshot_implementation = originals["implementation"]
         BATCH._write_snapshot = originals["write"]
         BATCH.RUNTIME.observe = originals["observe"]
         BATCH._launch_kernel_process = originals["launch"]
@@ -677,7 +677,7 @@ def check_one_shot():
         "complete-exact-nfr-presentation@v1", noncanonical)
     launches = {"snapshot": 0, "runtime": 0, "kernel": 0}
     originals = (
-        BATCH._implementation_snapshot,
+        BATCH.snapshot_implementation,
         BATCH.RUNTIME.observe,
         BATCH._launch_kernel_process,
     )
@@ -694,7 +694,7 @@ def check_one_shot():
         launches["kernel"] += 1
         return originals[2](*arguments, **keywords)
 
-    BATCH._implementation_snapshot = counted_snapshot
+    BATCH.snapshot_implementation = counted_snapshot
     BATCH.RUNTIME.observe = counted_runtime
     BATCH._launch_kernel_process = counted_kernel
     try:
@@ -703,7 +703,7 @@ def check_one_shot():
                 parent, [(noncanonical_reference, noncanonical)]),
             "noncanonical child JSON")
     finally:
-        (BATCH._implementation_snapshot, BATCH.RUNTIME.observe,
+        (BATCH.snapshot_implementation, BATCH.RUNTIME.observe,
          BATCH._launch_kernel_process) = originals
     assert launches == {"snapshot": 0, "runtime": 0, "kernel": 0}
     rejects(
@@ -834,7 +834,7 @@ def _instrumented_session():
         "worker_launch": 0,
     }
     originals = {
-        "implementation": BATCH._implementation_snapshot,
+        "implementation": BATCH.snapshot_implementation,
         "write": BATCH._write_snapshot,
         "observe": BATCH.RUNTIME.observe,
         "launch": BATCH._launch_worker,
@@ -859,14 +859,14 @@ def _instrumented_session():
             environment, *arguments[-5:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
-    BATCH._implementation_snapshot = implementation
+    BATCH.snapshot_implementation = implementation
     BATCH._write_snapshot = write
     BATCH.RUNTIME.observe = observe
     BATCH._launch_worker = launch
     try:
         session = BATCH.LocalVerificationCampaignSession()
     finally:
-        BATCH._implementation_snapshot = originals["implementation"]
+        BATCH.snapshot_implementation = originals["implementation"]
         BATCH._write_snapshot = originals["write"]
         BATCH.RUNTIME.observe = originals["observe"]
         BATCH._launch_worker = originals["launch"]

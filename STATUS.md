@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /247,804 lines**:
-173 live-core /68,940, 361 claim-scoped /178,747 and one historical /117.
+The current source has **533 executable files /245,268 lines**:
+173 live-core /68,940, 359 claim-scoped /176,211 and one historical /117.
 The latest retirement and diagnostic repair pass focused checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -56,10 +56,17 @@ exact F-parent causality and independent mathematics remain; completed results
 do not acquire current-code locks. Scalar retention uses one original completion
 batch: the v2 projection, replay receipt, bridge and selection-qualification
 layers are removed. Old experimental bridge archives use qualified pre-cut
-source `e687a31e`, without rewriting their data. This cut removes **2,543
-executable lines** and four exclusive schemas; it does not meet whole P1-R.
-Current qualified
-ownership includes:
+source `e687a31e`, without rewriting their data. The following bounded-cohort
+cut replaces separate whole-cohort and rank-four recovery protocols with
+`search.bounded_scalar`: one input plan, one complete marker per ring and one
+final result. It retains shared proposer/verifier processes, all normal returns,
+fresh verification of recovered rings and atomic occurrence-SP2. Complete real
+low-rank output agrees over **173,949 scientific bytes /nine positive N/F/R
+occurrences**; actual archived-ring recovery and final-source read-only checks
+pass. This latest cut removes **2,536 executable lines /two files**, plus four
+exclusive result schemas. It does not meet whole P1-R or establish a solver
+speedup. [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18).
+Current qualified ownership includes:
 
 - One independent C6 F/R kernel for standalone and parent-bound batch replay,
   with complete Ising and R4_005/A1_7-even consumers; ordinary verification is

@@ -225,8 +225,7 @@ Claim-scoped category-coordinate code includes:
 - `prototype/autotqft/verification/local_batch.py`: ordinary and dependent verification
 - `prototype/autotqft/identity/scalar_quotient.py`: covered-family quotient proposals and checks
 - `prototype/solver_verifier_causal_category_attempt.py`
-- `prototype/causal_discovery_bounded_multi_n_runner_core.py`
-- `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
+- `prototype/autotqft/search/bounded_scalar.py`: complete cohorts and whole-ring recovery
 - `prototype/jl/scientific_scalar_category_proposal_driver.jl`
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`

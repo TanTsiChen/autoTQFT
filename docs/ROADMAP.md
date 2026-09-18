@@ -108,13 +108,21 @@ The active sequence is:
    attempt, parent-bound verification, C8/quotient and whole-ring recovery;
    the physical publisher and original evidence remain. This is a complete
    consumer cut, not a replacement archive framework or whole P1-R closure.
-   The next structural dependency is the remaining causal attempt/cohort/result
-   chain: consolidate its duplicated execution and recorded-summary ownership
-   as one supported bounded-enumeration consumer, with the same exact inputs,
-   all eligible verifier calls and conservative whole-ring recovery. Do not
-   delete generic enumeration merely because the original R4 cohort is closed,
-   or substitute more reference/cache tuning for material contraction.
+   The whole-cohort and rank-four ring-resume protocols now share one bounded
+   workflow, with unchanged input selections, all eligible verifier calls,
+   persistent native workers and conservative complete-ring recovery. Their
+   exclusive readers/tests and four result schemas are retired; original
+   outputs remain readable at qualified producing revisions. The next
+   structural dependency is the remaining causal attempt -> verification
+   capability -> SP2/coverage boundary, not another cohort controller. Review
+   all current scalar/atlas/empty-R consumers together before replacing an
+   entire attempt-specific envelope with existing stage owners. Preserve
+   exact parent receipts, every returned origin and coverage premises. Do not
+   delete generic enumeration merely because original R4 is closed, or
+   substitute more reference/cache tuning for material contraction.
    See the [protocol-cut evidence](reports/theory-execution-owner-contraction-2026-09-15.md#one-original-scalar-batch-without-the-v2-protocol--2026-09-18).
+   The [bounded-chain qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18)
+   distinguishes actual complete low-rank execution, recovery and original reads.
 3. **Alternate with a useful P1-A dependency.** Improve the actual
    category-proposer/search/verify/retain/consume loop, and select a genuinely
    new supported scientific question before allocating another model run.

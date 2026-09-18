@@ -5151,3 +5151,99 @@ alternating with a concrete supported P1-A dependency. It does not justify a
 repeated exposed model experiment, generic R4 restart or new framework.
 All owned qualification commands reached terminal completion. There was no
 development subagent, remote mutation or completed-data write.
+
+## One bounded cohort and complete-ring workflow — 2026-09-18
+
+Baseline `0383c188`; preserved source, frozen candidate and qualification are in
+`WORK/theory-bounded-chain.oYvXuZeJ`. The whole-cohort v1 executor and separate
+rank-four ring-resume v2 protocol are replaced together by the claim-scoped
+`search.bounded_scalar.BoundedCohort`. Their two implementations, two exclusive
+tests and four result schemas retire. The existing rank-three/rank-four input
+manifests and released N sources remain unchanged; all three input selections
+still contain exactly three, four and ten rings respectively. No new rank,
+search cap, solver, mathematical profile or category census is introduced.
+
+The retained workflow has one input plan, an atomically published completion
+record for each ring and one final result. A newly computed cohort reuses one
+persistent proposer/verifier pair. Only complete same-plan producer rings are
+copied to a fresh output; their entire F/R returns are freshly verified in the
+new verifier. An incomplete ring is recomputed. If all rings are reusable, no
+proposer is started. All positive occurrences enter one atomic SP2 batch.
+Completed results and prior interrupted directories are never rewritten.
+
+Resume compares the selected producer/control sources, verifier components,
+runtime and exact input selection. It no longer requires a clean detached Git
+commit, unrelated test/document equality or repeated current-source checks at
+publication. These checks are confined to unfinished producer reuse. The
+completed-result reader checks its original evidence, all parent/child joins
+and complete recorded identity mathematics, without current-source equality,
+native execution or a reconstructed verifier capability. Public verifier
+snapshot access replaces the former cross-owner private call; no facade is
+added. Existing native kernels, independent assurance and C8/quotient methods
+are unchanged.
+
+Qualification and limitations:
+
+- Sixteen retained input, F/R execution, parent/occurrence and identity methods
+  have identical ASTs to baseline. The ring reader additionally makes explicit
+  the child-row shape and integer-ordinal conditions formerly enforced by the
+  retired result schemas.
+- Five combined test cases exercise every existing cohort, complete ordering,
+  empty F and R returns, all proved parents, source-change refusal, whole-ring
+  recovery, fresh verification, corrupt files, omitted/reordered occurrences,
+  altered parent receipts, operational failures, atomic-marker interruption,
+  final-SP2 failure and all-complete recovery without a proposer. The final
+  controls pass in **26.00 s**. These synthetic cases do not prove categories.
+- Real complete rank-one/two execution on both revisions yields identical
+  **173,949 scientific bytes**, including all N/F/R values, quantifiers,
+  returned origins' multiplicities, verification outcomes and SP2 kernels;
+  all **nine positive N/F/R occurrences** survive. Candidate fresh execution
+  takes **37.787 s**. Baseline complete execution/read/projection finishes
+  before a timing-serialization error at **38.20 s** outer wall time; its
+  completed output is subsequently read successfully in **1.03 s**, without
+  repeating algebra. These are different timing scopes, not a speedup claim.
+- A fresh interrupted-run image uses the real first-ring completion and real
+  second-ring files without their completion marker. Recovery revalidates the
+  first ring, recomputes the two unfinished rings and reproduces the entire
+  scientific projection in **37.807 s**. This is actual native recovery of an
+  interrupted image, not a claim that a running process was killed. Pure
+  controls separately inject the interruption at the real marker boundary.
+- Baseline output is **239 files /2,673,622 bytes**; the new complete-ring
+  boundaries use **242 files /2,743,099 bytes**. This small storage increase
+  is reported rather than hidden behind the source reduction. No approximate
+  arithmetic, equation omission or RAM-for-time restriction was introduced.
+- Final-source refinement fsyncs newly created output/ring directory entries.
+  The final controls cover those writes. A further four-millisecond control
+  preserves original runtime attestation IDs; an actual final-source runtime
+  observation validates all three original identities in **4.53 s** without
+  category algebra. These changes do not rerun the closed native workload.
+  The final source reads both native
+  outputs in **2.71 s**, with **242/240 files unchanged**, no native process
+  and no current-code query. The sole other current cohort consumer receives
+  exactly the same full R4 input. No closed R4 solve is restarted.
+- The initial baseline invocation sourced local environment bindings from the
+  wrong working directory and failed before a scientific return; corrected
+  invocation succeeds. The synthetic temporary paths were canonicalized to
+  respect the real symlink boundary; that production check was not relaxed.
+  Ordinary Python local-batch/parent controls, lifecycle/gate inventories and
+  scientific-reference checks pass. Full G0/G1 remains separately limited by
+  unavailable process observation; it is not reported as passed here.
+
+The qualified `0383c188` source actually reads the retired v1 output. Older
+bridge-based cohort/R4 evidence retains the previously qualified `e687a31e`
+reader and its recorded full-read evidence; it is not rerun or migrated merely
+because current orchestration changes. No completed database is deleted.
+No shared public category format changes, downstream acceptance or release
+authority are implied. Read-only full-chain observation is still `9da60b48`,
+with the same five increments awaiting explicit receiving-owner acceptance.
+
+Net executable reduction is **2,536 lines /two files**: **533 /245,268**
+(173 live /68,940; 359 claim-scoped /176,211; one historical /117). Four
+exclusive non-executable schemas remove another 2,393 lines. The source remains
+far above the 300-file/120,000-line P1-R ceilings. Self-review therefore keeps
+whole-owner retirement, not another logger/resume framework or tiny helper
+tuning, as the structural task. The next dependency is the remaining causal
+attempt/verification-capability/SP2/coverage boundary. P1-A's supported complete
+chain remains usable; its broader usefulness and actual receiving obligations
+are not closed by this refactor. No model run, subagent, remote write or
+other-owner modification is part of this unit.

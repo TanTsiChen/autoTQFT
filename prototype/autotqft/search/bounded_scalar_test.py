@@ -1,0 +1,562 @@
+"""Whole bounded-cohort accounting, conservative resume and completed-read controls.
+
+Synthetic orchestration cases are not category validity evidence. Native
+complete low-rank before/after and interrupted recovery are separately run.
+"""
+from __future__ import annotations
+from contextlib import ExitStack
+import copy
+import hashlib
+import inspect
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest import mock
+
+from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.verification import receipt as RECEIPT
+from autotqft.search import bounded_scalar as CORE
+
+def _reference(name, schema="synthetic-artifact@v1"):
+    raw = ("bounded-rank2-synthetic:" + name).encode("utf-8")
+    return REFERENCE.build(name, schema, raw)
+
+
+def _receipt(subject, outcome, role, parent_receipt_id=None):
+    plan = [{
+        "predicate_id": "contract",
+        "cost_class": "C0_contract_bytes",
+        "depends_on": [],
+        "proposition": "synthetic-exact-contract@v1",
+    }]
+    trace = [{
+        "predicate_id": "contract",
+        "outcome": outcome,
+        "evidence_artifacts": [_reference(
+            "evidence-" + subject["artifact_id"] + "-" + outcome.lower(),
+            "synthetic-exact-evidence@v1")],
+    }]
+    common = {
+        "subject": subject,
+        "runtime_contract": _reference(
+            "synthetic-runtime", "runtime-contract@v1"),
+        "implementation": _reference(
+            "synthetic-verifier", "validator-implementation@v1"),
+        "component_closure": [_reference(
+            "synthetic-component", "validator-component@v1")],
+        "predicate_plan": plan,
+        "execution_trace": trace,
+        "outcome": outcome,
+    }
+    if role == "fusion":
+        return RECEIPT.build_primary(
+            proposition_profile="fusion-category-validity@v1",
+            verification_route_profile=(
+                "shared-process-local-batch-exact-scalar-closed-object@v1"),
+            **common)
+    return RECEIPT.build_dependent_object_receipt(
+        proposition_profile="braided-fusion-category-validity@v1",
+        verification_route_profile=(
+            "shared-process-local-batch-parent-dependent-scalar-or-matrix-"
+            "hexagon@v1"),
+        parent_receipt_ids=[parent_receipt_id],
+        **common)
+
+
+class _Verification:
+    def __init__(self, ring_id, ordinal, outcome, role, parent=None):
+        self.ring_id = ring_id
+        self.ordinal = ordinal
+        self.role = role
+        name = "synthetic-%s-%s-%02d" % (ring_id.lower(), role, ordinal)
+        schema = (
+            "complete-exact-nf-presentation@v1" if role == "fusion" else
+            "complete-exact-nfr-presentation@v1")
+        self.reference = _reference(name, schema)
+        self.receipt = _receipt(
+            self.reference, outcome, role,
+            None if parent is None else parent.receipt["receipt_id"])
+        self.selection = {"proposal_artifact": copy.deepcopy(self.reference),
+                          "origin_ids": ["synthetic-origin-" + name]}
+
+
+class _Attempt:
+    def __init__(self, attempt_id, role, verifications, verifier):
+        self.attempt_id = attempt_id
+        self.role = role
+        self.verifications = tuple(verifications)
+        self.proposal_ids = tuple(
+            row.reference["artifact_id"] for row in self.verifications)
+        self.verifier = verifier
+
+    def verify_many(self, **keywords):
+        assert keywords["verifier_session"] is self.verifier
+        if not self.verifications:
+            assert ("parent_verification" in keywords) == (self.role == "braiding")
+            return ()
+        if self.role == "fusion":
+            assert "parent_verification" not in keywords
+            self.verifier.primary_batches += 1
+        else:
+            assert keywords["parent_verification"] is not None
+            self.verifier.child_batches += 1
+        return self.verifications
+
+
+class _Proposer:
+    instances = []
+
+    def __init__(self, **_keywords):
+        self.request_count = 0
+        self.fusion_count = 0
+        self.braiding_count = 0
+        self.session_id = "synthetic-persistent-proposer-session"
+        self.snapshot_manifest_raw = CI.canonical_bytes({
+            "schema": "synthetic-proposer-snapshot@v1",
+            "session_id": self.session_id,
+        })
+        self.closed = False
+        self.__class__.instances.append(self)
+
+    @property
+    def next_request_ordinal(self):
+        return self.request_count + 1
+
+    def dispatch(self, mode, ordinal):
+        assert ordinal == self.next_request_ordinal
+        self.request_count += 1
+        if mode == "fusion":
+            self.fusion_count += 1
+        else:
+            self.braiding_count += 1
+
+    def close(self):
+        self.closed = True
+
+    @property
+    def telemetry(self):
+        return {
+            "worker_process_started_count": 1,
+            "worker_restart_count": 0,
+            "worker_poison_count": 0,
+            "request_count": self.request_count,
+            "fusion_request_count": self.fusion_count,
+            "braiding_request_count": self.braiding_count,
+        }
+
+
+class _Verifier:
+    instances = []
+
+    def __init__(self, **_keywords):
+        self.primary_batches = 0
+        self.child_batches = 0
+        self.closed = False
+        self.__class__.instances.append(self)
+
+    def close(self):
+        self.closed = True
+
+    @property
+    def telemetry(self):
+        return {
+            "worker_process_started_count": 1,
+            "worker_restart_count": 0,
+            "worker_poison_count": 0,
+            "primary_batch_count": self.primary_batches,
+            "braided_child_batch_count": self.child_batches,
+        }
+
+
+def _summary(attempt, verifications, role):
+    assert attempt.role == role
+    assert tuple(verifications) == attempt.verifications
+    rows = [{
+        "proposal_reference": copy.deepcopy(row.reference),
+        "selection": copy.deepcopy(row.selection),
+        "receipt": copy.deepcopy(row.receipt),
+    } for row in verifications]
+    terminal_raw = ("terminal:" + attempt.attempt_id).encode("utf-8")
+    return {}, {
+        "role": role,
+        "attempt_id": attempt.attempt_id,
+        "terminal_manifest_id": "manifest-" + attempt.attempt_id,
+        "terminal_reference": REFERENCE.build(
+            "terminal-" + attempt.attempt_id,
+            "causal-category-attempt-terminal@v1-candidate", terminal_raw),
+        "proposal_bundle": _reference("bundle-" + attempt.attempt_id,
+                                      CORE.ATTEMPT.COMPLETION.BUNDLE_SCHEMA),
+        "proposal_ids": list(attempt.proposal_ids),
+        "verification_rows": rows,
+        "all_archived_proposals_locally_verified": True,
+    }
+
+
+def _check_manifest(rank):
+    runner = CORE.BoundedCohort(rank)
+    assert set(inspect.signature(runner.load_manifest).parameters) == {"path", "repo"}
+    assert set(inspect.signature(runner._load_manifest_records).parameters) == {"path", "repo"}
+    source_bytes = runner.manifest_path.read_bytes()
+    manifest = runner.load_manifest()
+    assert manifest == CI.loads_exact_json(source_bytes.decode("utf-8"))
+    assert manifest["manifest_id"] == runner.frozen_manifest_id
+    assert manifest["manifest_id"] == runner._manifest_identity(manifest["body"])
+    assert all(value is False for value in manifest["body"]["authority_boundaries"].values())
+    records = runner._load_manifest_records()["records"]
+    assert tuple(row["ring_id"] for row in records) == runner.cohort_ids
+    assert [row["cohort_ordinal"] for row in records] == list(range(1, runner.record_count + 1))
+    assert sum(len(row["source_record"]["N"]) for row in records) == runner.n_row_count
+    assert all(row["source_record"]["rank"] == rank for row in records)
+    assert [hashlib.sha256(CI.canonical_bytes(row["source_record"])).hexdigest()
+            for row in records] == [row["source_record_sha256"]
+                for row in manifest["body"]["cohort"]["records"]]
+
+    def reject(action, label):
+        try:
+            action()
+        except (ValueError, TypeError):
+            return
+        raise AssertionError("frozen manifest accepted " + label)
+
+    with tempfile.TemporaryDirectory(prefix="bounded-manifest-control-") as temporary:
+        directory = Path(temporary)
+        source_root = directory / "source-only"
+        source_root.mkdir()
+        shutil.copytree(Path(CORE.REPO, "rings"), source_root / "rings")
+        assert not (source_root / "kb").exists() and not (source_root / "sources").exists()
+        poisoned = {name: str(directory / ("absent-" + name)) for name in (
+            "KB_DIR", "ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_ARCHIVE")}
+        with mock.patch.dict(os.environ, poisoned, clear=False):
+            assert runner.load_manifest(repo=source_root) == manifest
+            assert runner._load_manifest_records(repo=source_root)["records"] == records
+        source = source_root / "rings" / f"rings_rank{rank}.json"
+        changed_source = CI.loads_exact_json(source.read_text(encoding="utf-8"))
+        changed_source["replay"]["rings"][0]["N"][0][3] = 2
+        source.write_bytes(CI.canonical_bytes(changed_source))
+        reject(lambda: runner.load_manifest(repo=source_root), "changed released N")
+        reject(lambda: runner._manifest_source_binding(
+            source_root, "../outside.json", "rings@v2"), "an escaping source path")
+
+        changed_path = directory / "changed.json"
+        mutations = [
+            (lambda d: d["body"]["cohort"]["records"].pop(), "omitted source record"),
+            (lambda d: d["body"]["cohort"]["records"].reverse(), "reordered source records"),
+            (lambda d: d["body"]["cohort"]["records"].__setitem__(
+                1, copy.deepcopy(d["body"]["cohort"]["records"][0])), "duplicate source record"),
+            (lambda d: d["body"]["cohort"]["records"][0].__setitem__(
+                "source_record_sha256", "f" * 64), "changed source record digest"),
+            (lambda d: d["body"]["source_binding"]["rank_file"].__setitem__(
+                "sha256", "e" * 64), "changed released rank-file pin"),
+            (lambda d: d["body"]["selection_contract"].__setitem__(
+                "external_database_used_for_selection", True), "external selection input"),
+            (lambda d: d["body"]["selection_contract"].__setitem__(
+                "historical_solver_result_used_for_selection", True), "historical solver input"),
+            (lambda d: d["body"]["future_execution_contract"].__setitem__(
+                "arbitrary_subset_may_claim_cohort_completion", True), "subset authority"),
+            (lambda d: d["body"]["future_execution_contract"].__setitem__(
+                "timeout_ram_candidate_count_or_rank_scientific_cap_applied", True), "scientific cap"),
+            (lambda d: d["body"]["authority_boundaries"].__setitem__(
+                "search_execution_authority", True), "execution authority"),
+            (lambda d: d["body"].__setitem__("unexpected", 1), "extra body property"),
+        ]
+        if rank == 4:
+            contract = manifest["body"]["future_execution_contract"]
+            assert contract["one_atomic_exact_sp2_batch_for_all_retained_occurrences_required"]
+            assert contract["empty_survivor_set_must_launch_zero_sp2_processes"]
+            assert contract["every_normal_f_return_must_be_preserved"]
+            assert contract["every_normal_r_return_must_be_preserved"]
+            assert contract["own_canon_result_status_required"] == "PENDING_NOT_EVALUATED"
+            assert contract["three_database_result_status_required"] == "NOT_EVALUATED"
+            mutations.extend([
+                (lambda d: d["body"]["future_execution_contract"].__setitem__(
+                    "one_atomic_exact_sp2_batch_for_all_retained_occurrences_required", False),
+                    "non-atomic SP2 contract"),
+                (lambda d: d["body"]["future_execution_contract"].__setitem__(
+                    "own_canon_result_status_required", "EXACT_KNOWN_MATCH"), "own-canon claim"),
+                (lambda d: d["body"]["future_execution_contract"].__setitem__(
+                    "three_database_result_status_required", "THREE_DATABASE_UNMATCHED"),
+                    "three-database claim"),
+            ])
+        for mutate, label in mutations:
+            changed = copy.deepcopy(manifest)
+            mutate(changed)
+            changed["manifest_id"] = runner._manifest_identity(changed["body"])
+            changed_path.write_bytes(CI.canonical_bytes(changed))
+            reject(lambda: runner.load_manifest(changed_path), label)
+        changed_path.write_bytes(b'{"schema":"x","schema":"y"}')
+        reject(lambda: runner.load_manifest(changed_path), "duplicate-key JSON")
+        reject(lambda: runner.load_manifest(True), "non-path input")
+    assert runner.manifest_path.read_bytes() == source_bytes
+    print(f"bounded manifest rank {rank}: complete sources, exact bytes and adversarial controls PASS")
+
+
+class _SyntheticExecution:
+    """Fake only native/physical-attempt boundaries, not the cohort accounting."""
+    def __init__(self, runner):
+        self.runner = runner
+        self.cohort = runner.load_cohort()
+        self.attempts = {}
+        self.produced = []
+        self.replayed = []
+        self.identities = []
+        self.interrupt_ring = None
+
+    def _store(self, attempt, inputs, keywords):
+        proposer = keywords["proposal_session"]
+        proposer.dispatch(attempt.role, keywords["invocation_ordinal"])
+        summary = _summary(attempt, attempt.verifications, attempt.role)[1]
+        intent = {"body": {"input_artifacts": inputs,
+            "invocation_ordinal": keywords["invocation_ordinal"],
+            "producer_session_binding": self.runner._session_binding(proposer),
+            "source_mode": "source_blind_discovery",
+            "operational_controls": CORE.COMPLETION.default_operational_controls()}}
+        path = Path(keywords["base_directory"], "attempt-" + CORE._sha256(attempt.attempt_id.encode()))
+        path.mkdir(parents=True)
+        CORE.EVIDENCE_FILES.write_bytes_new(path / "fixture.json",
+            CI.canonical_bytes({"intent": intent, "summary": summary}))
+        self.attempts[attempt.attempt_id] = attempt
+        return attempt
+
+    def fusion(self, reference, _raw, **keywords):
+        ring = next(r for r in self.cohort["rings"] if r["input_reference"] == reference)
+        if ring["ring_id"] == self.interrupt_ring:
+            raise RuntimeError("synthetic producer interruption")
+        self.produced.append(ring["ring_id"])
+        outcomes = () if ring["cohort_ordinal"] % 3 == 0 else ("PROVED", "PROVED", "DISPROVED")
+        rows = [_Verification(ring["ring_id"], i, outcome, "fusion")
+                for i, outcome in enumerate(outcomes, 1)]
+        return self._store(_Attempt("synthetic-" + ring["ring_id"] + "-F", "fusion", rows,
+                           _Verifier.instances[-1]), [reference], keywords)
+
+    def braiding(self, parent, **keywords):
+        outcomes = ("PROVED", "PROVED", "DISPROVED") if parent.ordinal == 1 else ()
+        rows = [_Verification(parent.ring_id, i, outcome, "braiding", parent)
+                for i, outcome in enumerate(outcomes, 1)]
+        return self._store(_Attempt(f"synthetic-{parent.ring_id}-R-{parent.ordinal}",
+                           "braiding", rows, _Verifier.instances[-1]),
+            [parent.reference, RECEIPT.document_reference(parent.receipt, primary_only=False)], keywords)
+
+    def reopen(self, summary, base, role):
+        CORE.ATTEMPT.validate_verification_summary(summary, role)
+        path = Path(base, "attempt-" + CORE._sha256(summary["attempt_id"].encode()), "fixture.json")
+        stored = CORE._read_document(path)
+        if stored["summary"] != summary:
+            raise ValueError("recorded synthetic summary changed")
+        raws = {name: ("bounded-rank2-synthetic:" + name).encode() for name in summary["proposal_ids"]}
+        return {"intent": stored["intent"]}, raws
+
+    def load(self, base, attempt_id, manifest_id):
+        self.replayed.append(attempt_id)
+        attempt = self.attempts[attempt_id]
+        summary = _summary(attempt, attempt.verifications, attempt.role)[1]
+        assert manifest_id == summary["terminal_manifest_id"]
+        self.reopen(summary, base, attempt.role)
+        return _Attempt(attempt_id, attempt.role, attempt.verifications, _Verifier.instances[-1])
+
+    def identity_batch(self, occurrences, **_keywords):
+        self.identities.append(occurrences)
+        rows = []
+        for row in occurrences:
+            body = {}
+            for key, verification in (("fusion", row["fusion_verification"]),
+                                      ("braided", row["braided_verification"])):
+                attempt = next(a for a in self.attempts.values() if verification in a.verifications)
+                summary = _summary(attempt, attempt.verifications, attempt.role)[1]
+                selected = summary["verification_rows"][attempt.verifications.index(verification)]
+                body[key + "_archive_binding"] = CORE._expected_archive_binding(summary, selected)
+            body.update(equivalence_ruleset="equivalence@v1-joint-fr-gauge@2",
+                        semantic_subject={"synthetic": row["occurrence_id"]})
+            rows.append({"occurrence_id": row["occurrence_id"],
+                         "result": {"schema": "synthetic-identity@v1", "body": body}})
+        return rows
+
+    def __enter__(self):
+        self.stack = ExitStack()
+        for target, name, replacement in (
+            (CORE, "_resume_bindings", lambda *_: {"synthetic_control_sources": "unchanged"}),
+            (CORE.BoundedCohort, "_require_julia_project", lambda *_: None),
+            (CORE.PROPOSAL_ADAPTER, "CausalProposalCampaignSession", _Proposer),
+            (CORE.LOCAL_CAMPAIGN, "LocalVerificationCampaignSession", _Verifier),
+            (CORE.ATTEMPT, "supervise_scalar_fusion", self.fusion),
+            (CORE.ATTEMPT, "supervise_scalar_braiding", self.braiding),
+            (CORE.ATTEMPT, "summarize_verified_attempt", _summary),
+            (CORE.ATTEMPT, "reopen_recorded_verifications", self.reopen),
+            (CORE.ATTEMPT, "load_completed_attempt", self.load),
+            (CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", self.identity_batch),
+            (CORE.SURVIVOR, "validate_recorded_identity", lambda doc, *_: doc),
+        ):
+            self.stack.enter_context(mock.patch.object(target, name, replacement))
+        return self
+
+    def __exit__(self, *args):
+        return self.stack.__exit__(*args)
+
+
+class BoundedScalarTests(unittest.TestCase):
+    def test_production_resume_bindings_preserve_runtime_identities(self):
+        observed = []
+        def observe(_environment, **kwargs):
+            observed.append(kwargs)
+            return {"body": {"synthetic_runtime_observation": True}}
+        def bind(body, context):
+            self.assertEqual(body, {"synthetic_runtime_observation": True})
+            return {"schema": CORE.RUNTIME.SCHEMA, "attestation_id": "test-" + context,
+                    "body": {"context": context}}
+        with mock.patch.object(CORE.RUNTIME, "observe", observe), \
+             mock.patch.object(CORE.RUNTIME, "bind_observation", bind):
+            first = CORE._resume_bindings(CORE.REPO, {})
+            second = CORE._resume_bindings(CORE.REPO, {})
+        self.assertEqual(first, second)
+        self.assertEqual(len(observed), 2)  # One observation per prepared run, not three.
+        contexts = ("first_positive_solver_process", CORE.LOCAL_CAMPAIGN.PRIMARY_CONTEXT,
+                    CORE.LOCAL_CAMPAIGN.CHILD_CONTEXT)
+        for reference, context in zip(first["runtime_contracts"], contexts):
+            document = bind({"synthetic_runtime_observation": True}, context)
+            self.assertEqual(reference, REFERENCE.build(document["attestation_id"],
+                CORE.RUNTIME.SCHEMA, CI.canonical_bytes(document)))
+        self.assertTrue(first["proposer_components"] and first["verifier_components"])
+        self.assertNotIn("repository_commit", first)
+
+    def test_frozen_inputs(self):
+        for rank, counts in ((2, (1, 4, 5)), (3, (10, 11, 14, 9)),
+                             (4, (16, 20, 24, 22, 30, 25, 16, 24, 18, 19))):
+            cohort = CORE.BoundedCohort(rank).load_cohort()
+            self.assertEqual([len(r["input_spec"]["N"]) for r in cohort["rings"]], list(counts))
+            if rank != 2:
+                _check_manifest(rank)
+        for value in (True, False, 1, 5, "3", None):
+            with self.assertRaises(ValueError):
+                CORE.BoundedCohort(value)
+
+    def test_complete_shared_pipeline_and_read(self):
+        for rank in (2, 3, 4):
+            runner = CORE.BoundedCohort(rank)
+            with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine:
+                output = Path(Path(work).resolve(), "result")
+                p, v = len(_Proposer.instances), len(_Verifier.instances)
+                result = runner.run(output_dir=output, environment={})
+                self.assertEqual(engine.produced, list(runner.cohort_ids))
+                self.assertEqual((len(_Proposer.instances) - p, len(_Verifier.instances) - v), (1, 1))
+                self.assertTrue(_Proposer.instances[-1].closed and _Verifier.instances[-1].closed)
+                self.assertEqual(len(engine.identities), 1)
+                expected = 2 * sum(r["cohort_ordinal"] % 3 != 0 for r in engine.cohort["rings"])
+                self.assertEqual(len(result["identity_occurrences"]), expected)
+                self.assertGreater(result["verification_invocations"]["primary_empty_verification_invocation_count"], 0)
+                self.assertGreater(result["verification_invocations"]["braided_child_empty_verification_invocation_count"], 0)
+                with mock.patch.object(CORE, "_resume_bindings", side_effect=AssertionError("current code")), \
+                     mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=AssertionError("solver")), \
+                     mock.patch.object(CORE.ATTEMPT, "load_completed_attempt", side_effect=AssertionError("verifier")):
+                    self.assertEqual(runner.validate_result(result, result_root=output), result)
+                for field in CORE._FALSE_AUTHORITIES:
+                    bad = copy.deepcopy(result)
+                    bad[field] = True
+                    with self.assertRaises(ValueError):
+                        runner.validate_result(bad, result_root=output)
+                bad = copy.deepcopy(result)
+                bad[CORE._FALSE_AUTHORITIES[0]] = 0
+                with self.assertRaises(ValueError):
+                    runner.validate_result(bad, result_root=output)
+                for mutate in (lambda d: d["identity_occurrences"].pop(),
+                               lambda d: d["ring_completions"].reverse(),
+                               lambda d: d["identity_occurrences"].reverse()):
+                    bad = copy.deepcopy(result)
+                    mutate(bad)
+                    with self.assertRaises(ValueError):
+                        runner.validate_result(bad, result_root=output)
+                with self.assertRaises(ValueError):
+                    runner.run(output_dir=Path(Path(work).resolve(), "illegal-resume"), prior_dir=output, environment={})
+
+    def test_interrupted_ring_is_recomputed_complete_rings_reverified(self):
+        for rank in (2, 3, 4):
+            runner = CORE.BoundedCohort(rank)
+            with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine:
+                prior, output = Path(Path(work).resolve(), "prior"), Path(Path(work).resolve(), "next")
+                engine.interrupt_ring = runner.cohort_ids[1]
+                with self.assertRaisesRegex(RuntimeError, "interruption"):
+                    runner.run(output_dir=prior, environment={})
+                incomplete = prior / "rings" / runner.cohort_ids[1]
+                (incomplete / "unfinished.txt").write_text("never a category")
+                before = {p.relative_to(prior).as_posix(): p.read_bytes()
+                          for p in prior.rglob("*") if p.is_file()}
+                with mock.patch.object(CORE, "_resume_bindings", return_value={"corrected_code": True}):
+                    with self.assertRaises(ValueError):
+                        runner.run(output_dir=Path(Path(work).resolve(), "wrong-code"), prior_dir=prior, environment={})
+                self.assertFalse(Path(Path(work).resolve(), "wrong-code").exists())
+                engine.interrupt_ring = None
+                engine.produced.clear()
+                result = runner.run(output_dir=output, prior_dir=prior, environment={})
+                self.assertEqual(engine.produced, list(runner.cohort_ids[1:]))
+                self.assertEqual(len(engine.replayed), 3)  # F and both R returns, including empty.
+                self.assertEqual(runner.validate_result(result, result_root=output), result)
+                self.assertEqual(before, {p.relative_to(prior).as_posix(): p.read_bytes()
+                                          for p in prior.rglob("*") if p.is_file()})
+                self.assertFalse((output / "rings" / runner.cohort_ids[1] / "unfinished.txt").exists())
+
+    def test_closed_ring_corruption_and_parent_accounting(self):
+        runner = CORE.BoundedCohort(2)
+        with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine:
+            prior = Path(Path(work).resolve(), "prior")
+            engine.interrupt_ring = "R2_001"
+            with self.assertRaises(RuntimeError):
+                runner.run(output_dir=prior, environment={})
+            path = prior / "rings" / "R1_001"
+            plan = CORE._read_document(prior / CORE.PLAN_FILE)
+            complete = CORE._read_document(path / CORE.RING_FILE)
+            mutations = [lambda d: d["run"]["braiding_attempts"].pop(),
+                lambda d: d["run"]["braiding_attempts"][0].__setitem__("parent_receipt_id", "wrong"),
+                lambda d: d["run"].__setitem__("fusion_request_ordinal", True),
+                lambda d: d["run"]["braiding_attempts"][0].__setitem__("status", "UNSUPPORTED"),
+                lambda d: d["run"]["braiding_attempts"][0].__setitem__("parent_verification_ordinal", True),
+                lambda d: d["run"]["braiding_attempts"][0].__setitem__("request_ordinal", 17),
+                lambda d: d["attempt_files"].pop(),
+                lambda d: d["run"]["fusion_attempt"]["proposal_ids"].pop()]
+            for mutate in mutations:
+                bad = copy.deepcopy(complete)
+                mutate(bad)
+                with self.assertRaises(ValueError):
+                    runner._read_ring(path, plan, engine.cohort["rings"][0], bad)
+            with mock.patch.object(CORE.ATTEMPT, "reopen_recorded_verifications", side_effect=MemoryError):
+                with self.assertRaises(MemoryError):
+                    runner._read_ring(path, plan, engine.cohort["rings"][0])
+            leaf = next((path / CORE.ATTEMPT_DIRECTORY).rglob("fixture.json"))
+            leaf.write_bytes(leaf.read_bytes() + b" ")
+            with self.assertRaises(ValueError):
+                runner.run(output_dir=Path(Path(work).resolve(), "bad"), prior_dir=prior, environment={})
+
+    def test_atomic_marker_and_identity_failure_leave_no_final_result(self):
+        runner = CORE.BoundedCohort(2)
+        with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine:
+            original = CORE._publish_document
+            def interrupted(path, document):
+                if path.name == CORE.RING_FILE:
+                    with mock.patch.object(CORE.os, "link", side_effect=OSError("interrupted marker")):
+                        return original(path, document)
+                return original(path, document)
+            prior = Path(Path(work).resolve(), "unpublished")
+            with mock.patch.object(CORE, "_publish_document", interrupted):
+                with self.assertRaises(OSError):
+                    runner.run(output_dir=prior, environment={})
+            self.assertFalse((prior / "rings" / "R1_001" / CORE.RING_FILE).exists())
+            engine.produced.clear()
+            result = runner.run(output_dir=Path(Path(work).resolve(), "recomputed"), prior_dir=prior, environment={})
+            self.assertEqual(engine.produced, list(runner.cohort_ids))
+            self.assertTrue(result["identity_occurrences"])
+            final_failure = Path(Path(work).resolve(), "identity-failure")
+            with mock.patch.object(CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", return_value=[]):
+                with self.assertRaises(ValueError):
+                    runner.run(output_dir=final_failure, environment={})
+            self.assertFalse((final_failure / CORE.RESULT_FILE).exists())
+            self.assertEqual(len(list(final_failure.rglob(CORE.RING_FILE))), 3)
+            engine.produced.clear()
+            proposer_count = len(_Proposer.instances)
+            final = runner.run(output_dir=Path(Path(work).resolve(), "all-complete-recovery"),
+                               prior_dir=final_failure, environment={})
+            self.assertEqual(engine.produced, [])
+            self.assertEqual(len(_Proposer.instances), proposer_count)
+            self.assertEqual(len(final["identity_occurrences"]), 4)
+
+
+if __name__ == "__main__":
+    unittest.main()

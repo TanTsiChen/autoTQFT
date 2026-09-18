@@ -197,6 +197,8 @@ prototype/autotqft/realization/tqft_interpretation_test.py,claim-scoped
 prototype/autotqft/realization/translation_sectors.py,live-core
 prototype/autotqft/realization/translation_sectors_test.py,claim-scoped
 prototype/autotqft/search/__init__.py,live-core
+prototype/autotqft/search/bounded_scalar.py,claim-scoped
+prototype/autotqft/search/bounded_scalar_test.py,claim-scoped
 prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
@@ -255,10 +257,6 @@ prototype/based_ring_exact_structure_test.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/category_l0_release.py,claim-scoped
 prototype/category_l0_release_test.py,claim-scoped
-prototype/causal_discovery_bounded_multi_n_runner_core.py,claim-scoped
-prototype/causal_discovery_bounded_multi_n_runner_core_test.py,claim-scoped
-prototype/causal_discovery_bounded_rank4_ring_resume_v2.py,claim-scoped
-prototype/causal_discovery_bounded_rank4_ring_resume_v2_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped

@@ -955,7 +955,7 @@ implementation hashes. Apply the heavy-run rules before a real large window.
 The frozen category cohorts use one current command:
 
 ```sh
-"$AUTOTQFT_PYTHON" prototype/causal_discovery_bounded_multi_n_runner_core.py \
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.search.bounded_scalar \
   --rank 2 run --output-dir <fresh-output-outside-repo>
 ```
 
@@ -963,9 +963,15 @@ The frozen category cohorts use one current command:
 rings and `4` all ten rank-four rings. This selects a frozen target, not an
 operational rank cap or census claim. Rank3/rank4 are known-long routes: follow
 the safe-copy, observation and admission rules below before running them.
-Use `validate <result-file>` instead of `run --output-dir ...` to reopen a result
-under its producing source context. The separate rank-two runner is retired;
-historical results and recipes remain unchanged.
+Use `validate <result-file>` instead of `run --output-dir ...` for a completed
+result. Reading checks its recorded evidence, never equality with current code.
+For an interrupted run only, add `--prior-dir <unfinished-output>` to a fresh
+`run`. Recovery imports complete ring producer closures under the same inputs,
+selected producer/control sources and runtime, then freshly verifies them.
+Incomplete rings are recomputed; partial algebra and verifier state are not
+resumed. New rings share one proposer/verifier process pair. The cohort-v1 and
+rank-four-resume-v2 protocols are retired; their producing revisions remain in
+Git, and their completed outputs are not rewritten for this command.
 
 ## DeepSeek Harness surface
 

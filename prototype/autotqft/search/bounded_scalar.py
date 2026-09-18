@@ -1,39 +1,47 @@
-#!/usr/bin/env python3
-"""One executor for the frozen rank-one/two, rank-three and rank-four cohorts.
+"""Complete bounded scalar cohorts with conservative whole-ring recovery.
 
-The phase functions preserve complete ordered F/R verification and one atomic
-occurrence-preserving SP2 batch. BoundedCohortRunner selects only the existing
-three-, four- or ten-record cohort and its existing data contract; it adds no new
-scheduler, search cap, backend, checkpoint format, or scientific authority.
-Persisted results reopen their exact archives and Python identity evidence.
-This claim-scoped executor does not own the live finite-symmetry search route.
+The three existing released input selections remain unchanged. All returned
+F candidates are verified; every proved F parent opens a complete R return.
+One persistent proposer and verifier serve newly computed rings. Recovered
+rings are reverified in the new verifier; no partial algebra or verifier state
+is restored. One atomic SP2 batch retains every positive occurrence.
+
+This is a claim-scoped enumeration consumer, not a category census. Obsolete
+cohort-v1 and rank-four-resume-v2 experiments use their producing revisions.
 """
-
 from __future__ import annotations
 
-from autotqft.completion import contract as COMPLETION
 import argparse
 import hashlib
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import shutil
+import stat
 import sys
+import tempfile
+import uuid
 from typing import Any
 
 import jsonschema
 
-from autotqft.evidence import exact_json as CI
-from autotqft.evidence import files as EVIDENCE_FILES
+from autotqft.completion import contract as COMPLETION, scalar as PROPOSAL_ADAPTER
+from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES, reference as REFERENCE
+from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
+from autotqft.backends import exact_runtime as RUNTIME
 import category_l0_release as L0_CANON
 import db_schema as DBS
-from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_survivor_identity as SURVIVOR
-from autotqft.verification import local_batch as LOCAL_CAMPAIGN
-from autotqft.completion import scalar as PROPOSAL_ADAPTER
-from autotqft.verification import receipt as RECEIPT
-from autotqft.evidence import reference as REFERENCE
 
+REPO = os.fspath(Path(__file__).resolve().parents[3])
+_HERE = os.path.join(REPO, "prototype")
+_MODULE_RELATIVE = "prototype/autotqft/search/bounded_scalar.py"
+PLAN_FILE, RING_FILE, RESULT_FILE = "cohort.json", "COMPLETE.json", "result.json"
+ATTEMPT_DIRECTORY = "attempts"
+PLAN_SCHEMA = "bounded-scalar-cohort-plan@v1"
+RING_SCHEMA = "bounded-scalar-ring-complete@v1"
+RESULT_SCHEMA = "bounded-scalar-cohort-result@v1"
 
 def verification_invocation_profile(
         ring_runs: list[dict[str, Any]]) -> dict[str, int]:
@@ -87,12 +95,6 @@ def identity_occurrence_ids(
         "%s%04d" % (occurrence_id_prefix, ordinal) for ordinal in ordinals]
 
 
-ATTEMPT_DIRECTORY = "causal_attempts"
-EXTERNAL_DATABASE_IDS = ("ANYONWIKI", "GANNON_HOEHN_YAMAUCHI", "FINITE_KAC_V2")
-_HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(_HERE)
-_FROZEN_REPOSITORY_ROOT = os.path.realpath(REPO)
-
 _FALSE_AUTHORITIES = (
     "solution_family_exhaustion_authority",
     "candidate_search_completeness_authority",
@@ -114,18 +116,6 @@ class BoundedCohortUnavailable(RuntimeError):
 
 class BoundedCohortDisagreement(RuntimeError):
     """Completed exact identity components disagree."""
-
-
-class BoundedCohortTopologyUnavailable(BoundedCohortUnavailable):
-    """An operational mismatch has no scientific verdict authority."""
-
-    def __init__(self, diagnostic):
-        self._diagnostic = _copy_exact(diagnostic)
-        super().__init__("bounded cohort topology mismatch")
-
-    @property
-    def diagnostic(self):
-        return _copy_exact(self._diagnostic)
 
 
 def _sha256(raw: bytes) -> str:
@@ -152,80 +142,33 @@ def _expected_archive_binding(summary, row):
     }
 
 
-class BoundedCohortRunner:
-    """Execute one of the three existing complete frozen cohort contracts."""
+class BoundedCohort:
+    """Select only the existing complete low-rank, rank-three or rank-four input."""
 
     def __init__(self, rank):
         if type(rank) is not int or rank not in (2, 3, 4):
-            raise BoundedCohortRejected("only frozen low-rank, rank-three and rank-four cohorts are supported")
+            raise BoundedCohortRejected("only the three frozen cohorts are supported")
         self.rank = rank
         if rank == 2:
             self.cohort_ids = ("R1_001", "R2_001", "R2_002")
-            self.validity_schema = "causal-discovery-bounded-rank2-pilot-validity-freeze@v1-candidate"
-            self.result_schema = "causal-discovery-bounded-rank2-pilot-result@v1-candidate"
-            self.validity_file = "causal_discovery_bounded_rank2_pilot_validity_freeze.json"
-            self.result_file = "causal_discovery_bounded_rank2_pilot_result.json"
-            self.schema_path = os.path.join(_HERE, "schemas",
-                "causal_discovery_bounded_rank2_pilot_v1_candidate.schema.json")
-            self.validity_authority = (
-                "released_l0_rank1_rank2_source_blind_exact_f_r_occurrence_validity_"
-                "freeze_no_identity_no_reference_no_admission")
-            self.result_authority = (
-                "post_freeze_exact_sp2_identity_occurrences_no_reference_comparison_"
-                "no_admission_no_release_no_product")
             return
-        self.record_count, self.n_row_count, manifest_digest = {
+        self.record_count, self.n_row_count, digest = {
             3: (4, 44, "26b0d2d9b99d3586fc93259fe6b480547bd25fa8f297b8d831249d8a19d72b03"),
             4: (10, 214, "7b8b685e402f64052d47c025fe2b6a222e84681cf8df124b0824ee1b57d3d2b2"),
         }[rank]
-        self.cohort_ids = tuple(f"R{rank}_{ordinal:03d}"
-                                for ordinal in range(1, self.record_count + 1))
+        self.cohort_ids = tuple(f"R{rank}_{i:03d}" for i in range(1, self.record_count + 1))
         self.manifest_schema = f"causal-discovery-bounded-rank{rank}-manifest@v1-candidate"
         self.manifest_prefix = f"causal-discovery-bounded-rank{rank}-manifest-sha256:"
-        self.frozen_manifest_id = self.manifest_prefix + manifest_digest
+        self.frozen_manifest_id = self.manifest_prefix + digest
         self.manifest_path = Path(_HERE, "campaigns",
             f"causal_discovery_bounded_rank{rank}_manifest_v1.json")
         self.manifest_schema_path = Path(_HERE, "schemas",
             f"causal_discovery_bounded_rank{rank}_manifest_v1_candidate.schema.json")
-        self.validity_schema = (
-            f"causal-discovery-bounded-rank{rank}-validity-freeze@v1-candidate")
-        self.result_schema = f"causal-discovery-bounded-rank{rank}-result@v1-candidate"
-        self.validity_file = f"causal_discovery_bounded_rank{rank}_validity_freeze.json"
-        self.result_file = f"causal_discovery_bounded_rank{rank}_result.json"
-        self.schema_path = os.path.join(
-            _HERE, "schemas", f"causal_discovery_bounded_rank{rank}_runner_v1_candidate.schema.json")
-        self.validity_authority = (
-            f"complete_released_l0_rank{rank}_source_blind_exact_f_r_occurrence_validity_"
-            "freeze_no_identity_reference_novelty_or_admission")
-        self.result_authority = (
-            f"rank{rank}_post_freeze_atomic_batch_sp2_identity_occurrences_no_own_canon_"
-            "three_database_novelty_admission_release_or_product")
 
-    def _require_repository(self, repo=REPO, _expected_root=_FROZEN_REPOSITORY_ROOT):
-        """Bind imported code, the selected contract, and all inputs to one root."""
-        try:
-            root = os.path.realpath(os.fspath(repo))
-            prototype = os.path.join(_expected_root, "prototype")
-            actual = tuple(os.path.realpath(path) for path in (
-                __file__, self.schema_path))
-            expected = tuple(os.path.join(prototype, path) for path in (
-                "causal_discovery_bounded_multi_n_runner_core.py",
-                "schemas/causal_discovery_bounded_rank2_pilot_v1_candidate.schema.json"
-                if self.rank == 2 else
-                f"schemas/causal_discovery_bounded_rank{self.rank}_runner_v1_candidate.schema.json"))
-        except (AttributeError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected("bounded cohort repository binding is malformed") from exc
-        if (root != _expected_root or
-                os.path.realpath(REPO) != _expected_root or
-                actual != expected or os.path.realpath(_HERE) != prototype):
-            raise BoundedCohortRejected("bounded cohort modules do not share the repository")
-        return root
-
-    def _require_configuration(self):
-        """Keep the declared cohort intact; trusted code is not self-authenticated."""
-        if (type(self) is not BoundedCohortRunner or
-                vars(self) != vars(BoundedCohortRunner(self.rank))):
-            raise BoundedCohortRejected("bounded cohort configuration changed")
+    def _require_repository(self, repo=REPO):
+        if os.path.realpath(os.fspath(repo)) != REPO:
+            raise BoundedCohortRejected("bounded inputs and imported source must share a repository")
+        return REPO
 
     def _require_julia_project(self, environment, repo: str) -> str:
         """Bind the Julia executable/project before creating an output root."""
@@ -248,18 +191,6 @@ class BoundedCohortRunner:
                 f"bounded rank-{self.rank} Julia runtime is not executable or does not use "
                 "the repository project")
         return expected
-
-    def _schema_validator(self) -> jsonschema.Draft202012Validator:
-        self._require_repository(REPO)
-        try:
-            with open(self.schema_path, "rb") as handle:
-                schema = CI.loads_exact_json(handle.read().decode("utf-8"))
-            jsonschema.Draft202012Validator.check_schema(schema)
-        except (OSError, UnicodeError, TypeError, ValueError,
-                jsonschema.SchemaError) as exc:
-            raise BoundedCohortUnavailable(
-                f"bounded rank-{self.rank} runner schema is unavailable") from exc
-        return jsonschema.Draft202012Validator(schema)
 
     def _artifact_file_reference(self, repo: str, relative: str, schema: str):
         root = self._require_repository(repo)
@@ -577,29 +508,6 @@ class BoundedCohortRunner:
             raise BoundedCohortRejected(
                 "persistent proposer lacks an exact session binding") from exc
 
-    def _search_phase(
-            self, cohort, *, base_directory, environment, proposer, verifier):
-        """Execute every ordered F/R attempt in the selected frozen cohort."""
-        try:
-            rings = cohort["rings"]
-        except (KeyError, TypeError) as exc:
-            raise BoundedCohortRejected(
-                "bounded search cohort is malformed") from exc
-        if type(rings) is not list:
-            raise BoundedCohortRejected(
-                "bounded search cohort ring order is malformed")
-
-        ring_runs = []
-        live_survivors = []
-        for ring in rings:
-            run, live = self.verify_ring_attempts(ring,
-                base_directory=base_directory, environment=environment,
-                proposer=proposer, verifier=verifier,
-                survivor_start=len(live_survivors) + 1)
-            ring_runs.append(run)
-            live_survivors.extend(live)
-        return ring_runs, live_survivors
-
     def verify_ring_attempts(self, ring, *, base_directory, environment,
             verifier, proposer=None, recorded_run=None, survivor_start=1):
         """Verify complete F/all dependent R returns, preserving every occurrence.
@@ -707,172 +615,6 @@ class BoundedCohortRunner:
         except (AttributeError, KeyError, IndexError, TypeError) as exc:
             raise BoundedCohortRejected("bounded ring F/R verification accounting is malformed") from exc
 
-    def _expected_topology(self, invocation_profile):
-        """Derive whole-campaign process/transport counts for both write and read."""
-        return {
-            "persistent_proposer_session_count": 1,
-            "persistent_verifier_session_count": 1,
-            "proposer_worker_process_started_count": 1,
-            "proposer_worker_restart_count": 0,
-            "proposer_worker_poison_count": 0,
-            "global_request_count": (
-                invocation_profile["primary_verification_invocation_count"] +
-                invocation_profile["braided_child_verification_invocation_count"]),
-            "fusion_request_count":
-                invocation_profile["primary_verification_invocation_count"],
-            "braiding_request_count":
-                invocation_profile["braided_child_verification_invocation_count"],
-            "verifier_worker_process_started_count": 1,
-            "verifier_worker_restart_count": 0,
-            "verifier_worker_poison_count": 0,
-            "primary_verification_batch_count": (
-                invocation_profile["primary_verification_invocation_count"] -
-                invocation_profile["primary_empty_verification_invocation_count"]),
-            "braided_child_verification_batch_count": (
-                invocation_profile["braided_child_verification_invocation_count"] -
-                invocation_profile[
-                    "braided_child_empty_verification_invocation_count"]),
-            **invocation_profile,
-        }
-
-    def _topology_observation(self, proposer_telemetry, verifier_telemetry, ring_runs):
-        """Require one persistent pair and exact invocation/transport accounting."""
-        invocation_profile = verification_invocation_profile(ring_runs)
-        try:
-            observation = {
-                "persistent_proposer_session_count": 1,
-                "persistent_verifier_session_count": 1,
-                "proposer_worker_process_started_count":
-                    proposer_telemetry["worker_process_started_count"],
-                "proposer_worker_restart_count":
-                    proposer_telemetry["worker_restart_count"],
-                "proposer_worker_poison_count":
-                    proposer_telemetry["worker_poison_count"],
-                "global_request_count": proposer_telemetry["request_count"],
-                "fusion_request_count": proposer_telemetry["fusion_request_count"],
-                "braiding_request_count":
-                    proposer_telemetry["braiding_request_count"],
-                "verifier_worker_process_started_count":
-                    verifier_telemetry["worker_process_started_count"],
-                "verifier_worker_restart_count":
-                    verifier_telemetry["worker_restart_count"],
-                "verifier_worker_poison_count":
-                    verifier_telemetry["worker_poison_count"],
-                "primary_verification_batch_count":
-                    verifier_telemetry["primary_batch_count"],
-                "braided_child_verification_batch_count":
-                    verifier_telemetry["braided_child_batch_count"],
-                **invocation_profile,
-            }
-        except (KeyError, TypeError) as exc:
-            raise BoundedCohortUnavailable(
-                "persistent campaign topology telemetry is incomplete") from exc
-        expected = self._expected_topology(invocation_profile)
-        if observation != expected:
-            raise BoundedCohortTopologyUnavailable({
-                "schema": (
-                    f"causal-discovery-bounded-rank{self.rank}-topology-mismatch@v1-"
-                    "diagnostic"),
-                "actual": observation,
-                "expected": expected,
-                "scientific_authority": False,
-                "verdict_authority": False,
-                "persistent_artifact_authority": False,
-            })
-        if self.rank == 2:
-            # The unchanged rank<=2 storage contract predates empty transports.
-            if (observation["primary_empty_verification_invocation_count"] or
-                    observation["braided_child_empty_verification_invocation_count"]):
-                raise BoundedCohortUnavailable("low-rank topology requires nonempty selected batches")
-            observation = {key: value for key, value in observation.items()
-                           if not key.endswith("_invocation_count")}
-        return observation
-
-    def _implementation_binding(self, repo: str = REPO) -> dict[str, Any]:
-        root = self._require_repository(repo)
-        files = (
-            "prototype/causal_discovery_bounded_multi_n_runner_core.py",
-            os.path.relpath(self.schema_path, root),
-            "prototype/category_l0_release.py",
-        )
-        if self.rank != 2:
-            files += (f"prototype/schemas/causal_discovery_bounded_rank{self.rank}_manifest_v1_candidate.schema.json",)
-        rows = []
-        for relative in files:
-            reference, raw = self._artifact_file_reference(
-                root, relative, "bounded-runner-implementation-source@v1")
-            rows.append({
-                "relative_path": relative,
-                "byte_count": len(raw),
-                "sha256": reference["sha256"],
-            })
-        return {
-            "profile": "causal-discovery-bounded-rank2-pilot@candidate-v1" if self.rank == 2 else (
-                f"causal-discovery-bounded-rank{self.rank}-runner@candidate-v1"),
-            "files": rows,
-            "complete_transitive_component_closure_claimed": False,
-        }
-
-    def _validity_id(self, body: dict[str, Any]) -> str:
-        return f"causal-discovery-bounded-rank{self.rank}-validity-sha256-" + _sha256(
-            f"autoTQFT\0bounded-rank{self.rank}-validity@v1\0".encode("ascii") + _canonical_bytes(body))
-
-    def _result_id(self, body: dict[str, Any]) -> str:
-        return f"causal-discovery-bounded-rank{self.rank}-result-sha256-" + _sha256(
-            f"autoTQFT\0bounded-rank{self.rank}-result@v1\0".encode("ascii") + _canonical_bytes(body))
-
-    def _validity_document(
-            self, cohort, session_binding, ring_runs, live_survivors, topology,
-            repo=REPO):
-        root = self._require_repository(repo)
-        body = {
-            "authority": self.validity_authority,
-            "implementation": self._implementation_binding(root),
-            "source_mode": "source_blind_discovery",
-            "cohort": _copy_exact(cohort),
-            "operational_scope": {
-                "operational_rank_cap_applied": False,
-                "operational_count_cap_applied": False,
-                "diagnostic_wall_time_stop_seconds": None,
-                "diagnostic_process_tree_memory_stop_bytes": None,
-                "worker_count": 1,
-                "time_for_space_substitution": False,
-            },
-            "proposer_session_binding": _copy_exact(session_binding),
-            "ring_runs": _copy_exact(ring_runs),
-            "survivor_locators": [
-                _copy_exact(row[0]) for row in live_survivors],
-            "all_proved_f_parents_opened": True,
-            "all_normal_return_batches_locally_verified_in_full": True,
-            "all_proved_r_occurrences_retained": True,
-            "identity_phase_started": False,
-            "execution_topology_observation": _copy_exact(topology),
-            "full_worker_telemetry_persisted": False,
-            "execution_topology_observation_persisted": True,
-            "telemetry_verdict_authority": False,
-            "persistent_artifact_emitted": True,
-            "standalone_durable_validity_authority": False,
-            **{field: False for field in _FALSE_AUTHORITIES},
-        }
-        return {
-            "schema": self.validity_schema,
-            "canonicalizer": "autotqft-exact-json@v1",
-            "digest_algorithm": "sha256",
-            "validity_freeze_id": self._validity_id(body),
-            "body": body,
-        }
-
-    def _reference_matches(self, reference, raw: bytes, label: str) -> None:
-        try:
-            expected = REFERENCE.build(
-                reference["artifact_id"], reference["artifact_schema"], raw,
-                media_type=reference["media_type"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(label + " reference is invalid") \
-                from exc
-        if expected != reference:
-            raise BoundedCohortRejected(label + " bytes changed")
-
     def _survivor_locator(self,
             ring, parent_ordinal, braiding_ordinal, child_ordinal,
             parent_row, child_row, survivor_ordinal):
@@ -929,7 +671,10 @@ class BoundedCohortRunner:
             children = []
             for row in run["braiding_attempts"]:
                 ordinal += 1
-                if row["request_ordinal"] != ordinal:
+                if (set(row) != {"request_ordinal", "parent_verification_ordinal",
+                                "parent_proposal_reference", "parent_receipt_id",
+                                "status", "attempt", "nonterminal_attempt"} or
+                        type(row["request_ordinal"]) is not int or row["request_ordinal"] != ordinal):
                     raise ValueError("ring request ordinals are not consecutive")
                 parent_ordinal = row["parent_verification_ordinal"]
                 if (row["status"] != "COMPLETED" or row["nonterminal_attempt"] is not None or
@@ -952,124 +697,6 @@ class BoundedCohortRunner:
             return fusion_rows, children, presentations
         except (KeyError, TypeError, ValueError) as exc:
             raise BoundedCohortRejected("ring F/R summaries or archive joins are invalid") from exc
-
-    def validate_validity_freeze(
-            self, document, *, result_root, repo=REPO, full_archive_reopen=True):
-        self._read_validity_freeze(document, result_root=result_root, repo=repo,
-                                   full_archive_reopen=full_archive_reopen)
-        return document
-
-    def _read_validity_freeze(
-            self, document, *, result_root, repo=REPO, full_archive_reopen=True):
-        """Check recorded provenance and complete archives, not today's code hashes.
-
-        This is a completed-evidence read, not attempt resume or fresh algebra.
-        Source metadata is content-bound provenance, not verifier authority.
-        """
-        root = self._require_repository(repo)
-        try:
-            self._schema_validator().validate(document)
-        except jsonschema.ValidationError as exc:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity schema rejected the document") from exc
-        if document.get("schema") != self.validity_schema:
-            raise BoundedCohortRejected(
-                f"document is not a rank-{self.rank} validity freeze")
-        body = document["body"]
-        paths = [row["relative_path"] for row in body["implementation"]["files"]]
-        if len(paths) != len(set(paths)) or any(
-                "\\" in name or PurePosixPath(name).is_absolute() or
-                PurePosixPath(name).as_posix() != name or
-                any(part in (".", "..") for part in name.split("/"))
-                for name in paths):
-            raise BoundedCohortRejected("recorded implementation paths are not canonical and unique")
-        if document["validity_freeze_id"] != self._validity_id(body):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity identity is stale")
-        cohort = self.load_cohort(root)
-        if body["cohort"] != cohort:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity changed its frozen cohort")
-        # Fixed nonclaims and operational scope belong to the closed schema.
-        # This owner checks complete cross-document/ring accounting below.
-        ring_runs = body["ring_runs"]
-        if [row["ring_id"] for row in ring_runs] != list(self.cohort_ids):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity omitted or reordered a ring")
-        ordinals = []
-        attempt_ids = []
-        terminal_locators = []
-        expected_survivors = []
-        survivor_presentations = []
-        base_directory = os.path.join(
-            os.path.realpath(result_root), ATTEMPT_DIRECTORY)
-        session_binding = body["proposer_session_binding"]
-        for ring, ring_run in zip(cohort["rings"], ring_runs):
-            _parents, children, presentations = self.validate_ring_run(ring, ring_run,
-                base_directory=base_directory, session_binding=session_binding,
-                full_archive_reopen=full_archive_reopen)
-            summaries = [ring_run["fusion_attempt"],
-                         *(row["attempt"] for row in ring_run["braiding_attempts"])]
-            attempt_ids.extend(summary["attempt_id"] for summary in summaries)
-            terminal_locators.extend((summary["attempt_id"], summary["terminal_manifest_id"])
-                                     for summary in summaries)
-            ordinals.append(ring_run["fusion_request_ordinal"])
-            for braiding_ordinal, (row, (parent, child_rows)) in enumerate(
-                    zip(ring_run["braiding_attempts"], children), 1):
-                ordinals.append(row["request_ordinal"])
-                for child_ordinal, child in enumerate(child_rows, 1):
-                    if child["receipt"]["body"]["outcome"] == "PROVED":
-                        expected_survivors.append(self._survivor_locator(
-                            ring, row["parent_verification_ordinal"],
-                            braiding_ordinal, child_ordinal, parent, child,
-                            len(expected_survivors) + 1))
-                        if full_archive_reopen:
-                            survivor_presentations.append((
-                                presentations[parent["proposal_reference"]["artifact_id"]],
-                                presentations[child["proposal_reference"]["artifact_id"]]))
-        if ordinals != list(range(1, len(ordinals) + 1)):
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} request ordinals are not one global sequence")
-        if (
-                len(attempt_ids) != len(set(attempt_ids)) or
-                len(terminal_locators) != len(set(terminal_locators))):
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} validity repeats an attempt locator")
-        if full_archive_reopen:
-            expected_entries = {
-                "attempt-" + _sha256(attempt_id.encode("ascii"))
-                for attempt_id in attempt_ids
-            }
-            try:
-                actual_entries = set(os.listdir(base_directory))
-            except OSError as exc:
-                raise BoundedCohortRejected(
-                    f"rank-{self.rank} attempt directory is unavailable") from exc
-            if actual_entries != expected_entries or any(
-                    not os.path.isdir(os.path.join(base_directory, entry)) or
-                    os.path.islink(os.path.join(base_directory, entry))
-                    for entry in actual_entries):
-                raise BoundedCohortRejected(
-                    f"rank-{self.rank} attempt archive omitted or added roots")
-        if body["survivor_locators"] != expected_survivors:
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} validity omitted or reordered a proved R occurrence")
-        expected_topology = self._expected_topology(verification_invocation_profile(ring_runs))
-        if self.rank == 2:
-            expected_topology = {key: value for key, value in expected_topology.items()
-                                 if not key.endswith("_invocation_count")}
-            expected_topology["primary_verification_batch_count"] = len(ring_runs)
-            expected_topology["braided_child_verification_batch_count"] = sum(
-                len(run["braiding_attempts"]) for run in ring_runs)
-        if body["execution_topology_observation"] != expected_topology:
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} persisted topology is inconsistent")
-        return survivor_presentations
-
-    def _validity_reference(self, document):
-        raw = _canonical_bytes(document)
-        return REFERENCE.build(
-            document["validity_freeze_id"], self.validity_schema, raw)
 
     def _validate_identity_document(self, document, fusion_raw, braided_raw):
         """Replay the complete Python exact identity validator, but not Julia SP2."""
@@ -1164,213 +791,6 @@ class BoundedCohortRunner:
                 frozen_validity["body"]["ring_runs"])
         return identities
 
-    def _result_document(self, validity, identities, repo=REPO):
-        root = self._require_repository(repo)
-        locators = validity["body"]["survivor_locators"]
-        if len(identities) != len(locators):
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} identity count differs from survivor occurrence count")
-        occurrences = [
-            {
-                "survivor_locator": _copy_exact(locator),
-                "survivor_identity_result": _copy_exact(identity),
-                "own_canon_status": "PENDING_NOT_EVALUATED",
-            }
-            for locator, identity in zip(locators, identities)
-        ]
-        body = {
-            "authority": self.result_authority,
-            "implementation": self._implementation_binding(root),
-            "validity_freeze": self._validity_reference(validity),
-            "outcome": (
-                "EXACT_IDENTITY_OCCURRENCES_ESTABLISHED" if occurrences else
-                "NO_PROVED_R_OCCURRENCE_RETAINED"),
-            "identity_occurrences": occurrences,
-            "identity_kernel_execution_count": len(occurrences),
-            "all_exact_valid_identity_occurrences_retained": True,
-            "first_positive_short_circuit_used": False,
-            "local_category_algebra_recomputed_post_freeze": False,
-            "persisted_validator_replays_python_identity_validation": True,
-            "persisted_validator_reruns_sp2_kernel": False,
-            "own_canon": {
-                "status": "PENDING_NOT_EVALUATED",
-                "lookup_performed": False,
-                "match_count": None,
-                "empty_lookup_interpreted_as_new_identity": False,
-            },
-            "external_databases": [
-                {"database_id": database_id, "status": "NOT_EVALUATED"}
-                for database_id in EXTERNAL_DATABASE_IDS
-            ],
-            "persistent_artifact_emitted": True,
-            "standalone_durable_identity_authority": False,
-            **{field: False for field in _FALSE_AUTHORITIES},
-        }
-        return {
-            "schema": self.result_schema,
-            "canonicalizer": "autotqft-exact-json@v1",
-            "digest_algorithm": "sha256",
-            "result_id": self._result_id(body),
-            "body": body,
-        }
-
-    def _load_exact(self, path, label):
-        if os.path.islink(path) or not os.path.isfile(path):
-            raise BoundedCohortRejected(
-                label + " is not a real regular file")
-        try:
-            with open(path, "rb") as handle:
-                raw = handle.read()
-            document = CI.loads_exact_json(raw.decode("utf-8"))
-        except (OSError, UnicodeDecodeError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(label + " could not be reopened") from exc
-        if _canonical_bytes(document) != raw:
-            raise BoundedCohortRejected(label + " is not canonical exact JSON")
-        return document, raw
-
-    def _validate_result_schema(self, document):
-        try:
-            self._schema_validator().validate(document)
-        except jsonschema.ValidationError as exc:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result schema rejected the document") from exc
-        if document.get("schema") != self.result_schema:
-            raise BoundedCohortRejected(
-                f"document is not a bounded rank-{self.rank} result")
-
-    def _validate_result_envelope(self, document, validity, validity_raw, repo):
-        self._require_repository(repo)
-        body = document["body"]
-        self._reference_matches(
-            body["validity_freeze"], validity_raw,
-            f"bounded rank-{self.rank} validity freeze")
-        if (
-                body["validity_freeze"] != self._validity_reference(validity) or
-                document["result_id"] != self._result_id(body) or
-                body["implementation"] != validity["body"]["implementation"]):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result changed its exact validity binding")
-        locators = validity["body"]["survivor_locators"]
-        if [row["survivor_locator"]
-                for row in body["identity_occurrences"]] != locators:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result omitted or reordered an occurrence")
-        expected_outcome = (
-            "EXACT_IDENTITY_OCCURRENCES_ESTABLISHED" if locators else
-            "NO_PROVED_R_OCCURRENCE_RETAINED")
-        if (
-                body["identity_kernel_execution_count"] != len(locators) or
-                body["outcome"] != expected_outcome):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result changed its complete occurrence outcome")
-        expected_own_canon = {
-            "status": "PENDING_NOT_EVALUATED",
-            "lookup_performed": False,
-            "match_count": None,
-            "empty_lookup_interpreted_as_new_identity": False,
-        }
-        if (
-                body["own_canon"] != expected_own_canon or
-                any(row["own_canon_status"] != "PENDING_NOT_EVALUATED"
-                    for row in body["identity_occurrences"]) or
-                body["external_databases"] != [
-                    {"database_id": database_id, "status": "NOT_EVALUATED"}
-                    for database_id in EXTERNAL_DATABASE_IDS]):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result invented reference or novelty status")
-        return body
-
-    def _validate_result_identity_joins(self, body, validity, presentations):
-        if len(presentations) != len(body["identity_occurrences"]):
-            raise BoundedCohortRejected("identity inputs lost a complete occurrence")
-        for row, (fusion_raw, braided_raw) in zip(body["identity_occurrences"], presentations):
-            self._identity_archive_join(
-                row["survivor_identity_result"], row["survivor_locator"],
-                validity["body"]["cohort"], validity["body"]["ring_runs"])
-            self._validate_identity_document(row["survivor_identity_result"], fusion_raw, braided_raw)
-
-    def validate_result(self, document, *, result_root, repo=REPO):
-        """Reopen archives and Python identity evidence; never C4/C5/Julia SP2."""
-        root = self._require_repository(repo)
-        self._validate_result_schema(document)
-        validity, validity_raw = self._load_exact(
-            os.path.join(os.path.realpath(result_root), self.validity_file),
-            f"bounded rank-{self.rank} validity freeze")
-        body = self._validate_result_envelope(
-            document, validity, validity_raw, root)
-        presentations = self._read_validity_freeze(
-            validity, result_root=result_root, repo=root,
-            full_archive_reopen=True)
-        self._validate_result_identity_joins(body, validity, presentations)
-        return document
-
-    def scientific_projection(self, document, validity):
-        """Project every ordered occurrence, without validating or reminting it.
-
-        The full scientific validity content replaces its implementation-bound
-        artifact reference in this view. This is not a validity, coverage,
-        equivalence, novelty or release assertion.
-        """
-        self._require_repository(REPO)
-        try:
-            body, validity_body = document["body"], validity["body"]
-            occurrences = []
-            for row in body["identity_occurrences"]:
-                identity = row["survivor_identity_result"]["body"]
-                occurrences.append({
-                    "survivor_locator": row["survivor_locator"],
-                    **{key: identity[key] for key in (
-                        "fusion_archive_binding", "braided_archive_binding",
-                        "fusion_semantic_parent", "semantic_subject",
-                        "equivalence_ruleset")},
-                })
-            return _copy_exact({
-                "validity": {key: validity_body[key] for key in (
-                    "source_mode", "cohort", "operational_scope", "ring_runs",
-                    "survivor_locators", "all_proved_f_parents_opened",
-                    "all_normal_return_batches_locally_verified_in_full",
-                    "all_proved_r_occurrences_retained", "identity_phase_started",
-                    "execution_topology_observation")},
-                "outcome": body["outcome"],
-                "identity_occurrence_count": body["identity_kernel_execution_count"],
-                "identity_occurrences": occurrences,
-                **{key: body[key] for key in (
-                    "all_exact_valid_identity_occurrences_retained",
-                    "first_positive_short_circuit_used",
-                    "local_category_algebra_recomputed_post_freeze")},
-            })
-        except (KeyError, TypeError) as exc:
-            raise BoundedCohortRejected(
-                "bounded discovery result lacks its scientific projection") from exc
-
-    def _write_new(self, path, document):
-        try:
-            with open(path, "xb") as handle:
-                handle.write(_canonical_bytes(document))
-        except OSError as exc:
-            raise BoundedCohortUnavailable(
-                "bounded-rank2 pilot result could not be written") from exc
-
-    def _guard_output(self, output_dir, repo):
-        root = self._require_repository(repo)
-        if not isinstance(output_dir, str) or not output_dir:
-            raise BoundedCohortRejected("bounded search output is absent")
-        try:
-            direct, resolved = EVIDENCE_FILES.resolve_output_path(
-                output_dir, root, "bounded search output")
-        except ValueError as exc:
-            raise BoundedCohortRejected(str(exc)) from exc
-        if os.path.lexists(output_dir) and direct != resolved:
-            raise BoundedCohortRejected("bounded search output is a symlink")
-        os.makedirs(resolved, exist_ok=True)
-        for name in (self.validity_file, self.result_file, ATTEMPT_DIRECTORY,
-                     "causal_discovery_braided_positive_result.json",
-                     "verified_braided_positive_spec.json"):
-            if os.path.lexists(os.path.join(resolved, name)):
-                raise BoundedCohortRejected(
-                    f"bounded rank-{self.rank} output already exists")
-        return resolved
-
     def _close_sessions(self, verifier, proposer):
         first_error = None
         for session in (verifier, proposer):
@@ -1385,107 +805,355 @@ class BoundedCohortRunner:
                     first_error = exc
         return first_error
 
-    def run(self, *, output_dir, repo=REPO, environment=None):
-        """Run the complete selected frozen cohort."""
-        self._require_configuration()
+    def _read_ring(self, path, plan, ring, complete=None):
+        """Read one complete producer unit; neither solve nor reverify it."""
+        complete = _read_document(path / RING_FILE) if complete is None else complete
+        if (set(complete) != {"schema", "plan", "proposer_session_binding", "run", "attempt_files"}
+                or complete["schema"] != RING_SCHEMA or complete["plan"] != _reference(plan)
+                or path.is_symlink() or not path.is_dir()):
+            raise BoundedCohortRejected("complete ring has a different plan or shape")
+        REFERENCE.validate(complete["proposer_session_binding"])
+        run = complete["run"]
+        if (set(run) != {"cohort_ordinal", "ring_id", "fusion_request_ordinal",
+                         "fusion_attempt", "braiding_attempts"}
+                or type(run["cohort_ordinal"]) is not int
+                or type(run["fusion_request_ordinal"]) is not int
+                or run["fusion_request_ordinal"] < 1):
+            raise BoundedCohortRejected("complete ring has malformed invocation ordinals")
+        base = path / ATTEMPT_DIRECTORY
+        if _inventory_tree(base) != complete["attempt_files"]:
+            raise BoundedCohortRejected("complete ring bytes changed")
+        summaries = [run["fusion_attempt"], *(r["attempt"] for r in run["braiding_attempts"])]
+        names = {"attempt-" + _sha256(s["attempt_id"].encode("ascii")) for s in summaries}
+        if len(names) != len(summaries) or set(os.listdir(base)) != names:
+            raise BoundedCohortRejected("complete ring omitted, repeated or added an attempt")
+        parents, children, presentations = self.validate_ring_run(ring, run,
+            base_directory=os.fspath(base), session_binding=complete["proposer_session_binding"])
+        return complete, children, presentations
+
+    def _scan_prior(self, prior, plan):
+        if prior is None:
+            return {}
+        if (prior.is_symlink() or not prior.is_dir() or
+                os.path.lexists(prior / RESULT_FILE) or
+                _canonical_bytes(_read_document(prior / PLAN_FILE)) != _canonical_bytes(plan)):
+            raise BoundedCohortRejected("resume requires an unfinished identical cohort and implementation")
+        if _entries(prior) != {PLAN_FILE, "rings"}:
+            raise BoundedCohortRejected("prior run contains unknown or final output")
+        root = prior / "rings"
+        if root.is_symlink() or not root.is_dir() or not _entries(root) <= set(self.cohort_ids):
+            raise BoundedCohortRejected("prior ring selection changed")
+        reusable = {}
+        for ring in plan["cohort"]["rings"]:
+            path = root / ring["ring_id"]
+            if path.is_symlink():
+                raise BoundedCohortRejected("prior ring may not be a symlink")
+            if not os.path.lexists(path / RING_FILE):
+                continue  # Incomplete producer work is never imported.
+            complete, _children, _raws = self._read_ring(path, plan, ring)
+            reusable[ring["ring_id"]] = (path, complete)
+        return reusable
+
+    def _recorded_survivors(self, ring, complete, children, raws, start):
+        rows = []
+        for ordinal, (braiding, (parent, child_rows)) in enumerate(
+                zip(complete["run"]["braiding_attempts"], children), 1):
+            for child_ordinal, child in enumerate(child_rows, 1):
+                if child["receipt"]["body"]["outcome"] != "PROVED":
+                    continue
+                locator = self._survivor_locator(ring,
+                    braiding["parent_verification_ordinal"], ordinal, child_ordinal,
+                    parent, child, start + len(rows))
+                rows.append((locator, raws[parent["proposal_reference"]["artifact_id"]],
+                             raws[child["proposal_reference"]["artifact_id"]]))
+        return rows
+
+    def _result_document(self, plan, completes, locators, identities):
+        if len(locators) != len(identities):
+            raise BoundedCohortRejected("identity batch changed the complete survivor denominator")
+        return {
+            "schema": RESULT_SCHEMA,
+            "plan": _reference(plan),
+            "ring_completions": [_reference(row) for row in completes],
+            "identity_occurrences": [{"survivor_locator": locator,
+                "survivor_identity_result": identity} for locator, identity in zip(locators, identities)],
+            "verification_invocations": verification_invocation_profile([r["run"] for r in completes]),
+            "outcome": ("EXACT_IDENTITY_OCCURRENCES_ESTABLISHED" if locators else
+                        "NO_PROVED_R_OCCURRENCE_RETAINED"),
+            "own_canon_status": "PENDING_NOT_EVALUATED",
+            "external_comparison_status": "NOT_EVALUATED",
+            **{field: False for field in _FALSE_AUTHORITIES},
+        }
+
+    def validate_result(self, document, *, result_root, repo=REPO):
+        """Read completed evidence without source equality, a solver or a verifier."""
+        self._require_repository(repo)
+        root = Path(result_root)
+        plan = _read_document(root / PLAN_FILE)
+        if (set(plan) != {"schema", "cohort", "resume_bindings"} or
+                plan["schema"] != PLAN_SCHEMA or
+                _canonical_bytes(plan["cohort"]) != _canonical_bytes(self.load_cohort(repo)) or
+                type(plan["resume_bindings"]) is not dict or
+                root.is_symlink() or (root / "rings").is_symlink() or
+                _entries(root) != {PLAN_FILE, "rings", RESULT_FILE} or
+                _entries(root / "rings") != set(self.cohort_ids)):
+            raise BoundedCohortRejected("completed result changed its input denominator or layout")
+        completes, survivors = [], []
+        for ring in plan["cohort"]["rings"]:
+            complete, children, raws = self._read_ring(root / "rings" / ring["ring_id"], plan, ring)
+            completes.append(complete)
+            survivors.extend(self._recorded_survivors(
+                ring, complete, children, raws, len(survivors) + 1))
+        identities = [row["survivor_identity_result"] for row in document["identity_occurrences"]]
+        expected = self._result_document(plan, completes, [r[0] for r in survivors], identities)
+        if (_canonical_bytes(document) != _canonical_bytes(expected) or
+                _read_document(root / RESULT_FILE) != document):
+            raise BoundedCohortRejected("completed result changed full accounting or authority")
+        for (locator, fusion_raw, braided_raw), identity in zip(survivors, identities):
+            self._identity_archive_join(identity, locator, plan["cohort"], [r["run"] for r in completes])
+            self._validate_identity_document(identity, fusion_raw, braided_raw)
+        return document
+
+    def run(self, *, output_dir, prior_dir=None, repo=REPO, environment=None):
+        """Complete the selected cohort; reuse only closed same-plan producer rings."""
         root = self._require_repository(repo)
-        clean_environment = self._source_blind_environment(environment)
-        self._require_julia_project(clean_environment, root)
-        output_dir = self._guard_output(output_dir, root)
-        cohort = self.load_cohort(root)
-        base_directory = os.path.join(output_dir, ATTEMPT_DIRECTORY)
-        proposer = None
-        verifier = None
+        if vars(self) != vars(BoundedCohort(self.rank)):
+            raise BoundedCohortRejected("bounded cohort configuration changed")
+        clean = self._source_blind_environment(environment)
+        self._require_julia_project(clean, root)
+        output, prior = Path(output_dir).absolute(), None if prior_dir is None else Path(prior_dir).absolute()
+        _guard_paths(output, prior, root, clean)
+        plan = {"schema": PLAN_SCHEMA, "cohort": self.load_cohort(root),
+                "resume_bindings": _resume_bindings(root, clean)}
+        reusable = self._scan_prior(prior, plan)
+        output.mkdir()  # A current result or previous attempt is never overwritten.
+        EVIDENCE_FILES.fsync_directory(output.parent)
+        (output / "rings").mkdir()
+        _publish_document(output / PLAN_FILE, plan)
+        proposer = verifier = None
+        completes, live = [], []
         try:
-            cohort_digest = _sha256(_canonical_bytes(cohort))[:24]
-            proposer = PROPOSAL_ADAPTER.CausalProposalCampaignSession(
-                session_nonce=("bounded-rank2-pilot-" if self.rank == 2 else
-                    f"bounded-rank{self.rank}-runner-") + cohort_digest,
-                environment=clean_environment)
-            session_binding = self._session_binding(proposer)
-            verifier = LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
-                environment=clean_environment)
-            ring_runs, live_survivors = self._search_phase(
-                cohort, base_directory=base_directory,
-                environment=clean_environment, proposer=proposer,
-                verifier=verifier)
-            topology = self._topology_observation(
-                proposer.telemetry, verifier.telemetry, ring_runs)
-        except (PROPOSAL_ADAPTER.CausalProposalCampaignUnavailable,
-                LOCAL_CAMPAIGN.LocalVerificationCampaignUnavailable,
-                OSError) as exc:
-            raise BoundedCohortUnavailable(
-                f"rank-{self.rank} persistent campaign is unavailable") from exc
-        except (ATTEMPT.CausalCategoryAttemptRejected,
-                PROPOSAL_ADAPTER.CausalProposalCampaignRejected,
-                LOCAL_CAMPAIGN.LocalVerificationCampaignRejected) as exc:
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} exact proposal/archive pipeline rejected") from exc
+            verifier = LOCAL_CAMPAIGN.LocalVerificationCampaignSession(environment=clean)
+            for ring in plan["cohort"]["rings"]:
+                ring_id = ring["ring_id"]
+                path = output / "rings" / ring_id
+                path.mkdir()
+                EVIDENCE_FILES.fsync_directory(path.parent)
+                base = path / ATTEMPT_DIRECTORY
+                print(f"bounded rank={self.rank} ring={ring_id} state=" +
+                      ("REVERIFY_COMPLETE_RING" if ring_id in reusable else "COMPUTE"),
+                      file=sys.stderr, flush=True)
+                if ring_id in reusable:
+                    previous, complete = reusable[ring_id]
+                    _copy_inventory(previous / ATTEMPT_DIRECTORY, base, complete["attempt_files"])
+                    run, survivors = self.verify_ring_attempts(ring,
+                        base_directory=os.fspath(base), environment=clean, verifier=verifier,
+                        recorded_run=complete["run"], survivor_start=len(live) + 1)
+                else:
+                    if proposer is None:
+                        proposer = PROPOSAL_ADAPTER.CausalProposalCampaignSession(
+                            session_nonce="bounded-cohort-" + uuid.uuid4().hex, environment=clean)
+                    run, survivors = self.verify_ring_attempts(ring,
+                        base_directory=os.fspath(base), environment=clean, proposer=proposer,
+                        verifier=verifier, survivor_start=len(live) + 1)
+                    complete = {"schema": RING_SCHEMA, "plan": _reference(plan),
+                        "proposer_session_binding": self._session_binding(proposer),
+                        "run": run, "attempt_files": _inventory_tree(base)}
+                self._read_ring(path, plan, ring, complete=complete)
+                _publish_document(path / RING_FILE, complete)
+                completes.append(complete)
+                live.extend(survivors)
+                print(f"bounded rank={self.rank} ring={ring_id} state=COMPLETE "
+                      f"F={len(run['fusion_attempt']['proposal_ids'])} "
+                      f"R_batches={len(run['braiding_attempts'])} "
+                      f"positive_NFR={len(survivors)}", file=sys.stderr, flush=True)
         finally:
             active_error = sys.exc_info()[0] is not None
             close_error = self._close_sessions(verifier, proposer)
             if close_error is not None and not active_error:
-                raise BoundedCohortUnavailable(
-                    f"rank-{self.rank} persistent campaign did not close cleanly") \
-                    from close_error
+                raise BoundedCohortUnavailable("bounded persistent worker failed to close") from close_error
+        frozen = {"body": {"cohort": plan["cohort"], "ring_runs": [r["run"] for r in completes],
+                           "survivor_locators": [r[0] for r in live]}}
+        identities = self._identity_phase(frozen, live, environment=clean)
+        result = self._result_document(plan, completes, [r[0] for r in live], identities)
+        _publish_document(output / RESULT_FILE, result)
+        return result
 
-        validity = self._validity_document(
-            cohort, session_binding, ring_runs, live_survivors, topology, root)
-        validity_path = os.path.join(output_dir, self.validity_file)
-        self._write_new(validity_path, validity)
-        frozen_validity, frozen_raw = self._load_exact(
-            validity_path, f"bounded rank-{self.rank} validity freeze")
-        if (
-                frozen_raw != _canonical_bytes(validity) or
-                frozen_validity != validity):
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} validity changed at persistence")
-        presentations = self._read_validity_freeze(
-            frozen_validity, result_root=output_dir, repo=root,
-            full_archive_reopen=True)
 
-        identities = self._identity_phase(
-            frozen_validity, live_survivors, environment=clean_environment)
-        result = self._result_document(frozen_validity, identities, root)
-        result_path = os.path.join(output_dir, self.result_file)
-        self._write_new(result_path, result)
-        reopened_result, result_raw = self._load_exact(
-            result_path, f"bounded rank-{self.rank} result")
-        if result_raw != _canonical_bytes(result) or reopened_result != result:
-            raise BoundedCohortRejected(
-                f"rank-{self.rank} result changed at persistence")
-        # The full validity archive was checked before identity. Check the
-        # newly persisted result against those same bytes, without a second
-        # validation mode or a private capability token.
-        self._validate_result_schema(reopened_result)
-        body = self._validate_result_envelope(
-            reopened_result, frozen_validity, frozen_raw, root)
-        self._validate_result_identity_joins(body, frozen_validity, presentations)
-        return reopened_result
+def _reference(document):
+    raw = CI.canonical_bytes(document)
+    return REFERENCE.build("bounded-scalar-sha256-" + _sha256(raw), document["schema"], raw)
+
+
+def _read_document(path):
+    return CI.loads_canonical_document(EVIDENCE_FILES.read_regular(path), "bounded cohort record")
+
+
+def _publish_document(path, document):
+    """One complete marker, atomically visible only after all its bytes are durable."""
+    raw = CI.canonical_bytes(document)
+    descriptor, staged = tempfile.mkstemp(prefix=".pending-", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(staged, path)  # No overwrite, including another completed run.
+        EVIDENCE_FILES.fsync_directory(path.parent)
+    finally:
+        os.unlink(staged)
+
+
+def _entries(path):
+    # A killed atomic marker write may leave its uncommitted staging file.
+    return {name for name in os.listdir(path) if not name.startswith(".pending-")}
+
+
+def _guard_paths(output, prior, repo, environment):
+    paths = [Path(repo).resolve()]
+    if environment.get("JULIA_DEPOT_PATH"):
+        depots = environment["JULIA_DEPOT_PATH"].split(os.pathsep)
+        if len(depots) != 1 or not depots[0]:
+            raise BoundedCohortRejected("bounded execution requires one configured Julia depot")
+        paths.append(Path(depots[0]).resolve(strict=True))
+    if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
+        raise BoundedCohortRejected("output must be a fresh external path without symlinks")
+    paths.append(output)
+    if prior is not None:
+        if prior.resolve(strict=True) != prior or not prior.is_dir():
+            raise BoundedCohortRejected("prior output is not a real directory")
+        paths.append(prior)
+    for index, first in enumerate(paths):
+        if any(first.is_relative_to(second) or second.is_relative_to(first)
+               for second in paths[index + 1:]):
+            raise BoundedCohortRejected("source, depot, prior and output must be disjoint")
+
+
+def _inventory_tree(root: Path) -> list[dict[str, Any]]:
+    try:
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("attempt tree is not a real directory")
+        rows = []
+        for current, directories, files in os.walk(root, followlinks=False):
+            current_path = Path(current)
+            # Operational progress and worker-exit observations are retained
+            # in the prior site for diagnosis, but they never enter a reusable
+            # producer closure, its identity, or its imported bytes.
+            directories[:] = sorted(
+                name for name in directories if name != "operational")
+            for name in directories:
+                path = current_path / name
+                if path.is_symlink() or not path.is_dir():
+                    raise ValueError("attempt tree contains a linked directory")
+            for name in files:
+                path = current_path / name
+                metadata = os.lstat(path)
+                if not stat.S_ISREG(metadata.st_mode):
+                    raise ValueError("attempt tree contains a non-regular file")
+                raw = path.read_bytes()
+                relative = path.relative_to(root).as_posix()
+                if relative.startswith("../") or relative.startswith("/"):
+                    raise ValueError("attempt file escaped its denominator")
+                rows.append({
+                    "relative_path": relative,
+                    "byte_count": len(raw),
+                    "sha256": _sha256(raw),
+                })
+        rows.sort(key=lambda row: row["relative_path"])
+        if not rows or len({row["relative_path"] for row in rows}) != len(rows):
+            raise ValueError("attempt tree is empty or repeated")
+        return rows
+    except (OSError, ValueError) as exc:
+        raise BoundedCohortRejected(
+            "bounded ring attempt inventory is malformed") from exc
+
+
+def _read_bound_file(path: Path, expected: dict[str, Any]) -> bytes:
+    try:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as handle:
+            raw = handle.read()
+    except OSError as exc:
+        raise BoundedCohortRejected(
+            "bound attempt file could not be read") from exc
+    if (len(raw) != expected["byte_count"] or
+            _sha256(raw) != expected["sha256"]):
+        raise BoundedCohortRejected(
+            "bound attempt file changed during import")
+    return raw
+
+
+def _copy_inventory(source: Path, destination: Path, inventory) -> None:
+    try:
+        destination.mkdir(parents=True, exist_ok=True)
+        for row in inventory:
+            relative = row["relative_path"]
+            if (not isinstance(relative, str) or not relative or
+                    relative.startswith("/") or ".." in Path(relative).parts):
+                raise ValueError("unsafe attempt inventory path")
+            source_path = source / relative
+            destination_path = destination / relative
+            destination_path.parent.mkdir(parents=True, exist_ok=True)
+            raw = _read_bound_file(source_path, row)
+            EVIDENCE_FILES.write_bytes_new(os.fspath(destination_path), raw)
+        for current, _directories, _files in os.walk(
+                destination, topdown=False, followlinks=False):
+            EVIDENCE_FILES.fsync_directory(current)
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise BoundedCohortUnavailable(
+            "complete bounded ring could not be imported content-bound") from exc
+    if _inventory_tree(destination) != list(inventory):
+        raise BoundedCohortRejected(
+            "imported bounded ring attempt inventory changed")
+
+
+def _resume_bindings(repo, environment):
+    """Conservative producer-reuse boundary, never a completed-result read gate."""
+    _sources, proposer_rows, proposer_digest = PROPOSAL_ADAPTER.snapshot_proposer_sources()
+    (_implementation, _raw, implementation, components,
+     _verifier_sources) = LOCAL_CAMPAIGN.snapshot_implementation()
+    observed = RUNTIME.observe(environment, observation_context="first_positive_solver_process",
+                               operational_timeout_seconds=None, repo=repo)
+    runtimes = [RUNTIME.bind_observation(observed["body"], context) for context in (
+        "first_positive_solver_process", LOCAL_CAMPAIGN.PRIMARY_CONTEXT, LOCAL_CAMPAIGN.CHILD_CONTEXT)]
+    # These are the current control/archive owners in addition to the native
+    # proposer and verifier component closures. No repository commit or tests,
+    # unrelated documentation, branch name or clean-tree condition is involved.
+    relatives = (_MODULE_RELATIVE, "prototype/category_l0_release.py",
+        "prototype/solver_verifier_causal_category_attempt.py",
+        "prototype/autotqft/completion/contract.py",
+        "prototype/autotqft/evidence/scalar_batch.py",
+        "prototype/closed_artifact_closure.py")
+    controls = []
+    for relative in relatives:
+        raw = Path(repo, relative).read_bytes()
+        controls.append([relative, len(raw), _sha256(raw)])
+    return {"proposer_snapshot": proposer_digest, "proposer_components": proposer_rows,
+            "verifier_implementation": implementation, "verifier_components": list(components),
+            "runtime_contracts": [REFERENCE.build(row["attestation_id"], RUNTIME.SCHEMA,
+                _canonical_bytes(row)) for row in runtimes], "control_sources": controls}
+
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="run or validate one frozen bounded cohort")
+    parser = argparse.ArgumentParser(description="complete or read one frozen bounded cohort")
     parser.add_argument("--rank", required=True, type=int, choices=(2, 3, 4))
     commands = parser.add_subparsers(dest="command", required=True)
     run_parser = commands.add_parser("run")
     run_parser.add_argument("--output-dir", required=True)
-    run_parser.add_argument("--repo", default=REPO)
-    validate_parser = commands.add_parser("validate")
-    validate_parser.add_argument("result")
-    validate_parser.add_argument("--repo", default=REPO)
-    arguments = parser.parse_args(argv)
-    runner = BoundedCohortRunner(arguments.rank)
-    runner._require_configuration()
-    root = runner._require_repository(arguments.repo)
-    if arguments.command == "run":
-        document = runner.run(output_dir=arguments.output_dir, repo=root)
+    run_parser.add_argument("--prior-dir")
+    reader = commands.add_parser("validate")
+    reader.add_argument("result")
+    args = parser.parse_args(argv)
+    cohort = BoundedCohort(args.rank)
+    if args.command == "run":
+        result = cohort.run(output_dir=args.output_dir, prior_dir=args.prior_dir)
     else:
-        path = os.path.realpath(arguments.result)
-        document, _raw = runner._load_exact(path, "bounded cohort result")
-        runner.validate_result(document, result_root=os.path.dirname(path), repo=root)
-    print("bounded rank-%s runner: %s (%s)" % (
-        runner.rank, document["result_id"], document["body"]["outcome"]))
+        path = Path(args.result).absolute()
+        result = cohort.validate_result(_read_document(path), result_root=path.parent)
+    print(f"bounded rank={args.rank} outcome={result['outcome']} "
+          f"positive_NFR={len(result['identity_occurrences'])}")
     return 0
 
 

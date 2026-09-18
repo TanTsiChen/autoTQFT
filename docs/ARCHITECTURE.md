@@ -825,19 +825,26 @@ identity share this check; standalone child verification without a completion
 request retains its explicitly supplied parent. No parent algebra is replayed.
 The remaining claim-scoped enumeration consumer comprises the causal category
 attempt, `evidence.scalar_batch` and
-`causal_discovery_bounded_multi_n_runner_core.BoundedCohortRunner`. It preserves
+`search.bounded_scalar.BoundedCohort`. It preserves
 intent, one complete batch/terminal, every returned origin, exact F-to-R
 causality and every eligible verifier call. Its declared low-rank/R4 cohorts
 and atomic occurrence-SP2 accounting are not general
-rank coverage. Whole-ring R4 recovery is an attempt boundary; completed-result
-reads are not resume operations. This consumer is still a P1-R contraction
-target, not a hidden second live framework.
+rank coverage. One workflow owns the existing three input selections, complete
+ring checkpoints, whole-cohort results and recorded reads. New rings reuse one
+persistent proposer/verifier pair; recovered complete producer rings are
+freshly verified in that verifier, before the single atomic occurrence-SP2
+batch. A plan, one atomic completion record per ring and one final result
+replace the separate cohort-v1 and rank-four-resume-v2 envelope graphs.
+Conservative resume checks selected producer/control bytes and runtime, not a
+clean detached Git commit or unrelated tests/documentation. Completed-result
+reads are not resume operations and never check equality with current source.
+Obsolete protocols use qualified producing revisions; completed DBs stay intact.
 The attempt reader checks every recorded receipt's structure, role, route and
 subject once per read, then joins all selections to the reopened complete
 archive. The cohort owns the complete F-to-R parent join and uses those checked
 rows without replaying the same receipt validation. Fresh and retained cohort
-paths derive process/transport accounting from one complete invocation count.
-Fixed nonclaim fields remain enforced by their closed schemas; strict compact
+paths preserve the same complete invocation and occurrence accounting.
+The result reader derives all fixed nonclaims and exact result fields; strict compact
 reference semantics, physical reads and cross-document joins remain separate.
 The complete read carries each surviving occurrence's original F/R bytes from
 that same archive opening into identity validation. Fresh and recorded identity

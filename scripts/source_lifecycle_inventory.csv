@@ -375,7 +375,6 @@ prototype/jl/scientific_scalar_braiding_empty_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_coverage_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_main_slice_fixture.jl,claim-scoped
-prototype/jl/scientific_scalar_quotient_candidate_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_quotient_driver.jl,claim-scoped
 prototype/jl/spine_identity_v2_test.jl,claim-scoped
 prototype/jl/src/A1WZW.jl,live-core

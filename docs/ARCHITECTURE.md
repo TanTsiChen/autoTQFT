@@ -772,6 +772,11 @@ Their native graph proposal and edge replay each have one owner in
 `GaugeClasses`; F and joint coordinates, character matrices and signatures
 remain distinct. Replay reconstructs its algebra and complete action set,
 never accepting the proposal graph as proof.
+The native scalar quotient driver has an explicit untrusted `propose` command
+and separate replay commands; Python invokes them independently. F and joint
+replay share complete member intake, preserving their different domains,
+coordinates, duplicate checks and progress events. Sharing transport does not
+reuse proposal state or replace any coverage or verification premise.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. `solver_verifier_solution_domain` reconstructs

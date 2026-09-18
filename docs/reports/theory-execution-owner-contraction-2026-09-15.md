@@ -4673,3 +4673,55 @@ A proposed shared native coordinate universe has unresolved module/cost
 tradeoffs and is not implemented. The next bounded contraction targets scalar
 quotient transport and full member intake, retaining distinct proposal and
 replay algorithms. No model/R4 restart, original-data or remote mutation occurs.
+
+## One native scalar quotient entry — 2026-09-18
+
+Frozen `2eed6e09`, based on `ec184f93`, is retained at
+`WORK/theory-quotient-transport-kuzoiEfr/source`. One native command entry now
+owns scalar quotient proposal transport and replay; the old proposal entry is
+removed. Proposal and replay retain separate algorithms and process calls.
+F and joint F/R replay share complete member intake while keeping their
+different coordinate domains, quantifiers, failure order, duplicate checks and
+progress events. The mathematical kernels and Python C8 premises are unchanged.
+
+Baseline `ac7a4ad4` and candidate agree on all four original rank-three
+families, separately for F and F/R: **eight complete cases, 16 N/F and 31
+N/F/R members**, **15 negative controls**, and **1,137,090 comparison bytes**.
+This includes complete proposal/replay outputs and progress fields other than
+elapsed time. Failed observation does not change scientific results. The full
+comparison takes **23.49 -> 19.64 s**, peak RSS
+**1,502,560,256 -> 1,454,620,672 bytes**; this single comparison is not a
+robust speedup result.
+
+Native progress and adverse controls pass in **28.61 s**. The actual ordinary
+and independent atlas consumer passes in **140.69 s**, including public
+proposal, coverage and both quotient routes. Original cohort reading passes
+in **21.85 s**, retaining all 16 projections /1,827,168 bytes and the complete
+original ten-ring R4 join. Its 266 low-rank files and 15,974 R4 files remain
+unchanged. G0/G1 passes in **318.00 s**, peak RSS **2,787,934,208 bytes**.
+`run.log` ends `COMPLETE_QUOTIENT_TRANSPORT_ALL_PASS`.
+
+A further **16 fresh CLI processes per revision** exercise every family's
+F/F-R proposal and replay. Their complete scientific outputs and sorted loaded
+package sets are identical. The whole checks take **121.26 -> 125.89 s**,
+peak RSS **1,408,237,568 -> 1,401,487,360 bytes**, so no end-to-end speedup is
+claimed. All measured stages have zero swaps. `cli.log` ends
+`COMPLETE_QUOTIENT_CLI_ALL_PASS`; selected source files match the frozen copy.
+Compute and the sole passive watcher are closed.
+
+An intermediate dependency probe failed on its own incorrect premise that
+the old proposal entry did not load Singular; it already did transitively.
+The unneeded conditional-loading sketch was withdrawn, not qualified as an
+improvement. Its clean inactive checkout was removed; its Git commit and
+failure log remain. The final fresh-process comparison checks actual complete
+package sets rather than imposing that false assumption. This harness failure
+was not a failed category proof.
+
+Self-review: **83 executable lines and one file removed**, leaving
+**540 /252,586** (173 live /68,929; 366 claim-scoped /183,540; historical /117).
+Current status prose is also compacted without counting it as source
+contraction. Whole P1-R remains far above its physical ceiling, and these
+small owner cuts are not an adequate substitute for the next whole-consumer
+review. P1-A usefulness, five receiving-owner acceptances, broader enumeration
+and external coverage remain open. No new model/R4 job, original-data rewrite,
+new current-code lock or remote operation is introduced.

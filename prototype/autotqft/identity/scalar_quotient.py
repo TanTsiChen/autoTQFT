@@ -1374,7 +1374,7 @@ def execute_scalar_braiding_global_quotient(
 # quotient executors still verify every claimed relation; persistence uses the
 # ordinary closed-artifact archive, not a second proposal-handle protocol.
 _QUOTIENT_DRIVER = os.path.join(
-    _REPO, "prototype", "jl", "scientific_scalar_quotient_candidate_driver.jl")
+    _REPO, "prototype", "jl", "scientific_scalar_quotient_driver.jl")
 _QUOTIENT_OUTPUT_FIELDS = {
     "schema", "authority", "execution_outcome", "quotient_claim",
     "scientific_verdict", "exact_equivalence_authority",
@@ -1409,7 +1409,7 @@ def _run_quotient(kind, presentation_raws, environment, *, domain_raw=None):
         try:
             completed = subprocess.run(
                 PROCESS.configured_julia_command(
-                    scientific_environment, _QUOTIENT_DRIVER, kind, *arguments, output_path,
+                    scientific_environment, _QUOTIENT_DRIVER, "propose", kind, *arguments, output_path,
                     repo=_REPO),
                 cwd=_REPO, env=scientific_environment,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

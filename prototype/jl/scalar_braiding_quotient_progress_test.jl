@@ -4,9 +4,6 @@ using Test
 import Nemo
 
 include(joinpath(@__DIR__, "scientific_scalar_quotient_driver.jl"))
-module Proposal
-    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
-end
 
 @testset "scalar braided quotient progress is verdict-inert" begin
     QQBAR = Nemo.QQBarField()
@@ -152,7 +149,7 @@ end
         @test all(event.total == 1 for event in pair_events)
         replay_quotient(
             candidate_path, pair_root; progress=_progress_callback(BRAIDING))
-        proposed = Proposal.propose("braiding",nothing,pair_root,1)
+        proposed = propose("braiding",nothing,pair_root,1)
         @test proposed["quotient_claim"] == merge(claim,Dict(
             "certified"=>true,"equivalence"=>BRAIDING.ruleset,
             "gauge_action_ruleset"=>GaugeClasses.JOINT_GAUGE_RULESET))
@@ -164,14 +161,14 @@ end
         other = deepcopy(spec)
         other["R"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in rkeys)
         open(io->JSON.print(io,other),second_path,"w")
-        full_family = Proposal.propose("braiding",nothing,pair_root,2)
+        full_family = propose("braiding",nothing,pair_root,2)
         @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
 
         proposed_events = Any[]
-        @test Proposal.propose("braiding",nothing,pair_root,2;
+        @test propose("braiding",nothing,pair_root,2;
             progress=event -> push!(proposed_events,event)) == full_family
         observer_failures = Ref(0)
-        @test Proposal.propose("braiding",nothing,pair_root,2; progress=event -> begin
+        @test propose("braiding",nothing,pair_root,2; progress=event -> begin
             observer_failures[] += 1
             error("failed proposal observer")
         end) == full_family
@@ -189,7 +186,7 @@ end
         args = ["braiding",pair_root,"2",output_path]
         open(log_path,"w") do io
             redirect_stderr(io) do
-                Proposal.main(args)
+                main(vcat(["propose"], args))
             end
         end
         @test JSON.parsefile(output_path) == full_family
@@ -201,7 +198,7 @@ end
         args[end-1] = "1" # The complete directory still contains two members.
         open(log_path,"w") do io
             redirect_stderr(io) do
-                Proposal.main(args)
+                main(vcat(["propose"], args))
             end
         end
         @test JSON.parsefile(output_path)["execution_outcome"] == "IMPLEMENTATION_FAILURE"
@@ -213,12 +210,12 @@ end
         pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
         open(io->JSON.print(io,candidate),candidate_path,"w")
         @test replay_quotient(candidate_path,pair_root)["outcome"] != "PROVED"
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,1)
+        @test_throws Verify.SpecificationInputError propose("braiding",nothing,pair_root,1)
         empty!(other["R"])
         open(io->JSON.print(io,other),second_path,"w")
-        @test Proposal.propose("braiding",nothing,pair_root,2)["execution_outcome"] == "UNRESOLVED"
+        @test propose("braiding",nothing,pair_root,2)["execution_outcome"] == "UNRESOLVED"
         open(io->JSON.print(io,spec),second_path,"w")
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("braiding",nothing,pair_root,2)
+        @test_throws Verify.SpecificationInputError propose("braiding",nothing,pair_root,2)
     end
 end
 

@@ -24,7 +24,7 @@ the isolated optional web operator and scoped theory issue corrections;
 frozen combined source `ffad9876` passes affected theory, actual retained-data,
 role/host and G0/G1 controls. The [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#isolated-operator-and-scoped-theory-receiving--2026-09-17)
 records the two optional-test skips. These changes do not restart R4,
-reinstate the retired S1 task path or accept the four pending theory outputs.
+reinstate the retired S1 task path or accept the pending theory outputs.
 The nine incoming task events are preserved through the canonical writer.
 The previous reception of `bb1a2582` (PR #43, #46, #48 and #49), frozen at
 `f2ef3ab4` passes complete public consumers, original method-result reads,
@@ -38,117 +38,68 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **541 executable files /252,669 lines**:
-173 live-core /68,929, 367 claim-scoped /183,623 and one historical /117.
-Complete scalar execution, attempt/cohort reading, verification, coverage,
-quotients and L0 publication use their shared stage owners. Full original
-returns, exact F-parent causality, independent mathematics and recorded-byte
-readers remain; completed results do not acquire current-code locks. The
+The qualified source has **540 executable files /252,586 lines**:
+173 live-core /68,929, 366 claim-scoped /183,540 and one historical /117.
+The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
+lifecycle labels, file moves, shorter documents and passed gates do not close
+P1-R. All 33 open ledger tasks remain visible. The
+[architecture](docs/ARCHITECTURE.md#2-live-owners) owns current modules; the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
-records the retired implementations and complete qualification, while
-[architecture](docs/ARCHITECTURE.md#2-live-owners) owns the module boundaries.
-Progress/failure controls now belong to their independent-C7 and matrix-artifact
-test owners. Two obsolete standalone entrypoints are removed; every scientific
-assertion and complete returned occurrence remains. The
-[test-owner qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#progress-controls-at-their-scientific-test-owners--2026-09-18)
-records the bounded contraction, not whole-repository closure.
+owns their qualification chronology, failures and exact source deltas.
 
-Independent C6 now has one native F/R mathematical owner for standalone and
-parent-bound batch replay, without repeated input reconstruction or a duplicate
-batch hexagon implementation. Complete outputs, failure accounting, Ising and
-the selected R4_005/A1_7-even public path pass. The
-[C6 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-independent-c6-mathematical-owner--2026-09-18)
-records a measured fixed-workload improvement, not faster R4 solving or new yield.
-The common N/F/R coordinate boundary also supplies all four decoding/identity
-methods without duplicate F/R overrides; its
-[complete codec comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-coordinate-byte-and-identity-boundary--2026-09-18)
-preserves dense and strict-unit data and all affected rejection controls.
+Complete scalar execution, attempt/cohort reading, verification, coverage,
+quotients and L0 publication use shared stage owners. Full returned families,
+exact F-parent causality, independent mathematics and original-byte readers
+remain; completed results do not acquire current-code locks. Current qualified
+ownership includes:
 
-F and joint F/R now share their orbit-assembly owner and, separately, their
-membership replayer, preserving the distinct complete coordinate and gauge
-premises. Full rank-three outputs, zero strata, adverse controls and original
-R4 reads remain unchanged; the
-[orbit qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-fjoint-orbit-assembly-and-membership-replay-owner--2026-09-18)
-records 138 lines removed and unchanged warm costs, not whole P1-R closure.
+- One independent C6 F/R kernel for standalone and parent-bound batch replay,
+  with complete Ising and R4_005/A1_7-even consumers; ordinary verification is
+  still separate. [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-independent-c6-mathematical-owner--2026-09-18).
+- One complete coordinate codec and one primary based-ring bijection kernel;
+  dense/strict-unit data, all mappings and the independent fixed-order search
+  remain. [Codec](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-coordinate-byte-and-identity-boundary--2026-09-18),
+  [bijections](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-based-ring-bijection-kernel--2026-09-18).
+- Shared F/joint orbit assembly and, separately, membership replay, with full
+  coordinate/gauge premises, zero strata and original R4 reads.
+  Native proposal and replay share one command entry and complete member intake,
+  but remain separate algorithms and invocations.
+  [Mathematics](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-fjoint-orbit-assembly-and-membership-replay-owner--2026-09-18),
+  [transport qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-scalar-quotient-entry--2026-09-18).
+- One isolated degree-bounded/exact/unit-ideal membership executor; complete
+  C4 and positive-completeness replay and real timeouts remain. No measured
+  probe speedup. [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-isolated-membership-discovery-owner--2026-09-18).
+- Progress/failure controls at their actual independent-C7 and matrix-artifact
+  owners, without losing mathematical assertions.
+  [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#progress-controls-at-their-scientific-test-owners--2026-09-18).
 
-Full-subcategory construction checks its complete parent once per invocation,
-then checks the complete child; no input-validity cache survives the call.
-All 40 fixed complete constructions agree, with warm median **4.719 -> 1.823 s**.
-Two actual D(S3) child search/verification/retention/consumer paths, independent
-C6 and adverse controls pass. The [child qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-subcategory-intake-without-repeated-parent-checks--2026-09-18)
-records this bounded cost improvement, not new categories or robust whole-path
-speedup. It adds seven executable lines and does not contract the repository.
-Complete product construction likewise avoids repeated same-call factor
-checks. All 30 fixed outputs agree; warm batch cost is **0.957 -> 0.665 s**.
-The complete eight-object grading-graph consumer and independent equations
-pass, with no whole-path speedup. Its [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-product-intake--2026-09-18)
-adds eight lines, no files; it is not physical contraction.
+### Measured scientific-consumer costs
 
-L0 campaigns retain the complete subtree algorithms and replay without the
-obsolete `rings@v1` in-memory scheduler; see the [producer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).
-The remaining short-ID spine/edge generator is also retired. Its useful exact
-reverse-braiding and residual-gauge calculations now belong to `GaugeClasses`,
-without a compatibility producer. The residual index no longer overflows
-machine integers. Complete identities and historical KB interpretation remain
-separate from those diagnostic calculations; the [math-owner review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-short-id-edge-production-without-retiring-its-mathematics--2026-09-18)
-records qualification, failures and the two-file /299-line contraction.
+Measurements apply to their complete fixed workloads and recorded sources;
+they are not universal speedups, new category yield or model advantage.
 
-Ring identity comparison, primary complete N fibres and canonical-N
-automorphisms now share one product-guided integer search. The independent
-fixed-order algorithm remains separate; legacy key bytes and mapping order
-are preserved. The complete comparison of 110 ring-window occurrences and
-2,686 pairs is byte-equal.
-This contracts 81 executable lines, no files; it is not material whole-P1-R
-closure. See the [fibre comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-based-ring-bijection-kernel--2026-09-18)
-for full scopes and measured costs.
+| Qualified workload | Observed cost | Scope and evidence |
+| --- | --- | --- |
+| 40 complete subcategory constructions | Warm median 4.719 -> 1.823 s | Complete parent and child each checked once; actual D(S3) children/C6/lattice reads pass. No robust whole-path gain. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-subcategory-intake-without-repeated-parent-checks--2026-09-18) |
+| 30 complete product constructions | Warm median 0.957 -> 0.665 s | Complete factors/output, legacy boundaries and independent grading-graph consumer pass; no whole-public speedup. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-product-intake--2026-09-18) |
+| Complete original-result schema processing | Warm median 1.041 -> 0.629 s | Schema definitions reused, never input-validity proofs; all scientific checks and eight actual category consumers remain. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reuse-schema-definitions-without-caching-input-validity--2026-09-18) |
+| Complete D(S3) retained-member consumption | Median 9.686 -> 6.704 s | Eight original inspection/task outputs unchanged. Sender-qualified; receiving-owner acceptance still pending. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#ordered-retained-member-reads--2026-09-18) |
+| Normalized D(S3) exact Q(zeta_24) public path | 100.281 -> 67.252 s | Full native/independent comparison; declared arithmetic domain only. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md) |
+| Operation-local Laurent SP2 workload | 20.142 -> 17.207 s | No material whole-consumer speedup. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md) |
+| D(S3)-Semion grading-graph independent replay | 649.744 -> 2.797 s | Complete rank-eight child, 116 N /2,623 F /101 R; exact quartic formula, not an ambient rank-sixteen proof or ordinary-search speedup. [Evidence](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17) |
 
-Retained identity reading binds logical N/F/R to original presentation bytes
-from the same archive opening. Eight coherently reminted same-N substitutions
-accepted by the old reader are rejected; see the [input-binding qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17).
-Its complete original-result read now reuses checked schema definitions,
-reducing warm median cost **1.041 -> 0.629 seconds** with the entire output
-unchanged. Every input and scientific semantic check still runs. The actual
-eight-category public inspection/task outputs also remain identical, without
-a measured D(S3) consumer speedup. This cost fix adds 54 executable lines;
-it is not P1-R contraction or model/search advantage. The [schema-cost review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reuse-schema-definitions-without-caching-input-validity--2026-09-18)
-records the complete comparisons and distinct scopes.
+Original-result identity reading also rejects eight coherently reminted
+same-N/different-F/R substitutions by binding to original presentation bytes
+from the same archive opening. [Input-binding evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17).
 
-Isolated native degree-bounded, exact and unit-ideal membership discovery now
-uses one execution/cleanup owner. The full 28-case outputs agree; median probe
-time is 1.5743 -> 1.5761 seconds, with no measured speedup. Complete C4 and
-positive-completeness controls pass, including real child timeouts and exact
-certificate replay. Net reduction is 90 executable lines, no files: a local
-maintenance improvement, not material whole-repository closure. The
-[membership review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-isolated-membership-discovery-owner--2026-09-18)
-records the retained algorithms, complete comparisons and remaining scope.
-
-The public inventory uses one complete checked category export. Ordered
-retained-member reads now share their terminal/directory check without
-re-encoding the full terminal for each small attachment. Eight original
-inspection/task outputs remain byte-identical; repeated complete D(S3)
-consumption has median 9.686 -> 6.704 seconds. This is a sender-qualified
-consumer improvement, not faster solving, physical P1-R contraction or a
-receiving-owner acceptance; see the [batch-read comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#ordered-retained-member-reads--2026-09-18).
-
-Qualified mathematical changes include exact Q(zeta_24) arithmetic for normalized
-D(S3), reducing its complete public path from 100.281 to 67.252 seconds, and
-operation-local Laurent reuse, reducing the compared SP2 kernel from 20.142 to
-17.207 seconds without a material whole-consumer speedup. Native differentials,
-independent checks and original bytes remain qualified at their recorded sources.
-The [direct tensor-closed product consumer](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17)
-returns the complete rank-eight D(S3)-Semion grading-graph child
-(116 N /2,623 F /101 R), not the rank-sixteen ambient product. Its exact quartic
-formula reduces complete independent replay from 649.744 to 2.797 seconds;
-this is not an ordinary-search speedup or receiving-owner acceptance.
-
-The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
-file moves, shorter documents and passed gates do not satisfy them.
-The 89 obsolete Atlas component/runtime source declarations and paired schemas
-are retired after consumer review, complete original-result/theorem-archive
-reads and G0/G1. Their 5,632,792 bytes remain recoverable from Git. This removes
-non-executable clutter only; the executable census above is unchanged. See the
-[declaration review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retired-atlas-source-declarations--2026-09-17).
-All 33 open ledger tasks remain visible, including the incoming operator task.
+The obsolete in-memory L0 scheduler, short-ID spine/edge producer and Atlas
+source declarations are retired. Complete subtree/replay algorithms, exact
+reverse braiding, arbitrary-precision residual gauge order and historical
+interpretation remain at their mathematical owners. The declaration cut is
+non-executable cleanup, not a source-count improvement.
+[L0](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18),
+[spine mathematics](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-short-id-edge-production-without-retiring-its-mathematics--2026-09-18),
+[declarations](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retired-atlas-source-declarations--2026-09-17).
 
 ### Executable scientific chain and language boundary
 

@@ -4,9 +4,6 @@ using Test
 import Nemo
 
 include(joinpath(@__DIR__, "scientific_scalar_quotient_driver.jl"))
-module Proposal
-    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
-end
 
 @testset "complete support-restricted monomials agree with dense evaluation" begin
     Q = Nemo.QQBarField()
@@ -194,7 +191,7 @@ end
         replay_quotient(
             domain_path, candidate_path, proposal_root;
             progress=_progress_callback(FUSION))
-        proposed = Proposal.propose("fusion",domain_path,proposal_root,1)
+        proposed = propose("fusion",domain_path,proposal_root,1)
         @test proposed["quotient_claim"] == merge(claim,Dict(
             "certified"=>true,"equivalence"=>FUSION.ruleset))
         @test proposed["scientific_verdict"] == "NONE"
@@ -205,14 +202,14 @@ end
         other = deepcopy(proposal)
         other["F"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in fkeys)
         open(io->JSON.print(io,other),second_path,"w")
-        full_family = Proposal.propose("fusion",domain_path,proposal_root,2)
+        full_family = propose("fusion",domain_path,proposal_root,2)
         @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
 
         proposed_events = Any[]
-        @test Proposal.propose("fusion",domain_path,proposal_root,2;
+        @test propose("fusion",domain_path,proposal_root,2;
             progress=event -> push!(proposed_events,event)) == full_family
         observer_failures = Ref(0)
-        @test Proposal.propose("fusion",domain_path,proposal_root,2; progress=event -> begin
+        @test propose("fusion",domain_path,proposal_root,2; progress=event -> begin
             observer_failures[] += 1
             error("failed proposal observer")
         end) == full_family
@@ -230,7 +227,7 @@ end
         args = ["fusion",domain_path,proposal_root,"2",output_path]
         open(log_path,"w") do io
             redirect_stderr(io) do
-                Proposal.main(args)
+                main(vcat(["propose"], args))
             end
         end
         @test JSON.parsefile(output_path) == full_family
@@ -242,7 +239,7 @@ end
         args[end-1] = "1" # The complete directory still contains two members.
         open(log_path,"w") do io
             redirect_stderr(io) do
-                Proposal.main(args)
+                main(vcat(["propose"], args))
             end
         end
         @test JSON.parsefile(output_path)["execution_outcome"] == "IMPLEMENTATION_FAILURE"
@@ -254,12 +251,12 @@ end
         pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
         open(io->JSON.print(io,candidate),candidate_path,"w")
         @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] != "PROVED"
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,1)
+        @test_throws Verify.SpecificationInputError propose("fusion",domain_path,proposal_root,1)
         empty!(other["F"])
         open(io->JSON.print(io,other),second_path,"w")
-        @test Proposal.propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
+        @test propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
         open(io->JSON.print(io,proposal),second_path,"w")
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,2)
+        @test_throws Verify.SpecificationInputError propose("fusion",domain_path,proposal_root,2)
     end
 end
 

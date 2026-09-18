@@ -4456,3 +4456,56 @@ Both retained test files match the frozen source. Source contracts by
 **236 lines /two files** to
 **541 /252,996**. This removes repeated test plumbing, not independent
 mathematics or a whole P1-R backlog; the physical ceilings remain unmet.
+
+## One independent C6 mathematical owner — 2026-09-18
+
+Baseline `7ea8b463` has the executable content of `7f3f5e35`; final candidate
+`a24e29a4` is in `WORK/theory-independent-r-input-On1Bhicp/source-02`.
+`AtlasFIndependent` owns exact F reconstruction and predicates;
+`AtlasRIndependent` owns independent R invertibility and both hexagons.
+The scalar C6 batch driver now calls those owners instead of maintaining a
+second hexagon implementation and temporary-file transport loop. Standalone
+R also consumes one parsed input, rather than parsing it three times and
+reconstructing F twice. Identical exact-value parsers are shared within this
+independent implementation, never with the ordinary mathematical verifier.
+
+Both retained mathematical bodies are byte-identical. The complete fixed
+differential keeps all **51 standalone checks**, plus all **51 F /14 R batch
+positions**, including repeated inputs and failed parents. The batch still
+performs 20 distinct F checks and 13 R checks, with one skipped failed-parent
+child. All **22,292 result bytes** agree, including complete outcomes, details,
+counts and nonclaims. These are regression positions, not category yield.
+The native tests add coherent same-N/different-F substitution, aliases,
+semion, singular/non-hexagon R, invalid exact input and failed-parent controls.
+All **37 assertions** pass, including observation failure and one-input-read
+behavior. Batch progress now uses the actual matrix-block/equation-entry
+counts and failure locations already supplied by the independent owner.
+
+Candidate-first measurements of the same complete native workload give warm
+medians **3.8642 -> 1.7558 s** over three repeats per version. The process
+including first compilation and all repeats costs **24.29 -> 15.26 s**, peak
+RSS **1,067,974,656 -> 971,259,904 bytes**, zero swaps. This qualifies a selected
+verification/reconstruction cost reduction, not faster category solving or an
+end-to-end search speedup. Julia retains the exact independent mathematics;
+unnecessary native filesystem orchestration is removed, not moved to a new layer.
+
+Actual Ising solve/ordinary verification/independent C6/public identity passes
+in **41.95 s**: two complete four-F emissions and two fusion identities.
+The selected **R4_005 = A1_7-even** public path passes in **48.30 s**, with full
+**N/F/R = 30/335/23** data, independent C6 and exact SP2. This is a bounded
+constructor regression, not a restarted R4 enumeration. G0/G1 passes in
+**331.25 s**, peak RSS **2,789,916,672 bytes**, zero swaps. `run-02.log` ends
+`COMPLETE_INDEPENDENT_INPUT_ALL_PASS`; compute and watcher are closed, and
+all four changed native files match the final frozen source.
+
+Dependency review rejected the initial standalone-only sketch's changed
+internal load tuple before accepting the live C6 consumer; the final code
+retains the four-component parent comparison. A one-off harness docstring
+initially prevented Julia evaluation; its corrected rerun changes no production
+code, and both logs remain. No original data, format or current-code lock changes.
+
+Self-review: **226 native lines removed, 67 test lines added**, net **159 lines
+/zero files**. The repository remains **541 /252,837**, far above whole-P1-R
+ceilings. This is a real duplicated-mathematics retirement and a measured
+P1-A verification improvement, not wider search coverage, model advantage or
+downstream acceptance. The five separate receiving candidates remain pending.

@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **541 executable files /252,996 lines**:
-173 live-core /69,148, 367 claim-scoped /183,731 and one historical /117.
+The qualified source has **541 executable files /252,837 lines**:
+173 live-core /68,922, 367 claim-scoped /183,798 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -52,6 +52,13 @@ test owners. Two obsolete standalone entrypoints are removed; every scientific
 assertion and complete returned occurrence remains. The
 [test-owner qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#progress-controls-at-their-scientific-test-owners--2026-09-18)
 records the bounded contraction, not whole-repository closure.
+
+Independent C6 now has one native F/R mathematical owner for standalone and
+parent-bound batch replay, without repeated input reconstruction or a duplicate
+batch hexagon implementation. Complete outputs, failure accounting, Ising and
+the selected R4_005/A1_7-even public path pass. The
+[C6 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-independent-c6-mathematical-owner--2026-09-18)
+records a measured fixed-workload improvement, not faster R4 solving or new yield.
 
 L0 campaigns retain the complete subtree algorithms and replay without the
 obsolete `rings@v1` in-memory scheduler; see the [producer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).

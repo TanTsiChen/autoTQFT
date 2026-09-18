@@ -59,8 +59,9 @@ function _algnum(value)
 end
 
 
-function _load(path)
-    document = JSON.parsefile(path)
+_load(path) = _load(JSON.parsefile(path))
+
+function _load(document::AbstractDict)
     get(document, "schema", nothing) == "spec@v3" ||
         error("independent F replay requires spec@v3")
     get(document, "indexing", nothing) == "multiplicity@v2" ||
@@ -143,6 +144,11 @@ function verify(path; progress=nothing)
             "independent exact replay could not reconstruct its transport: " *
             sprint(showerror, failure))
     end
+    _verify_loaded(loaded; progress=progress)
+end
+
+
+function _verify_loaded(loaded; progress=nothing)
     labels, unit, multiplicities, blocks = loaded
     Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
     allowed(a, b, c, d, e, f) =

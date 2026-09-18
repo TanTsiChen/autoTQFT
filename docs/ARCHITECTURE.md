@@ -1164,6 +1164,14 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+The independent C6 batch driver owns input/parent/result accounting, not a
+second hexagon implementation. It uses the same independent F reconstruction
+and R predicates as standalone replay, retaining every occurrence and checking
+complete N/F equality before reusing a proved parent. One invocation reuses
+its parsed exact values; no state survives the call. Its matrix-block and
+equation-entry progress reports actual checked work and failures. Ordinary
+verification remains a separate implementation; public scalar scope and
+recorded result formats do not change.
 One native batch owner handles parent-bound R children, even for a single item;
 there is no separate native child CLI or loader. The Python exact child kernel
 remains in the same Python owner. Both consume a proved parent's complete N/F

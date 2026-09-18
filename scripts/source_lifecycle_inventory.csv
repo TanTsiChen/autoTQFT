@@ -38,10 +38,8 @@ prototype/anyonwiki_sl2_source_semantics.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_integration_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
 prototype/atlas_fr_independent_c7.py,claim-scoped
-prototype/atlas_fr_independent_c7_progress_test.py,claim-scoped
 prototype/atlas_fr_independent_c7_test.py,claim-scoped
 prototype/atlas_n_based_ring_independent.py,claim-scoped
-prototype/atlas_primary_artifact_replay_progress_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/algebraic_products.py,live-core

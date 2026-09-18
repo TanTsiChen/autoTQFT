@@ -2,11 +2,14 @@
 
 import copy
 from fractions import Fraction
+import hashlib
 import itertools
 import json
 import os
 import subprocess
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import jsonschema
 
@@ -492,7 +495,7 @@ def _a4_exact_spec():
             return DBS.validate_spec_v3(json.load(handle))
 
 
-def _dual_replay(driver, spec):
+def _dual_replay(driver, spec, *, check_progress=False):
     julia = os.environ.get("JULIA_BIN", "").strip()
     project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -515,7 +518,82 @@ def _dual_replay(driver, spec):
             check=True,
             capture_output=True,
             text=True)
-        return json.loads(completed.stdout)
+        replay = json.loads(completed.stdout)
+        if check_progress:
+            name = "F" if driver == F_REPLAY_DRIVER else "R"
+            expected = {
+                "F": "dbe342d9fcc26302dfe54b81aacd9d64db5959c51720130720401da30956639e",
+                "R": "aa5e5c5ff18a4c381d28102e955b946a7c202079abd42f4f03d612db226aa085",
+            }
+            assert hashlib.sha256(completed.stdout.encode()).hexdigest() == expected[name]
+            assert replay["ordinary"]["outcome"] == replay["independent"]["outcome"] == "PROVED"
+            prefix = "AUTOTQFT_PROGRESS "
+            assert prefix not in completed.stdout
+            events = [CI.loads_exact_json(line[len(prefix):]) for line in completed.stderr.splitlines()
+                      if line.startswith(prefix)]
+            assert {row["context"] for row in events} == {
+                "ATLAS_%s_PRIMARY_%s_REPLAY" % (name, role) for role in ("ORDINARY", "INDEPENDENT")}
+            assert {row["unit_id"] for row in events} == {
+                "%s-%s-replay" % (role, name.lower()) for role in ("ordinary", "independent")}
+            grouped = {}
+            for row in events:
+                assert row["schema"] == "scientific-operational-progress-event@v1-candidate"
+                assert row["lane"] == "atlas_%s_primary_dual_replay" % name.lower()
+                assert row["unit_kind"] == ("EXACT_VALUE" if row["phase"] ==
+                    "EXACT_SPEC_VALUE_RECONSTRUCTION" else "EQUATION_PREDICATE")
+                assert type(row["elapsed_nanoseconds"]) is int and row["elapsed_nanoseconds"] >= 0
+                assert all(row[field] is False for field in (
+                    "scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
+                grouped.setdefault((row["context"], row["phase"]), []).append(row)
+            assert grouped
+            for rows in grouped.values():
+                assert rows[0]["state"] == "STARTED" and rows[-1]["state"] == "RETURNED"
+                assert rows[-1]["unit_ordinal"] == rows[-1]["unit_count"]
+        return replay
+
+
+def check_replay_progress():
+    """The owning F/R tests cover transport plus complete native progress/output."""
+    native = all(os.environ.get(key, "").strip() for key in ("JULIA_BIN", "JULIA_VERIFY_PROJECT"))
+    for name, module in (("F", F), ("R", R)):
+        document = dict(schema="spec@v3", indexing="multiplicity@v2",
+            ring="atlas-primary-progress-z2", cat="atlas-primary-progress-z2",
+            labels=["0", "1"], unit="0",
+            N=[[str(a), str(b), str((a+b) % 2), 1] for a in range(2) for b in range(2)],
+            F={"1|1|1|1|0|0|1|1|1|1": {"rat": [1, 1]}},
+            R={"1|1|0|1|1": {"rat": [1, 1]}} if name == "R" else {},
+            unrecognised=[], multiplicity_free=True)
+        receipt = {"schema": module.REPLAY_SCHEMA, "semantic_equivalence_computed": False,
+                   "released_authority": False, "product_authority": False}
+        receipt.update({role: {"checker": role + "@focused-fake", "outcome": "PROVED",
+                              "detail": "focused fake " + role + " result"}
+                        for role in ("ordinary", "independent")})
+
+        def fake_run(argv, **kwargs):
+            with open(argv[-1], "rb") as handle:
+                assert handle.read() == CI.canonical_bytes(document)
+            assert argv[-2] == module.JULIA_DRIVER
+            assert kwargs["stdout"] is subprocess.PIPE and kwargs["stderr"] is None
+            assert kwargs["text"] is True and kwargs["check"] is False
+            assert "capture_output" not in kwargs
+            return SimpleNamespace(returncode=0, stdout=CI.canonical_bytes(receipt).decode(), stderr=None)
+
+        with patch.dict(os.environ, {"JULIA_BIN": "/focused/fake/julia",
+                                     "JULIA_VERIFY_PROJECT": "/focused/fake/project"}), \
+                patch.object(module, "_transport_spec", return_value=document), \
+                patch.object(subprocess, "run", side_effect=fake_run) as run:
+            assert module._run_replays(object()) == receipt and run.call_count == 1
+            run.side_effect = None
+            run.return_value = SimpleNamespace(returncode=7, stdout="", stderr=None)
+            try:
+                module._run_replays(object())
+            except RuntimeError as failure:
+                assert str(failure).endswith("return code 7")
+            else:
+                raise AssertionError("nonzero Atlas replay process was accepted")
+        if native:
+            _dual_replay(module.JULIA_DRIVER, document, check_progress=True)
+    print("matrix artifact progress: transport controls PASS; native", "PASS" if native else "UNRUN")
 
 
 def _n_from_spec(spec):
@@ -1302,6 +1380,7 @@ def check_r():
 
 
 def main():
+    check_replay_progress()
     check_n()
     check_f()
     check_r()

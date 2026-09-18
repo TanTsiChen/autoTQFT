@@ -4420,3 +4420,39 @@ Self-review: the correction adds **11 executable lines /zero files**, leaving
 does not advance physical P1-R contraction. The next scoped contraction
 places independent-C7 and matrix-artifact progress controls in their existing
 scientific test owners without combining independent mathematics.
+
+## Progress controls at their scientific test owners — 2026-09-18
+
+Baseline `291c6de7` and frozen candidate `7f3f5e35` are compared in
+`WORK/theory-progress-test-owners-2gqVHGqM`. Independent-C7 observation controls
+now belong to its existing scientific suite; native F/R transport and progress
+controls belong to the matrix-artifact suite. Their two standalone entrypoints
+are removed and remain recoverable in Git. No mathematical implementation,
+original result or independent assertion is removed.
+
+Static comparison preserves every original scientific test function/body.
+Real old and new suites both pass, including ordinary/independent matrix
+verification, primary-C7 poisoning, complete minimizer fibres, saturation,
+gauge/relabel invariance, genuine multiplicities and failure controls.
+The observation tests retain full returned output, non-authority flags,
+actual kernel phases/counts and observer/interruption failures. The obsolete
+source-string include assertion is replaced by the actual native event checks.
+
+All **six real C7 returns plus three synthetic observation-control returns**
+and **51 complete native matrix call occurrences** agree: **315,983 comparison
+bytes**, including every input, result and duplicate.
+The first comparison incorrectly required the old global test-call order after
+moving progress calls into their owning suites. Its failure remains in
+`run.log`; `finish.log` compares the complete occurrence multiset while keeping
+the C7 return order. No failing scientific result is filtered out or rerun away.
+An earlier synthetic validator stub was corrected to accept its existing
+keyword arguments; production code was not changed for that harness error.
+
+Full suites cost **696.65 -> 724.43 s**, peak RSS about **1.73 GB**, zero swaps;
+there is no performance gain claim. G0/G1 passes in **315.53 s**, peak RSS
+**2,768,830,464 bytes**, zero swaps. `finish.log` ends
+`COMPLETE_PROGRESS_OWNERS_ALL_PASS`; computation and its watcher are closed.
+Both retained test files match the frozen source. Source contracts by
+**236 lines /two files** to
+**541 /252,996**. This removes repeated test plumbing, not independent
+mathematics or a whole P1-R backlog; the physical ceilings remain unmet.

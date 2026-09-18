@@ -2,7 +2,9 @@
 
 import copy
 from fractions import Fraction
+import io
 import os
+from unittest.mock import patch
 
 from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
 from autotqft.evidence import matrix_artifact_test as ARTIFACT_TEST
@@ -10,6 +12,7 @@ import atlas_fr_independent_c7 as INDEPENDENT
 from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
+from autotqft.identity import spine as SPINE
 
 
 def rejects(action, label):
@@ -138,7 +141,89 @@ def _restore(saved):
         setattr(module, name, old)
 
 
+def check_progress():
+    """Synthetic observation failures leave complete C7 reconstruction unchanged.
+
+    This controls the observation plumbing only. The separate full replay in
+    main keeps the real evaluator, primary-core poison and exact comparison.
+    """
+    logical = _z3_relabeled()
+    n_logical = logical["payload"]["f_logical_presentation"]["payload"]["n_logical_presentation"]
+    payload, _ = INDEPENDENT._canonical_ring_and_minimizers(*INDEPENDENT._n_data(n_logical))
+    subject = {"payload": {"based_ring_identity": {"payload": payload}}}
+    original = CI.canonical_bytes(logical)
+
+    def fake_evaluator(document, **_keywords):
+        return ({
+            "schema": INDEPENDENT.EVALUATOR_OUTPUT_SCHEMA,
+            "input_sha256": INDEPENDENT._sha256(CI.canonical_bytes(document)),
+            "candidate_count": len(document["candidates"]),
+            "results": [{"candidate_id": row["candidate_id"],
+                "invariant_vector": [ARTIFACT_TEST._r_rat(1) for _ in row["saturated_kernel_basis"]]}
+                for row in document["candidates"]],
+            "exact_algebraic_arithmetic": True, "primary_c7_orbit_implementation_imported": False,
+            "category_identity_minted": False, "category_verdict_issued": False,
+            "released_authority": False, "product_authority": False,
+        }, {"schema": "synthetic-runtime@testing-only"})
+
+    class BrokenStderr:
+        def write(self, _value):
+            raise OSError("synthetic stderr failure")
+        def flush(self):
+            raise OSError("synthetic stderr failure")
+
+    def events(stream):
+        lines = stream.getvalue().splitlines()
+        assert lines and all(line.startswith(INDEPENDENT._PROGRESS_PREFIX) for line in lines)
+        return [CI.loads_exact_json(line[len(INDEPENDENT._PROGRESS_PREFIX):]) for line in lines]
+
+    stream = io.StringIO()
+    with patch.multiple(INDEPENDENT, _run_evaluator=fake_evaluator, _same_identity=lambda *_: True), \
+            patch.multiple(SPINE, validate_spine_identity=lambda *_, **__: None,
+                validate_based_ring_identity=lambda *_, **__: None, expected_f_parent_identity=lambda *_: {}):
+        with patch.object(INDEPENDENT.sys, "stderr", stream):
+            observed = INDEPENDENT.replay_category_identity(logical, subject, level="R")
+        with patch.object(INDEPENDENT.sys, "stderr", BrokenStderr()):
+            broken = INDEPENDENT.replay_category_identity(logical, subject, level="R")
+        with patch.object(INDEPENDENT.sys, "stderr", io.StringIO()), \
+                patch.object(INDEPENDENT, "_emit_progress", side_effect=RuntimeError("forged emitter failure")):
+            broken_emitter = INDEPENDENT.replay_category_identity(logical, subject, level="R")
+        assert CI.canonical_bytes(observed) == CI.canonical_bytes(broken) == CI.canonical_bytes(broken_emitter)
+        interrupted = io.StringIO()
+        with patch.object(INDEPENDENT.sys, "stderr", interrupted), \
+                patch.object(INDEPENDENT, "_coordinate_data", side_effect=RuntimeError("synthetic interruption")):
+            try:
+                INDEPENDENT.replay_category_identity(logical, subject, level="R")
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("coordinate interruption returned")
+    assert CI.canonical_bytes(logical) == original
+    rows = events(stream)
+    assert all(row[field] is False for row in rows for field in (
+        "scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
+    phases = {row["phase"] for row in rows}
+    assert {"CANONICAL_MINIMIZER_ATLAS", "COORDINATE_UNIVERSE", "SOURCE_PRESENTATION",
+            "SIGNATURE_CANDIDATE", "GAUGE_KERNEL_UNIT_ELIMINATION", "GAUGE_KERNEL_VALIDATION",
+            "INVARIANT_EVALUATOR", "SIGNATURE_RECONSTRUCTION", "SP2_RECONSTRUCTION"} <= phases
+    candidates = [row for row in rows if row["phase"] == "SIGNATURE_CANDIDATE"]
+    assert [(row["unit_ordinal"], row["state"]) for row in candidates] == [
+        (i, state) for i in range(1, 5) for state in ("STARTED", "RETURNED")]
+    assert {row["unit_count"] for row in candidates} == {4}
+    assert not phases & {"GAUGE_KERNEL_PIVOT", "GAUGE_KERNEL_GRAPH_HNF"}
+    kernels = [row for row in rows if row["phase"].startswith("GAUGE_KERNEL_")]
+    assert all("rows=" in row["message"] and "columns=" in row["message"] for row in kernels)
+    assert all("elapsed_seconds=" in row["message"] for row in kernels if row["state"] == "RETURNED")
+    starts = [row for row in kernels if row["phase"] == "GAUGE_KERNEL_UNIT_ELIMINATION"
+              and row["state"] == "STARTED"]
+    assert [row["unit_id"].split("|", 1)[0] for row in starts] == ["F-00000000", "R-00000000"]
+    assert [row["state"] for row in events(interrupted)
+            if row["phase"] == "COORDINATE_UNIVERSE"] == ["STARTED"]
+    print("independent C7 progress: full events, unchanged output and failed-observation controls PASS")
+
+
 def main():
+    check_progress()
     rank_one_logical, rank_one_subject = _rank_one_f()
     semion_logical, semion_subject = _semion()
     anti_logical, anti_subject = _semion(root_index=1)

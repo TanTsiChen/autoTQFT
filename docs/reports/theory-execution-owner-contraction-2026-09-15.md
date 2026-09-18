@@ -3879,3 +3879,55 @@ more isolated guard helpers. Return to complete obsolete consumer/protocol
 contraction with the same full scientific and historical-read obligations.
 The trace-product diagnostic remains unimplemented; broader P1-A usefulness,
 four actual receiving acceptances and scoped P2 work remain open.
+
+## Retire the in-memory L0 catalogue producer — 2026-09-18
+
+The unused `enum_rings.jl` command and its exclusive `enumerate_rings` scheduler
+are removed, without a compatibility facade. Current source consumers already
+require the released `rings@v2` canon. `L0Exhaustion` retains complete reference,
+partial-canonical and incremental-associativity campaigns, whole-subtree
+recovery and fresh cover replay. All retained `Enumerate` mathematical code
+is byte-identical; only its description and exports change. Static source,
+dynamic include, gate and artifact-reference review finds no remaining caller
+of the retired path. The boundary registry now points only to current owners.
+Historical files, schemas, producing commits and data are not removed.
+
+Qualification uses frozen `c5e5ff6a` in `WORK/theory-l0-producer-sYZ2Wc50`.
+The baseline producer at `84ef4006` has identical old executable bytes to main
+`20494afb`. Its complete rank-1–5 results agree with the retained campaign:
+**33 based rings /19,681 complete ring bytes**, every duality, tensor,
+automorphism order and canonical key, and every prefix and counter across
+**466 subtrees**. Each new campaign also completes fresh exact cover replay.
+These are based rings, not category completions or an expanded census.
+The old generation process takes 4.42 seconds /834,125,824-byte peak RSS;
+generation plus durable publication and fresh replay takes 7.37 seconds
+/883,376,128 bytes. Different workloads do not establish a speedup or slowdown
+of the unchanged mathematical kernel.
+
+The first native-control invocation fails because the external qualification
+script omitted the declared Julia load-path setting. Its corrected invocation
+uses the required load path and no history file; frozen production is unchanged.
+Complete subtree/recovery controls pass in 8.70 seconds and incremental
+associativity controls in 3.06 seconds. The full release/canon mutation suite
+passes in 88.17 seconds. Six actual original consumers preserve all 586,045
+output bytes, 266 low-rank files and nine canonical files, including all seven
+released ranks and 115 rings, with subprocesses forbidden during reading.
+Original cohort/R4 qualification passes in 22.73 seconds /168,542,208-byte peak
+RSS, retaining all sixteen projections /1,827,168 bytes and the complete
+ten-ring join without changing any of its 15,974 original files.
+
+G0/G1 passes in 327.22 seconds, peak RSS 2,764,046,336 bytes; all measured
+processes report zero swaps. `COMPLETE_L0_PRODUCER_RETIREMENT_ALL_PASS` is
+present. The sole compute ended and its passive watcher is closed. Frozen
+source, baseline v1 outputs and complete comparisons remain available; no
+completed DB or original scientific input was rewritten.
+
+Self-review: one complete obsolete producer is gone, but this is only
+**one executable file /146 lines**. Census is **545 /253,635** (live
+173 /69,121; claim-scoped 371 /184,397; historical one /117), still far above
+the whole-P1-R ceiling. No model, R4 algebra search or remote mutation runs.
+The source review also rules out treating canonical SAT as a ring enumerator:
+it canonicalizes one given N and cannot replace the exhaustive ring search.
+Its independent proof reconstruction/replay remains a distinct obligation,
+not redundant control to delete for source counts. Broader P1-A usefulness,
+four receiving acceptances and the full visible backlog remain open.

@@ -338,7 +338,6 @@ prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_source_parent_check.jl,live-core
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
-prototype/jl/enum_rings.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
 prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped

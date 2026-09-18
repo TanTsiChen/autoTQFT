@@ -1,10 +1,9 @@
-"""The L0 ring ENUMERATOR (task #46; design: docs/design/ring-enumerator.md).
+"""Exact multiplicity-free based-ring subtree kernel.
 
-Enumerates ALL multiplicity-free based rings of rank n -- basis {1 = x_1, ..., x_n}, an
-involution `*` fixing the unit, structure constants N in {0,1} -- one canonical representative
-per ring-isomorphism class, with Aut(N) and a deterministic complete-run record.  A released
-exhaustion claim additionally requires durable subtree artifacts and independent cover replay;
-the current implementation does not yet provide those mechanisms.
+For basis {1 = x_1, ..., x_n}, an involution `*` fixing the unit and structure constants
+N in {0,1}, the complete duality/prefix partition contains exactly one representative per
+ring-isomorphism class, with Aut(N). L0Exhaustion owns full-campaign scheduling, persistence,
+whole-subtree recovery and fresh cover replay; this module performs no publication.
 
 Method (isomorph-free by construction):
   1. DUALITY FIRST: the self-dual count s is an isomorphism invariant, so duality types are
@@ -21,27 +20,15 @@ Method (isomorph-free by construction):
      never need cross-deduplication). Aut(N) = the stabilizer, for free.
   5. Every kept ring is rung-0 certified by the trusted checker in the driver.
 
-PARALLELISM (the general rules of docs/design/ring-pipeline.md, instantiated for TREE work):
-the first PREFIX_DEPTH orbit cells are enumerated serially into the list of consistent prefix
-assignments -- a STATIC partition into independent subtrees (rule 1: subtree independence;
-rule 7: the partition is a fixed function of n alone, never of the thread count, so results and
-certificates are jobs-invariant).  Subtrees run on Julia THREADS: this engine is pure-functional
-integer Julia with no global state -- by rule 3 (isolation grain = ENGINE EVIDENCE, never
-assumption) the thread grain is legal here, unlike the Singular-backed lanes.  Each subtree
-carries its own counters and prefix manifest, and output is sorted canonically (order independent
-of scheduling).
-
-CURRENT ASSURANCE BOUNDARY: ``enumerate_rings`` itself launches every subtree and returns only
-after all finish. Its counters remain only a deterministic in-memory complete-run record. The
-separate ``L0Exhaustion`` layer supplies immutable per-subtree artifacts, resumability, exact
-prefix-cover reconstruction, and fresh same-enumerator replay for explicitly released finite
-windows. That replay proves persistence and deterministic reproduction, not an independent
-second derivation of search-tree completeness; accepted rings are separately checked by the
-general based-ring verifier.
+The prefix partition is independent of thread count. Each subtree owns its integer state
+and counters, so the campaign may schedule independent subtrees on Julia threads. Fresh replay
+uses the same enumerator: it proves persistence and deterministic reproduction, not an
+independent second derivation of completeness. Accepted rings are separately checked by the
+general based-ring verifier. See docs/design/ring-enumerator.md for the finite-window scope.
 """
 module Enumerate
 
-export enumerate_rings, canonical_key, duality_layouts,
+export canonical_key, duality_layouts,
        layout_partition, enumerate_subtree, PREFIX_DEPTH
 
 const PREFIX_DEPTH = 8                                     # fixed partition rule (jobs-invariant)
@@ -302,8 +289,8 @@ end
 """Exhaust exactly one deterministic subtree and return its complete state.
 
 The supplied prefix must be one member of the complete consistent-prefix
-partition.  This is the primitive used by durable campaign writers and their
-independent replayer; it performs no persistence itself.
+partition. This primitive serves the campaign and its fresh same-enumerator
+replay; it performs no persistence itself.
 """
 function enumerate_subtree(
         n::Int,
@@ -329,68 +316,6 @@ function enumerate_subtree(
         partition.stabilizer,
         values)
 end
-
-"""Enumerate all mult-free based rings of rank n. Returns (rings, run_records).
-
-The subtree partition is a fixed function of n and output is canonically
-sorted.  The records describe a completed in-memory run; they are not durable
-resume artifacts or independently replayed exhaustion certificates.
-"""
-function enumerate_rings(n::Int)
-    rings = Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}()
-    cert = Vector{Dict{String,Any}}()
-    if n == 1
-        push!(rings, ([1], Dict((1, 1, 1) => 1), 1))
-        push!(cert, Dict(
-            "layout" => [1], "nodes" => 1, "prunes" => 0, "leaves" => 1,
-            "accepts" => 1, "subtrees" => 1, "threads" => 1,
-            "complete_run" => true, "durable_resume" => false,
-            "per_subtree" => [
-                Dict("subtree" => 1, "prefix" => Int[],
-                     "nodes" => 1, "prunes" => 0, "leaves" => 1,
-                     "accepts" => 1, "completed" => true),
-            ]))
-        return rings, cert
-    end
-    for dual in duality_layouts(n)
-        partition = layout_partition(n, dual)
-        orbits = partition.orbits
-        stab = partition.stabilizer
-        k = partition.prefix_depth
-        prefixes = partition.prefixes
-        states = Vector{SState}(undef, length(prefixes))
-        Threads.@threads for pi in 1:length(prefixes)
-            states[pi] = _enumerate_subtree(
-                n, dual, orbits, stab, prefixes[pi])
-        end
-        for st in states
-            append!(rings, st.rings)
-        end
-        per_subtree = [
-            Dict("subtree" => i, "prefix" => Int.(prefixes[i]),
-                 "nodes" => states[i].nodes,
-                 "prunes" => states[i].prunes,
-                 "leaves" => states[i].leaves,
-                 "accepts" => states[i].accepts,
-                 "completed" => true)
-            for i in eachindex(states)
-        ]
-        push!(cert, Dict(
-            "layout" => copy(dual), "n_orbit_cells" => length(orbits),
-            "stab_order" => length(stab), "prefix_depth" => k,
-            "subtrees" => length(prefixes), "threads" => Threads.nthreads(),
-            "nodes" => sum(s.nodes for s in states; init = 0),
-            "prunes" => sum(s.prunes for s in states; init = 0),
-            "leaves" => sum(s.leaves for s in states; init = 0),
-            "accepts" => sum(s.accepts for s in states; init = 0),
-            "complete_run" => true, "durable_resume" => false,
-            "per_subtree" => per_subtree))
-    end
-    sort!(rings; by = r -> (count(a -> r[1][a] != a, 2:n), cellvec_of(n, r[2])))
-    rings, cert
-end
-
-cellvec_of(n, Nd) = Int8[get(Nd, (a, b, c), 0) for a in 2:n for b in 2:n for c in 2:n]
 
 # ---- canonical key (shared with the reconciliation) ----
 

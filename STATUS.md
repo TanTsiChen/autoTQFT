@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **546 executable files /253,781 lines**:
-173 live-core /69,121, 372 claim-scoped /184,543 and one historical /117.
+The current source has **545 executable files /253,635 lines**:
+173 live-core /69,121, 371 claim-scoped /184,397 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -47,6 +47,13 @@ readers remain; completed results do not acquire current-code locks. The
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records the retired implementations and complete qualification, while
 [architecture](docs/ARCHITECTURE.md#2-live-owners) owns the module boundaries.
+
+The obsolete `rings@v1` producer and its in-memory whole-rank scheduler are
+retired. Existing L0 campaigns retain the same subtree algorithms and full
+replay; complete rank-1–5 outputs and 466 subtree counters agree, and all
+original seven-rank/115-ring reads remain unchanged. This removes one file
+and 146 executable lines, not a new census or solver speedup; see the
+[producer retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).
 
 Retained identity reading binds logical N/F/R to original presentation bytes
 from the same archive opening. Eight coherently reminted same-N substitutions

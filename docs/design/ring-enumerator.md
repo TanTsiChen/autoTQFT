@@ -18,6 +18,12 @@ multiplicity, unlisted ranks, nor an absolute census. Historical predecessor
 outputs do not inherit that claim. ADR 0016 fixes what an entry is; this design
 fixes where the ring list comes from.
 
+Current whole-rank execution uses `L0Exhaustion` and
+`l0_exhaustion_campaign.jl`. The obsolete `rings@v1` producer and its separate
+in-memory scheduler are retired; the reference subtree kernel, partial-canonical
+and incremental-associativity algorithms remain. This does not reinterpret
+historical v1 records or expand the released finite window.
+
 ## Object
 
 Multiplicity-free based rings of rank n: basis `{1 = x_1, ..., x_n}`, an involution `*` on the

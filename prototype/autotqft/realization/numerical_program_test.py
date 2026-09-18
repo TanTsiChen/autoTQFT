@@ -2205,6 +2205,14 @@ class HistoricalFrameTest(unittest.TestCase):
         initial = [mes(original, plan, [0], [1, 0]), mes(original, plan, [1], [0, 1])]
         self.freeze(original)
         self.policy['max_runs'] = 0
+        text_only = self.followup('mes-text', original, frames=False)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical ED arrays')), \
+             patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
+            reused = self.call(text_only, 'measure', kind='modular_s', memory_bytes=256*2**20,
+                mes_bases=[{'measurement': 'history/s0001/'+r['resource'], 'basis_index': 0,
+                            'column_order': [0]} for r in initial], reason='Reuse original small MES matrices only.')
+            self.assertEqual(reused['status'], 'computed')
+            self.freeze(text_only)
         second = self.followup('mes-second', original)
         # A later MES record can itself refer to an older historical frame.
         later = mes(second, 'history/s0001/p0001', [1], [0, 1])

@@ -1290,10 +1290,13 @@ residual denominator before potentially long algebraic arithmetic.
 One native scalar proposer supports one-shot and persistent requests. Stdout
 is control-only; diagnostics and typed progress use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
-A synthetic large native burst also exposed nonblocking-pipe short writes;
-the flush repair does not establish arbitrary-burst losslessness. That residual
-limitation remains explicit. An opaque native call with only entry/return
-events is not claimed to expose its internal completion percentage.
+Before requests, the driver unwraps Julia's stderr context, drains queued Julia
+writes and sets a pipe endpoint to blocking through libuv. This prevents the
+reproduced native C short write without adding a spool or retry framework;
+the caller must drain the diagnostic pipe. Regular-file diagnostics keep their
+existing behavior. The persistent Python owner already writes to a regular
+log and does not change transport. An opaque native call with only entry/return
+events still does not expose its internal completion percentage.
 
 Python owns process lifetime, one bounded response reader and optional exit
 diagnostics beside raw stderr. Observation failure cannot fabricate a response,

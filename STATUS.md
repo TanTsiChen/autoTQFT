@@ -38,9 +38,9 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /250,344 lines**:
-173 live-core /68,932, 361 claim-scoped /181,295 and one historical /117.
-The latest retirement passes its focused scientific checks; a full G0/G1
+The current source has **535 executable files /250,347 lines**:
+173 live-core /68,932, 361 claim-scoped /181,298 and one historical /117.
+The latest retirement and diagnostic repair pass focused checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
@@ -239,8 +239,11 @@ Current responsibilities, rather than the chronology of individual cuts:
   stages expose internal work; failed observers preserve scientific output.
   Native scalar requests now drain C/Julia diagnostics before restoring the
   result stream, including failures and interrupts (published issue #21 repair).
-  Some opaque inner calls and the separate artificial nonblocking-pipe burst
-  short-write limitation remain open. No percentage or ETA is invented.
+  The driver now also makes its diagnostic pipe blocking before requests;
+  the reproduced 2-MiB native burst survives a real draining pipe, with full
+  F/R and failure-path regression checks. This closes the scoped short-write
+  defect, not the remaining opaque inner calls. No percentage or ETA is invented.
+  [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#native-diagnostic-pipe-short-writes--2026-09-18).
 
 Complete costs, rejected alternatives and adverse controls belong in the
 [execution](docs/reports/theory-execution-owner-contraction-2026-09-15.md),

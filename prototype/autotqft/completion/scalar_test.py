@@ -105,16 +105,10 @@ Base.Libc.flush_cstdio()
             }) + b"\n"
 
         def run(arguments, commands=b""):
-            # Use a blocking native sink for the deliberately oversized printf.
-            # A libuv nonblocking pipe can short-write that diagnostic burst;
-            # the persistent-reader suite separately covers chunked consumption.
-            with tempfile.TemporaryFile() as diagnostics:
-                result = subprocess.run(command + arguments, input=commands, env=environment,
-                                        stdout=subprocess.PIPE, stderr=diagnostics,
-                                        timeout=180, check=False)
-                diagnostics.seek(0)
-                result.stderr = diagnostics.read()
-                return result
+            # The actual pipe must retain the entire native burst as well as
+            # the C-buffered tail; a temporary file would hide short writes.
+            return subprocess.run(command + arguments, input=commands, env=environment,
+                                  capture_output=True, timeout=180, check=False)
 
         completed = run(["--session", str(root)],
                         request("first", "fusion", "short") +

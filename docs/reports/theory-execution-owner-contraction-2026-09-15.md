@@ -5000,3 +5000,35 @@ retirement, not physical P1-R or broader P1-A closure. Self-review keeps the
 next larger dependency on complete execution/result ownership, with actual
 current consumers and necessary original reads; another small helper cut or
 exposed model rerun would not address the still-large maintainability gap.
+
+## Native diagnostic pipe short writes — 2026-09-18
+
+Baseline `c859002e`; frozen candidate and bounded logs are in
+`WORK/theory-native-burst.cHRtVAlM`. The actual scalar driver reproduces the
+open C-output defect: a **2,097,169-byte** burst reaches a regular file intact,
+but a draining pipe receives only **65,536 bytes** and `printf` returns failure.
+The first harness used an incorrect variadic-call declaration and is not
+evidence; the corrected one-argument call matches the existing regression.
+
+The driver now unwraps stderr's `IOContext`, flushes queued Julia writes and
+enables blocking mode on its pipe once, before requests. The first attempted
+type guard missed that wrapper; its failure is retained. The final probe
+receives all **2,097,169 bytes** on both sinks. This uses the existing
+[libuv stream operation](https://docs.libuv.org/en/v1.x/stream.html#c.uv_stream_set_blocking),
+not a new logger, spool or supervisor. Its parent must drain the pipe; regular
+files and the existing persistent Python log transport remain unchanged.
+
+The regression now uses real pipes instead of a temporary-file workaround.
+Complete one-shot/persistent F/R differential, two-request native burst/tail,
+real Singular basis, exception and interruption controls pass in **117.38 s**.
+Persistent causal archive, observer failure and worker-loss controls pass in
+**42.98 s**. Source-lifecycle, gate-entry, gate-policy, scientific-reference and
+20-case privacy checks pass. Full G0/G1 is not rerun or claimed passed under
+the separately recorded process-observation limitation. No historical DB or
+scientific result is rewritten, and no remote issue is changed.
+
+This closes the reproduced transport defect, not opaque inner-algebra progress,
+new mathematical capability or a speedup. Executable source increases **three
+lines /zero files**, to **535 /250,347**. Self-review returns the next unit to
+complete execution/result-owner contraction; this small operational fix is
+not whole P1-A/P1-R closure or grounds for another exposed model experiment.

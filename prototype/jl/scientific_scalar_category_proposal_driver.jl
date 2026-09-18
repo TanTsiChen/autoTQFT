@@ -400,6 +400,15 @@ function proposal_session(session_root)
 end
 
 function main()
+    # Native C stdio cannot retry a nonblocking diagnostic pipe like Julia's
+    # libuv writer can. Drain earlier Julia writes, then keep this worker's
+    # pipe blocking for all requests; the parent already drains stderr.
+    diagnostics = first(Base.unwrapcontext(stderr))
+    if diagnostics isa Base.PipeEndpoint
+        flush(diagnostics)
+        Base.uv_error("blocking proposal diagnostics", ccall(
+            :uv_stream_set_blocking, Cint, (Ptr{Cvoid}, Cint), diagnostics.handle, 1))
+    end
     if length(ARGS) == 2 && ARGS[1] == "--session"
         return proposal_session(ARGS[2])
     end

@@ -138,8 +138,9 @@ The active sequence is:
    partial-algebra resume, source lock or second language framework is needed.
    The scalar quotient proposer now shares the existing internal GaugeClasses
    observation path, qualified against complete output and failed observation.
-   Its C7 verifier remains separate; opaque native calls and the observed
-   large nonblocking-pipe short-write limitation retain their actual scope.
+   Its C7 verifier remains separate. The scoped native diagnostic pipe repair
+   is qualified; opaque native inner calls remain a distinct observability
+   limitation, not a reason to repeat the closed transport tests.
 5. **Obtain actual downstream acceptance.** Deliver typed complete N/F versus
    N/F/R, basis/gauge, identity and construction information; the receiving
    owner records its accepting commit. Optional double-braiding and fixed S3

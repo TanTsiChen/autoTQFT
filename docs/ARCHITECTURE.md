@@ -759,6 +759,10 @@ still belong to their existing owners; original records are unchanged.
 F and joint F/R quotient endpoints check their distinct complete prerequisites,
 then share exact replay and receipt assembly; sharing execution does not turn
 a per-parent partition into global coverage.
+Their native graph proposal and edge replay each have one owner in
+`GaugeClasses`; F and joint coordinates, character matrices and signatures
+remain distinct. Replay reconstructs its algebra and complete action set,
+never accepting the proposal graph as proof.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. `solver_verifier_solution_domain` reconstructs

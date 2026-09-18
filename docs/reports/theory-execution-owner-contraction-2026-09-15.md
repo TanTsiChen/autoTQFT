@@ -4539,3 +4539,50 @@ This completes the intended shared byte boundary, not the physical P1-R goal.
 The unused first C6 sketch checkout was removed only after clean/inactive
 checks; final qualified sources, logs, results and commits remain. No other
 session worktree or completed scientific data was removed.
+
+## One F/joint orbit assembly and membership-replay owner — 2026-09-18
+
+Frozen source `737a7b30`, based on `388a066b`, is retained at
+`WORK/theory-scalar-orbit-owner-dtRHCUg2/source`. F-only and joint F/R now
+share their graph proposal algorithm and, separately, their edge-replay
+algorithm inside `GaugeClasses`. Each public entry retains its complete
+coordinate-universe checks, own character matrix, relabelling and exact
+signature. Replay reconstructs its classes and automorphisms afresh; it does
+not trust the proposal graph. Independent SP2, C6/C7 and coverage remain
+separate. This removes duplicate algorithms, not mathematical premises,
+members, zero strata, parents or failure dispositions.
+
+The complete comparison retains all four recorded rank-three families
+(**16 N/F /31 N/F/R**), plus full, empty and nonclosed synthetic strata for
+cyclic ranks one through four. These synthetic coordinate sets test the
+quotient, not category validity. All **15 cases**, complete witnesses,
+progress events and **50 adverse edge controls** preserve **990,383 bytes**.
+Observation failures preserve the complete output. Missing coordinates and
+nonclosed automorphism images remain rejected. The first external harness
+called the wrong algebraic decoder and failed before comparison; its log
+remains. Correcting that harness did not change production code.
+
+The full differential takes **11.79 -> 13.84 s**. A separate candidate-first
+comparison of every rank-three family has seven warm repetitions: median
+**0.16903 -> 0.16861 s**, effectively unchanged; first workload cost
+**4.235 -> 4.918 s**. No speedup is claimed. Native quotient/progress controls
+pass in **33.36 s**, positive coverage in **43.42 s**, refinement consumers
+in **14.53 s**, and ordinary/independent full-atlas coverage in **138.20 s**.
+Original-cohort reads pass in **22.02 s**, preserving all 16 projections,
+the original ten-ring R4 join and every original input file.
+
+G0/G1 passes in **317.37 s**, peak RSS **2,759,016,448 bytes**. Every measured
+stage has zero swaps. `run-02.log` ends `COMPLETE_SCALAR_ORBIT_ALL_PASS`;
+the frozen implementation matches main, and compute/watcher are closed.
+The net cut is **138 executable lines /zero files**: qualified census
+**541 /252,654** (173 live /68,922; 367 claim-scoped /183,615; one historical /117).
+
+Self-review keeps whole P1-R open and does not count this bounded quotient
+unit as repository closure. A measured rank-sixteen complete subcategory
+selection costs about 6 ms, so no extra closure interface is introduced.
+The next P1-A dependency is the actual full-subcategory construction path:
+profiling finds three complete checks of the same parent in one call.
+Reduce repeated intake within that invocation while retaining every parent
+coordinate, selected-label premise, complete child check and downstream
+independent verification. No persistent validation cache, new model/R4 run,
+public profile expansion or new receiving acceptance is authorized here.

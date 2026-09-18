@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **541 executable files /252,792 lines**:
-173 live-core /68,922, 367 claim-scoped /183,753 and one historical /117.
+The qualified source has **541 executable files /252,654 lines**:
+173 live-core /68,922, 367 claim-scoped /183,615 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -63,6 +63,13 @@ The common N/F/R coordinate boundary also supplies all four decoding/identity
 methods without duplicate F/R overrides; its
 [complete codec comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-coordinate-byte-and-identity-boundary--2026-09-18)
 preserves dense and strict-unit data and all affected rejection controls.
+
+F and joint F/R now share their orbit-assembly owner and, separately, their
+membership replayer, preserving the distinct complete coordinate and gauge
+premises. Full rank-three outputs, zero strata, adverse controls and original
+R4 reads remain unchanged; the
+[orbit qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-fjoint-orbit-assembly-and-membership-replay-owner--2026-09-18)
+records 138 lines removed and unchanged warm costs, not whole P1-R closure.
 
 L0 campaigns retain the complete subtree algorithms and replay without the
 obsolete `rings@v1` in-memory scheduler; see the [producer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).

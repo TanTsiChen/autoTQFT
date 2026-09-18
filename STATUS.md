@@ -1368,6 +1368,21 @@ authors and tested source. The correlation/cost increment still awaits its
 own PR; these results establish neither a new phase nor general learning.
 Category-side iterations remain separate.
 
+The numerical owner's [actual Hu MPS topology qualification](docs/reports/numerical-hu-mps-topology-2026-09-18.md)
+now completes candidate, region-entropy, finite-TEE, MES/action and ordinary
+scientific-judgment controls on the accepted `e5383be0` baseline. Nine new C
+DMRG jobs cover the three interacting Hu models; two actual history-based
+roles choose six ED jobs, retained measurements and scoped stopping. Existing
+independent references and direct graded contractions validate the results,
+including inaccurate coarse MPS and accurate excited states that must not be
+called a degenerate ground manifold. Original studies remain unchanged.
+Toric positive S/T and actual variational-role evidence are reused with their
+original scope. The only numerical-code change, `b4a6445e`, clarifies the
+physical winding convention of a MES cut. Focused consumers, DSH build and
+ordinary G0/G1 pass. This closes the declared numerical-owner qualification;
+new full-chain receiving/publication, general autonomous reliability and bulk
+phase identification are separate claims.
+
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and
 contraction peaks, each physical word is prepared once across refinement trials,

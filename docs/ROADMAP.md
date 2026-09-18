@@ -889,82 +889,42 @@ tests and independent references; the runtime agent selects experiments and
 interpretation. Completing a model's research program remains outside the
 development acceptance condition.
 
-The next development order is:
+The [actual Hu MPS topology qualification](reports/numerical-hu-mps-topology-2026-09-18.md)
+closes the subsequent ordered candidate, entropy, MES/action, ordinary-agent
+and complete-cost development increment. Actual optimized states on all three
+interacting Hu models agree with existing small ED and independent same-state
+contractions. The two new history-based scientific roles distinguish accurate
+eigenstates from a ground manifold, reject misleading finite entanglement
+interpretations and choose affordable ED/measurements/stop. Earlier accepted
+toric and variational roles retain positive extraction and new-DMRG evidence.
+This is a supported finite capability boundary, not completed phase research,
+a universal autonomy guarantee or a causal-learning result.
 
-1. The qualified native/job cost, finite-chain admission and turn-completion
-   commits are accepted at `9a67cdc4`; the final owner report `ca71b7e4` also
-   passes [full-chain receiving](reports/numerical-native-fixes-receiving-2026-09-17.md).
-   They are published on main. The optional
-   [DMRG variance and observable-judgment increment](reports/numerical-dmrg-observable-2026-09-17.md),
-   and general MPO repair have completed shared receiving. Their
-   [combined numerical consumers](reports/numerical-mps-combined-delivery-2026-09-17.md)
-   now pass on accepted main, including retained-operator load accounting.
-   The [retained entropy increment](reports/numerical-entropy-series-2026-09-17.md)
-   adds finite ED/MPS refinement, region and size comparisons and an actual
-   region/state-interpretation evaluation. Its final qualification is complete.
-   The [full-chain receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md)
-   integrates this delivery on published main while preserving the owner history
-   and original evidence; its local acceptance is `8fc4bbb4`.
-   The [correlation increment](reports/numerical-correlation-analysis-2026-09-17.md)
-   qualifies finite structure factors and conditional second moments, including
-   original Hu ED/MPS receiving and actual agent use. The subsequent
-   [decision-cost and experience evaluation](reports/numerical-decision-cost-and-experience-2026-09-17.md)
-   qualifies a small batch-reader correction and four actual retained-MPS role
-   cells. Full-chain [independent receiving](reports/numerical-source-correlation-receiving-2026-09-18.md)
-   first accepts the isolated source/identity/method correction `1d92892e` as
-   `b7d853e4`, then integrates correlation/cost delivery `d21f2544` on a separate
-   local branch at `12199cc5`. All 372 affected Python and 46 DSH host controls,
-   original completed readers and ordinary G0/G1 pass on that clean frozen head.
-   Its fresh nine-role E2E and guarded whole-loop reopening also pass: two
-   complete ED sizes, seven measurements, eight analyses and one construction
-   research/check round retain finite evidence and unresolved phase questions.
-   The unchanged candidate is paused. PR #52 is merged at `a101ae999` with
-   its isolated source corrections. The later capability branch preserves the
-   qualified source and original author history; publish it in a separate PR.
-   Category scientific iterations
-   and repository refactoring use their own subsequent head and PR, under the
-   [publication boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary).
-2. Qualify actual DMRG candidate preparation for the Hu interacting models.
-   Start with honeycomb hard-core bosons, then spinless fermions and
-   checkerboard bosons; reuse toric controls and existing independent ED
-   references. Compare complete small-system subspaces, candidate rank,
-   duplicate states, energies and selected observables. Warm refinement and
-   independent starts remain ordinary native calls. An accurate constrained
-   state does not establish its energy index or complete ground-space coverage.
-3. Complete representative physical-region entropy and finite TEE-subtraction
-   controls on those actual states. Separate same-state contraction correctness,
-   finite-bond sensitivity and region/width interpretation. A chain-prefix
-   entropy or one small subtraction cannot qualify thermodynamic TEE. Fix
-   demonstrated precision, source or cost defects before enlarging a case.
-4. Qualify nontrivial multi-candidate MES and applicable physical modular
-   measurements. Check original candidate metrics, optimizer results, physical
-   operations, leakage and phase/cycle conventions against ED where affordable.
-   A one-candidate overlap is not this qualification. Honeycomb rotation can
-   test a conditional modular word; the rectangular fermion/checkerboard
-   references do not demand a T measurement. Preserve unresolved finite MES
-   overlap and label ambiguities rather than fitting expected matrices.
-5. Evaluate the ordinary numerical agent on the qualified routes, with hidden
-   evaluator references and actual C execution. The role chooses ED or DMRG,
-   sizes, refinements, measurements and stopping within its allocation. Require
-   useful finite conclusions, correct uncertainty and justified added effort;
-   exercise both successful extraction and misleading or inadequate inputs.
-   Developer scripts establish tool accuracy, not autonomous planning. A failed
-   decision informs a focused repair and a fresh relevant decision control.
-6. Record whole-path costs and qualification on the actual changed source,
-   reopen original results unchanged and deliver the supported increment to
-   full-chain. The four-model coverage record distinguishes reference-state
-   kernels, actual solve-to-measurement paths and autonomous-role evidence.
-   An unexecuted or unaffordable measurement stays unqualified. Neither a
-   particular paper size nor completing each model's phase research is required.
+The next actions are:
 
-These are development dependencies, not a compulsory measurement sequence for
-the scientific role. Complete the coupled state/entropy/MES/action work on the
-first interacting model before transferring it to the others. A demonstrated
-correctness defect takes precedence throughout. The selected matched
-decision-cost/experience pilot is already complete; broader causal benefit and
-lower feedback latency remain unproven. Further matched experiments need a
-new question. Controlled compression, broader transport and other P2 tools
-advance only when these actual consumers expose a specific obstacle.
+1. Deliver the scoped numerical increment to full-chain for affected-consumer
+   receiving and publication. Preserve the reviewed `e5383be0` baseline,
+   original numerical author history and immutable results. Full-chain still
+   owns shared consumers and publication; the previously accepted correlation
+   delivery is separate from this qualification increment.
+2. Maintain the qualified ED/MPS and state/measurement-source routes. A
+   reproduced correctness defect takes precedence. Reuse existing independent
+   references and actual role controls; a previously uncomputed geometry does
+   not require another complete benchmark campaign.
+3. Admit a P2 capability extension only for an actual unresolved consumer
+   question: for example a justified physical transport path, a contraction
+   whose controlled approximation is necessary, or an observed planning or
+   interpretation failure. Qualify the scientific decision and relevant
+   measurements together. Do not require a paper's largest size, force an
+   S/T answer for every model, or add solver algorithms and instruction layers
+   because a finite study cannot identify a phase.
+
+These are development priorities, not a compulsory measurement sequence for
+the scientific role. The selected decision-cost/experience pilot is already
+complete; broader causal benefit and lower feedback latency remain unproven.
+Further matched experiments require a new question. Model research,
+thermodynamic limits and universal ground-space coverage are not unfinished
+implementation tasks in this supported release.
 
 The observable increment qualifies one such missing decision: a cold Hu
 finite-MPS study without matching ED input chooses useful rank limits and

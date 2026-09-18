@@ -280,6 +280,8 @@ def check_python():
     """Complete selected F/R consumers, no native or fabricated batch evidence."""
     from unittest.mock import Mock, patch
     from autotqft.completion import representations as REP
+    from autotqft.completion import scalar as COMPLETION
+    from solver_verifier_normal_return_batch_archive_candidate_test import category_output
     scalar = OBJECT.SCALAR
     braided = REP.dihedral(3)
     fusion = dict(braided, R={})
@@ -319,6 +321,39 @@ def check_python():
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             assert body["fresh_process"] is False
             assert _kernel(row, CHILD.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+        # Equal N/F values do not authorize replacing the request's exact
+        # parent occurrence or positive receipt. Both R quantifiers use the
+        # same guard, before any child predicate/runtime observation.
+        for full_domain in (False, True):
+            prepared = COMPLETION.prepare_scalar_braiding(
+                executions[0], full_domain=full_domain, source_mode="synthetic_regression")
+            proposal = COMPLETION.complete_scalar_return(prepared, category_output(
+                "braiding", [{"origin_id": "exact-parent/r", "spec": braided}]))
+            proposal_id, = proposal.proposal_ids
+            before = {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+            with patch.object(BATCH, "validate_fusion_parent", wraps=BATCH.validate_fusion_parent) as checked, \
+                    patch.object(scalar, "check", side_effect=AssertionError("request-bound R repeated C4")):
+                routed = BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[0], environment={})
+                assert checked.call_count == 1
+            assert _scientific_signature(routed, CHILD.CHILD_KERNEL_SCHEMA) == (
+                _scientific_signature(verified[0], CHILD.CHILD_KERNEL_SCHEMA))
+            assert routed.receipt["body"]["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
+            with patch.object(BATCH, "_python_child_kernel", side_effect=AssertionError("wrong parent ran child algebra")), \
+                    patch.object(BATCH.RUNTIME, "observe", side_effect=AssertionError("wrong parent observed runtime")):
+                _rejects(lambda: BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[1], environment={}),
+                    BATCH.BraidedChildRejected, "same N/F under another requested parent occurrence")
+                parent_inputs = prepared["request"]["body"]["input_artifacts"]
+                other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["body"]["input_artifacts"]
+                for changed_inputs in ([], list(reversed(parent_inputs)),
+                        [other[0], parent_inputs[1]], [parent_inputs[0], other[1]]):
+                    _rejects(lambda: BATCH.execute_braided_child_presentation(
+                        executions[0], *proposal.proposal(proposal_id),
+                        request_inputs=changed_inputs, environment={}),
+                        BATCH.BraidedChildRejected, "changed exact request parent fields")
+            assert before == {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+        print("EXACT_REQUEST_PARENT_PASS full Rep(D3) child; both R quantifiers; occurrence and receipt swaps refused")
         with patch.object(BATCH.sys, "stderr", Mock(write=Mock(side_effect=OSError("observer")))):
             observed = BATCH.execute_braided_child_batch(executions[0], [positive], environment={})
         assert observed[0].receipt == verified[0].receipt

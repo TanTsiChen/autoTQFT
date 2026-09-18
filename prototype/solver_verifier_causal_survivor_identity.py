@@ -19,6 +19,7 @@ from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import solver_verifier_causal_category_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.evidence import reference as REFERENCE
 
 
@@ -308,8 +309,9 @@ def _checked_pair(fusion, braided):
     try:
         _validate_receipt(fusion["receipt"], "F")
         _validate_receipt(braided["receipt"], "R")
-        ATTEMPT._validate_parent_matches_request(
-            fusion["execution"], braided["state"]["request"])
+        LOCAL_BATCH.validate_fusion_parent(
+            fusion["execution"],
+            request_inputs=braided["state"]["request"]["body"]["input_artifacts"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalSurvivorIdentityRejected(
             "survivor identity lost its exact F-to-R receipt parent") from exc

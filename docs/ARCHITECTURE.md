@@ -756,6 +756,11 @@ covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
 sharing the existing staged Julia input boundary but retaining their separate
 coverage premises. Consumers call these stage owners directly, without a
 compatibility facade or private cross-stage helper.
+The dependent-R parent check also binds the original completion request's exact
+F occurrence and positive receipt. Equal N/F values under another receipt do
+not replace that request parent. Direct requests, causal coverage and survivor
+identity share this check; standalone child verification without a completion
+request retains its explicitly supplied parent. No parent algebra is replayed.
 The remaining claim-scoped enumeration consumer comprises the causal category
 attempt, normal-return archive and
 `causal_discovery_bounded_multi_n_runner_core.BoundedCohortRunner`. It preserves

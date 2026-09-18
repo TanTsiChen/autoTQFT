@@ -175,7 +175,8 @@ class BraidedChildRejected(ValueError):
 class BraidedChildUnavailable(RuntimeError):
     """The pinned exact runtime needed by the child checker is unavailable."""
 
-def validate_fusion_parent(parent_execution):
+def validate_fusion_parent(parent_execution, *, request_inputs=None):
+    """Check the complete positive F evidence and any declared request parent."""
     if not isinstance(parent_execution, OBJECT.ClosedObjectExecution):
         raise BraidedChildRejected(
             "braided child requires a process-local fusion-parent execution")
@@ -218,6 +219,9 @@ def validate_fusion_parent(parent_execution):
     if parent_document.get("R"):
         raise BraidedChildRejected(
             "braided child NF parent contains supplied R coordinates")
+    if request_inputs is not None and request_inputs != [parent_reference, receipt_reference]:
+        raise BraidedChildRejected(
+            "R verifier parent differs from the exact producer request")
     return (
         receipt, receipt_reference, receipt_raw,
         parent_reference, parent_raw)
@@ -518,9 +522,10 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
                    [(reference["artifact_id"], raw) for reference, raw in bindings])
 
 def execute_braided_child_presentation(
-        parent_execution, child_reference, child_raw, *, environment=None):
+        parent_execution, child_reference, child_raw, *, environment=None,
+        request_inputs=None):
     """Check one complete R child while consuming, not replaying, its F parent."""
-    parent_state = validate_fusion_parent(parent_execution)
+    parent_state = validate_fusion_parent(parent_execution, request_inputs=request_inputs)
     _, _, parent_receipt_raw, _, parent_raw = parent_state
     if not isinstance(child_raw, bytes):
         raise BraidedChildRejected("braided-child subject bytes are not frozen")
@@ -1025,7 +1030,8 @@ def verify_one_proposal(
             raise LocalVerificationBatchRejected(
                 "scalar R proposal has the wrong verifier dispatch binding")
         return execute_braided_child_presentation(
-            parent_execution, reference, raw, environment=environment)
+            parent_execution, reference, raw, environment=environment,
+            request_inputs=body["input_artifacts"])
     if route == "a1-wzw-q6j-fr-constructor@v1":
         if parent_execution is not None:
             raise LocalVerificationBatchRejected(

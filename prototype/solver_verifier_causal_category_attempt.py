@@ -1383,27 +1383,6 @@ def reopen_recorded_verifications(summary, base_directory, role):
     return state, raw_by_id
 
 
-def _validate_parent_matches_request(parent_execution, request):
-    try:
-        (
-            _parent_receipt, parent_receipt_reference, parent_receipt_raw,
-            parent_reference, parent_raw,
-        ) = LOCAL_BATCH.validate_fusion_parent(parent_execution)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "archived R verification requires one exact positive F parent") \
-            from exc
-    expected = request["body"]["input_artifacts"]
-    if expected != [parent_reference, parent_receipt_reference]:
-        raise CausalCategoryAttemptRejected(
-            "R verifier parent differs from the archived producer request")
-    _reference_matches_raw(
-        parent_reference, parent_raw, "archived R parent presentation")
-    _reference_matches_raw(
-        parent_receipt_reference, parent_receipt_raw,
-        "archived R parent receipt")
-
-
 def reopen_archive_qualified_verifications(verifications):
     """Reopen each complete attempt once, then check every supplied occurrence.
 
@@ -1648,8 +1627,12 @@ def verify_many_archived_proposals(
                 upstream_parent["binding"]):
             raise CausalCategoryAttemptRejected(
                 "R verifier parent differs from the prelaunch parent binding")
-        _validate_parent_matches_request(
-            upstream_parent["execution"], request)
+        try:
+            LOCAL_BATCH.validate_fusion_parent(
+                upstream_parent["execution"], request_inputs=body["input_artifacts"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalCategoryAttemptRejected(
+                "R verifier parent differs from the archived producer request") from exc
         executions = backend.execute_braided_child_batch(upstream_parent["execution"], items, **options)
     else:
         raise CausalCategoryAttemptRejected(
@@ -1906,7 +1889,12 @@ def propose_archived_scalar_braiding_coverage_candidate(
     if state["intent"]["body"]["upstream_parent_binding"] != upstream["binding"]:
         raise CausalCategoryAttemptRejected(
             "braiding coverage proposer parent differs from the R archive")
-    _validate_parent_matches_request(upstream["execution"], request)
+    try:
+        LOCAL_BATCH.validate_fusion_parent(
+            upstream["execution"], request_inputs=request["body"]["input_artifacts"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalCategoryAttemptRejected(
+            "R verifier parent differs from the archived producer request") from exc
 
     replay_rows = state["batch_state"]["replay_receipt"]["body"][
         "reconstructed_presentations"]

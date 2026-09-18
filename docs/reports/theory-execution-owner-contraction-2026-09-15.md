@@ -3332,3 +3332,58 @@ reduction in the **546 executable files /253,037 lines** census. The whole
 P1-R ceiling remains unmet. Do not mistake declaration removal for retiring
 the remaining generic execution/retention responsibilities, mathematical
 verification or required historical readers.
+
+## Exact request-parent binding — 2026-09-17
+
+Review of the complete F-to-R consumer finds a request-binding gap in
+`verification.local_batch.verify_one_proposal`: a different positive parent
+with identical N/F bytes can replace the request's recorded F occurrence and
+receipt. On complete Vec(Z2), baseline `cb49093c` returns `PROVED` attached to
+the substituted receipt. The child is mathematically valid; the defect is the
+request-to-result provenance, not a false pentagon or hexagon verdict.
+
+The existing `validate_fusion_parent` now also binds a declared request's two
+inputs. The direct R dispatcher passes those inputs to the same child check;
+standalone checking without a completion request retains its old meaning.
+Causal R/C8 and survivor-identity consumers use that owner instead of the
+private cross-owner parent helper. No new wrapper, schema, source lock,
+mathematical predicate or archive format is added.
+
+The quick complete Rep(D3) consumer passes both ordinary and finite-domain R
+requests, preserving the complete mathematical kernel and exact parent receipt.
+Changing the parent occurrence, receipt, input order or arity rejects before
+child algebra or runtime observation. A valid direct request checks the parent
+once and does not recompute C4. Original proposal bytes are unchanged.
+
+Candidate `aab57d12` is qualified at `WORK/theory-request-parent-Mimrujvq`.
+The ordinary, atlas and coverage captures preserve all 19 returned results and
+four quotient outputs: **32,098 bytes**, including every presentation, origin,
+quantifier, certificate kind and domain count. They take 63.16, 136.64 and
+48.09 seconds. Implementation-bound receipt identities are not claimed equal
+across changed producing code.
+
+| Complete affected consumer | Result / seconds |
+| --- | --- |
+| Standalone, one-shot and persistent local verification, including exact request parent | PASS /89.78 |
+| Causal complete F/R and first-positive search | PASS /62.99 |
+| Persistent causal execution | PASS /42.37 |
+| Full survivor identity and archive occurrence joins | PASS /89.53 |
+| All three bounded cohort contracts | PASS /13.06 |
+| Whole-ring R4 recovery, including empty and operational outcomes | PASS /2.49 |
+| Original low-rank/R4 reads without solves | PASS /23.41 |
+| Combined G0/G1 | PASS /317.12 |
+
+All sixteen original projections /1,827,168 bytes agree; all 266 low-rank and
+15,974 R4 files remain unchanged. The closed original ten-ring join still has
+71 complete N/F, 119 N/F/R, 31 F classes, 38 F parents, 20 positive and 18 empty
+R domains, and 55 F/R classes. This is preserved recorded evidence, not a new
+enumeration. Original reads peak at 167,739,392 bytes; G0/G1 peaks at
+2,761,277,440 bytes. Every measured process reports zero swaps.
+
+The driver ends in `COMPLETE_REQUEST_PARENT_ALL_PASS`; changed source matches
+the frozen candidate. Computation is terminal and its sole passive watcher is
+closed. The implementation removes four lines while complete regression adds
+35: net **31 lines**, no new file, census **546 /253,068**. This is a correctness
+repair found during P1-R review, not physical whole-repository closure or a new
+scientific search result. No model call, R4 restart, DB rewrite or remote action
+occurs.

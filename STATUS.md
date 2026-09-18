@@ -38,13 +38,16 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **548 executable files /254,067 lines**:
-173 live-core /69,121, 374 claim-scoped /184,829 and one historical /117.
-The current scalar-worker unit removes one file and 69 executable lines;
-complete affected consumers and G0/G1 pass. Its backend move is a reclassification,
-not a new scientific capability. The incoming integration previously added
-three files /1,264 lines, and the public-read correction added 23 lines;
-those additions are not counted as contraction.
+The current source has **546 executable files /253,908 lines**:
+173 live-core /69,121, 372 claim-scoped /184,670 and one historical /117.
+The L0 publication/read unit removes two files and 159 executable lines;
+complete affected consumers and final G0/G1 pass.
+The separate canon module and duplicated native-fixture setup are retired.
+All seven canonical ranks and 115 independent based-ring checks remain;
+six real readers preserve 586,045 output bytes. Whole low-rank result reading
+improves only 0.769 -> 0.738 seconds: this is modest reader improvement,
+not solver acceleration. The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-l0-publication-and-complete-read-owner--2026-09-17)
+records unchanged original low-rank/R4 evidence and the remaining contraction.
 
 Generic scalar completion now owns both one-shot and persistent execution,
 without the separate flat campaign implementation. Optional Singular progress

@@ -2,11 +2,13 @@
 
 import copy
 import inspect
-import json
 import os
 import shutil
 import subprocess
 import tempfile
+from unittest.mock import patch
+
+import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import category_l0_release as RELEASE
@@ -22,7 +24,7 @@ CAMPAIGN = os.path.join(HERE, "jl", "l0_exhaustion_campaign.jl")
 def _must_fail(action):
     try:
         action()
-    except Exception:
+    except (ValueError, jsonschema.ValidationError):
         return
     raise AssertionError("invalid category L0 release state was accepted")
 
@@ -39,6 +41,7 @@ def _julia_runtime():
 
 def _run_fixture(arguments, *, environment=None):
     julia, project = _julia_runtime()
+    print("L0_FIXTURE_STARTED", arguments[0], flush=True)
     completed = subprocess.run(
         [
             julia,
@@ -56,6 +59,7 @@ def _run_fixture(arguments, *, environment=None):
     if completed.returncode != 0:
         raise AssertionError(
             completed.stderr.decode("utf-8", errors="replace"))
+    print("L0_FIXTURE_RETURNED", arguments[0], flush=True)
 
 
 def _test_replayer(campaign_directory, persisted_bytes):
@@ -124,6 +128,175 @@ def _governed_source_firewall_test():
         assert os.listdir(evidence) == []
 
 
+def _write_repository_canon(root, release_raw, manifest, documents):
+    rings = os.path.join(root, "rings")
+    os.makedirs(rings, exist_ok=True)
+    with open(
+            os.path.join(rings, os.path.basename(RELEASE.RELEASE_RELATIVE)),
+            "wb") as handle:
+        handle.write(release_raw)
+    with open(
+            os.path.join(rings, os.path.basename(RELEASE.MANIFEST_RELATIVE)),
+            "wb") as handle:
+        handle.write(CI.canonical_bytes(manifest))
+    for rank, document in documents.items():
+        with open(
+                os.path.join(rings, "rings_rank%d.json" % rank),
+                "wb") as handle:
+            handle.write(CI.canonical_bytes(document))
+
+
+def _test_canon(release, states):
+    RELEASE._require_source_blind_environment({})
+    poisoned = {
+        name: "must-not-affect-category-l0-canon"
+        for name in RELEASE.FORBIDDEN_BLIND_INPUT_ENVIRONMENT
+    }
+    _must_fail(lambda: RELEASE._require_source_blind_environment(poisoned))
+    RELEASE._validate_worktree_status(b"", allow_writer_targets=False)
+    recoverable = (
+        b" M rings/rings_rank1.json\0"
+        b"?? rings/category_l0_canon_v1.json\0")
+    RELEASE._validate_worktree_status(
+        recoverable, allow_writer_targets=True)
+    _must_fail(lambda: RELEASE._validate_worktree_status(
+        recoverable, allow_writer_targets=False))
+    _must_fail(lambda: RELEASE._validate_worktree_status(
+        b" M prototype/category_l0_release.py\0",
+        allow_writer_targets=True))
+    _must_fail(lambda: RELEASE._validate_worktree_status(
+        b"R  rings/rings_rank1.json\0rings/old.json\0",
+        allow_writer_targets=True))
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-category-l0-staging-parent-") as temporary:
+        nested = os.path.join(temporary, "not-yet-present", "staging")
+        RELEASE._create_staging_directory(nested)
+        assert os.path.isdir(nested)
+        _must_fail(lambda: RELEASE._create_staging_directory(nested))
+
+    release_raw = CI.canonical_bytes(release)
+    manifest, documents = RELEASE._derive_canon(
+        release, release_raw, states)
+
+    assert manifest["schema"] == RELEASE.CANON_SCHEMA
+    assert sorted(documents) == [1, 2, 3, 4]
+    assert [documents[rank]["count"] for rank in sorted(documents)] == [
+        1, 2, 4, 10]
+    assert manifest["total_accepted_based_ring_count"] == 17
+    assert all(
+        document["schema"] == RELEASE.RANK_SCHEMA and
+        document["replay"] == states[rank - 1]["replay_document"] and
+        document["checks"]["historical_ring_list_not_used_as_input"]
+        for rank, document in sorted(documents.items()))
+    RELEASE.validate_canon_documents(
+        release, release_raw, manifest, documents)
+
+    # Generated output still satisfies the unchanged wire schemas. Its full
+    # reconstruction, not a second output-schema pass, owns ordinary reads.
+    for document in (manifest, *documents.values()):
+        RELEASE._canon_validator().validate(document)
+    with patch.object(RELEASE.VBR, "check", wraps=RELEASE.VBR.check) as independent, \
+            patch.object(RELEASE.SPINE, "validate_based_ring_identity",
+                         side_effect=AssertionError("fresh identity revalidated itself")):
+        RELEASE.validate_canon_documents(release, release_raw, manifest, documents)
+        assert independent.call_count == manifest["total_accepted_based_ring_count"]
+    for key, value in (("schema", "rings@v1"), ("rank", True), ("count", 0),
+                       ("fusion_multiplicity_window_max", 2), ("extra", 1)):
+        changed = copy.deepcopy(documents)
+        changed[2][key] = value
+        _must_fail(lambda: RELEASE.validate_canon_documents(
+            release, release_raw, manifest, changed))
+    changed = copy.deepcopy(documents)
+    changed[2].pop("replay")
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, changed))
+    changed_manifest = copy.deepcopy(manifest)
+    changed_manifest["extra"] = 1
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, changed_manifest, documents))
+
+    changed = copy.deepcopy(documents)
+    changed[3]["release_binding"]["sha256"] = "1" * 64
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, changed))
+
+    changed = copy.deepcopy(documents)
+    changed[2]["release_binding"]["member_sha256"] = "2" * 64
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, changed))
+
+    changed = copy.deepcopy(documents)
+    changed[4]["replay"]["rings"][0]["N"][0][3] = 2
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, changed))
+
+    changed = copy.deepcopy(documents)
+    changed[1]["checks"]["accepted_ring_list_exact"] = False
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, changed))
+
+    missing = copy.deepcopy(documents)
+    missing.pop(3)
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, manifest, missing))
+
+    changed_manifest = copy.deepcopy(manifest)
+    changed_manifest["rank_files"][2]["sha256"] = "3" * 64
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, changed_manifest, documents))
+
+    changed_manifest = copy.deepcopy(manifest)
+    changed_manifest["total_accepted_based_ring_count"] = 16
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw, changed_manifest, documents))
+
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        release, release_raw + b"\n", manifest, documents))
+
+    changed_release = copy.deepcopy(release)
+    changed_release["window_ring_set_sha256"] = "4" * 64
+    _must_fail(lambda: RELEASE.validate_canon_documents(
+        changed_release, CI.canonical_bytes(changed_release),
+        manifest, documents))
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-category-l0-repository-") as repository:
+        _write_repository_canon(
+            repository, release_raw, manifest, documents)
+        loaded_manifest, loaded_documents = RELEASE.load_canon(repository)
+        assert loaded_manifest == manifest
+        assert loaded_documents == documents
+
+        changed_manifest = copy.deepcopy(manifest)
+        changed_manifest["rank_files"][0]["sha256"] = "5" * 64
+        _write_repository_canon(
+            repository, release_raw, changed_manifest, documents)
+        _must_fail(lambda: RELEASE.load_canon(repository))
+
+        _write_repository_canon(
+            repository, release_raw, manifest, documents)
+        missing_path = os.path.join(repository, "rings", "rings_rank3.json")
+        os.unlink(missing_path)
+        _must_fail(lambda: RELEASE.load_canon(repository))
+
+        _write_repository_canon(
+            repository, release_raw, manifest, documents)
+        extra_path = os.path.join(repository, "rings", "rings_rank99.json")
+        with open(extra_path, "wb") as handle:
+            handle.write(CI.canonical_bytes(documents[4]))
+        _must_fail(lambda: RELEASE.load_canon(repository))
+        os.unlink(extra_path)
+
+        changed_release = copy.deepcopy(release)
+        changed_release["producer_runtime"]["julia_version"] = (
+            "mutated-test-runtime")
+        _write_repository_canon(
+            repository, CI.canonical_bytes(changed_release),
+            manifest, documents)
+        _must_fail(lambda: RELEASE.load_canon(repository))
+
+
 def main():
     released_manifest = RELEASE.load_manifest(MANIFEST)
     assert released_manifest["coordinate_system"] == {
@@ -177,6 +350,7 @@ def main():
             state["member"]["categorical_rank"]
             for state in evidence_states
         ] == [1, 2, 3, 4]
+        _test_canon(release, evidence_states)
         RELEASE._validate_release_with_replayer(
             release, evidence, fresh_replayer=_test_replayer)
 
@@ -242,8 +416,13 @@ def main():
         subtree = CI.loads_exact_json(original_subtree.decode("utf-8"))
         subtree["counters"]["nodes"] += 1
         _canonical_write(subtree_path, subtree)
-        _must_fail(lambda: RELEASE._validate_release_with_replayer(
-            release, evidence, fresh_replayer=_test_replayer))
+        try:
+            RELEASE._validate_release_with_replayer(
+                release, evidence, fresh_replayer=_test_replayer)
+        except AssertionError as exc:
+            assert "fresh L0 subtree replay differs from persisted evidence" in str(exc)
+        else:
+            raise AssertionError("changed native subtree was accepted")
         with open(subtree_path, "wb") as handle:
             handle.write(original_subtree)
 
@@ -253,7 +432,7 @@ def main():
     print(
         "category_l0_release_test: explicit finite rank/multiplicity scope, "
         "durable rank members, fresh exact subtree replay, independent "
-        "based-ring identities, source poisoning, and mutation rejection pass")
+        "based-ring identities, canonical rank publication/read, source poisoning, and mutation rejection pass")
 
 
 if __name__ == "__main__":

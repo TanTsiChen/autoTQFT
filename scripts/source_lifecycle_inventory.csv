@@ -252,8 +252,6 @@ prototype/based_ring_exact_structure.py,claim-scoped
 prototype/based_ring_exact_structure_anyonwiki_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure_independent.py,claim-scoped
 prototype/based_ring_exact_structure_test.py,claim-scoped
-prototype/category_l0_canon.py,claim-scoped
-prototype/category_l0_canon_test.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/category_l0_release.py,claim-scoped
 prototype/category_l0_release_test.py,claim-scoped

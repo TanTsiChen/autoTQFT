@@ -967,7 +967,7 @@ def _production_bindings(
         _MODULE_RELATIVE, _SCHEMA_RELATIVE,
         "prototype/causal_discovery_bounded_multi_n_runner_core.py",
         "prototype/schemas/causal_discovery_bounded_rank4_manifest_v1_candidate.schema.json",
-        "prototype/category_l0_canon.py",
+        "prototype/category_l0_release.py",
         "prototype/schemas/causal_discovery_bounded_rank4_runner_v1_candidate.schema.json",
         "prototype/solver_verifier_causal_category_attempt.py",
         "prototype/solver_verifier_causal_survivor_identity.py",

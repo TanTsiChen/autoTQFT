@@ -36,7 +36,7 @@ PROTOTYPE = os.path.join(ROOT, "prototype")
 if PROTOTYPE not in sys.path:
     sys.path.insert(0, PROTOTYPE)
 
-import category_l0_canon as L0_CANON
+import category_l0_release as L0_CANON
 
 OUT_DIR = os.path.join(ROOT, ".autotqft")
 PY = sys.executable or "python"
@@ -150,7 +150,7 @@ def collect_rings():
         return {
             "status": "UNAVAILABLE",
             "why": exc.__class__.__name__,
-            "repair": "python3 prototype/category_l0_canon.py validate",
+            "repair": "python3 prototype/category_l0_release.py canon-validate",
             "ranks": [],
             "total": None,
         }

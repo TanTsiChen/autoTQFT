@@ -3530,3 +3530,97 @@ were development context, not progress of its separate DB-entry coverage task.
 All 33 open tasks remain open. Current status prose is shortened by linking
 historical units rather than repeating them; that is documentation cleanup,
 not executable-source contraction.
+
+## One L0 publication and complete-read owner — 2026-09-17
+
+The retained-chain profile on `570636ac` took 81.19 seconds under profiling,
+including synthetic cohort qualification. Its 38.05 cumulative seconds in
+`load_canon` are not the cost of one production read. Separate complete real
+consumers were measured before selecting this change.
+
+`category_l0_release` now owns the release-to-canonical-rank publication/read
+chain. The separate canon module and duplicate qualification fixture setup are
+removed, without a forwarding module. Whole reconstruction still checks all
+release members, seven rank files and 115 independently verified based rings;
+there is no selected-rank shortcut. The generated rank/manifest schemas and
+freshly minted identities are no longer validated again by the same algorithm.
+Input replay schemas, independent based-ring mathematics, canonical identities,
+all field/byte joins, the file universe and governed publication remain.
+Negative controls now include malformed, missing and extra canonical fields;
+the independent checker is observed once per ring. Schema compatibility of
+generated outputs remains explicitly qualified.
+
+Normalized AST comparison preserves 33 existing release functions and 15
+canon functions. Three duplicate helpers were identical. Native enumeration,
+fresh subtree replay, atomic promotion, source blindness, F/R solving and
+verification are unchanged. The sole release-math edit removes same-owner
+validation immediately after `mint_based_ring_identity`; its complete payload
+comparison with the independently checked source leaf remains. Fresh source
+manifests name the retained owner; original completed records keep their own
+source names and bytes. No completed DB is rewritten.
+
+`WORK/theory-l0-owner-r9PTiRCE` records frozen production `f7136afd8`,
+test-only correction `9488c7c2` and final inventory correction `f9e0ede1`.
+An external shell's empty-array handling failed
+before any experiment and was corrected. Tightening the combined test's broad
+exception catch then exposed its expected native subtree rejection as an
+uncaught assertion. The correction requires that exact rejection message;
+production bytes did not change. Native fixture calls now announce entry/return.
+The first G0/G1 pass stopped at the current theory-boundary registry's stale
+canon-module location. The final candidate changes only that source location
+and token owner, without restoring a wrapper or changing its scientific scope.
+
+The six real readers preserve **586,045 complete output bytes**, all 266
+original low-rank files and nine canonical input files, with subprocesses
+forbidden. Median seconds over three complete calls in each process:
+
+| Consumer | Before | After |
+| --- | ---: | ---: |
+| All seven canonical ranks | 0.318 | 0.275 |
+| Complete rank-one/two cohort | 0.322 | 0.280 |
+| Complete rank-three cohort | 0.332 | 0.297 |
+| Complete rank-four cohort | 0.369 | 0.323 |
+| Original complete low-rank result | 0.769 | 0.738 |
+| Dashboard's complete ring view | 0.318 | 0.267 |
+
+The entire measurement process takes 7.74 versus 6.97 seconds and peaks at
+103,825,408 versus 103,661,568 bytes. This is modest reader improvement, not
+an algebraic solver speedup or a new mathematical result.
+
+The combined native release/canon mutation qualification passes in 95.09
+seconds; all three cohort contracts in 12.12 seconds and whole-ring recovery
+in 2.52 seconds. Original bounded-result qualification takes 24.55 seconds,
+peaking at 166,969,344 bytes: all sixteen projections /1,827,168 bytes match,
+266 low-rank and 15,974 R4 files remain unchanged, and the original ten-ring
+join retains 71 N/F, 119 N/F/R and 55 joint F/R classes. This harness includes
+synthetic qualification; the separate table above isolates real readers.
+Full quantum-group consumers pass in 129.79 seconds /1,369,210,880-byte peak
+RSS: four complete A1 formula/identity/L0 and cross-path controls retain their
+33 original files, and SO(5)2 completes construction, full verification,
+identity, retention and fresh read. Its deliberately wrong R is rejected by
+the actual hexagon checker. Final combined G0/G1 passes in 318.17 seconds,
+peaking at 2,783,936,512 bytes. Every measured process reports zero swaps.
+`COMPLETE_L0_OWNER_ALL_PASS` is present. Production source matches the final
+frozen candidate; the final test-spacing correction is AST-identical. The
+worker has exited and its one passive watcher is closed. Three clean,
+inactive intermediate worktrees are removed; their commits and external
+logs/results remain, along with the final qualified source copy. This cleanup
+does not remove any original data or count toward executable contraction.
+
+Self-review: this removes **two executable files /159 lines**, leaving
+**546 /253,908** (live 173 /69,121; claim-scoped 372 /184,670; historical
+one /117). The physical P1-R ceiling remains far unmet. This evidence does
+not justify another isolated read micro-optimization. Continue whole generic
+attempt/batch/cohort validation ownership: separate required cross-object
+mathematics/accounting from repeated fixed schema and reference checks, with
+full ordinary/empty/atlas/quotient and original-read qualification. Preserve
+historical wire projections without creating a parallel archive protocol.
+The next-unit pre-review already finds a non-equivalence: the schema's `$`
+anchors accept trailing newlines in four reference fields that the reference
+owner's `fullmatch` rejects. Current readers correctly apply both; this is not
+a newly observed production acceptance bug. Do not discard that semantic
+check as redundant merely because its regex text resembles the schema.
+The static import screen also does not authorize removing the large category-v2
+owner: it remains a documented matrix selected-partition and archive interface.
+Broader P1-A usefulness, four receiving-owner acceptances, bounded enumeration,
+independent external claims and release decisions remain separate open work.

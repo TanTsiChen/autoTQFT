@@ -24,7 +24,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
-import category_l0_canon as L0_CANON
+import category_l0_release as L0_CANON
 import db_schema as DBS
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -437,7 +437,7 @@ class BoundedCohortRunner:
                 "released L0 manifest and rank documents differ")
 
         release_reference, _release_raw = self._artifact_file_reference(
-            repo, L0_CANON.RELEASE_RELATIVE, L0_CANON.RELEASE.RELEASE_SCHEMA)
+            repo, L0_CANON.RELEASE_RELATIVE, L0_CANON.RELEASE_SCHEMA)
         manifest_reference, _manifest_raw = self._artifact_file_reference(
             repo, L0_CANON.MANIFEST_RELATIVE, L0_CANON.CANON_SCHEMA)
         rings = []
@@ -794,7 +794,7 @@ class BoundedCohortRunner:
         files = (
             "prototype/causal_discovery_bounded_multi_n_runner_core.py",
             os.path.relpath(self.schema_path, root),
-            "prototype/category_l0_canon.py",
+            "prototype/category_l0_release.py",
         )
         if self.rank != 2:
             files += (f"prototype/schemas/causal_discovery_bounded_rank{self.rank}_manifest_v1_candidate.schema.json",)

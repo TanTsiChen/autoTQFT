@@ -122,7 +122,6 @@
         "prototype/jl/src/L0Exhaustion.jl",
         "prototype/jl/l0_exhaustion_campaign.jl",
         "prototype/category_l0_release.py",
-        "prototype/category_l0_canon.py",
         "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
         "prototype/schemas/category_l0_release_v1.schema.json",
         "prototype/schemas/category_l0_canon_v1.schema.json",
@@ -158,7 +157,7 @@
           "token": "RELEASE_GRADE = \"REPLAYED_FINITE_WINDOW_EXHAUSTION\""
         },
         {
-          "path": "prototype/category_l0_canon.py",
+          "path": "prototype/category_l0_release.py",
           "token": "RANK_SCHEMA = \"rings@v2\""
         },
         {

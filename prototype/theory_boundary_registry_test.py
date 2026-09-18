@@ -149,24 +149,6 @@ def _nonempty_strings(value):
     )
 
 
-def _exact_strategy_coverage(source, declared):
-    """Audit this explicit Julia tuple, not arbitrary numeric/source semantics."""
-    block = re.search(r"const C4_EXACT_GB_STRATEGIES = \((.*?)\)", source, re.S)
-    assert block is not None, "exact-GB selectable strategy tuple is absent"
-    strategies = set()
-    for item in block.group(1).split(","):
-        item = item.strip()
-        if not item:
-            continue
-        if not item.startswith('"'):
-            assert re.fullmatch(r"[A-Z][A-Z0-9_]*", item), "review changed strategy declaration"
-            definition = re.search(r"const " + re.escape(item) + r'\s*=\s*("[^"\n]+")', source)
-            assert definition is not None, "review nonliteral strategy alias"
-            item = definition.group(1)
-        strategies.add(json.loads(item))
-    assert strategies <= declared, ("unclassified exact-GB strategies", sorted(strategies - declared))
-    return strategies
-
 def ambiguous_public_bound(content, relative):
     allowed = NATIVE_API_BOUND_STRINGS.get(relative, set())
     spans = []

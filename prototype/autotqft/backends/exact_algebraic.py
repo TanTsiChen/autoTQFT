@@ -467,21 +467,6 @@ def as_root_of_unity(v):
     return None if data is None else data[0]
 
 
-def field_of(generators):
-    """A number field Q(theta) containing all `generators`.
-
-    Returns (theta, theta_minpoly) where theta is a primitive element (a sympy
-    expression) and theta_minpoly is its minimal polynomial. Cyclotomic inputs
-    give a cyclotomic field.
-    """
-    gens = [g for g in generators if not (getattr(g, "is_rational", False))]
-    if not gens:
-        return sympy.Integer(1), sympy.Poly(_T - 1, _T)
-    res = sympy.primitive_element(gens, _T)
-    theta_minpoly = res[0] if isinstance(res, (tuple, list)) else res
-    return None, sympy.Poly(theta_minpoly, _T)
-
-
 ROOT_ORDER = "real_imag_lex_exact@v1"
 _X = sympy.Symbol("_product_exact_root")
 

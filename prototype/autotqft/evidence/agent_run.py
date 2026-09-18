@@ -162,24 +162,3 @@ def validate(
         _reject("agent-run generation boundary changed")
     _validate_usage(generation)
     return manifest
-
-
-def validate_matched_generation(left, right):
-    """Require two distinct runs with one backend/model/configured envelope."""
-    if (
-            type(left) is not dict or type(right) is not dict or
-            left.get("model") != right.get("model") or
-            left.get("backend") != right.get("backend") or
-            left.get("run") == right.get("run") or
-            left.get("task") == right.get("task")):
-        _reject("agent runs are not one matched distinct pair")
-    omitted = {"reported_usage", "reported_usage_complete"}
-    left_generation = {
-        key: value for key, value in left["generation"].items()
-        if key not in omitted}
-    right_generation = {
-        key: value for key, value in right["generation"].items()
-        if key not in omitted}
-    if left_generation != right_generation:
-        _reject("agent runs changed their configured generation envelope")
-    return left, right

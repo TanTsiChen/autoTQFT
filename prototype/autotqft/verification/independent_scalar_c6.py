@@ -604,41 +604,6 @@ def predicate_plan(level):
     return plan
 
 
-def fusion_trace(stage, input_reference, kernel_reference):
-    return [{
-        "predicate_id": "contract",
-        "outcome": "PROVED",
-        "evidence_artifacts": [input_reference],
-    }, {
-        "predicate_id": "fusion_coherence",
-        "outcome": stage["outcome"],
-        "evidence_artifacts": [kernel_reference],
-    }]
-
-
-def braided_trace(
-        fusion_stage, braided_stage, input_reference, kernel_reference,
-        fusion_receipt_reference):
-    trace = [{
-        "predicate_id": "contract",
-        "outcome": "PROVED",
-        "evidence_artifacts": [input_reference],
-    }, {
-        "predicate_id": "independent_fusion_parent",
-        "outcome": fusion_stage["outcome"],
-        "evidence_artifacts": sorted(
-            [fusion_receipt_reference, kernel_reference],
-            key=lambda reference: reference["artifact_id"]),
-    }]
-    if fusion_stage["outcome"] == "PROVED":
-        trace.append({
-            "predicate_id": "braided_coherence",
-            "outcome": braided_stage["outcome"],
-            "evidence_artifacts": [kernel_reference],
-        })
-    return trace
-
-
 def braided_outcome(row):
     return (
         row["fusion_parent"]["outcome"]

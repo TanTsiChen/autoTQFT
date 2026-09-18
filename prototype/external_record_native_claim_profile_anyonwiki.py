@@ -955,16 +955,6 @@ def _item_by_path(universe):
     }
 
 
-def _record_by_id(universe, record_id):
-    records = [
-        row for row in universe["body"]["records"]
-        if row["record_id"] == record_id]
-    if len(records) != 1:
-        raise AnyonWikiNativeClaimRejected(
-            "the source universe does not contain exactly one requested record")
-    return records[0]
-
-
 def _bound_source_item(
         record, items_by_path, root, relative, source_cache):
     try:
@@ -1711,17 +1701,6 @@ def build_record_profile(
         source_registry=source_registry,
         semantic_profile_path=semantic_profile_path)
     return session.build(record_id)
-
-
-def build_record_profiles(
-        universe, record_ids, *, root, artifact_root, source_registry,
-        semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
-    """Validate once, then build an explicit finite record set."""
-    session = AnyonWikiNativeClaimSession(
-        universe, root=root, artifact_root=artifact_root,
-        source_registry=source_registry,
-        semantic_profile_path=semantic_profile_path)
-    return session.build_many(record_ids)
 
 
 def frozen_source_summary(root, path=DEFAULT_SEMANTIC_PROFILE_PATH):

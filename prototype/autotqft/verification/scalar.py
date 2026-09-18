@@ -329,14 +329,6 @@ def check(spec):
                 "and every simple duality bubble is nonzero")
 
 
-def as_braided_spec(spec):
-    """Return a presentation envelope for an N+F+R braided-category table."""
-    out = dict(spec)
-    out["schema_version"] = "BraidedFusionCategoryPresentationSpec@v1-draft"
-    out["convention_version"] = "autotqft-braided-conventions@v0-draft"
-    return out
-
-
 def _braided_res(outcome, predicate, detail):
     return {"outcome": outcome, "profile": "BraidedFusionCategoryProfile@v1-draft",
             "checker": "prototype-hexagon-checker@v0",

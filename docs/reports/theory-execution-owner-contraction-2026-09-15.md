@@ -4174,3 +4174,37 @@ certificate kernel; no unused Python replacement is added. The much larger
 whole-owner contraction and broader proposer usefulness remain open, as do
 the four receiving-owner acceptances. The next unit must return to complete
 scientific responsibilities rather than accumulating parser/test microtasks.
+
+## Unused interfaces after completed owner cutovers — 2026-09-18
+
+Frozen source `8d1f5f4d`, based on `f1293c2a`, is retained in
+`WORK/theory-obsolete-interface-cut-nzwKhpZZ/source`; its external `run.log`
+ends `COMPLETE_OBSOLETE_INTERFACE_ALL_PASS`. This is a small cleanup, not a
+whole-consumer replacement or a new scientific result.
+
+The cut removes unused fixed-pair proposal matching, old scalar/C6 receipt
+assembly, a predecessor number-field helper, old Kac numerical projections,
+and superseded AnyonWiki lookup/bulk wrappers. One byte-identical shadowed
+boundary-test helper is removed. Current general proposal transports, complete
+exact fields, verifiers, source-token capture and native-claim sessions remain.
+Repository and external qualification-harness reference review found no
+consumer of the deleted interfaces. Retained Python ASTs are identical; the
+native edit removes only its unused orchestration function. The real Z5
+partition/public qualifiers and source-table audit are deliberately retained.
+
+Proposal transport, Kac capture and AnyonWiki adverse controls pass. The
+complete Ising solve/C6/identity test passes in **41.78 s**, and native verifier
+progress/adverse controls in **38.89 s**. The original-cohort reader passes in
+**22.62 s**, retaining all 16 projections /1,827,168 bytes, the full ten-ring
+join and all 266 low-rank /15,974 R4 files. G0/G1 passes in **314.28 s**, peak
+RSS **2,740,781,056 bytes**; every measured stage has zero swaps. No runtime
+speedup is claimed. The compute and its sole passive watcher have ended.
+
+Physical reduction is **161 executable lines, zero files**: 543 /253,198
+(173 live /69,110; 369 claim-scoped /183,971; one historical /117). This is far
+short of whole P1-R. The review also rejects conflating one-object symmetry
+retention with all-return generic enumeration, or deleting measured cofactor
+alternatives and independent mathematics merely as duplicate-looking code.
+Next select a complete execution/retention or pair/partition responsibility;
+do not turn unused-name cleanup into the development mainline. No original
+DB, other-owner worktree, public profile or receiving status changes.

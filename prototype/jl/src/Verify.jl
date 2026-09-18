@@ -1127,14 +1127,6 @@ verify_fusion_category(path; progress = nothing) =
         path; progress = progress).verdict
 
 
-function _verify_braided_loaded(loaded; progress = nothing)
-    pentagon = _verify_fusion_category_loaded(
-        loaded; progress = progress)
-    pentagon[1] == :PROVED || return pentagon
-    _verify_braided_after_fusion_loaded(
-        loaded; progress = progress)
-end
-
 function _certify_scalar_braided_loaded(
         loaded; progress = nothing)
     fusion = _certify_scalar_fusion_loaded(

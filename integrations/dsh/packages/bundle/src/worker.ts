@@ -135,6 +135,7 @@ export default class AutotqftWorker extends Service {
       ...process.env.AUTOTQFT_METHOD_MAX_VERSIONS === undefined ? {} : { AUTOTQFT_METHOD_MAX_VERSIONS: process.env.AUTOTQFT_METHOD_MAX_VERSIONS },
       ...process.env.AUTOTQFT_METHOD_MAX_OUTPUT_BYTES === undefined ? {} : { AUTOTQFT_METHOD_MAX_OUTPUT_BYTES: process.env.AUTOTQFT_METHOD_MAX_OUTPUT_BYTES },
       ...process.env.AUTOTQFT_METHOD_MAX_SECONDS === undefined ? {} : { AUTOTQFT_METHOD_MAX_SECONDS: process.env.AUTOTQFT_METHOD_MAX_SECONDS },
+      ...process.env.AUTOTQFT_PRESENTED_MAX_RANK === undefined ? {} : { AUTOTQFT_PRESENTED_MAX_RANK: process.env.AUTOTQFT_PRESENTED_MAX_RANK },
       // The selected route, model and effort are not secrets; the worker records them as a proposal's origin.
       ...Object.fromEntries(['AUTOTQFT_DSH_ROUTE', 'AUTOTQFT_DSH_MODEL', 'AUTOTQFT_DSH_EFFORT'].filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]])),
     }

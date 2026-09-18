@@ -250,6 +250,15 @@ def _run_and_validate(worker, name, inputs, version=None):
     return run, validations
 
 
+def _spec_of_rank(rank):
+    """A structurally complete spec@v3 of the given rank; only its rank is under test."""
+    labels = [str(i) for i in range(rank)]
+    return {"schema": "spec@v3", "indexing": "scalar@v1", "ring": "Zn", "cat": "oversized",
+            "labels": labels, "unit": "0", "multiplicity_free": True, "unrecognised": [],
+            "N": [[str(a), str(b), str((a + b) % rank), 1] for a in range(rank) for b in range(rank)],
+            "F": {}, "R": {}}
+
+
 def _statement_with_schema(schema):
     statement = json.loads(json.dumps(STATEMENT))
     statement["input_domain"]["parameter_schema"] = schema
@@ -859,6 +868,31 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     self.assertIn("AUTOTQFT_METHOD_MAX_SECONDS", _refused(self, worker, "describe", {}, "invalid_request"))
             # The confined backend carries the same ceiling, so a declared scope cannot exceed it.
             self.assertEqual(VERBS.MAX_SECONDS_CAP, CONFINED.MAX_SECONDS)
+
+
+    def test_declared_rank_ceiling_is_a_bounded_operational_scope(self):
+        """The presented-rank ceiling is the default unless a launch declares a larger bounded scope."""
+        from autotqft.search import presented_scalar as PRESENTED
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "rank", PROGRAM)
+            self.assertEqual(_call(worker, "describe", {})["limits"]["max_rank"], PRESENTED.MAX_RANK)
+            self.assertEqual(PRESENTED.max_rank(), PRESENTED.MAX_RANK)
+            with patch.dict(os.environ, {"AUTOTQFT_PRESENTED_MAX_RANK": str(PRESENTED.MAX_RANK_CAP)}):
+                self.assertEqual(_call(worker, "describe", {})["limits"]["max_rank"], PRESENTED.MAX_RANK_CAP)
+                self.assertEqual(PRESENTED.max_rank(), PRESENTED.MAX_RANK_CAP)
+            for bad in ("0", "abc", "-1", str(PRESENTED.MAX_RANK_CAP + 1)):
+                with patch.dict(os.environ, {"AUTOTQFT_PRESENTED_MAX_RANK": bad}):
+                    with self.assertRaises(ValueError) as caught:
+                        PRESENTED.max_rank()
+                    self.assertIn("AUTOTQFT_PRESENTED_MAX_RANK", str(caught.exception))
+            # The ceiling is an operational scope: the closed-presentation verifier bounds no rank,
+            # so a presentation above the declared ceiling is the typed class, never a verdict.
+            spec = dict(_spec_of_rank(PRESENTED.MAX_RANK + 1))
+            statement = _statement_with_schema({"type": "object"})
+            statement["max_rank"] = PRESENTED.MAX_RANK_CAP  # isolate the family ceiling from the method's own
+            cls, reason, _ = VERBS._shape(spec, statement)
+            self.assertEqual(cls, "unsupported_output")
+            self.assertIn("exceeds the family ceiling %d" % PRESENTED.MAX_RANK, reason)
 
 
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")

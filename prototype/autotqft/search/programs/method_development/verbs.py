@@ -132,7 +132,7 @@ STATEMENT_SCHEMA = {
                                         "parameter_schema": {"type": "object"}}},
         "output_profile": {"const": "scalar-N/F/R"},
         "intended_benefit": {"type": "string", "minLength": 1, "maxLength": 2000},
-        "max_rank": {"type": "integer", "minimum": 1, "maximum": PRESENTED.MAX_RANK},
+        "max_rank": {"type": "integer", "minimum": 1, "maximum": PRESENTED.MAX_RANK_CAP},
     },
 }
 
@@ -478,7 +478,7 @@ def describe(params, worker, program):
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
                    "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": _max_seconds(),
-                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": PRESENTED.MAX_RANK,
+                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": PRESENTED.max_rank(),
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": _max_output_bytes(),
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
@@ -725,8 +725,12 @@ def _shape(spec, statement):
     rank = len(labels)
     if rank > statement["max_rank"]:
         return "unsupported_output", "rank %d exceeds the method's declared max_rank %d" % (rank, statement["max_rank"]), None
-    if rank > PRESENTED.MAX_RANK:
-        return "unsupported_output", "rank %d exceeds the family ceiling %d" % (rank, PRESENTED.MAX_RANK), None
+    try:
+        family_ceiling = PRESENTED.max_rank()
+    except ValueError as exc:
+        _refuse("invalid_request", str(exc))
+    if rank > family_ceiling:
+        return "unsupported_output", "rank %d exceeds the family ceiling %d" % (rank, family_ceiling), None
     for name, bound in (("N", rank ** 3), ("F", rank ** 6), ("R", rank ** 3)):
         table = spec.get(name)
         size = len(table) if isinstance(table, (list, dict)) else 0

@@ -19,7 +19,9 @@ neither is a statement about a category.
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
+import re
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.verification import scalar_spec as SPEC
@@ -36,6 +38,26 @@ CONSTRUCTION_SCHEMA = "symmetry-presented-scalar-construction@v1-candidate"
 # unsupported before construction; the ceiling is an operational scope, not a
 # mathematical statement.
 MAX_RANK = 16
+MAX_RANK_CAP = 32
+_RANK_LIMIT = "AUTOTQFT_PRESENTED_MAX_RANK"
+
+
+def max_rank():
+    """The presented-rank ceiling of this run: the default, or a launch-declared larger scope.
+
+    The ceiling is an operational scope and never a mathematical statement: the
+    closed-presentation verifier itself bounds no rank, and refusing a larger
+    presentation here only keeps coordinate enumeration and exact-literal
+    algebra off inputs a launch has not budgeted for. A launch that has budgeted
+    for them declares the larger scope, which every describe surface reports and
+    which is capped so an untrusted presentation stays bounded.
+    """
+    raw = os.environ.get(_RANK_LIMIT, "").strip()
+    if not raw:
+        return MAX_RANK
+    if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > MAX_RANK_CAP:
+        raise ValueError("%s must be a positive integer up to %d" % (_RANK_LIMIT, MAX_RANK_CAP))
+    return int(raw)
 _METHOD_KEYS = ("method_id", "version_id", "source_sha256", "statement_sha256", "origin")
 _ORIGINS = ("generated-method", "reused-generated-method")
 _MAX_INPUT_BYTES = 16384
@@ -58,7 +80,7 @@ def stratum_document():
         "family": FAMILY, "constructor_route": CONSTRUCTOR_ROUTE,
         "parameter_rule": "one complete canonical scalar braided spec@v3 emitted by an untrusted generated method, with the method provenance and the exact method input",
         "finite": False, "scientific_verdict": "NONE",
-        "max_rank": MAX_RANK,
+        "max_rank": max_rank(),
         "scope": "one presented complete presentation; no method correctness, family coverage or novelty claim",
     })
 
@@ -96,9 +118,10 @@ def _spec(spec):
     labels = spec.get("labels")
     if type(labels) is not list:
         raise ValueError("presented scalar presentation is not one complete canonical spec@v3: labels must be a list")
-    if len(labels) > MAX_RANK:
+    ceiling = max_rank()
+    if len(labels) > ceiling:
         raise ValueError("presented scalar rank %d is unsupported; the declared experimental ceiling is %d"
-                         % (len(labels), MAX_RANK))
+                         % (len(labels), ceiling))
     try:
         SPEC.validate_complete(spec)
     except SPEC.CompleteScalarSpecRejected as exc:

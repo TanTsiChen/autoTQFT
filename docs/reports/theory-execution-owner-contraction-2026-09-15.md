@@ -4631,3 +4631,45 @@ usefulness, receiving-owner acceptance or publication. Next inspect actual
 complete product construction for repeated same-call intake, then select a
 whole responsibility for material contraction; do not optimize the already
 millisecond-scale subcategory-closure query or restart R4/model pilots.
+
+## Complete product intake — 2026-09-18
+
+Frozen `ac7a4ad4`, based on `5b41f0e1`, is retained at
+`WORK/theory-product-intake-lvDV2l1b/source`. Product parameter construction
+checks each complete factor once rather than twice. Construction consumes its
+freshly checked factors directly and still checks the complete output. Direct
+`product_spec`, tensor/dual/unit closure, original label encodings, exact
+arithmetic and historical rational-only boundaries stay strict. No validity
+cache, authority token, schema change or new native dependency is introduced.
+
+Baseline `8b53044c` and candidate preserve all **30 complete constructions**,
+**24 incomplete-factor controls** and both historical-rational dispositions:
+**995,925 bytes**. Only independently checked producing-source references and
+their derived construction IDs are normalized. The original inputs remain
+unchanged. Three full build-plus-construct repetitions give warm median
+**0.9573 -> 0.6654 s**; the whole comparison takes **14.77 -> 12.50 s**.
+
+The actual normalized D(S3)/Semion grading graph again passes proposal, one
+complete construction, ordinary verification, SP2 and retention. Its full
+**116 N /2,623 F /101 R** and kernels equal the original retained result; every
+coordinate also agrees with the independent grading formula. Complete
+independent N/F/R and modular equations pass, as do prepared lattice-task and
+worker reads without constructor or subprocess access. All **26 original
+files /63,165,047 bytes** remain unchanged. The category differs from the
+original D(S3), but was already constructed in the prior recorded experiment;
+this is not a new-category or model-usefulness claim.
+
+Whole public/independent/read qualification is **53.89 -> 54.43 s**, peak RSS
+**2,110,816,256 -> 2,054,324,224 bytes**: no end-to-end speedup. All **57 affected
+consumer tests** pass in **48.206 s**; G0/G1 passes in **314.47 s**, peak RSS
+**2,773,696,512 bytes**. Measured stages have zero swaps. The log ends
+`COMPLETE_PRODUCT_INTAKE_ALL_PASS`; source files match and compute/watcher close.
+
+Self-review: **eight lines added /zero files**, census **541 /252,669**.
+This is another measured construction improvement, not physical P1-R closure
+or receiving-owner acceptance. Large retained enumeration, source-semantic and
+independent-math owners are not dead merely because they are claim-scoped.
+A proposed shared native coordinate universe has unresolved module/cost
+tradeoffs and is not implemented. The next bounded contraction targets scalar
+quotient transport and full member intake, retaining distinct proposal and
+replay algorithms. No model/R4 restart, original-data or remote mutation occurs.

@@ -352,10 +352,14 @@ class StackedScalarTest(unittest.TestCase):
                     for field in ("ring", "cat"):
                         expected[field] = "tensor-closed(" + expected[field] + ")"
                 self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
-                with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+                with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")), \
+                        patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
                     selected_parameter = STACKED.build_parameter("left", left, "right", right,
                                                                 simple_pairs=list(reversed(chosen)))
-                selected_construction = STACKED.construct(selected_parameter)["body"]
+                self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right])
+                with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
+                    selected_construction = STACKED.construct(selected_parameter)["body"]
+                self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right, expected])
                 self.assertEqual(selected_construction["spec"], expected)
                 self.assertEqual(selected_construction["stratum"], STACKED.stratum_reference(tensor_closed=True)[0])
                 self.assertFalse(selected_construction["structural_checks"]["ambient_product_verified"])

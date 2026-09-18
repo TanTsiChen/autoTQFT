@@ -159,8 +159,7 @@ def _factor_spec(spec, where):
 
 
 def build_parameter(left_id, left_spec, right_id, right_spec, *, simple_pairs=None):
-    left = _factor_spec(left_spec, "left")
-    right = _factor_spec(right_spec, "right")
+    left, right = _copy_exact(left_spec), _copy_exact(right_spec)
     body = {
         "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
         "stratum_id": stratum_document(tensor_closed=simple_pairs is not None)["stratum_id"],
@@ -251,6 +250,11 @@ def product_spec(left, right, *, simple_pairs=None):
     is not a clipped ambient verification; every child equation is still owed.
     """
     left, right = _factor_spec(left, "left"), _factor_spec(right, "right")
+    return _product_complete_specs(left, right, simple_pairs)
+
+
+def _product_complete_specs(left, right, simple_pairs=None):
+    """Construct and check a whole output from already checked complete factors."""
     l_unit, r_unit = left["unit"], right["unit"]
     labels, unit, n, components, restricted = _product_structure(left, right, simple_pairs)
     fusion = {}
@@ -324,8 +328,8 @@ def _structural_checks(parameter, spec):
 
 def _construction_document(parameter):
     body_p = parameter["body"]
-    spec = product_spec(body_p["left"]["spec"], body_p["right"]["spec"],
-                        simple_pairs=body_p.get("simple_pairs"))
+    spec = _product_complete_specs(body_p["left"]["spec"], body_p["right"]["spec"],
+                                   body_p.get("simple_pairs"))
     parameter_reference, _ = _reference(parameter, "parameter_id", PARAMETER_SCHEMA)
     stratum_reference, _ = _reference(stratum_document(tensor_closed="simple_pairs" in body_p), "stratum_id", STRATUM_SCHEMA)
     ruleset_reference, _ = _reference(ruleset_document(), "ruleset_id", RULESET_SCHEMA)

@@ -160,6 +160,10 @@ coordinates and supplied channels are never exempted. No validation cache or
 authority token survives the call. Retained-root
 selection reads this optional data only when that operation requests it; the
 construction group does not identify the child's whole representation category.
+The product owner follows the same local boundary: parameter construction
+checks each whole factor once, and construction checks both whole factors and
+the whole output. Direct `product_spec` remains a checked public entry; selected
+simple pairs never excuse incomplete coordinates outside that selection.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
 comparison hint. Public retained-root selection reports unreadable evidence

@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **541 executable files /252,661 lines**:
-173 live-core /68,925, 367 claim-scoped /183,619 and one historical /117.
+The qualified source has **541 executable files /252,669 lines**:
+173 live-core /68,929, 367 claim-scoped /183,623 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -78,6 +78,11 @@ Two actual D(S3) child search/verification/retention/consumer paths, independent
 C6 and adverse controls pass. The [child qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-subcategory-intake-without-repeated-parent-checks--2026-09-18)
 records this bounded cost improvement, not new categories or robust whole-path
 speedup. It adds seven executable lines and does not contract the repository.
+Complete product construction likewise avoids repeated same-call factor
+checks. All 30 fixed outputs agree; warm batch cost is **0.957 -> 0.665 s**.
+The complete eight-object grading-graph consumer and independent equations
+pass, with no whole-path speedup. Its [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-product-intake--2026-09-18)
+adds eight lines, no files; it is not physical contraction.
 
 L0 campaigns retain the complete subtree algorithms and replay without the
 obsolete `rings@v1` in-memory scheduler; see the [producer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).

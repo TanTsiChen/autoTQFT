@@ -506,10 +506,17 @@ terminal pair dispositions are inputs. All supplied equivalence paths contribute
 including paths through later-ordered members; connected members do not need
 another C7 comparison. Partial plans process whole components, so
 `processed_member_count` counts the returned class members, not a prefix of
-subject order. Full contradiction checks and exact distinctness between class
-anchors remain mandatory. A caller-selected family is not proof
+subject order. Full contradiction checks and exact separation between every
+pair of classes remain mandatory; a proved distinct pair between non-anchor
+members suffices together with the retained equivalence paths. Its actual
+proof is retained, without another anchor comparison. A caller-selected family is not proof
 of an external inventory or entire mathematical domain. The dedicated Z5
 planner remains retired, without an alias.
+
+Comparison subjects are complete locally verified presentations. The obsolete
+classified-membership subject protocol is available at pre-retirement
+`f5e68d9d`, not current main. This does not remove the ordinary SP2 identity
+owner or alter original proved-presentation partition archives.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call

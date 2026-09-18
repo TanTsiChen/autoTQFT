@@ -53,11 +53,20 @@ required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
-The category-v2 record owner retains exact pair, finite scope and partition
-validation, including recorded classified subjects. Standalone historical
-evidence/membership formats use their producing reader; their retired
-validators are not a new prerequisite for current proved-parent matrix pairs.
+The category-v2 record owner retains exact proved-presentation pairs, finite
+scopes and partitions. Historical evidence/membership formats and classified
+pair subjects use their preserved producing reader (the latter remain supported
+at pre-retirement `f5e68d9d`), not current-main compatibility branches. Current
+SP2 identity and proved-parent matrix pairs retain their separate owners.
 This contraction does not change C7 mathematics or grant released identities.
+
+Selected partition planning uses all supplied equivalence components. A proved
+distinct pair between any two components separates them: if their anchors were
+equivalent, the retained equivalence paths would contradict that pair. Retain
+the actual separating edge and spanning proofs, not an invented anchor-pair
+certificate. Missing separation still requires an exact pair; any distinct edge
+inside an equivalence component rejects the entire supplied graph. All subjects
+must have the same profile and ruleset. This does not exhaust any larger domain.
 
 ## 2. The decision semantics
 
@@ -246,7 +255,7 @@ argument for each verdict, is
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
-- `prototype/solver_verifier_matrix_equivalence_executor.py` — validates the
+- `prototype/solver_verifier_equivalence_executor.py` — validates the
   resolved frozen-family/positive-receipt dependency, freezes the exact
   presentation pair, invokes the receipt-bound Julia process, and emits a
   C0-binding-then-C7 verification receipt. Its implementation record states
@@ -283,7 +292,7 @@ argument for each verdict, is
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
-  `prototype/solver_verifier_matrix_equivalence_executor_test.py` — focused
+  `prototype/solver_verifier_equivalence_executor_test.py` — focused
   differential and outer-receipt controls. The Julia test poisons both
   endpoint validity entry points after running the standalone oracle, then
   requires the receipt-consuming route to return the same positive and

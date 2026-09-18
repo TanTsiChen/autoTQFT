@@ -367,9 +367,11 @@ census, ten distinct categories or a braided/TQFT result.
 
 At its preserved source, the historical reader requires exactly one positive
 complete root for every ordinal and exact coordinate in the same frozen
-inventory. Generic category-v2 planning then uses canonical subject order,
-one equivalence edge per non-anchor member and exact distinctness between
-every two class anchors. Contradictions anywhere in the supplied terminal
+inventory. Generic category-v2 planning uses canonical component order,
+a spanning equivalence proof inside each class and exact separation between
+every two classes. A proved distinct edge between non-anchor members suffices
+through those same retained paths; it does not require another C7 call.
+Contradictions anywhere in the supplied terminal
 graph are rejected before returning a missing pair. A partial comparison does
 not shrink the denominator or establish a quotient; no separate Z5 planner is
 needed for these two existing ownership boundaries.
@@ -384,7 +386,9 @@ needed for these two existing ownership boundaries.
 4. Compare the complete Corollary-5 source tuples under every cyclic
    automorphism, with explicitly theorem-labelled pair assurance.
 5. Retain a spanning proof inside each class and a distinction between every
-   pair of class anchors through the existing partition/archive owner.
+   pair of classes through the existing partition/archive owner. The fresh
+   theorem producer selects anchor edges; the general consumer also accepts
+   already proved non-anchor separations with their full paths.
 
 The source/parent verifier reuses the existing strict construction and metric
 kernels. The category-v2 handoff consumes those complete premises; it does not

@@ -1,7 +1,7 @@
 """Exact proved pairs, finite selected partitions and their closed archives.
 
-Standalone historical membership/evidence formats use their producing source.
-Recorded classified pair subjects remain readable here. Current scalar identity
+Historical membership/evidence and classified-pair formats use their producing
+source. Current scalar identity
 uses complete verified objects; matrix pairs and finite selected partitions use the
 general exact owners. These are distinct propositions, addressed through the
 current identity capability; they grant no released, census, current-view,
@@ -14,7 +14,6 @@ route adapter validates the named assurance; the generic layer cannot turn an
 arbitrary artifact reference into a mathematical theorem.
 """
 
-from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import json
@@ -40,7 +39,6 @@ from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
 
 
-MEMBERSHIP_SCHEMA = "scientific-category-membership@v2-candidate"
 PAIR_SCHEMA = "scientific-category-pair-disposition@v2-candidate"
 SCOPE_SCHEMA = "scientific-selected-category-scope@v2-candidate"
 PARTITION_SCHEMA = (
@@ -119,16 +117,6 @@ def _sha256(raw):
 def _copy_exact(value):
     CI.canonical_bytes(value)
     return copy.deepcopy(value)
-
-
-def _collision_checked_identity_equal(left, right, label):
-    """Decide equality without turning an address collision into inequality."""
-    if left["id"] != right["id"]:
-        return False
-    try:
-        return CI.compare_identity_for_write(left, right, streaming=True)
-    except CI.IdentityCollisionError as exc:
-        raise CI.IdentityCollisionError(label + " identities differ") from exc
 
 
 def _canonical_sorted(values):
@@ -316,37 +304,18 @@ def _validate_comparison_subject(subject):
         raise CategoryV2CandidateRejected(
             "category comparison subject has an invalid shape")
     _validate_artifact_reference(subject["presentation"], "pair presentation")
-    kind = subject["subject_kind"]
-    if kind == "stable_category_membership_candidate":
-        _validate_artifact_reference(
-            subject["membership"], "comparison membership", MEMBERSHIP_SCHEMA)
-        try:
-            SPINE.validate_spine_identity(
-                subject["category_identity"],
-                expected_level=subject["category_level"])
-        except ValueError as exc:
-            raise CategoryV2CandidateRejected(
-                "comparison membership category identity is invalid") from exc
-        if (
-                subject["local_validity_evidence"] is not None or
-                subject["stable_category_identity_available_candidate"] is
-                    not True):
-            raise CategoryV2CandidateRejected(
-                "stable membership subject changed its evidence boundary")
-    elif kind == "locally_valid_unclassified_presentation":
-        if (
-                subject["membership"] is not None or
-                subject["category_identity"] is not None or
-                subject["stable_category_identity_available_candidate"] is
-                    not False):
-            raise CategoryV2CandidateRejected(
-                "unclassified presentation acquired a category identity")
-        _validate_artifact_reference(
-            subject["local_validity_evidence"],
-            "unclassified presentation local-validity evidence")
-    else:
+    if subject["subject_kind"] != "locally_valid_unclassified_presentation":
         raise CategoryV2CandidateRejected(
             "unknown category comparison subject kind")
+    if (
+            subject["membership"] is not None or
+            subject["category_identity"] is not None or
+            subject["stable_category_identity_available_candidate"] is not False):
+        raise CategoryV2CandidateRejected(
+            "unclassified presentation acquired a category identity")
+    _validate_artifact_reference(
+        subject["local_validity_evidence"],
+        "unclassified presentation local-validity evidence")
     keyless = _copy_exact(subject)
     key = keyless.pop("subject_key")
     if key != _subject_key(keyless):
@@ -379,15 +348,6 @@ def _subject_profile(subject):
     return (
         subject["category_level"], subject["categorical_profile"],
         subject["mathematical_ruleset"])
-
-
-def _same_category_identity(left, right):
-    left_identity = left["category_identity"]
-    right_identity = right["category_identity"]
-    if left_identity is None or right_identity is None:
-        return False
-    return _collision_checked_identity_equal(
-        left_identity, right_identity, "pair category identity")
 
 
 def validate_pair_disposition(document):
@@ -426,12 +386,9 @@ def validate_pair_disposition(document):
         _validate_artifact_reference(reference, "category pair evidence")
     disposition = body["disposition"]
     basis = body["decision_basis"]
-    same_identity = _same_category_identity(*subjects)
     if disposition == "EQUIVALENT":
         if (
-                basis not in {
-                    "complete_candidate_identity_invariant",
-                    "exact_equivalence_witness"} or
+                basis != "exact_equivalence_witness" or
                 not terminal or support or
                 body["nonterminal_reason"] is not None or
                 body["terminal_disposition_established_candidate"] is not
@@ -440,18 +397,6 @@ def validate_pair_disposition(document):
                     False):
             raise CategoryV2CandidateRejected(
                 "equivalent pair lacks exact terminal accounting")
-        if (
-                basis == "complete_candidate_identity_invariant" and
-                (not same_identity or any(
-                    subject["membership"] is None for subject in subjects))):
-            raise CategoryV2CandidateRejected(
-                "identity-invariant equivalence lacks equal memberships")
-        if (
-                basis == "exact_equivalence_witness" and
-                all(subject["category_identity"] is not None
-                    for subject in subjects) and not same_identity):
-            raise CategoryV2CandidateRejected(
-                "equivalence witness contradicts stable membership identities")
     elif disposition == "DISTINCT":
         if (
                 basis != "exact_distinctness_obstruction" or
@@ -460,7 +405,7 @@ def validate_pair_disposition(document):
                 body["terminal_disposition_established_candidate"] is not
                     True or
                 body["indeterminate_blocks_required_terminal_use"] is not
-                    False or same_identity):
+                    False):
             raise CategoryV2CandidateRejected(
                 "distinct pair lacks a consistent exact obstruction")
     elif disposition == "INDETERMINATE":
@@ -628,7 +573,7 @@ def loads_selected_scope(raw):
 
 
 def _partition_graph(subject_keys, edges):
-    """Exact equivalence components, a spanning forest and distinct edges."""
+    """Components, spanning proofs and a separating proof per component pair."""
     parent = {key: key for key in subject_keys}
 
     def find(key):
@@ -650,19 +595,26 @@ def _partition_graph(subject_keys, edges):
             distinct.add((left, right))
         else:
             raise CategoryV2CandidateRejected("partition requires terminal pairs")
-    if any(find(left) == find(right) for left, right in distinct):
-        raise CategoryV2CandidateRejected("terminal distinctness contradicts the equivalence closure")
+    separations = {}
+    for edge in sorted(distinct):
+        anchors = tuple(sorted(find(key) for key in edge))
+        if anchors[0] == anchors[1]:
+            raise CategoryV2CandidateRejected("terminal distinctness contradicts the equivalence closure")
+        # Equivalence transports distinctness between any members to their
+        # components. Keep the actual proof edge, never invent an anchor proof.
+        # Canonical ordering prefers the old anchor edge when it is supplied.
+        separations.setdefault(anchors, edge)
     groups = {}
     for key in sorted(parent):
         groups.setdefault(find(key), []).append(key)
-    return tuple(tuple(groups[key]) for key in sorted(groups)), forest, distinct
+    return tuple(tuple(groups[key]) for key in sorted(groups)), forest, separations
 
 
 def plan_selected_partition(subjects, pair_dispositions):
     """Request one missing exact pair, or build a finite selected partition.
 
-    Use all supplied equivalence paths, then require distinctness between
-    component anchors. Process whole components in canonical anchor order;
+    Use all supplied equivalence paths and separating proofs between their
+    components. Process whole components in canonical anchor order;
     processed_member_count counts their members, not a subject-order prefix.
     The caller owns the complete selected denominator and qualified pair
     evidence. This planner runs no kernel and grants no additional authority.
@@ -722,7 +674,7 @@ def plan_selected_partition(subjects, pair_dispositions):
         for edge in anchor_edges:
             if edge not in distinct:
                 return result(tuple(by_key[value] for value in edge))
-        required.extend(anchor_edges)
+        required.extend(distinct[edge] for edge in anchor_edges)
         required.extend(class_forest[group[0]])
         classes.append(group)
     return result()
@@ -750,18 +702,6 @@ def _validate_partition_semantics(scope, classes, proofs):
     scope_body = scope["canonical_identity"]["payload"]
     scope_members = {
         member["subject_key"]: member for member in scope_body["members"]}
-    stable_identities = {}
-    for member in scope_members.values():
-        category_identity = member["category_identity"]
-        if category_identity is None:
-            continue
-        prior = stable_identities.get(category_identity["id"])
-        if prior is not None:
-            _collision_checked_identity_equal(
-                prior, category_identity,
-                "partition stable category identity")
-        else:
-            stable_identities[category_identity["id"]] = category_identity
     flattened = [key for row in classes for key in row["member_subject_keys"]]
     if (
             len(flattened) != len(set(flattened)) or
@@ -773,21 +713,10 @@ def _validate_partition_semantics(scope, classes, proofs):
         for proof in proofs))
     if tuple(tuple(row["member_subject_keys"]) for row in classes) != components:
         raise CategoryV2CandidateRejected("partition classes differ from their spanning equivalence proofs")
-    stable_class = {}
-    for index, row in enumerate(classes):
+    for row in classes:
         members = row["member_subject_keys"]
         if not members or row["anchor_subject_key"] != members[0]:
             raise CategoryV2CandidateRejected("partition class lacks its canonical member anchor")
-        stable_ids = {
-            scope_members[key]["category_identity"]["id"]
-            for key in members
-            if scope_members[key]["category_identity"] is not None}
-        if len(stable_ids) > 1:
-            raise CategoryV2CandidateRejected(
-                "partition class contradicts stable candidate identities")
-        for identity in stable_ids:
-            if stable_class.setdefault(identity, index) != index:
-                raise CategoryV2CandidateRejected("equal stable candidate identities were split across classes")
 
     for left_index, left_class in enumerate(classes):
         for right_class in classes[left_index + 1:]:
@@ -796,7 +725,7 @@ def _validate_partition_semantics(scope, classes, proofs):
                 right_class["anchor_subject_key"])))
             if anchors not in distinct_edges:
                 raise CategoryV2CandidateRejected(
-                    "partition lacks exact distinctness between class anchors")
+                    "partition lacks exact distinctness between classes")
 
 
 def _validate_pair_subject_scope_binding(scope, pairs):
@@ -973,15 +902,10 @@ def artifact_occurrences(document):
             rows.append((
                 "pair_subject_presentation", "subject-%08d-presentation" % index,
                 subject["presentation"]))
-            if subject["membership"] is not None:
-                rows.append((
-                    "pair_subject_membership", "subject-%08d-membership" % index,
-                    subject["membership"]))
-            if subject["local_validity_evidence"] is not None:
-                rows.append((
-                    "pair_subject_local_validity",
-                    "subject-%08d-local-validity" % index,
-                    subject["local_validity_evidence"]))
+            rows.append((
+                "pair_subject_local_validity",
+                "subject-%08d-local-validity" % index,
+                subject["local_validity_evidence"]))
         rows.extend(
             ("pair_terminal_evidence", "terminal-%08d" % index, reference)
             for index, reference in enumerate(body["terminal_evidence"]))
@@ -996,15 +920,10 @@ def artifact_occurrences(document):
             rows.append((
                 "scope_member_presentation", "member-%08d-presentation" % index,
                 subject["presentation"]))
-            if subject["membership"] is not None:
-                rows.append((
-                    "scope_member_membership", "member-%08d-membership" % index,
-                    subject["membership"]))
-            if subject["local_validity_evidence"] is not None:
-                rows.append((
-                    "scope_member_local_validity",
-                    "member-%08d-local-validity" % index,
-                    subject["local_validity_evidence"]))
+            rows.append((
+                "scope_member_local_validity",
+                "member-%08d-local-validity" % index,
+                subject["local_validity_evidence"]))
     elif schema == PARTITION_SCHEMA:
         validate_partition(document)
         body = document["canonical_identity"]["payload"]

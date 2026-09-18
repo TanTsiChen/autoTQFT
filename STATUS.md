@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /250,710 lines**:
-173 live-core /68,933, 361 claim-scoped /181,660 and one historical /117.
+The current source has **535 executable files /250,601 lines**:
+173 live-core /68,933, 361 claim-scoped /181,551 and one historical /117.
 The latest retirement passes its focused scientific checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -213,6 +213,14 @@ Current responsibilities, rather than the chronology of individual cuts:
   it meets a proved full-kernel bound; exact fallback remains. Whole-consumer
   comparisons justify current Python/native routing, representation choices,
   parent reuse and resource paging. They do not imply a universal speedup.
+- Selected partitions reuse exact distinctness across retained equivalence
+  paths, without another anchor-pair solve. All 729 four-subject proof graphs
+  agree with an independent closure oracle; 250 now close without another
+  pair request versus 151 before. All 151 previous completed outputs and
+  three actual partition archives are unchanged. The unused classified-pair
+  protocol retires to Git, not the matrix/theorem capabilities. This removes
+  109 executable lines, not a whole-repository contraction milestone.
+  [Scope and controls](docs/reports/theory-execution-owner-contraction-2026-09-15.md#selected-partition-separations-and-classified-protocol-retirement--2026-09-18).
 - Current source-local and external comparison owners preserve every selected
   occurrence and convention review. Complete sparse N checking is shared,
   but the two mapping algorithms and independent exact evidence remain

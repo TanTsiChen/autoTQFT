@@ -1,6 +1,5 @@
-"""Complete classified/unclassified pair, scope and partition controls."""
+"""Complete proved-presentation pair, scope and partition controls."""
 
-from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import argparse
@@ -69,14 +68,6 @@ def _remint(document, change):
     body = copy.deepcopy(document["canonical_identity"]["payload"])
     change(body)
     return V2._document(schema, V2._mint(schema, body))
-
-
-def _vec_identity(level="F", f_signature="[]", r_signature="[]"):
-    kwargs = {"canonical_f_orbit_signature": f_signature}
-    if level == "R":
-        kwargs["canonical_joint_fr_orbit_signature"] = r_signature
-    return SPINE.mint_spine_identity(
-        level, ["1"], "1", [["1", "1", "1", 1]], **kwargs)
 
 
 def _exercise_partition_planner():
@@ -156,6 +147,24 @@ def _exercise_partition_planner():
     assert pending["next_pair"] == (subjects[0], subjects[1])
     assert pending["processed_member_count"] == 3  # Whole component, not prefix.
     assert pending["partition"] is None
+    # Any proved distinct pair separates its complete equivalence components;
+    # there is no reason to compute the same fact again at their anchors.
+    separated = [pair(0, 1, "EQUIVALENT"), pair(2, 3, "EQUIVALENT"),
+                 pair(1, 3, "DISTINCT")]
+    plan = V2.plan_selected_partition(subjects[:4], separated)
+    assert plan["status"] == "COMPLETE" and plan["next_pair"] is None
+    assert tuple(map(len, plan["classes"])) == (2, 2)
+    assert set(plan["required_pair_keys"]) == {
+        (subjects[i]["subject_key"], subjects[j]["subject_key"])
+        for i, j in ((0, 1), (2, 3), (1, 3))}
+    assert V2.validate_partition_with_dependencies(
+        plan["partition"], plan["selected_scope"], separated) == plan["partition"]
+    assert V2.plan_selected_partition(reversed(subjects[:4]), reversed(separated)) == plan
+    for omitted in range(len(separated)):
+        assert V2.plan_selected_partition(subjects[:4],
+            separated[:omitted] + separated[omitted + 1:])["status"] == "PAIR_REQUIRED"
+    rejects(lambda: V2.plan_selected_partition(subjects[:4],
+        [*separated, pair(0, 2, "EQUIVALENT")]), "non-anchor distinctness contradicts merged classes")
 
 
 def main():
@@ -164,45 +173,32 @@ def main():
         "presentation-a", "presentation-b", "presentation-c", "matrix-a", "matrix-b",
         "terminal-witness", "distinct-obstruction", "nonterminal-support",
         "local-validity-a", "local-validity-b")}
-    # Typed stable-subject stubs exercise collision and partition semantics.
-    # They are not fresh membership records or mathematical proof.
-    subjects = []
-    for name in ("presentation-a", "presentation-b"):
-        keyless = dict(schema=V2.COMPARISON_SUBJECT_SCHEMA,
-            subject_kind="stable_category_membership_candidate", category_level="F",
-            categorical_profile="fusion-category@v1", mathematical_ruleset="equivalence@v1",
-            presentation=refs[name],
-            membership={**_artifact("membership-" + name)[0], "artifact_schema": V2.MEMBERSHIP_SCHEMA},
-            category_identity=_vec_identity(), local_validity_evidence=None,
-            stable_category_identity_available_candidate=True,
-            subject_address_has_category_identity_authority=False)
-        subjects.append({**keyless, "subject_key": V2._subject_key(keyless)})
-    subject_a, subject_b = subjects
+    # Synthetic local-validity references exercise record semantics, not proof.
+    subject_a, subject_b = (V2.unclassified_comparison_subject(
+        category_level="F", categorical_profile="fusion-category@v1",
+        mathematical_ruleset="equivalence@v1", presentation=refs["presentation-" + name],
+        local_validity_evidence=refs["local-validity-" + name]) for name in ("a", "b"))
+    for changed in (
+            {"subject_kind": "stable_category_membership_candidate"},
+            {"membership": refs["presentation-a"]},
+            {"category_identity": {"obsolete": "membership"}},
+            {"local_validity_evidence": None},
+            {"stable_category_identity_available_candidate": True}):
+        keyless = {**subject_a, **changed}
+        keyless.pop("subject_key")
+        bad = {**keyless, "subject_key": V2._subject_key(keyless)}
+        rejects(lambda: V2._validate_comparison_subject(bad),
+                "obsolete classified subject or lost positive-parent boundary")
     equivalent = V2.assemble_pair_disposition_candidate(
         subject_b, subject_a, disposition="EQUIVALENT",
-        decision_basis="complete_candidate_identity_invariant",
-        assurance_profile="complete-sp2-identity-invariant@candidate-v1",
+        decision_basis="exact_equivalence_witness",
+        assurance_profile="exact-pair-witness@candidate-v1",
         terminal_evidence=(refs["terminal-witness"],))
     assert equivalent == V2.assemble_pair_disposition_candidate(
         subject_a, subject_b, disposition="EQUIVALENT",
-        decision_basis="complete_candidate_identity_invariant",
-        assurance_profile="complete-sp2-identity-invariant@candidate-v1",
+        decision_basis="exact_equivalence_witness",
+        assurance_profile="exact-pair-witness@candidate-v1",
         terminal_evidence=(refs["terminal-witness"],))
-    original_compare_identity = CI.compare_identity_for_write
-
-    def force_equal_address_collision(left, right, *, streaming=False):
-        if left["id"] == right["id"]:
-            raise CI.IdentityCollisionError("adversarial equal-address collision")
-        return original_compare_identity(left, right, streaming=streaming)
-
-    with patch.object(CI, "compare_identity_for_write", force_equal_address_collision):
-        raises_identity_collision(
-            lambda: V2.assemble_pair_disposition_candidate(
-                subject_a, subject_b, disposition="EQUIVALENT",
-                decision_basis="complete_candidate_identity_invariant",
-                assurance_profile="complete-sp2-identity-invariant@candidate-v1",
-                terminal_evidence=(refs["terminal-witness"],)),
-            "stable identity envelope comparison")
 
     subject_c = V2.unclassified_comparison_subject(
         category_level="F",
@@ -224,14 +220,6 @@ def main():
         nonterminal_reason="search did not establish either terminal proposition")
     assert indeterminate["canonical_identity"]["payload"][
         "indeterminate_blocks_required_terminal_use"] is True
-    rejects(
-        lambda: V2.assemble_pair_disposition_candidate(
-            subject_a, subject_b,
-            disposition="DISTINCT",
-            decision_basis="exact_distinctness_obstruction",
-            assurance_profile="exact-pair-obstruction@candidate-v1",
-            terminal_evidence=(refs["distinct-obstruction"],)),
-        "distinctness against equal stable identity")
     rejects(
         lambda: V2.assemble_indeterminate_pair_candidate(
             subject_a, subject_c,
@@ -299,22 +287,6 @@ def main():
     class_ab = sorted((subject_a["subject_key"], subject_b["subject_key"]))
     class_c = [subject_c["subject_key"]]
 
-    original_same_identity = V2._collision_checked_identity_equal
-
-    def force_partition_collision(left, right, label):
-        if label == "partition stable category identity":
-            raise CI.IdentityCollisionError(
-                "adversarial partition-address collision control")
-        return original_same_identity(left, right, label)
-
-    try:
-        V2._collision_checked_identity_equal = force_partition_collision
-        raises_identity_collision(
-            lambda: V2.build_partition(
-                scope, (class_c, class_ab), (distinct, equivalent)),
-            "selected-scope partition")
-    finally:
-        V2._collision_checked_identity_equal = original_same_identity
     partition = V2.build_partition(
         scope, (class_c, class_ab), (distinct, equivalent))
     assert partition == V2.build_partition(
@@ -363,7 +335,7 @@ def main():
         for row in pair_occurrences)
 
     print(
-        "solver_verifier_category_v2_candidate_test: classified and unclassified pair subjects, "
+        "solver_verifier_category_v2_candidate_test: proved-presentation pair subjects, "
         "collision quarantine, three-valued disposition, finite scope, "
         "spanning partition proofs, deterministic sparse pair planning, "
         "and no release/census/current/writer/product authority passed")

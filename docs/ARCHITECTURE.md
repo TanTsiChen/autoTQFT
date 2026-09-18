@@ -794,6 +794,12 @@ its declared classes. Native returns and completed reads share the pair-result
 join. Typed references alone do not establish the declared equivalence.
 An archive operation reuses its checked semantics after the common publisher
 confirms every physical byte; subsequent reads check the full joins afresh.
+The finite partition planner and checker share equivalence-component and
+separation accounting. A distinct proof between any members separates their
+components when the full equivalence paths are retained; the planner does not
+request a redundant anchor comparison or manufacture a new certificate.
+Obsolete classified-membership pair subjects use preserved source `f5e68d9d`;
+current complete-presentation archives and the separate SP2 identity owner stay.
 
 The claim-scoped generic completion boundary is `completion.scalar`: exact
 N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty

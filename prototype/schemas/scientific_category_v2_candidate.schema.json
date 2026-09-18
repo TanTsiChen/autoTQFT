@@ -80,36 +80,16 @@
       ],
       "properties": {
         "schema": {"const": "scientific-category-comparison-subject@v2"},
-        "subject_kind": {
-          "enum": [
-            "stable_category_membership_candidate",
-            "locally_valid_unclassified_presentation"
-          ]
-        },
+        "subject_kind": {"const": "locally_valid_unclassified_presentation"},
         "subject_key": {"$ref": "#/$defs/subjectKey"},
         "category_level": {"enum": ["F", "R"]},
         "categorical_profile": {"$ref": "#/$defs/profile"},
         "mathematical_ruleset": {"$ref": "#/$defs/profile"},
         "presentation": {"$ref": "#/$defs/artifactReference"},
-        "membership": {
-          "oneOf": [
-            {"type": "null"},
-            {"$ref": "#/$defs/artifactReference"}
-          ]
-        },
-        "category_identity": {
-          "oneOf": [
-            {"type": "null"},
-            {"$ref": "#/$defs/canonicalIdentity"}
-          ]
-        },
-        "local_validity_evidence": {
-          "oneOf": [
-            {"type": "null"},
-            {"$ref": "#/$defs/artifactReference"}
-          ]
-        },
-        "stable_category_identity_available_candidate": {"type": "boolean"},
+        "membership": {"type": "null"},
+        "category_identity": {"type": "null"},
+        "local_validity_evidence": {"$ref": "#/$defs/artifactReference"},
+        "stable_category_identity_available_candidate": {"const": false},
         "subject_address_has_category_identity_authority": {"const": false}
       }
     },
@@ -152,7 +132,6 @@
         "disposition": {"enum": ["EQUIVALENT", "DISTINCT", "INDETERMINATE"]},
         "decision_basis": {
           "enum": [
-            "complete_candidate_identity_invariant",
             "exact_equivalence_witness",
             "exact_distinctness_obstruction",
             "incomplete_pair_search"
@@ -262,7 +241,6 @@
         "disposition": {"enum": ["EQUIVALENT", "DISTINCT"]},
         "decision_basis": {
           "enum": [
-            "complete_candidate_identity_invariant",
             "exact_equivalence_witness",
             "exact_distinctness_obstruction"
           ]

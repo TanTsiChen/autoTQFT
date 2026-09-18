@@ -4897,3 +4897,51 @@ capability or all P1-R debt. It makes no speedup, new-category or model-usefulne
 claim. The next contraction must address whole result/attempt responsibilities;
 neither another small helper cut nor repeating a closed model question closes
 the substantial remaining scientific, receiving or physical-source obligations.
+
+## Selected partition separations and classified-protocol retirement — 2026-09-18
+
+Baseline `f5e68d9d`, before/after snapshots in
+`WORK/theory-selected-partition.4mOMxoUJ`. Current pair producers and archive
+profiles use locally verified complete presentations. The obsolete
+classified-membership branch has no current executable caller outside its
+exclusive synthetic controls, and no occurrence in the canonical KB/ring/symmetry
+stores. It retires with its schema alternative and tests; its preserved reader
+remains at the baseline. Current SP2, full matrix pair/partition, theorem
+premises and completed evidence are not retired or rewritten.
+
+The same finite consumer now lifts proved distinctness to complete equivalence
+components. If A~B, C~D and B is distinct from D, another A-versus-C solve is
+unnecessary. Both the planner and checker retain the actual separating edge
+plus the complete spanning proofs, check the whole selected denominator and
+reject contradictory edges. The existing anchor proof wins when present, so
+previously completed outputs remain identical. No new evidence schema,
+mathematical profile, current-code lock or native algorithm is introduced.
+
+The regression first reproduces the extra request. A separate Floyd--Warshall
+oracle then checks all **729** three-state graphs on four subjects: both
+versions reject all **259** contradictory graphs; of 470 consistent graphs,
+completed partitions increase from **151 to 250** without another pair request.
+All **151** prior completed partitions remain byte-identical. Full input-order,
+lost-path/proof, subject-collision, nonterminal and contradiction controls pass.
+This is a fixed mathematical scheduling comparison, not a general C7 speedup.
+
+Both readers reopen three actual original matrix/theorem archives with every
+process launch and fresh parent/source verification forbidden. All **176 files
+/4,473,721 bytes**, complete scopes, partitions and pair records agree. A fresh
+ten-parent, three-class theorem archive built from the already qualified exact
+premises retains ten actual proofs with non-anchor separators, and reopens
+through the full current consumer. Missing proof/premise and a graph-consistent
+but mathematically false one-class theorem reject. The existing matrix reader's
+22 complete semantic-join controls also pass. These are original-proof reads
+and finite theorem applications, not fresh category/C7 verification.
+
+The complete corrected qualification takes **17.69 s** and ends
+`SELECTED_PARTITION_QUALIFICATION_PASS`. Its first attempt correctly refuses a
+test-harness mistake that supplied the compiled registry as a caller artifact;
+the harness is fixed without changing production. No original data changes.
+Full G0/G1 retains the separately diagnosed process-permission limitation and
+is not rerun or claimed passed. Executable source falls **109 lines /zero
+files**, to **535 /250,601**; schema source separately loses 22 lines. This is
+a useful mathematical scheduling and protocol-retirement unit, not material
+whole P1-R closure. The physical ceiling, broader P1-A usefulness, five actual
+receiving acceptances and the remaining enumeration/external work stay open.

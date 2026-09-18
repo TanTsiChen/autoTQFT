@@ -21,6 +21,15 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def native_control(self, method):
+        import subprocess, sys
+        # Real and complex PETSc builds cannot share one initialized process.
+        # Inherit the job's thread environment; do not cast H to fit prior tests.
+        result = subprocess.run([sys.executable, '-m', 'unittest',
+            'autotqft.realization.numerical_program_test.NumericalProgramTest.'+method],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+
     def mixed_method_union(self):
         from autotqft.realization.translation_sectors_test import periodic_model
         document, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
@@ -974,6 +983,9 @@ class NumericalProgramTest(unittest.TestCase):
             self.call('compare_measurements', samples=refs[:2], **{**options, 'comparison': 'size'})
 
     def test_entropy_methods_follow_actual_sources_and_preserve_completed_views(self):
+        self.native_control('_entropy_method_control')
+
+    def _entropy_method_control(self):
         from autotqft.realization import observables as obs
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         plans, union, count, indices = self.mixed_method_union()

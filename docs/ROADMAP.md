@@ -897,17 +897,22 @@ The next development order is:
    and original evidence; its local acceptance is `8fc4bbb4`.
    The [correlation increment](reports/numerical-correlation-analysis-2026-09-17.md)
    qualifies finite structure factors and conditional second moments, including
-   original Hu ED/MPS receiving and actual agent use. It remains outside that
-   shared acceptance. Remote publication and receiving of this next increment
-   retain their own ownership and do not gate independent numerical development.
-   The [decision-cost and experience evaluation](reports/numerical-decision-cost-and-experience-2026-09-17.md)
-   qualifies the subsequent small batch-reader correction and four actual
-   retained-MPS role cells. Deliver the correlation and reader increments
-   together with their original scientific limits and separate receiving.
-   Before merging PR #52, receive the separately qualified
-   [selected-state entropy correction](reports/numerical-entropy-state-identity-2026-09-17.md)
-   `76a70808` on its existing head. This fix does not require those later
-   capabilities and is already integrated into the numerical development branch.
+   original Hu ED/MPS receiving and actual agent use. The subsequent
+   [decision-cost and experience evaluation](reports/numerical-decision-cost-and-experience-2026-09-17.md)
+   qualifies a small batch-reader correction and four actual retained-MPS role
+   cells. Full-chain [independent receiving](reports/numerical-source-correlation-receiving-2026-09-18.md)
+   first accepts the isolated source/identity/method correction `1d92892e` as
+   `b7d853e4`, then integrates correlation/cost delivery `d21f2544` on a separate
+   local branch at `12199cc5`. All 372 affected Python and 46 DSH host controls,
+   original completed readers and ordinary G0/G1 pass on that clean frozen head.
+   Its fresh nine-role E2E and guarded whole-loop reopening also pass: two
+   complete ED sizes, seven measurements, eight analyses and one construction
+   research/check round retain finite evidence and unresolved phase questions.
+   The unchanged candidate is paused; remote publication remains separate.
+   Publish the PR #52 repair before the later capability increment, preserving
+   original author history and each review scope. Category scientific iterations
+   and repository refactoring use their own subsequent head and PR, under the
+   [publication boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary).
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.

@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-17. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-18. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -1306,8 +1306,9 @@ match their bound readers. Provider failures and recovery costs remain counted.
 Useful finite judgments and optional experience use are demonstrated; faster
 complete feedback and general causal experience benefit are not. Existing
 literal-product tools cover the selected bond/current and local-projector
-checks. The newer correlation and reader changes still require their own
-full-chain receiving; this evaluation does not extend `8fc4bbb4`'s acceptance.
+checks. The newer correlation and reader changes have their separate
+full-chain receiving below; this owner evaluation does not extend `8fc4bbb4`'s
+acceptance.
 
 The [PR #52 state-identity correction](docs/reports/numerical-entropy-state-identity-2026-09-17.md)
 fixes a false refusal when region entropies select the same saved column from
@@ -1334,11 +1335,25 @@ found a mixed-source method label still attached to the first member. The
 now keeps methods in the existing contributing-source/frame records, while
 completed older analyses retain their recorded views. Isolated `2295a765` and
 combined `54924e6c` pass 225 and 238 affected controls, original-file receiving
-and their frozen G0/G1 gates. Full-chain now independently receives isolated
-`1d92892e`: 225 affected controls, the prior mixed-method reproducer and original
-Hu/review readers pass with original bytes unchanged. The [receiving report](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
-keeps the later correlation/cost increment, combined-head E2E and remote
-publication separate.
+and their frozen G0/G1 gates. Full-chain independently accepts isolated
+`1d92892e` at `b7d853e4`: 225 affected controls, the prior mixed-method reproducer
+and original Hu/review readers pass with original bytes unchanged. Subsequent
+correlation/cost delivery `d21f2544` is integrated on a separate local branch at
+`12199cc5`, preserving both author histories and the receiving ledger prefix.
+The [receiving report](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
+records 372 affected Python controls, 46 DSH host controls, build, ordinary
+G0/G1 and original nine-role PR #52 completed-reader qualification on that
+clean frozen head. Its fresh nine-role E2E completes in 5,465.337 seconds:
+known-category verification, an authored edge-qubit candidate, independent
+checking, blind ED, frozen comparison, construction research/checking and final
+feedback. Two complete ED runs (dimensions 256 and 4,096), seven measurements
+and eight analyses support finite target compatibility with insufficient data
+for full identification. The unchanged candidate is retained and paused after
+the allocated construction round. Guarded public reopening preserves all 2,266
+original files and the report bytes without new solves or native-state loads.
+Provider and optional-tool failures remain recorded. This is local acceptance
+of `d21f2544` at `12199cc5`, not a new phase, general learning result or remote
+publication. Category-side iterations remain separate.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

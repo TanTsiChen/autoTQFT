@@ -693,8 +693,12 @@ scalar native driver and Python completion owner. Its original C4 kernel
 retains every gauge-zero witness; the proposal has no downstream proof
 authority. Find-one, global-empty and full-atlas queries stay distinct, with
 all returned siblings retained before any existential verification stop.
-The independent original-result replayer and mathematical kernels remain;
-recorded results are read without their producer or current-code equality.
+The C4, coverage and quotient mathematical replay kernels remain at their current
+owners. The obsolete native `ring_result@v2` replay command and exclusive test
+use preserved pre-retirement source `eed34033`, not a compatibility wrapper in
+main. The structural result reader remains for the coverage audit; current
+causal archives keep their own recorded-byte readers, without current-code
+equality or an old producer.
 Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact

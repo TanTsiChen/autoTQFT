@@ -4840,3 +4840,60 @@ historical /117. This is one obsolete-protocol retirement, not whole P1-R.
 The source policy and native mathematical kernels are not removed just because
 they are claim-scoped. Full P1-A usefulness, the physical P1-R ceilings, five
 receiving acceptances and broader enumeration/external work remain open.
+
+## Retire the obsolete native ring-result replay protocol — 2026-09-18
+
+Baseline `eed34033`; isolated candidate in
+`WORK/theory-ring-replay-retirement.YQOrepGS/source`. The old
+`braided_result_replay.jl` command is called only by its exclusive rank-one
+regression and the old cross-language routing export check. These retire
+together, including the now-unused Python routing exporter. No current
+completion, verifier, coverage, quotient, attempt or resume kernel changes.
+The `db_schema` structural reader remains because the coverage audit consumes
+it. Generic matrix pair/partition capabilities are not this obsolete protocol
+and remain maintained.
+
+The four original rank-one JSON files compare byte-for-byte with the baseline;
+they are not deleted, regenerated or migrated. Historical protocol replay uses
+the preserved source, not a new current-main compatibility layer. The current
+completion suite receives the six supplied-F/F-R refusals across find-one,
+full-atlas and global-empty requests, with an actual no-subprocess guard.
+The retired routing CLI option is rejected rather than silently reporting a
+different test as its success. Current structural controls retain all six
+braided verdict tags, 46 quotient-consistency refusals and 212 contract refusals.
+
+Focused native qualification passes the current positive/global-empty producer
+controls in **99.88 s**, complete rank-one F/R verification, coverage,
+separate F and joint quotients, archive and refusal checks in **54.90 s**, and
+the complete one-shot/persistent completion differential in **129.07 s**.
+`run-03.log` retains those results. The final four-line unused-test-constant
+cleanup is also present in the inactive candidate and passes the structural
+suite again. The four original JSON fixtures still compare unchanged.
+
+G0/G1 is **not passed**: it stops after **203.61 s** in the method-development
+suite, with five failures and two errors following empty candidate returns.
+A minimal confined execution reports `implementation_failure` because its
+required resource observation raises `PermissionError`. The executor and
+method-development source/tests are byte-identical to baseline `eed34033`.
+The subsequent separate native aggregate passes matrix equivalence and the
+based-ring/solver gate, then stops in C4's existing isolated-membership child
+observation: spawning `ps` is forbidden. That aggregate takes **78.44 s** and
+does not pass C4 as a whole. `Witness.jl` and `c4_test.jl` are also unchanged.
+No isolation, memory observation, test or mathematical predicate is bypassed.
+Full ordinary-gate qualification remains pending an environment permitting
+those required operations; these limitations are not mathematical negatives.
+The bounded test processes have exited. Visibility of unrelated workers is
+unavailable under the same permissions, not evidence that they have stopped.
+
+Earlier local launches stopped at unavailable resource counters and then an
+incorrect depot path; neither produced a scientific failure or changed the
+pinned dependencies. This is a focused-tested retirement, not a current full
+ordinary-gate pass or permission to publish.
+
+The executable delta is **two files /966 lines removed**, leaving
+**535 /250,663**: 173 live-core /68,929, 361 claim-scoped /181,617 and one
+historical /117. This removes one historical protocol, not a mathematical
+capability or all P1-R debt. It makes no speedup, new-category or model-usefulness
+claim. The next contraction must address whole result/attempt responsibilities;
+neither another small helper cut nor repeating a closed model question closes
+the substantial remaining scientific, receiving or physical-source obligations.

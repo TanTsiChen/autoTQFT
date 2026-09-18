@@ -7,8 +7,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import reference as REFERENCE
 import causal_discovery_positive_test as FIXTURE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.completion import scalar as ADAPTER
@@ -20,6 +22,28 @@ def _must_fail(action, expected):
     except expected:
         return
     raise AssertionError("persistent proposer accepted an off-contract action")
+
+
+def supplied_data_request_controls():
+    """Supplied F or F/R cannot satisfy an N-only completion request."""
+    spec = FIXTURE._vec_z2()
+    spec["F"] = {"x|x|x|x|1|1": {"rat": [-1, 1]}}
+    for r_values in ({}, {"x|x|1": {
+            "coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1",
+            "root_index": 2}}):
+        spec["R"] = r_values
+        raw = CI.canonical_bytes(spec)
+        assert ADAPTER.exact_scalar_input(raw, "supplied exact data") == spec
+        reference = REFERENCE.build(
+            "supplied-not-n-only", "complete-exact-n-presentation@v1", raw)
+        with patch("subprocess.Popen", side_effect=AssertionError(
+                "invalid N-only request launched algebra")):
+            for options in ({}, {"full_domain": True}, {"empty_domain": True}):
+                _must_fail(lambda: ADAPTER.propose_scalar_fusion(
+                    reference, raw, environment={}, **options),
+                    ADAPTER.ProposalAdapterRejected)
+    print("scalar_completion: supplied F/F-R rejected in all three N-only query modes",
+          flush=True)
 
 
 def _remint_snapshot(document):
@@ -217,6 +241,7 @@ main()
 
 
 def main():
+    supplied_data_request_controls()
     if not (
             os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):

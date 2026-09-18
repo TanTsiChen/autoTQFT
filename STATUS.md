@@ -38,8 +38,11 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **537 executable files /251,629 lines**:
-173 live-core /68,929, 363 claim-scoped /182,583 and one historical /117.
+The current source has **535 executable files /250,663 lines**:
+173 live-core /68,929, 361 claim-scoped /181,617 and one historical /117.
+The latest retirement passes its focused scientific checks; a full G0/G1
+rerun is not passed under current process-observation permissions, as detailed
+below. The previous qualified whole-gate baseline remains recorded separately.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 33 open ledger tasks remain visible. The
@@ -85,6 +88,17 @@ replays and all 28 original rank-eight N fibres, with identical complete
 public output and no original-data changes. This removes three executable
 files /992 lines; it is not a speedup or an external-union closure result.
 [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-unused-external-selection-envelope-protocol--2026-09-18).
+
+The obsolete native ring-result replay command, its exclusive rank-one test
+and routing exporter are retired; the structural coverage-audit reader and
+all current mathematical kernels remain. Complete native positive/empty,
+rank-one coverage/quotient and completion differential controls pass. Original
+fixture bytes are unchanged and the retired protocol uses its producing Git
+revision. This removes two files /966 executable lines, without a speedup claim.
+G0/G1 remains unqualified in the current environment: method execution and C4
+child observation require process operations currently denied. Their failing
+sources are unchanged from the pre-retirement baseline; no unsafe fallback or
+test bypass is introduced. [Evidence and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-native-ring-result-replay-protocol--2026-09-18).
 
 ### Measured scientific-consumer costs
 

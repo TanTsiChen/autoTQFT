@@ -9,65 +9,12 @@ may rely on the other to make an off-contract object safe.  Run: python3 db_sche
 from copy import deepcopy
 import json
 import os
-import subprocess
 import sys
 from unittest.mock import patch
 
 import jsonschema
 
 import db_schema as DBS
-
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
-
-
-def _julia_routing_export(relative_script):
-    """Read one Julia implementation's live contract through JSON output."""
-    julia = os.environ.get("JULIA_BIN", "").strip()
-    project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise RuntimeError(
-            "cross-language routing test requires JULIA_BIN and "
-            "JULIA_VERIFY_PROJECT from .autotqft/env.local")
-    run = subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + project,
-            os.path.join(REPO, *relative_script.split("/")),
-            "--export-routing-contract-json",
-        ],
-        cwd=REPO,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return json.loads(run.stdout)
-
-
-def cross_language_routing_gate():
-    """Require exact ID/set equality across the two surviving result readers."""
-    expected = {
-        "schema": "braided-terminal-routing-contract-export@v1",
-        "contract_id": "ring-result-v2-braided-terminal-routing@v1",
-        "current_braided_terminal_verdicts": [
-            "MTC_pseudounitary",
-            "degenerate_braided_nonunitary",
-            "nondegenerate_braided_nonunitary",
-            "premodular",
-            "symmetric",
-            "symmetric_nonunitary",
-        ],
-    }
-    python_contract = DBS.braided_terminal_routing_contract()
-    assert python_contract == expected
-    assert _julia_routing_export(
-        "prototype/jl/braided_result_replay.jl") == python_contract
-    print(
-        "db_schema_cross_language_routing_test: PASS exact version/set "
-        "equality across Python and independent Julia replay")
 
 
 def _spec():
@@ -908,6 +855,11 @@ def _quotient_consistency():
 
 
 def main():
+    assert DBS.CURRENT_BRAIDED_TERMINAL_VERDICTS == frozenset({
+        "MTC_pseudounitary", "degenerate_braided_nonunitary",
+        "nondegenerate_braided_nonunitary", "premodular",
+        "symmetric", "symmetric_nonunitary",
+    })
     _schema_definition_reuse()
     _quotient_consistency()
     DBS.validate_spec(_spec())                                     # positive
@@ -1824,10 +1776,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--cross-language-routing"]:
-        cross_language_routing_gate()
-    elif sys.argv[1:]:
-        raise SystemExit(
-            "usage: db_schema_test.py [--cross-language-routing]")
-    else:
-        main()
+    if sys.argv[1:]:
+        raise SystemExit("usage: db_schema_test.py")
+    main()

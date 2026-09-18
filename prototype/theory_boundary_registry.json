@@ -1324,10 +1324,10 @@
       "semantic_class": "capability_boundary",
       "status": "active",
       "summary": "Qualified verification of supplied complete F/R proves validity of that category witness, not enumerative completeness. Only a claim to enumerate completions from a ring requires N-only generation.",
-      "current_scope": "Current N-only proposal entrypoints reject supplied F/F/R before launch; original complete results remain independently replayable without their retired producer.",
+      "current_scope": "Current N-only proposal entrypoints reject supplied F/F/R before launch. Current complete verification, coverage and quotients retain their own tests; obsolete native ring-result replay uses its producing revision.",
       "locations": [
         "prototype/autotqft/completion/scalar.py",
-        "prototype/rank_one_braided_replay_test.py"
+        "prototype/autotqft/completion/scalar_test.py"
       ],
       "source_tokens": [
         {
@@ -1335,8 +1335,8 @@
           "token": "fusion proposal requires exact scalar N-only spec@v3"
         },
         {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "N-only tensor-unit category"
+          "path": "prototype/autotqft/completion/scalar_test.py",
+          "token": "Supplied F or F/R cannot satisfy an N-only completion request."
         }
       ],
       "controls": [],
@@ -1359,25 +1359,26 @@
         "prototype/autotqft/completion/scalar.py",
         "prototype/db_schema.py",
         "prototype/db_schema_test.py",
-        "prototype/rank_one_braided_replay_test.py",
+        "prototype/autotqft/completion/scalar_test.py",
+        "prototype/autotqft/verification/scalar_coverage_test.py",
         "prototype/campaigns/braided_multfree_v1.json"
       ],
       "source_tokens": [
         {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "result[\"env\"][\"global_f_coverage_requested\"] is True"
+          "path": "prototype/autotqft/verification/scalar_coverage_test.py",
+          "token": "kernel[\"solution_family_coverage_replayed\"] is True"
         },
         {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "result[\"env\"][\"global_braided_completeness_requested\"] is True"
+          "path": "prototype/autotqft/verification/scalar_coverage_test.py",
+          "token": "kernel[\"global_quotient_replayed\"] is True"
         },
         {
           "path": "prototype/db_schema.py",
           "token": "OK under the global F-completeness mode requires a certified quotient"
         },
         {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "supplied F or F/R data cannot satisfy a request"
+          "path": "prototype/autotqft/completion/scalar_test.py",
+          "token": "Supplied F or F/R cannot satisfy an N-only completion request."
         }
       ],
       "controls": [],
@@ -1882,17 +1883,12 @@
       "locations": [
         "prototype/nocat_solver_contract_test.py",
         "prototype/autotqft/completion/scalar.py",
-        "prototype/campaigns/c4_nocat_v2.json",
-        "prototype/rank_one_braided_replay_test.py"
+        "prototype/campaigns/c4_nocat_v2.json"
       ],
       "source_tokens": [
         {
           "path": "prototype/nocat_solver_contract_test.py",
           "token": "all(row[\"verification_state\"] == \"NOT_YET_VERIFIED\""
-        },
-        {
-          "path": "prototype/rank_one_braided_replay_test.py",
-          "token": "result[\"env\"][\"nocat_audit_requested\"] is False"
         }
       ],
       "controls": [],
@@ -1901,8 +1897,7 @@
       "autonomous_db_action": "Forbid the mode in full database generation while preserving it for monotone counterexample adjudication.",
       "required_tests": [
         "one exact F witness invalidates NOCAT",
-        "early-stop output is never marked F-complete",
-        "original strict braided evidence records that early-stop was disabled"
+        "early-stop output is never marked F-complete"
       ]
     },
     {

@@ -209,7 +209,7 @@ remain a separate available route after a miss; no automatic sequence is
 required for a scientific verdict. A zero proposal count, partial gauge slice
 or per-F empty R domain never proves global F emptiness. The proposal envelope
 retains complete proof/witness bytes but grants no downstream empty-locus
-authority. Existing independent C4 replay and original-result readers remain.
+authority. Existing independent C4 replay and maintained result readers remain.
 
 The source-blind public entry clears ambient scientific controls. The native
 `fusion_empty` entry can still run a deliberately configured exact algorithm;
@@ -228,7 +228,6 @@ Claim-scoped category-coordinate code includes:
 - `prototype/causal_discovery_bounded_multi_n_runner_core.py`
 - `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
 - `prototype/jl/scientific_scalar_category_proposal_driver.jl`
-- `prototype/jl/braided_result_replay.jl` for original recorded results
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`
@@ -243,6 +242,14 @@ not a hidden candidate cap. Causal consumers use the same prepared request and
 complete-return assembler, while original archives use recorded bytes.
 These generic capabilities remain claim-scoped; their package location alone
 does not broaden the supported live search or confer mathematical authority.
+
+The obsolete native `ring_result@v2` replay command and its exclusive rank-one
+test use the preserved pre-retirement revision `eed34033`. They are not current
+entrypoints. The original four-file rank-one fixture remains unchanged; current
+completion rejects supplied F/F/R in N-only queries, and current scalar coverage
+tests independently exercise complete rank-one F/R validity, coverage, both
+quotients and their refusal controls. The structural `db_schema` reader remains
+for the existing coverage audit; it is not a replacement mathematical replay.
 
 ## Release boundary
 

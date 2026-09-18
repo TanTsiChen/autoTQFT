@@ -39,10 +39,7 @@ FULL_IDEAL_ATLAS_R4_ROUTE = "full_ideal_atlas_preferred_chart"
 FULL_IDEAL_ATLAS_R4_METHOD = (
     "replayed determinant-nondegenerate preferred full-ideal chart count")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-# This ID/set pair is immutable.  A changed set is a successor contract, never
-# an in-place edit or an observed-tag union.
-BRAIDED_TERMINAL_ROUTING_CONTRACT_ID = (
-    "ring-result-v2-braided-terminal-routing@v1")
+# Recorded result tags are explicit; never extend them from observed strings.
 CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "MTC_pseudounitary",
     "premodular",
@@ -51,22 +48,6 @@ CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 })
-
-
-def braided_terminal_routing_contract():
-    """Return the versioned fail-closed routing vocabulary.
-
-    This is a language-boundary contract, not a category-validity result.
-    Changing its ID or terminal set requires an explicit cross-language
-    contract update; consumers must never grow the set by unioning observed
-    or future strings into it.
-    """
-    return {
-        "schema": "braided-terminal-routing-contract-export@v1",
-        "contract_id": BRAIDED_TERMINAL_ROUTING_CONTRACT_ID,
-        "current_braided_terminal_verdicts": sorted(
-            CURRENT_BRAIDED_TERMINAL_VERDICTS),
-    }
 
 
 CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS = frozenset({

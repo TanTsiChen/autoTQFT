@@ -317,7 +317,6 @@ prototype/jl/based_ring_canonical_lrat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_test.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_test.jl,claim-scoped
-prototype/jl/braided_result_replay.jl,claim-scoped
 prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/candidate_equivalence_driver.jl,claim-scoped
@@ -441,7 +440,6 @@ prototype/nocat_solver_contract_test.py,claim-scoped
 prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
-prototype/rank_one_braided_replay_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
 prototype/report_contracts.py,claim-scoped
 prototype/report_contracts_test.py,claim-scoped

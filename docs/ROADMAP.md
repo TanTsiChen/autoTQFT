@@ -900,15 +900,23 @@ The next development order is:
    original Hu ED/MPS receiving and actual agent use. It remains outside that
    shared acceptance. Remote publication and receiving of this next increment
    retain their own ownership and do not gate independent numerical development.
+   The [decision-cost and experience evaluation](reports/numerical-decision-cost-and-experience-2026-09-17.md)
+   qualifies the subsequent small batch-reader correction and four actual
+   retained-MPS role cells. Deliver the correlation and reader increments
+   together with their original scientific limits and separate receiving.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.
-3. Evaluate complete decision cost and consequential experience transfer with
-   matched controls. The entropy and correlation episodes spend most walltime
-   outside numerical tools; repeated evidence reads and restored-context
-   inspection warrant assessment, not an assumed causal diagnosis. Inspect
-   existing bound JSON selections before adding tools or instructions. A useful
-   finite conclusion is not evidence of learning or lower latency.
+3. The selected matched decision-cost and experience pilot is complete. Exact
+   replay establishes a small pagination improvement; all four actual roles
+   make useful scoped judgments and pass independent receiving. Added experience
+   is used without copying a foreign physical answer, but similar useful tests
+   also occur without it. General causal benefit and lower complete latency
+   remain unproven, with provider interruptions and recovery included. Keep
+   experience optional. Further cost or transfer experiments need a new named
+   question and matched evidence; do not repeat this case until it favors a
+   preferred policy or add instructions merely because model time exceeds tool
+   time.
 4. Extend observables only for a demonstrated unsupported research consumer.
    The qualified correlation path now exposes pure-state/projector differences,
    sublattice geometry and peak-dependent conditional lengths. It supplies no

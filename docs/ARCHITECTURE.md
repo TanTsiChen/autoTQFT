@@ -263,9 +263,10 @@ decisions; it does not qualify general MPS research or thermodynamic inference.
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. The
 numerical reader shares one page allowance across a batch and preserves each
-selection's original binding and continuation. Detached C includes this small
-utility in its declared numerical source closure, without importing lattice
-research inputs.
+selection's original binding, per-value limit and continuation. Unused space
+from short selections is available to longer selections within that allowance.
+Detached C includes this small utility in its declared numerical source
+closure, without importing lattice research inputs.
 `numerical_program.plan` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an

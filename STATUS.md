@@ -1290,6 +1290,19 @@ preserving its fixes and correcting correlation selections in the linked
 report. This synchronization does not extend `8fc4bbb4`'s acceptance to the
 newer correlation capability.
 
+The [decision-cost and experience pilot](docs/reports/numerical-decision-cost-and-experience-2026-09-17.md)
+closes a selected four-cell actual-role evaluation on retained Hu MPS evidence.
+A small reader correction reuses unused batch capacity while preserving exact
+pages and their limits; 185 affected tests and ordinary G0/G1 pass. All four
+roles complete, selecting 23 measurements and 18 analyses with zero new solves.
+Independent receiving agrees within 1.89e-15, and all 233 actual read responses
+match their bound readers. Provider failures and recovery costs remain counted.
+Useful finite judgments and optional experience use are demonstrated; faster
+complete feedback and general causal experience benefit are not. Existing
+literal-product tools cover the selected bond/current and local-projector
+checks. The newer correlation and reader changes still require their own
+full-chain receiving; this evaluation does not extend `8fc4bbb4`'s acceptance.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

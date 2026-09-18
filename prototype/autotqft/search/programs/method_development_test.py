@@ -107,6 +107,15 @@ def construct(parameters):
             "unit": "0", "N": N, "F": {}, "R": {}, "unrecognised": [], "multiplicity_free": True}
 '''
 
+SOURCE_OBSTRUCTION = '''
+def construct(parameters):
+    return {"schema": "method-derived-obstruction@v1",
+            "statement": "the ring admits no braiding compatible with this associator",
+            "equations": ["inverse hexagon at (T0,T0,T0,T0,E,C0) forces x**2 = -w",
+                          "hexagon at (T0,T0,T1,T1,C2,C2) forces x**2 = w"],
+            "scope": "one transport-normalized gauge chart; associator gauge classes were not enumerated"}
+'''
+
 SOURCE_NULL = '''
 def construct(parameters):
     return None
@@ -783,6 +792,49 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertIn("exceeds %d bytes" % VERBS.MAX_SPEC_BYTES, problem[1])
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_OUTPUT_BYTES": "64"}):
                 self.assertEqual(VERBS._decode_output(b"{" + b" " * 70 + b"}")[1], ("unsupported_output", "the emitted presentation exceeds 64 bytes"))
+
+
+    def test_a_derived_contradiction_is_retained_as_its_own_typed_class(self):
+        """A method that derives a contradiction reports it; it is retained verbatim and decides nothing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "obstruction", PROGRAM)
+            described = _call(worker, "describe", {})
+            self.assertIn("method-derived-obstruction@v1", described["conventions"]["derived_obstruction"])
+            _propose(worker, SOURCE_OBSTRUCTION, name="obstructed")
+            run = _call(worker, "run_method", {"name": "obstructed", "slots": 1, "parameters": [{"n": 3}]})
+            row = run["experiments"][0]
+            self.assertEqual(row["classification"], "derived_obstruction")
+            self.assertIsNone(row["reason"])
+            self.assertEqual(run["candidates"], [])  # a derivation is never a candidate
+            report = row["obstruction"]
+            self.assertEqual(len(report["equations"]), 2)
+            self.assertIn("forces x**2 = -w", report["equations"][0])
+            self.assertIn("gauge classes were not enumerated", report["scope"])
+            # It carries its own limits: no verdict, and no nonexistence proof.
+            self.assertEqual(report["authority"], "proposer_derivation_no_verdict_not_a_nonexistence_proof")
+            feedback = _call(worker, "feedback", {"name": "obstructed"})
+            self.assertIn("derived_obstruction", feedback["classes"]["experiment"])
+            self.assertEqual(feedback["counts"], {"derived_obstruction": 1})
+            self.assertIn("nor a proof that no completion exists", feedback["note"])
+
+    def test_a_malformed_derivation_is_an_invalid_output_not_a_derivation(self):
+        """The obstruction shape is bounded; anything else stays a typed nonresult."""
+        for bad, expected in (
+                ({"schema": VERBS.OBSTRUCTION_SCHEMA, "statement": "s", "equations": [], "scope": "c"},
+                 "non-empty equations list"),
+                ({"schema": VERBS.OBSTRUCTION_SCHEMA, "statement": "s", "equations": ["e"], "scope": ""},
+                 "non-empty scope string"),
+                ({"schema": VERBS.OBSTRUCTION_SCHEMA, "statement": "s", "equations": ["e"], "scope": "c", "F": {}},
+                 "carries no other field"),
+                ({"schema": VERBS.OBSTRUCTION_SCHEMA, "statement": "s", "scope": "c",
+                  "equations": ["e" * (VERBS._MAX_EQUATION_CHARS + 1)]},
+                 "exceeds %d characters" % VERBS._MAX_EQUATION_CHARS),
+                ({"schema": VERBS.OBSTRUCTION_SCHEMA, "statement": "s", "scope": "c",
+                  "equations": ["e"] * (VERBS._MAX_OBSTRUCTION_EQUATIONS + 1)},
+                 "at most %d" % VERBS._MAX_OBSTRUCTION_EQUATIONS)):
+            report, reason = VERBS._obstruction(bad)
+            self.assertIsNone(report)
+            self.assertIn(expected, reason)
 
 
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")

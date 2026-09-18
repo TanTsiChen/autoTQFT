@@ -81,12 +81,16 @@ _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
 _OUTPUT_LIMIT = "AUTOTQFT_METHOD_MAX_OUTPUT_BYTES"
 
 # Experiment classifications written by run_method / apply_method. Only
-# `candidate_written` produces a candidate; the others are typed nonresults of
-# the experiment and never statements about a category. `ingestion_failure`
+# `candidate_written` produces a candidate. `derived_obstruction` is the method
+# reporting, in its own words, that it derived a contradiction instead of a
+# presentation; it is retained proposer material with no verdict authority and
+# never a proof that no completion exists. The rest are typed nonresults of the
+# experiment and never statements about a category. `ingestion_failure`
 # is the worker's own failure to read an output; it is retained like any other
 # attempt and blocks qualification of the version like an invalid output.
-EXPERIMENT_CLASSES = ("candidate_written", "unsupported_input", "execution_unavailable", "resource_stop",
-                      "implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
+EXPERIMENT_CLASSES = ("candidate_written", "derived_obstruction", "unsupported_input", "execution_unavailable",
+                      "resource_stop", "implementation_failure", "invalid_output", "unsupported_output",
+                      "ingestion_failure")
 # Outcome classes feedback derives for a candidate from the shared validation
 # ledger. `mathematical_counterexample` is reserved for a verifier receipt that
 # says DISPROVED; `contract_rejection` is every other typed exact rejection
@@ -138,6 +142,7 @@ CONVENTIONS = {
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
     "source_contract": "The Python source must define construct(parameters) returning the spec@v3 dict (or an object json.dump can serialize). It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
+    "derived_obstruction": "When an execution derives a contradiction instead of a presentation, construct may return {\"schema\": \"method-derived-obstruction@v1\", \"statement\": ..., \"equations\": [...], \"scope\": ...} rather than raising. statement is what you hold obstructed, equations names the equations and objects that force the contradiction (at most 64 entries of 300 characters), and scope states what you do NOT claim -- for instance that the gauge classes were not exhaustively enumerated. The experiment is then classed derived_obstruction and retained verbatim. It is your derivation, not a verifier verdict, and never a proof that no completion exists; the exact verifier never sees it.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
 
@@ -575,6 +580,48 @@ def _no_duplicate_keys(pairs):
     return document
 
 
+OBSTRUCTION_SCHEMA = "method-derived-obstruction@v1"
+_OBSTRUCTION_FIELDS = (("statement", 2000), ("scope", 1000))
+_MAX_OBSTRUCTION_EQUATIONS = 64
+_MAX_EQUATION_CHARS = 300
+
+
+def _obstruction(spec):
+    """(report, None) or (None, reason) for an emitted derived-obstruction document.
+
+    A method that derives a contradiction rather than a presentation says so in
+    this shape instead of failing. The fields are bounded prose the proposer
+    wrote: the statement it believes obstructed, the equations it holds
+    responsible, and the scope it does not claim beyond. Nothing here is
+    checked mathematically and nothing here decides anything; the exact
+    verifier never sees it.
+    """
+    report = {}
+    for field, chars in _OBSTRUCTION_FIELDS:
+        value = spec.get(field)
+        if type(value) is not str or not value.strip():
+            return None, "a %s document needs a non-empty %s string" % (OBSTRUCTION_SCHEMA, field)
+        if len(value) > chars:
+            return None, "%s exceeds %d characters" % (field, chars)
+        report[field] = value
+    equations = spec.get("equations")
+    if type(equations) is not list or not equations:
+        return None, "a %s document needs a non-empty equations list" % OBSTRUCTION_SCHEMA
+    if len(equations) > _MAX_OBSTRUCTION_EQUATIONS:
+        return None, "equations carries %d entries; at most %d" % (len(equations), _MAX_OBSTRUCTION_EQUATIONS)
+    for entry in equations:
+        if type(entry) is not str or not entry.strip():
+            return None, "every equations entry is a non-empty string"
+        if len(entry) > _MAX_EQUATION_CHARS:
+            return None, "an equations entry exceeds %d characters" % _MAX_EQUATION_CHARS
+    report["equations"] = list(equations)
+    unknown = sorted(set(spec) - {"schema", "statement", "scope", "equations"})
+    if unknown:
+        return None, "a %s document carries no other field; saw %s" % (OBSTRUCTION_SCHEMA, ", ".join(unknown)[:200])
+    report["authority"] = "proposer_derivation_no_verdict_not_a_nonexistence_proof"
+    return report, None
+
+
 def _decode_output(raw):
     """(spec, None) or (None, (class, reason)) for the bytes the method wrote."""
     limit = _max_output_bytes()
@@ -739,6 +786,13 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
     (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
+    if spec.get("schema") == OBSTRUCTION_SCHEMA:
+        report, reason = _obstruction(spec)
+        if report is None:
+            record.update(classification="invalid_output", reason=reason)
+        else:
+            record.update(classification="derived_obstruction", reason=None, obstruction=report)
+        return
     cls, reason, diagnostics = _shape(spec, statement)
     if cls is not None:
         record.update(classification=cls, reason=reason)
@@ -827,7 +881,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
 
 def _public_experiment(record):
     keys = ("reference", "input", "classification", "reason", "seconds", "exit_code", "peak_sampled_rss",
-            "execution_status", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path")
+            "execution_status", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of",
+            "obstruction", "path")
     return {key: record[key] for key in keys if key in record}
 
 
@@ -1133,7 +1188,7 @@ def feedback(params, worker, program):
             "concluded": concluded, "versions_remaining": remaining,
             "counts": counts, "experiments": rows,
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},
-            "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}
+            "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category; derived_obstruction is the method's own retained derivation and is neither a verifier verdict nor a proof that no completion exists"}
 
 
 # ---- qualification and conclusion ----------------------------------------

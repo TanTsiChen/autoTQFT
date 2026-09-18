@@ -75,12 +75,25 @@ a replaced program file can silently change what a qualified version runs.
 
 Each experiment records its exact input, sandbox status, elapsed time,
 sampled peak memory, bounded output streams (home paths scrubbed) and one
-class: `candidate_written`, `unsupported_input`, `invalid_output` (with the
+class: `candidate_written`, `derived_obstruction`, `unsupported_input`,
+`invalid_output` (with the
 missing and unexpected F/R coordinate keys, or a null, duplicate-key or
 non-JSON output), `unsupported_output`, `implementation_failure`,
 `resource_stop`, `execution_unavailable`, `ingestion_failure` (the worker's
 own failure to read an output, retained like any other attempt and blocking
-qualification like an invalid output). Experiment
+qualification like an invalid output).
+
+`derived_obstruction` is a later addition with one motivation: a method that
+derives a contradiction instead of a presentation had nowhere to put it, so it
+signalled by raising, and genuine mathematics was retained as
+`implementation_failure`. Such a method now returns a bounded
+`method-derived-obstruction@v1` document -- a `statement` of what it holds
+obstructed, the `equations` it holds responsible, and the `scope` it does not
+claim beyond -- which is retained verbatim and shown back through feedback. It
+is the proposer's own derivation: it is not a verifier verdict, it never
+reaches the exact verifier, and it is never a proof that no completion exists.
+It neither blocks nor supports qualification, which continues to rest only on
+terminal complete verified identities. Experiment
 identifiers come from the directory, so an attempt is never lost or reused.
 A candidate's outcome class follows every validation in the shared ledger:
 `terminal_complete_verified_identity`, `mathematical_counterexample`

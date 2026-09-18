@@ -39,9 +39,16 @@ individual theory deliveries are recorded in the
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
 After this incoming integration, the complete-consumer-qualified source has
-**549 executable files /254,113 lines**: 172 live-core /68,352,
-376 claim-scoped /185,644 and one historical /117. The incoming functionality
+**549 executable files /254,136 lines**: 172 live-core /68,353,
+376 claim-scoped /185,666 and one historical /117. The incoming functionality
 adds three executable files and 1,264 lines; this is not P1-R contraction.
+The public category inventory now derives its summary from the complete
+checked export instead of reopening the same proof twice. Eight original
+results retain identical full inspection/task outputs. The measured D(S3)
+inspection improves from 6.65 to 3.97 seconds; inspection plus task preparation
+from 12.97 to 10.92 seconds. This is consumer cost, not solver speedup.
+Full consumer controls and G0/G1 pass; the regression adds 23 net lines,
+not physical contraction. See the [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-read-per-public-inspection--2026-09-17).
 The complete request/bundle/receipt qualification now shares its repeated
 fixture setup: 1,012 lines become 793, with all 309 real interface calls and
 116 named refusals preserved. Affected coverage/empty-domain consumers and

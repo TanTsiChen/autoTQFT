@@ -956,6 +956,8 @@ The public program bindings share mathematical owners:
 The optional web `operator` is a separate human operations role, not part of
 category exploration. It inventories run roots, prepares tasks with existing
 writers and requests approval-panel dispatch to a separate role session.
+Its retained-category row derives from one checked public category export;
+it does not independently reopen the same evidence before that export.
 It has no scientific verification, interpretation or admission authority and
 does not own numerical solver lifetime. The category tool union and mounted
 skills exclude it; autonomous research does not require its approval path.

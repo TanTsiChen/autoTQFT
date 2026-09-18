@@ -373,6 +373,28 @@ class CategoryInputTest(unittest.TestCase):
         self.assertTrue(all(value["root_order"] == "real_imag_lex_exact@v1" for value in roots))
         self.assertEqual(exact_json.loads_exact_json(exact_json.canonical_json(exported)), exported)
 
+    def test_operator_uses_one_complete_read_and_rejects_corruption(self):
+        from autotqft.realization.operator_program import Session
+
+        session = Session(self.parent / "operator-read", [self.parent])
+        for case in self.cases.values():
+            with self.subTest(root=case["root"].name), patch.object(
+                    finite_symmetry, "_read_retained_result",
+                    wraps=finite_symmetry._read_retained_result) as read:
+                row = session.row(os.fspath(case["root"]))
+                self.assertEqual(row["kind"], "retained_category")
+                self.assertEqual(row["result_id"], case["result_id"])
+                self.assertEqual(row["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+                self.assertEqual(read.call_count, 1)
+                self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        damaged = self.parent / "operator-damaged"
+        shutil.copytree(self.cases["strict"]["root"], damaged)
+        (damaged / "SPEC.json").write_bytes(b"{}")
+        row = session.row(os.fspath(damaged))
+        self.assertEqual(row["kind"], "unreadable")
+        self.assertFalse(row["readable"])
+        self.assertNotIn("result_id", row)
+
     def test_source_and_identity_scope_are_preserved_without_physical_promotion(self):
         for case in self.cases.values():
             exported = category_input.export_category_input(case["root"])

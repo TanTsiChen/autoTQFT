@@ -3412,3 +3412,40 @@ The owner shrinks from **1,012 to 793 lines**, net **219 executable lines**,
 no file: census **546 /252,849**. This reduces duplicate test setup, not runtime
 mathematics or the whole-repository P1-R obligation. No model, fresh R4 search,
 completed-DB write or remote publication is performed.
+
+## One complete read per public inspection — 2026-09-17
+
+The newly received operator first reopened the entire category proof and
+identity, then called a public exporter that already performs that same
+complete read. Its row now derives from the checked export. No proof cache,
+partial verification, new category format or source lock is introduced. Each
+subsequent task preparation still makes its own fresh complete read.
+
+Frozen `a6347746` preserves every full inspection and prepared-task file for
+seven original generated-method results and the complete normalized D(S3):
+181,140,265 comparison bytes are identical. All 104 original files /63,463,402
+bytes remain unchanged. Inspection now performs one complete read, not two;
+inspection plus task preparation performs two, not three. D(S3) inspection
+takes 6.653 -> 3.973 seconds and the whole compared consumer 12.966 -> 10.919
+seconds. These are bounded consumer measurements, not constructor, solver
+or scientific-search speedups. No model, solver or generated method executes.
+
+The first regression invocation passed Path objects to an interface that
+requires strings, causing six harness errors before the new assertions. The
+corrected test-only source `0b0d2c2f` passes all 106 category-input/operator/
+lattice/worker tests in 15.747 seconds, including five real positive inputs,
+one complete read each, unchanged original bytes and refusal of corrupted
+data. Production source is identical between these two candidates. G0/G1
+passes in 333.75 seconds, peak RSS 2,765,160,448 bytes, zero swaps. Logs and
+complete comparisons are in `WORK/theory-public-read-cost-XYckYF0H`; the final
+marker is `COMPLETE_SINGLE_PUBLIC_READ_ALL_PASS`. Source matches the final
+candidate; all finished compute and watcher windows are closed.
+
+This small owner correction adds one production and 22 test lines: current
+census 549/254,136, live 172/68,353, claim-scoped 376/185,666, historical 1/117.
+It is not P1-R physical contraction or receiving-owner acceptance. Self-review
+requires the next P1-R unit to address a whole execution/result responsibility,
+not another source-string gate, formatting pass or isolated micro-helper. Old
+operational protocols and every historical test are not automatically retained;
+original completed-data readers, distinct mathematical predicates, independent
+checks and whole-unit recovery remain explicit acceptance obligations.

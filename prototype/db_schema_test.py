@@ -6,6 +6,7 @@ is REJECTED (never silently accepted) -- so a boundary corruption is a clean err
 The producer-side Python validator and the exact Julia checker both enforce the contract; neither
 may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
 """
+from copy import deepcopy
 import json
 import os
 import subprocess
@@ -852,8 +853,63 @@ def _schema_definition_reuse():
     print("db_schema_definition_reuse: all seven drafts/errors preserved; inputs rechecked")
 
 
+def _quotient_consistency():
+    """Full-record consistency controls, not synthetic mathematical proofs."""
+    fusion = _ring_result_child_atlas()
+    braided = _ring_result_braided_complete()
+    braided["braidings"].append(deepcopy(braided["braidings"][0]))
+    braided["braidings"][1].update(
+        k=2, spec="solved_R2.json", braided_gauge_class=2, braided_equivalence_orbit=2)
+    braided["hex_completeness"][0].update(vdim=2, extracted=2, replay=_hex_vdim_replay(2))
+    braided["braided_completeness"]["terminal_verifier"].update(total=2, classified=2)
+    braided["braided_completeness"]["quotient"].update(
+        n_gauge_classes=2, n_orbits=2, gauge_classes=[[1], [2]], orbits=[[1], [2]],
+        pairs=[{"pair": i, "f_k": 1, "r_k": i} for i in (1, 2)],
+        membership_witnesses=[
+            {"source_class": i, "source": i, "automorphism": 1,
+             "target_class": i, "target": i} for i in (1, 2)])
+    rejected = 0
+    for base, section in ((fusion, "f_completeness"), (braided, "braided_completeness")):
+        DBS.validate_ring_result(base)
+        mutations = [
+            lambda q: q["membership_witnesses"].pop(),
+            lambda q: q["membership_witnesses"].__setitem__(0, q["membership_witnesses"][1]),
+        ] + [lambda q, key=key, value=value:
+             q["membership_witnesses"][0].__setitem__(key, value)
+             for key in base[section]["quotient"]["membership_witnesses"][0]
+             for value in (False, 1.0, 0, 999)]
+        for mutate in mutations:
+            bad = deepcopy(base)
+            mutate(bad[section]["quotient"])
+            _rejects(bad, DBS.validate_ring_result, "non-exhaustive or malformed quotient edge")
+            rejected += 1
+
+    for base, section in ((fusion, "f_completeness"), (braided, "braided_completeness")):
+        bad = deepcopy(base)
+        quotient = bad[section]["quotient"]
+        for edge in quotient["membership_witnesses"]:
+            # Disconnect the merged F orbit, or connect the separated F/R orbits.
+            target = edge["source_class"] if section == "f_completeness" else 3 - edge["source_class"]
+            edge.update(target_class=target, target=target)
+        if section == "f_completeness":
+            quotient["cross_chart_memberships"] = []
+        _rejects(bad, DBS.validate_ring_result, "declared orbit differs from membership components")
+        rejected += 1
+
+    # An empty, completely accounted R locus remains a valid empty quotient.
+    empty = deepcopy(braided)
+    empty["braidings"] = []
+    empty["hex_completeness"] = [_hex_empty_completeness_row()]
+    empty["braided_completeness"]["terminal_verifier"].update(total=0, classified=0)
+    empty["braided_completeness"]["quotient"].update(
+        n_gauge_classes=0, n_orbits=0, gauge_classes=[], orbits=[], pairs=[], membership_witnesses=[])
+    DBS.validate_ring_result(empty)
+    print("db_schema_quotient_consistency: F/F-R positives and empty R pass; %d negatives rejected" % rejected)
+
+
 def main():
     _schema_definition_reuse()
+    _quotient_consistency()
     DBS.validate_spec(_spec())                                     # positive
     counterexample = os.path.join(
         os.path.dirname(__file__), "fixtures", "fusion_category",

@@ -4208,3 +4208,54 @@ alternatives and independent mathematics merely as duplicate-looking code.
 Next select a complete execution/retention or pair/partition responsibility;
 do not turn unused-name cleanup into the development mainline. No original
 DB, other-owner worktree, public profile or receiving status changes.
+
+## Shared F and F/R quotient record consistency — 2026-09-18
+
+Frozen source `28fead6b`, based on `a65583ce`, is retained at
+`WORK/theory-quotient-records-Erjbf28q/source`. The two `ring_result@v2`
+quotient readers now share partition, exhaustive Aut(N)-edge and representative
+binding checks. Schema validation still owns shapes and required replay flags;
+Python binds the claimed orbits to the graph components, while native
+independent replay recomputes the actual algebraic memberships. Atlas origins,
+F-to-R parents, coverage and terminal accounting remain separate obligations.
+
+Two counterfeits were accepted by the baseline: merging disconnected F
+classes into one orbit, and declaring separate F/R orbits while membership
+edges connect them. Both are now rejected. These are producer-envelope
+consistency defects, not findings that original categories were invalid.
+The old 212 negative controls and 46 additional controls pass; empty complete
+R loci remain valid. A separate Boolean transitive-closure oracle agrees on
+all **3,985 graph/partition combinations**, including 289 exact partitions;
+splitting any two-member gauge class is also rejected. This finite synthetic
+graph test supplies no algebraic-equivalence authority.
+
+The same 147 complete record-read outcomes, including 24 accepted records,
+retain **375,688 identical bytes**. Actual coverage-audit output is unchanged,
+including its **343 unaccounted /5,856 deferred** obligations; the original
+rank-one producer record remains deferred rather than admitted. All **5,866
+original files /54,018,536 bytes** remain unchanged and reads invoke no algebra.
+Median complete positive-record reads are **8.127 /8.241 ms**; full audit reads
+are **0.539 /0.540 s**. No overall speedup is claimed. Rank-one independent
+replay passes in **68.65 s**; F and joint F/R native quotient/progress controls
+pass in **32.91 s**. Two local comparison-harness issues, legacy float
+serialization and missing output directories, were corrected before the
+successful differential; neither changed the frozen scientific code.
+
+G0/G1 passes in **315.28 s**, peak RSS **2,761,359,360 bytes**, zero swaps.
+The log ends `COMPLETE_QUOTIENT_RECORD_ALL_PASS`. The actual compute and its
+single passive watcher have ended; the frozen code and fresh results remain.
+Both affected executable files match that qualified source exactly.
+
+Privacy self-tests, the six changed files and the current-HEAD incremental
+scan pass. An additional all-ref history scan reports 21 finding groups for
+historical local paths or conversation text; their provenance was not triaged
+in this unit. No history is rewritten and no remote-publication clearance is
+claimed from the narrower passing scans.
+
+Self-review: the duplicated record-checking responsibility is removed, but
+the net physical reduction including permanent tests is only **17 lines,
+zero files** (543 /253,181). This is a scoped correctness fix, not material
+whole-P1-R closure or a new P1-A search result. Full-chain remains at `9da60b48`
+with the same four pending receiving acceptances. No schema migration,
+completed-DB rewrite, model/R4 restart, other-owner edit or remote operation
+is introduced.

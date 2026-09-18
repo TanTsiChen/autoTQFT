@@ -593,6 +593,58 @@ def _validate_partition(groups, expected, label):
         raise jsonschema.ValidationError("%s is not a disjoint exhaustive partition" % label)
 
 
+def _validate_quotient(quotient, expected, obj, label):
+    """Bind schema-checked F or joint F/R records, not their algebraic truth.
+
+    The schema owns row shapes and required exact-replay flags. The native
+    independent replayer still recomputes gauge classes and every membership.
+    Here the declared orbits must be exactly the components of those edges.
+    """
+    classes, orbits = quotient["gauge_classes"], quotient["orbits"]
+    if (quotient["n_gauge_classes"] != len(classes) or
+            quotient["n_orbits"] != len(orbits)):
+        raise jsonschema.ValidationError(label + " quotient counts are inconsistent")
+    _validate_partition(classes, expected, label + " gauge classes")
+    _validate_partition(orbits, expected, label + " equivalence orbits")
+    automorphisms = quotient["automorphisms"]
+    _validate_ring_automorphisms(automorphisms, obj["labels"], obj["unit"], obj["N"])
+    memberships = quotient["membership_witnesses"]
+    if len(memberships) != len(classes) * len(automorphisms):
+        raise jsonschema.ValidationError(
+            label + " quotient lacks an exhaustive Aut(N) membership witness set")
+    seen = set()
+    adjacency = {i: set() for i in range(1, len(classes) + 1)}
+    for edge in memberships:
+        if any(type(value) is not int for value in edge.values()):
+            raise jsonschema.ValidationError(label + " membership indices must be integers")
+        source, target, auto = (
+            edge["source_class"], edge["target_class"], edge["automorphism"])
+        if (source not in adjacency or target not in adjacency or
+                not 1 <= auto <= len(automorphisms) or
+                (source, auto) in seen or
+                edge["source"] != classes[source - 1][0] or
+                edge["target"] != classes[target - 1][0]):
+            raise jsonschema.ValidationError(label + " membership witness is inconsistent")
+        seen.add((source, auto))
+        adjacency[source].add(target)
+        adjacency[target].add(source)
+
+    components, unseen = set(), set(adjacency)
+    while unseen:
+        pending, members = [unseen.pop()], set()
+        while pending:
+            current = pending.pop()
+            members.update(classes[current - 1])
+            neighbors = adjacency[current] & unseen
+            unseen.difference_update(neighbors)
+            pending.extend(neighbors)
+        components.add(frozenset(members))
+    if components != {frozenset(orbit) for orbit in orbits}:
+        raise jsonschema.ValidationError(
+            label + " equivalence orbits do not equal the membership components")
+    return memberships
+
+
 def _validate_full_ideal_child_atlas(atlas, nsol, f_classes):
     """Validate exact chart accounting that is independent of Julia's algebra replay."""
     leaves = atlas["leaves"]
@@ -1128,19 +1180,7 @@ def validate_ring_result(doc):
                 raise jsonschema.ValidationError("F quotient has nonterminal verifier rows")
             proved_ids = [int(row["k"]) for row in doc["f_classes"]
                           if row.get("verdict") == "PROVED"]
-            if quotient["n_gauge_classes"] != len(quotient["gauge_classes"]):
-                raise jsonschema.ValidationError("F quotient gauge-class count is inconsistent")
-            if quotient["n_orbits"] != len(quotient["orbits"]):
-                raise jsonschema.ValidationError("F quotient orbit count is inconsistent")
-            _validate_partition(quotient["gauge_classes"], proved_ids, "F gauge classes")
-            _validate_partition(quotient["orbits"], proved_ids, "F equivalence orbits")
-            orbit_sets = [set(group) for group in quotient["orbits"]]
-            if any(not any(set(group) <= orbit for orbit in orbit_sets)
-                   for group in quotient["gauge_classes"]):
-                raise jsonschema.ValidationError("F equivalence orbit splits a gauge class")
-            obj = doc["object"]
-            _validate_ring_automorphisms(
-                quotient["automorphisms"], obj["labels"], obj["unit"], obj["N"])
+            memberships = _validate_quotient(quotient, proved_ids, doc["object"], "F")
             if quotient["route"] == "trivial":
                 if (quotient["trust"] != "theorem" or not coverage["certified"] or
                         coverage["route"] != "trivial" or nsol != 1):
@@ -1148,59 +1188,6 @@ def validate_ring_result(doc):
             elif (quotient["route"] != "exact_aut_gauge_orbits" or
                   quotient["trust"] != "exact_checker"):
                 raise jsonschema.ValidationError("unsupported F quotient certificate route")
-            memberships = quotient.get("membership_witnesses")
-            replay = quotient.get("membership_replay")
-            expected_memberships = (
-                len(quotient["gauge_classes"]) *
-                len(quotient["automorphisms"]))
-            if (not isinstance(memberships, list) or
-                    len(memberships) != expected_memberships):
-                raise jsonschema.ValidationError(
-                    "F quotient lacks an exhaustive Aut(N) membership witness set")
-            seen_memberships = set()
-            for edge in memberships:
-                if not isinstance(edge, dict) or set(edge) != {
-                        "source_class", "source", "automorphism",
-                        "target_class", "target"}:
-                    raise jsonschema.ValidationError(
-                        "F quotient membership witness is malformed")
-                values = list(edge.values())
-                if any(not isinstance(value, int) or isinstance(value, bool)
-                       for value in values):
-                    raise jsonschema.ValidationError(
-                        "F quotient membership indices must be integers")
-                source_class = edge["source_class"]
-                target_class = edge["target_class"]
-                automorphism = edge["automorphism"]
-                if not (1 <= source_class <= len(quotient["gauge_classes"]) and
-                        1 <= target_class <= len(quotient["gauge_classes"]) and
-                        1 <= automorphism <= len(quotient["automorphisms"])):
-                    raise jsonschema.ValidationError(
-                        "F quotient membership witness index is out of range")
-                key = (source_class, automorphism)
-                if key in seen_memberships:
-                    raise jsonschema.ValidationError(
-                        "F quotient membership repeats a class/automorphism edge")
-                seen_memberships.add(key)
-                if edge["source"] != quotient["gauge_classes"][source_class - 1][0]:
-                    raise jsonschema.ValidationError(
-                        "F quotient membership source is not its class representative")
-                if edge["target"] != quotient["gauge_classes"][target_class - 1][0]:
-                    raise jsonschema.ValidationError(
-                        "F quotient membership target is not its class representative")
-                if not any(
-                        {edge["source"], edge["target"]} <= set(orbit)
-                        for orbit in quotient["orbits"]):
-                    raise jsonschema.ValidationError(
-                        "F quotient membership edge crosses declared equivalence orbits")
-            if (not isinstance(replay, dict) or
-                    replay.get("replayed") is not True or
-                    not isinstance(replay.get("checks"), dict) or
-                    not replay["checks"] or
-                    any(value is not True
-                        for value in replay["checks"].values())):
-                raise jsonschema.ValidationError(
-                    "F quotient memberships lack an independent exact replay")
             if atlas_route:
                 if atlas_origins is None:
                     raise jsonschema.ValidationError(
@@ -1427,67 +1414,7 @@ def validate_ring_result(doc):
                 "braided quotient pair manifest is not bound to the raw F/R list")
         if quotient["route"] == "exact_joint_aut_gauge_orbits":
             pair_ids = list(range(1, len(raw_pairs) + 1))
-            if quotient["n_gauge_classes"] != len(quotient["gauge_classes"]):
-                raise jsonschema.ValidationError(
-                    "braided quotient gauge-class count is inconsistent")
-            if quotient["n_orbits"] != len(quotient["orbits"]):
-                raise jsonschema.ValidationError(
-                    "braided quotient orbit count is inconsistent")
-            _validate_partition(
-                quotient["gauge_classes"], pair_ids,
-                "braided F/R gauge classes")
-            _validate_partition(
-                quotient["orbits"], pair_ids,
-                "braided F/R equivalence orbits")
-            orbit_sets = [set(group) for group in quotient["orbits"]]
-            if any(not any(set(group) <= orbit for orbit in orbit_sets)
-                   for group in quotient["gauge_classes"]):
-                raise jsonschema.ValidationError(
-                    "braided equivalence orbit splits a joint F/R gauge class")
-            obj = doc["object"]
-            _validate_ring_automorphisms(
-                quotient["automorphisms"], obj["labels"], obj["unit"], obj["N"])
-            memberships = quotient.get("membership_witnesses")
-            replay = quotient.get("membership_replay")
-            if (not isinstance(memberships, list) or
-                    len(memberships) !=
-                    len(quotient["gauge_classes"]) *
-                    len(quotient["automorphisms"])):
-                raise jsonschema.ValidationError(
-                    "braided quotient lacks an exhaustive Aut(N) membership witness set")
-            seen_memberships = set()
-            for edge in memberships:
-                if not isinstance(edge, dict) or set(edge) != {
-                        "source_class", "source", "automorphism",
-                        "target_class", "target"}:
-                    raise jsonschema.ValidationError(
-                        "braided quotient membership witness is malformed")
-                values = list(edge.values())
-                if any(not isinstance(value, int) or isinstance(value, bool)
-                       for value in values):
-                    raise jsonschema.ValidationError(
-                        "braided quotient membership indices must be integers")
-                source_class = edge["source_class"]
-                target_class = edge["target_class"]
-                automorphism = edge["automorphism"]
-                if (not 1 <= source_class <= len(quotient["gauge_classes"]) or
-                        not 1 <= target_class <= len(quotient["gauge_classes"]) or
-                        not 1 <= automorphism <= len(quotient["automorphisms"]) or
-                        edge["source"] !=
-                        quotient["gauge_classes"][source_class - 1][0] or
-                        edge["target"] !=
-                        quotient["gauge_classes"][target_class - 1][0] or
-                        (source_class, automorphism) in seen_memberships):
-                    raise jsonschema.ValidationError(
-                        "braided quotient membership witness is inconsistent")
-                seen_memberships.add((source_class, automorphism))
-            if (not isinstance(replay, dict) or
-                    replay.get("replayed") is not True or
-                    not isinstance(replay.get("checks"), dict) or
-                    any(value is False
-                        for value in replay["checks"].values())):
-                raise jsonschema.ValidationError(
-                    "braided quotient memberships lack an independent exact replay")
+            _validate_quotient(quotient, pair_ids, doc["object"], "braided F/R")
             for ci, members in enumerate(quotient["gauge_classes"], 1):
                 if any(raw_pairs[i - 1].get("braided_gauge_class") != ci
                        for i in members):

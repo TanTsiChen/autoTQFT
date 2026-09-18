@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,198 lines**:
-173 live-core /69,110, 369 claim-scoped /183,971 and one historical /117.
+The current source has **543 executable files /253,181 lines**:
+173 live-core /69,110, 369 claim-scoped /183,954 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte

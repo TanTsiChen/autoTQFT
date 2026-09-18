@@ -924,28 +924,47 @@ The next development order is:
    Category scientific iterations
    and repository refactoring use their own subsequent head and PR, under the
    [publication boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary).
-2. Prioritize any demonstrated correctness or evidence-interpretation defect
-   in the supported path. Qualify the changed proposition and preserve the
-   original failed episode; a new size alone is not a new developer test.
-3. The selected matched decision-cost and experience pilot is complete. Exact
-   replay establishes a small pagination improvement; all four actual roles
-   make useful scoped judgments and pass independent receiving. Added experience
-   is used without copying a foreign physical answer, but similar useful tests
-   also occur without it. General causal benefit and lower complete latency
-   remain unproven, with provider interruptions and recovery included. Keep
-   experience optional. Further cost or transfer experiments need a new named
-   question and matched evidence; do not repeat this case until it favors a
-   preferred policy or add instructions merely because model time exceeds tool
-   time.
-4. Extend observables only for a demonstrated unsupported research consumer.
-   The qualified correlation path now exposes pure-state/projector differences,
-   sublattice geometry and peak-dependent conditional lengths. It supplies no
-   automatic two-dimensional correlation length, absence of competing order or
-   TEE scale hierarchy. An agent's proposed bond/current or wider-size inquiry
-   is a research task; first assess existing literal-product tools and retained
-   evidence before adding a new estimator or running model studies in development.
-5. Select other P2 tool extensions only for a concrete blocked research
-   consumer, preserving the demand-driven scope below.
+2. Qualify actual DMRG candidate preparation for the Hu interacting models.
+   Start with honeycomb hard-core bosons, then spinless fermions and
+   checkerboard bosons; reuse toric controls and existing independent ED
+   references. Compare complete small-system subspaces, candidate rank,
+   duplicate states, energies and selected observables. Warm refinement and
+   independent starts remain ordinary native calls. An accurate constrained
+   state does not establish its energy index or complete ground-space coverage.
+3. Complete representative physical-region entropy and finite TEE-subtraction
+   controls on those actual states. Separate same-state contraction correctness,
+   finite-bond sensitivity and region/width interpretation. A chain-prefix
+   entropy or one small subtraction cannot qualify thermodynamic TEE. Fix
+   demonstrated precision, source or cost defects before enlarging a case.
+4. Qualify nontrivial multi-candidate MES and applicable physical modular
+   measurements. Check original candidate metrics, optimizer results, physical
+   operations, leakage and phase/cycle conventions against ED where affordable.
+   A one-candidate overlap is not this qualification. Honeycomb rotation can
+   test a conditional modular word; the rectangular fermion/checkerboard
+   references do not demand a T measurement. Preserve unresolved finite MES
+   overlap and label ambiguities rather than fitting expected matrices.
+5. Evaluate the ordinary numerical agent on the qualified routes, with hidden
+   evaluator references and actual C execution. The role chooses ED or DMRG,
+   sizes, refinements, measurements and stopping within its allocation. Require
+   useful finite conclusions, correct uncertainty and justified added effort;
+   exercise both successful extraction and misleading or inadequate inputs.
+   Developer scripts establish tool accuracy, not autonomous planning. A failed
+   decision informs a focused repair and a fresh relevant decision control.
+6. Record whole-path costs and qualification on the actual changed source,
+   reopen original results unchanged and deliver the supported increment to
+   full-chain. The four-model coverage record distinguishes reference-state
+   kernels, actual solve-to-measurement paths and autonomous-role evidence.
+   An unexecuted or unaffordable measurement stays unqualified. Neither a
+   particular paper size nor completing each model's phase research is required.
+
+These are development dependencies, not a compulsory measurement sequence for
+the scientific role. Complete the coupled state/entropy/MES/action work on the
+first interacting model before transferring it to the others. A demonstrated
+correctness defect takes precedence throughout. The selected matched
+decision-cost/experience pilot is already complete; broader causal benefit and
+lower feedback latency remain unproven. Further matched experiments need a
+new question. Controlled compression, broader transport and other P2 tools
+advance only when these actual consumers expose a specific obstacle.
 
 The observable increment qualifies one such missing decision: a cold Hu
 finite-MPS study without matching ED input chooses useful rank limits and

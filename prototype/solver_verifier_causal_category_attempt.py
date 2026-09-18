@@ -173,22 +173,6 @@ def _schema_validate(document, schema):
             schema + " structural contract rejected the document") from exc
 
 
-def _validate_no_authority(body):
-    if body.get("scientific_verdict") != "NONE":
-        raise CausalCategoryAttemptRejected(
-            "causal attempt acquired a scientific verdict")
-    for field in _FALSE_AUTHORITY_FIELDS:
-        if body.get(field) is not False:
-            raise CausalCategoryAttemptRejected(
-                "causal attempt crossed authority field " + field)
-    if any(
-            value is not False
-            for field, value in body.items()
-            if field.endswith("_authority")):
-        raise CausalCategoryAttemptRejected(
-            "causal attempt acquired an undeclared authority")
-
-
 def validate_intent(document):
     _schema_validate(document, INTENT_SCHEMA)
     body = document["body"]
@@ -196,7 +180,6 @@ def validate_intent(document):
     if document["attempt_id"] != expected:
         raise CausalCategoryAttemptRejected(
             "causal attempt intent identity is stale")
-    _validate_no_authority(body)
     if body["producer_components"] != sorted(
             body["producer_components"], key=lambda row: row["role"]):
         raise CausalCategoryAttemptRejected(
@@ -341,18 +324,13 @@ def validate_terminal(document):
     if document["terminal_id"] != expected:
         raise CausalCategoryAttemptRejected(
             "causal attempt terminal identity is stale")
-    _validate_no_authority(body)
+    # The closed schema owns fixed ordering/nonclaim fields. The conditions
+    # below join the variable process observations to the selected topology.
     persistent = body["invocation_topology_profile"] == "persistent-worker-request@v1"
     if (
-            body["producer_declared_execution_outcome"] != "COMPLETED" or
-            body["request_dispatch_observed_after_intent"] is not True or
-            body["request_normal_return_observed"] is not True or
             body["producer_launch_observed"] is persistent or
             body["producer_zero_exit_observed"] is persistent or
-            body["producer_normal_return_causally_observed"] is persistent or
-            body["complete_batch_archived_before_terminal"] is not True or
-            body["fresh_batch_archive_replayed_before_terminal"] is not True or
-            body["category_verifier_invoked_before_terminal"] is not False):
+            body["producer_normal_return_causally_observed"] is persistent):
         raise CausalCategoryAttemptRejected(
             "terminal attempt changed its strict execution ordering")
     if persistent:
@@ -1320,31 +1298,6 @@ def validate_verification_summary(summary, role):
     return rows
 
 
-def validate_braiding_parent_join(row, fusion_rows):
-    """Bind a whole recorded R batch to one already-checked positive F row.
-
-    This shares the parent/accounting predicate between cohort and whole-ring
-    recovery readers. It neither replays algebra nor replaces physical reads.
-    """
-    try:
-        ordinal = row["parent_verification_ordinal"]
-        if (row["status"] != "COMPLETED" or row["nonterminal_attempt"] is not None or
-                type(ordinal) is not int or not 1 <= ordinal <= len(fusion_rows)):
-            raise ValueError("R return or F parent ordinal is invalid")
-        parent = fusion_rows[ordinal - 1]
-        children = validate_verification_summary(row["attempt"], "braiding")
-        if (parent["receipt"]["body"]["outcome"] != "PROVED" or
-                row["parent_proposal_reference"] != parent["proposal_reference"] or
-                row["parent_receipt_id"] != parent["receipt"]["receipt_id"] or
-                any(child["receipt"]["body"]["parent_receipt_ids"] !=
-                    [row["parent_receipt_id"]] for child in children)):
-            raise ValueError("dependent R changed its exact proved F parent")
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "recorded R batch changed its complete F-to-R parent join") from exc
-    return parent, children
-
-
 def reopen_recorded_verifications(summary, base_directory, role):
     """Read all recorded selection/receipt bindings in one physical transaction.
 
@@ -1353,18 +1306,15 @@ def reopen_recorded_verifications(summary, base_directory, role):
     Search order, positive-parent dependency and route-specific process
     accounting remain obligations of the enclosing scientific consumer.
     """
-    if role not in {"fusion", "braiding"} or summary["role"] != role:
-        raise CausalCategoryAttemptRejected("recorded attempt role changed")
+    rows = validate_verification_summary(summary, role)
     state = _open_completed_attempt_state(
         base_directory, summary["attempt_id"], summary["terminal_manifest_id"])
     proposal_ids = state["proposal_ids"]
-    rows = summary["verification_rows"]
     modes = {"fusion", "fusion_atlas"} if role == "fusion" else {"braiding"}
     if (state["terminal"]["body"]["mode"] not in modes or
-            terminal_reference(state["terminal"]) != summary["terminal_reference"] or
-            list(proposal_ids) != summary["proposal_ids"] or
-            len(rows) != len(proposal_ids) or
-            summary["all_archived_proposals_locally_verified"] is not True):
+            REFERENCE.build(state["terminal"]["terminal_id"], TERMINAL_SCHEMA,
+                            state["terminal_raw"]) != summary["terminal_reference"] or
+            list(proposal_ids) != summary["proposal_ids"]):
         raise CausalCategoryAttemptRejected(
             "recorded attempt differs from its complete archive")
     qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
@@ -1372,10 +1322,8 @@ def reopen_recorded_verifications(summary, base_directory, role):
     raw_by_id = {}
     for proposal_id, stored, qualification in zip(proposal_ids, rows, qualifications):
         reference = qualification["body"]["selected_proposal"]
-        RECEIPT.validate_scoped(stored["receipt"])
         if (stored["proposal_reference"] != reference or
-                stored["selection_qualification"] != qualification or
-                stored["receipt"]["body"]["subject"] != reference):
+                stored["selection_qualification"] != qualification):
             raise CausalCategoryAttemptRejected(
                 "recorded verification changed its archived selection")
         raw_by_id[proposal_id] = state["batch_state"]["resolver"][proposal_id]

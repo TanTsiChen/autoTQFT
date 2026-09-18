@@ -69,13 +69,28 @@ def _production_adapter_controls():
                          "proposer_session_binding": _reference("production-adapter-session")}}
     ring = {"cohort_ordinal": 1, "ring_id": "R4_001", "input_reference": _reference("production-adapter-N")}
     adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
-    state = {"intent": {"body": {"input_artifacts": [parent.reference,
-                                                   RECEIPT.document_reference(parent.receipt, primary_only=False)]}}}
+    parent_reference = RECEIPT.document_reference(parent.receipt, primary_only=False)
+
+    def reopen(summary, base, role):
+        assert base == "fixture/attempts"
+        # Only disk access is mocked. The complete receipt/route check is real
+        # and must not be repeated by the enclosing whole-ring reader.
+        COHORT.ATTEMPT.validate_verification_summary(summary, role)
+        return {"intent": {"body": {
+            "invocation_ordinal": 1 if role == "fusion" else 2,
+            "source_mode": "source_blind_discovery",
+            "producer_session_binding": complete["body"]["proposer_session_binding"],
+            "operational_controls": COHORT.COMPLETION.default_operational_controls(),
+            "input_artifacts": [ring["input_reference"]] if role == "fusion" else
+                               [parent.reference, parent_reference]}}}, {}
+
     with patch.object(RESUME, "_validate_complete_join"), \
-            patch.object(RESUME.RANK4, "_validate_archive_state", return_value=state) as reopened:
-        adapter.validate_ring(Path("fixture"), complete, {}, ring)
-        assert [call.args[1:4] for call in reopened.call_args_list] == [
-            ("fusion", "fixture/attempts", 1), ("braiding", "fixture/attempts", 2)]
+            patch.object(COHORT.ATTEMPT, "reopen_recorded_verifications", side_effect=reopen) as reopened:
+        with patch.object(RECEIPT, "validate_scoped", wraps=RECEIPT.validate_scoped) as checked:
+            adapter.validate_ring(Path("fixture"), complete, {}, ring)
+        assert checked.call_count == 2
+        assert [call.args[1:] for call in reopened.call_args_list] == [
+            ("fixture/attempts", "fusion"), ("fixture/attempts", "braiding")]
         for key, value in (("status", "UNSUPPORTED"), ("nonterminal_attempt", {}),
                 ("request_ordinal", 3), ("parent_verification_ordinal", True),
                 ("parent_verification_ordinal", 0), ("parent_receipt_id", "different"),
@@ -91,7 +106,7 @@ def _production_adapter_controls():
         empty["body"]["ring_run"]["braiding_attempts"][0]["attempt"].update(
             proposal_ids=[], verification_rows=[])
         adapter.validate_ring(Path("fixture"), empty, {}, ring)
-        with patch.object(RESUME.RANK4, "_validate_archive_state", side_effect=MemoryError):
+        with patch.object(COHORT.ATTEMPT, "reopen_recorded_verifications", side_effect=MemoryError):
             _must_reject(lambda: adapter.validate_ring(Path("fixture"), complete, {}, ring), MemoryError)
     print("rank4 real-adapter routing: PASS full parent, empty-return, omitted-parent and operational controls")
 

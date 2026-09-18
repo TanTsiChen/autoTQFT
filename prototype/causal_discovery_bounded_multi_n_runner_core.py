@@ -712,6 +712,34 @@ class BoundedCohortRunner:
         except (AttributeError, KeyError, IndexError, TypeError) as exc:
             raise BoundedCohortRejected("bounded ring F/R verification accounting is malformed") from exc
 
+    def _expected_topology(self, invocation_profile):
+        """Derive whole-campaign process/transport counts for both write and read."""
+        return {
+            "persistent_proposer_session_count": 1,
+            "persistent_verifier_session_count": 1,
+            "proposer_worker_process_started_count": 1,
+            "proposer_worker_restart_count": 0,
+            "proposer_worker_poison_count": 0,
+            "global_request_count": (
+                invocation_profile["primary_verification_invocation_count"] +
+                invocation_profile["braided_child_verification_invocation_count"]),
+            "fusion_request_count":
+                invocation_profile["primary_verification_invocation_count"],
+            "braiding_request_count":
+                invocation_profile["braided_child_verification_invocation_count"],
+            "verifier_worker_process_started_count": 1,
+            "verifier_worker_restart_count": 0,
+            "verifier_worker_poison_count": 0,
+            "primary_verification_batch_count": (
+                invocation_profile["primary_verification_invocation_count"] -
+                invocation_profile["primary_empty_verification_invocation_count"]),
+            "braided_child_verification_batch_count": (
+                invocation_profile["braided_child_verification_invocation_count"] -
+                invocation_profile[
+                    "braided_child_empty_verification_invocation_count"]),
+            **invocation_profile,
+        }
+
     def _topology_observation(self, proposer_telemetry, verifier_telemetry, ring_runs):
         """Require one persistent pair and exact invocation/transport accounting."""
         invocation_profile = verification_invocation_profile(ring_runs)
@@ -744,31 +772,7 @@ class BoundedCohortRunner:
         except (KeyError, TypeError) as exc:
             raise BoundedCohortUnavailable(
                 "persistent campaign topology telemetry is incomplete") from exc
-        expected = {
-            "persistent_proposer_session_count": 1,
-            "persistent_verifier_session_count": 1,
-            "proposer_worker_process_started_count": 1,
-            "proposer_worker_restart_count": 0,
-            "proposer_worker_poison_count": 0,
-            "global_request_count": (
-                invocation_profile["primary_verification_invocation_count"] +
-                invocation_profile["braided_child_verification_invocation_count"]),
-            "fusion_request_count":
-                invocation_profile["primary_verification_invocation_count"],
-            "braiding_request_count":
-                invocation_profile["braided_child_verification_invocation_count"],
-            "verifier_worker_process_started_count": 1,
-            "verifier_worker_restart_count": 0,
-            "verifier_worker_poison_count": 0,
-            "primary_verification_batch_count": (
-                invocation_profile["primary_verification_invocation_count"] -
-                invocation_profile["primary_empty_verification_invocation_count"]),
-            "braided_child_verification_batch_count": (
-                invocation_profile["braided_child_verification_invocation_count"] -
-                invocation_profile[
-                    "braided_child_empty_verification_invocation_count"]),
-            **invocation_profile,
-        }
+        expected = self._expected_topology(invocation_profile)
         if observation != expected:
             raise BoundedCohortTopologyUnavailable({
                 "schema": (
@@ -874,25 +878,6 @@ class BoundedCohortRunner:
         if expected != reference:
             raise BoundedCohortRejected(label + " bytes changed")
 
-    def _validate_archive_state(self,
-            summary, role, base_directory, expected_ordinal, session_binding,
-            expected_inputs=None):
-        state, _raws = ATTEMPT.reopen_recorded_verifications(
-            summary, base_directory, role)
-        body = state["intent"]["body"]
-        if (
-                body["invocation_ordinal"] != expected_ordinal or
-                body["source_mode"] != "source_blind_discovery" or
-                body["producer_session_binding"] != session_binding or
-                body["operational_controls"] !=
-                    COMPLETION.default_operational_controls() or
-                (expected_inputs is not None and
-                 body["input_artifacts"] != expected_inputs)):
-            raise BoundedCohortRejected(
-                "freshly reopened attempt changed its source, session, request, "
-                "or operational controls")
-        return state
-
     def _survivor_locator(self,
             ring, parent_ordinal, braiding_ordinal, child_ordinal,
             parent_row, child_row, survivor_ordinal):
@@ -915,32 +900,54 @@ class BoundedCohortRunner:
         cross-ring denominator and session topology. No algebra or comparison
         with current producing source is performed by this recorded reader.
         """
+        def checked_rows(summary, role, ordinal, inputs):
+            if not full_archive_reopen:
+                return ATTEMPT.validate_verification_summary(summary, role)
+            state, _raws = ATTEMPT.reopen_recorded_verifications(
+                summary, base_directory, role)
+            body = state["intent"]["body"]
+            if (body["invocation_ordinal"] != ordinal or
+                    body["source_mode"] != "source_blind_discovery" or
+                    body["producer_session_binding"] != session_binding or
+                    body["operational_controls"] != COMPLETION.default_operational_controls() or
+                    body["input_artifacts"] != inputs):
+                raise ValueError("reopened attempt changed its complete cohort request")
+            # The archive owner checked the entire summary in this read.
+            return summary["verification_rows"]
+
         try:
             if (run["cohort_ordinal"] != ring["cohort_ordinal"] or
                     run["ring_id"] != ring["ring_id"]):
                 raise ValueError("ring run changed its exact cohort join")
-            fusion_rows = ATTEMPT.validate_verification_summary(run["fusion_attempt"], "fusion")
+            ordinal = run["fusion_request_ordinal"]
+            fusion_rows = checked_rows(run["fusion_attempt"], "fusion", ordinal,
+                                       [ring["input_reference"]])
             proved = [index for index, row in enumerate(fusion_rows, 1)
                       if row["receipt"]["body"]["outcome"] == "PROVED"]
             if [row["parent_verification_ordinal"] for row in run["braiding_attempts"]] != proved:
                 raise ValueError("ring run did not open every proved F parent")
-            ordinal = run["fusion_request_ordinal"]
-            if full_archive_reopen:
-                self._validate_archive_state(run["fusion_attempt"], "fusion",
-                    base_directory, ordinal, session_binding, [ring["input_reference"]])
             children = []
             for row in run["braiding_attempts"]:
                 ordinal += 1
                 if row["request_ordinal"] != ordinal:
                     raise ValueError("ring request ordinals are not consecutive")
-                parent, child_rows = ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
-                if full_archive_reopen:
-                    state = self._validate_archive_state(row["attempt"], "braiding",
-                        base_directory, ordinal, session_binding)
-                    if state["intent"]["body"]["input_artifacts"] != [
-                            row["parent_proposal_reference"],
-                            RECEIPT.document_reference(parent["receipt"], primary_only=False)]:
-                        raise ValueError("R archive changed its exact F request")
+                parent_ordinal = row["parent_verification_ordinal"]
+                if (row["status"] != "COMPLETED" or row["nonterminal_attempt"] is not None or
+                        type(parent_ordinal) is not int or
+                        not 1 <= parent_ordinal <= len(fusion_rows)):
+                    raise ValueError("R return or F parent ordinal is invalid")
+                parent = fusion_rows[parent_ordinal - 1]
+                parent_receipt = parent["receipt"]
+                child_rows = checked_rows(row["attempt"], "braiding", ordinal, [
+                    parent["proposal_reference"], REFERENCE.build(
+                        parent_receipt["receipt_id"], RECEIPT.SCHEMA,
+                        _canonical_bytes(parent_receipt))])
+                if (parent_receipt["body"]["outcome"] != "PROVED" or
+                        row["parent_proposal_reference"] != parent["proposal_reference"] or
+                        row["parent_receipt_id"] != parent_receipt["receipt_id"] or
+                        any(child["receipt"]["body"]["parent_receipt_ids"] !=
+                            [row["parent_receipt_id"]] for child in child_rows)):
+                    raise ValueError("dependent R changed its exact proved F parent")
                 children.append((parent, child_rows))
             return fusion_rows, children
         except (KeyError, TypeError, ValueError) as exc:
@@ -970,40 +977,20 @@ class BoundedCohortRunner:
                 any(part in (".", "..") for part in name.split("/"))
                 for name in paths):
             raise BoundedCohortRejected("recorded implementation paths are not canonical and unique")
-        if (
-                document["validity_freeze_id"] != self._validity_id(body) or
-                body["authority"] != self.validity_authority or
-                body["source_mode"] != "source_blind_discovery" or
-                body["identity_phase_started"] is not False or
-                body["full_worker_telemetry_persisted"] is not False or
-                body["execution_topology_observation_persisted"] is not True or
-                body["telemetry_verdict_authority"] is not False or
-                body["persistent_artifact_emitted"] is not True or
-                body["standalone_durable_validity_authority"] is not False or
-                any(body[field] is not False for field in _FALSE_AUTHORITIES)):
+        if document["validity_freeze_id"] != self._validity_id(body):
             raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity crossed an authority boundary")
+                f"bounded rank-{self.rank} validity identity is stale")
         cohort = self.load_cohort(root)
         if body["cohort"] != cohort:
             raise BoundedCohortRejected(
                 f"bounded rank-{self.rank} validity changed its frozen cohort")
-        if body["operational_scope"] != {
-                "operational_rank_cap_applied": False,
-                "operational_count_cap_applied": False,
-                "diagnostic_wall_time_stop_seconds": None,
-                "diagnostic_process_tree_memory_stop_bytes": None,
-                "worker_count": 1,
-                "time_for_space_substitution": False,
-        }:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} validity acquired an operational cap")
-
+        # Fixed nonclaims and operational scope belong to the closed schema.
+        # This owner checks complete cross-document/ring accounting below.
         ring_runs = body["ring_runs"]
         if [row["ring_id"] for row in ring_runs] != list(self.cohort_ids):
             raise BoundedCohortRejected(
                 f"bounded rank-{self.rank} validity omitted or reordered a ring")
         ordinals = []
-        proved_parent_count = 0
         attempt_ids = []
         terminal_locators = []
         expected_survivors = []
@@ -1019,7 +1006,6 @@ class BoundedCohortRunner:
             attempt_ids.extend(summary["attempt_id"] for summary in summaries)
             terminal_locators.extend((summary["attempt_id"], summary["terminal_manifest_id"])
                                      for summary in summaries)
-            proved_parent_count += len(children)
             ordinals.append(ring_run["fusion_request_ordinal"])
             for braiding_ordinal, (row, (parent, child_rows)) in enumerate(
                     zip(ring_run["braiding_attempts"], children), 1):
@@ -1057,41 +1043,13 @@ class BoundedCohortRunner:
         if body["survivor_locators"] != expected_survivors:
             raise BoundedCohortRejected(
                 f"rank-{self.rank} validity omitted or reordered a proved R occurrence")
-        expected_topology = {
-            "persistent_proposer_session_count": 1,
-            "persistent_verifier_session_count": 1,
-            "proposer_worker_process_started_count": 1,
-            "proposer_worker_restart_count": 0,
-            "proposer_worker_poison_count": 0,
-            "global_request_count": len(ordinals),
-            "fusion_request_count": len(ring_runs),
-            "braiding_request_count": proved_parent_count,
-            "verifier_worker_process_started_count": 1,
-            "verifier_worker_restart_count": 0,
-            "verifier_worker_poison_count": 0,
-            "primary_verification_batch_count": (
-                len(ring_runs) - sum(
-                    not ring_run["fusion_attempt"]["proposal_ids"]
-                    for ring_run in ring_runs)),
-            "braided_child_verification_batch_count": (
-                proved_parent_count - sum(
-                    not row["attempt"]["proposal_ids"]
-                    for ring_run in ring_runs
-                    for row in ring_run["braiding_attempts"])),
-            "primary_verification_invocation_count": len(ring_runs),
-            "braided_child_verification_invocation_count": proved_parent_count,
-            "primary_empty_verification_invocation_count": sum(
-                not ring_run["fusion_attempt"]["proposal_ids"]
-                for ring_run in ring_runs),
-            "braided_child_empty_verification_invocation_count": sum(
-                not row["attempt"]["proposal_ids"]
-                for ring_run in ring_runs for row in ring_run["braiding_attempts"]),
-        }
+        expected_topology = self._expected_topology(verification_invocation_profile(ring_runs))
         if self.rank == 2:
             expected_topology = {key: value for key, value in expected_topology.items()
                                  if not key.endswith("_invocation_count")}
             expected_topology["primary_verification_batch_count"] = len(ring_runs)
-            expected_topology["braided_child_verification_batch_count"] = proved_parent_count
+            expected_topology["braided_child_verification_batch_count"] = sum(
+                len(run["braiding_attempts"]) for run in ring_runs)
         if body["execution_topology_observation"] != expected_topology:
             raise BoundedCohortRejected(
                 f"rank-{self.rank} persisted topology is inconsistent")
@@ -1283,23 +1241,9 @@ class BoundedCohortRunner:
         if (
                 body["validity_freeze"] != self._validity_reference(validity) or
                 document["result_id"] != self._result_id(body) or
-                body["authority"] != self.result_authority or
-                body["implementation"] != validity["body"]["implementation"] or
-                body["identity_kernel_execution_count"] !=
-                    len(body["identity_occurrences"]) or
-                body["all_exact_valid_identity_occurrences_retained"] is not
-                    True or
-                body["first_positive_short_circuit_used"] is not False or
-                body["local_category_algebra_recomputed_post_freeze"] is not
-                    False or
-                body["persisted_validator_replays_python_identity_validation"]
-                    is not True or
-                body["persisted_validator_reruns_sp2_kernel"] is not False or
-                body["persistent_artifact_emitted"] is not True or
-                body["standalone_durable_identity_authority"] is not False or
-                any(body[field] is not False for field in _FALSE_AUTHORITIES)):
+                body["implementation"] != validity["body"]["implementation"]):
             raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} result crossed an authority boundary")
+                f"bounded rank-{self.rank} result changed its exact validity binding")
         locators = validity["body"]["survivor_locators"]
         if [row["survivor_locator"]
                 for row in body["identity_occurrences"]] != locators:

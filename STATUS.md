@@ -38,16 +38,23 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **546 executable files /253,908 lines**:
-173 live-core /69,121, 372 claim-scoped /184,670 and one historical /117.
-The L0 publication/read unit removes two files and 159 executable lines;
-complete affected consumers and final G0/G1 pass.
-The separate canon module and duplicated native-fixture setup are retired.
-All seven canonical ranks and 115 independent based-ring checks remain;
-six real readers preserve 586,045 output bytes. Whole low-rank result reading
-improves only 0.769 -> 0.738 seconds: this is modest reader improvement,
-not solver acceleration. The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-l0-publication-and-complete-read-owner--2026-09-17)
-records unchanged original low-rank/R4 evidence and the remaining contraction.
+The current source has **546 executable files /253,805 lines**:
+173 live-core /69,121, 372 claim-scoped /184,567 and one historical /117.
+Complete attempt/cohort reading shares receipt validation and topology
+accounting. It also rejects a coherently reminted but unrelated-route receipt
+at the standalone reader, not only its enclosing cohort. The unit removes
+103 executable lines, no files; complete returns, original bounded/R4 reads
+and G0/G1 pass. Fourteen stored summary receipts are checked once per complete
+read, formerly two or three times. Whole low-rank result reading changes
+0.671 -> 0.641 seconds: a modest reader gain, not solver acceleration.
+The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-attempt-and-cohort-validation-responsibility--2026-09-17)
+keeps the still-unmet physical goal explicit.
+
+L0 publication and complete canonical-ring reading share one owner; the
+separate canon module and duplicated native fixture are retired. All seven
+canonical ranks and 115 independent based-ring checks remain. The
+[L0 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-l0-publication-and-complete-read-owner--2026-09-17)
+records its complete original-byte comparisons.
 
 Generic scalar completion now owns both one-shot and persistent execution,
 without the separate flat campaign implementation. Optional Singular progress

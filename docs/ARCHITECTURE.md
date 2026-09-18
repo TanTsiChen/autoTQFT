@@ -775,6 +775,13 @@ original result formats and atomic occurrence-SP2 accounting are not general
 rank coverage. Whole-ring R4 recovery is an attempt boundary; completed-result
 reads are not resume operations. This consumer is still a P1-R contraction
 target, not a hidden second live framework.
+The attempt reader checks every recorded receipt's structure, role, route and
+subject once per read, then joins all selections to the reopened complete
+archive. The cohort owns the complete F-to-R parent join and uses those checked
+rows without replaying the same receipt validation. Fresh and retained cohort
+paths derive process/transport accounting from one complete invocation count.
+Fixed nonclaim fields remain enforced by their closed schemas; strict compact
+reference semantics, physical reads and cross-document joins remain separate.
 Its L0 source publication and complete canonical-ring read share
 `category_l0_release`. The separate canon module is retired. Python checks all
 release members, all rank files and every independent based-ring/identity

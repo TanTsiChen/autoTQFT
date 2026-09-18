@@ -252,20 +252,6 @@ def _reference_digest(tag, value):
     return _sha256(CI.canonical_bytes([tag, value]))
 
 
-def _validate_no_authority(body):
-    if body.get("scientific_verdict") != "NONE":
-        raise NormalReturnBatchArchiveRejected(
-            "archive boundary acquired a scientific verdict")
-    for field in _FALSE_AUTHORITY_FIELDS:
-        if body.get(field) is not False:
-            raise NormalReturnBatchArchiveRejected(
-                "archive boundary crossed authority field " + field)
-    for field, value in body.items():
-        if field.endswith("_authority") and value is not False:
-            raise NormalReturnBatchArchiveRejected(
-                "archive boundary acquired nonzero authority field " + field)
-
-
 def validate_archive_root(document):
     _schema_validate(document, ROOT_SCHEMA)
     expected_id = _document_id(
@@ -274,7 +260,6 @@ def validate_archive_root(document):
         raise NormalReturnBatchArchiveRejected(
             "normal-return archive root identity is stale")
     body = document["body"]
-    _validate_no_authority(body)
     index = body["artifact_index"]
     for reference in index:
         _validate_reference(reference, "archive-root artifact")
@@ -349,10 +334,6 @@ def validate_selection_qualification(document):
         raise NormalReturnBatchArchiveRejected(
             "archived proposal selection identity is stale")
     body = document["body"]
-    _validate_no_authority(body)
-    if body["archive_persistence_authority"] is not False:
-        raise NormalReturnBatchArchiveRejected(
-            "selection document acquired archive-persistence authority")
     for field in (
             "batch_archive_root", "request_reference",
             "v1_proposal_bundle_reference", "v2_proposal_bundle_reference",

@@ -3624,3 +3624,68 @@ The static import screen also does not authorize removing the large category-v2
 owner: it remains a documented matrix selected-partition and archive interface.
 Broader P1-A usefulness, four receiving-owner acceptances, bounded enumeration,
 independent external claims and release decisions remain separate open work.
+
+## Complete attempt and cohort validation responsibility — 2026-09-17
+
+Baseline `2913b1cf`; production snapshot `9c3af2f3`, final test-only snapshot
+`0ab1a25f`, work `WORK/theory-attempt-chain-lR8a1FNr`. The measured baseline
+`f9e0ede1` has the same production code as `2913b1cf`. The runtime and all
+mathematical kernels are unchanged. The complete attempt reader now owns
+receipt structure, role, route and subject checks; the cohort/whole-ring
+reader owns the complete F-to-R join and does not repeat those checks. One
+topology calculation serves production and persisted-result validation.
+Closed schemas retain fixed nonclaim/ordering/operational fields. Strict
+compact-reference validation, physical archive reopening, full member/origin
+accounting and exact parent bindings remain; no wire format or DB changes.
+
+The independent public reader previously accepted a coherently reminted
+receipt with an unrelated verification route. The cohort's separate summary
+check already rejected it, so this was not an observed category acceptance.
+The baseline reproduction accepts it; the candidate rejects it. The added
+regression also passes in the complete real attempt suite, 66.82 seconds,
+peak RSS 2,254,159,872 bytes. Both sources reject all 540 reminted fixed-field,
+missing/extra-field, Boolean-type and trailing-newline reference controls.
+Static review confirms the same closed fixed fields and six operational
+fields in all three cohort schemas; null-only fields are not mistaken for
+unconstrained values.
+
+Two actual full low-rank readers preserve 543,853 output bytes and all 266
+original files, with subprocesses forbidden. For one validity read, each of
+the 14 recorded summary receipts is checked once, versus three times for five
+F receipts and twice for nine R receipts previously. Across three complete
+calls, median validity reading changes 0.610 -> 0.579 seconds and result
+reading 0.671 -> 0.641 seconds. This is a modest reader gain, not solver or
+search acceleration. Baseline/candidate whole measurement processes take
+4.84/4.60 seconds with peak RSS 101,285,888/102,088,704 bytes.
+
+Qualification also passes the three cohort contracts, whole-ring recovery,
+direct archive, real persistent and one-shot attempts, and full survivor
+transport/archive controls. All 26 complete returns and four quotient outputs
+match across ordinary, atlas, coverage and global-empty paths: 43,394 bytes.
+The 16 original bounded projections retain 1,827,168 bytes. The complete
+original R4 join retains 71 N/F, 119 N/F/R, 31 F classes, 38 F parents,
+20 positive/18 empty R domains and 55 joint F/R classes, with all 15,974
+original files unchanged. The original-read harness takes 23.99 seconds;
+it includes synthetic controls and is not a pure read-cost measurement.
+G0/G1 passes in 317.78 seconds, peak RSS 2,768,257,024 bytes. Every measured
+process reports zero swaps. `COMPLETE_ATTEMPT_CHAIN_ALL_PASS` and
+`COMPLETE_UNRELATED_ROUTE_CONTROLS_PASS` are present. Production and focused
+tests match the final snapshot; the main qualification source differs only
+by the nine-line regression addition, whose complete attempt suite passes.
+Both computations and their passive watchers have ended. The clean inactive
+intermediate worktree is removed; its commit, logs and results remain, and the
+final immutable copy is retained.
+
+Self-review: current source is 546 files /253,805 lines, net **103 lines fewer
+and no removed file**. This closes duplicated validation responsibility, not
+whole P1-R contraction. The required 300-file /120,000-line goal remains far
+unmet. The census includes 50,144 realization lines owned across the other
+development sessions; they are not expendable theory code. Read-only owner
+review still finds no acceptance of the four newer theory deliveries; the
+numerical worktree has ongoing edits and is untouched. The next cut must
+replace a whole scientific consumer/operational protocol with equivalent
+current capability, not continue isolated fixed-field deletions or remove
+unique mathematics by reachability. P1-A usefulness, selected-partition and
+coverage quantifiers, independent evidence and downstream acceptance remain
+separate obligations. No new model question, R4 search or remote mutation
+was introduced.

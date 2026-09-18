@@ -16,6 +16,7 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL
 from autotqft.completion import scalar as ADAPTER
+from solver_verifier_contract_test import mint_document_body
 
 
 class SimulatedCrash(RuntimeError):
@@ -195,6 +196,14 @@ def check_recorded_verifications(attempt, verifications, role, base):
         changed[field] = value
         reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
                "changed recorded " + field)
+    changed = copy.deepcopy(summary)
+    body = changed["verification_rows"][0]["receipt"]["body"]
+    body["verification_route_profile"] = "unrelated-exact-route@v1"
+    body["reuse_key"] = RECEIPT.reuse_key(body)
+    changed["verification_rows"][0]["receipt"] = mint_document_body(RECEIPT.SCHEMA, body)
+    RECEIPT.validate_scoped(changed["verification_rows"][0]["receipt"])
+    reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
+           "structurally valid receipt from an unrelated verification route")
     for archive_role in ("intent", "batch", "terminal"):
         directory = os.path.join(ATTEMPT._attempt_directory(base, attempt.attempt_id),
                                  archive_role, "objects")

@@ -146,3 +146,51 @@ required to accept this delivery.
 
 Evidence is retained under `WORK/numerical-mps-fullchain-izfeecjx`. Credentials,
 provider configuration and local runtime paths are not publication artifacts.
+
+## PR #52: actual E2E and selected-state correction
+
+PR #52 publishes the initial receiving at `8fc4bbb4`. Its ordinary push gate
+passes in 326.109 seconds. After PR creation, a freshly fetched PR-head
+checkout passes 304 affected Python tests, 46 host controls, optional-tool
+isolation checks and runtime preflight. The actual `gpt-6-astra`/`max` E2E
+then completes nine roles in 6,332.379 seconds including preparation. It uses
+an explicitly selected known complete-category calibration and an open lattice
+brief. The lattice proposer chooses a familiar square-edge-qubit construction;
+this is not a novel-model or causal research-improvement result.
+
+The numerical role receives an independent finite-entropy question with no
+supplied target answers. Two complete ED solves on 2x2 and 2x3 and two 2x2 MPS
+solves retain ten measurements, one spectral size comparison and six entropy
+comparisons. The inaccurate low-bond MPS and its dependent refinement both
+remain visible, as does a corrected invalid operator request. No energy
+variance was measured. The comparison keeps `INSUFFICIENT_DATA`,
+`SUPPORTS_TARGET`, `COMPATIBLE_WITH_MULTIPLE_HYPOTHESES`, and `NOT_ASSESSED`
+robustness separate. The final lattice proposer requests further independent
+construction research after the one allocated research cycle is exhausted;
+`research_round_limit_reached` is an operational pause after complete numerical,
+comparison and feedback stages. It is not a physical conclusion.
+
+An independent review subsequently reproduces a false refusal for region
+comparisons of the same saved first sector-union column measured with different
+spectral prefixes. Numerical-owner commit `76a70808`, a direct child of
+`8fc4bbb4`, is received unchanged. It identifies the selected column in its
+bound original frame, including declared complex coefficients, instead of
+equating all context metadata. Unselected columns and coverage diagnostics do
+not change that identity. Original precision and coverage remain unchanged in
+the output. Independently solved frames, different selected columns and
+different relative phases remain distinct; no state-equivalence solver or
+artifact format is introduced.
+
+Both delivered regressions reproduce the expected false refusal on `8fc4bbb4`
+and pass on `76a70808`. All 143 public numerical and shared-handoff tests pass
+in 20.210 seconds. The regressions include text-only history with state loading,
+Hamiltonian compilation and solving prohibited, negative state-identity
+controls, and unavailable measurements with explicit coefficients. The real
+nine-role E2E above belongs to the earlier head; qualification of the correction
+is recorded separately and must not be presented as a fresh model-driven E2E.
+
+Publication and follow-up evidence is retained under
+`WORK/numerical-mps-pr-7b7o7n_6`. The initial local E2E summary helper assumed
+ED spectra for MPS candidates and raised `KeyError: energies`; its corrected
+read-only summary keeps method-specific energy fields. This is a receiving
+harness correction, with no change to production code or original science.

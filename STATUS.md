@@ -1269,8 +1269,14 @@ refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
 Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
 through the shared readers with their scientific limits intact. All 304 affected
 Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
-pass on the final executable source. This is local full-chain acceptance;
-remote publication remains separate.
+pass on the initial executable source. PR #52 publishes this receiving at
+`8fc4bbb4`; its fetched-head actual nine-role E2E completes ED/MPS, entropy
+comparison and lattice proposer feedback while retaining insufficient bulk
+evidence and an allocation pause. The numerical owner's follow-up `76a70808`
+is received unchanged to fix same-state region comparisons across different
+prefix metadata. Both regressions fail on the old code and pass with the
+correction; 143 affected public numerical and handoff tests pass. This patch's
+publication checks remain distinct from the earlier actual-model episode.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

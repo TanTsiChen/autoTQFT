@@ -733,6 +733,9 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(len(reopen_numerical(worker.run_root, s.document)['size_analyses']), 1)
 
     def test_correlation_methods_follow_frames_and_preserve_completed_views(self):
+        self.native_control('_correlation_method_control')
+
+    def _correlation_method_control(self):
         from autotqft.lattice.model import interpret
         from autotqft.realization import observables as obs
         from autotqft.realization.study_handoff import reopen_numerical, blind_history

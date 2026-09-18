@@ -299,9 +299,9 @@
       "entry_id": "g1-direct-normal-return-accounting",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_normal_return_batch_archive_candidate_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/evidence/scalar_batch_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "The direct F/R/A1 return reader reconstructs every proposal and origin, exact invocation/accounting and retained archive bytes. Omission, substitution, corruption and authority escalation fail closed; native solving remains claim-selected.",
+      "exact_proposition": "One complete scalar F/R batch retains the original request, return, proposals, duplicate origins and typed evidence without a v2 bridge. Complete reconstruction rejects omission, substitution, corruption and authority escalation; native ordinary/full-domain solving remains claim-selected.",
       "owner": "production",
       "composite_components": []
     },

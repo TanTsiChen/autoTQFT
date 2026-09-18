@@ -99,20 +99,22 @@ The active sequence is:
    to retain an obsolete protocol. Conversely, do not merge independent
    mathematics or unique progress controls to lower the count. The current
    public-read, C8 input and complete direct-return/receipt/reference units are
-   qualified. The legacy contract facade is removed; full historical readers
-   remain. C8 shares the complete generation/read declaration, preserving every
+   qualified. The legacy contract facade is removed; historical experimental
+   readers may remain at qualified producing revisions. C8 shares the complete generation/read declaration, preserving every
    parent and disposition join. Whole P1-R still requires the
    300-file /120,000-line ceiling, not only M0 extraction or passed gates.
-   The next complete dependency is the internal normal-return v1-to-v2 bridge,
-   including its replay/envelope/selection layers. Keep one complete materialized
-   batch and the existing physical publisher; cut over attempt, parent-bound
-   verification, C8/quotient and whole-ring recovery consumers together before
-   retiring the obsolete protocol and exclusive tests. Preserve original data,
-   required mathematics and supported DB reads; obsolete execution can use its
-   qualified producing revision. Do not add a replacement compatibility or
-   archive framework. The smaller reference-reuse experiment did not improve
-   complete read cost and was not adopted; further helper-level tuning is not
-   the next unit. See the [scope and measurements](reports/theory-execution-owner-contraction-2026-09-15.md#archive-reference-reuse-not-adopted--2026-09-18).
+   The internal normal-return v1-to-v2 bridge and its replay/envelope/selection
+   layers are retired together. One original materialized batch now feeds
+   attempt, parent-bound verification, C8/quotient and whole-ring recovery;
+   the physical publisher and original evidence remain. This is a complete
+   consumer cut, not a replacement archive framework or whole P1-R closure.
+   The next structural dependency is the remaining causal attempt/cohort/result
+   chain: consolidate its duplicated execution and recorded-summary ownership
+   as one supported bounded-enumeration consumer, with the same exact inputs,
+   all eligible verifier calls and conservative whole-ring recovery. Do not
+   delete generic enumeration merely because the original R4 cohort is closed,
+   or substitute more reference/cache tuning for material contraction.
+   See the [protocol-cut evidence](reports/theory-execution-owner-contraction-2026-09-15.md#one-original-scalar-batch-without-the-v2-protocol--2026-09-18).
 3. **Alternate with a useful P1-A dependency.** Improve the actual
    category-proposer/search/verify/retain/consume loop, and select a genuinely
    new supported scientific question before allocating another model run.

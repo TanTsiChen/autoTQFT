@@ -313,7 +313,7 @@ def check_braided_search():
                         changed['role'] = 'not-a-verification-role'
                     reject(lambda: ATTEMPT.validate_verification_summary(changed, role), mutation)
                 bad = copy.deepcopy(summary)
-                bad['verification_rows'][0]['selection_qualification'] = {}
+                bad['verification_rows'][0]['selection'] = {}
                 reject(lambda: ATTEMPT.reopen_recorded_verifications(bad, os.path.join(root, 'real'), role),
                        'altered archived membership')
         reject(lambda: search('real'), 'reuse of completed search output')
@@ -356,8 +356,6 @@ def main():
         # attempt reader additionally binds the document's own root identity.
         for role, registry, reader in (
                 ("intent", ATTEMPT._intent_registry(), ATTEMPT._validate_loaded_intent_closure),
-                ("batch", ATTEMPT.BATCH_ARCHIVE.compile_normal_return_batch_archive_profile_registry_candidate(),
-                 ATTEMPT.BATCH_ARCHIVE._state_from_loaded_closure),
                 ("terminal", ATTEMPT._terminal_registry(), None)):
             manifest_id = (original.terminal_manifest_id if role == "terminal" else
                            original.terminal["body"][role + "_archive_manifest_id"])
@@ -383,7 +381,7 @@ def main():
         operations = (
             lambda handle: handle.reopen_intent(),
             lambda handle: handle.reopen_proposal_batch(),
-            lambda handle: handle.qualify_many(),
+            lambda handle: handle.select_many(),
             lambda handle: handle.verify_one(handle.proposal_ids[0]),
             lambda handle: handle.verify_many(),
         )
@@ -496,11 +494,10 @@ def main():
         assert completed.writer_authority is False
         assert completed.product_authority is False
         assert len(completed.proposal_ids) == 1
-        qualifications = completed.qualify_many()
+        qualifications = completed.select_many()
         assert len(qualifications) == 1
-        assert qualifications[0]["body"]["selected_origin_count"] == 2
-        assert qualifications[0]["body"][
-            "producer_normal_return_causally_established"] is False
+        assert len(qualifications[0]["origin_ids"]) == 2
+        assert qualifications[0]["verification_state"] == "NOT_YET_VERIFIED"
         def forbidden_reopen_work(*_arguments, **_keywords):
             raise AssertionError(
                 "proposal-batch reopen launched producer or verifier work")
@@ -527,21 +524,20 @@ def main():
             coalesced_batch, counts = counted_local_batch(
                 lambda: completed.verify_many())
             assert len(coalesced_batch) == 1
-            assert coalesced_batch[0].qualification["body"][
-                "selected_origin_count"] == 2
+            assert len(coalesced_batch[0].selection["origin_ids"]) == 2
             assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
             assert counts == {
                 "snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
         copied = pickle.loads(pickle.dumps(completed))
         assert copied.terminal == completed.terminal
         assert copied.reopen_intent() == completed.reopen_intent()
-        reject(lambda: replace(copied, _terminal_raw=b"{}").qualify_many(),
+        reject(lambda: replace(copied, _terminal_raw=b"{}").select_many(),
                "copied locator with altered terminal")
         reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
                expected=(AttributeError,))
 
-        with patch.object(ATTEMPT.BATCH_ARCHIVE, "replay_normal_return",
-                wraps=ATTEMPT.BATCH_ARCHIVE.replay_normal_return) as replay, \
+        with patch.object(ATTEMPT.BATCH_ARCHIVE, "reconstruct",
+                wraps=ATTEMPT.BATCH_ARCHIVE.reconstruct) as replay, \
                 patch.object(ATTEMPT.CLOSURE, "load_archive",
                 wraps=ATTEMPT.CLOSURE.load_archive) as load:
             reopened = ATTEMPT.load_completed_attempt(
@@ -726,7 +722,7 @@ def main():
                 temporary, real.attempt_id)) == (1, 1, 1)
             assert real.terminal["body"][
                 "producer_normal_return_causally_observed"] is True
-            assert len(real.qualify_many()) == len(real.proposal_ids) == 1
+            assert len(real.select_many()) == len(real.proposal_ids) == 1
             fusion_verification = real.verify_one(real.proposal_ids[0])
             assert isinstance(
                 fusion_verification,
@@ -760,7 +756,7 @@ def main():
             opened = []
             original_open = ATTEMPT._open_completed_attempt_state
             index_builds = []
-            original_selection_indexes = ATTEMPT.BATCH_ARCHIVE._selection_indexes
+            original_selection_indexes = ATTEMPT.BATCH_ARCHIVE.select
 
             def counted_open(*arguments, **keywords):
                 opened.append(arguments)
@@ -771,19 +767,19 @@ def main():
                 return original_selection_indexes(*arguments, **keywords)
 
             ATTEMPT._open_completed_attempt_state = counted_open
-            ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+            ATTEMPT.BATCH_ARCHIVE.select = (
                 counted_selection_indexes)
             try:
                 fusion_batch = real.verify_many()
             finally:
                 ATTEMPT._open_completed_attempt_state = original_open
-                ATTEMPT.BATCH_ARCHIVE._selection_indexes = (
+                ATTEMPT.BATCH_ARCHIVE.select = (
                     original_selection_indexes)
             assert len(opened) == 1
             assert len(index_builds) == 1
             assert len(fusion_batch) == 1
             assert fusion_batch[0].proposal_id == fusion_verification.proposal_id
-            assert fusion_batch[0].qualification == fusion_verification.qualification
+            assert fusion_batch[0].selection == fusion_verification.selection
             assert scientific_receipt_signature(
                 fusion_batch[0]) == scientific_receipt_signature(
                     fusion_verification)
@@ -900,10 +896,10 @@ def main():
                     source_mode="synthetic_regression"),
                 "an archive-qualified verification subclass")
 
-            original_qualification_raw = fusion_verification._qualification_raw
+            original_selection_raw = fusion_verification._selection_raw
             object.__setattr__(
-                fusion_verification, "_qualification_raw",
-                original_qualification_raw + b" ")
+                fusion_verification, "_selection_raw",
+                original_selection_raw + b" ")
             try:
                 reject(
                     lambda: ATTEMPT.supervise_scalar_braiding(
@@ -914,8 +910,8 @@ def main():
                     "a mutated upstream selection qualification")
             finally:
                 object.__setattr__(
-                    fusion_verification, "_qualification_raw",
-                    original_qualification_raw)
+                    fusion_verification, "_selection_raw",
+                    original_selection_raw)
 
             parent_batch_objects = os.path.join(
                 ATTEMPT._attempt_directory(temporary, real.attempt_id),

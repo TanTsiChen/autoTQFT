@@ -35,7 +35,7 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
-import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
+from autotqft.evidence import scalar_batch as BATCH_ARCHIVE
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification import scalar_coverage as COVERAGE_OWNER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
@@ -207,7 +207,7 @@ def validate_intent(document):
     if upstream is not None:
         references.extend((
             upstream["parent_attempt_terminal"],
-            upstream["parent_selection_qualification"],
+            upstream["parent_proposal_bundle"],
         ))
     ids = []
     for reference in references:
@@ -275,7 +275,7 @@ def validate_intent(document):
                 "scalar R attempt lacks its archive-qualified F parent")
         for field in (
                 "parent_attempt_terminal",
-                "parent_selection_qualification", "parent_presentation",
+                "parent_proposal_bundle", "parent_presentation",
                 "positive_parent_receipt"):
             try:
                 REFERENCE.validate(upstream[field])
@@ -286,8 +286,8 @@ def validate_intent(document):
         if (
                 upstream["parent_attempt_terminal"]["artifact_schema"] !=
                     TERMINAL_SCHEMA or
-                upstream["parent_selection_qualification"][
-                    "artifact_schema"] != BATCH_ARCHIVE.SELECTION_SCHEMA or
+                upstream["parent_proposal_bundle"][
+                    "artifact_schema"] != COMPLETION.BUNDLE_SCHEMA or
                 upstream["parent_presentation"]["artifact_schema"] !=
                     ADAPTER.FUSION_PRESENTATION_PROFILE or
                 upstream["positive_parent_receipt"]["artifact_schema"] !=
@@ -354,7 +354,7 @@ def validate_terminal(document):
             body["intent_root"]["artifact_id"] != body["attempt_id"] or
             body["intent_root"]["artifact_schema"] != INTENT_SCHEMA or
             body["batch_archive_root"]["artifact_schema"] !=
-                BATCH_ARCHIVE.ROOT_SCHEMA or
+                COMPLETION.BUNDLE_SCHEMA or
             body["request_reference"]["artifact_schema"] !=
                 COMPLETION.REQUEST_SCHEMA):
         raise CausalCategoryAttemptRejected(
@@ -468,7 +468,7 @@ def _intent_occurrences(document):
     if upstream is not None:
         values.extend((
             upstream["parent_attempt_terminal"],
-            upstream["parent_selection_qualification"],
+            upstream["parent_proposal_bundle"],
         ))
     return tuple(
         CLOSURE.DependencyOccurrence(
@@ -514,8 +514,6 @@ def _intent_registry():
         "complete-exact-n-presentation@v1": _spec_document,
         ADAPTER.FUSION_PRESENTATION_PROFILE: _spec_document,
         TERMINAL_SCHEMA: loads_terminal,
-        BATCH_ARCHIVE.SELECTION_SCHEMA:
-            BATCH_ARCHIVE.loads_selection_qualification,
         ADAPTER.SNAPSHOT_SCHEMA:
             ADAPTER.loads_snapshot_manifest,
     }
@@ -523,13 +521,20 @@ def _intent_registry():
     profiles = [
         _profile(
             INTENT_SCHEMA, "application/json",
-            (("bound_artifact", (*json_schemas, COMPONENT_SCHEMA)),),
+            (("bound_artifact", (*json_schemas, COMPONENT_SCHEMA, COMPLETION.BUNDLE_SCHEMA)),),
             loads_intent, _intent_occurrences,
             "causal-attempt-intent-content-address@candidate-v1"),
         _profile(
             COMPONENT_SCHEMA, "application/octet-stream", (),
             _component_bytes, lambda _raw: (),
             "producer-component-content-address@candidate-v1"),
+        _profile(
+            COMPLETION.BUNDLE_SCHEMA, "application/json",
+            (("request", (COMPLETION.REQUEST_SCHEMA,)),),
+            BATCH_ARCHIVE.load_bundle_snapshot,
+            lambda document: (CLOSURE.DependencyOccurrence(
+                role="request", occurrence="request", reference=document["body"]["request_reference"]),),
+            "completion-bundle-request-bound@v1"),
     ]
     profiles.extend(
         _profile(
@@ -546,7 +551,7 @@ def _terminal_registry():
         _profile(
             TERMINAL_SCHEMA, "application/json",
             (("intent_snapshot", (INTENT_SCHEMA,)),
-             ("batch_root_snapshot", (BATCH_ARCHIVE.ROOT_SCHEMA,))),
+             ("batch_root_snapshot", (COMPLETION.BUNDLE_SCHEMA,))),
             loads_terminal, _terminal_occurrences,
             "causal-attempt-terminal-content-address@candidate-v1"),
         _profile(
@@ -554,8 +559,8 @@ def _terminal_registry():
             lambda _document: (),
             "cross-archive-intent-snapshot-content-address@candidate-v1"),
         _profile(
-            BATCH_ARCHIVE.ROOT_SCHEMA, "application/json", (),
-            BATCH_ARCHIVE.loads_archive_root, lambda _document: (),
+            COMPLETION.BUNDLE_SCHEMA, "application/json", (),
+            BATCH_ARCHIVE.load_bundle_snapshot, lambda _document: (),
             "cross-archive-batch-root-snapshot-content-address@candidate-v1"),
     ))
 
@@ -848,15 +853,18 @@ def _validate_loaded_intent_closure(loaded):
     upstream = body["upstream_parent_binding"]
     if upstream is not None:
         terminal = loaded.artifact_document(upstream["parent_attempt_terminal"]["artifact_id"])
-        qualification = loaded.artifact_document(upstream["parent_selection_qualification"]["artifact_id"])
+        parent_bundle = loaded.artifact_document(upstream["parent_proposal_bundle"]["artifact_id"])
+        parent_request = loaded.artifact_document(parent_bundle["body"]["request_reference"]["artifact_id"])
+        COMPLETION.validate_bundle(parent_bundle, parent_request)
         if (
                 terminal["terminal_id"] != upstream["parent_attempt_terminal"]["artifact_id"] or
-                qualification["qualification_id"] != upstream["parent_selection_qualification"]["artifact_id"] or
+                parent_bundle["bundle_id"] != upstream["parent_proposal_bundle"]["artifact_id"] or
                 terminal["body"]["attempt_id"] !=
                     upstream["parent_attempt_id"] or
-                qualification["body"]["selected_proposal"] !=
-                    upstream["parent_presentation"] or
-                qualification["body"]["batch_archive_root"] !=
+                upstream["parent_presentation"] not in [
+                    row["proposal_artifact"] for row in parent_bundle["body"]["proposals"]] or
+                parent_bundle["body"]["request_reference"] != terminal["body"]["request_reference"] or
+                upstream["parent_proposal_bundle"] !=
                     terminal["body"]["batch_archive_root"] or
                 body["input_artifacts"] != [
                     upstream["parent_presentation"],
@@ -979,11 +987,10 @@ class CompletedCausalCategoryAttempt:
     def terminal(self):
         return loads_terminal(self._terminal_raw)
 
-    def qualify_many(self, proposal_ids=None):
+    def select_many(self, proposal_ids=None):
         """Select from a fresh intent/terminal/batch join, never cached state."""
         state = _fresh_completed_attempt_state(self)
-        return BATCH_ARCHIVE.selection_qualifications_from_state(
-            state["batch_state"], proposal_ids)
+        return BATCH_ARCHIVE.select(state["batch_state"]["batch"], proposal_ids)
 
     def verify_one(
             self, proposal_id, *, parent_verification=None, environment=None):
@@ -1024,7 +1031,7 @@ class ArchiveQualifiedProposalVerification:
     _terminal_manifest_id: str
     _terminal_raw: bytes
     proposal_id: str
-    _qualification_raw: bytes
+    _selection_raw: bytes
     execution: object
     _route: str
 
@@ -1033,9 +1040,8 @@ class ArchiveQualifiedProposalVerification:
     scientific_authority = release_authority = writer_authority = product_authority = False
 
     @property
-    def qualification(self):
-        return BATCH_ARCHIVE.loads_selection_qualification(
-            self._qualification_raw)
+    def selection(self):
+        return CI.loads_canonical_document(self._selection_raw, "archived proposal selection")
 
     @property
     def receipt(self):
@@ -1105,12 +1111,8 @@ def _open_completed_attempt_state(
             terminal["body"]["batch_archive_manifest_id"])
         if (
                 batch_state["root_reference"] != batch_root_ref or
-                CI.canonical_bytes(batch_state["root"]) != batch_root_raw or
-                batch_state["root"]["body"]["request_reference"] !=
-                    intent["body"]["request_reference"] or
-                batch_state["root"]["body"]["solver_route_profile"] !=
-                    intent["body"]["solver_route_profile"] or
-                batch_state["request"] != intent_request):
+                CI.canonical_bytes(batch_state["batch"].bundle) != batch_root_raw or
+                batch_state["batch"].request != intent_request):
             raise CausalCategoryAttemptRejected(
                 "fresh batch archive differs from intent/terminal linkage")
     except CausalCategoryAttemptRejected:
@@ -1127,8 +1129,7 @@ def _open_completed_attempt_state(
         "intent": intent,
         "request": intent_request,
         "batch_state": batch_state,
-        "proposal_ids": tuple(row["proposal_artifact"]["artifact_id"]
-            for row in batch_state["v2_bundle"]["body"]["proposals"]),
+        "proposal_ids": batch_state["batch"].proposal_ids,
     }
 
 
@@ -1174,27 +1175,7 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
             "proposal-batch reopen requires an exact completed attempt "
             "capability")
     state = _fresh_completed_attempt_state(completed_attempt)
-    batch_state = state["batch_state"]
-    request = batch_state["request"]
-    bundle = batch_state["v1_bundle"]
-    route = request["body"]["solver_route_profile"]
-    if route not in {
-            "scalar-pentagon-normal-return-batch@v1",
-            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
-            "scalar-hexagon-normal-return-batch@v1",
-            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
-        raise CausalCategoryAttemptRejected(
-            "proposal-batch reopen supports only declared scalar F/R "
-            "normal returns")
-
-    try:
-        return COMPLETION.MaterializedProposalBatch(
-            CI.canonical_bytes(request), CI.canonical_bytes(bundle),
-            BATCH_ARCHIVE.source_artifact_bytes(batch_state),
-            "freshly reopened completed causal attempt normal return")
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "completed proposal batch could not be reconstructed") from exc
+    return state["batch_state"]["batch"]
 
 
 def summarize_verified_attempt(attempt, verifications, role):
@@ -1224,10 +1205,10 @@ def summarize_verified_attempt(attempt, verifications, role):
                 verification._terminal_raw != attempt._terminal_raw):
             raise CausalCategoryAttemptRejected(
                 "verification belongs to another archived attempt")
-        qualification = verification.qualification
+        selection = verification.selection
         receipt = verification.receipt
         RECEIPT.validate_scoped(receipt)
-        reference = qualification["body"]["selected_proposal"]
+        reference = selection["proposal_artifact"]
         if (receipt["body"]["subject"] != reference or
                 reference["artifact_id"] != verification.proposal_id):
             raise CausalCategoryAttemptRejected(
@@ -1241,7 +1222,7 @@ def summarize_verified_attempt(attempt, verifications, role):
         raw_by_id[verification.proposal_id] = raw
         rows.append({
             "proposal_reference": CI.copy_exact(reference),
-            "selection_qualification": CI.copy_exact(qualification),
+            "selection": CI.copy_exact(selection),
             "receipt": CI.copy_exact(receipt),
         })
     return raw_by_id, {
@@ -1249,6 +1230,7 @@ def summarize_verified_attempt(attempt, verifications, role):
         "attempt_id": attempt.attempt_id,
         "terminal_manifest_id": attempt.terminal_manifest_id,
         "terminal_reference": terminal_reference(terminal),
+        "proposal_bundle": CI.copy_exact(terminal["body"]["batch_archive_root"]),
         "proposal_ids": list(attempt.proposal_ids),
         "verification_rows": rows,
         "all_archived_proposals_locally_verified": True,
@@ -1314,19 +1296,19 @@ def reopen_recorded_verifications(summary, base_directory, role):
     if (state["terminal"]["body"]["mode"] not in modes or
             REFERENCE.build(state["terminal"]["terminal_id"], TERMINAL_SCHEMA,
                             state["terminal_raw"]) != summary["terminal_reference"] or
+            state["batch_state"]["root_reference"] != summary["proposal_bundle"] or
             list(proposal_ids) != summary["proposal_ids"]):
         raise CausalCategoryAttemptRejected(
             "recorded attempt differs from its complete archive")
-    qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
-        state["batch_state"])
+    selections = BATCH_ARCHIVE.select(state["batch_state"]["batch"])
     raw_by_id = {}
-    for proposal_id, stored, qualification in zip(proposal_ids, rows, qualifications):
-        reference = qualification["body"]["selected_proposal"]
+    for proposal_id, stored, selection in zip(proposal_ids, rows, selections):
+        reference = selection["proposal_artifact"]
         if (stored["proposal_reference"] != reference or
-                stored["selection_qualification"] != qualification):
+                stored["selection"] != selection):
             raise CausalCategoryAttemptRejected(
                 "recorded verification changed its archived selection")
-        raw_by_id[proposal_id] = state["batch_state"]["resolver"][proposal_id]
+        raw_by_id[proposal_id] = state["batch_state"]["batch"].artifact_bytes(proposal_id)
     return state, raw_by_id
 
 
@@ -1358,14 +1340,13 @@ def _verification_from_state(verification, state):
         raise CausalCategoryAttemptRejected(
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
-    qualification, = BATCH_ARCHIVE.selection_qualifications_from_state(
-        batch_state, [verification.proposal_id])
-    if CI.canonical_bytes(qualification) != verification._qualification_raw:
+    selection, = BATCH_ARCHIVE.select(batch_state["batch"], [verification.proposal_id])
+    if CI.canonical_bytes(selection) != verification._selection_raw:
         raise CausalCategoryAttemptRejected(
             "upstream archived selection qualification changed")
     try:
-        proposal = qualification["body"]["selected_proposal"]
-        proposal_raw = batch_state["resolver"][verification.proposal_id]
+        proposal = selection["proposal_artifact"]
+        proposal_raw = batch_state["batch"].artifact_bytes(verification.proposal_id)
         receipt = verification.execution.receipt
         RECEIPT.validate_scoped(receipt)
         receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
@@ -1385,7 +1366,7 @@ def _verification_from_state(verification, state):
             "upstream verification subject differs from archived proposal")
     return {
         "state": state,
-        "qualification": qualification,
+        "selection": selection,
         "proposal_reference": proposal,
         "proposal_raw": proposal_raw,
         "receipt": receipt,
@@ -1413,15 +1394,13 @@ def _fusion_parent_binding(parent_verification):
     terminal = state["terminal"]
     terminal_raw = state["terminal_raw"]
     terminal_ref = terminal_reference(terminal)
-    qualification = reopened["qualification"]
-    qualification_raw = CI.canonical_bytes(qualification)
-    qualification_ref = REFERENCE.build(
-        qualification["qualification_id"], BATCH_ARCHIVE.SELECTION_SCHEMA,
-        qualification_raw)
+    batch = state["batch_state"]["batch"]
+    bundle_ref = state["batch_state"]["root_reference"]
+    request_ref = COMPLETION.document_reference(batch.request)
     binding = {
         "parent_attempt_id": state["attempt_id"],
         "parent_attempt_terminal": terminal_ref,
-        "parent_selection_qualification": qualification_ref,
+        "parent_proposal_bundle": bundle_ref,
         "parent_presentation": CI.copy_exact(
             reopened["proposal_reference"]),
         "positive_parent_receipt": CI.copy_exact(
@@ -1431,14 +1410,15 @@ def _fusion_parent_binding(parent_verification):
         "binding": binding,
         "retained_snapshot_bytes": (
             (terminal_ref, terminal_raw),
-            (qualification_ref, qualification_raw),
+            (bundle_ref, batch.artifact_bytes(bundle_ref["artifact_id"])),
+            (request_ref, batch.artifact_bytes(request_ref["artifact_id"])),
         ),
         "execution": reopened["execution"],
     }
 
 
 def _archive_qualified_execution(
-        state, proposal_id, qualification, reference, execution):
+        state, proposal_id, selection, reference, execution):
     """Bind one already computed execution to its archived selection."""
     receipt = execution.receipt
     try:
@@ -1451,7 +1431,7 @@ def _archive_qualified_execution(
             "archive-qualified verifier changed its exact proposal subject")
     return ArchiveQualifiedProposalVerification(
         state["base_directory"], state["attempt_id"], state["terminal_manifest_id"],
-        state["terminal_raw"], proposal_id, CI.canonical_bytes(qualification),
+        state["terminal_raw"], proposal_id, CI.canonical_bytes(selection),
         execution, state["request"]["body"]["solver_route_profile"])
 
 
@@ -1520,24 +1500,20 @@ def verify_many_archived_proposals(
             "archive-qualified verification requires the canonical persistent "
             "verifier session")
     try:
-        selected_ids = BATCH_ARCHIVE.normalized_proposal_selection(proposal_ids)
-    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
-        raise CausalCategoryAttemptRejected(
-            "multi-verification proposal identities are malformed") from exc
+        selected_ids = BATCH_ARCHIVE.selection_ids(proposal_ids)
+    except BATCH_ARCHIVE.ScalarBatchRejected as exc:
+        raise CausalCategoryAttemptRejected("multi-verification selection is malformed") from exc
     state = _fresh_completed_attempt_state(completed_attempt)
     try:
-        qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
-            state["batch_state"], selected_ids)
-    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
+        selected = BATCH_ARCHIVE.select(state["batch_state"]["batch"], selected_ids)
+    except BATCH_ARCHIVE.ScalarBatchRejected as exc:
         raise CausalCategoryAttemptRejected(
             "multi-verification selection is outside its complete archive") from exc
-    if not qualifications:
+    if not selected:
         return ()
     selections = tuple(
-        (qualification, qualification["body"]["selected_proposal"],
-         state["batch_state"]["resolver"][
-             qualification["body"]["selected_proposal"]["artifact_id"]])
-        for qualification in qualifications)
+        (row, row["proposal_artifact"], state["batch_state"]["batch"].artifact_bytes(
+             row["proposal_artifact"]["artifact_id"])) for row in selected)
     request = state["request"]
     body = request["body"]
     route = body["solver_route_profile"]
@@ -1683,7 +1659,7 @@ def _supervise_prepared(
         batch_state = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
         batch_root_ref = batch_state["root_reference"]
-        batch_root_raw = CI.canonical_bytes(batch_state["root"])
+        batch_root_raw = CI.canonical_bytes(batch_state["batch"].bundle)
         terminal = _build_terminal(
             intent, intent_manifest_id, intent_ref, batch_state,
             batch_root_ref,
@@ -1843,8 +1819,11 @@ def propose_archived_scalar_braiding_coverage_candidate(
         raise CausalCategoryAttemptRejected(
             "R verifier parent differs from the archived producer request") from exc
 
-    replay_rows = state["batch_state"]["replay_receipt"]["body"][
-        "reconstructed_presentations"]
+    batch = state["batch_state"]["batch"]
+    replay_rows = sorted((CI.loads_canonical_document(batch.artifact_bytes(origin_id),
+                          "retained scalar origin")["body"]
+                          for row in batch.bundle["body"]["proposals"]
+                          for origin_id in row["origin_ids"]), key=lambda row: row["solver_index"])
     proposal_references = [
         CI.copy_exact(row["proposal_artifact"]) for row in replay_rows]
     if len({row["artifact_id"] for row in proposal_references}) != len(

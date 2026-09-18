@@ -93,11 +93,8 @@ class _Verification:
         self.receipt = _receipt(
             self.reference, outcome, role,
             None if parent is None else parent.receipt["receipt_id"])
-        self.qualification = {
-            "schema": "synthetic-selection-qualification@v1",
-            "qualification_id": "qualification-" + name,
-            "body": {"selected_proposal": copy.deepcopy(self.reference)},
-        }
+        self.selection = {"proposal_artifact": copy.deepcopy(self.reference),
+                          "origin_ids": ["synthetic-origin-" + name]}
 
 
 class _Attempt:
@@ -193,7 +190,7 @@ def _summary(attempt, verifications, role):
     assert tuple(verifications) == attempt.verifications
     rows = [{
         "proposal_reference": copy.deepcopy(row.reference),
-        "selection_qualification": copy.deepcopy(row.qualification),
+        "selection": copy.deepcopy(row.selection),
         "receipt": copy.deepcopy(row.receipt),
     } for row in verifications]
     terminal_raw = ("terminal:" + attempt.attempt_id).encode("utf-8")
@@ -204,6 +201,8 @@ def _summary(attempt, verifications, role):
         "terminal_reference": REFERENCE.build(
             "terminal-" + attempt.attempt_id,
             "causal-category-attempt-terminal@v1-candidate", terminal_raw),
+        "proposal_bundle": _reference("bundle-" + attempt.attempt_id,
+                                      CORE.ATTEMPT.COMPLETION.BUNDLE_SCHEMA),
         "proposal_ids": list(attempt.proposal_ids),
         "verification_rows": rows,
         "all_archived_proposals_locally_verified": True,

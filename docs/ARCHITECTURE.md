@@ -679,17 +679,18 @@ matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
 
 `completion.contract` owns the four request quantifiers, v1 proposal bundles,
-complete materialization and all raw-candidate origins. The single-direct-return
-v2 wire projection belongs to the existing normal-return archive, not a generic
-v2 completion framework. Callers use completion, receipt and artifact-reference
+complete materialization and all raw-candidate origins. Each materialized batch
+retains the original typed references alongside its exact bytes.
+`evidence.scalar_batch` persists that complete batch through the existing
+physical publisher; there is no v2 projection, replay receipt, bridge envelope
+or selection-qualification protocol. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
 The obsolete A1 direct-return producer, wire reconstruction and verifier
 dispatch are retired. Current A1 construction and retained-result reading use
 the general quantum-group materializer and public symmetry/evidence owners.
-The old direct-return protocol uses preserved source `71f03746`, not a main-branch
-compatibility implementation. Three opaque A1 schema names remain in the
-recorded archive registry because its identity also binds current scalar
-archives; those names do not enable the retired route.
+The old A1 direct-return protocol uses preserved source `71f03746`; old scalar
+bridge archives use qualified pre-cut source `e687a31e`. Neither requires a
+main-branch compatibility implementation or changes to its original evidence.
 The old native ring-result producer and its duplicate query/materialization
 collector are retired. Direct global F-emptiness candidates use the existing
 scalar native driver and Python completion owner. Its original C4 kernel
@@ -700,8 +701,8 @@ The C4, coverage and quotient mathematical replay kernels remain at their curren
 owners. The obsolete native `ring_result@v2` replay command and exclusive test
 use preserved pre-retirement source `eed34033`, not a compatibility wrapper in
 main. The structural result reader remains for the coverage audit; current
-causal archives keep their own recorded-byte readers, without current-code
-equality or an old producer.
+causal archives use the reader for their recorded protocol, without current-code
+equality or an old producer in main.
 Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact
@@ -823,11 +824,11 @@ not replace that request parent. Direct requests, causal coverage and survivor
 identity share this check; standalone child verification without a completion
 request retains its explicitly supplied parent. No parent algebra is replayed.
 The remaining claim-scoped enumeration consumer comprises the causal category
-attempt, normal-return archive and
+attempt, `evidence.scalar_batch` and
 `causal_discovery_bounded_multi_n_runner_core.BoundedCohortRunner`. It preserves
 intent, one complete batch/terminal, every returned origin, exact F-to-R
-causality and every eligible verifier call. Its declared low-rank/R4 cohorts,
-original result formats and atomic occurrence-SP2 accounting are not general
+causality and every eligible verifier call. Its declared low-rank/R4 cohorts
+and atomic occurrence-SP2 accounting are not general
 rank coverage. Whole-ring R4 recovery is an attempt boundary; completed-result
 reads are not resume operations. This consumer is still a P1-R contraction
 target, not a hidden second live framework.
@@ -869,15 +870,20 @@ outputs with their distinct premises and complete witness/accounting closure.
 The causal executor uses that checked result before archive publication;
 historical readers independently reconstruct their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
-Normal-return reading reconstructs both complete v1 and v2 projections from
+Normal-return reading reconstructs one complete materialized batch from
 the original producer bytes, including counts, certificates and every origin.
+The existing publisher stores all original artifacts as explicit roots; exact
+reconstruction checks the complete inventory without a second root schema.
+Parent-bound R intents retain the original F bundle/request, selected F and
+positive receipt. Selection is the original proposal row, not another proof
+document. The R-count consumer recovers solver order from the retained origins.
 Attempt and batch readers decode already checked closure bytes without
 repeating profile/edge validation in that operation. They still bind internal
 root IDs and every semantic join; all three physical attempt archives are
 freshly reopened. A valid generic graph cannot alias another document identity.
 The direct scalar row-count convention is local to those routes; it does
-not constrain generic solvers' internal candidate counts. Reconstructed v2
-evidence also owns its certificate list, not the caller's declaration.
+not constrain generic solvers' internal candidate counts. Reconstructed
+completion evidence owns its certificate list, not the caller's declaration.
 Within one identity batch, the causal-attempt owner opens every distinct
 physical archive completely once, then checks every occurrence against that
 state. Repeated occurrences remain separate identity outputs; terminal,

@@ -143,15 +143,10 @@ def _canonical_bytes(value: Any) -> bytes:
 
 
 def _expected_archive_binding(summary, row):
-    qualification = row["selection_qualification"]
-    qualification_raw = _canonical_bytes(qualification)
     return {
         "attempt_id": summary["attempt_id"],
         "terminal": _copy_exact(summary["terminal_reference"]),
-        "selection_qualification": REFERENCE.build(
-            qualification["qualification_id"],
-            ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
-            qualification_raw),
+        "proposal_bundle": _copy_exact(summary["proposal_bundle"]),
         "presentation": _copy_exact(row["proposal_reference"]),
         "receipt": RECEIPT.document_reference(row["receipt"], primary_only=False),
     }

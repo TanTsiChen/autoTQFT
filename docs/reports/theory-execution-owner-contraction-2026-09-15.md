@@ -5072,3 +5072,82 @@ keep unsupported/empty/failed outcomes distinct. Old experimental execution
 may use its qualified source without maintaining every old envelope in main.
 No new compatibility framework, completed-DB rewrite, model run, subagent or
 remote mutation is authorized or implied by this experiment.
+
+## One original scalar batch without the v2 protocol — 2026-09-18
+
+Baseline `e687a31e`; pre-cut source, frozen candidate and bounded logs are in
+`WORK/theory-batch-protocol.Nmvdcn5e`. This replaces the entire internal scalar
+normal-return protocol, not its mathematics. `evidence.scalar_batch` uses the
+existing completion assembler and physical publisher. It retains the original
+request, return, typed inputs, all proposals/origins, certificates and witnesses
+as one complete materialized batch. The old v2 projection, replay receipt,
+bridge envelope, archive-root schema and selection-qualification document are
+removed with their exclusive implementation/tests and four schema files.
+
+The causal attempt, recorded cohort summary, survivor identity, R-count and
+whole-ring recovery consumers move together. A child binds its original F
+bundle/request, selected F and positive receipt. R-count ordering comes from
+the retained solver-indexed origins; duplicate presentation occurrences remain
+retained and cannot silently become independent coverage members. Existing
+ordinary, full-domain, empty and operational-failure distinctions remain.
+Global F-empty construction is not added to causal resume. All current
+physical reads reopen their complete recorded evidence; no current-code lock
+or proof cache is introduced.
+
+Two complete synthetic F/R returns, including duplicate occurrences and a real
+positive F-parent receipt, retain **47,573 identical scientific bytes** across
+the cut. Exact typed references also agree. Their archive sizes fall from
+**53,938/61,522 to 21,083/31,111 bytes**. Five-call direct-read medians change
+from **11.68/10.72 ms to 5.21/8.02 ms**. These are local archive measurements,
+not a whole solver/search speedup or an independent mathematical proof.
+
+Focused qualification:
+
+- Complete inventory, canonical bytes, alias/addition/omission, reminted owner
+  substitution, false raw counts/dispositions, hidden verdicts, empty returns,
+  nonterminals, every-object physical corruption and fresh-read controls pass.
+- Actual causal F/R and ordered braided search pass in **64.13 s**. The first
+  run caught a migration error: malformed multi-selection opened an archive
+  before being rejected. Restoring the cheap input boundary fixes it; the
+  original assertion is retained, not relaxed.
+- Real ordinary and full-domain rank-one F/R archive/verification pass in
+  **47.56 s**. Persistent causal dispatch, worker loss and unavailable-log
+  controls pass in **91.69 s**. All original proposals and duplicate origins
+  survive; no worker-exit or validity assertion is fabricated.
+- Complete selected/native/mixed identity transport and three actual archived
+  occurrences pass in **88.29 s**, including altered late wrappers and corrupt
+  unselected siblings. Identity does not rerun C4/C5.
+- Full Vec(Z2) atlas, C8, separate F quotient, dependent R verification,
+  per-parent R coverage and global joint quotient pass in **141.91 s**.
+  Original false-membership and no-repeated-object/coverage checks remain.
+- The real Vec(S3) zero-member R solver/archive/C8 path passes in **78.05 s**,
+  including corrupt-candidate and provenance controls. Its exact emptiness
+  proof remains separate from ordinary completed-empty proposal retention.
+- Rank 2/3/4 complete cohort controls, whole-ring resume, completion-contract,
+  finite-symmetry result and complete one-shot/persistent local-verifier
+  controls pass. Source/gate inventories, policy, scientific references and
+  the 20-case privacy self-test pass. Full G0/G1 is not claimed: its separately
+  diagnosed process-observation permission limitation remains.
+
+Current main no longer interprets old experimental bridge envelopes. Their
+qualified pre-cut reader remains in Git and in the frozen source; original
+DB/archive bytes are never migrated or rewritten. The pre-cut source actually
+reopens the complete historical cohort/R4 evidence in **22.78 s**: all **16
+projections /1,827,168 bytes**, **266 low-rank files** and **15,974 R4 files**
+are unchanged. The ten-ring join retains 71 N/F, 119 N/F/R, 31 F classes,
+38 F parents, 20 positive/18 empty R domains and 55 joint F/R classes. This
+is a read of original results, not a new solve or rank-four census. Supported public category
+outputs are unchanged. Method delivery, receiving-owner acceptance and remote
+publication remain separate; the local full-chain worktree is still at
+`9da60b48`, with no newly recorded acceptance for the five pending increments.
+
+Net executable reduction is **2,543 lines /zero files**, leaving **535
+/247,804** (173 live /68,940; 361 claim-scoped /178,747; one historical /117).
+The unchanged file count reflects two stage-owned replacements for two retired
+flat files; four non-executable schema files are also removed. This is material
+protocol contraction, not the 300-file/120,000-line whole P1-R target. Self-review
+keeps the remaining attempt/cohort/result chain as the next structural unit,
+alternating with a concrete supported P1-A dependency. It does not justify a
+repeated exposed model experiment, generic R4 restart or new framework.
+All owned qualification commands reached terminal completion. There was no
+development subagent, remote mutation or completed-data write.

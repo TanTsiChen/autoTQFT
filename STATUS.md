@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /250,347 lines**:
-173 live-core /68,932, 361 claim-scoped /181,298 and one historical /117.
+The current source has **535 executable files /247,804 lines**:
+173 live-core /68,940, 361 claim-scoped /178,747 and one historical /117.
 The latest retirement and diagnostic repair pass focused checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -52,8 +52,13 @@ owns their qualification chronology, failures and exact source deltas.
 
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use shared stage owners. Full returned families,
-exact F-parent causality, independent mathematics and original-byte readers
-remain; completed results do not acquire current-code locks. Current qualified
+exact F-parent causality and independent mathematics remain; completed results
+do not acquire current-code locks. Scalar retention uses one original completion
+batch: the v2 projection, replay receipt, bridge and selection-qualification
+layers are removed. Old experimental bridge archives use qualified pre-cut
+source `e687a31e`, without rewriting their data. This cut removes **2,543
+executable lines** and four exclusive schemas; it does not meet whole P1-R.
+Current qualified
 ownership includes:
 
 - One independent C6 F/R kernel for standalone and parent-bound batch replay,

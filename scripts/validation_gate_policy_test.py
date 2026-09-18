@@ -66,7 +66,7 @@ def main():
         assert prepush_text.count(retained) == 1
     assert module.PREDECESSOR_PROPOSAL_ADAPTER not in prepush_text
     assert os.path.isfile(os.path.join(
-        module.REPO, "prototype", "solver_verifier_normal_return_batch_archive_candidate_test.py"))
+        module.REPO, "prototype", "autotqft/evidence/scalar_batch_test.py"))
     inventory_command = (
         '"$PY" scripts/development_gate_entry_inventory.py --check')
     inventory_test_command = (

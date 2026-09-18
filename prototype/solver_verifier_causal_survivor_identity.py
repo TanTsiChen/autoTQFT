@@ -139,15 +139,10 @@ def _validate_recorded_implementation(binding):
 
 def _artifact_binding(reopened):
     state = reopened["state"]
-    qualification = reopened["qualification"]
-    qualification_raw = _canonical_bytes(qualification)
     return {
         "attempt_id": state["attempt_id"],
         "terminal": CI.copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
-        "selection_qualification": REFERENCE.build(
-            qualification["qualification_id"],
-            ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
-            qualification_raw),
+        "proposal_bundle": CI.copy_exact(state["batch_state"]["root_reference"]),
         "presentation": CI.copy_exact(reopened["proposal_reference"]),
         "receipt": CI.copy_exact(reopened["receipt_reference"]),
     }

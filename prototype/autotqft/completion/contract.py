@@ -521,13 +521,16 @@ class MaterializedProposalBatch:
 
     __slots__ = (
         "_request_raw", "_bundle_raw", "_artifact_bytes", "_detail",
-        "_proposal_rows")
+        "_proposal_rows", "_artifact_references")
 
-    def __init__(self, request_raw, bundle_raw, artifact_bytes, detail):
+    def __init__(self, request_raw, bundle_raw, artifact_bytes, detail,
+                 artifact_references):
         self._request_raw = request_raw
         self._bundle_raw = bundle_raw
         self._artifact_bytes = artifact_bytes
         self._detail = detail
+        self._artifact_references = {
+            key: CI.canonical_bytes(ref) for key, ref in artifact_references.items()}
         bundle = CI.loads_exact_json(bundle_raw.decode("utf-8"))
         self._proposal_rows = {
             row["proposal_artifact"]["artifact_id"]:
@@ -574,6 +577,10 @@ class MaterializedProposalBatch:
             raise CompletionContractRejected(
                 "artifact is outside this materialized proposal batch") \
                 from exc
+
+    def artifact_reference(self, artifact_id):
+        """Return the original typed reference, not a guessed JSON schema."""
+        return CI.loads_exact_json(self._artifact_references[artifact_id].decode("utf-8"))
 
     def proposal(self, proposal_id):
         """Resolve one exact proposal without changing its archive state."""
@@ -645,7 +652,7 @@ def materialize_batch(
         all_raw_candidate_dispositions_accounted=True)
     request_raw = CI.canonical_bytes(request)
     bundle_raw = CI.canonical_bytes(bundle)
-    artifacts = {}
+    artifacts, references = {}, {}
 
     def put(reference, raw):
         prior = artifacts.get(reference["artifact_id"])
@@ -653,6 +660,7 @@ def materialize_batch(
             raise CompletionContractRejected(
                 "completion artifact collision has unequal bytes")
         artifacts[reference["artifact_id"]] = raw
+        references[reference["artifact_id"]] = reference
 
     put(document_reference(request), request_raw)
     put(bundle_reference(bundle, request), bundle_raw)
@@ -683,4 +691,4 @@ def materialize_batch(
         raise CompletionContractRejected(
             "proposal bundle and content-bound origin closure differ")
     return MaterializedProposalBatch(
-        request_raw, bundle_raw, artifacts, detail)
+        request_raw, bundle_raw, artifacts, detail, references)

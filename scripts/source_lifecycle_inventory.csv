@@ -76,6 +76,8 @@ prototype/autotqft/evidence/finite_symmetry_test.py,claim-scoped
 prototype/autotqft/evidence/matrix_artifact.py,claim-scoped
 prototype/autotqft/evidence/matrix_artifact_test.py,claim-scoped
 prototype/autotqft/evidence/reference.py,live-core
+prototype/autotqft/evidence/scalar_batch.py,claim-scoped
+prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
 prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
@@ -465,8 +467,6 @@ prototype/solver_verifier_equivalence_executor_test.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison_independent.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison_test.py,claim-scoped
-prototype/solver_verifier_normal_return_batch_archive_candidate.py,claim-scoped
-prototype/solver_verifier_normal_return_batch_archive_candidate_test.py,claim-scoped
 prototype/solver_verifier_object_executor_test.py,claim-scoped
 prototype/solver_verifier_object_matrix_test.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped

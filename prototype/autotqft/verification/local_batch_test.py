@@ -281,7 +281,7 @@ def check_python():
     from unittest.mock import Mock, patch
     from autotqft.completion import representations as REP
     from autotqft.completion import scalar as COMPLETION
-    from solver_verifier_normal_return_batch_archive_candidate_test import category_output
+    from autotqft.evidence.scalar_batch_test import category_output
     scalar = OBJECT.SCALAR
     braided = REP.dihedral(3)
     fusion = dict(braided, R={})

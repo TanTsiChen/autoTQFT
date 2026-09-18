@@ -106,7 +106,7 @@
       "additionalProperties": false,
       "required": [
         "parent_attempt_id", "parent_attempt_terminal",
-        "parent_selection_qualification", "parent_presentation",
+        "parent_proposal_bundle", "parent_presentation",
         "positive_parent_receipt"
       ],
       "properties": {
@@ -115,7 +115,7 @@
           "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"
         },
         "parent_attempt_terminal": {"$ref": "#/$defs/artifactReference"},
-        "parent_selection_qualification": {
+        "parent_proposal_bundle": {
           "$ref": "#/$defs/artifactReference"
         },
         "parent_presentation": {"$ref": "#/$defs/artifactReference"},

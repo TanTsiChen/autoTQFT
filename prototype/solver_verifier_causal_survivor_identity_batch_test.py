@@ -204,7 +204,7 @@ def check_archive_batch():
             # A bad last occurrence must fail before any identity computation.
             with patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch",
                               side_effect=AssertionError("partial occurrence batch computed")):
-                for change in ({'_terminal_raw': b'{}'}, {'_qualification_raw': b'{}'},
+                for change in ({'_terminal_raw': b'{}'}, {'_selection_raw': b'{}'},
                                {'_route': 'unsupported'}, {'proposal_id': children[1].proposal_id},
                                {'execution': children[1].execution}):
                     bad = [*occurrences[:-1], dict(occurrences[-1],
@@ -216,7 +216,7 @@ def check_archive_batch():
             state = ATTEMPT._open_completed_attempt_state(root, fusion_attempt.attempt_id,
                                                           fusion_attempt.terminal_manifest_id)
             sibling = next(p for p in fusion_attempt.proposal_ids if p != fusion.proposal_id)
-            sibling_raw = state['batch_state']['resolver'][sibling]
+            sibling_raw = state['batch_state']['batch'].artifact_bytes(sibling)
             paths = [p for p in Path(root).rglob('*') if p.is_file() and p.read_bytes() == sibling_raw]
             assert paths
             path = paths[0]

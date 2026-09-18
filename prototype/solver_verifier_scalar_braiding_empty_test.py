@@ -378,7 +378,7 @@ def main():
         causal_r_state = ATTEMPT._open_completed_attempt_state(
             causal_directory, causal_r_attempt.attempt_id,
             causal_r_attempt.terminal_manifest_id)
-        causal_r_bundle = causal_r_state["batch_state"]["v1_bundle"]
+        causal_r_bundle = causal_r_state["batch_state"]["batch"].bundle
         assert causal_r_bundle["body"]["proposals"] == []
         assert causal_r_bundle["body"]["certificate_candidates"] == []
         zero_accounting = causal_r_bundle["body"][

@@ -352,6 +352,49 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
         self.assertTrue(any("contract rejection" in b for b in rule[2]))
 
 
+    def test_backend_failure_reason_reaches_feedback_without_a_candidate(self):
+        """Runtime diagnostics survive the public loop without acquiring validity."""
+        cases = (
+            ({"status": "implementation_failure", "exit_code": -9,
+              "reason": "Diagnostic resource observation failed: PermissionError"},
+             b"", "implementation_failure", "resource observation failed: PermissionError"),
+            ({"status": "execution_failed", "exit_code": 1,
+              "reason": "backend rejected the execution"},
+             b"RuntimeError: test failure", "implementation_failure", "backend rejected"),
+            ({"status": "execution_failed", "exit_code": 1},
+             b"KeyError: test failure", "implementation_failure", "KeyError"),
+            ({"status": "unavailable", "reason": "no backend at " +
+              os.path.expanduser("~") + "/test-backend"},
+             b"", "execution_unavailable", "no backend at ~/test-backend"),
+        )
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, PROGRAM)
+            _propose(worker, SOURCE_OK)
+            for result, stderr, classification, diagnostic in cases:
+                with self.subTest(status=result["status"], diagnostic=diagnostic):
+                    # Even an output file cannot turn a failed execution into a candidate.
+                    files = {"stderr.txt": stderr, "output-spec.json": b"{}"}
+                    with patch.object(CONFINED, "isolated_python", return_value=(result, files)) as execute:
+                        run = _call(worker, "run_method", {
+                            "name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]})
+                    execute.assert_called_once()
+                    row = run["experiments"][0]
+                    self.assertEqual(row["classification"], classification)
+                    self.assertIn(diagnostic, row["reason"])
+                    if stderr:
+                        self.assertIn(stderr.decode(), row["reason"])
+                    self.assertNotIn(os.path.expanduser("~"), row["reason"])
+                    retained = json.loads((Path(root) / row["path"] / "result.json").read_text())
+                    self.assertEqual(retained["reason"], row["reason"])
+                    feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+                    self.assertEqual(feedback["experiments"][-1]["reason"], row["reason"])
+                    self.assertEqual(run["slots_charged"], 1)
+                    self.assertEqual(run["candidates"], [])
+            self.assertEqual(worker.ledger["candidates"], [])
+            self.assertEqual(worker.ledger["validations"], [])
+            _refused(self, worker, "qualify_method", {"name": "cyclic-pointed"}, "invalid_request")
+
+
 class MethodDevelopmentLoopTest(unittest.TestCase):
     """The loop on the real backend, or on the unconfined test double where Seatbelt is unavailable."""
 

@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /250,663 lines**:
-173 live-core /68,929, 361 claim-scoped /181,617 and one historical /117.
+The current source has **535 executable files /250,710 lines**:
+173 live-core /68,933, 361 claim-scoped /181,660 and one historical /117.
 The latest retirement passes its focused scientific checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -310,6 +310,10 @@ and one fresh-input reuse are received: all seven roots and actual lattice
 inputs pass with 393 original files unchanged. No new model run or general
 discovery/usefulness claim is made by this receiving. Method cost reports
 include parent and child CPU; absent or invalid measurements remain unknown.
+Backend failure reasons now reach retained experiment records and public
+feedback alongside stderr, with bounded/redacted diagnostics. Typed nonresults
+still produce no candidates. This repairs failure diagnosis, not the currently
+unavailable process-observation permission or a mathematical capability.
 
 A separate [nonpointed method-synthesis episode](docs/reports/bounded-structural-selection-2026-09-13.md#nonpointed-method-synthesis--2026-09-17)
 now closes all eight specified Ising-ring unit-channel braiding phases. The

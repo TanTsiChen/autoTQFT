@@ -785,13 +785,17 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                             _scrub(files[stream + ".txt"][-STREAM_TAIL:].decode("utf-8", "replace")), encoding="utf-8")
                 status = result["status"]
                 if status == "unavailable":
-                    record.update(classification="execution_unavailable", reason=result.get("reason", "no confined execution backend"))
+                    record.update(classification="execution_unavailable",
+                                  reason=_scrub(result.get("reason") or "no confined execution backend")[:STDERR_TAIL])
                 elif status == "resource_limit":
                     record.update(classification="resource_stop",
                                   reason="the execution exceeded its limits (%d s wall, sampled memory ceiling or output size)" % seconds)
                 elif status != "completed" or "output-spec.json" not in files:
                     record.update(classification="implementation_failure",
-                                  reason="execution %s (exit %s); stderr tail: %s" % (status, result.get("exit_code"), _tail(files.get("stderr.txt", b""))))
+                                  reason="execution %s (exit %s); backend: %s; stderr tail: %s" % (
+                                      status, result.get("exit_code"),
+                                      _scrub(result.get("reason") or "no diagnostic")[:STDERR_TAIL],
+                                      _tail(files.get("stderr.txt", b""))))
                 else:
                     _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written)
         except Exception as exc:  # the worker's own failure to ingest an attempt is retained, never hidden

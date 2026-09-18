@@ -407,7 +407,11 @@ class StackedScalarTest(unittest.TestCase):
         original = CI.canonical_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
             parameter = SUBCATEGORY.build_parameter("parent", parent, labels, representation_data=data)
-            body = SUBCATEGORY.construct(parameter)["body"]
+            with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
+                body = SUBCATEGORY.construct(parameter)["body"]
+            self.assertEqual(checks.call_count, 2)  # whole parent, then whole child
+            self.assertEqual(checks.call_args_list[0].args[0], parent)
+            self.assertEqual(checks.call_args_list[1].args[0], body["spec"])
             self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, labels))
             child = body["representation_data"]
             self.assertEqual(child["group"], data["group"])

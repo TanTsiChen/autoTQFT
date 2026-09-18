@@ -152,7 +152,12 @@ or microscopic symmetry action.
 
 The full-subcategory owner can carry supplied parent modules and fusion bases
 through the same construction record. It checks all parent labels, channels
-and matrix shapes before restricting the original coordinates. Retained-root
+and matrix shapes before restricting the original coordinates. Within one
+construction invocation, the validated detached parameter feeds the private
+projection directly; the full parent and full child are each checked once.
+Public restriction still checks its own complete parent, and unselected
+coordinates and supplied channels are never exempted. No validation cache or
+authority token survives the call. Retained-root
 selection reads this optional data only when that operation requests it; the
 construction group does not identify the child's whole representation category.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded

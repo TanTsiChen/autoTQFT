@@ -4586,3 +4586,48 @@ Reduce repeated intake within that invocation while retaining every parent
 coordinate, selected-label premise, complete child check and downstream
 independent verification. No persistent validation cache, new model/R4 run,
 public profile expansion or new receiving acceptance is authorized here.
+
+## Complete subcategory intake without repeated parent checks — 2026-09-18
+
+Frozen `8b53044c`, based on `0e4a5369`, is retained at
+`WORK/theory-child-construction-owner-ghCRqiv0/source`. Public construction
+validates its detached parameter and complete parent once, then projects and
+checks the complete child. It no longer re-enters public parent validation
+through projection and parameter-reference generation. Public restriction
+remains strict; all unselected parent coordinates and supplied representation
+channels are checked. Exact copying uses the existing shared owner. No new
+cache, validity token, format or historical-record requirement is introduced.
+
+The complete comparison uses six fixed parents: V4, semion, semion squared,
+Rep(D3), Rep(D5) and D(S3). All **40 complete child constructions**, label
+transport and **48 coherently rebound incomplete-parent controls** agree:
+**3,660,573 bytes**, excluding only independently checked producing-source
+references and their derived construction IDs. These are construction
+comparisons, not 40 independently proved or new categories. Three warm
+repetitions give median **4.7185 -> 1.8225 s**; the whole comparison takes
+**31.38 -> 16.69 s**, peak RSS **173,129,728 -> 166,248,448 bytes**.
+
+Both actual D(S3) embeddings ABC and ABF pass proposal, complete construction,
+ordinary verification, exact SP2, retention, supplied original-gauge basis and
+actual prepared lattice-worker reads. Each retains **11 N /24 F /6 R** and
+11 supplied fusion channels; they still name the same known category.
+All **39 original files /63,446,465 bytes** remain unchanged. Native metric
+results are identical; missing, indefinite and altered metrics stay rejected.
+The single full-public comparison is **19.12 -> 18.34 s**, not evidence for a
+robust end-to-end speedup. Fresh independent C6 proves both complete F and
+parent-bound R inputs (**two distinct F and two R executions**) in **8.01 s**,
+peak RSS **1,033,945,088 bytes**; these fresh SPEC files also remain unchanged.
+
+All **115 consumer regressions** pass in **55.239 s**. G0/G1 passes in
+**315.19 s**, peak RSS **2,751,922,176 bytes**; measured stages have zero swaps.
+`run.log` ends `COMPLETE_CHILD_CONSTRUCTION_ALL_PASS`, both source files match
+the frozen candidate, and compute/passive watcher are closed. No failure was
+observed in this qualification.
+
+Self-review: **seven executable lines added /zero files**, leaving
+**541 /252,661** (173 live /68,925; 367 claim-scoped /183,619; historical /117).
+This advances complete-search cost, not whole P1-R contraction, model
+usefulness, receiving-owner acceptance or publication. Next inspect actual
+complete product construction for repeated same-call intake, then select a
+whole responsibility for material contraction; do not optimize the already
+millisecond-scale subcategory-closure query or restart R4/model pilots.

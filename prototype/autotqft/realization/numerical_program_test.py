@@ -612,6 +612,48 @@ class NumericalProgramTest(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch("numerical-study." + verb, params)
 
+    def test_retained_correlations_keep_selection_geometry_and_text_history(self):
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        from autotqft.realization import observables
+        p = self.call('plan', shape=[2, 1], reason='Small complete spectral reference for the correlation consumer.')['plan']
+        self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+        from autotqft.lattice.model import interpret
+        model = interpret(self.worker.numerical_session.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k), np.complex128), np.diag([0., 1.])))
+        operators = [{'factor_index': i, 'operator': name} for i in range(4)]
+        m = self.call('measure', plan=p, kind='products', correlation_operators=operators, qs=[1, 2],
+                      memory_bytes=2**28, reason='Complete selected-support moments, including onsite squares.')
+        s = self.worker.numerical_session
+        original = json.loads(s.resources[m['resource']])
+        self.assertEqual(original['request']['products'], observables.correlation_products(operators))
+        options = dict(measurement=m['resource'], operators=operators, state={'q': 2}, momenta=[[0., 0.], [.5, 0.]],
+                       memory_bytes=2**28, reason='Finite structure factors with explicit projector and normalization.')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No saved-state loading')):
+            ref = self.call('analyze_correlations', **options)
+            result = json.loads(s.resources[ref['resource']])
+            self.assertEqual(result['result']['status'], 'computed')
+            self.assertEqual(result['result']['normalization'], 4)
+            self.assertEqual(result['source_context']['spectral_evidence_reference'], original['spectral_evidence_reference'])
+            no_memory = self.call('analyze_correlations', **{**options, 'memory_bytes': 1})
+            self.assertEqual(no_memory['status'], 'unavailable')
+            self.assertEqual(s.resources[m['resource']], numerical.encoded(original))
+        self.call('analyze', observations='Finite raw and connected Fourier moments on the declared projector.',
+                  limitations='No order or ground-space completeness inferred.', next_questions='Assess consequential geometry and channel choices.')
+        self.worker.checkpoint()
+        retained = reopen_numerical(self.worker.run_root, s.document)
+        history = blind_history(retained, s.document)
+        numerical.prepare_task(self.source, self.root/'correlation-input', {**POLICY, 'max_runs': 0}, history=history)
+        worker = Worker(self.root/'correlation-run', 'numerical-study', numerical_task=self.root/'correlation-input')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Text history cannot load a ket')):
+            new = worker.dispatch('numerical-study.analyze_correlations',
+                                  {**options, 'measurement': 'history/s0001/'+m['resource']})
+            self.assertEqual(new['status'], 'computed')
+            worker.dispatch('numerical-study.analyze', {'observations': 'Reused the original finite moments.',
+                'limitations': 'No independent repeat.', 'next_questions': 'Keep ground-state and geometric obligations.'})
+            worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(worker.run_root, s.document)['size_analyses']), 1)
+
     def test_entropy_comparison_keeps_regions_failures_and_original_sources(self):
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         session = self.worker.numerical_session

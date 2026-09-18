@@ -276,6 +276,11 @@ TEE combinations through the same derived-evidence/history owner. It loads no
 state, keeps fixed-problem refinement, same-state region contrasts and separate
 boundary/size families distinct, and retains the original precision and sector
 context. Empirical agreement is not a convergence or thermodynamic certificate.
+`analyze_correlations` consumes retained literal first and second moments in
+the same owner. `observables` computes raw/connected finite structure factors
+and optional conditional directional second moments, with explicit pure-state
+or normalized-projector selection. Geometry supplies the physical positions;
+no state loading, Hamiltonian compilation or automatic decay fit is involved.
 `spectral_window` owns complete/partial prefix evidence; `finite_size` owns
 geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered

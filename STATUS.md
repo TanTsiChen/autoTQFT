@@ -1269,8 +1269,26 @@ refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
 Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
 through the shared readers with their scientific limits intact. All 304 affected
 Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
-pass on the final executable source. This is local full-chain acceptance;
-remote publication remains separate.
+pass on the final executable source. The local full-chain acceptance is
+`8fc4bbb4`; remote publication remains separate.
+
+[Retained correlation analysis](docs/reports/numerical-correlation-analysis-2026-09-17.md)
+adds complete onsite-moment selection, explicit pure-state/projector choice,
+finite raw/connected structure factors and conditional directional second
+moments to the existing ED/MPS tools. All 242 affected tests and ordinary
+G0/G1 pass. Independent Hu MPS checks agree within 6.67e-16. An actual Hu
+fermion role recovers a transport interruption, chooses four measurements and
+sixteen analyses with no new solves, and retains sublattice, state, peak and
+geometry dependence without inferring bulk order or TEE from finite lengths.
+Independent occupation-coordinate checks agree within 2.34e-15. Original
+context remains unchanged. The complete role still costs about nineteen
+minutes versus ten seconds of tools; lower latency and causal learning remain
+unproven. This is local capability qualification; shared receiving and
+publication remain separate. The numerical owner
+[continues from the accepted shared baseline](docs/reports/numerical-shared-sync-2026-09-17.md),
+preserving its fixes and correcting correlation selections in the linked
+report. This synchronization does not extend `8fc4bbb4`'s acceptance to the
+newer correlation capability.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

@@ -492,6 +492,35 @@ parity check remain diagnostics; an explicit physical-region measurement can
 supply that missing check. This analysis lives in the existing derived-evidence
 and history path, with no new solver, measurement kernel or workflow controller.
 
+Retained onsite moments support a separate finite correlation analysis.
+`analyze_correlations` uses explicitly selected parity-even Hermitian operators
+and either one pure state or a normalized measured projector. For selected
+site count n and M(k)=sum_i exp(i k.r_i) O_i, it reports <M†M>/n and
+(<M†M>-|<M>|²)/n separately. Physical positions, including intracell offsets,
+come from the original geometry. Reciprocal fractions specify k in the dual
+of the reference vectors. All selected pairs and onsite squares are required;
+missing products remain unavailable, and a selected subset is not silently
+promoted to a whole-lattice sum. The compact `correlation_operators` selector
+for `measure(kind="products")` expands to the same literal singles/pairs and
+uses their ordinary state loading, contraction and resource accounting.
+
+An optional second-moment estimate uses S(Q) and the mean of S(Q±2*pi*b_i/L_i):
+xi_i = sqrt(S(Q)/S_neighbor-1)/(2 sin(pi/L_i) |b_i|), with dual vectors b_i
+defined without the 2*pi factor. Its direction is the reciprocal axis, and its
+length units follow the physical geometry. The caller declares the channel,
+peak and physical assumptions. Complete repeated support, a periodic axis
+with at least three cells, an allowed peak momentum and resolved positive
+factors are needed; zero constrained modes and negative ratios remain
+unresolved. Open boundaries still admit finite Fourier sums. No exponential
+decay fit, two-dimensional correlation-length certificate, automatic peak
+choice, bond convergence or thermodynamic scaling follows from this ratio.
+The arithmetic allowance describes finite-sum roundoff only; original state
+and measurement errors remain separate. See the ordinary
+[structure-factor definition](https://alps.comp-phys.org/documentation/intro/measuredef/)
+and the [finite second-moment convention](https://journals.aps.org/prb/supplemental/10.1103/PhysRevB.107.L180302/supplements.pdf);
+the directional geometry conversion and symmetric-neighbor choice are explicit
+in this implementation.
+
 Generic microscopic F/R extraction is outside the committed ED development
 and release scope. This limits the current general numerical estimator
 commitment. Complete category F/R data and physically justified, model-specific

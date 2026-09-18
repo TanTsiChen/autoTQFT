@@ -17,6 +17,7 @@ integrations/dsh/packages/bundle/tests/codex-home-auth.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/composition.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/drift.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/fake-worker.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/operator-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
 integrations/dsh/vitest.config.ts,claim-scoped
@@ -152,6 +153,8 @@ prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
 prototype/autotqft/realization/observables.py,live-core
 prototype/autotqft/realization/observables_test.py,claim-scoped
+prototype/autotqft/realization/operator_program.py,live-core
+prototype/autotqft/realization/operator_program_test.py,claim-scoped
 prototype/autotqft/realization/partial_study_test.py,claim-scoped
 prototype/autotqft/realization/pauli_block_counts.py,live-core
 prototype/autotqft/realization/pauli_block_counts_test.py,claim-scoped

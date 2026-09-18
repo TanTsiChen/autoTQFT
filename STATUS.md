@@ -18,8 +18,15 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Local main receives published main `bb1a2582` (PR #43, #46, #48 and #49)
-over theory `d5360512`, preserving both histories. Frozen combined source
+Local main receives published main `ea5ced44` (PR #50, #44 and #51)
+over theory `fea9aaf0`, preserving both histories. The incoming changes add
+the isolated optional web operator and scoped theory issue corrections;
+frozen combined source `ffad9876` passes affected theory, actual retained-data,
+role/host and G0/G1 controls. The [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#isolated-operator-and-scoped-theory-receiving--2026-09-17)
+records the two optional-test skips. These changes do not restart R4,
+reinstate the retired S1 task path or accept the four pending theory outputs.
+The nine incoming task events are preserved through the canonical writer.
+The previous reception of `bb1a2582` (PR #43, #46, #48 and #49), frozen at
 `f2ef3ab4` passes complete public consumers, original method-result reads,
 native MPS/interfaces, keyless DSH and G0/G1;
 the [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#method-loop-and-two-repairs--2026-09-17)
@@ -31,9 +38,10 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After the current complete-consumer qualifications, source has
-**546 executable files /252,849 lines**: 171 live-core /67,552,
-374 claim-scoped /185,180 and one historical /117.
+After this incoming integration, the complete-consumer-qualified source has
+**549 executable files /254,113 lines**: 172 live-core /68,352,
+376 claim-scoped /185,644 and one historical /117. The incoming functionality
+adds three executable files and 1,264 lines; this is not P1-R contraction.
 The complete request/bundle/receipt qualification now shares its repeated
 fixture setup: 1,012 lines become 793, with all 309 real interface calls and
 116 named refusals preserved. Affected coverage/empty-domain consumers and
@@ -105,7 +113,7 @@ are retired after consumer review, complete original-result/theorem-archive
 reads and G0/G1. Their 5,632,792 bytes remain recoverable from Git. This removes
 non-executable clutter only; the executable census above is unchanged. See the
 [declaration review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retired-atlas-source-declarations--2026-09-17).
-All 32 open ledger tasks remain visible.
+All 33 open ledger tasks remain visible, including the incoming operator task.
 
 ### Executable scientific chain and language boundary
 

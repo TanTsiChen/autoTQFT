@@ -276,3 +276,47 @@ whole attempt/batch/result responsibility as the next P1-R target. The useful
 independent Lean pruning kernels, matrix equivalence and historical result
 interpretation are not dead code merely because they are claim-scoped.
 Whole P1-A/P1-R and separate downstream acceptance remain open.
+
+## Isolated operator and scoped theory receiving — 2026-09-17
+
+Published main `ea5ced44` (PR #50, #44 and #51) is received over theory
+`fea9aaf0`, preserving both histories. Frozen combined source `ffad9876`
+retains current completion/verification owners, retired S1 transport and
+truthful checkout observations. The optional operator remains separate from
+category tools and mounted skills; it is not a scientific authority or a
+prerequisite for autonomous research. Conflict resolution removes its stale
+reference to the retired `s1Task` field. Both existing checkout-observation
+and incoming operator-isolation regressions remain.
+
+The actual whole-ring recovery, complete isomorphism-fibre and strategy
+registry controls pass. All 146 selected Python role tests pass except one
+optional MPS-environment test skipped by that interpreter. Seven original
+method-development/reuse outputs produce actual lattice tasks with the same
+complete category exports as the receiving owner's earlier record; all 393
+source files remain unchanged. Processes, constructors and inference are not
+launched by this actual-data read. Sixteen original bounded projections
+remain byte-equal, including the closed ten-ring R4 join; all 266 low-rank and
+15,974 R4 files remain unchanged. That complete historical read takes
+25.06 seconds, peak RSS 170,278,912 bytes, zero swaps.
+
+The TypeScript build and all seven keyless host test files pass: 69 cases pass
+and one optional graphical-PDF case skips. Full G0/G1 passes in 327.80 seconds,
+peak RSS 2,760,720,384 bytes, zero swaps. The driver exits successfully with
+`COMPLETE_MAIN_RECEIVING_ALL_PASS`; all source matches the frozen candidate.
+Logs and comparison controls are retained at `WORK/theory-main-receiving-VLudGyYe`.
+Compute and its sole passive watcher are closed.
+
+The canonical task writer preserves the 2,759-event local prefix and replays
+all nine incoming events. The combined ledger has 235 tasks, 33 open, including
+the operator task. Census is 549 executable files /254,113 lines: live
+172/68,352, claim-scoped 376/185,644 and historical 1/117. The added functional
+scope increases size by three files /1,264 lines; it does not advance the
+physical P1-R ceiling. Self-review keeps whole execution/result ownership and
+real complete-category consumer costs as the coupled next work, not new
+operator development or a repeated exposed model experiment.
+
+The four separately pending S4, group/module, pagination and selected-product
+deliveries are not accepted by this integration. No new category, generic R4
+coverage, model advantage, publication or product activation is claimed.
+Original completed DBs and other-owner worktrees remain unchanged; no remote
+write occurred.

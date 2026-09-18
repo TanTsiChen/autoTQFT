@@ -352,8 +352,12 @@ class LatticeProgramTest(unittest.TestCase):
         self.write("source.md", source)
         self.write("model.json", '{"format":"not-lattice-v2"}')
         self.assertEqual(self.call("check", model="model.json")["status"], "definition_invalid")
-        bad = self.call("propose", model="model.json", source="source.md", assembly_notes=["Initial attempt."])
+        # A model that fills every advertised field sends empty optional arguments; an
+        # initial submission must not need a predecessor placeholder.
+        bad = self.call("propose", model="model.json", source="source.md", assembly_notes=["Initial attempt."],
+                        predecessor="", change_reason="")
         self.assertEqual(bad["status"], "definition_invalid")
+        self.assertEqual(bad["revision"], "r0001")
         response = self.call("respond", revision=bad["revision"], decision="revise",
                              reason="The input format was wrong; fix its physical definition.",
                              feedback_resources=["revisions/r0001/record.json"])
@@ -383,9 +387,13 @@ class LatticeProgramTest(unittest.TestCase):
         good_bytes = self.call("read", resource="revisions/r0002/model.json")["text"]
         self.assertEqual(good_bytes, EXAMPLE.read_text())
         feedback = ["inputs/blind.json", "inputs/aware.json"]
-        decision = self.call("respond", revision=good["revision"], decision="continue",
+        decision = self.call("respond", revision=good["revision"], decision="continue", stop_kind="pause",
                              reason="Retain both analyses and leave the phase unresolved.", feedback_resources=feedback)
         self.assertEqual([r["resource"] for r in decision["feedback"]], feedback)
+        # A stop qualifier on a non-stop decision is recorded as ignored, not refused.
+        self.assertEqual(decision["decision"], "continue")
+        self.assertNotIn("stop_kind", decision)
+        self.assertEqual(decision["ignored_inputs"], ["stop_kind"])
         self.worker.checkpoint()
         ledger = json.loads((self.root / "run/worker/ledger.json").read_text())
         self.assertEqual(ledger["candidates"], [])

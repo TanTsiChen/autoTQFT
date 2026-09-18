@@ -9,7 +9,7 @@
 export const AUTHORITY = 'untrusted_proposal_only_no_verdict_no_writer'
 
 /** Verb roles from `autotqft-program@v1`. */
-export type VerbRole = 'describe' | 'propose' | 'materialize' | 'validate' | 'knowledge' | 'propose_program' | 'author' | 'check' | 'plan' | 'execute' | 'analyze' | 'assess'
+export type VerbRole = 'describe' | 'propose' | 'materialize' | 'validate' | 'knowledge' | 'propose_program' | 'author' | 'check' | 'plan' | 'execute' | 'analyze' | 'assess' | 'dispatch'
 
 /** Firewall classes from `autotqft-program@v1`. */
 export type FirewallClass = 'source_blind' | 'target_blind' | 'target_aware' | 'prepared_context' | 'literature_informed' | 'external_rows' | 'none'
@@ -29,7 +29,7 @@ export interface WorkerVerb {
 export interface WorkerProgram {
   readonly name: string
   readonly version: string
-  readonly coordinate: 'category' | 'symmetry' | 'lattice' | 'numerical' | 'comparison' | 'check' | 'symbolic'
+  readonly coordinate: 'category' | 'symmetry' | 'lattice' | 'numerical' | 'comparison' | 'check' | 'symbolic' | 'operator'
   readonly firewall_class: 'source_blind' | 'target_blind' | 'target_aware' | 'literature_informed' | 'prepared_context'
   readonly constructor_state: 'exists' | 'proposal_only'
   readonly heavy: boolean

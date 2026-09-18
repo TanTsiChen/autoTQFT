@@ -953,6 +953,13 @@ The public program bindings share mathematical owners:
 | `free-exploration` | Union of supported constructors; new program suggestions remain quarantined |
 | `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
 
+The optional web `operator` is a separate human operations role, not part of
+category exploration. It inventories run roots, prepares tasks with existing
+writers and requests approval-panel dispatch to a separate role session.
+It has no scientific verification, interpretation or admission authority and
+does not own numerical solver lifetime. The category tool union and mounted
+skills exclude it; autonomous research does not require its approval path.
+
 The named `symmetry` program is a binding to existing finite-symmetry verbs,
 not a second constructor or solver. Its public worker and actual DSH-host
 scripted composition are qualified. General root-data/global-form sketches and

@@ -65,6 +65,9 @@ interface Args {
   numericalContext: string
   comparisonTask: string
   checkTask: string
+  operatorRoots: string
+  operatorBriefs: string
+  operatorPolicies: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -79,6 +82,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
     slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
+    operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '', operatorPolicies: env.AUTOTQFT_OPERATOR_POLICIES ?? '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -108,6 +112,9 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--numerical-context') out.numericalContext = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
     else if (a === '--check-task') out.checkTask = next()
+    else if (a === '--operator-roots') out.operatorRoots = next()
+    else if (a === '--operator-briefs') out.operatorBriefs = next()
+    else if (a === '--operator-policies') out.operatorPolicies = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -189,16 +196,16 @@ function installProfile(dsh: string, profile: string, packages: string[], env: N
   return profileDir
 }
 
-function copySkills(checkout: string, dshHome: string, program: string): void {
+export function copySkills(checkout: string, dshHome: string, program: string): void {
   // Program skills live in the repository's .agents/skills; the scratch
   // workspace cannot see them. Copy only the selected role; category free
-  // exploration retains its category skills and never gains lattice context.
+  // exploration retains its category skills, not realization or operator instructions.
   const skillsSource = resolve(checkout, '.agents', 'skills')
   const skillsTarget = join(dshHome, 'skills')
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
     const selected = program === 'free-exploration'
-      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check'].includes(entry.name)
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check', 'program-operator'].includes(entry.name)
       : entry.name === `program-${program}`
     if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }
@@ -210,6 +217,12 @@ function main(): number {
   const numerical = args.program === 'numerical-study'
   const comparison = args.program === 'target-comparison'
   const checking = args.program === 'proposal-check'
+  const operating = args.program === 'operator'
+  if (operating && (args.mode !== 'web' || args.operatorRoots === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '' || args.retainedRoots !== '')) {
+    console.error('operator needs --mode web and --operator-roots (or AUTOTQFT_OPERATOR_ROOTS); task text, category slots, allocation and retained roots do not apply'); return 2
+  }
+  // An inherited AUTOTQFT_OPERATOR_ROOTS is ignored by other roles; an explicit flag is a mistake.
+  if (!operating && args.operatorRoots !== '' && process.env.AUTOTQFT_OPERATOR_ROOTS !== args.operatorRoots) { console.error('--operator-roots is only for --program operator'); return 2 }
   const separateRole = lattice || numerical || comparison || checking
   if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
@@ -256,7 +269,8 @@ function main(): number {
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = operating ? 'autotqft-operator' : checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const preset = operating ? 'autotqft-operator' : 'autotqft'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
     AUTOTQFT_PROGRAM: args.program, AUTOTQFT_DSH_ROUTE: args.route, AUTOTQFT_DSH_MODEL: args.model, AUTOTQFT_DSH_EFFORT: args.effort,
@@ -278,6 +292,18 @@ function main(): number {
   else delete env.AUTOTQFT_CHECK_TASK
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
   else delete env.AUTOTQFT_COMPARISON_TASK
+  // The operator scans colon-separated absolute roots and optional catalogues;
+  // the worker confines every model-supplied path to these roots.
+  if (operating) {
+    env.AUTOTQFT_OPERATOR_ROOTS = args.operatorRoots.split(':').filter(r => r !== '').map(r => resolve(r)).join(':')
+    // Dispatched roles inherit this launch's model selection and, when one is
+    // mounted, its --patch overlay (a keyless scripted route needs it too).
+    if (dshPatch !== '') env.AUTOTQFT_DSH_PATCH = dshPatch; else delete env.AUTOTQFT_DSH_PATCH
+    if (args.operatorBriefs !== '') env.AUTOTQFT_OPERATOR_BRIEFS = resolve(args.operatorBriefs); else delete env.AUTOTQFT_OPERATOR_BRIEFS
+    if (args.operatorPolicies !== '') env.AUTOTQFT_OPERATOR_POLICIES = resolve(args.operatorPolicies); else delete env.AUTOTQFT_OPERATOR_POLICIES
+  } else {
+    delete env.AUTOTQFT_OPERATOR_ROOTS; delete env.AUTOTQFT_OPERATOR_BRIEFS; delete env.AUTOTQFT_OPERATOR_POLICIES
+  }
   if (slots !== '') env.AUTOTQFT_SLOTS = slots
   else delete env.AUTOTQFT_SLOTS
   if (args.allocation !== '') env.AUTOTQFT_ALLOCATION = resolve(args.allocation)
@@ -305,7 +331,7 @@ function main(): number {
     // The agent preset the browser sessions compose from: tools are the
     // process-wide autotqft_* registrations plus skills and todo; no shell,
     // filesystem, web, or delegation rows exist in it.
-    cpSync(resolve(integration, 'profiles', 'agent-presets', 'autotqft'), join(dshHome, '.agent-presets', 'autotqft'), { recursive: true })
+    cpSync(resolve(integration, 'profiles', 'agent-presets', preset), join(dshHome, '.agent-presets', preset), { recursive: true })
   }
   const providers = routes(args.route, args.model, args.effort, args.transport, args.inputModalities)
   if (!(args.route in providers)) {
@@ -317,7 +343,7 @@ function main(): number {
     ...Object.keys(providers).length === 0 ? {} : { 'llm-pi-ai': { providers } },
     'agent-default-model': { provider: args.route, model: args.model, ...args.effort === '' ? {} : { reasoningEffort: args.effort } },
   }
-  if (args.mode === 'web') settings['agent-presets'] = { default: 'autotqft' }
+  if (args.mode === 'web') settings['agent-presets'] = { default: preset }
   writeFileSync(join(dshHome, 'settings.yaml'), toYaml(settings))
   writeFileSync(join(runRoot, 'launch.json'), JSON.stringify({
     mode: args.mode, profile, program: args.program, route: args.route, model: args.model, reasoning_effort: args.effort === '' ? null : args.effort,
@@ -329,6 +355,9 @@ function main(): number {
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
     numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
+    operator_roots: operating ? env.AUTOTQFT_OPERATOR_ROOTS!.split(':') : null,
+    operator_briefs: operating && args.operatorBriefs !== '' ? resolve(args.operatorBriefs) : null,
+    operator_policies: operating && args.operatorPolicies !== '' ? resolve(args.operatorPolicies) : null,
   }, null, 1) + '\n')
   const overlay = [
     ...args.route === 'openai-codex' ? ['--patch', resolve(integration, 'profiles', 'codex-home-auth.cordis.patch.yml')] : [],

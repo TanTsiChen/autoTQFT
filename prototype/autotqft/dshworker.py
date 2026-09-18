@@ -58,11 +58,12 @@ def _git(*args):
 
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
-                 numerical_execution=None, check_task=None, numerical_context=None):
+                 numerical_execution=None, check_task=None, numerical_context=None,
+                 operator_roots=None, operator_briefs=None, operator_policies=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
-        # Realization roles are never included in the category exploration union.
-        if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check"}:
+        # Realization roles and the operator are never included in the category exploration union.
+        if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check", "operator"}:
             entry = PROGRAMS.Program(_REPO / "integrations/dsh/programs" / program)
             self.registry = {program: entry}
         else:
@@ -88,6 +89,12 @@ class Worker:
             from autotqft.realization.comparison_program import Session
             self.comparison_session = Session(self.run_root, comparison_task)
             self.ledger["target_comparison"] = self.comparison_session.ledger
+        if program == "operator":
+            from autotqft.realization.operator_program import Session
+            roots = [entry for entry in (operator_roots or "").split(":") if entry]
+            self.operator_session = Session(self.run_root, roots, briefs=operator_briefs or None,
+                                            policies=operator_policies or None)
+            self.ledger["operator"] = self.operator_session.ledger
 
     def _served(self):
         if self.program == FREE_EXPLORATION:
@@ -237,7 +244,10 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_COMPARISON_TASK"),
                     os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"),
                     os.environ.get("AUTOTQFT_CHECK_TASK"),
-                    os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"))
+                    os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"),
+                    os.environ.get("AUTOTQFT_OPERATOR_ROOTS"),
+                    os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
+                    os.environ.get("AUTOTQFT_OPERATOR_POLICIES"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

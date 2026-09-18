@@ -4725,3 +4725,66 @@ small owner cuts are not an adequate substitute for the next whole-consumer
 review. P1-A usefulness, five receiving-owner acceptances, broader enumeration
 and external coverage remain open. No new model/R4 job, original-data rewrite,
 new current-code lock or remote operation is introduced.
+
+## External batch intake and fixed-field experiment — 2026-09-18
+
+The external batch driver previously extracted `results` without checking the
+worker envelope. A synthetic run through the actual partition/harvest/merge
+driver reproduced acceptance of a wrong-schema envelope. Existing assigned-input
+checks already rejected foreign keys; no false category or external-source error
+is inferred from this protocol defect.
+
+The driver now uses the existing complete verdict validator at worker intake.
+Missing or interrupted JSON remains unfinished work. Returned rows are checked
+once; only locally generated operational outcomes need validation at final
+assembly. No new schema, validity cache or current-code lock is introduced.
+Tests retain abnormal-exit versus timeout, foreign-result, fresh-output and
+scratch protections, and cover malformed chunk and singleton envelopes,
+interrupted writes and exactly-once successful-row validation.
+
+Baseline `525b9e54` and final frozen `2f01884d` use all five original A1 levels
+1–4 and SO(5)₂ inputs through the actual native batch classifier, respectively
+with one and two workers. All five remain `MTC_pseudounitary`, with exact
+denominator and no operational residual. Every result field except elapsed
+time agrees, including exact invariants and legacy floating display values:
+**4,004 comparison bytes**, with **65 original files unchanged**. Whole-process
+times are **10.16 -> 10.91 s**, peak RSS
+**929,316,864 -> 939,819,008 bytes**; this is not a speedup result.
+
+`WORK/theory-external-batch-envelope-znFAn2xl` retains the sources and logs.
+Initial intake fix `8649be02` passes the complete comparison, resource and
+recognition controls and G0/G1 (**309.99 s**, RSS **2,732,425,216 bytes**).
+Final `2f01884d` removes repeated final-row validation and adds validation-count
+controls; its complete native comparison, affected controls and all three
+structural checks pass. The unaffected full gate is not relabelled as a run on
+that final revision. Logs end `COMPLETE_EXTERNAL_ENVELOPE_ALL_PASS` and
+`COMPLETE_FINAL_ENVELOPE_ALL_PASS`; source files match the final frozen copy.
+All measured stages have zero swaps; compute and passive watchers close.
+
+The first external comparator incorrectly tried to encode legacy float display
+fields with the exact-value codec after the baseline calculation had completed.
+The harness was corrected to compare ordinary JSON without dropping those
+fields, then reread the complete baseline instead of recomputing it. Its failure
+log remains; this was not a failed mathematical proof.
+
+A separate complete SO(5)₂ coefficient-field experiment at `525b9e54`, retained
+in `WORK/theory-so5-field-FWmFnWXH`, compares the current exact field with an
+explicit degree-16 Q(zeta_40) power basis. Every generator is embedded exactly.
+The complete **58 N /725 F /47 R** output and wrong-R/missing-F outcomes agree;
+all **35 original files** remain unchanged. Positive verification takes
+**1.3445 -> 1.7570 s**; all three cases take **3.04 -> 3.53 s**, with about
+106 MB peak RSS and zero swaps. The log ends `COMPLETE_SO5_FIELD_ALL_PASS`.
+The candidate is slower and is **not adopted**; no field selector or verifier
+kernel change is made. Older profiling times are not used as today's baseline.
+
+Self-review: this correctness fix adds **35 executable lines /zero files**,
+leaving **540 /252,621**. It does not advance physical P1-R contraction. The
+handoff agreement now links to the single current status owner rather than
+duplicating stale publication and acceptance chronology; no pending delivery
+is treated as accepted. A whole-repository source count also finds **337
+non-test files /162,609 lines** and **203 test files /89,977 lines** at the
+baseline (filename-based grouping, not retirement authority): removing tests
+alone cannot meet the 120,000-line goal. Further work must remove superseded
+responsibilities without deleting unique mathematics or other owners' active
+work. Full P1-A usefulness, physical P1-R, five receiving acceptances and the
+broader enumeration/external obligations remain open.

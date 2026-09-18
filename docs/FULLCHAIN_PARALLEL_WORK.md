@@ -166,130 +166,24 @@ milestones above.
 
 ### Theory category-input handoffs
 
-Full-chain acceptance `e7b62804` covers two selected deliveries: optional
-double-braiding information and the fixed untwisted S3-double public entry
-with its complete category output. The receiving owner confirms both are
-included in PR #40, now merged into remote main at `9d568e8f`. Consumer
-acceptance and that code publication do not constitute a theory/product release.
-The current acceptance boundary is also recorded in [status](../STATUS.md).
+The [category-to-lattice delivery status](../STATUS.md#category-to-lattice-delivery)
+owns current receiving commits, pending increments and publication state.
+This agreement does not maintain a second handoff chronology. Detailed checks
+remain in the linked delivery and receiving reports.
 
-Construction-group/representation-module delivery `8b36b31c` is separately
-accepted at full-chain commit `78dc9353`. It records exact dihedral and
-S3-double group/module data in the original construction artifact and exposes
-it through the same category input. Its implementation/control delta is
-`completion/representations.py`, `search/representation.py`,
-`realization/category_input.py` and its test under `prototype/autotqft/`, plus
-`prototype/fusion_realization_test.py`. The
-[input design](design/category-proposal-input.md#additional-construction-inputs-and-scoped-relations)
-states the representation recipes and strict role boundaries. All five whole
-public paths preserve the original SPEC/primary/SP2 bytes and reach the actual
-lattice task/worker; historical exports remain unchanged. The metadata's
-check is a recorded-byte binding, not independent group/representation
-verification, a fusion-space metric or a physical symmetry action. Earlier
-S3-double support did not accept these later group/module data. The separate
-receiving report at `78dc9353`,
-`docs/reports/representation-construction-input-receiving-2026-09-15.md` in the
-full-chain checkout, records all 130 original files /150,212,818 bytes unchanged,
-five actual lattice reads/submissions and no reconstruction or subprocess.
-All three selected handoffs have accepting commits and are included in remote
-main through PR #40. Their transport alone does not establish improved lattice
-research; the later actual inquiry retains its own scoped evidence in status.
-Completed reads need no new algebra. No other owner's active worktree is edited.
+Each increment requires its own receiving record: an accepted complete category
+entry does not implicitly accept later construction data, gauge normalization,
+subcategory propagation, navigation changes or product construction. Sender-side
+mechanical lattice reads qualify transport, not receiving-owner acceptance or
+scientific construction usefulness.
 
-The subsequent theory delivery `461230b2` adds optional complete scalar
-`fusion_basis` data to fresh representation construction records: every
-original injection, module Gram and inverse-norm coordinate-metric candidate.
-The [delivery report](reports/theory-representation-basis-delivery-2026-09-15.md)
-records complete constructor/native-isometry and actual lattice-reader tests,
-with original categories and historical exports unchanged. Full-chain accepts
-this addition separately at `fa732519` on
-`research/lattice-construction-followthrough`; `78dc9353` covers only the older
-group/module delivery. This local acceptance is not yet published to main.
-The coordination question is resolved; the receiving evidence is summarized
-in [status](../STATUS.md). Receiving preserves absence on old records and the
-supplied witness's candidate status. It does not replace an identity-metric
-physical profile, qualify ribbon/physical actions or establish construction
-usefulness.
-
-Theory delivery `19ef4289` additionally makes fresh full-subcategory search carry the parent's supplied
-group/module and optional fusion-basis data into the selected original-gauge
-child. The same delivery report records complete parent/channel checks,
-unchanged child N/F/R and identity, independent metric checks and actual
-lattice worker receiving. No absent old field is backfilled. This propagation
-increment is accepted locally by full-chain at `b0e3035e`; `fa732519` accepts
-the earlier parent construction data. Publication remains separate.
-The retained group remains construction provenance rather
-than an identification of the child's whole representation category.
-
-Theory delivery `078a9226` separately unifies retained-result reading:
-`inspect_retained_result(root)` now validates the entire recorded proof/identity
-itself; `reopen` remains the summary view and an old summary is only an optional
-comparison. Existing category-input and pointed-example consumers use one read.
-The [qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-retained-result-read-for-search-and-category-consumers)
-preserves all 12 original complete exports and actual lattice consumers,
-including the newer fusion-basis data, and 156 original files. Full-chain
-also accepts this single-read change locally at `b0e3035e`, with actual
-task/worker reads and 65 unchanged original files. That acceptance does not
-cover the newer normalized D(S3) fusion basis or the S4 public entry.
-
-The normalized D(S3) increment `f0538dbb` has its own local full-chain
-acceptance at `5541bf70`. The receiver's committed
-`docs/reports/s3-normalized-fusion-receiving-2026-09-16.md` records complete
-category-to-lattice consumers, 108 affected controls, ordinary G0/G1 and
-14 original roots /182 unchanged files. Whole presentations and identities
-match the sender; each public validation constructs once. The existing
-positive-cup interpreter applies to normalized D(S3), while Rep(D3) remains
-inapplicable. This accepts the fresh basis and actual consumer connection,
-not S4, new physical symmetry, microscopic usefulness or publication.
-
-The shared navigation correction is delivered at `4f2aa553`:
-`realization.resource_read.text_page` reuses one immutable text/digest view,
-while each request still checks role access and validates JSON selections.
-All 6,506 D(S3) pages agree; the measured complete proposal-through-lattice-read
-path improves from 103.838 to 42.653 seconds. There is no parsed-proof or
-verdict cache and no additional blind-history access. Full-chain's separate
-acceptance of this shared-consumer change remains pending, as recorded in
-[status](../STATUS.md).
-
-The subsequent parent fusion-basis delivery `461230b2` is accepted locally at
-`fa732519`. Full-chain now separately receives original-gauge child propagation
-`19ef4289` and its public-reader dependencies `078a9226`/`f075c551` at
-`b0e3035e` through the
-[child receiving](reports/subcategory-construction-receiving-2026-09-16.md).
-Actual public selection and lattice-worker reads preserve both original child
-inputs, complete supplied channels and missing historical metadata. This is
-consumer integration, not a new physical interpretation or a demonstration of
-lattice construction usefulness. Other theory refactoring remains with its owner.
-
-The existing fixed untwisted `Rep(D(S3))` is now also connected to public
-finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
-`theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results
-(116 N /2,623 F /101 R each), one identity, ordinary verification, independent
-C6 and two actual lattice receiving controls. The conditional double-braiding
-center consists only of the unit. This introduces no ribbon, physical group
-action, microscopic realization or novelty claim; its lattice workers are
-mechanical interface controls. The public entry/output and their transfer to
-the lattice proposer are accepted at `e7b62804`; the newer module enrichment
-above is separate.
-
-Theory delivery `279f1759`, subsequently rechecked through `cc01fbcd`, adds
-optional `scalar_braiding` / `double_braiding` information to the existing
-category input. The [input contract](design/category-proposal-input.md) and
-[complete fixed-N/F experiment](reports/bounded-structural-selection-2026-09-13.md#fixed-fusion-and-contrasting-braiding)
-specify its exact scope and evidence. Its five implementation/control files
-are `backends/algebraic_products.py`, `search/scalar_subcategory.py`,
-`search/stacked_scalar_test.py`, `realization/category_input.py` and
-`realization/category_input_test.py`, all under `prototype/autotqft/`.
-
-All four actual complete category exports, lattice tasks and worker proposals
-pass local receiving and original-data reopening without executing a model,
-constructor or native backend. Unsupported products leave the whole optional
-diagnostic uncomputed; old inputs may omit it. This is neither partial category
-data nor a physical symmetry, ribbon, modular or TQFT qualification. This
-optional diagnostic is now accepted at `e7b62804`; unavailable arithmetic still
-does not block category input. Receiving that view does not accept the later
-construction-group/module record. No receiving branch, remote ref or completed
-data is changed by this coordination update.
+Completed readers preserve original N/F or N/F/R and evidence, supplied gauge
+and exact values, and absence of optional historical metadata. They do not
+construct missing data. Group/modules, splitting bases and coordinate-metric
+candidates retain their declared status; they do not establish physical symmetry
+actions or the identity-metric physical profile. Unavailable optional scalar
+double-braiding arithmetic does not block an otherwise complete category input.
+Physical interpretation and microscopic usefulness require their separate checks.
 
 Numerical methods owns producer-side scientific and public-interface tests;
 full-chain owns receiving from planning through collection, analysis and

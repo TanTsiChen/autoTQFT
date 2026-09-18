@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **540 executable files /252,586 lines**:
-173 live-core /68,929, 366 claim-scoped /183,540 and one historical /117.
+The qualified source has **540 executable files /252,621 lines**:
+173 live-core /68,929, 366 claim-scoped /183,575 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 33 open ledger tasks remain visible. The
@@ -72,6 +72,12 @@ ownership includes:
 - Progress/failure controls at their actual independent-C7 and matrix-artifact
   owners, without losing mathematical assertions.
   [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#progress-controls-at-their-scientific-test-owners--2026-09-18).
+
+External batch classification checks each complete worker envelope once before
+merging its assigned results. Malformed envelopes cannot be reminted as valid
+batch output; interrupted writes remain unfinished work. The complete five-input
+A1/SO(5)₂ comparison passes, without a speedup claim or a completed-data change.
+[Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#external-batch-intake-and-fixed-field-experiment--2026-09-18).
 
 ### Measured scientific-consumer costs
 

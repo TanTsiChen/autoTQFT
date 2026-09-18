@@ -58,13 +58,15 @@ def _launch(cdir, out, julia, project):
 
 
 def _partial_results(vpath):
-    """A chunk's verdicts file is valid verdicts@v1 after every completed spec; absent -> {}."""
+    """Check each returned envelope; an absent or interrupted JSON write is empty."""
     if not os.path.exists(vpath):
         return {}
     try:
-        return json.load(open(vpath))["results"]
-    except (ValueError, KeyError):
+        with open(vpath) as handle:
+            document = json.load(handle)
+    except ValueError:
         return {}
+    return db_schema.validate_verdicts(document)["results"]
 
 
 def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
@@ -193,8 +195,13 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     missing = [f for f in specs if f not in results]
     if missing:
         raise SystemExit("COVERAGE HOLE: %d spec(s) have no verdict: %s ..." % (len(missing), missing[:5]))
+    # Returned rows were checked at their worker boundary. Only the locally
+    # generated operational rows still need the same complete value check.
+    operational = manifest["spec_timeouts"] + manifest["spec_failures"]
+    if operational:
+        db_schema.validate_verdicts({"schema": "verdicts@v1",
+                                    "results": {f: results[f] for f in operational}})
     doc = {"schema": "verdicts@v1", "results": results}
-    db_schema.validate_verdicts(doc)
     json.dump(doc, open(out_json, "w"))
     manifest["all_specs_accounted"] = True
     manifest["operational_residual_count"] = (

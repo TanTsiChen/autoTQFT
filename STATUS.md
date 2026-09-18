@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **533 executable files /245,268 lines**:
-173 live-core /68,940, 359 claim-scoped /176,211 and one historical /117.
+The current source has **533 executable files /244,165 lines**:
+173 live-core /68,940, 359 claim-scoped /175,108 and one historical /117.
 The latest retirement and diagnostic repair pass focused checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -56,16 +56,23 @@ exact F-parent causality and independent mathematics remain; completed results
 do not acquire current-code locks. Scalar retention uses one original completion
 batch: the v2 projection, replay receipt, bridge and selection-qualification
 layers are removed. Old experimental bridge archives use qualified pre-cut
-source `e687a31e`, without rewriting their data. The following bounded-cohort
-cut replaces separate whole-cohort and rank-four recovery protocols with
+source `e687a31e`, without rewriting their data. Separate whole-cohort and
+rank-four recovery protocols share
 `search.bounded_scalar`: one input plan, one complete marker per ring and one
 final result. It retains shared proposer/verifier processes, all normal returns,
-fresh verification of recovered rings and atomic occurrence-SP2. Complete real
-low-rank output agrees over **173,949 scientific bytes /nine positive N/F/R
-occurrences**; actual archived-ring recovery and final-source read-only checks
-pass. This latest cut removes **2,536 executable lines /two files**, plus four
-exclusive result schemas. It does not meet whole P1-R or establish a solver
-speedup. [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18).
+fresh verification of recovered rings and atomic occurrence-SP2.
+[Bounded-chain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18).
+`search.scalar_attempt` now retains a small prelaunch request and one complete
+batch instead of separate intent/batch/terminal archive graphs. Original
+parents, every proposal/origin, full verification and conservative recovery
+remain. Complete real low-rank output agrees over **184,874 scientific bytes**,
+including five N/F and nine N/F/R occurrences. Retained output drops from
+**242 files /2,743,163 bytes to 102 files /965,496 bytes**; matched fresh runs
+take 42.684/41.460 seconds, not evidence of a general solver speedup.
+The cut removes **1,103 executable lines /zero files**, plus two exclusive
+schemas. Old attempt experiments use the qualified `ad96207a` reader, without
+rewriting their completed data. This does not meet whole P1-R.
+[Attempt-chain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-prelaunch-request-and-one-complete-attempt-batch--2026-09-18).
 Current qualified ownership includes:
 
 - One independent C6 F/R kernel for standalone and parent-bound batch replay,

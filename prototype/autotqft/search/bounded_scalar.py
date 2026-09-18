@@ -31,7 +31,7 @@ from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 from autotqft.backends import exact_runtime as RUNTIME
 import category_l0_release as L0_CANON
 import db_schema as DBS
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 import solver_verifier_causal_survivor_identity as SURVIVOR
 
 REPO = os.fspath(Path(__file__).resolve().parents[3])
@@ -135,7 +135,7 @@ def _canonical_bytes(value: Any) -> bytes:
 def _expected_archive_binding(summary, row):
     return {
         "attempt_id": summary["attempt_id"],
-        "terminal": _copy_exact(summary["terminal_reference"]),
+        "attempt_record": _copy_exact(summary["attempt_record_reference"]),
         "proposal_bundle": _copy_exact(summary["proposal_bundle"]),
         "presentation": _copy_exact(row["proposal_reference"]),
         "receipt": RECEIPT.document_reference(row["receipt"], primary_only=False),
@@ -539,7 +539,7 @@ class BoundedCohort:
                 ordinal = recorded_run["fusion_request_ordinal"]
                 stored = recorded_run["fusion_attempt"]
                 fusion = ATTEMPT.load_completed_attempt(
-                    base_directory, stored["attempt_id"], stored["terminal_manifest_id"])
+                    base_directory, stored["attempt_id"], stored["batch_manifest_id"])
             fusion_verifications = tuple(fusion.verify_many(
                 environment=environment, verifier_session=verifier))
             _fusion_raws, fusion_summary = ATTEMPT.summarize_verified_attempt(
@@ -568,7 +568,7 @@ class BoundedCohort:
                     stored = recorded_run["braiding_attempts"][len(braiding_attempts)]
                     request_ordinal = stored["request_ordinal"]
                     braided = ATTEMPT.load_completed_attempt(base_directory,
-                        stored["attempt"]["attempt_id"], stored["attempt"]["terminal_manifest_id"])
+                        stored["attempt"]["attempt_id"], stored["attempt"]["batch_manifest_id"])
                 braided_verifications = tuple(braided.verify_many(
                     parent_verification=parent, environment=environment,
                     verifier_session=verifier))
@@ -610,7 +610,7 @@ class BoundedCohort:
             if recorded_run is not None and run != recorded_run:
                 raise BoundedCohortRejected("fresh verifier replay changed the exact ring run")
             return run, live_survivors
-        except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+        except ATTEMPT.ScalarAttemptNonterminal as exc:
             raise BoundedCohortUnavailable("F/R producer did not complete a normal-return archive") from exc
         except (AttributeError, KeyError, IndexError, TypeError) as exc:
             raise BoundedCohortRejected("bounded ring F/R verification accounting is malformed") from exc
@@ -647,10 +647,11 @@ class BoundedCohort:
                 if key in presentations and presentations[key] != raw:
                     raise ValueError("one proposal identity names different bytes")
                 presentations[key] = raw
-            body = state["intent"]["body"]
-            if (body["invocation_ordinal"] != ordinal or
+            record = state["record"]
+            body = record["body"]["request"]["body"]
+            if (record["body"]["invocation_ordinal"] != ordinal or
                     body["source_mode"] != "source_blind_discovery" or
-                    body["producer_session_binding"] != session_binding or
+                    ATTEMPT.session_reference(record) != session_binding or
                     body["operational_controls"] != COMPLETION.default_operational_controls() or
                     body["input_artifacts"] != inputs):
                 raise ValueError("reopened attempt changed its complete cohort request")
@@ -1121,7 +1122,7 @@ def _resume_bindings(repo, environment):
     # proposer and verifier component closures. No repository commit or tests,
     # unrelated documentation, branch name or clean-tree condition is involved.
     relatives = (_MODULE_RELATIVE, "prototype/category_l0_release.py",
-        "prototype/solver_verifier_causal_category_attempt.py",
+        "prototype/autotqft/search/scalar_attempt.py",
         "prototype/autotqft/completion/contract.py",
         "prototype/autotqft/evidence/scalar_batch.py",
         "prototype/closed_artifact_closure.py")

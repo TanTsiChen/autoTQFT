@@ -149,7 +149,7 @@ def controls():
 
 def native_controls():
     """Real ordinary and complete-domain F/R returns through the new archive."""
-    from solver_verifier_causal_category_attempt_test import rank_one_n
+    from autotqft.search.scalar_attempt_test import rank_one_n
     for full_domain in (False, True):
         parent = rank_one_n("retained-native-parent")
         raw = CI.canonical_bytes(parent)

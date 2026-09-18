@@ -971,7 +971,11 @@ selected producer/control sources and runtime, then freshly verifies them.
 Incomplete rings are recomputed; partial algebra and verifier state are not
 resumed. New rings share one proposer/verifier process pair. The cohort-v1 and
 rank-four-resume-v2 protocols are retired; their producing revisions remain in
-Git, and their completed outputs are not rewritten for this command.
+Git, and their completed outputs are not rewritten for this command. The older
+intent/batch/terminal attempt protocol likewise uses its qualified pre-cut
+reader at `ad96207a`. Current attempts retain `request.json` and one original
+complete batch; no separate terminal graph is needed. Do not feed old protocol
+outputs to the new unfinished-run recovery path or rewrite them to fit it.
 
 ## DeepSeek Harness surface
 

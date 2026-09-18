@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import changed_kernel_evidence
@@ -377,7 +377,7 @@ def main():
         assert causal_r_attempt.proposal_ids == ()
         causal_r_state = ATTEMPT._open_completed_attempt_state(
             causal_directory, causal_r_attempt.attempt_id,
-            causal_r_attempt.terminal_manifest_id)
+            causal_r_attempt.batch_manifest_id)
         causal_r_bundle = causal_r_state["batch_state"]["batch"].bundle
         assert causal_r_bundle["body"]["proposals"] == []
         assert causal_r_bundle["body"]["certificate_candidates"] == []

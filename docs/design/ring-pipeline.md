@@ -224,7 +224,7 @@ Claim-scoped category-coordinate code includes:
 - `prototype/autotqft/completion/scalar.py`: N-only F queries and parent-bound R completion
 - `prototype/autotqft/verification/local_batch.py`: ordinary and dependent verification
 - `prototype/autotqft/identity/scalar_quotient.py`: covered-family quotient proposals and checks
-- `prototype/solver_verifier_causal_category_attempt.py`
+- `prototype/autotqft/search/scalar_attempt.py`: prelaunch request, complete batch and exact parent handoff
 - `prototype/autotqft/search/bounded_scalar.py`: complete cohorts and whole-ring recovery
 - `prototype/jl/scientific_scalar_category_proposal_driver.jl`
 - `prototype/jl/src/Enumerate.jl`
@@ -238,7 +238,11 @@ The mixed proposal/verification/quotient adapter is retired. Direct callers use
 `empty_domain`, and `propose_scalar_braiding` with explicit `full_domain`.
 All returned rows are materialized; the flags select the request's quantifier,
 not a hidden candidate cap. Causal consumers use the same prepared request and
-complete-return assembler, while original archives use recorded bytes.
+complete-return assembler. A small durable request record binds the invocation
+and original F parent; the existing complete batch is the only return root.
+Recorded reads check original bytes without a current-source lock. Obsolete
+three-archive attempt experiments use their producing revision, not a second
+current compatibility reader.
 These generic capabilities remain claim-scoped; their package location alone
 does not broaden the supported live search or confer mathematical authority.
 

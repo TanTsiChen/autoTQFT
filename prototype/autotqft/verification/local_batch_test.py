@@ -361,7 +361,7 @@ def check_python():
         assert all(observed[0].artifact_bytes(key) == verified[0].artifact_bytes(key)
                    for key in verified[0].artifact_ids)
         # A route name does not replace complete N/F versus N/F/R typing.
-        import solver_verifier_causal_category_attempt as ATTEMPT
+        from autotqft.search import scalar_attempt as ATTEMPT
         nfr_primary = OBJECT.execute_closed_presentation(*positive,
             "braided_fusion_category", environment={}, scalar_only=True)
         wrongly_typed = dict(role="fusion", proposal_ids=[positive[0]["artifact_id"]],

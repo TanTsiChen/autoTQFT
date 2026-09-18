@@ -17,7 +17,7 @@ from autotqft.identity import complete_scalar as SCALAR
 from autotqft.verification import local_batch as VERIFIER, closed_object as OBJECT
 from autotqft.completion import quantum_group as A1
 import causal_discovery_positive_test as FIXTURE
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.completion import scalar as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 from autotqft.evidence import reference as REFERENCE
@@ -204,7 +204,7 @@ def check_archive_batch():
             # A bad last occurrence must fail before any identity computation.
             with patch.object(SCALAR, "compute_complete_scalar_braided_identity_batch",
                               side_effect=AssertionError("partial occurrence batch computed")):
-                for change in ({'_terminal_raw': b'{}'}, {'_selection_raw': b'{}'},
+                for change in ({'_record_raw': b'{}'}, {'_selection_raw': b'{}'},
                                {'_route': 'unsupported'}, {'proposal_id': children[1].proposal_id},
                                {'execution': children[1].execution}):
                     bad = [*occurrences[:-1], dict(occurrences[-1],
@@ -214,7 +214,7 @@ def check_archive_batch():
             # A separate call must physically reopen the complete archive,
             # including an unselected sibling, even after a successful call.
             state = ATTEMPT._open_completed_attempt_state(root, fusion_attempt.attempt_id,
-                                                          fusion_attempt.terminal_manifest_id)
+                                                          fusion_attempt.batch_manifest_id)
             sibling = next(p for p in fusion_attempt.proposal_ids if p != fusion.proposal_id)
             sibling_raw = state['batch_state']['batch'].artifact_bytes(sibling)
             paths = [p for p in Path(root).rglob('*') if p.is_file() and p.read_bytes() == sibling_raw]

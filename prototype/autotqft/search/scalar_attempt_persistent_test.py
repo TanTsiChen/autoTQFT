@@ -12,8 +12,8 @@ import time
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_causal_category_attempt_test as FIXTURE
+from autotqft.search import scalar_attempt as ATTEMPT
+from autotqft.search import scalar_attempt_test as FIXTURE
 from autotqft.completion import scalar as PROPOSER
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as VERIFIER
@@ -310,7 +310,7 @@ def _cheap_operational_exit_controls():
         assert session._worker_exit_observation() is None
 
         for index, failure in enumerate(failures, 1):
-            attempt_id = ATTEMPT._INTENT_PREFIX + str(index) * 64
+            attempt_id = ATTEMPT._ATTEMPT_PREFIX + str(index) * 64
             directory = ATTEMPT._new_attempt_directory(temporary, attempt_id)
             intent = {"attempt_id": attempt_id}
             progress = ATTEMPT._open_persistent_worker_progress_log(directory)
@@ -319,14 +319,14 @@ def _cheap_operational_exit_controls():
             ATTEMPT._close_persistent_worker_progress_log(progress, directory)
             with patch.object(ATTEMPT, "_sha256", side_effect=AssertionError("diagnostic hashing")):
                 document = ATTEMPT._record_persistent_worker_exit(
-                    intent, "focused-intent-manifest", failure, directory)
+                    intent, failure, directory)
             operational = os.path.join(directory, "operational")
             with open(os.path.join(operational, "worker-exit.json")) as handle:
                 assert json.load(handle) == document
             with open(os.path.join(operational, "worker.stderr.log"), "rb") as handle:
                 assert handle.read() == failure["stderr_raw"]
             assert document == dict(
-                attempt_id=attempt_id, intent_archive_manifest_id="focused-intent-manifest",
+                attempt_id=attempt_id,
                 **{k: v for k, v in failure.items() if k != "stderr_raw"},
                 stderr_log="worker.stderr.log",
                 scope="operational worker-exit diagnostic; not a scientific result or a resume input")
@@ -336,7 +336,7 @@ def _cheap_operational_exit_controls():
                 assert handle.read() == b'{"message":"retained before worker exit"}\n'
             try:
                 ATTEMPT._record_persistent_worker_exit(
-                    intent, "different-manifest", dict(failure, stderr_raw=b"replacement"), directory)
+                    intent, dict(failure, stderr_raw=b"replacement"), directory)
             except FileExistsError:
                 pass
             else:
@@ -348,10 +348,10 @@ def _cheap_operational_exit_controls():
 
         other = os.path.join(temporary, "other")
         os.mkdir(other)
-        directory = ATTEMPT._new_attempt_directory(temporary, ATTEMPT._INTENT_PREFIX + "4" * 64)
+        directory = ATTEMPT._new_attempt_directory(temporary, ATTEMPT._ATTEMPT_PREFIX + "4" * 64)
         os.symlink(other, os.path.join(directory, "operational"))
         try:
-            ATTEMPT._record_persistent_worker_exit(intent, "manifest", failures[0], directory)
+            ATTEMPT._record_persistent_worker_exit(intent, failures[0], directory)
         except OSError:
             pass
         else:
@@ -360,10 +360,7 @@ def _cheap_operational_exit_controls():
 
 
 def _layout(base, attempt_id):
-    path = ATTEMPT._attempt_directory(base, attempt_id)
-    return tuple(
-        len(FIXTURE.root_files(os.path.join(path, name)))
-        for name in ("intent", "batch", "terminal"))
+    return tuple(map(len, FIXTURE.attempt_layout(base, attempt_id)))
 
 
 def main():
@@ -373,7 +370,7 @@ def main():
             os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(
-            "solver_verifier_causal_category_attempt_persistent_test: "
+            "scalar_attempt_persistent_test: "
             "runtime unavailable; no scientific verdict")
         return
 
@@ -383,25 +380,25 @@ def main():
         "persistent-causal-attempt-rank-one-n",
         "complete-exact-n-presentation@v1", n_raw)
 
-    original_intent = ATTEMPT._publish_intent
+    original_write = ATTEMPT.EVIDENCE_FILES.write_bytes_new
     original_archive = (
         ATTEMPT.BATCH_ARCHIVE.archive_batch)
-    original_terminal = ATTEMPT._publish_terminal
     original_execute = PROPOSER.CausalProposalCampaignSession.execute
     original_open = ATTEMPT._open_completed_attempt_state
     order = []
     completed_opens = []
 
-    def traced_intent(*arguments, **keywords):
-        result = original_intent(*arguments, **keywords)
-        order.append("intent")
+    def traced_write(path, raw):
+        result = original_write(path, raw)
+        if os.path.basename(path) == ATTEMPT.RECORD_FILE:
+            order.append("request")
         return result
 
     def traced_execute(
             self, mode, raw, *, dispatch_observer=None,
             progress_observer=None):
         def observed():
-            assert order and order[-1] == "intent"
+            assert order and order[-1] == "request"
             dispatch_observer()
             order.append("dispatch-" + mode)
 
@@ -414,20 +411,14 @@ def main():
         order.append("batch")
         return result
 
-    def traced_terminal(*arguments, **keywords):
-        result = original_terminal(*arguments, **keywords)
-        order.append("terminal")
-        return result
-
     def traced_open(*arguments, **keywords):
         completed_opens.append(arguments[1:])
         return original_open(*arguments, **keywords)
 
     with tempfile.TemporaryDirectory() as temporary:
-        ATTEMPT._publish_intent = traced_intent
+        ATTEMPT.EVIDENCE_FILES.write_bytes_new = traced_write
         ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
-        ATTEMPT._publish_terminal = traced_terminal
         ATTEMPT._open_completed_attempt_state = traced_open
         PROPOSER.CausalProposalCampaignSession.execute = traced_execute
         proposer = None
@@ -439,23 +430,12 @@ def main():
                 attempt_nonce="persistent-fusion-0001", invocation_ordinal=1,
                 proposal_session=proposer,
                 source_mode="synthetic_regression")
-            assert order == ["intent", "dispatch-fusion", "batch", "terminal"]
-            assert _layout(temporary, fusion.attempt_id) == (1, 1, 1)
-            fusion_terminal = fusion.terminal["body"]
-            assert fusion_terminal["invocation_topology_profile"] == (
-                "persistent-worker-request@v1")
-            assert fusion_terminal["process_boundary_outcome"] == (
-                "PROCESS_REMAINS_SESSION_SCOPED")
-            assert fusion_terminal["request_dispatch_observed_after_intent"]
-            assert fusion_terminal["request_normal_return_observed"]
-            assert fusion_terminal["producer_launch_observed"] is False
-            assert fusion_terminal["producer_zero_exit_observed"] is False
-            assert fusion_terminal[
-                "producer_normal_return_causally_observed"] is False
-            assert fusion_terminal[
-                "persistent_worker_alive_after_response_observed"] is True
-            assert fusion.reopen_intent()["body"][
-                "selected_component_bytes_bound"] is False
+            assert order == ["request", "dispatch-fusion", "batch"]
+            assert _layout(temporary, fusion.attempt_id) == (1, 1)
+            record = fusion.reopen_record()
+            assert record["body"]["producer_session"] == proposer.snapshot_manifest
+            assert record["body"]["invocation_ordinal"] == 1
+            assert record["body"]["parent"] is None
             assert proposer.worker_alive
 
             order.clear()
@@ -470,7 +450,7 @@ def main():
                     invocation_ordinal=2, proposal_session=proposer,
                     source_mode="synthetic_regression")
                 assert order == [
-                    "intent", "dispatch-braiding", "batch", "terminal"]
+                    "request", "dispatch-braiding", "batch"]
                 children = braided.verify_many(
                     parent_verification=parent, verifier_session=verifier)
                 assert len(children) == 1
@@ -478,14 +458,13 @@ def main():
             assert proposer.telemetry["worker_process_started_count"] == 1
             assert proposer.telemetry["request_count"] == 2
             assert proposer.next_request_ordinal == 3
-            # Two terminal loads, one explicit intent read, two verifications,
-            # and two independent F-parent handoffs each reopen all roots.
+            # Two publication loads, one explicit request read, two verifications,
+            # and two independent F-parent handoffs each reopen the complete batch.
             assert len(completed_opens) == 7, completed_opens
         finally:
-            ATTEMPT._publish_intent = original_intent
+            ATTEMPT.EVIDENCE_FILES.write_bytes_new = original_write
             ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
-            ATTEMPT._publish_terminal = original_terminal
             ATTEMPT._open_completed_attempt_state = original_open
             PROPOSER.CausalProposalCampaignSession.execute = original_execute
             if proposer is not None:
@@ -521,9 +500,9 @@ def main():
                         attempt_nonce="persistent-failure-0001",
                         invocation_ordinal=1, proposal_session=proposer,
                         source_mode="synthetic_regression")
-                except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+                except ATTEMPT.ScalarAttemptNonterminal as exc:
                     assert dispatched == [True]
-                    assert _layout(temporary, exc.attempt_id) == (1, 0, 0)
+                    assert _layout(temporary, exc.attempt_id) == (1, 0)
                     assert exc.scientific_verdict is None
                     assert isinstance(exc.__cause__, PROPOSER.CausalProposalCampaignUnavailable)
                     assert exc.__cause__.worker_exit["signal_number"] == 9
@@ -547,11 +526,11 @@ def main():
                 proposer.close()
 
     print(
-        "solver_verifier_causal_category_attempt_persistent_test: one "
+        "scalar_attempt_persistent_test: one "
         "persistent proposer served request-causal F/R attempts; each exact "
-        "intent preceded its dispatch and complete batch archive, terminals "
-        "did not invent worker exit, dependent verification remained archive "
-        "bound, and worker loss left a nonterminal intent plus an operational "
+        "request preceded dispatch and the complete batch archive; "
+        "dependent verification remained archive "
+        "bound, and worker loss left a nonterminal request plus an operational "
         "returncode-or-signal and raw stderr, even when logging was unavailable")
 
 

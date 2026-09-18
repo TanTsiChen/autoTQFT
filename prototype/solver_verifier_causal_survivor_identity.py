@@ -17,7 +17,7 @@ from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.evidence import reference as REFERENCE
@@ -141,7 +141,7 @@ def _artifact_binding(reopened):
     state = reopened["state"]
     return {
         "attempt_id": state["attempt_id"],
-        "terminal": CI.copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
+        "attempt_record": CI.copy_exact(ATTEMPT.record_reference(state["record"])),
         "proposal_bundle": CI.copy_exact(state["batch_state"]["root_reference"]),
         "presentation": CI.copy_exact(reopened["proposal_reference"]),
         "receipt": CI.copy_exact(reopened["receipt_reference"]),

@@ -112,17 +112,23 @@ The active sequence is:
    workflow, with unchanged input selections, all eligible verifier calls,
    persistent native workers and conservative complete-ring recovery. Their
    exclusive readers/tests and four result schemas are retired; original
-   outputs remain readable at qualified producing revisions. The next
-   structural dependency is the remaining causal attempt -> verification
-   capability -> SP2/coverage boundary, not another cohort controller. Review
-   all current scalar/atlas/empty-R consumers together before replacing an
-   entire attempt-specific envelope with existing stage owners. Preserve
+   outputs remain readable at qualified producing revisions. The separate
+   attempt intent/terminal graphs are also retired: one durable request and
+   one complete original batch serve ordinary F/R, full-atlas, empty-R,
+   coverage, occurrence identity and recovery consumers. Do not redesign that
+   completed boundary. The next structural review is the remaining scalar
+   occurrence-identity/evidence protocol: distinguish its necessary parent,
+   exact-coordinate and kernel checks from the historical survivor-specific
+   envelope and native wire conversion. Qualify and cut a whole responsibility
+   through the existing identity owner, not another adapter or cache. Preserve
    exact parent receipts, every returned origin and coverage premises. Do not
    delete generic enumeration merely because original R4 is closed, or
    substitute more reference/cache tuning for material contraction.
    See the [protocol-cut evidence](reports/theory-execution-owner-contraction-2026-09-15.md#one-original-scalar-batch-without-the-v2-protocol--2026-09-18).
    The [bounded-chain qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18)
    distinguishes actual complete low-rank execution, recovery and original reads.
+   The [attempt-chain qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-prelaunch-request-and-one-complete-attempt-batch--2026-09-18)
+   records full before/after science, storage, failures and producing-revision reads.
 3. **Alternate with a useful P1-A dependency.** Improve the actual
    category-proposer/search/verify/retain/consume loop, and select a genuinely
    new supported scientific question before allocating another model run.

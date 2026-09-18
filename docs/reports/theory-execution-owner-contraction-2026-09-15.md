@@ -5247,3 +5247,96 @@ attempt/verification-capability/SP2/coverage boundary. P1-A's supported complete
 chain remains usable; its broader usefulness and actual receiving obligations
 are not closed by this refactor. No model run, subagent, remote write or
 other-owner modification is part of this unit.
+
+## One prelaunch request and one complete attempt batch — 2026-09-18
+
+Baseline `ad96207a`; the original source, two frozen candidates, failed first
+run and complete qualification are in `WORK/theory-attempt-chain.4KEjF5Sq`.
+`search.scalar_attempt` replaces the flat three-archive attempt protocol.
+Its old owner, two tests and two exclusive intent/terminal schemas retire;
+the retained scientific and unique progress controls move with the actual
+consumer. There is no compatibility facade or replacement archive framework.
+
+One small `request.json` is written and fsynced before dispatch. It records
+the exact completion request, invocation/nonce, optional original persistent
+session, and an R query's original F request/bundle/positive receipt. The
+existing complete scalar-batch archive is the only normal-return root.
+Every public use freshly reads that record and the entire original batch,
+including unselected siblings. All current ordinary/full-domain F/R, atlas,
+empty-R, coverage, identity and complete-ring recovery consumers cut over
+together. Source-component byte copies, intent graphs and terminal graphs
+are removed. Recorded context is not process, validity or release authority.
+No completed-data reader requires today's source or reconstructs a verifier.
+
+The solver, complete-return assembler, verifier, identity mathematics and
+independent assurance are unchanged. Six dispatch/verification functions have
+identical ASTs after explicit locator/class/parent-field and diagnostic-name
+substitutions; fourteen completion, coverage, identity and native kernel files
+are byte-identical. Exact parent receipt, every origin, full proposal order,
+empty-return nonclaims and full-domain coverage premises remain explicit.
+
+Qualification:
+
+- Complete actual rank-one/two workflows agree on **184,874 scientific bytes**:
+  all five N/F and nine positive N/F/R occurrences, exact values, query
+  quantifiers/routes, materialization accounting, predicate plans/outcomes,
+  parent order and SP2 kernels. Fresh runs take **42.684/41.460 s**. Three
+  complete recorded reads take **1.695/1.566 s** in total. These observations
+  are not a general solver/search speedup claim.
+- The retained output contracts from **242 files /2,743,163 bytes to 102
+  files /965,496 bytes**. No scientific row or origin was dropped to obtain
+  this reduction. Ordinary operational logs are included in these sizes.
+- An interrupted image retains the actual complete first ring and actual
+  second-ring attempt files without their marker. New-code recovery freshly
+  verifies the first ring, recomputes both unfinished rings, and matches all
+  science in **40.818 s**. Prior files remain unchanged. This is not a claim
+  that a running solver was killed; marker failures are injected separately.
+- Pure request/parent/batch controls cover wrong types, reminted malformed
+  records, missing/changed physical bytes, copied locators, original receipt
+  swaps, duplicate origins, no/double launch, process interruption, non-normal
+  returns and failure before the batch root. Six complete cohort/recovery
+  tests pass in **27.234 s**, including all three frozen input selections,
+  empty F/R, source-change rejection, marker/SP2 failure and all-complete
+  recovery without a proposer. These synthetic controls prove no categories.
+- Real one-shot F/R and ordered existence search pass in **65.35 s**, comparing
+  full canonical kernel bytes and preserving C4 versus dependent C5 scope.
+  Persistent dispatch, internal progress, native worker loss and failed
+  diagnostics pass in **44.97 s**. Logging failure does not change science.
+- Full Vec(Z2) atlas, C8, F quotient, per-parent R coverage and joint F/R
+  quotient pass in **151.12 s**. Real Vec(S3) zero-member R/archive/C8 and
+  corrupt-candidate controls pass in **82.38 s**. Ordinary complete-empty
+  return remains distinct from a checked empty-locus certificate.
+- Three actual archived identity occurrences, repeated occurrence retention,
+  corrupt unselected siblings, wrong late wrappers, no repeated C4/C5 and
+  recorded-identity controls pass in **30.12 s**. Source-blind Vec(Z2) complete
+  positive F and no-algebra recorded reads pass in **18.67 s**. Pure batch
+  intake, original-parent verification and identity-order controls also pass.
+- The first native candidate stops before R dispatch at **26.16 s**: a bundle
+  was passed to the request-only reference helper. The fix constructs its
+  reference after validating it against its original request; a new pure F/R
+  regression checks this boundary. Failed output/source are retained, and
+  the corrected run uses a fresh frozen source and output, not a patched job.
+- The original `ad96207a` reader actually opens the preceding completed and
+  recovered bounded outputs in **1.74 s**, leaving **242/240 files unchanged**.
+  Final current source opens the new outputs in **1.70 s**, leaving **102/100
+  files unchanged**, with native launch and current-code queries prohibited.
+  Older bridge/cohort/R4 evidence keeps its previously qualified producing
+  reader; no closed R4 calculation is restarted and no DB is rewritten.
+
+Net executable reduction is **1,103 lines /zero files**: **533 /244,165**
+(173 live /68,940; 359 claim-scoped /175,108; one historical /117). The same
+number of stage-owned replacements explains the executable file count; two
+exclusive schemas remove another **435 lines**. This is a whole protocol cut,
+not whole P1-R closure or new category yield. Full G0/G1 remains unqualified
+under the separately recorded process-observation permission limitation; no
+test is disabled or unsafe fallback introduced.
+
+Self-review keeps scalar occurrence-identity/evidence as the next complete
+structural dependency, not another attempt/cohort/resume redesign or helper
+tuning. Preserve exact coordinate transport, parent/occurrence joins, all
+kernel mathematics and independent/native domains while reviewing its legacy
+envelope and native wire conversion. P1-A's broader usefulness and actual
+receiving remain open; no repeated exposed model question is scheduled.
+Read-only full-chain observation remains `9da60b48`, with the same five
+pending receiving increments. All owned qualification sessions have exited.
+No subagent, other-owner edit, completed-data write or remote mutation occurred.

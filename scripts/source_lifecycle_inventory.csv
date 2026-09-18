@@ -229,6 +229,9 @@ prototype/autotqft/search/programs/validate.py,live-core
 prototype/autotqft/search/quantum_group.py,live-core
 prototype/autotqft/search/quantum_group_test.py,claim-scoped
 prototype/autotqft/search/representation.py,live-core
+prototype/autotqft/search/scalar_attempt.py,claim-scoped
+prototype/autotqft/search/scalar_attempt_persistent_test.py,claim-scoped
+prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
 prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
@@ -450,9 +453,6 @@ prototype/scalar_refinement_artifact_test.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_category_v2_candidate.py,claim-scoped
 prototype/solver_verifier_category_v2_candidate_test.py,claim-scoped
-prototype/solver_verifier_causal_category_attempt.py,claim-scoped
-prototype/solver_verifier_causal_category_attempt_persistent_test.py,claim-scoped
-prototype/solver_verifier_causal_category_attempt_test.py,claim-scoped
 prototype/solver_verifier_causal_product_modular_projection_independent.py,claim-scoped
 prototype/solver_verifier_causal_survivor_identity.py,claim-scoped
 prototype/solver_verifier_causal_survivor_identity_batch_test.py,claim-scoped

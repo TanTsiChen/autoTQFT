@@ -178,14 +178,14 @@ def _summary(attempt, verifications, role):
         "selection": copy.deepcopy(row.selection),
         "receipt": copy.deepcopy(row.receipt),
     } for row in verifications]
-    terminal_raw = ("terminal:" + attempt.attempt_id).encode("utf-8")
+    record_raw = ("request:" + attempt.attempt_id).encode("utf-8")
     return {}, {
         "role": role,
         "attempt_id": attempt.attempt_id,
-        "terminal_manifest_id": "manifest-" + attempt.attempt_id,
-        "terminal_reference": REFERENCE.build(
-            "terminal-" + attempt.attempt_id,
-            "causal-category-attempt-terminal@v1-candidate", terminal_raw),
+        "batch_manifest_id": "manifest-" + attempt.attempt_id,
+        "attempt_record_reference": REFERENCE.build(
+            "request-" + attempt.attempt_id,
+            CORE.ATTEMPT.RECORD_SCHEMA, record_raw),
         "proposal_bundle": _reference("bundle-" + attempt.attempt_id,
                                       CORE.ATTEMPT.COMPLETION.BUNDLE_SCHEMA),
         "proposal_ids": list(attempt.proposal_ids),
@@ -307,15 +307,16 @@ class _SyntheticExecution:
         proposer = keywords["proposal_session"]
         proposer.dispatch(attempt.role, keywords["invocation_ordinal"])
         summary = _summary(attempt, attempt.verifications, attempt.role)[1]
-        intent = {"body": {"input_artifacts": inputs,
+        record = {"body": {
             "invocation_ordinal": keywords["invocation_ordinal"],
-            "producer_session_binding": self.runner._session_binding(proposer),
-            "source_mode": "source_blind_discovery",
-            "operational_controls": CORE.COMPLETION.default_operational_controls()}}
+            "producer_session": CI.loads_canonical_document(proposer.snapshot_manifest_raw, "fixture session"),
+            "request": {"body": {"input_artifacts": inputs,
+                "source_mode": "source_blind_discovery",
+                "operational_controls": CORE.COMPLETION.default_operational_controls()}}}}
         path = Path(keywords["base_directory"], "attempt-" + CORE._sha256(attempt.attempt_id.encode()))
         path.mkdir(parents=True)
         CORE.EVIDENCE_FILES.write_bytes_new(path / "fixture.json",
-            CI.canonical_bytes({"intent": intent, "summary": summary}))
+            CI.canonical_bytes({"record": record, "summary": summary}))
         self.attempts[attempt.attempt_id] = attempt
         return attempt
 
@@ -345,13 +346,13 @@ class _SyntheticExecution:
         if stored["summary"] != summary:
             raise ValueError("recorded synthetic summary changed")
         raws = {name: ("bounded-rank2-synthetic:" + name).encode() for name in summary["proposal_ids"]}
-        return {"intent": stored["intent"]}, raws
+        return {"record": stored["record"]}, raws
 
     def load(self, base, attempt_id, manifest_id):
         self.replayed.append(attempt_id)
         attempt = self.attempts[attempt_id]
         summary = _summary(attempt, attempt.verifications, attempt.role)[1]
-        assert manifest_id == summary["terminal_manifest_id"]
+        assert manifest_id == summary["batch_manifest_id"]
         self.reopen(summary, base, attempt.role)
         return _Attempt(attempt_id, attempt.role, attempt.verifications, _Verifier.instances[-1])
 

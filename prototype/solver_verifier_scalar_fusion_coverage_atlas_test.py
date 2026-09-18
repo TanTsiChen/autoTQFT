@@ -11,7 +11,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE

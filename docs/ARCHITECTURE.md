@@ -823,10 +823,10 @@ F occurrence and positive receipt. Equal N/F values under another receipt do
 not replace that request parent. Direct requests, causal coverage and survivor
 identity share this check; standalone child verification without a completion
 request retains its explicitly supplied parent. No parent algebra is replayed.
-The remaining claim-scoped enumeration consumer comprises the causal category
-attempt, `evidence.scalar_batch` and
+The claim-scoped enumeration consumer comprises `search.scalar_attempt`,
+`evidence.scalar_batch` and
 `search.bounded_scalar.BoundedCohort`. It preserves
-intent, one complete batch/terminal, every returned origin, exact F-to-R
+one prelaunch request record, one complete batch, every returned origin, exact F-to-R
 causality and every eligible verifier call. Its declared low-rank/R4 cohorts
 and atomic occurrence-SP2 accounting are not general
 rank coverage. One workflow owns the existing three input selections, complete
@@ -881,19 +881,24 @@ Normal-return reading reconstructs one complete materialized batch from
 the original producer bytes, including counts, certificates and every origin.
 The existing publisher stores all original artifacts as explicit roots; exact
 reconstruction checks the complete inventory without a second root schema.
-Parent-bound R intents retain the original F bundle/request, selected F and
-positive receipt. Selection is the original proposal row, not another proof
+Parent-bound R request records retain the original F request record, complete
+bundle, selected F reference and positive receipt. The record is durably written
+before dispatch; the existing complete-batch archive is the sole return root.
+Separate intent/terminal graphs and saved producer-source copies are retired.
+The producer remains untrusted; recorded context does not establish process or
+scientific authority. Selection is the original proposal row, not another proof
 document. The R-count consumer recovers solver order from the retained origins.
-Attempt and batch readers decode already checked closure bytes without
-repeating profile/edge validation in that operation. They still bind internal
-root IDs and every semantic join; all three physical attempt archives are
-freshly reopened. A valid generic graph cannot alias another document identity.
+Every public attempt use freshly reads its request record and the whole batch,
+including unselected siblings, and binds the original request and parent.
+Readers never compare this recorded context with current source. Failure before
+a complete batch remains nonterminal; a completed empty return is not an
+empty-locus proof. Operational progress and worker-exit logs remain verdict-inert.
 The direct scalar row-count convention is local to those routes; it does
 not constrain generic solvers' internal candidate counts. Reconstructed
 completion evidence owns its certificate list, not the caller's declaration.
 Within one identity batch, the causal-attempt owner opens every distinct
 physical archive completely once, then checks every occurrence against that
-state. Repeated occurrences remain separate identity outputs; terminal,
+state. Repeated occurrences remain separate identity outputs; request,
 selection, proposal, receipt and F-to-R joins are not omitted. There is no
 persistent cache, and a later call rereads every selected archive, including
 unselected sibling bytes.

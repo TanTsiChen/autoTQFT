@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused ordering, failure, and real-runtime controls for causal attempts."""
+"""Complete scalar request/batch ordering, parent joins and exact verification."""
 
 from autotqft.completion import contract as COMPLETION
 import copy
@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_causal_category_attempt as ATTEMPT
+from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL
@@ -80,18 +80,20 @@ def scalar_output(outcome="COMPLETED", duplicate=True):
 
 def root_files(path):
     roots = os.path.join(path, "roots")
-    if not os.path.isdir(roots):
-        return []
-    return sorted(name for name in os.listdir(roots) if not name.startswith("."))
+    return sorted(os.listdir(roots)) if os.path.isdir(roots) else []
 
 
 def attempt_layout(base, attempt_id):
     path = ATTEMPT._attempt_directory(base, attempt_id)
-    return (
-        root_files(os.path.join(path, "intent")),
-        root_files(os.path.join(path, "batch")),
-        root_files(os.path.join(path, "terminal")),
-    )
+    return ([ATTEMPT.RECORD_FILE] if os.path.isfile(os.path.join(path, ATTEMPT.RECORD_FILE)) else [],
+            root_files(os.path.join(path, "batch")))
+
+
+def retained_paths(base, attempt):
+    path = ATTEMPT._attempt_directory(base, attempt.attempt_id)
+    objects = os.path.join(path, "batch", "objects")
+    return [os.path.join(path, ATTEMPT.RECORD_FILE),
+            *[os.path.join(objects, name) for name in sorted(os.listdir(objects))]]
 
 
 def scientific_receipt_signature(verification):
@@ -177,20 +179,18 @@ def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
 
 
 def check_recorded_verifications(attempt, verifications, role, base):
-    raw, summary = ATTEMPT.summarize_verified_attempt(
-        attempt, iter(verifications), role)
+    raw, summary = ATTEMPT.summarize_verified_attempt(attempt, iter(verifications), role)
     with patch.object(ATTEMPT, "_open_completed_attempt_state",
                       wraps=ATTEMPT._open_completed_attempt_state) as opened:
         state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, role)
     assert opened.call_count == 1 and reopened == raw
-    assert state["terminal_raw"] == CI.canonical_bytes(attempt.terminal)
+    assert state["record_raw"] == CI.canonical_bytes(attempt.record)
     assert len(summary["verification_rows"]) == len(attempt.proposal_ids)
-    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [], role),
-           "an omitted verified member")
-    reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, [object()], role),
-           "a non-verification record")
+    for rows in ([], [object()]):
+        reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, rows, role),
+               "omitted or non-verification member")
     for field, value in (("role", "wrong"), ("verification_rows", []),
-                         ("proposal_ids", []),
+                         ("proposal_ids", []), ("attempt_record_reference", {}),
                          ("all_archived_proposals_locally_verified", False)):
         changed = copy.deepcopy(summary)
         changed[field] = value
@@ -203,17 +203,13 @@ def check_recorded_verifications(attempt, verifications, role, base):
     changed["verification_rows"][0]["receipt"] = mint_document_body(RECEIPT.SCHEMA, body)
     RECEIPT.validate_scoped(changed["verification_rows"][0]["receipt"])
     reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
-           "structurally valid receipt from an unrelated verification route")
-    for archive_role in ("intent", "batch", "terminal"):
-        directory = os.path.join(ATTEMPT._attempt_directory(base, attempt.attempt_id),
-                                 archive_role, "objects")
-        target = os.path.join(directory, sorted(os.listdir(directory))[0])
+           "valid receipt from unrelated route")
+    for target in retained_paths(base, attempt):
         saved = os.path.join(base, "absent-record-object")
         os.replace(target, saved)
         try:
             reject(lambda: ATTEMPT.reopen_recorded_verifications(summary, base, role),
-                   "record with missing " + archive_role,
-                   expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+                   "record with missing bytes", (ATTEMPT.ScalarAttemptRejected,))
         finally:
             os.replace(saved, target)
     return summary
@@ -244,7 +240,7 @@ def check_braided_search():
         children = [SimpleNamespace(verify_many=Mock(return_value=rows))
                     for rows in ((negative,), (negative, positive, negative))]
         with patch.object(ATTEMPT.ADAPTER, 'CausalProposalCampaignSession') as proposer, \
-                patch.object(ATTEMPT.LOCAL_CAMPAIGN, 'LocalVerificationCampaignSession') as verifier, \
+                patch.object(ATTEMPT.LOCAL_BATCH, 'LocalVerificationCampaignSession') as verifier, \
                 patch.object(ATTEMPT, 'supervise_scalar_fusion', return_value=fusion) as f, \
                 patch.object(ATTEMPT, 'supervise_scalar_braiding', side_effect=children) as r:
             result = search('ordered')
@@ -263,10 +259,10 @@ def check_braided_search():
             empty = search('empty')
             assert empty['selected'] is None and empty['braiding_attempts'] == []
             r.assert_not_called()
-            failure = ATTEMPT.CausalCategoryAttemptNonterminal('interrupted', 'intent', 'manifest')
+            failure = ATTEMPT.ScalarAttemptNonterminal('interrupted', 'attempt')
             f.side_effect = failure
             reject(lambda: search('nonterminal'), 'interruption as a search result',
-                   (ATTEMPT.CausalCategoryAttemptNonterminal,))
+                   (ATTEMPT.ScalarAttemptNonterminal,))
             assert failure.scientific_verdict is None
             assert proposer.return_value.__exit__.call_count == 3
             verifier.assert_not_called()
@@ -280,7 +276,7 @@ def check_braided_search():
             launches.append(True)
             return original(*args, **kwargs)
         with patch.object(ATTEMPT.ADAPTER, '_launch_worker', side_effect=launch), \
-                patch.object(ATTEMPT.LOCAL_CAMPAIGN, '_launch_worker',
+                patch.object(ATTEMPT.LOCAL_BATCH, '_launch_worker',
                              side_effect=AssertionError('selected Python search started a verifier worker')), \
                 patch.object(ATTEMPT.LOCAL_BATCH, '_launch_kernel_process',
                              side_effect=AssertionError('selected Python search started a native batch')):
@@ -329,382 +325,192 @@ def check_braided_search():
         with patch.object(ATTEMPT.ADAPTER.CausalProposalCampaignSession, 'execute', interrupt):
             try:
                 search('interrupted')
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+            except ATTEMPT.ScalarAttemptNonterminal as exc:
                 assert exc.scientific_verdict is None
-                intent, batch, terminal = attempt_layout(os.path.join(root, 'interrupted'), exc.attempt_id)
-                assert intent and not batch and not terminal
+                record, batch = attempt_layout(os.path.join(root, 'interrupted'), exc.attempt_id)
+                assert record and not batch
             else:
                 raise AssertionError('R interruption was promoted to a completed search')
     print('DIRECT_BRAIDED_SEARCH_PASS ordered_whole_batches_parent_binding_nonterminal_original_reads')
 
 
-def main():
+def check_python():
     for function, args in ((ATTEMPT.supervise_scalar_fusion, (None, b"")),
                            (ATTEMPT.supervise_scalar_braiding, (object(),))):
         for full_domain, session in ((None, None), (1, None), ("true", None), (True, object())):
             reject(lambda: function(*args, base_directory="unused", attempt_nonce="guard",
                 invocation_ordinal=1, full_domain=full_domain, proposal_session=session),
-                "invalid finite-domain selection/topology", (ATTEMPT.CausalCategoryAttemptRejected,))
-    check_braided_search()
-    # A locator may outlive any of its physical roots, even before first use.
-    # Never let a cached initial state or a copied locator bypass the
-    # three-root join.  No verifier may launch on these corrupted attempts.
-    with tempfile.TemporaryDirectory() as temporary:
-        original = run_synthetic(
-            temporary, "first-use-freshness", scalar_output())
-        # Generic closure profiles check exact bytes and dependencies; an
-        # attempt reader additionally binds the document's own root identity.
-        for role, registry, reader in (
-                ("intent", ATTEMPT._intent_registry(), ATTEMPT._validate_loaded_intent_closure),
-                ("terminal", ATTEMPT._terminal_registry(), None)):
-            manifest_id = (original.terminal_manifest_id if role == "terminal" else
-                           original.terminal["body"][role + "_archive_manifest_id"])
-            loaded = ATTEMPT.CLOSURE.load_archive(os.path.join(
-                ATTEMPT._attempt_directory(temporary, original.attempt_id), role), manifest_id, registry)
-            root_id, = loaded.root_ids
-            reference = loaded.artifact_reference(root_id)
-            alias = REFERENCE.build("alias-" + root_id, reference["artifact_schema"],
-                                    loaded.artifact_bytes(root_id))
-            assignments = [(loaded.artifact_reference(key), loaded.artifact_bytes(key))
-                           for key in loaded.artifact_ids if key not in (root_id, registry.reference["artifact_id"])]
-            renamed, _ = ATTEMPT.CLOSURE.build_and_resolve_closure(
-                [alias], [*assignments, (alias, loaded.artifact_bytes(root_id))], registry)
-            if reader is not None:
-                reject(lambda: reader(renamed), role + " root identity alias", expected=(ValueError,))
-            else:
-                load = ATTEMPT.CLOSURE.load_archive
-                with patch.object(ATTEMPT.CLOSURE, "load_archive", side_effect=lambda path, *args, **kwargs:
-                                  renamed if os.path.basename(path) == "terminal" else load(path, *args, **kwargs)):
-                    reject(lambda: ATTEMPT.load_completed_attempt(
-                        temporary, original.attempt_id, renamed.manifest_id),
-                        "terminal root identity alias", expected=(ATTEMPT.CausalCategoryAttemptRejected,))
-        operations = (
-            lambda handle: handle.reopen_intent(),
-            lambda handle: handle.reopen_proposal_batch(),
-            lambda handle: handle.select_many(),
-            lambda handle: handle.verify_one(handle.proposal_ids[0]),
-            lambda handle: handle.verify_many(),
-        )
-
-        def forbidden_verifier(*_args, **_kwargs):
-            raise AssertionError("invalid physical attempt reached a verifier")
-
-        with patch.object(LOCAL.OBJECT, "execute_closed_presentation", forbidden_verifier), \
-                patch.object(LOCAL, "execute_braided_child_presentation", forbidden_verifier), \
-                patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch", forbidden_verifier), \
-                patch.object(ATTEMPT.LOCAL_BATCH, "execute_braided_child_batch", forbidden_verifier):
-            for role in ("intent", "batch", "terminal"):
-                directory = os.path.join(
-                    ATTEMPT._attempt_directory(temporary, original.attempt_id),
-                    role, "objects")
-                target = os.path.join(directory, sorted(os.listdir(directory))[0])
-                saved = os.path.join(temporary, "temporarily-absent-object")
-                for operation in operations:
-                    handle = ATTEMPT.load_completed_attempt(
-                        temporary, original.attempt_id, original.terminal_manifest_id)
-                    copied = pickle.loads(pickle.dumps(handle))
-                    os.replace(target, saved)
-                    try:
-                        reject(lambda: operation(handle),
-                            "first use after " + role + " object loss",
-                            expected=(ATTEMPT.CausalCategoryAttemptRejected,))
-                        reject(lambda: operation(copied),
-                            "copied locator after " + role + " object loss",
-                            expected=(ATTEMPT.CausalCategoryAttemptRejected,))
-                    finally:
-                        os.replace(saved, target)
-
-    # A complete invocation publishes intent, batch, then terminal; no
-    # verifier is available during this proposal-only transaction.
-    with tempfile.TemporaryDirectory() as temporary:
+                "invalid finite-domain topology", (ATTEMPT.ScalarAttemptRejected,))
+    with tempfile.TemporaryDirectory() as base:
         order = []
-        original_intent = ATTEMPT._publish_intent
-        original_driver = ADAPTER.run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
-        original_terminal = ATTEMPT._publish_terminal
-        original_object = LOCAL.OBJECT.execute_closed_presentation
-        original_child = LOCAL.execute_braided_child_presentation
-        original_validate = ADAPTER.validate_category_output
-        checked_return = Mock(wraps=original_validate)
-
-        def traced_intent(*args, **kwargs):
-            result = original_intent(*args, **kwargs)
-            order.append("intent")
+        write = ATTEMPT.EVIDENCE_FILES.write_bytes_new
+        archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
+        def traced_write(path, raw):
+            result = write(path, raw)
+            if os.path.basename(path) == ATTEMPT.RECORD_FILE:
+                order.append("request")
             return result
-
-        def traced_driver(mode, _raw, _environment, *, launch_observer=None):
-            assert mode == "fusion"
+        def driver(mode, raw, environment, *, launch_observer):
+            assert order == ["request"]
             launch_observer()
             order.append("launch")
             return scalar_output()
-
         def traced_archive(*args, **kwargs):
-            assert checked_return.call_count == 1
-            result = original_archive(*args, **kwargs)
+            assert order == ["request", "launch"]
+            result = archive(*args, **kwargs)
             order.append("batch")
             return result
-
-        def traced_terminal(*args, **kwargs):
-            result = original_terminal(*args, **kwargs)
-            order.append("terminal")
-            return result
-
-        def verifier_forbidden(*_args, **_kwargs):
-            raise AssertionError("verifier ran before causal terminal handoff")
-
-        ATTEMPT._publish_intent = traced_intent
-        ADAPTER.run_category_driver = traced_driver
-        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
-            traced_archive)
-        ATTEMPT._publish_terminal = traced_terminal
-        LOCAL.OBJECT.execute_closed_presentation = verifier_forbidden
-        LOCAL.execute_braided_child_presentation = verifier_forbidden
-        ADAPTER.validate_category_output = checked_return
-        try:
-            n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = REFERENCE.build(
-                "causal-attempt-rank-one-n",
-                "complete-exact-n-presentation@v1", n_raw)
-            completed = ATTEMPT.supervise_scalar_fusion(
-                n_reference, n_raw, base_directory=temporary,
-                attempt_nonce="success-0001", invocation_ordinal=1,
+        raw = CI.canonical_bytes(rank_one_n())
+        reference = REFERENCE.build("causal-attempt-rank-one-n", "complete-exact-n-presentation@v1", raw)
+        with patch.object(ATTEMPT.EVIDENCE_FILES, "write_bytes_new", traced_write), \
+                patch.object(ADAPTER, "run_category_driver", driver), \
+                patch.object(ATTEMPT.BATCH_ARCHIVE, "archive_batch", traced_archive), \
+                patch.object(LOCAL, "execute_primary_batch", side_effect=AssertionError("early verifier")), \
+                patch.object(LOCAL, "execute_braided_child_batch", side_effect=AssertionError("early child")):
+            attempt = ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=base,
+                attempt_nonce="success", invocation_ordinal=1, source_mode="synthetic_regression",
+                environment={})
+        assert order == ["request", "launch", "batch"]
+        assert tuple(map(len, attempt_layout(base, attempt.attempt_id))) == (1, 1)
+        assert set(os.listdir(ATTEMPT._attempt_directory(base, attempt.attempt_id))) == {"request.json", "batch"}
+        assert all(getattr(attempt, name) is False for name in (
+            "scientific_authority", "causal_invocation_provenance_authority",
+            "release_authority", "writer_authority", "product_authority"))
+        assert len(attempt.proposal_ids) == 1
+        selection, = attempt.select_many()
+        assert len(selection["origin_ids"]) == 2 and selection["verification_state"] == "NOT_YET_VERIFIED"
+        with patch("subprocess.Popen", side_effect=AssertionError("rational F started native verifier")):
+            results, counts = counted_local_batch(attempt.verify_many)
+        assert len(results) == 1 and results[0].receipt["body"]["outcome"] == "PROVED"
+        assert counts == {"snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
+        check_recorded_verifications(attempt, results, "fusion", base)
+        parent = results[0]
+        def braided_driver(mode, raw, environment, *, launch_observer):
+            assert mode == "braiding"
+            launch_observer()
+            output = scalar_output(duplicate=False)
+            output["mode"] = mode
+            output["complete_presentations"][0]["origin_id"] = "causal/braiding-main/point-000001"
+            return output
+        with patch.object(ADAPTER, "run_category_driver", braided_driver), \
+                patch("subprocess.Popen", side_effect=AssertionError("synthetic parent join launched native")):
+            braided = ATTEMPT.supervise_scalar_braiding(parent, base_directory=base,
+                attempt_nonce="dependent", invocation_ordinal=2,
                 source_mode="synthetic_regression", environment={})
-        finally:
-            ATTEMPT._publish_intent = original_intent
-            ADAPTER.run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
-                original_archive)
-            ATTEMPT._publish_terminal = original_terminal
-            LOCAL.OBJECT.execute_closed_presentation = original_object
-            LOCAL.execute_braided_child_presentation = original_child
-            ADAPTER.validate_category_output = original_validate
+            children = braided.verify_many(parent_verification=parent)
+        assert len(children) == 1 and children[0].receipt["body"]["outcome"] == "PROVED"
+        assert children[0].receipt["body"]["parent_receipt_ids"] == [parent.receipt["receipt_id"]]
+        check_recorded_verifications(braided, children, "braiding", base)
+        for key in ("record", "bundle", "receipt", "binding"):
+            record = copy.deepcopy(braided.record)
+            record["body"]["parent"][key] = {}
+            record["attempt_id"] = ATTEMPT._record_id(record["body"])
+            reject(lambda: ATTEMPT.validate_record(record), "replaced parent " + key)
+        wrong = copy.deepcopy(braided.record)
+        wrong["body"]["parent"]["record"]["body"]["parent"] = {}
+        wrong["attempt_id"] = ATTEMPT._record_id(wrong["body"])
+        reject(lambda: ATTEMPT.validate_record(wrong), "recursive non-F parent")
+        copied = pickle.loads(pickle.dumps(attempt))
+        assert copied.reopen_record() == attempt.record
+        reject(lambda: replace(copied, _record_raw=b"{}").select_many(), "altered request locator")
+        reject(lambda: replace(copied, _bundle_reference_raw=b"{}").select_many(), "altered bundle locator")
+        reject(lambda: replace(copied, proposal_ids=()).select_many(), "omitted locator proposals")
+        reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator", (AttributeError,))
+        with patch.object(ADAPTER, "snapshot_proposer_sources", side_effect=AssertionError("current code read")), \
+                patch("subprocess.Popen", side_effect=AssertionError("completed read ran algebra")), \
+                patch.object(ATTEMPT.BATCH_ARCHIVE, "load_archive_state",
+                             wraps=ATTEMPT.BATCH_ARCHIVE.load_archive_state) as opened:
+            reread = ATTEMPT.load_completed_attempt(base, attempt.attempt_id, attempt.batch_manifest_id)
+        assert opened.call_count == 1 and reread.record == attempt.record
+        assert reread.reopen_proposal_batch().proposal_ids == attempt.proposal_ids
 
-        assert order == ["intent", "launch", "batch", "terminal"]
-        assert tuple(len(values) for values in attempt_layout(
-            temporary, completed.attempt_id)) == (1, 1, 1)
-        terminal = completed.terminal
-        body = terminal["body"]
-        assert body["producer_normal_return_causally_observed"] is True
-        assert body["complete_batch_archived_before_terminal"] is True
-        assert body["fresh_batch_archive_replayed_before_terminal"] is True
-        assert body["category_verifier_invoked_before_terminal"] is False
-        assert completed.causal_invocation_provenance_authority is False
-        assert completed.scientific_authority is False
-        assert completed.release_authority is False
-        assert completed.writer_authority is False
-        assert completed.product_authority is False
-        assert len(completed.proposal_ids) == 1
-        qualifications = completed.select_many()
-        assert len(qualifications) == 1
-        assert len(qualifications[0]["origin_ids"]) == 2
-        assert qualifications[0]["verification_state"] == "NOT_YET_VERIFIED"
-        def forbidden_reopen_work(*_arguments, **_keywords):
-            raise AssertionError(
-                "proposal-batch reopen launched producer or verifier work")
+        for field, value in (("invocation_ordinal", True), ("invocation_ordinal", 0),
+                             ("attempt_nonce", ""), ("retry_of_attempt_id", "not-an-attempt"),
+                             ("parent", {})):
+            record = copy.deepcopy(attempt.record)
+            record["body"][field] = value
+            record["attempt_id"] = ATTEMPT._record_id(record["body"])
+            reject(lambda: ATTEMPT.validate_record(record), "reminted invalid " + field)
+        with patch.object(ADAPTER, "run_category_driver", side_effect=AssertionError("duplicate launch")) as launch:
+            reject(lambda: ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=base,
+                attempt_nonce="success", invocation_ordinal=1, source_mode="synthetic_regression", environment={}),
+                "reused attempt", (FileExistsError,))
+            launch.assert_not_called()
 
-        original_producer = ADAPTER.run_category_driver
-        original_verifier = ATTEMPT.LOCAL_BATCH.execute_primary_batch
-        try:
-            ADAPTER.run_category_driver = forbidden_reopen_work
-            ATTEMPT.LOCAL_BATCH.execute_primary_batch = forbidden_reopen_work
-            reopened_batch = completed.reopen_proposal_batch()
-        finally:
-            ADAPTER.run_category_driver = original_producer
-            ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
-        assert type(reopened_batch) is COMPLETION.MaterializedProposalBatch
-        assert reopened_batch.proposal_ids == completed.proposal_ids
-        assert completed.scientific_authority is False
-        reject(
-            lambda: ATTEMPT.reopen_completed_attempt_proposal_batch(object()),
-            "a forged completed-attempt proposal batch")
-        # This complete rational N/F input uses the qualified Python checker;
-        # archive coalescing must not retain an unused native batch launch.
-        with patch("subprocess.Popen", side_effect=AssertionError(
-                "selected archived N/F launched a native verifier")):
-            coalesced_batch, counts = counted_local_batch(
-                lambda: completed.verify_many())
-            assert len(coalesced_batch) == 1
-            assert len(coalesced_batch[0].selection["origin_ids"]) == 2
-            assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
-            assert counts == {
-                "snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
-        copied = pickle.loads(pickle.dumps(completed))
-        assert copied.terminal == completed.terminal
-        assert copied.reopen_intent() == completed.reopen_intent()
-        reject(lambda: replace(copied, _terminal_raw=b"{}").select_many(),
-               "copied locator with altered terminal")
-        reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
-               expected=(AttributeError,))
+        operations = (lambda a: a.reopen_record(), lambda a: a.reopen_proposal_batch(),
+                      lambda a: a.select_many(), lambda a: a.verify_one(a.proposal_ids[0]),
+                      lambda a: a.verify_many())
+        with patch.object(LOCAL, "execute_primary_batch", side_effect=AssertionError("corrupt input verified")):
+            for target in retained_paths(base, attempt):
+                saved = os.path.join(base, "missing")
+                os.replace(target, saved)
+                try:
+                    for handle in (attempt, copied):
+                        for operation in operations:
+                            reject(lambda: operation(handle), "missing request/batch bytes",
+                                   (ATTEMPT.ScalarAttemptRejected,))
+                finally:
+                    os.replace(saved, target)
+        # Mismatched but independently valid request context does not satisfy
+        # the locator, and damaged physical bytes fail before any verifier.
+        target = retained_paths(base, attempt)[0]
+        with open(target, "rb") as handle:
+            original = handle.read()
+        changed = copy.deepcopy(attempt.record)
+        changed["body"]["attempt_nonce"] = "replacement"
+        changed["attempt_id"] = ATTEMPT._record_id(changed["body"])
+        for damaged in (CI.canonical_bytes(changed), original + b" "):
+            with open(target, "wb") as handle:
+                handle.write(damaged)
+            reject(attempt.select_many, "substituted request")
+        with open(target, "wb") as handle:
+            handle.write(original)
 
-        with patch.object(ATTEMPT.BATCH_ARCHIVE, "reconstruct",
-                wraps=ATTEMPT.BATCH_ARCHIVE.reconstruct) as replay, \
-                patch.object(ATTEMPT.CLOSURE, "load_archive",
-                wraps=ATTEMPT.CLOSURE.load_archive) as load:
-            reopened = ATTEMPT.load_completed_attempt(
-                temporary, completed.attempt_id, completed.terminal_manifest_id)
-            assert replay.call_count == 1
-            assert load.call_count == 3
-        assert reopened.terminal == completed.terminal
-        assert reopened.proposal_ids == completed.proposal_ids
-        assert reopened.reopen_proposal_batch().bundle == reopened_batch.bundle
-
-        # An exact retry must carry a new nonce/attempt identity.  Reusing the
-        # same identity is rejected before a second producer launch.
-        calls = {"producer": 0}
-        original_driver = ADAPTER.run_category_driver
-
-        def should_not_launch(*_args, **_kwargs):
-            calls["producer"] += 1
-            raise AssertionError("duplicate attempt identity launched producer")
-
-        ADAPTER.run_category_driver = should_not_launch
-        try:
-            reject(
-                lambda: ATTEMPT.supervise_scalar_fusion(
-                    n_reference, n_raw, base_directory=temporary,
-                    attempt_nonce="success-0001", invocation_ordinal=1,
-                    source_mode="synthetic_regression", environment={}),
-                "a reused attempt nonce/identity")
-        finally:
-            ADAPTER.run_category_driver = original_driver
-        assert calls["producer"] == 0
-
-        # The terminal loader must fail closed if the independently archived
-        # batch object set becomes corrupt or unavailable.
-        batch_objects = os.path.join(
-            ATTEMPT._attempt_directory(temporary, completed.attempt_id),
-            "batch", "objects")
-        object_path = os.path.join(batch_objects, sorted(os.listdir(batch_objects))[0])
-        with open(object_path, "r+b") as handle:
-            first = handle.read(1)
-            handle.seek(0)
-            handle.write(b"X" if first != b"X" else b"Y")
-            handle.flush()
-            os.fsync(handle.fileno())
-        reject(
-            lambda: ATTEMPT.load_completed_attempt(
-                temporary, completed.attempt_id,
-                completed.terminal_manifest_id),
-            "a corrupt batch archive")
-        reject(
-            lambda: completed.reopen_proposal_batch(),
-            "a corrupt completed-attempt proposal batch")
-
-    # A typed non-normal producer outcome retains only the prelaunch intent.
     for outcome in ("UNSUPPORTED", "IMPLEMENTATION_FAILURE"):
-        with tempfile.TemporaryDirectory() as temporary:
+        with tempfile.TemporaryDirectory() as base:
             try:
-                run_synthetic(
-                    temporary, "nonnormal-" + outcome.lower(),
-                    scalar_output(outcome, duplicate=False))
-            except ATTEMPT.CausalCategoryAttemptNoNormalReturn as exc:
-                assert exc.scientific_verdict is None
-                assert exc.release_authority is False
-                assert attempt_layout(temporary, exc.attempt_id) == ([
-                    *attempt_layout(temporary, exc.attempt_id)[0]], [], [])
-                assert len(attempt_layout(temporary, exc.attempt_id)[0]) == 1
+                run_synthetic(base, outcome.lower(), scalar_output(outcome, duplicate=False))
+            except ATTEMPT.ScalarAttemptNoNormalReturn as exc:
+                assert exc.scientific_verdict is None and not exc.release_authority
+                assert tuple(map(len, attempt_layout(base, exc.attempt_id))) == (1, 0)
             else:
-                raise AssertionError(outcome + " became a normal-return root")
+                raise AssertionError("non-normal return became complete")
+    for failure in ("no_launch", "double_launch", "process", "invalid_return", "batch"):
+        with tempfile.TemporaryDirectory() as base:
+            def driver(mode, raw, environment, *, launch_observer):
+                if failure != "no_launch":
+                    launch_observer()
+                if failure == "double_launch":
+                    launch_observer()
+                if failure == "process":
+                    raise SimulatedCrash("producer interrupted")
+                return {} if failure == "invalid_return" else scalar_output()
+            with patch.object(ADAPTER, "run_category_driver", driver), \
+                    patch.object(ATTEMPT.BATCH_ARCHIVE, "archive_batch",
+                                 side_effect=SimulatedCrash("before complete batch")) as archive:
+                try:
+                    ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=base,
+                        attempt_nonce=failure, invocation_ordinal=1,
+                        source_mode="synthetic_regression", environment={})
+                except ATTEMPT.ScalarAttemptNonterminal as exc:
+                    assert exc.scientific_verdict is None
+                    assert tuple(map(len, attempt_layout(base, exc.attempt_id))) == (1, 0)
+                    assert archive.call_count == (1 if failure == "batch" else 0)
+                else:
+                    raise AssertionError("failed invocation became complete")
+    with tempfile.TemporaryDirectory() as base:
+        output = scalar_output()
+        output["complete_presentations"] = []
+        output["raw_engine_candidates_seen"] = 0
+        empty = run_synthetic(base, "empty-return", output)
+        assert empty.proposal_ids == () and empty.verify_many() == ()
+        assert empty.reopen_proposal_batch().bundle["body"]["search_exhaustion_authority"] is False
+    print("SCALAR_ATTEMPT_PYTHON_PASS exact_request_complete_batch_order_failure_freshness")
 
-    # A process failure after launch is NONTERMINAL and cannot publish batch
-    # or terminal roots.
-    with tempfile.TemporaryDirectory() as temporary:
-        original = ADAPTER.run_category_driver
 
-        def process_failure(_mode, _raw, _environment, *, launch_observer=None):
-            launch_observer()
-            raise SimulatedCrash("producer process interrupted")
-
-        ADAPTER.run_category_driver = process_failure
-        try:
-            n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = REFERENCE.build(
-                "causal-attempt-rank-one-n",
-                "complete-exact-n-presentation@v1", n_raw)
-            try:
-                ATTEMPT.supervise_scalar_fusion(
-                    n_reference, n_raw, base_directory=temporary,
-                    attempt_nonce="process-stop-0001", invocation_ordinal=1,
-                    source_mode="synthetic_regression", environment={})
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                assert tuple(len(values) for values in attempt_layout(
-                    temporary, exc.attempt_id)) == (1, 0, 0)
-            else:
-                raise AssertionError("process interruption became terminal")
-        finally:
-            ADAPTER.run_category_driver = original
-
-    # A failure before the batch root leaves no selection-eligible root.
-    with tempfile.TemporaryDirectory() as temporary:
-        original_driver = ADAPTER.run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
-
-        def driver(mode, _raw, _environment, *, launch_observer=None):
-            assert mode == "fusion"
-            launch_observer()
-            return scalar_output(duplicate=False)
-
-        def batch_failure(_self, *_args, **_kwargs):
-            raise SimulatedCrash("before batch root")
-
-        ADAPTER.run_category_driver = driver
-        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
-            batch_failure)
-        try:
-            n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = REFERENCE.build(
-                "causal-attempt-rank-one-n",
-                "complete-exact-n-presentation@v1", n_raw)
-            try:
-                ATTEMPT.supervise_scalar_fusion(
-                    n_reference, n_raw, base_directory=temporary,
-                    attempt_nonce="batch-stop-0001", invocation_ordinal=1,
-                    source_mode="synthetic_regression", environment={})
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                assert tuple(len(values) for values in attempt_layout(
-                    temporary, exc.attempt_id)) == (1, 0, 0)
-            else:
-                raise AssertionError("pre-batch-root stop became terminal")
-        finally:
-            ADAPTER.run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
-                original_archive)
-
-    # A failure after the batch root but before terminal retains the proposal
-    # batch but does not close the outer causal attempt.
-    with tempfile.TemporaryDirectory() as temporary:
-        original_driver = ADAPTER.run_category_driver
-        original_terminal = ATTEMPT._publish_terminal
-
-        def driver(mode, _raw, _environment, *, launch_observer=None):
-            assert mode == "fusion"
-            launch_observer()
-            return scalar_output(duplicate=False)
-
-        def terminal_failure(*_args, **_kwargs):
-            raise SimulatedCrash("before terminal root")
-
-        ADAPTER.run_category_driver = driver
-        ATTEMPT._publish_terminal = terminal_failure
-        try:
-            n_raw = CI.canonical_bytes(rank_one_n())
-            n_reference = REFERENCE.build(
-                "causal-attempt-rank-one-n",
-                "complete-exact-n-presentation@v1", n_raw)
-            try:
-                ATTEMPT.supervise_scalar_fusion(
-                    n_reference, n_raw, base_directory=temporary,
-                    attempt_nonce="terminal-stop-0001", invocation_ordinal=1,
-                    source_mode="synthetic_regression", environment={})
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                assert tuple(len(values) for values in attempt_layout(
-                    temporary, exc.attempt_id)) == (1, 1, 0)
-            else:
-                raise AssertionError("pre-terminal-root stop became terminal")
-        finally:
-            ADAPTER.run_category_driver = original_driver
-            ATTEMPT._publish_terminal = original_terminal
-
+def main():
+    check_python()
+    check_braided_search()
     # Finally exercise an actual Julia producer process when the permanent
     # runtime is configured; this is the causal observation, not a mocked
     # producer-shaped byte test.
@@ -719,14 +525,13 @@ def main():
                 attempt_nonce="real-runtime-0001", invocation_ordinal=1,
                 source_mode="synthetic_regression")
             assert tuple(len(values) for values in attempt_layout(
-                temporary, real.attempt_id)) == (1, 1, 1)
-            assert real.terminal["body"][
-                "producer_normal_return_causally_observed"] is True
+                temporary, real.attempt_id)) == (1, 1)
+            assert real.record["body"]["producer_session"] is None
             assert len(real.select_many()) == len(real.proposal_ids) == 1
             fusion_verification = real.verify_one(real.proposal_ids[0])
             assert isinstance(
                 fusion_verification,
-                ATTEMPT.ArchiveQualifiedProposalVerification)
+                ATTEMPT.ArchivedScalarVerification)
             assert fusion_verification.verification_after_complete_archive_observed
             assert fusion_verification.receipt["body"]["outcome"] == "PROVED"
             check_recorded_verifications(
@@ -823,7 +628,7 @@ def main():
                 attempt_nonce="real-runtime-r-0001", invocation_ordinal=2,
                 source_mode="synthetic_regression")
             assert tuple(len(values) for values in attempt_layout(
-                temporary, braided.attempt_id)) == (1, 1, 1)
+                temporary, braided.attempt_id)) == (1, 1)
             assert len(braided.proposal_ids) == 1
             reject(
                 lambda: ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
@@ -831,9 +636,8 @@ def main():
                 "a direct one-child R search promoted to family exhaustion")
             braided_state = ATTEMPT._open_completed_attempt_state(
                 temporary, braided.attempt_id,
-                braided.terminal_manifest_id)
-            parent_binding = braided_state["intent"]["body"][
-                "upstream_parent_binding"]
+                braided.batch_manifest_id)
+            parent_binding = braided_state["record"]["body"]["parent"]["binding"]
             assert parent_binding["parent_attempt_id"] == real.attempt_id
             assert parent_binding["parent_presentation"] == (
                 fusion_verification.receipt["body"]["subject"])
@@ -884,7 +688,7 @@ def main():
             assert braided_batch[0].receipt["body"]["fresh_process"] is False
 
             class ForgedVerification(
-                    ATTEMPT.ArchiveQualifiedProposalVerification):
+                    ATTEMPT.ArchivedScalarVerification):
                 pass
 
             forged = object.__new__(ForgedVerification)
@@ -933,20 +737,7 @@ def main():
                     source_mode="synthetic_regression"),
                 "a corrupt upstream F batch archive")
 
-    print(
-        "solver_verifier_causal_category_attempt_test: prelaunch intent is "
-        "published before one observed producer launch; COMPLETED normal "
-        "returns are archived whole before a terminal root and fresh reopen, "
-        "one immutable reload can feed one subject-accounted exact local "
-        "verification batch, "
-        "duplicate origins survive coalescing, non-normal/process/batch/terminal "
-        "stops remain NONTERMINAL, retry identities cannot be reused, corrupt "
-        "archives fail closed, and no causality/scientific/release/writer/product "
-        "authority is granted; when configured, a real Julia rank-one "
-        "F->archive->verify->R->archive->dependent-verify chain preserves "
-        "old-oracle scientific stage outcomes, never replays C4 inside the "
-        "dependent child, and keeps an exact terminal/selection/presentation/"
-        "receipt parent binding")
+    print("SCALAR_ATTEMPT_PASS complete_F_R_original_parent_whole_batches_exact_kernels")
 
 
 if __name__ == "__main__":

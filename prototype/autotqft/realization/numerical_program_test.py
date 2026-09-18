@@ -727,6 +727,110 @@ class NumericalProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(WorkerRefused, 'sector_sequence'):
             self.call('compare_measurements', samples=refs[:2], **{**options, 'comparison': 'size'})
 
+    def test_entropy_region_uses_selected_column_across_union_prefixes_and_text_history(self):
+        from autotqft.realization import mps
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        numerical.prepare_task(self.source, self.root/'entropy-column-input', {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'entropy-column-run', 'numerical-study',
+                             numerical_task=self.root/'entropy-column-input')
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
+        plans = []
+        for momentum in (0, 1):
+            sector = {'charges': charges, 'label': [1],
+                      'translation': {'axes': [0], 'momenta': [momentum]}}
+            p = self.call('plan', shape=[2, 1], sector=sector,
+                          reason='Retain both momentum blocks of one charge space.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        union = self.call('compare_sectors', plans=plans, charge_label=[1], qs=[1, 2], memory_bytes=2**28,
+                          reason='One original union with two requested prefixes.')
+        measurements = [self.call('measure', plan=plans[0], sector_analysis=union['resource'],
+            kind='entanglement', qs=[q], regions=[region], memory_bytes=2**29,
+            reason='The first saved column is identical across the two prefix requests.')
+            for q, region in ((1, [0]), (2, [0, 1]))]
+        self.assertTrue(all(m['status'] == 'computed' for m in measurements))
+        samples = [{'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in measurements]
+        options = dict(quantity='entropy_nats', comparison='region',
+            correspondence='The same first saved union column on two physical regions.',
+            reason='Coverage metadata do not change the selected physical column.')
+        session = self.worker.numerical_session
+        originals = dict(session.resources)
+        for generation in range(2):
+            with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')), \
+                 patch.object(mps, 'load_result', side_effect=AssertionError('No native state load')), \
+                 patch.object(dense, 'solve', side_effect=AssertionError('No solve')), \
+                 patch.object(numerical, 'interpret', side_effect=AssertionError('No Hamiltonian compilation')):
+                ref = self.call('compare_measurements', samples=samples, **options)
+                current = self.worker.numerical_session
+                result = json.loads(current.resources[ref['resource']])['result']
+                points = result['families'][0]['points']
+                self.assertEqual([p['state_index'] for p in points], [1, 1])
+                self.assertNotEqual(points[0]['state_context']['sector_prefix_evidence'],
+                                    points[1]['state_context']['sector_prefix_evidence'])
+                for point, measurement in zip(points, measurements):
+                    original = json.loads(originals[measurement['resource']])
+                    self.assertEqual(point['state_context']['sector_prefix_evidence'], original['sector_prefix_evidence'])
+                    self.assertEqual(point['value_nats'], original['result']['regions'][0]['states'][0]['entropy_nats'])
+                    self.assertEqual(point['state_error_allowance_nats'],
+                                     original['result']['regions'][0]['states'][0].get('state_error_allowance_nats'))
+                self.assertEqual(result['convergence'], 'not_certified')
+                with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                    self.call('compare_measurements', samples=[samples[0], {**samples[1], 'state_index': 2}], **options)
+                self.call('analyze', observations='Same-column regional comparison retains distinct coverage evidence.',
+                    limitations='Finite saved-state entropies, not ground-state certification.',
+                    next_questions='Choose a physical region study only if useful.')
+                self.worker.checkpoint()
+                reopened = reopen_numerical(self.worker.run_root, current.document)
+            if generation == 0:
+                numerical.prepare_task(self.source, self.root/'entropy-column-history', {**POLICY, 'max_runs': 0},
+                    history=blind_history(reopened, current.document))
+                self.worker = Worker(self.root/'entropy-column-followup', 'numerical-study',
+                                     numerical_task=self.root/'entropy-column-history')
+                samples = [{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in samples]
+        self.assertTrue(all(session.resources[k] == v for k, v in originals.items()))
+
+    def test_entropy_region_compares_selected_coefficients_not_other_columns(self):
+        plans = []
+        for _ in range(2):
+            p = self.call('plan', shape=[2, 1], reason='Independent saved frames must remain distinct.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        matrices = [None, [[1], [0]], [[1, 0], [0, -1]], [[0], [1]]]
+        measured = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2],
+            regions=[[0]], memory_bytes=2**28, reason='Select a column with explicit physical coefficients.',
+            **({'state_coefficients': {'real': matrix, 'imaginary': np.zeros_like(matrix).tolist()}} if matrix else {}))
+            for matrix in matrices]
+        other = self.call('measure', plan=plans[1], kind='entanglement', qs=[2], regions=[[0]],
+                          memory_bytes=2**28, reason='Same model and column index, independently solved frame.')
+        samples = [{'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in measured]
+        options = dict(quantity='entropy_nats', comparison='region',
+            correspondence='Only the selected physical column must be identical.',
+            reason='Unselected columns and their diagnostics do not define this entropy.')
+        complex_states = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
+            state_coefficients={'real': [[1/np.sqrt(2)], [0]], 'imaginary': [[0], [sign/np.sqrt(2)]]},
+            memory_bytes=2**28, reason='Different relative phases define different physical states.')
+            for sign in (1, -1)]
+        refused = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
+            state_coefficients={'real': matrix, 'imaginary': [[0], [0]]}, memory_bytes=1,
+            reason='A refused contraction still retains the intended physical state.')
+            for matrix in ([[1], [0]], [[0], [1]])]
+        self.assertTrue(all(m['status'] == 'computed' for m in measured+complex_states))
+        self.assertTrue(all(m['status'] == 'unavailable' for m in refused))
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')):
+            self.call('compare_measurements', samples=samples[:3], **options)
+            self.call('compare_measurements', samples=[{**samples[0], 'state_index': 2}, samples[3]], **options)
+            missing = self.call('compare_measurements', samples=[samples[0],
+                {**samples[0], 'measurement': refused[0]['resource']}], **options)
+            result = json.loads(self.worker.numerical_session.resources[missing['resource']])['result']
+            self.assertFalse(result['families'][0]['complete_selected_values'])
+            with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                self.call('compare_measurements', samples=[{**samples[0], 'measurement': m['resource']}
+                    for m in complex_states], **options)
+            for different in (samples[3], {**samples[0], 'measurement': other['resource']},
+                              {**samples[0], 'measurement': refused[1]['resource']}):
+                with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                    self.call('compare_measurements', samples=[samples[0], different], **options)
+
     def test_entropy_geometry_comparison_separates_width_length_and_boundary(self):
         numerical.prepare_task(self.source, self.root/'geometry-input', {**POLICY, 'max_runs': 6})
         self.worker = Worker(self.root/'geometry-run', 'numerical-study', numerical_task=self.root/'geometry-input')

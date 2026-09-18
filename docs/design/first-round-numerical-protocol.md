@@ -488,8 +488,10 @@ failed measurements and absent error estimates remain visible. Pure-state
 identity follows the selected original run/column bindings and nonzero
 complex coefficients.
 Each point's `state_sources` preserves the actually contributing source
-summaries, per-column residuals and coefficients. No one source's tolerance
-becomes a precision guarantee for a coherent superposition. Whole-union
+methods, summaries, per-column residuals and coefficients. A method belongs to
+its source, not to the first member of a union or an entire mixed-method state.
+No one source's tolerance becomes a precision guarantee for a coherent
+superposition. Whole-union
 coverage remains separate in the original comparison and prefix evidence.
 Completed historical comparisons retain their recorded anchor-derived fields;
 a new comparison resolves the actual contributors and labels any retained

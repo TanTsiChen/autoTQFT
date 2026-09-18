@@ -1309,8 +1309,21 @@ different requested prefixes. Original coverage and precision context remains
 intact. Isolated fix `76a70808` passes 182 affected tests, build, original Hu
 entropy receiving and G0/G1. Numerical integration `9c7edfca` passes 188 affected
 tests and reopens the four subsequent actual roles with all 237 original files
-unchanged. The fix is independently deliverable on PR #52's `8fc4bbb4` baseline;
-full-chain receiving and PR merger remain separate.
+unchanged. PR #52 received this original prefix-only correction; the later
+union-anchor defects and their repair are recorded below.
+
+The [source and DMRG simplification repair](docs/reports/numerical-source-repair-2026-09-18.md)
+closes the later PR #52 union-anchor identity/precision and optional-cache
+findings locally. Measurements select one actual source; state precision and
+union coverage remain separate. MES overlaps reuse saved coefficient/Gram
+matrices, fresh MPS prefix/region entropy shares parity semantics, and C
+connection no longer performs an unselected ED preflight. The later numerical
+correlation consumer is also adapted on its own delivery branch. All 338
+combined controls, 14 actual Hu-model C jobs, original evidence receiving and
+final combined G0/G1 pass. Completed results remain unchanged; there is no new
+scientific-agent or phase-identification claim. PR #52 remains draft at
+`e19393ff`; receive this isolated repair before its merge, and receive the
+later correlation feature separately. No remote publication occurred here.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

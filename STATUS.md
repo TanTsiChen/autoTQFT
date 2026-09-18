@@ -1325,6 +1325,16 @@ scientific-agent or phase-identification claim. PR #52 remains draft at
 `e19393ff`; receive this isolated repair before its merge, and receive the
 later correlation feature separately. No remote publication occurred here.
 
+The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
+at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and
+contraction peaks, each physical word is prepared once across refinement trials,
+and ED/MPS connected products reuse ordered words and the existing candidate
+norms within one request. All 260 affected controls, three actual Hu-model
+measurement paths, four original agent-result readers and frozen G0/G1 pass.
+Original scientific records and public state bindings remain unchanged. No new
+solver, controller, agent instructions or autonomous-research claim is added;
+metadata-only warm-start planning remains demand-driven.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

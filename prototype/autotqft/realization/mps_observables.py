@@ -7,6 +7,7 @@ ground-space completeness, a modular interpretation or thermodynamic order.
 """
 
 import itertools
+from functools import lru_cache
 import math
 import time
 from types import SimpleNamespace
@@ -299,16 +300,22 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
         weights, reason = linalg.eigvalsh(gram), str(exc)
     rows = []
     peak = cost['estimated_peak_bytes']
+
+    @lru_cache(maxsize=obs.product_cache_capacity(products, q))
+    def matrix_for_word(word):
+        nonlocal peak
+        operands = [{'factor_index': i, 'operator': name} for i, name in word]
+        value, estimate = mps.operator_matrix(results, operands, memory_bytes=allocation,
+                                              observer=observer, norms=norms)
+        peak = max(peak, estimate['estimated_peak_bytes'])
+        return value
+
     for probe in products:
-        words = [probe['operators']]
+        words = [tuple((o['factor_index'], o['operator']) for o in probe['operators'])]
         split = probe.get('connected_split')
         if split is not None:
             words += [words[0][:split], words[0][split:]]
-        values = []
-        for word in words:
-            value, estimate = mps.operator_matrix(results, word, memory_bytes=allocation, observer=observer)
-            peak = max(peak, estimate['estimated_peak_bytes'])
-            values.append(value)
+        values = [matrix_for_word(word) for word in words]
         value = values[0]
         row = {'operators': probe['operators'], 'connected_split': split,
                'candidate_matrix': obs.matrix_record(value),

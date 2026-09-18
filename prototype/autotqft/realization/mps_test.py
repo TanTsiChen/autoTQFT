@@ -109,6 +109,27 @@ class MPSControls(unittest.TestCase):
                               unit_cell_width=len(sites))
         return mps.MPSResult(products.model, state, 0., {'sector': None})
 
+    def test_trial_expectations_prepare_each_ordered_word_once(self):
+        doc = document('spinless_fermion', complex_action=True)
+        _, vectors = eigh(dense(doc))
+        results = [self.variance_state(doc, vectors[:, i]) for i in (0, -1)]
+        words = {'number': [('n', 0)], 'winding': [('ad', 3), ('a', 0)],
+                 'empty': [('a', 0), ('ad', 0)], 'occupied': [('ad', 0), ('a', 0)]}
+        words = {name: [{'factor_index': i, 'operator': op} for op, i in word]
+                 for name, word in words.items()}
+        with patch.object(mps, 'compile_local_products', wraps=mps.compile_local_products) as compiler:
+            values, estimate = mps.product_expectations(results, words, memory_bytes=MEMORY)
+        self.assertEqual(compiler.call_count, len(words))
+        self.assertLess(estimate['estimated_peak_bytes'], MEMORY)
+        for name, word in words.items():
+            action = dense(observables.product_document(results[0].model, word))
+            expected = [np.vdot(vectors[:, i], action @ vectors[:, i]) for i in (0, -1)]
+            np.testing.assert_allclose(values[name], expected, atol=2e-13)
+        with patch('tenpy.networks.mps.MPS.expectation_value_term',
+                   side_effect=AssertionError('Contraction before its workspace admission')):
+            with self.assertRaises(mps.ReferenceUnavailable):
+                mps.product_expectations(results, words, memory_bytes=mps.RUNTIME_ALLOWANCE_BYTES)
+
     def test_native_variance_matches_same_state_ed_without_full_ket(self):
         from tenpy.networks.mps import MPS
         original_theta = MPS.get_theta
@@ -1107,6 +1128,48 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])
         self.assertIsNone(family['within_tolerance'])
 
+    def test_product_admission_separates_loading_and_contraction_peaks(self):
+        from autotqft.realization import numerical_program as numerical
+        session = self.worker.numerical_session
+        plans, results, metadata = [], [], []
+        for chi in (1, 4):
+            plan = self.call('plan', method='dmrg', mps_options={
+                **OPTIONS, 'trunc_params': {'chi_max': chi}})['plan']
+            self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
+            plans.append(plan)
+            results.append(numerical.retained_mps(session, plan, MEMORY))
+            metadata.append(numerical.mps_source(session, plan))
+        word = [{'factor_index': 0, 'operator': 'o0'}]
+        for count in (1, 2):
+            with self.subTest(sources=count):
+                chosen = results[:count]
+                resident = [mps.state_bytes(r.state) for r in chosen]
+                loads = sum(row[2] for row in metadata[:count])
+                statistics = sum(row[1]['costs']['estimate']['native_statistics_bytes']
+                                 for row in metadata[:count])
+                costs = [mps.measurement_estimate(r, operands=word, memory_bytes=MEMORY)
+                         for r in chosen]
+                overhead = sum(map(len, session.resources.values())) + sum(session.workspace_reserve.values())
+                contraction = max(row['estimated_peak_bytes']+sum(resident)-resident[i]
+                                  for i, row in enumerate(costs)) + statistics
+                needed = max(mps.RUNTIME_ALLOWANCE_BYTES+loads, contraction)+overhead
+                duplicated = max(row['estimated_peak_bytes'] for row in costs)+loads+overhead
+                self.assertLess(needed, duplicated)
+                allocation = (needed+duplicated)//2
+                options = (dict(kind='products') if count == 1 else
+                           dict(kind='mps_comparison', other_plan=plans[1],
+                                energy_tolerance=1e-9, observable_tolerance=1e-8))
+                measured = self.call('measure', plan=plans[0], products=[{'operators': word}],
+                    memory_bytes=allocation, reason='Admit each resident input once across sequential phases.', **options)
+                self.assertEqual(measured['status'], 'computed', measured)
+                self.assertLessEqual(measured['resource_estimate']['estimated_peak_bytes'], allocation)
+                view = json.loads(session.resources[measured['resource']])['result']
+                observed = observables.matrix_from_record(view['expectations'] if count == 1 else
+                    view['measured_observables']['0']).ravel()
+                action = dense(observables.product_document(chosen[0].model, word))
+                expected = [np.vdot(ket(r.state), action @ ket(r.state)) for r in chosen]
+                np.testing.assert_allclose(observed, expected, atol=1e-12)
+
     def test_large_local_space_retained_loads_reserve_site_operators(self):
         from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical
@@ -1339,7 +1402,7 @@ class MPSPublicControls(unittest.TestCase):
         self.assertAlmostEqual(abs(actual-value), 0., places=9)
         events = []
         with patch.object(numerical, 'numerical_progress', side_effect=lambda key, event: events.append(event)), \
-                patch.object(mps.MPSResult, 'expectation', side_effect=RuntimeError('contraction failure')):
+                patch('tenpy.networks.mps.MPS.expectation_value_term', side_effect=RuntimeError('contraction failure')):
             failed = self.call('measure', plan=refined['plan'], kind='products', products=[{'operators': word}],
                 memory_bytes=MEMORY, reason='Check failed observation progress.')
             self.assertEqual(failed['status'], 'implementation_failure')

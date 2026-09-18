@@ -6,6 +6,7 @@ The state columns use the lattice interpreter's physical product basis.
 """
 
 from copy import deepcopy
+from functools import lru_cache
 from itertools import combinations
 import math
 from types import SimpleNamespace
@@ -637,6 +638,18 @@ def product_document(model, operands):
     return document
 
 
+def product_cache_capacity(products, count):
+    """Bound request-local projected words within the existing result allowance.
+
+    Both ED and MPS reserve substantially more than this for Python/JSON
+    records. Keys keep literal order; their conservative per-operand metadata
+    cost can disable reuse for long words. No added admission reserve is needed.
+    """
+    allowance = 512*len(products)*(1+count*count)
+    entry = 512+128*max(len(row['operators']) for row in products)+16*count*count
+    return min(3*len(products), allowance//entry)
+
+
 def product_diagnostics(result, candidates, *, products, memory_bytes):
     """Measure local, string or loop words through the shared graded compiler.
 
@@ -655,7 +668,9 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
     selected = selected_products(result.model, products)
     states = states[:, :max(candidates)]
 
-    def projected(operands):
+    @lru_cache(maxsize=product_cache_capacity(selected, states.shape[1]))
+    def projected(word):
+        operands = [{'factor_index': i, 'operator': name} for i, name in word]
         operator = compile_operator(product_document(result.model, operands), memory_bytes=memory_bytes)
         if coordinates is not None:
             operator, _ = operator.sparse_matrix(coordinates, memory_bytes=memory_bytes)
@@ -663,11 +678,12 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
 
     records = []
     for probe in selected:
-        value = projected(probe["operators"])
+        word = tuple((o['factor_index'], o['operator']) for o in probe['operators'])
+        value = projected(word)
         split = probe.get("connected_split")
         if split is not None:
-            left = projected(probe["operators"][:split])
-            right = projected(probe["operators"][split:])
+            left = projected(word[:split])
+            right = projected(word[split:])
         prefixes = []
         for q in candidates:
             matrix = value[:q, :q]

@@ -4,6 +4,7 @@ from dataclasses import replace
 import math
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 import numpy as np
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
@@ -26,6 +27,30 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_ordered_product_reuse_preserves_budget_and_full_matrix_elements(self):
+        from types import SimpleNamespace
+        from autotqft.realization import matrix_free
+        model = interpret(two_spins())
+        states = np.linalg.qr(np.random.default_rng(4851).normal(size=(4, 4)))[0]
+        frame = SimpleNamespace(model=model, states=states)
+        z = {'factor_index': 0, 'operator': 'Z'}
+        x = {'factor_index': 0, 'operator': 'X'}
+        products = [{'operators': word, 'connected_split': 1}
+                    for word in ([z, z], [z, x], [x, z], [x, x])]
+        allocation = obs.storage_estimate(model, [1, 4], 'products', frame_bytes=states.nbytes,
+                                          products=products)['estimated_peak_bytes']
+        with patch.object(matrix_free, 'compile_operator', wraps=matrix_free.compile_operator) as compiler:
+            answer = obs.product_diagnostics(frame, [1, 4], products=products, memory_bytes=allocation)
+        self.assertEqual(compiler.call_count, 6)
+        with patch.object(obs, 'product_cache_capacity', return_value=0):
+            uncached = obs.product_diagnostics(frame, [1, 4], products=products, memory_bytes=allocation)
+        self.assertEqual(answer, uncached)
+        local = {'Z': np.diag([1., -1.]), 'X': np.array([[0., 1.], [1., 0.]])}
+        for row, product in zip(answer['products'], products):
+            a, b = (np.kron(local[o['operator']], np.eye(2)) for o in product['operators'])
+            np.testing.assert_allclose(obs.matrix_from_record(row['prefixes'][1]['projected_matrix']),
+                                       states.T @ a @ b @ states, atol=2e-15)
+
     def test_structure_factors_match_full_operators_in_all_finite_spaces(self):
         from types import SimpleNamespace
         from autotqft.realization.conserved_sectors_test import model_for

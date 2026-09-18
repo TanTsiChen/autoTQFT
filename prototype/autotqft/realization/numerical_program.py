@@ -1813,25 +1813,25 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
     from autotqft.realization import mps, observables
     kind = params['kind']
     words = {str(i): item['operators'] for i, item in enumerate(params.get('products', []))}
-    estimates = [mps.measurement_estimate(results[0], memory_bytes=budget,
-        other=results[1] if len(results) == 2 else None)]
-    for result in results:
-        for word in words.values():
-            row = mps.measurement_estimate(result, memory_bytes=budget, operands=word)
-            # Other retained states remain resident during this contraction.
-            row['estimated_peak_bytes'] += sum(v[2] for v in metadata)
-            estimates.append(row)
-    estimate['contractions'] = estimates
+    # Loading is a separate peak already checked above. During contraction,
+    # the native batch estimate includes all input tensors/operators once.
+    # Diagnostic histories and the caller's text/workspace remain resident.
+    statistics = sum(row[1]['costs']['estimate']['native_statistics_bytes'] for row in metadata)
+    estimate['retained_statistics_bytes'] = statistics
+    allocation = budget-overhead-statistics
+    if kind == 'mps_comparison':
+        measured = mps.compare_results(results, observables=words,
+            energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'],
+            memory_bytes=allocation)
+        cost = measured.pop('resource_estimate')
+    else:
+        expectations, cost = mps.product_expectations(results, words, memory_bytes=allocation)
+        values = np.asarray(list(expectations.values()), dtype=np.complex128)
+        measured = {'expectations': observables.matrix_record(values)}
+    estimate['contractions'] = cost['contractions']
     estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
-        max(row['estimated_peak_bytes'] for row in estimates) + overhead)
-    if estimate['estimated_peak_bytes'] <= budget:
-        if kind == 'mps_comparison':
-            measured = mps.compare_results(results, observables=words,
-                energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'], memory_bytes=budget)
-        else:
-            values = np.asarray([results[0].expectation(word, memory_bytes=budget) for word in words.values()], dtype=np.complex128)
-            measured = {'expectations': observables.matrix_record(values[:, None])}
-        output.update(status='computed', result=measured)
+        cost['estimated_peak_bytes'] + overhead + statistics)
+    output.update(status='computed', result=measured)
 
 
 

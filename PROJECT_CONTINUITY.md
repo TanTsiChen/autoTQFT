@@ -359,6 +359,11 @@ concluding that such a request did nothing: one 2026-09-18 rank-15 candidate
 had reached 36,889,508 of 94,533,328 pentagon predicates over 14,454 s when
 its session ended.
 
+The repository already owns the way out: the evidence entry point verifies one
+candidate standalone, with no session clock, and reproduces the session's
+identity byte for byte. See [Verify one candidate outside its session](docs/INSTALL_AND_OPERATE.md#verify-one-candidate-outside-its-session).
+Propose in the session, which is cheap, and verify there, which is not.
+
 The scientific consequence is a sizing rule, not a schema change. Estimate the
 verification cost against the session wall clock before proposing a candidate:
 at the current scalar rank scale a rank-11 presentation verifies and takes its

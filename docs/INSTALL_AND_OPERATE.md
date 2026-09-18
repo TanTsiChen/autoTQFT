@@ -2367,6 +2367,34 @@ Roughly thirty minutes is an escalation reference, not a timeout. Inspect prior
 logs and the transitive backend before launch; a renamed wrapper does not make
 the same heavy stage new or cheap.
 
+### Verify one candidate outside its session
+
+A proposing session and the verification it requests have independent budgets,
+and the session's is the shorter one. Writing a candidate in that program takes
+under a second; checking it at rank 13 and above takes hours. Propose in the
+session, then verify the expensive candidate here, with no session clock:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry --run-real \
+  --source-root "$RUN_ROOT/candidates" --source-candidate 0002-candidate.json \
+  --output "$OUT/category" --verification-output "$OUT/verification"
+```
+
+`--run-real` is required; without it the entry point prints `UNRUN` and exits.
+The candidate and parameter files are written by the proposing run whether or
+not it validated them, so any `NNNN-candidate.json` under a run root's
+`candidates/` is a valid input. Both output roots must be fresh and separate.
+
+This runs the same owners in the same order as the in-session verb --
+completion, the qualified exact verifier, the exact identity, then retention --
+and reproduces its result: on 2026-09-19 a rank-16 candidate verified in the
+session and standalone returned the same identity
+`SP2-sha256-3573a457...` with disposition `TERMINAL_COMPLETE_VERIFIED_IDENTITY`.
+A candidate whose identity does not close raises
+`FiniteSymmetryVerifiedCategoryRejected` at stage identity, exactly as the
+session records it. Run it from the frozen checkout, in its own named `tmux`
+session, with output outside the checkout.
+
 ### Safe-copy rule
 
 Run a known-long task from one clean, immutable checkout or equivalent frozen

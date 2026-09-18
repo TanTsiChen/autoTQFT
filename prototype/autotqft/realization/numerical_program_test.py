@@ -723,6 +723,79 @@ class NumericalProgramTest(unittest.TestCase):
             worker.checkpoint()
             self.assertEqual(len(reopen_numerical(worker.run_root, s.document)['size_analyses']), 1)
 
+    def test_correlation_methods_follow_frames_and_preserve_completed_views(self):
+        from autotqft.lattice.model import interpret
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        plans, union, count, indices = self.mixed_method_union()
+        session = self.worker.numerical_session
+        model = interpret(session.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k)), np.diag([0, 1])))
+        operators = [{'factor_index': i, 'operator': name} for i in (0, 7)]
+        args = dict(kind='products', sector_analysis=union['resource'], qs=[count],
+            correlation_operators=operators, memory_bytes=2**30, reason='Mixed-method original frame.')
+        measured = self.call('measure', **args)
+        options = dict(measurement=measured['resource'], operators=operators,
+            momenta=[[0.]], memory_bytes=2**30, reason='Methods stay with each bound source frame.')
+        for state in ({'q': count}, {'state_index': indices[1]}):
+            ref = self.call('analyze_correlations', state=state, **options)
+            payload = json.loads(session.resources[ref['resource']])
+            context = payload['source_context']
+            self.assertNotIn('method', context)
+            self.assertEqual([(s['plan'], s['method']) for s in context['source_frames']],
+                             [(p['plan'], p['method']) for p in plans])
+        column = context['frame_columns'][indices[1]-1]
+        self.assertEqual(column['source_run']['resource'], session.runs[plans[1]['plan']]['resource'])
+        legacy = deepcopy(payload)
+        legacy['source_context']['method'] = plans[0]['method']
+        for source in legacy['source_context']['source_frames']:
+            source.pop('method')
+        old = session.store('size-analyses/f0003.json', numerical.encoded(legacy))
+        session.ledger['size_analyses'].append(old)
+        for original, field in ((payload, 'source'), (legacy, 'common')):
+            changed = deepcopy(original)
+            if field == 'source':
+                changed['source_context']['source_frames'][1]['method'] = plans[0]['method']
+            else:
+                changed['source_context']['method'] = plans[1]['method']
+            binding = {'resource': 'size-analyses/f0001.json', **numerical.binding(numerical.encoded(changed))}
+            ledger = deepcopy(session.ledger); ledger['size_analyses'] = [binding]
+            with self.assertRaisesRegex(ValueError, 'original physical/state context'):
+                numerical.read_derived(None, ledger,
+                    lambda r: changed if r == binding else json.loads(session.resources[r['resource']]),
+                    ledger['input_bindings'])
+        coefficients = np.zeros((count, 1), np.complex128)
+        coefficients[np.asarray(indices)-1, 0] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        transformed = self.call('measure', **args, state_coefficients=obs.matrix_record(coefficients))
+        superposition = self.call('analyze_correlations', **{**options,
+            'measurement': transformed['resource'], 'state': {'state_index': 1}})
+        transformed_context = json.loads(session.resources[superposition['resource']])['source_context']
+        self.assertEqual({s['method'] for s in transformed_context['source_frames']}, {p['method'] for p in plans})
+        self.assertEqual(obs.matrix_from_record(transformed_context['state_selection']['coefficients']).tolist(), coefficients.tolist())
+        self.call('analyze', observations='Each original frame retains its own ED method.',
+                  limitations='Selected moments do not establish a phase.', next_questions='None in this regression.')
+        self.worker.checkpoint()
+        originals = dict(session.resources)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No ket load for historical moments')), \
+             patch.object(dense, 'solve', side_effect=AssertionError('No historical solve')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            numerical.prepare_task(self.source, self.root/'correlation-method-history-input',
+                {**POLICY, 'max_runs': 0, 'memory_bytes': 2**30}, history=blind_history(reopened, session.document))
+            self.worker = Worker(self.root/'correlation-method-history-run', 'numerical-study',
+                                 numerical_task=self.root/'correlation-method-history-input')
+            new = self.call('analyze_correlations', **{**options,
+                'measurement': 'history/s0001/'+measured['resource'], 'state': {'state_index': indices[1]}})
+            fresh = json.loads(self.worker.numerical_session.resources[new['resource']])['source_context']
+            self.assertNotIn('method', fresh)
+            self.assertEqual([(s['plan'], s['method']) for s in fresh['source_frames']],
+                             [('history/s0001/'+p['plan'], p['method']) for p in plans])
+            self.call('analyze', observations='Completed mixed-method moments reused with their original sources.',
+                      limitations='No independent repeat.', next_questions='None in this regression.')
+            self.worker.checkpoint()
+            reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(session.resources, originals)
+
     def test_correlations_bind_union_columns_and_each_source_quality(self):
         from autotqft.lattice.model import interpret
         from autotqft.realization.study_handoff import reopen_numerical, blind_history

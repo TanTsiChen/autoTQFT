@@ -516,10 +516,11 @@ promoted to a whole-lattice sum. The compact `correlation_operators` selector
 for `measure(kind="products")` expands to the same literal singles/pairs and
 uses their ordinary state loading, contraction and resource accounting.
 The analysis records the original ordered run/column coordinates, each source
-frame's separate precision and sector, and the selected state or projector.
+frame's separate method, precision and sector, and the selected state or projector.
 An ED union or MPS candidate span has no singular anchor source. These frame
 diagnostics do not constitute a combined error bound for a selected state.
-Completed older analyses retain their recorded single-source view when read.
+Completed older analyses retain their recorded single-source or frame-wide
+method attribution; fresh analysis records methods in `source_frames`.
 
 An optional second-moment estimate uses S(Q) and the mean of S(Q±2*pi*b_i/L_i):
 xi_i = sqrt(S(Q)/S_neighbor-1)/(2 sin(pi/L_i) |b_i|), with dual vectors b_i

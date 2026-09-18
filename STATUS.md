@@ -614,7 +614,7 @@ seven retained roots reopen without processes; 393 original files are unchanged.
 These known-family controls qualify the joined mechanism, not general discovery.
 
 The [2026-09-18 search campaign](docs/reports/tqft-search-method-development-2026-09-18.md)
-ran six accounted `method-development` sessions with `gpt-6-astra` at effort
+ran seven accounted `method-development` sessions with `gpt-6-astra` at effort
 `max` toward non-pointed, non-degenerate braided categories of rank 8-16.
 Model-derived methods (quantum Racah recoupling in a square-root-free gauge;
 local-module Z2 zesting of SU(2)_k x C(Z4,q_s); D(S3) and D(D5) from
@@ -650,6 +650,25 @@ D(S3) ring with a general R rather than the refuted zesting ansatz; both also
 require the proposer to invent and submit an original construction principle.
 A blank catalogue field is an absent record, not a theorem and not a novelty
 statement, and no category new to the mathematical literature has been found.
+
+Sessions 05 and 06 have ended (1938 s / nine slots and 1791 s / five slots,
+both concluding early). Each retained one terminal identity, each qualified
+one method, and each had its required original construction principle refuted
+by the verifier and withdrawn by its own author. The first direct-solve
+method, `stabilizer-polynomial-elimination`, set up and eliminated the
+pentagon and hexagon systems from a bare fusion ring with no input category
+and reached a terminal identity at rank 3; it could not reach rank 8 or 9
+inside the 60 s per-execution wall. Both sessions also derived exact
+contradictions instead of presentations and had no typed outcome for them, so
+the derivations were retained as `implementation_failure`. Two changes
+followed: the typed experiment class `derived_obstruction`, which retains a
+bounded `method-derived-obstruction@v1` document with no verdict authority and
+no nonexistence claim, and `AUTOTQFT_METHOD_MAX_SECONDS`, a launch-declared
+per-execution wall (default 60, at most 900) reported by `describe`. Session
+07 runs on `88f8515e` with both qualified methods attached through
+`--method-roots`, the 900 s wall, and the earlier obstructions handed back
+with their authors' scope limits intact for the gauge-class enumeration none
+of them performed.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

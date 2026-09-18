@@ -5032,3 +5032,43 @@ new mathematical capability or a speedup. Executable source increases **three
 lines /zero files**, to **535 /250,347**. Self-review returns the next unit to
 complete execution/result-owner contraction; this small operational fix is
 not whole P1-A/P1-R closure or grounds for another exposed model experiment.
+
+## Archive reference reuse not adopted — 2026-09-18
+
+Baseline `3bf332f9`; candidate source and bounded logs are retained in
+`WORK/theory-batch-reference.xSwwyKIB/source`. Reusing already checked references
+and omitting generated-document revalidation reduces full v1-bundle checks
+from **five to two** per direct batch publication/read. Both complete F/R
+archive/selection projections retain **141,048 identical bytes**. Direct read
+medians improve from 12.05/10.11 ms to 8.73/7.59 ms, but two complete original
+low-rank read medians change **0.4382/0.5975 s to 0.4396/0.5982 s**: no measured
+whole-read acceleration. These are three-call measurements, not a general
+performance claim. All **266 original files** and 543,853 output bytes agree.
+
+The frozen candidate also passes the full original cohort/R4 reader in
+**21.93 s**, retaining all 15,974 original R4 files and the existing ten-ring
+join (71 N/F, 119 N/F/R, 31 F classes, 38 parents, 20 positive/18 empty R
+domains, 55 F/R classes). This is a recorded-result read, not a new solve or
+rank-four census. Real causal F/R/verification controls pass in **62.76 s**;
+whole-ring resume controls pass in **2.18 s**. One initial test expected only a
+later semantic exception; the candidate correctly rejected stale receipt bytes
+earlier at physical closure. The corrected test admits that precise typed
+failure, not arbitrary errors. All owned qualification commands have exited.
+
+The candidate reduces production source by eight lines but adds fourteen test
+lines. It preserves the same layered protocol, does not materially contract
+the repository and shows no whole-read gain. **It is not adopted.** The two
+main-worktree source files are restored to `3bf332f9`; completed artifacts are
+unchanged. Executable size therefore remains 535 files /250,347 lines. Full
+G0/G1 retains its separately recorded permission limitation and is not rerun.
+
+Self-review changes the next action: retire the redundant internal v1-to-v2
+batch protocol as a whole consumer migration, not more reference helpers.
+The scientific objects remain the original request, complete producer return,
+all materializations/origins, parent receipts, exact verification and identities.
+Use the existing completion and physical evidence owners. Before removal,
+qualify attempt/parent, C8/quotient, recovery and current downstream consumers;
+keep unsupported/empty/failed outcomes distinct. Old experimental execution
+may use its qualified source without maintaining every old envelope in main.
+No new compatibility framework, completed-DB rewrite, model run, subagent or
+remote mutation is authorized or implied by this experiment.

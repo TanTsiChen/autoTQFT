@@ -190,12 +190,13 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
     model = _validate([result], tolerance)
     orders = [_order(model, region) for region in regions]
     cost = _allocation([result], orders, memory_bytes)
+    identity = list(range(result.state.L))
+    defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
     rows = []
     for region, order in zip(regions, orders):
         # An already canonical chain prefix needs only its saved Schmidt
         # values. Share the physical/parity semantics with general regions.
-        defect = float(np.linalg.norm(result.state.norm_test()))
-        if order == list(range(result.state.L)) and defect <= tolerance:
+        if order == identity and defect <= tolerance:
             state = result.state
             movement = {'factor_order': order, 'adjacent_swaps': 0,
                 'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': 0.,

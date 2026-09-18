@@ -32,8 +32,13 @@ individual theory deliveries are recorded in the
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
 After the current complete-consumer qualifications, source has
-**546 executable files /253,068 lines**: 171 live-core /67,552,
-374 claim-scoped /185,399 and one historical /117.
+**546 executable files /252,849 lines**: 171 live-core /67,552,
+374 claim-scoped /185,180 and one historical /117.
+The complete request/bundle/receipt qualification now shares its repeated
+fixture setup: 1,012 lines become 793, with all 309 real interface calls and
+116 named refusals preserved. Affected coverage/empty-domain consumers and
+G0/G1 pass; production mathematics is unchanged. See the
+[comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-request-and-receipt-qualification--2026-09-17).
 Direct R verification now binds the original request's exact F occurrence and
 positive receipt; an equal N/F presentation under a different receipt cannot
 replace it. Causal R/C8 and survivor identity share that parent check.

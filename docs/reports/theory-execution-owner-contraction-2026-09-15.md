@@ -3387,3 +3387,28 @@ closed. The implementation removes four lines while complete regression adds
 repair found during P1-R review, not physical whole-repository closure or a new
 scientific search result. No model call, R4 restart, DB rewrite or remote action
 occurs.
+
+## Complete request and receipt qualification — 2026-09-17
+
+Frozen `2361f73a`, based on `a05df990`, contracts repeated fixture construction
+in the existing complete request/bundle/receipt control owner. Predicate
+chains, positive traces, constructor arguments and named mutations share
+ordinary local test helpers. No production validator, independent mathematics,
+data format or scientific case is removed. Shared imported test helpers retain
+their meanings.
+
+`WORK/theory-contract-controls-U9pQ3aok` compares **309 actual builder/validator
+calls**, retaining every full argument, return and exception, plus **116 named
+refusals**. The complete **1,206,999 bytes** agree; this is contract-level
+synthetic qualification, not newly verified category data. Capture takes
+0.38 seconds. Actual scalar F/R coverage and empty-R consumers pass in 56.05
+and 87.03 seconds, peak RSS 1,392,951,296 and 2,059,943,936 bytes. G0/G1,
+including the normal-return archive consumer, passes in 326.45 seconds,
+peak RSS 2,837,938,176 bytes; all runs report zero swaps.
+
+The driver ends in `COMPLETE_CONTRACT_CONTROLS_ALL_PASS`; source matches the
+frozen candidate, computation has exited and its sole watcher is closed.
+The owner shrinks from **1,012 to 793 lines**, net **219 executable lines**,
+no file: census **546 /252,849**. This reduces duplicate test setup, not runtime
+mathematics or the whole-repository P1-R obligation. No model, fresh R4 search,
+completed-DB write or remote publication is performed.

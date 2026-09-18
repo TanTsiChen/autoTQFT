@@ -2400,9 +2400,20 @@ def _entropy_sample(sample, quantity, known, read):
         'initial_plan': qualify_run({'resource': plan['initial_state']['plan']})['resource'] if plan.get('initial_state') else None,
         'diagnostic_value_nats': row.get(quantity) if value is None else None,
         'state_error_allowance_nats': row.get('state_error_allowance_nats')}
-    # Same indices across independently chosen bases do not identify the same
-    # physical pure state. Preserve that obligation even for complete ED.
-    return point, document, refs
+    # Identity is the selected column in its original bound frame, not the
+    # coverage/precision diagnostics or the other columns measured alongside it.
+    # Declared coefficients also distinguish unavailable transformed requests.
+    coefficients = request.get('state_coefficients')
+    column = [(sample['state_index'], 1., 0.)]
+    if coefficients is not None:
+        real, imaginary = coefficients['real'], coefficients['imaginary']
+        index = sample['state_index']-1
+        if len(real) != len(imaginary) or any(index >= len(row) for row in real+imaginary):
+            raise ValueError('Select an actually declared coefficient column.')
+        column = [(i+1, r[index], c[index]) for i, (r, c) in enumerate(zip(real, imaginary))
+                  if r[index] != 0 or c[index] != 0]
+    identity = (source, scope.get('source_sector_analysis'), column)
+    return point, document, refs, identity
 
 
 @verb({'samples': {'type': 'array', 'minItems': 2, 'uniqueItems': True, 'items': {
@@ -2424,11 +2435,12 @@ def compare_measurements(params, session):
     session.mutable()
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
-    points, documents, sources = [], [], []
+    points, documents, sources, identities = [], [], [], []
     for sample in params['samples']:
-        point, document, refs = _entropy_sample(sample, params['quantity'], known, lambda r: _read_evidence(session, r))
+        point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, lambda r: _read_evidence(session, r))
         points.append(point)
         documents.append(document)
+        identities.append(identity)
         sources.extend(r for r in refs if r not in sources)
     family = []
     for document in documents:
@@ -2460,8 +2472,7 @@ def compare_measurements(params, session):
         domains = [domain(p) for p in points]
         if any(d != domains[0] or p['regions'] != points[0]['regions'] for d, p in zip(domains[1:], points[1:])):
             raise ValueError('Refinement must hold the physical regions and sector fixed.')
-    if mode == 'region' and any((p['plan'], p['state_index'], p['state_context']) !=
-            (points[0]['plan'], points[0]['state_index'], points[0]['state_context']) for p in points[1:]):
+    if mode == 'region' and any(identity != identities[0] for identity in identities[1:]):
         raise ValueError('A region comparison must hold the actual measured state fixed.')
     if mode == 'size' and any(p['sector'] is not None or 'source_sector_analysis' in p['state_context'] for p in points):
         if not params.get('sector_sequence'):
@@ -2826,7 +2837,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
                 expected, points = [], []
                 for sample in result['request']['samples']:
-                    point, _, refs = _entropy_sample(sample, result['request']['quantity'], known, read)
+                    point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read)
                     points.append(point)
                     expected.extend(r for r in refs if r not in expected)
                 retained = [p for family in result['result']['families'] for p in family['points']]

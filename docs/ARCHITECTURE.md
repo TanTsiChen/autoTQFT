@@ -106,8 +106,11 @@ The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
 model language. `evidence.finite_symmetry` also owns the bounded v3 construction
-catalogue and original-byte member reader; it never reconstructs missing
-construction artifacts. `verification.scalar_spec` owns the exact all-label
+catalogue and original-byte member reader. Ordered attachment batches share
+one fresh terminal/directory check; each member retains its exact byte/schema
+check, without a cache or repeated terminal encoding for unrelated members.
+This reader never reconstructs missing construction artifacts.
+`verification.scalar_spec` owns the exact all-label
 abelian-group/N predicate. The exporter checks recorded cyclic-factor label
 coordinates against complete N, with the bounded V4 presentation-order
 fallback when no supported recorded map exists. This separates recorded reads,

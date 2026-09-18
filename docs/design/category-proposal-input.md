@@ -67,6 +67,14 @@ or construction theorem. Unretained references fail without a current-source
 fallback. This is not a recursive archive of every reference nested in a proof
 or ruleset, and completed evidence is never changed.
 
+`read_retained_artifacts(retained_root, references)` performs the same member
+checks for an ordered batch, sharing one fresh terminal and directory check.
+Repeated references retain their occurrences; any unavailable or changed
+member rejects the call. There is no retained cache or new evidence format.
+The exporter uses it for stratum/construction data, and task assembly uses it
+for the complete resource list. Original bytes, complete category input and
+the separate proof/identity qualification are unchanged.
+
 The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
 `recorded_construction` is the inspector's catalogue. `relations` remains empty:

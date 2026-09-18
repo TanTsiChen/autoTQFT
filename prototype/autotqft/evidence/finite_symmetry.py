@@ -711,9 +711,10 @@ def _read_retained_artifact(output, result, reference):
             _reject("construction-artifact reading requires retained v3; no legacy replay")
         named = {ref["artifact_id"]: (ref, _ARTIFACT_FILES[role])
                  for role, ref in result["body"]["artifacts"].items()}
-        named[result["result_id"]] = (_reference(
-            result["result_id"], result["schema"], CI.canonical_bytes(result)), RESULT_FILE)
         artifact_id = reference["artifact_id"]
+        if artifact_id == result["result_id"]:
+            named[artifact_id] = (_reference(
+                artifact_id, result["schema"], CI.canonical_bytes(result)), RESULT_FILE)
         if artifact_id in named:
             expected, filename = named[artifact_id]
             if reference != expected:
@@ -742,10 +743,17 @@ def _read_retained_artifact(output, result, reference):
 
 
 def read_retained_artifact(output_directory, reference):
-    """Read exact recorded v3 bytes, without constructors or native computation.
+    """Read one exact recorded v3 member; see ``read_retained_artifacts``."""
+    return read_retained_artifacts(output_directory, [reference])[0]
+
+
+def read_retained_artifacts(output_directory, references):
+    """Read ordered recorded v3 members through one fresh directory check.
 
     Use reopen/inspect first for category qualification. This operation checks
     membership and byte bindings only, not category validity or a new theorem.
+    Every requested occurrence is checked; duplicates and order are preserved.
+    The parsed terminal is local to this call, not a cache or proof authority.
     References nested in rulesets are not automatically archived dependencies.
     Historical v2 is unsupported here; its existing reader is unchanged.
     """
@@ -753,7 +761,10 @@ def read_retained_artifact(output_directory, reference):
     result, _raw = _read_exact(output / RESULT_FILE, "stored finite-symmetry result")
     validate_document(result)
     _topology(output, result)
-    return _read_retained_artifact(output, result, reference)[1]
+    if result["schema"] != SCHEMA:
+        _reject("construction-artifact reading requires retained v3; no legacy replay")
+    return [_read_retained_artifact(output, result, reference)[1]
+            for reference in references]
 
 
 def _construction_artifacts(output, result):

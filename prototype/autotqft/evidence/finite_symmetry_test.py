@@ -338,6 +338,22 @@ def main():
         assert set(construction["references"]) == {"stratum", "ruleset", "origin", "construction"}
         references = list(retained["result"]["body"]["artifacts"].values()) + list(
             construction["references"].values()) + [retained["result_reference"]]
+        ordered = references[::-1] + references[:1]
+        individual = [RESULT.read_retained_artifact(control_output, ref) for ref in ordered]
+        with patch.object(RESULT, "_read_exact", wraps=RESULT._read_exact) as reads, \
+                patch.object(RESULT, "_topology", wraps=RESULT._topology) as topology:
+            assert RESULT.read_retained_artifacts(control_output, iter(ordered)) == individual
+        assert topology.call_count == 1
+        # One opening and one requested terminal member, not one per attachment.
+        assert sum(Path(call.args[0]).name == RESULT.RESULT_FILE
+                   for call in reads.call_args_list) == 2
+        assert RESULT.read_retained_artifacts(control_output, []) == []
+        _rejects(lambda: RESULT.read_retained_artifacts(control_output,
+                 [references[0], dict(references[-1], byte_count=0)]),
+                 "a bad final member after valid members")
+        with patch.object(CI, "canonical_bytes", wraps=CI.canonical_bytes) as encoded:
+            RESULT._construction_artifacts(control_output, retained["result"])
+        assert not any(call.args[0] is retained["result"] for call in encoded.call_args_list)
         for reference in references:
             raw = RESULT.read_retained_artifact(control_output, reference)
             assert len(raw) == reference["byte_count"]

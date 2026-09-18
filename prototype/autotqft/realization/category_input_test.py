@@ -623,8 +623,8 @@ class CategoryInputTest(unittest.TestCase):
             # Only the optional group hint is adversarial here. The unchanged
             # category still has its actual complete positive retained proof.
             with self.subTest(mutation=mutation), patch.object(
-                    category_input, "read_retained_artifact",
-                    return_value=exact_json.canonical_bytes({"body": body})):
+                    category_input, "read_retained_artifacts",
+                    return_value=[exact_json.canonical_bytes({"body": body})] * 2):
                 changed = category_input.export_category_input(case["root"])
                 self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
                 self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
@@ -768,8 +768,11 @@ class CategoryInputTest(unittest.TestCase):
         brief = self.parent / "construction-brief.md"
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
-        with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")):
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")), \
+                patch.object(lattice_task, "read_retained_artifacts",
+                             wraps=finite_symmetry.read_retained_artifacts) as read:
             lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
+            self.assertEqual(read.call_count, 1)
             index = json.loads((task / "construction-context.json").read_bytes())
             self.assertEqual(index["subject"], exported["construction_context"]["subject"])
             self.assertEqual(index["category_resource"], "category.json")
@@ -797,7 +800,7 @@ class CategoryInputTest(unittest.TestCase):
                                 ("collision-task", (("construction-context.json", "reference", b"{}"),))):
             output = self.parent / name
             if name.startswith("missing"):
-                with patch.object(lattice_task, "read_retained_artifact", side_effect=ValueError("missing bytes")), \
+                with patch.object(lattice_task, "read_retained_artifacts", side_effect=ValueError("missing bytes")), \
                         self.assertRaisesRegex(ValueError, "missing bytes"):
                     lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
             else:

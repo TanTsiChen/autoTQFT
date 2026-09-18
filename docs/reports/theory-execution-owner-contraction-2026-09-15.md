@@ -4310,3 +4310,52 @@ does not advance physical contraction or establish broader category-proposer
 usefulness. Whole-protocol retirement, rather than more isolated cleanups,
 remains the P1-R dependency; no historical compatibility is removed here.
 Full-chain remains at `9da60b48` with four receiving acceptances pending.
+
+## Ordered retained-member reads — 2026-09-18
+
+Baseline `b5272250` has the executable content of frozen `851bb845`;
+candidate `fbc10199` is in `WORK/theory-retained-read-kukw1pqT/source`.
+An actual normalized D(S3) task has about 187 KB of complete N/F/R, but
+26 MB of category input, a 25 MB terminal and a 37 MB identity kernel. The
+identity is embedded in several original documents. These bytes are not
+removed, projected, regenerated or treated as partial category data here.
+
+Profiling identified 15 individual member reads costing 2.70 s of a 9.54 s
+task preparation. The existing member reader now owns an ordered batch:
+one fresh terminal/directory check, every requested membership/schema/byte
+check, and no persistent cache. Repeated references preserve order and
+occurrences. Unrelated small members no longer trigger full terminal encoding.
+The exporter consumes a two-member batch and task assembly its full resource
+list. The single-member API, original formats, complete proof/identity checks
+and historical v2 behavior remain. No native mathematics moves into Python.
+
+Qualification uses eight actual original category inspections and lattice
+tasks: **181,140,265 comparison bytes are identical**, with all **104 source
+files unchanged**. The original low-rank result also retains all 225,296 bytes
+and 266 files. Ordered/duplicate/late-failure controls, damaged-member and
+historical-read tests pass; no completed read launches construction or algebra.
+The affected input/handoff suites pass **130 tests in 15.233 s**.
+
+The first complete D(S3) comparison is **9.541 -> 6.694 s**. Three further
+whole-consumer calls per implementation, candidate first, give medians
+**9.686 -> 6.704 s** (about 31% less elapsed time). Each call includes actual
+inspection, preparation and reading of all 20 task resources /89,338,145 bytes.
+This is consumer overhead, not category-search, solver or verifier speedup.
+The full eight-category process RSS is **1,854,062,592 -> 1,717,141,504 bytes**;
+repeated single-category peaks are similar, about 1.35 GB. All runs have zero
+swaps. An initial profiling-script import-name collision was corrected before
+measurement, without changing production source or original data.
+
+G0/G1 passes in **312.27 s**, peak RSS **2,754,936,832 bytes**, zero swaps.
+The logs end in `COMPLETE_RETAINED_BATCH_READ_ALL_PASS` and
+`COMPLETE_RETAINED_COST_PASS`; computation and its passive watcher are closed.
+All five changed executable files match the qualified source. The consumer
+changes are a coupled receiving candidate, not acceptance in the separately
+owned full-chain worktree (`9da60b48`) or remote publication.
+
+Self-review: source grows **32 lines /zero files** to **543 /253,261**.
+This resolves a measured P1-A usability cost but does not advance physical
+P1-R contraction. Whole obsolete protocol retirement remains a separate
+dependency; current readers, minimal resume and completed databases remain.
+The larger inline identity duplication remains an input-design issue requiring
+explicit consumer review, not permission to discard proof or N/F/R data.

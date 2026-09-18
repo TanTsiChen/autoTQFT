@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,229 lines**:
-173 live-core /69,135, 369 claim-scoped /183,977 and one historical /117.
+The current source has **543 executable files /253,261 lines**:
+173 live-core /69,148, 369 claim-scoped /183,996 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -86,11 +86,13 @@ maintenance improvement, not material whole-repository closure. The
 [membership review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-isolated-membership-discovery-owner--2026-09-18)
 records the retained algorithms, complete comparisons and remaining scope.
 
-The public inventory derives its row from the complete checked category export,
-avoiding a second proof read. Eight original results retain identical complete
-inspection/task outputs. Measured D(S3) inspection improves 6.65 -> 3.97 seconds;
-inspection plus task preparation improves 12.97 -> 10.92 seconds. This is
-consumer cost, not solver speedup; [complete comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-read-per-public-inspection--2026-09-17).
+The public inventory uses one complete checked category export. Ordered
+retained-member reads now share their terminal/directory check without
+re-encoding the full terminal for each small attachment. Eight original
+inspection/task outputs remain byte-identical; repeated complete D(S3)
+consumption has median 9.686 -> 6.704 seconds. This is a sender-qualified
+consumer improvement, not faster solving, physical P1-R contraction or a
+receiving-owner acceptance; see the [batch-read comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#ordered-retained-member-reads--2026-09-18).
 
 Qualified mathematical changes include exact Q(zeta_24) arithmetic for normalized
 D(S3), reducing its complete public path from 100.281 to 67.252 seconds, and
@@ -247,7 +249,8 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Fusion basis `461230b2` | `fa732519`, published in PR #43: 74 controls, 17 original exports, all 11 Rep(D3)/116 D(S3) channels, 221 files unchanged |
 | Original-gauge child propagation and single-read `078a9226` | `b0e3035e`, published in PR #43: both complete children, all 11 channels, actual task/worker reads, 65 files unchanged |
 | Normalized D(S3) fusion basis `f0538dbb` | `5541bf70`, published in PR #43: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
-| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553` | Their separate receiving records remain pending |
+| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Their separate receiving records remain pending |
+| Ordered retained-member reads, qualified at `fbc10199` | Sender-side public input/task checks pass; explicit full-chain acceptance remains pending |
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

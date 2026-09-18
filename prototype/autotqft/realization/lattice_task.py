@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 
 from autotqft.realization.category_input import export_category_input
-from autotqft.evidence.finite_symmetry import read_retained_artifact
+from autotqft.evidence.finite_symmetry import read_retained_artifacts
 from autotqft.lattice.expressions import load
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
 
@@ -274,9 +274,10 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                       **context["recorded_construction"]["references"],
                       "result": category["retained_result_reference"]}
         readable = []
-        for role, ref in references.items():
+        recorded = read_retained_artifacts(category_root, references.values())
+        for (role, ref), raw in zip(references.items(), recorded, strict=True):
             name = "retained-" + role + ".json"
-            selected.append((name, "reference", read_retained_artifact(category_root, ref)))
+            selected.append((name, "reference", raw))
             readable.append({"role": role, "reference": ref, "resource": name})
         selected.append(("construction-context.json", "reference", json_text({
             "subject": context["subject"], "category_resource": "category.json",

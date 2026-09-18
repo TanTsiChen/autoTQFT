@@ -683,8 +683,29 @@ rank-10 branch symmetric (every object transparent, hence Rep(G) for a group
 of order 16 by Deligne) and the rank-12 branch degenerate (Mueger centre of
 four, exact S-rank 3 of 12). The machine-local shape screen initially missed
 this and has been corrected so transparency gates every other test. Session 09
-makes non-degeneracy a hard requirement. No category new to the mathematical
-literature, and no modular category beyond the catalogue, has been found.
+makes non-degeneracy a hard requirement.
+
+Sessions 09 and 10 then located the search's own bias. Session 09, required to
+deliver a non-degenerate category of rank 10 to 14, solved three rings from
+scratch and all three were standard (dimensions sin((a+1)pi/12)/sin(pi/12) at
+rank 11, sin((a+1)pi/14)/sin(pi/14) at rank 13, sin((2j+1)pi/21)/sin(pi/21) at
+rank 10); its rank-11 verified in 1829.0 s with an identity distinct from
+session 03's on the same ring, so the two are inequivalent modular structures
+reached by unrelated methods. Session 10, required to deliver a category whose
+only invertible is the unit, enumerated exactly five such rings at rank 10 to
+14, all with dimensions sin((2j+1)pi/(k+2))/sin(pi/(k+2)) for k = 19 to 27.
+Every complete non-degenerate result of this campaign therefore shares one
+structural feature: tensoring by the generator is the adjacency matrix of a
+simple path, which is the type-A1 family in full and adjoint form. Three
+briefs with three different constraints all ended there, so the bias is the
+solvable region, not the wording. The same enumeration fixes the reachable
+ceiling: 126,834,501 pentagons at rank 13 and 241,224,178 at rank 14, against
+a rank-15 verifier rate of 36,889,508 predicates in 14,454 s, so rank 10 to 12
+is the working range. Session 11 accordingly requires a self-dual object whose
+fusion graph has a vertex of degree three or more -- a condition on the ring
+alone, checkable before solving, that excludes both forms of the A1 family by
+construction. No category new to the mathematical literature, and no modular
+category beyond the standard families, has been found.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

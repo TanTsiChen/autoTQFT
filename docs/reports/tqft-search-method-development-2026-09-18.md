@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records nine accounted `method-development` sessions launched on
+This report records eleven accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -321,6 +321,61 @@ degenerate branches returned as `derived_obstruction` rather than spending a
 validation slot -- and carries the measured lesson that both failed rings had
 eight invertible objects against D^2 = 16, so the pointed part held half the
 global dimension.
+
+## Sessions 09 to 11: the search finds one family, and why
+
+Session 07 ended at 5666.6 s having spent all sixteen slots: three terminal
+identities, eight derived obstructions and five `resource_stop`s at the 900 s
+wall. It qualified `intrinsic-laurent-completion` and reused session 05's
+method across run roots. Its later obstructions carry visibly weaker scope than
+its first, and correctly so -- the rank-8 Z4 target reduced to three
+relabelling orbits of which one was obstructed in 441 s over 29,217 pentagons,
+under "ONLY the nonzero-entry chart: nonvanishing propagation is incomplete,
+and other zero-support strata remain open".
+
+Sessions 09 and 10 then produced the campaign's most informative result, which
+is about the search rather than about any category. Session 09, required to
+deliver a NON-DEGENERATE category of rank 10 to 14, solved three rings from
+scratch and every one was standard: rank 11 with dimensions
+sin((a+1)pi/12)/sin(pi/12), rank 13 with sin((a+1)pi/14)/sin(pi/14), and rank
+10 with sin((2j+1)pi/21)/sin(pi/21). Its rank-11 verified and retained in
+1829.0 s and carries an identity distinct from session 03's rank-11 on the same
+ring, so the two are inequivalent modular structures on one fusion ring reached
+by unrelated methods -- a zesting in session 03, 1,400,785 pentagon equations
+solved by a path-adjacency Chebyshev recursion in session 09.
+
+Session 10, required to deliver a category whose only invertible object is the
+unit, enumerated the rings meeting that condition at rank 10 to 14 and returned
+exactly five, with dimensions sin((2j+1)pi/(k+2))/sin(pi/(k+2)) for k = 19, 21,
+23, 25 and 27, over Q(2cos(pi/(k+2))), none factoring. Its own scope line keeps
+this readable: "The five enumerated rings are not a census, have not yet been
+supplied with F/R data here, and are not claimed impossible or independently
+verified."
+
+Taken together those two enumerations name the bias. Every complete
+non-degenerate category this campaign has produced shares one structural
+feature: the matrix of tensoring by the generator is the adjacency matrix of a
+simple path. That is the type-A1 family, in its full and adjoint forms. The
+solver is not landing there because the briefs asked for it -- three different
+briefs with three different constraints all ended there -- but because those
+are the rings in this region whose pentagon and hexagon systems admit
+solutions.
+
+That enumeration also fixes the reachable ceiling exactly. It reports
+126,834,501 pentagons at rank 13 and 241,224,178 at rank 14, against the
+observed rate at which the qualified verifier consumes predicates: a rank-15
+run in session 03 reached 36,889,508 of 94,533,328 in 14,454 s. Rank 13 and 14
+in this region cannot verify inside a session, so rank 10 to 12 is the working
+range.
+
+Session 11 therefore states a discriminator on the fusion ring alone, checkable
+before any equation is solved: some self-dual simple object whose fusion graph
+has a vertex of degree three or more. A path has none, so the condition
+excludes both forms of the A1 family by construction rather than by judging
+outputs familiar after the fact. The brief caps the rank at 12 for the cost
+reason above, and requires that if no such ring exists the proposer say so with
+the enumeration that shows it, state whether that enumeration is a census or a
+search, and then relax exactly one condition in a stated order, never silently.
 
 ## Nonclaims
 

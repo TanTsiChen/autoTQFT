@@ -81,6 +81,9 @@ co-review, not a transfer of the interpretation implementation into theory.
 canonical object-byte intake.
 Parsing checks decoded strings/keys without constructing a discarded encoding;
 retained-object intake additionally checks the complete canonical bytes.
+Canonical encoding checks the full built-in exact-value tree before a single
+standard-library encoding, retaining every repeated occurrence. Nonbuiltin
+values keep their recursive dispatch; deep streaming remains separate.
 Completion, receipts and claim-scoped readers retain their typed semantic
 checks while sharing that intake. Copies preserve the canonical round trip's
 value language, sorted keys, tuple-to-list conversion and child isolation;

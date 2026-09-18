@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,181 lines**:
-173 live-core /69,110, 369 claim-scoped /183,954 and one historical /117.
+The current source has **543 executable files /253,229 lines**:
+173 live-core /69,135, 369 claim-scoped /183,977 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -179,6 +179,11 @@ Current responsibilities, rather than the chronology of individual cuts:
   generic graph validity alone does not establish that semantic identity.
 - Exact JSON, scalar return and F/joint-character owners remove duplicated
   parsing/assembly/algebra without merging scientific propositions.
+  Complete built-in exact JSON trees now use one standard-library encoding
+  after full value checks. Original cohort/R4 and eight actual lattice-task
+  outputs are unchanged. Matched read costs improve modestly; this adds 48
+  executable lines, not physical contraction. See the
+  [whole-encoding comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#whole-exact-json-encoding--2026-09-18).
   Exact v3 coefficient schemas now validate each value once; complete public
   outputs are unchanged, with no measured end-to-end speedup. Partial/legacy
   specification intake and complete scalar verification remain distinct.

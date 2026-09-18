@@ -17,7 +17,8 @@ _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 _STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
-_INTEGER_ARRAY_ENCODER = json.JSONEncoder(separators=(",", ":"))
+_EXACT_ENCODER = json.JSONEncoder(
+    ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
 
 class IdentityCollisionError(ValueError):
@@ -46,12 +47,36 @@ def canonical_json(value):
         return str(value)
     if isinstance(value, str):
         return _STRING_ENCODER.encode(_exact_string(value))
+    if type(value) in (list, tuple, dict):
+        # Check the exact value language before handing the complete built-in
+        # tree to the standard encoder. Shared containers need one check, but
+        # every occurrence is still serialized; the encoder rejects cycles.
+        # Subclasses retain the original recursive semantics below (notably
+        # custom integer __str__ and container iteration).
+        pending, seen = [value], set()
+        while pending:
+            item = pending.pop()
+            kind = type(item)
+            if item is None or kind in (bool, int):
+                continue
+            if kind is str:
+                _exact_string(item)
+            elif kind in (list, tuple, dict):
+                if id(item) in seen:
+                    continue
+                seen.add(id(item))
+                if kind is dict:
+                    if not all(type(key) is str for key in item):
+                        break
+                    pending.extend(item.values())
+                elif all(type(entry) is int for entry in item):
+                    continue  # Keep dense integer-lattice checking inexpensive.
+                pending.extend(item)
+            else:
+                break
+        else:
+            return _EXACT_ENCODER.encode(value)
     if isinstance(value, (list, tuple)):
-        # Exact character lattices contain large dense integer rows. The
-        # standard encoder gives identical bytes for plain ints; every other
-        # type still follows the exact-value and Unicode checks below.
-        if all(type(item) is int for item in value):
-            return _INTEGER_ARRAY_ENCODER.encode(value)
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):

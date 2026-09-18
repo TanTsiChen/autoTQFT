@@ -4259,3 +4259,54 @@ whole-P1-R closure or a new P1-A search result. Full-chain remains at `9da60b48`
 with the same four pending receiving acceptances. No schema migration,
 completed-DB rewrite, model/R4 restart, other-owner edit or remote operation
 is introduced.
+
+## Whole exact JSON encoding — 2026-09-18
+
+Baseline `8381eed7` has the executable content of frozen `28fead6b`;
+candidate `851bb845` is retained in `WORK/theory-closure-owner-Zg7IxJET`.
+The complete attempt/archive review did not justify deleting first-positive
+search, independent mathematics or the original-return readers. A full-read
+profile instead identified repeated per-atom encoding as an avoidable cost.
+The first profiling harness had the wrong checkout's Julia project setting;
+the corrected baseline passes without changing scientific code.
+
+The existing exact-JSON owner checks the full built-in value tree and uses the
+standard encoder once. Every occurrence remains in the output. Dense integer
+checks remain cheap; nonbuiltin values retain recursive dispatch. Exact
+numbers, NFC/scalar Unicode, string keys, ordered output, deep streaming and
+collision handling retain their existing boundaries. This is not a new schema,
+proof cache, source lock or language/backend migration.
+
+Qualification preserves:
+
+- Fixed, random, deep and subclass codec controls; full archive publication,
+  reopening and normal-return adverse controls.
+- All 16 cohort projections /1,827,168 bytes, all 266 original low-rank files
+  and all 15,974 R4 files. The complete original ten-ring join is unchanged.
+- Six actual readers /586,045 output bytes, including the full seven-rank
+  canon and original result. Completed reads launch no algebra.
+- Eight actual category inspections and prepared lattice tasks /181,140,265
+  comparison bytes, with all 104 original files unchanged. Inspection reads
+  once and task preparation adds one fresh read. This is sender-side consumer
+  qualification, not a new receiving-owner acceptance.
+
+Each six-reader comparison uses three calls per operation. In baseline-first
+order, original-result median changes **0.6042 -> 0.5755 s**; in reversed order,
+**0.6364 -> 0.5981 s**. The other complete readers show similarly small gains.
+The single D(S3) consumer comparison is **10.1227 -> 9.9266 s**; its approximately
+2% timing difference is not a robust public speedup claim. Whole public-check
+process RSS changes **2,307,506,176 -> 1,854,062,592 bytes**. These are encoding
+and reading costs, not faster category search or algebra.
+
+Rank-one independent replay passes in **69.14 s**. G0/G1 passes in **313.80 s**,
+peak RSS **2,797,797,376 bytes**, zero swaps. `run.log` and `public.log` end in
+`COMPLETE_ENCODING_QUALIFICATION_PASS` and `COMPLETE_ENCODING_PUBLIC_PASS`.
+The compute and its passive watcher are closed; frozen sources and results
+remain. Both affected executable files match the qualified source.
+
+Self-review: the measured shared-read improvement is retained, but permanent
+source grows by **48 lines /zero files** to **543 files /253,229 lines**. It
+does not advance physical contraction or establish broader category-proposer
+usefulness. Whole-protocol retirement, rather than more isolated cleanups,
+remains the P1-R dependency; no historical compatibility is removed here.
+Full-chain remains at `9da60b48` with four receiving acceptances pending.

@@ -205,6 +205,28 @@ def main():
         subclass = type("ExactCopyControl", (base,), {})
         item = subclass(value)
         assert CI.copy_exact(item) == CI.loads_exact_json(CI.canonical_json(item))
+    # The complete built-in path uses one standard encoding, while preserving
+    # every repeated occurrence and the original nonbuiltin dispatch semantics.
+    exact_tree = {"right": shared, "left": shared,
+                  "unicode": ["é", "😀", "\n"], "flags": (True, None)}
+    expected = CI.iterative_canonical_bytes(exact_tree)
+    with patch.object(CI._STRING_ENCODER, "encode",
+                      side_effect=AssertionError("tree encoded one atom at a time")):
+        assert CI.canonical_bytes(exact_tree) == expected
+    class DisplayInteger(int):
+        def __str__(self):
+            return "19"
+    class ReverseList(list):
+        def __iter__(self):
+            return reversed(self)
+    class SelectedDictionary(dict):
+        def __getitem__(self, key):
+            return 23
+    for item, expected_text in ((DisplayInteger(7), "19"),
+                                (ReverseList([1, 2]), "[2,1]"),
+                                (SelectedDictionary(a=0), '{"a":23}')):
+        assert CI.canonical_json(item) == expected_text
+        assert CI.canonical_json({"nested": [item]}) == '{"nested":[' + expected_text + ']}'
     oversized = 10 ** 5000
     try:
         expected = CI.loads_exact_json(CI.canonical_json(oversized))
@@ -254,6 +276,7 @@ def main():
             b'{"left":[1,2],"right":[1,2]}')
     cyclic = []
     cyclic.append(cyclic)
+    rejects(lambda: CI.canonical_bytes(cyclic), "cyclic complete value")
     rejects(
         lambda: CI.iterative_canonical_bytes(cyclic),
         "cyclic iterative canonical value")

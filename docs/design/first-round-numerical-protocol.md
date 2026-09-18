@@ -34,8 +34,9 @@ The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is
 not complete by assertion. The finite MPS method has small-system ED
 qualification and shares public planning, execution, retained-state refinement
-and supported measurements. Actual C lifecycle and autonomous ED/DMRG research
-qualification remain pending; direct computation controls do not replace them.
+and supported measurements. Actual job lifecycle and autonomous research need
+their own evidence in addition to method correctness. Current qualification
+belongs in status and its linked receiving reports.
 
 For the project's 2+1D studies of intrinsic topological order, the default research
 order is small-system ED followed by DMRG extensions informed by that evidence.

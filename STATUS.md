@@ -18,7 +18,17 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `ea5ced44` includes PR #49's retained-MPS load accounting,
+Published main `a101ae999` includes PR #52's general MPO compilation, optional
+MPS variance, retained entropy comparisons and corrected measurement-source
+identity, precision and method attribution. Its tree equals reviewed head
+`b7d853e4`; all 278 final focused controls and remote privacy checks pass.
+The separately received correlation/cost increment is on the publication
+branch, with its actual E2E and unchanged-evidence qualification recorded
+[below](#full-chain-and-numerical-connection). Its alignment to this main
+changes no executable bytes. Category iterations and repository refactoring
+remain outside that publication.
+
+Earlier main `ea5ced44` includes PR #49's retained-MPS load accounting,
 PR #48's native stdout repair, PR #46's received method-development loop and
 corrected validation-cost accounting, and PR #50's scoped theory issue repairs.
 The optional web operator passes its
@@ -1259,8 +1269,7 @@ dependence from numerical accuracy. Sixty independent occupation-coordinate
 entropy checks agree within 1.12e-15 nats. The complete episode still costs
 about twenty minutes despite four seconds of tool time; causal learning and
 lower feedback latency are unproven. Final ordinary G0/G1 passes on the sender
-source; shared receiving is recorded below and remote publication remains
-separate.
+source; shared receiving and publication through PR #52 are recorded below.
 
 The [full-chain receiving](docs/reports/numerical-mps-fullchain-receiving-2026-09-17.md)
 integrates numerical `ad1f3657` through merge `ffec5148`, preserving original
@@ -1269,8 +1278,9 @@ refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
 Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
 through the shared readers with their scientific limits intact. All 304 affected
 Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
-pass on the initial executable source. Draft PR #52 carries this receiving from
-`8fc4bbb4`; its fetched-head actual nine-role E2E completes ED/MPS, entropy
+pass on the initial executable source. PR #52 is merged at `a101ae999` with
+final head `b7d853e4`. Its earlier fetched-head `8fc4bbb4` nine-role E2E
+completes ED/MPS, entropy
 comparison and lattice proposer feedback while retaining insufficient bulk
 evidence and an allocation pause. The numerical owner's follow-up `76a70808`
 is received unchanged to fix same-state region comparisons across different
@@ -1289,8 +1299,8 @@ geometry dependence without inferring bulk order or TEE from finite lengths.
 Independent occupation-coordinate checks agree within 2.34e-15. Original
 context remains unchanged. The complete role still costs about nineteen
 minutes versus ten seconds of tools; lower latency and causal learning remain
-unproven. This is local capability qualification; shared receiving and
-publication remain separate. The numerical owner
+unproven. Independent shared receiving is complete below; publication of this
+capability remains separate from PR #52. The numerical owner
 [continues from the accepted shared baseline](docs/reports/numerical-shared-sync-2026-09-17.md),
 preserving its fixes and correcting correlation selections in the linked
 report. This synchronization does not extend `8fc4bbb4`'s acceptance to the
@@ -1351,9 +1361,12 @@ and eight analyses support finite target compatibility with insufficient data
 for full identification. The unchanged candidate is retained and paused after
 the allocated construction round. Guarded public reopening preserves all 2,266
 original files and the report bytes without new solves or native-state loads.
-Provider and optional-tool failures remain recorded. This is local acceptance
-of `d21f2544` at `12199cc5`, not a new phase, general learning result or remote
-publication. Category-side iterations remain separate.
+Provider and optional-tool failures remain recorded. The receiving record
+`3b55ceca` is published on its separate branch. Publication alignment `9301f278`
+joins merged main `a101ae999` with an identical tree, preserving the original
+authors and tested source. The correlation/cost increment still awaits its
+own PR; these results establish neither a new phase nor general learning.
+Category-side iterations remain separate.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

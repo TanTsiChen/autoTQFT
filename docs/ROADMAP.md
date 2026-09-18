@@ -223,7 +223,7 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
-The reviewed shared baseline is main `cc8cf0a6`, following PRs #41 and #42.
+The reviewed published baseline is main `a101ae999`, following PR #52.
 Start new work from the accepted receiving baseline under
 the [working agreement](FULLCHAIN_PARALLEL_WORK.md), selecting a separate
 development branch only for an independently owned task. Earlier publication
@@ -534,21 +534,30 @@ and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: working baseline aligned | Published main, publication/E2E task state and default-blind versus explicitly informed numerical inputs are reconciled. | [Publication review](reports/fullchain-publication-baseline-2026-09-16.md); original research-only outcomes and owner/frozen sources remain unchanged. |
+| P0-1: publish the accepted capability increment | PR #52 is merged. Publish the separately received correlation/cost increment on that main; reconcile current status, checkpoint and exact validation scope. | Preserve both author histories and the original ledger prefix; the proposed source matches the qualified E2E implementation. Category work uses a separate head and PR. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, finite measurements, candidate operators and constrained states are received. The [latest receiving](reports/numerical-native-fixes-receiving-2026-09-17.md) accepts native cost, geometry and turn-completion fixes at `0862dd1a`, with the six-case actual-role qualification and unchanged original evidence. | Useful finite planning, candidate accuracy and measurement judgments are qualified at the reported scope; complete ground-manifold discovery, thermodynamic phase identification and causal learning remain open. The general MPO, optional variance and retained entropy delivery is integrated through [full-chain receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md), including shared report and physical-domain comparison repairs; remote publication remains separate. Full-chain owns shared joins and consequential feedback. C remains a minimal job tool. |
+| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, measurements, general MPO compilation and source corrections are published through PR #52. The [correlation/cost receiving](reports/numerical-source-correlation-receiving-2026-09-18.md) is qualified separately and awaits publication. | Full-chain owns shared joins and consequential feedback; numerical methods owns algorithms, coverage, convergence, measurement kernels and cost. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-The selected public inputs, numerical receiving and current ordered allocation
-are complete at their documented scopes. Subsequent allocations follow
-**P1-1 -> P1-2 -> P1-3**, with P1-4 at a complete boundary. Receive a further
-public-input change only when the next inquiry needs it.
+After P0 publication preparation, resume **P1-1 -> P1-2 -> P1-3**, with P1-4
+at a complete boundary. Existing open questions include the qubit candidate's
+fixed-support local-algebra claim and physical protection, and the S3 candidate's
+representation/correspondence after the general MPO repair. Let the lattice
+proposer choose consequential research from the original evidence, retaining
+other justified mechanisms and all failed controls. A repeated known-model
+calibration does not close these capability objectives.
+
+Selected public inputs and numerical receiving are complete at their documented
+scopes. Theory's S4 public construction, group/module context, complete products
+and retained-reader increments still need explicit receiving-owner acceptance.
+Review the public delta required by a concrete inquiry on a separate publication
+head; existing accepted categories remain usable during that work.
 Prior criticism informs method revision and use in the fresh inquiry;
 the next independent results feed subsequent iterations. Review numerical
 deliveries there without serializing construction behind another method release.
@@ -557,9 +566,10 @@ constrained-MPS increments pass [combined receiving](reports/fullchain-mps-candi
 including original jobs, candidate-matrix feedback and ordinary G0/G1.
 The [supported numerical capability delivery](reports/numerical-stable-capability-2026-09-17.md)
 is also received at `0862dd1a`. Do not repeat its completed benchmark questions
-merely for another publication. The next numerical-method question is the
-observed MPO preflight cost/progress boundary; further method development
-does not serialize independent construction research.
+merely for another publication. The general MPO cost/progress repair is now
+received and published; its old refusal is retained evidence of the producing
+code, not a current blanket limit. Further numerical-method work follows a
+demonstrated consumer need without serializing independent construction research.
 The lattice proposer may choose exact constructions, interacting mechanisms,
 analytic work, a numerical hypothesis or another justified approach. Complete
 analytic TQFT proof is not a submission gate. Use existing recall/read and
@@ -908,9 +918,10 @@ The next development order is:
    Its fresh nine-role E2E and guarded whole-loop reopening also pass: two
    complete ED sizes, seven measurements, eight analyses and one construction
    research/check round retain finite evidence and unresolved phase questions.
-   The unchanged candidate is paused; remote publication remains separate.
-   Publish the PR #52 repair before the later capability increment, preserving
-   original author history and each review scope. Category scientific iterations
+   The unchanged candidate is paused. PR #52 is merged at `a101ae999` with
+   its isolated source corrections. The later capability branch preserves the
+   qualified source and original author history; publish it in a separate PR.
+   Category scientific iterations
    and repository refactoring use their own subsequent head and PR, under the
    [publication boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary).
 2. Prioritize any demonstrated correctness or evidence-interpretation defect

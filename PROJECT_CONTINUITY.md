@@ -444,13 +444,15 @@ when it preserves those boundaries. Assess added structure by its effect on
 research capability and cost, not by the number of fields, stages or reports.
 
 Repository development coordination differs from the scientific agent runtime.
-The latter uses separate category-proposal, lattice-proposal, blind numerical
-and target-aware analysis roles. Numerical planning and initial analysis must
-not receive target data or inherit target-aware context, files, skills or
-retrieval access. Deterministic contracts and dispatch connect these roles;
+The latter uses separate category-proposal, lattice-proposal, numerical
+and target-aware comparison roles. Numerical planning and initial analysis
+withhold target answers by default; a selected research question may receive
+explicitly supplied hypotheses under the numerical input contract. Preserve
+declared exposure and never inherit arbitrary target-aware context, files,
+skills or retrieval access. Deterministic contracts and dispatch connect these roles;
 no scientific main agent is required. A human-operation assistant may provide
-oversight without forwarding its full context. Freeze blind outputs before
-target-aware comparison/reanalysis, and keep record retention and stronger
+oversight without forwarding its full context. Freeze numerical outputs before
+separate target-aware comparison/reanalysis, and keep record retention and stronger
 scientific admission separate from any proposer's approval. Allocation of
 candidate priorities is distinct from ownership of numerical methods/analysis.
 One contributor may implement and test several stages. Preserve their module

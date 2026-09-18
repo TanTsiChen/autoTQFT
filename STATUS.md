@@ -1303,6 +1303,15 @@ literal-product tools cover the selected bond/current and local-projector
 checks. The newer correlation and reader changes still require their own
 full-chain receiving; this evaluation does not extend `8fc4bbb4`'s acceptance.
 
+The [PR #52 state-identity correction](docs/reports/numerical-entropy-state-identity-2026-09-17.md)
+fixes a false refusal when region entropies select the same saved column from
+different requested prefixes. Original coverage and precision context remains
+intact. Isolated fix `76a70808` passes 182 affected tests, build, original Hu
+entropy receiving and G0/G1. Numerical integration `9c7edfca` passes 188 affected
+tests and reopens the four subsequent actual roles with all 237 original files
+unchanged. The fix is independently deliverable on PR #52's `8fc4bbb4` baseline;
+full-chain receiving and PR merger remain separate.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)

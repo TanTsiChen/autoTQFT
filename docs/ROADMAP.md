@@ -904,6 +904,10 @@ The next development order is:
    qualifies the subsequent small batch-reader correction and four actual
    retained-MPS role cells. Deliver the correlation and reader increments
    together with their original scientific limits and separate receiving.
+   Before merging PR #52, receive the separately qualified
+   [selected-state entropy correction](reports/numerical-entropy-state-identity-2026-09-17.md)
+   `76a70808` on its existing head. This fix does not require those later
+   capabilities and is already integrated into the numerical development branch.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.

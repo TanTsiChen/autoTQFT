@@ -62,10 +62,18 @@ remain separate from this deterministic fix qualification.
 
 The isolated correction starts directly from PR #52 head `8fc4bbb4`, so
 full-chain receiving can integrate it without the numerical owner's later
-correlation/structure-factor and batch-reader increments. The same fix is also
-to be integrated into that later numerical branch. PR integration, remote
-publication and merger remain full-chain actions; this report does not claim
-them completed.
+correlation/structure-factor and batch-reader increments. The fix and its
+qualification report are retained on `fix/numerical-entropy-state-identity`
+at `c11c5b5f`; the code correction is independently selectable as `76a70808`.
+
+The later numerical development branch receives the same correction through
+merge `9c7edfca`. Its two changed entropy functions match the isolated fix,
+and all 188 affected tests pass in 24.930 seconds with a 382,484,480-byte child
+peak. The four completed decision-cost roles reopen all 23 measurements and
+18 analyses with state loading and recomputation forbidden. All 237 original
+files, totaling 55,014,037 bytes, remain unchanged. This compatibility check
+takes 0.631 seconds; it is not another agent experiment. PR integration, remote
+publication and merger remain full-chain actions and are not claimed complete.
 
 Original failed reproductions, focused qualification, exact source bindings,
 ordinary-gate logs and actual-role receiving are retained at

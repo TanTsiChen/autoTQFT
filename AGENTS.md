@@ -412,6 +412,11 @@ and exact outbound-diff reviews.
 
 ## Privacy and publication
 
+Keep category/theory scientific advances and repository-wide refactoring in
+separate publication heads and PRs from numerical/full-chain work. Follow the
+[PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for bases,
+cross-side dependencies and validation of the actual proposed head.
+
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and
 scan. If sensitive content enters history, a later deletion commit is not

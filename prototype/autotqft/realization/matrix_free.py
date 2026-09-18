@@ -73,8 +73,22 @@ def _normalizer(dimensions, memory_bytes):
     # eviction only repeats work and never drops a Hamiltonian term.
     from functools import lru_cache
     entry = 2*2048*max(dimensions, default=1)**2
-    capacity = min(128, memory_bytes//(32*entry))
-    return lru_cache(maxsize=capacity)(_canonical_matrix), capacity*entry
+    capacity = min(128, max(0, memory_bytes-RUNTIME_ALLOWANCE_BYTES)//(32*entry))
+    cached = lru_cache(maxsize=capacity)(_canonical_matrix)
+
+    def normalize(matrix):
+        return cached(matrix)
+
+    def reserve(mandatory_bytes):
+        nonlocal cached, capacity
+        available = min(capacity, max(0, memory_bytes-mandatory_bytes)//(32*entry))
+        if available < capacity:
+            cached.cache_clear()
+            capacity = available
+            cached = lru_cache(maxsize=capacity)(_canonical_matrix)
+        return capacity*entry
+
+    return normalize, reserve
 
 
 def _canonical(factors, normalizer=_canonical_matrix):
@@ -112,7 +126,7 @@ def _add(destination, coefficient, factors, normalizer=_canonical_matrix):
 def _compile(model, memory_bytes, observer, memory_peak=None):
     terms = {}
     elements = 0
-    normalize, cache_bytes = _normalizer([model.spaces[s].dimension for s in model.assignment], memory_bytes)
+    normalize, cache_reserve = _normalizer([model.spaces[s].dimension for s in model.assignment], memory_bytes)
     placement_cache = {}
     parities = [sp.ImmutableMatrix(sp.diag(*model.spaces[s].parities)) for s in model.assignment]
     started = time.monotonic()
@@ -151,22 +165,24 @@ def _compile(model, memory_bytes, observer, memory_peak=None):
                         product[axis] = product[axis] * local if axis in product else local
                     _add(following, coefficient, product, normalize)
             current = following
-            _compile_budget(terms, current, memory_bytes, memory_peak, elements=elements, workspace_bytes=cache_bytes)
+            _compile_budget(terms, current, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         for key, coefficient in current.items():
             elements += _add(terms, coefficient, dict(key), normalize)
-        _compile_budget(terms, placement_cache, memory_bytes, memory_peak, elements=elements, workspace_bytes=cache_bytes)
+        _compile_budget(terms, placement_cache, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         if number % progress_stride == 0 or number == len(model.terms):
             _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
                   tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
     return terms
 
 
-def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=None, workspace_bytes=0):
+def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
     # Object-size proxy, checked during parity expansion rather than truncating
     # the expansion. Native array/vector estimates are checked separately.
     if elements is None:
         elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
-    proxy = 2048 * (1 + elements + len(terms) + len(working)) + workspace_bytes
+    proxy = 2048 * (1 + elements + len(terms) + len(working))
+    if cache_reserve is not None:
+        proxy += cache_reserve(proxy+RUNTIME_ALLOWANCE_BYTES)
     if memory_peak is not None:
         memory_peak[0] = max(memory_peak[0], proxy + RUNTIME_ALLOWANCE_BYTES)
     if proxy + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
@@ -175,10 +191,12 @@ def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=
 
 def _hermiticity(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
-    normalize, cache_bytes = _normalizer(dimensions, memory_bytes)
-    _compile_budget(terms, difference, memory_bytes, memory_peak, workspace_bytes=cache_bytes)
+    elements = sum(m.rows*m.cols for key in terms for _, m in key)
+    normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
+    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key}, normalize)
+        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
     value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity', memory_peak)
@@ -227,11 +245,13 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
 
 def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
-    normalize, cache_bytes = _normalizer(dimensions, memory_bytes)
-    _compile_budget(terms, difference, memory_bytes, memory_peak, workspace_bytes=cache_bytes)
+    elements = sum(m.rows*m.cols for key in terms for _, m in key)
+    normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
+    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient),
              {axis: matrix.conjugate() for axis, matrix in key}, normalize)
+        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return True
     return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero is True

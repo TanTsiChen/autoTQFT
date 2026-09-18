@@ -88,7 +88,8 @@ def numerical_report(run, *, base):
                     ', outcome '+text(value['result']['status'])+'.\n')
                 continue
             result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+': '+
-                text(request.get('kind', field))+', plans '+text(request.get('plan', request.get('plans')))+
+                text(request.get('kind', field))+', sources '+text(next((request[k] for k in
+                    ('plan', 'plans', 'sector_analysis', 'sector_analyses', 'candidate_plans', 'mes_bases') if k in request), None))+
                 ', prefixes '+text(request.get('qs', 'all returned'))+', outcome '+
                 text(value.get('status', value.get('result', {}).get('status')))+'.\n')
     result += ['#### Numerical interpretation and limits\n', text(analysis['observations'])+'\n',

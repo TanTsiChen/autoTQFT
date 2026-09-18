@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,261 lines**:
-173 live-core /69,148, 369 claim-scoped /183,996 and one historical /117.
+The qualified source has **543 executable files /253,221 lines**:
+173 live-core /69,148, 369 claim-scoped /183,956 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -47,6 +47,9 @@ readers remain; completed results do not acquire current-code locks. The
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 records the retired implementations and complete qualification, while
 [architecture](docs/ARCHITECTURE.md#2-live-owners) owns the module boundaries.
+The latest [resume declaration cut](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-resume-dependency-declarations--2026-09-18)
+preserves every checkpoint byte and complete recovery check; its 40-line
+reduction is not material whole-repository closure.
 
 L0 campaigns retain the complete subtree algorithms and replay without the
 obsolete `rings@v1` in-memory scheduler; see the [producer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-in-memory-l0-catalogue-producer--2026-09-18).

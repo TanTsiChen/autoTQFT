@@ -257,6 +257,9 @@ def main():
     campaign = RESUME.build_campaign(cohort, _bindings())
     assert [row["ring_id"] for row in campaign["body"]["ring_units"]] == list(
         RANK4.cohort_ids)
+    for raw in (None, b"", b"{}", b"[]", b"null", bytearray(CI.canonical_bytes(campaign)),
+                CI.canonical_bytes(campaign) + b"\n"):
+        _must_reject(lambda: RESUME._loads_document(raw))
 
     # The public route admits data only: no injected adapter, fake verifier,
     # generic publication callback or process-local capability is an input.
@@ -482,6 +485,19 @@ def main():
         direct_result = RESUME._result_document(old_validity, [])
         root_marker = RESUME._root_complete_document(
             campaign, stopped_completes, old_validity, direct_result, [])
+        profile = RESUME._archive_registry()._profiles[RESUME.ROOT_COMPLETE_SCHEMA]
+        links = tuple(profile.dependency_extractor(root_marker))
+        assert [link.role for link in links] == ["campaign", "validity", "result"] + ["ring_complete"] * 10
+        assert [link.occurrence for link in links] == ["campaign", "validity", "result"] + [
+            "ring-%02d" % index for index in range(1, 11)]
+        assert [link.reference for link in links] == [RESUME._document_reference(document)
+            for document in (campaign, old_validity, direct_result, *stopped_completes)]
+        # Repeated references are distinct declared occurrences, not deduplicated.
+        probe = copy.deepcopy(root_marker)
+        probe["body"]["ring_complete_references"][-1] = probe["body"]["ring_complete_references"][0]
+        repeated = tuple(profile.dependency_extractor(probe))
+        assert repeated[3].reference == repeated[-1].reference
+        assert repeated[3].occurrence != repeated[-1].occurrence and len(repeated) == 13
         topology = {
             "frozen_manifest_use": "input_denominator_not_execution_topology",
             "proposer_sessions": "per_ring", "request_ordinals": "ring_local",

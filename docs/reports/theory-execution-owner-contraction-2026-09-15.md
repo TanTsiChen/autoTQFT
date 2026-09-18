@@ -4359,3 +4359,34 @@ P1-R contraction. Whole obsolete protocol retirement remains a separate
 dependency; current readers, minimal resume and completed databases remain.
 The larger inline identity duplication remains an input-design issue requiring
 explicit consumer review, not permission to discard proof or N/F/R data.
+
+## Shared resume dependency declarations — 2026-09-18
+
+Baseline `84029c8e` has the executable content of `fbc10199`; frozen
+candidate `673d0cf3` is retained in `WORK/theory-resume-declarations-zADAG1qq`.
+Seven repeated dependency helpers become one fixed-role extractor; checkpoint
+intake uses the existing canonical exact-JSON decoder. The five profiles,
+registry identity, reference order, repeated occurrences and storage formats
+are unchanged. There is no new resume stage, source lock or DB migration.
+
+The complete interruption/adversarial test retains **339 files /2,285,295
+bytes**, identical before and after, including the entire registry. Malformed
+input and duplicate-occurrence controls pass. The real complete rank-two
+path keeps all three rings and nine identities. A real R4_001 interruption
+produces once, resumes with zero producer calls, then freshly reverifies all
+nine F/R attempts and 64 survivors. Both implementations preserve their
+426 original attempt files. All **1,529,185 mathematical comparison bytes**
+are identical; the remaining nine R4 rings are deliberately not computed.
+
+Whole native qualification costs **119.96 -> 121.75 s**, peak RSS about
+2.20 GB, with no measured speedup. G0/G1 passes in **313.88 s**, peak RSS
+**2,765,864,960 bytes**, zero swaps. The log ends
+`COMPLETE_RESUME_DECLARATIONS_ALL_PASS`; computation and its passive watcher
+are terminal. Both changed executable files match the frozen candidate.
+
+Self-review: net **40 lines removed /zero files**, leaving **543 /253,221**.
+This contracts repeated declarations, not a scientific execution owner, and
+does not materially approach the whole-P1-R ceilings. Actual F/R execution
+was already shared with bounded enumeration; deleting its unique recovery
+adapter would lose a promised capability. The next work must preserve that
+distinction rather than present another helper cut as whole-protocol retirement.

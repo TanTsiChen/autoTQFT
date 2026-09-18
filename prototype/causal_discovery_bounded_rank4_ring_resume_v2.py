@@ -158,17 +158,11 @@ def _validate_document(document: Any) -> dict[str, Any]:
 
 
 def _loads_document(raw: bytes) -> dict[str, Any]:
-    if not isinstance(raw, bytes):
-        raise BoundedRank4RingResumeRejected(
-            "rank4 ring-resume artifact is not exact bytes")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_canonical_document(raw, "rank4 ring-resume artifact")
     except (UnicodeDecodeError, TypeError, ValueError) as exc:
         raise BoundedRank4RingResumeRejected(
-            "rank4 ring-resume artifact is not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise BoundedRank4RingResumeRejected(
-            "rank4 ring-resume artifact is not canonical")
+            "rank4 ring-resume artifact is not canonical exact JSON") from exc
     return _validate_document(document)
 
 
@@ -180,88 +174,38 @@ def _document_reference(document: Mapping[str, Any]) -> dict[str, Any]:
         exact[field], exact["schema"], raw)
 
 
-def _no_occurrences(_document: Mapping[str, Any]):
-    return ()
-
-
-def _occurrence(role: str, occurrence: str, reference: Mapping[str, Any]):
-    return CLOSURE.DependencyOccurrence(
-        role=role, occurrence=occurrence, reference=CI.copy_exact(reference))
-
-
-def _ring_complete_occurrences(document: Mapping[str, Any]):
-    return (_occurrence(
-        "campaign", "campaign", document["body"]["campaign"]),)
-
-
-def _validity_occurrences(document: Mapping[str, Any]):
+def _dependency_occurrences(roles, document):
+    """Extract every declared checkpoint dependency, including repeated references."""
     body = document["body"]
-    return (
-        _occurrence("campaign", "campaign", body["campaign"]),
-        *(
-            _occurrence("ring_complete", "ring-%02d" % index, reference)
-            for index, reference in enumerate(
-                body["ring_complete_references"], 1)
-        ),
-    )
-
-
-def _result_occurrences(document: Mapping[str, Any]):
-    return (_occurrence("validity", "validity", document["body"]["validity"]),)
-
-
-def _root_complete_occurrences(document: Mapping[str, Any]):
-    body = document["body"]
-    return (
-        _occurrence("campaign", "campaign", body["campaign"]),
-        _occurrence("validity", "validity", body["validity"]),
-        _occurrence("result", "result", body["result"]),
-        *(
-            _occurrence("ring_complete", "ring-%02d" % index, reference)
-            for index, reference in enumerate(
-                body["ring_complete_references"], 1)
-        ),
-    )
-
-
-def _profile(schema, rules, extractor):
-    return CLOSURE.ArtifactProfile(
-        artifact_schema=schema,
-        media_type="application/json",
-        byte_validation_profile="autotqft-exact-json@v1",
-        identity_validation_profile=(
-            "rank4-ring-resume-content-address@candidate-v2"),
-        dependency_extraction_profile=(
-            "rank4-ring-resume-closed-dependencies@candidate-v2"
-            if rules else "no-dependencies@v1"),
-        dependency_rules=rules,
-        validator=_loads_document,
-        dependency_extractor=extractor)
+    for role in roles:
+        entries = (enumerate(body["ring_complete_references"], 1)
+                   if role == "ring_complete" else [(None, body[role])])
+        for index, reference in entries:
+            yield CLOSURE.DependencyOccurrence(
+                role=role, occurrence=role if index is None else "ring-%02d" % index,
+                reference=CI.copy_exact(reference))
 
 
 @functools.lru_cache(maxsize=1)
 def _archive_registry():
-    return CLOSURE.compile_candidate_profile_registry((
-        _profile(CAMPAIGN_SCHEMA, (), _no_occurrences),
-        _profile(
-            RING_COMPLETE_SCHEMA, (("campaign", (CAMPAIGN_SCHEMA,)),),
-            _ring_complete_occurrences),
-        _profile(
-            VALIDITY_SCHEMA,
-            (("campaign", (CAMPAIGN_SCHEMA,)),
-             ("ring_complete", (RING_COMPLETE_SCHEMA,))),
-            _validity_occurrences),
-        _profile(
-            RESULT_SCHEMA, (("validity", (VALIDITY_SCHEMA,)),),
-            _result_occurrences),
-        _profile(
-            ROOT_COMPLETE_SCHEMA,
-            (("campaign", (CAMPAIGN_SCHEMA,)),
-             ("result", (RESULT_SCHEMA,)),
-             ("ring_complete", (RING_COMPLETE_SCHEMA,)),
-             ("validity", (VALIDITY_SCHEMA,))),
-            _root_complete_occurrences),
-    ))
+    schemas = {"campaign": CAMPAIGN_SCHEMA, "ring_complete": RING_COMPLETE_SCHEMA,
+               "validity": VALIDITY_SCHEMA, "result": RESULT_SCHEMA}
+    return CLOSURE.compile_candidate_profile_registry(
+        CLOSURE.ArtifactProfile(
+            artifact_schema=schema, media_type="application/json",
+            byte_validation_profile="autotqft-exact-json@v1",
+            identity_validation_profile="rank4-ring-resume-content-address@candidate-v2",
+            dependency_extraction_profile=("rank4-ring-resume-closed-dependencies@candidate-v2"
+                                           if roles else "no-dependencies@v1"),
+            dependency_rules=tuple((role, (schemas[role],)) for role in roles),
+            validator=_loads_document,
+            dependency_extractor=functools.partial(_dependency_occurrences, roles))
+        for schema, roles in (
+            (CAMPAIGN_SCHEMA, ()),
+            (RING_COMPLETE_SCHEMA, ("campaign",)),
+            (VALIDITY_SCHEMA, ("campaign", "ring_complete")),
+            (RESULT_SCHEMA, ("validity",)),
+            (ROOT_COMPLETE_SCHEMA, ("campaign", "validity", "result", "ring_complete"))))
 
 
 def _publish_archive(

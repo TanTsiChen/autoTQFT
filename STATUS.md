@@ -613,6 +613,26 @@ verified presentations and reuse the exact method on one fresh input. All
 seven retained roots reopen without processes; 393 original files are unchanged.
 These known-family controls qualify the joined mechanism, not general discovery.
 
+The [2026-09-18 search campaign](docs/reports/tqft-search-method-development-2026-09-18.md)
+ran four accounted `method-development` sessions with `gpt-6-astra` at effort
+`max` toward non-pointed, non-degenerate braided categories of rank 8-16.
+Model-derived methods (quantum Racah recoupling in a square-root-free gauge;
+local-module Z2 zesting of SU(2)_k x C(Z4,q_s); D(S3) and D(D5) from
+Yetter-Drinfeld intertwiners with parity-cocycle twists and sign-boson
+zesting) produced verified terminal identities at ranks 3, 7, 8, 9 and 11,
+with cross-session reproduction of the Zest(SU(2)_6) and D(S3) identities.
+The rank-11 Zest(SU(2)_10) root (16,906 F / 265 R; verification 412.0 s,
+identity 921.9 s, peak sampled RSS about 10.9 GB) is new to the repository
+and beyond the cached AnyonWiki ring list, but is an instance of the known
+braided zesting family; every rank <= 9 output matches a catalogued ring with
+a modular categorification. The sign-boson associative zesting of D(S3)
+satisfies every pentagon equation in the feedback diagnostic but no braiding
+in the proposer's scalar ansatz (inverse hexagon counterexample). No output is
+a novelty claim. The bounded `AUTOTQFT_METHOD_MAX_OUTPUT_BYTES` ceiling
+(default unchanged) was added after rank-11 and rank-16 experiments ended as
+`unsupported_output` on size alone; rank-15 and rank-16 validations were
+still running at the time of writing.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

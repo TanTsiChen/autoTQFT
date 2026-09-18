@@ -837,6 +837,30 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertIn(expected, reason)
 
 
+    def test_declared_execution_wall_is_a_bounded_operational_scope(self):
+        """The per-execution wall clock is the default unless a launch declares a larger bounded scope."""
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "wall", PROGRAM)
+            self.assertEqual(_call(worker, "describe", {})["limits"]["max_seconds_per_execution"], VERBS.MAX_SECONDS)
+            _propose(worker, SOURCE_OK)
+            # Beyond the run's ceiling the request is refused; it never silently becomes a shorter run.
+            self.assertIn("1 to %d" % VERBS.MAX_SECONDS, _refused(
+                self, worker, "run_method",
+                {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 3}], "seconds": VERBS.MAX_SECONDS + 1},
+                "invalid_request"))
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_SECONDS": str(VERBS.MAX_SECONDS_CAP)}):
+                self.assertEqual(_call(worker, "describe", {})["limits"]["max_seconds_per_execution"],
+                                 VERBS.MAX_SECONDS_CAP)
+                run = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 3}],
+                                                   "seconds": VERBS.MAX_SECONDS + 1})
+                self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+            for bad in ("0", "abc", "-1", str(VERBS.MAX_SECONDS_CAP + 1)):
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_SECONDS": bad}):
+                    self.assertIn("AUTOTQFT_METHOD_MAX_SECONDS", _refused(self, worker, "describe", {}, "invalid_request"))
+            # The confined backend carries the same ceiling, so a declared scope cannot exceed it.
+            self.assertEqual(VERBS.MAX_SECONDS_CAP, CONFINED.MAX_SECONDS)
+
+
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")
 class MethodDevelopmentConfinementTest(unittest.TestCase):
     """The confinement itself: only the real backend can show these."""

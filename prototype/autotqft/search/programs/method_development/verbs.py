@@ -66,6 +66,7 @@ MAX_LITERAL_BITS = 256
 MAX_LABEL_CHARS = 64
 MAX_NAME_CHARS = 200
 MAX_SECONDS = 60
+MAX_SECONDS_CAP = 900
 DEFAULT_SECONDS = 30
 STDERR_TAIL = 2000
 STREAM_TAIL = 65536
@@ -79,6 +80,7 @@ _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _KIT_SHA256 = hashlib.sha256(_KIT_SOURCE.encode("utf-8")).hexdigest()
 _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
 _OUTPUT_LIMIT = "AUTOTQFT_METHOD_MAX_OUTPUT_BYTES"
+_SECONDS_LIMIT = "AUTOTQFT_METHOD_MAX_SECONDS"
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate. `derived_obstruction` is the method
@@ -191,6 +193,23 @@ def _max_versions():
         return MAX_VERSIONS_DEFAULT
     if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > 64:
         _refuse("invalid_request", _TEXT_LIMIT + " must be a positive integer up to 64")
+    return int(raw)
+
+
+def _max_seconds():
+    """The per-execution wall clock of this run: the default, or a launch-declared longer scope.
+
+    Solving the pentagon and hexagon systems exactly on a rank 8 or 9 ring is
+    the workload that needs this: the 2026-09-18 sessions reached thousands of
+    generated pentagons and were cut off mid-elimination. The override is an
+    operational scope recorded by describe, never a statement about any
+    category, and it is capped so an untrusted execution stays bounded.
+    """
+    raw = os.environ.get(_SECONDS_LIMIT, "").strip()
+    if not raw:
+        return MAX_SECONDS
+    if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > MAX_SECONDS_CAP:
+        _refuse("invalid_request", _SECONDS_LIMIT + " must be a positive integer up to %d" % MAX_SECONDS_CAP)
     return int(raw)
 
 
@@ -458,7 +477,7 @@ def describe(params, worker, program):
         "execution": capability,
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
-                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": MAX_SECONDS,
+                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": _max_seconds(),
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": PRESENTED.MAX_RANK,
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": _max_output_bytes(),
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
@@ -736,9 +755,10 @@ def _shape(spec, statement):
 
 
 def _seconds(params):
+    ceiling = _max_seconds()
     seconds = params.get("seconds", DEFAULT_SECONDS)
-    if type(seconds) is not int or not 1 <= seconds <= MAX_SECONDS:
-        _refuse("invalid_request", "seconds must be an integer from 1 to %d" % MAX_SECONDS)
+    if type(seconds) is not int or not 1 <= seconds <= ceiling:
+        _refuse("invalid_request", "seconds must be an integer from 1 to %d" % ceiling)
     return seconds
 
 
@@ -893,7 +913,7 @@ def _public_experiment(record):
         "version": {"type": "integer", "minimum": 1, "description": "Version to execute; default the latest."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the method's declared input domain."},
-        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS, "description": "Wall-clock limit per execution (default 30)."},
+        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS_CAP, "description": "Wall-clock limit per execution (default 30); describe reports this run's ceiling as max_seconds_per_execution."},
     },
     "required": ["name", "slots", "parameters"],
 })
@@ -1436,7 +1456,7 @@ def _reuse_blocked(worker, reuse_of):
         "version": {"type": "integer", "minimum": 1, "description": "The qualified version."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many fresh inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One fresh input object per slot, inside the qualified domain and different from every qualified input."},
-        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS, "description": "Wall-clock limit per execution (default 30)."},
+        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS_CAP, "description": "Wall-clock limit per execution (default 30); describe reports this run's ceiling as max_seconds_per_execution."},
     },
     "required": ["method_root", "name", "version", "slots", "parameters"],
 })

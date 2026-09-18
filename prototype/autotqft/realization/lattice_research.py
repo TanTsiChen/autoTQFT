@@ -32,6 +32,7 @@ import jsonschema
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_OUTPUT_BYTES = 4 * 1024 * 1024
+MAX_SECONDS = 900
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
@@ -306,7 +307,7 @@ def isolated_python(code, inputs, outputs, *, seconds=30, output_bytes=MAX_OUTPU
     if not capability["available"]:
         return {**result, "reason": "No qualified confined execution backend on this platform."}, files
     import resource  # The qualified backend is POSIX; unavailable hosts need no POSIX import.
-    if (type(seconds) is not int or not 1 <= seconds <= 60 or
+    if (type(seconds) is not int or not 1 <= seconds <= MAX_SECONDS or
             type(output_bytes) is not int or not MAX_OUTPUT_BYTES <= output_bytes <= 64 * 1024 * 1024 or
             len(outputs) > 8 or len(set(outputs)) != len(outputs) or
             any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", n) or ".." in n

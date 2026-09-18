@@ -674,6 +674,34 @@ class StudyHandoffTest(unittest.TestCase):
         unresolved = {**summary, "quality": {**summary["quality"], "ordered_energy_error_estimate": .5}}
         self.assertFalse(view(spectral_prefixes(unresolved), unresolved)["finite_gap_resolved"])
 
+    def test_entropy_comparison_reaches_shared_reader_without_becoming_a_spectrum(self):
+        numerical = Worker(self.root/'entropy-run', 'numerical-study', numerical_task=self.root/'numerical-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        p = call('plan', shape=[2, 1], reason='Small shared-consumer entropy control.')['plan']
+        call('run', plan=p)
+        m = call('measure', plan=p, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
+                 memory_bytes=2**28, reason='Two finite cuts.')
+        ref = call('compare_measurements', quantity='entropy_nats', comparison='region',
+                   samples=[{'measurement': m['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
+                   correspondence='Same saved state, different physical regions.', reason='Do not infer a ground-space dimension.')
+        call('analyze', observations='Retained finite entropies.', limitations='No spectrum or TEE from this comparison.',
+             next_questions='Inspect geometry dependence.')
+        numerical.checkpoint()
+        from autotqft.realization import research_report
+        report = research_report.numerical_report(numerical.run_root, base=self.root)
+        comparison_line = next(line for line in report.splitlines() if ref['resource'] in line)
+        self.assertIn('retained entropy comparison', comparison_line)
+        self.assertIn(m['resource'], comparison_line)
+        self.assertIn('state\\_index', comparison_line)
+        self.assertIn('region\\_index', comparison_line)
+        self.assertNotIn('all returned', comparison_line)
+        self.assertNotIn('plans None', comparison_line)
+        worker = self.quantity_worker(numerical_run=numerical.run_root)
+        key = 'inputs/'+worker.comparison_session.index['numerical_resources'][ref['resource']]['name']
+        with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):
+            worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
+                'prediction': 'inputs/interpretation.json', 'observation': key})
+
     def test_legacy_single_and_size_comparison_use_bound_summaries(self):
         from autotqft.realization.dense_reference import spectral_prefixes
         numerical = Worker(self.root / "legacy-run", "numerical-study", numerical_task=self.root / "numerical-input")
@@ -741,27 +769,27 @@ class StudyHandoffTest(unittest.TestCase):
                 self.assertEqual([row['energy'] for row in record['levels']],
                                  reference[:len(record['levels'])])
             anchors.append(plans[-1]); unions[plans[-1]] = union['resource']; plans_by_size.append(plans)
-        sizes = [call('compare_sizes', plans=anchors, sector_analyses=unions, qs=[1],
+        sizes = [call('compare_sizes', sector_analyses=list(unions.values()), qs=[1],
                       reason='The size view selects q=1; the original unions also retain q=4.')]
         if not fixed_charge:
             partial = call('compare_sectors', plans=plans_by_size[-1][1:], qs=[1, 4], memory_bytes=2**30,
                            reason='Omit the vacuum sector without assuming its energy ordering.')
-            sizes.append(call('compare_sizes', plans=anchors,
-                sector_analyses={**unions, anchors[-1]: partial['resource']}, qs=[1, 4],
+            sizes.append(call('compare_sizes',
+                sector_analyses=list({**unions, anchors[-1]: partial['resource']}.values()), qs=[1, 4],
                 reason='Preserve incomplete coverage at the second size.'))
             narrow = {anchor: call('compare_sectors', plans=plans, qs=[1], memory_bytes=2**30,
                                    reason='Retain only q=1 in this separate union.')['resource']
                       for anchor, plans in zip(anchors, plans_by_size)}
-            sizes.append(call('compare_sizes', plans=anchors, sector_analyses=narrow, qs=[1],
+            sizes.append(call('compare_sizes', sector_analyses=list(narrow.values()), qs=[1],
                               reason='An unretained q=4 must remain unavailable.'))
             unreturned = {anchor: call('compare_sectors', plans=plans[-1:], qs=[1, 4], memory_bytes=2**30,
                                        reason='Request q=4 while only one state was returned.')['resource']
                           for anchor, plans in zip(anchors, plans_by_size)}
-            sizes.append(call('compare_sizes', plans=anchors, sector_analyses=unreturned, qs=[1, 4],
+            sizes.append(call('compare_sizes', sector_analyses=list(unreturned.values()), qs=[1, 4],
                               reason='Preserve insufficient returned states as a numerical nonresult.'))
-            with self.assertRaisesRegex(WorkerRefused, 'anchor'):
-                call('compare_sizes', plans=anchors,
-                     sector_analyses={p: unions[anchors[0]] for p in anchors},
+            with self.assertRaises(WorkerRefused):
+                call('compare_sizes',
+                     sector_analyses=[unions[anchors[0]] for p in anchors],
                      reason='A different size cannot reuse the first size union.')
         call('analyze', observations='Scoped complete, partial or fixed-charge spectra.',
              limitations='Finite interface controls, no physical ground-manifold identification.',
@@ -785,7 +813,7 @@ class StudyHandoffTest(unittest.TestCase):
             # A current identifier collides with an original plan, but is not its spectrum.
             continued.dispatch('numerical-study.plan', {'shape': [3, 1], 'reason': 'Uncomputed current plan control.'})
             joined = continued.dispatch('numerical-study.compare_sizes', {
-                'plans': [prefix+p for p in anchors], 'sector_analyses': {prefix+p: prefix+r for p, r in unions.items()},
+                'sector_analyses': [prefix+r for r in unions.values()],
                 'qs': [1], 'reason': 'Reuse original complete unions without a new solve.'})
             continued.dispatch('numerical-study.analyze', {'observations': 'Original unions and an uncomputed plan.',
                 'limitations': 'No new numerical evidence.', 'next_questions': 'Compare only retained scope.'})
@@ -803,7 +831,9 @@ class StudyHandoffTest(unittest.TestCase):
                 point = value['hypothesis_series'][-1]
                 view = point['hypothesis_analysis']
                 self.assertEqual(view['status'], expected)
-                self.assertEqual(point['plan'], prefix+anchors[-1])
+                self.assertEqual(point['plan'], value['original_size_request']['sector_analyses'][-1]
+                                 if key == joined['resource'] else prefix+json.loads(
+                                     numerical.numerical_session.resources[key.removeprefix(prefix)])['request']['sector_analyses'][-1])
                 self.assertEqual(view['sector']['physical_full_dimension'], 16)
                 self.assertEqual(view['sector']['scoped_dimension'], 16)
                 self.assertEqual(view['prefix_basis'], 'compared_sector_union')
@@ -822,7 +852,7 @@ class StudyHandoffTest(unittest.TestCase):
                     self.assertEqual(view['sector']['unresolved_dimension'], 15)
                 self.assertIsNone(value['ground_state_degeneracy']); self.assertIsNone(value['bulk_gap'])
                 dependencies = value['data_dependencies']
-                union_ref = dependencies[prefix+anchors[-1]+':sector_analysis']
+                union_ref = dependencies[point['plan']+':sector_analysis']
                 self.assertTrue(union_ref['resource'].startswith(prefix+'sector-analyses/'))
                 self.assertNotIn(prefix+anchors[-1]+':prefixes', dependencies)
                 if key in (keys[0], keys[-1]):
@@ -846,7 +876,7 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(view['sector']['physical_full_dimension'], full)
             self.assertEqual(view['sector']['scoped_dimension'], scoped)
             self.assertFalse(view['finite_gap_resolved'])
-            self.assertEqual(value['data_dependencies'][anchor+':sector_analysis']['resource'], unions[anchor])
+            self.assertEqual(value['data_dependencies'][unions[anchor]+':sector_analysis']['resource'], unions[anchor])
         worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 1)
 

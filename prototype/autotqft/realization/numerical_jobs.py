@@ -57,13 +57,27 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     Time is an optional cost estimate; no uncalibrated runtime forecast is inferred.
     Report unavailable allocations without silently reducing threads or memory.
     """
-    from autotqft.realization.numerical_program import task_inputs, binding, validate_policy, method_request
+    from autotqft.realization.numerical_program import task_inputs, method_request
+    inputs = task_inputs(task)
+    report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes,
+                         wall_seconds=wall_seconds, review_after_seconds=review_after_seconds)
+    if report['policy'] is None:
+        return report
+    preflight = method_request(json.loads(inputs['model.json']), report['policy'])
+    estimate = execution_estimate(preflight, inputs)
+    if estimate is not None:
+        preflight['execution_resource_estimate'] = estimate
+    return {**report, 'supplied_instance_preflight': preflight}
+
+
+def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_after_seconds):
+    """Validate task resources without choosing a method or compiling a model."""
+    from autotqft.realization.numerical_program import binding, validate_policy
     if ((threads is not None and (type(threads) is not int or threads <= 0)) or
             type(memory_bytes) is not int or memory_bytes <= 0 or
             any(value is not None and (type(value) not in (int, float) or
                 not math.isfinite(value) or value <= 0) for value in (wall_seconds, review_after_seconds))):
         raise ValueError("Positive local allocations and optional positive time estimates/review intervals are required.")
-    inputs = task_inputs(task)
     policy = json.loads(inputs["policy.json"])
     resources = LocalExecution(pool).resources()
     memory = memory_bytes
@@ -74,7 +88,7 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     report = {"input_bindings": {name: binding(raw) for name, raw in inputs.items()},
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
-              "scope": "numerical preflight only; no reservation, eigensolve, runtime forecast or scaling-adequacy claim"}
+              "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
     host = resources["host_observation"]
     capacity = min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
     if (not allocation["threads"] or allocation["threads"] > capacity or
@@ -86,27 +100,21 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
         raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     policy.setdefault("memory_bytes", memory)
     validate_policy(policy)
-    preflight = method_request(json.loads(inputs["model.json"]), policy)
-    estimate = execution_estimate(preflight, inputs)
-    if estimate is not None:
-        preflight['execution_resource_estimate'] = estimate
-    return {**report, "status": "planned", "admission": admission, "policy": policy,
-            "supplied_instance_preflight": preflight}
+    return {**report, "status": "planned", "admission": admission, "policy": policy}
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
     """Connect a research task to C without choosing or preparing an experiment."""
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
     inputs = task_inputs(task)
-    policy = json.loads(inputs["policy.json"])
-    if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > memory_bytes:
-        raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
     executor = LocalExecution(pool)
-    preview(task, pool, threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
-            review_after_seconds=review_after_seconds)
+    report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
+                         review_after_seconds=review_after_seconds)
+    if report['policy'] is None:
+        raise ValueError('The requested numerical allocation exceeds the pool capacity.')
     receipt = {"pool": str(executor.root), "session_id": uuid.uuid4().hex,
                "input_bindings": {name: binding(raw) for name, raw in inputs.items()},
                "allocation": {"threads": threads, "memory_bytes": memory_bytes,

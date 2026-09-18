@@ -21,6 +21,43 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def native_control(self, method):
+        import subprocess, sys
+        # Real and complex PETSc builds cannot share one initialized process.
+        # Inherit the job's thread environment; do not cast H to fit prior tests.
+        result = subprocess.run([sys.executable, '-m', 'unittest',
+            'autotqft.realization.numerical_program_test.NumericalProgramTest.'+method],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+
+    def mixed_method_union(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        document, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
+        self.source = self.root/'mixed-method-model.json'
+        self.source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(self.source, self.root/'mixed-method-input',
+            {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'mixed-method-run', 'numerical-study',
+                             numerical_task=self.root/'mixed-method-input')
+        plans = []
+        for momentum in (0, 1):
+            options = {} if momentum == 0 else {'method': 'matrix_free', 'low_energy': {
+                'dense_pilot_max_dimension': 1, 'initial_count': 2, 'minimum_count': 2,
+                'max_count': 4, 'memory_bytes': 2**29}}
+            plan = self.call('plan', sector={'charges': charges, 'label': [4],
+                'translation': {'axes': [0], 'momenta': [momentum]}}, **options)
+            self.assertEqual(self.call('run', plan=plan['plan'])['status'], 'computed')
+            plans.append(plan)
+        session = self.worker.numerical_session
+        count = sum(len(json.loads(session.resources[session.runs[p['plan']]['summary']['resource']])['energies'])
+                    for p in plans)
+        union = self.call('compare_sectors', plans=[p['plan'] for p in plans], charge_label=[4],
+            qs=[count], memory_bytes=2**30, reason='Retain complete-sector and iterative sources together.')
+        levels = json.loads(session.resources[union['resource']])['result']['levels']
+        indices = [next(i+1 for i, row in enumerate(levels) if row['source'] == p['plan']) for p in plans]
+        self.assertEqual([p['method'] for p in plans], ['complete_sector_reference', 'iterative_low_energy'])
+        return plans, union, count, indices
+
     def chern_worker(self, *, spectator=5):
         document = deepcopy(self.document)
         document['local_spaces']['Q']['operators'].update({
@@ -504,7 +541,7 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(measured['status'], 'computed')
             references.append({'measurement': measured['resource'], 'basis_index': 0, 'column_order': [0]})
         with patch.object(dense, 'solve', side_effect=AssertionError('Measurements cannot rediagonalize')):
-            measured = self.call('measure', plan=planned['plan'], kind='modular_s', qs=[1],
+            measured = self.call('measure', kind='modular_s',
                 mes_bases=references, memory_bytes=2**30, reason='Check three-source entanglement interferometry accounting.')
             self.assertEqual(measured['status'], 'computed')
             payload = json.loads(session.resources[measured['resource']])
@@ -518,7 +555,7 @@ class NumericalProgramTest(unittest.TestCase):
             value = json.loads(session.resources[mapping['resource']])['result']
             np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), [[-1.]], atol=1e-12)
             self.assertEqual(value['status'], 'computed_conditional')
-            two = self.call('measure', plan=planned['plan'], kind='modular_s', qs=[1],
+            two = self.call('measure', kind='modular_s',
                 mes_bases=references[:2], memory_bytes=2**30, reason='Two physical cuts retain unresolved label matching.')
             payload = json.loads(session.resources[two['resource']])
             self.assertEqual(len(payload['source_measurements']), 2)
@@ -529,7 +566,7 @@ class NumericalProgramTest(unittest.TestCase):
                 cycle_action=[[-1, 1], [-1, 0]], framing='Declared composite-action convention only.',
                 memory_bytes=2**30, reason='Preserve a generator product rather than labelling it a pure Dehn twist.')
             self.assertEqual(json.loads(session.resources[composite['resource']])['result']['declared_mapping_class'], 'T S^-1')
-            generator = self.call('measure', plan=planned['plan'], kind='mapping_class', qs=[1],
+            generator = self.call('measure', kind='mapping_class',
                 action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
                 mapping_class='U*S^-1', generator_product='U*S^-1', mes_bases=references[:1],
                 cycle_action=[[1, -1], [1, 0]], framing='Algebra and binding control only; no physical rotation claim.',
@@ -566,7 +603,15 @@ class NumericalProgramTest(unittest.TestCase):
         stream = io.StringIO()
         events = [{'phase': 'mps_persist_start'},
                   {'phase': 'mps_persist_return', 'byte_count': 1048576, 'elapsed_seconds': .25},
-                  {'phase': 'mps_persist_failure', 'elapsed_seconds': .5}]
+                  {'phase': 'mps_persist_failure', 'elapsed_seconds': .5},
+                  {'phase': 'operator_compile_terms', 'completed': 12, 'total': 30, 'tensor_terms': 11},
+                  {'phase': 'mpo_terms_start', 'total': 11},
+                  {'phase': 'mpo_terms_return', 'tensor_terms': 11, 'local_operators': 7},
+                  {'phase': 'mpo_graph_start', 'tensor_terms': 11, 'local_operators': 7},
+                  {'phase': 'mpo_graph_return', 'maximum_bond': 4, 'grid_entries': 16,
+                   'estimated_peak_bytes': 1048576, 'allocation_bytes': 2097152},
+                  {'phase': 'mpo_build_start', 'maximum_bond': 4},
+                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25}]
         with patch('sys.stdout', stream):
             for event in events:
                 numerical.numerical_progress('p0001', {**event, 'path': 'PRIVATE_NATIVE_PATH'})
@@ -603,6 +648,403 @@ class NumericalProgramTest(unittest.TestCase):
 
     def call(self, verb, **params):
         return self.worker.dispatch("numerical-study." + verb, params)
+
+    def test_entropy_comparison_keeps_regions_failures_and_original_sources(self):
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        plan = self.call('plan', shape=[2, 1], reason='Small complete reference for retained entropy analysis.')['plan']
+        self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
+        refs = [self.call('measure', plan=plan, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
+                         memory_bytes=budget, reason='Retain an available and a refused entropy request.')
+                for budget in (2**28, 1)]
+        samples = [{'measurement': refs[0]['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)]
+        options = dict(quantity='entropy_nats', correspondence='Same saved pure column; explicitly different regions.',
+                       tolerance=1e-8, reason='Finite region dependence, without a scaling fit.')
+        originals = dict(session.resources)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')), \
+             patch.object(dense, 'solve', side_effect=AssertionError('No solve')):
+            ref = self.call('compare_measurements', samples=samples, comparison='region', **options)
+            payload = json.loads(session.resources[ref['resource']])
+            family, = payload['result']['families']
+            self.assertEqual([p['regions'] for p in family['points']], [[[0]], [[0, 1]]])
+            self.assertEqual(family['geometry']['points'][0]['computed_measurement'], True)
+            self.assertNotIn('computed_spectrum', family['geometry']['points'][0])
+            self.assertIsNone(payload['result']['thermodynamic_gamma'])
+            with self.assertRaisesRegex(WorkerRefused, 'regions and sector'):
+                self.call('compare_measurements', samples=samples, comparison='refinement', **options)
+            failed = [samples[0], {**samples[0], 'measurement': refs[1]['resource']}]
+            result = self.call('compare_measurements', samples=failed, comparison='refinement', **options)
+            rows = json.loads(session.resources[result['resource']])['result']['families'][0]
+            self.assertEqual(rows['points'][1]['status'], 'unavailable')
+            self.assertIsNone(rows['within_tolerance'])
+            self.assertFalse(rows['complete_selected_values'])
+            with self.assertRaises(WorkerRefused):
+                self.call('compare_measurements', samples=samples, comparison='region', **{**options, 'quantity': 'gamma_estimate_nats'})
+        self.assertTrue(all(session.resources[k] == v for k, v in originals.items()))
+        self.call('analyze', observations='Retained region data preserve the unavailable request.',
+                  limitations='No thermodynamic entropy or numerical convergence certificate.', next_questions='Select useful physical regions.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        # Text-only history is enough. Two generations preserve the original
+        # measurement/state association without copying or loading a ket.
+        for generation in range(2):
+            history = blind_history(reopened, session.document)
+            numerical.prepare_task(self.source, self.root/f'entropy-input-{generation}', {**POLICY, 'max_runs': 0}, history=history)
+            self.worker = Worker(self.root/f'entropy-run-{generation}', 'numerical-study',
+                                 numerical_task=self.root/f'entropy-input-{generation}')
+            samples = [{**s, 'measurement': 'history/s0001/'+s['measurement']} if generation == 0 else s for s in samples]
+            with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical state load')):
+                self.call('compare_measurements', samples=samples, comparison='region', **options)
+                self.call('analyze', observations='Original region contrast retained.', limitations='No new state or independent repeat.',
+                          next_questions='Only consequential new work.')
+                self.worker.checkpoint()
+                reopened = reopen_numerical(self.worker.run_root, session.document)
+        # Rebinding altered scalar/quality metadata cannot launder a new value
+        # through the derived-evidence reader.
+        altered = deepcopy(payload)
+        altered['result']['families'][0]['points'][0]['value_nats'] += 1
+        changed = {'resource': ref['resource'], **numerical.binding(numerical.encoded(altered))}
+        ledger = deepcopy(session.ledger)
+        ledger['size_analyses'] = [changed]
+        with self.assertRaisesRegex(ValueError, 'original values or physical context'):
+            numerical.read_derived(None, ledger, lambda r: altered if r == changed else json.loads(session.resources[r['resource']]),
+                                   ledger['input_bindings'])
+
+    def test_entropy_refinement_uses_the_full_sector_union_not_its_anchor(self):
+        numerical.prepare_task(self.source, self.root/'entropy-union-input', {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'entropy-union-run', 'numerical-study', numerical_task=self.root/'entropy-union-input')
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
+        plans = []
+        for momentum in (None, 0, 1):
+            sector = {'charges': charges, 'label': [1]}
+            if momentum is not None:
+                sector['translation'] = {'axes': [0], 'momenta': [momentum]}
+            p = self.call('plan', shape=[2, 1], sector=sector, reason='Unsplit charge and a complete momentum partition.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        refs = []
+        for selected in (None, plans[1:], plans[1:2], plans[1:2], plans[2:]):
+            options = {}
+            if selected:
+                union = self.call('compare_sectors', plans=selected, charge_label=[1], qs=[1], memory_bytes=2**28,
+                                  reason='Keep complete and incomplete partitions distinct.')
+                options['sector_analysis'] = union['resource']
+            if not selected:
+                options['plan'] = plans[0]
+            m = self.call('measure', kind='entanglement', qs=[1],
+                          regions=[[0]], memory_bytes=2**28, reason='An entropy belongs to the selected physical frame.', **options)
+            refs.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        options = dict(quantity='entropy_nats', comparison='refinement',
+                       correspondence='Same full charge space through two representations; degenerate basis identity is not assumed.',
+                       reason='The anchor momentum alone is not the measured union domain.')
+        ref = self.call('compare_measurements', samples=refs[:2], **options)
+        result = json.loads(self.worker.numerical_session.resources[ref['resource']])
+        points = result['result']['families'][0]['points']
+        self.assertEqual(points[0]['sector'], points[1]['sector'])
+        self.assertNotEqual(points[0]['state_sources'][0]['sector'], points[1]['state_sources'][0]['sector'])
+        self.assertIn('source_sector_analysis', points[1]['state_context'])
+        self.assertIsNone(result['result']['families'][0]['within_tolerance'])
+        # Two separately retained partial unions can describe the identical
+        # physical domain. Their resource names do not make different sectors.
+        same = self.call('compare_measurements', samples=refs[2:4], **options)
+        same_points = json.loads(self.worker.numerical_session.resources[same['resource']])['result']['families'][0]['points']
+        self.assertNotEqual(same_points[0]['state_context']['source_sector_analysis'],
+                            same_points[1]['state_context']['source_sector_analysis'])
+        self.assertEqual(same_points[0]['value_nats'], same_points[1]['value_nats'])
+        direct = self.call('measure', plan=plans[1], kind='entanglement', qs=[1], regions=[[0]],
+                           memory_bytes=2**28, reason='The identical block without a sector-union wrapper.')
+        self.call('compare_measurements', samples=[refs[2],
+            {'measurement': direct['resource'], 'state_index': 1, 'region_index': 0}], **options)
+        for point in same_points:
+            retained = point['state_context']['source_sector_analysis']['resource']
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[retained])['result']['status'],
+                             'global_coverage_unresolved')
+        with self.assertRaisesRegex(WorkerRefused, 'regions and sector'):
+            self.call('compare_measurements', samples=[refs[2], refs[4]], **options)
+        with self.assertRaisesRegex(WorkerRefused, 'regions and sector'):
+            self.call('compare_measurements', samples=[refs[0], refs[2]], **options)
+        with self.assertRaisesRegex(WorkerRefused, 'sector_sequence'):
+            self.call('compare_measurements', samples=refs[:2], **{**options, 'comparison': 'size'})
+
+    def test_entropy_methods_follow_actual_sources_and_preserve_completed_views(self):
+        self.native_control('_entropy_method_control')
+
+    def _entropy_method_control(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        plans, union, count, indices = self.mixed_method_union()
+        session = self.worker.numerical_session
+        options = dict(kind='entanglement', sector_analysis=union['resource'], qs=[count],
+                       memory_bytes=2**30, reason='Method attribution follows the measured state.')
+        measured = [self.call('measure', regions=[region], **options) for region in ([0], [0, 1])]
+        samples = [{'measurement': m['resource'], 'state_index': indices[1], 'region_index': 0} for m in measured]
+        contrast = dict(quantity='entropy_nats', comparison='region', correspondence='Same saved iterative source column.',
+                        reason='Different ED methods must not inherit the first union member label.')
+        ref = self.call('compare_measurements', samples=samples, **contrast)
+        payload = json.loads(session.resources[ref['resource']])
+        for point in payload['result']['families'][0]['points']:
+            self.assertNotIn('method', point)
+            self.assertEqual([(s['plan'], s['method']) for s in point['state_sources']],
+                             [(plans[1]['plan'], 'iterative_low_energy')])
+        coefficients = np.zeros((count, 1), np.complex128)
+        coefficients[np.asarray(indices)-1, 0] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        mixed = [self.call('measure', regions=[region], state_coefficients=obs.matrix_record(coefficients),
+                          **options) for region in ([0], [0, 1])]
+        comparison = self.call('compare_measurements', **contrast, samples=[{
+            'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in mixed])
+        points = json.loads(session.resources[comparison['resource']])['result']['families'][0]['points']
+        self.assertEqual({s['method'] for s in points[0]['state_sources']}, {p['method'] for p in plans})
+        self.assertNotIn('method', points[0])
+        # Completed source-list records predate per-source methods. Preserve
+        # their original first-member label, even when it was misleading.
+        legacy = deepcopy(payload)
+        for point in legacy['result']['families'][0]['points']:
+            point['method'] = plans[0]['method']
+            for source in point['state_sources']:
+                source.pop('method')
+        old = session.store('size-analyses/f0003.json', numerical.encoded(legacy))
+        session.ledger['size_analyses'].append(old)
+        for original, field in ((payload, 'source'), (legacy, 'common')):
+            changed = deepcopy(original)
+            point = changed['result']['families'][0]['points'][0]
+            if field == 'source':
+                point['state_sources'][0]['method'] = plans[0]['method']
+            else:
+                point['method'] = plans[1]['method']
+            binding = {'resource': ref['resource'], **numerical.binding(numerical.encoded(changed))}
+            ledger = deepcopy(session.ledger); ledger['size_analyses'] = [binding]
+            with self.assertRaisesRegex(ValueError, 'original values or physical context'):
+                numerical.read_derived(None, ledger,
+                    lambda r: changed if r == binding else json.loads(session.resources[r['resource']]),
+                    ledger['input_bindings'])
+        self.call('analyze', observations='Methods belong to each actual source.',
+                  limitations='No combined accuracy or phase claim.', next_questions='None in this regression.')
+        self.worker.checkpoint()
+        original_bytes = dict(session.resources)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state loading on text analysis')), \
+             patch.object(dense, 'solve', side_effect=AssertionError('No new solve on history')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            numerical.prepare_task(self.source, self.root/'mixed-history-input',
+                {**POLICY, 'max_runs': 0, 'memory_bytes': 2**30}, history=blind_history(reopened, session.document))
+            self.worker = Worker(self.root/'mixed-history-run', 'numerical-study',
+                                 numerical_task=self.root/'mixed-history-input')
+            result = self.call('compare_measurements', **contrast,
+                samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in samples])
+            fresh = json.loads(self.worker.numerical_session.resources[result['resource']])
+            source = fresh['result']['families'][0]['points'][0]['state_sources'][0]
+            self.assertEqual(source['method'], 'iterative_low_energy')
+            self.assertEqual(source['plan'], 'history/s0001/'+plans[1]['plan'])
+            self.call('analyze', observations='Original mixed-method sources reused.',
+                      limitations='No independent repeat.', next_questions='None in this regression.')
+            self.worker.checkpoint()
+            reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(session.resources, original_bytes)
+
+    def test_union_identity_and_precision_follow_contributing_saved_columns(self):
+        from autotqft.realization import mps, observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical
+        numerical.prepare_task(self.source, self.root/'source-input', {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'source-run', 'numerical-study', numerical_task=self.root/'source-input')
+        session, plans = self.worker.numerical_session, []
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
+        for momentum, tolerance in ((0, 1e-9), (1, 1e-11)):
+            p = self.call('plan', shape=[2, 1], quality_tolerance=tolerance,
+                sector={'charges': charges, 'label': [1], 'translation': {'axes': [0], 'momenta': [momentum]}},
+                reason='Keep unequal per-source tolerances in the retained evidence.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        union = self.call('compare_sectors', plans=plans, charge_label=[1], qs=[1, 4], memory_bytes=2**28,
+                          reason='Bind the full finite charge space and its original columns.')
+        base = dict(sector_analysis=union['resource'], kind='entanglement', qs=[1],
+                    regions=[[0]], memory_bytes=2**28, reason='No member anchor selects the union state.')
+        original = self.call('measure', **base)
+        payload = json.loads(session.resources[original['resource']])
+        self.assertNotIn('source_run', payload)
+        self.assertNotIn('plan', payload['request'])
+        with self.assertRaisesRegex(WorkerRefused, 'exactly one source'):
+            self.call('measure', plan=plans[1], **base)
+        # These are the old record format, with two different bookkeeping
+        # anchors for one physical state. No original run or scalar is changed.
+        legacy = []
+        for plan in plans:
+            old = deepcopy(payload)
+            record = session.runs[plan]
+            old['request']['plan'] = plan
+            old['source_run'] = {k: record[k] for k in ('resource', 'sha256', 'byte_count')}
+            old['spectral_evidence_reference'] = record['prefixes']
+            ref = session.store('measurements/m%04d.json' % (len(session.ledger['measurements'])+1), numerical.encoded(old))
+            session.ledger['measurements'].append(ref)
+            legacy.append(ref)
+        sample = lambda r: {'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+        contrast = dict(quantity='entropy_nats', comparison='region',
+                        correspondence='Identical saved column through original alternative anchors.',
+                        reason='Anchor names and accuracies cannot change physical state identity.')
+        with (patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')),
+              patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load'))):
+            compared = self.call('compare_measurements', samples=list(map(sample, legacy)), **contrast)
+        points = json.loads(session.resources[compared['resource']])['result']['families'][0]['points']
+        actual_plan = payload['sector_levels'][0]['source']
+        for point in points:
+            self.assertEqual([s['plan'] for s in point['state_sources']], [actual_plan])
+            self.assertEqual(point['state_sources'][0]['quality'], json.loads(
+                session.resources[session.runs[actual_plan]['summary']['resource']])['quality'])
+            self.assertNotIn('quality', point)
+        levels = json.loads(session.resources[union['resource']])['result']['levels'][:4]
+        indices = [next(i for i, row in enumerate(levels) if row['source'] == p) for p in plans]
+        coefficients = np.zeros((4, 1), np.complex128)
+        coefficients[indices, 0] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        states = [self.call('measure', **{**base, 'qs': [4], 'regions': [region],
+                   'state_coefficients': obs.matrix_record(coefficients)}) for region in ([0], [0, 1])]
+        compared = self.call('compare_measurements', samples=list(map(sample, states)), **contrast)
+        point = json.loads(session.resources[compared['resource']])['result']['families'][0]['points'][0]
+        self.assertEqual({s['quality']['tolerance'] for s in point['state_sources']}, {1e-9, 1e-11})
+        for source in point['state_sources']:
+            row = source['columns'][0]
+            self.assertEqual(row['residual_norm'], source['quality']['residuals'][row['column']-1])
+            self.assertEqual(row['column'], levels[indices[plans.index(source['plan'])]]['sector_index'])
+        coefficients[indices[1], 0] *= -1
+        opposite = self.call('measure', **{**base, 'qs': [4], 'state_coefficients': obs.matrix_record(coefficients)})
+        with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+            self.call('compare_measurements', samples=[sample(states[0]), sample(opposite)], **contrast)
+        self.call('analyze', observations='Original columns and contributing precision retained.',
+                  limitations='Coverage remains the union evidence; no superposition accuracy certificate.',
+                  next_questions='None for this development control.')
+        self.worker.checkpoint()
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical state load')):
+            reopen_numerical(self.worker.run_root, session.document)
+
+    def test_entropy_region_uses_selected_column_across_union_prefixes_and_text_history(self):
+        from autotqft.realization import mps
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        numerical.prepare_task(self.source, self.root/'entropy-column-input', {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'entropy-column-run', 'numerical-study',
+                             numerical_task=self.root/'entropy-column-input')
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
+        plans = []
+        for momentum in (0, 1):
+            sector = {'charges': charges, 'label': [1],
+                      'translation': {'axes': [0], 'momenta': [momentum]}}
+            p = self.call('plan', shape=[2, 1], sector=sector,
+                          reason='Retain both momentum blocks of one charge space.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        union = self.call('compare_sectors', plans=plans, charge_label=[1], qs=[1, 2], memory_bytes=2**28,
+                          reason='One original union with two requested prefixes.')
+        measurements = [self.call('measure', sector_analysis=union['resource'],
+            kind='entanglement', qs=[q], regions=[region], memory_bytes=2**29,
+            reason='The first saved column is identical across the two prefix requests.')
+            for q, region in ((1, [0]), (2, [0, 1]))]
+        self.assertTrue(all(m['status'] == 'computed' for m in measurements))
+        samples = [{'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in measurements]
+        options = dict(quantity='entropy_nats', comparison='region',
+            correspondence='The same first saved union column on two physical regions.',
+            reason='Coverage metadata do not change the selected physical column.')
+        session = self.worker.numerical_session
+        originals = dict(session.resources)
+        for generation in range(2):
+            with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')), \
+                 patch.object(mps, 'load_result', side_effect=AssertionError('No native state load')), \
+                 patch.object(dense, 'solve', side_effect=AssertionError('No solve')), \
+                 patch.object(numerical, 'interpret', side_effect=AssertionError('No Hamiltonian compilation')):
+                ref = self.call('compare_measurements', samples=samples, **options)
+                current = self.worker.numerical_session
+                result = json.loads(current.resources[ref['resource']])['result']
+                points = result['families'][0]['points']
+                self.assertEqual([p['state_index'] for p in points], [1, 1])
+                self.assertNotEqual(points[0]['state_context']['sector_prefix_evidence'],
+                                    points[1]['state_context']['sector_prefix_evidence'])
+                for point, measurement in zip(points, measurements):
+                    original = json.loads(originals[measurement['resource']])
+                    self.assertEqual(point['state_context']['sector_prefix_evidence'], original['sector_prefix_evidence'])
+                    self.assertEqual(point['value_nats'], original['result']['regions'][0]['states'][0]['entropy_nats'])
+                    self.assertEqual(point['state_error_allowance_nats'],
+                                     original['result']['regions'][0]['states'][0].get('state_error_allowance_nats'))
+                self.assertEqual(result['convergence'], 'not_certified')
+                with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                    self.call('compare_measurements', samples=[samples[0], {**samples[1], 'state_index': 2}], **options)
+                self.call('analyze', observations='Same-column regional comparison retains distinct coverage evidence.',
+                    limitations='Finite saved-state entropies, not ground-state certification.',
+                    next_questions='Choose a physical region study only if useful.')
+                self.worker.checkpoint()
+                reopened = reopen_numerical(self.worker.run_root, current.document)
+            if generation == 0:
+                numerical.prepare_task(self.source, self.root/'entropy-column-history', {**POLICY, 'max_runs': 0},
+                    history=blind_history(reopened, current.document))
+                self.worker = Worker(self.root/'entropy-column-followup', 'numerical-study',
+                                     numerical_task=self.root/'entropy-column-history')
+                samples = [{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in samples]
+        self.assertTrue(all(session.resources[k] == v for k, v in originals.items()))
+
+    def test_entropy_region_compares_selected_coefficients_not_other_columns(self):
+        plans = []
+        for _ in range(2):
+            p = self.call('plan', shape=[2, 1], reason='Independent saved frames must remain distinct.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        matrices = [None, [[1], [0]], [[1, 0], [0, -1]], [[0], [1]]]
+        measured = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2],
+            regions=[[0]], memory_bytes=2**28, reason='Select a column with explicit physical coefficients.',
+            **({'state_coefficients': {'real': matrix, 'imaginary': np.zeros_like(matrix).tolist()}} if matrix else {}))
+            for matrix in matrices]
+        other = self.call('measure', plan=plans[1], kind='entanglement', qs=[2], regions=[[0]],
+                          memory_bytes=2**28, reason='Same model and column index, independently solved frame.')
+        samples = [{'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in measured]
+        options = dict(quantity='entropy_nats', comparison='region',
+            correspondence='Only the selected physical column must be identical.',
+            reason='Unselected columns and their diagnostics do not define this entropy.')
+        complex_states = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
+            state_coefficients={'real': [[1/np.sqrt(2)], [0]], 'imaginary': [[0], [sign/np.sqrt(2)]]},
+            memory_bytes=2**28, reason='Different relative phases define different physical states.')
+            for sign in (1, -1)]
+        refused = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
+            state_coefficients={'real': matrix, 'imaginary': [[0], [0]]}, memory_bytes=1,
+            reason='A refused contraction still retains the intended physical state.')
+            for matrix in ([[1], [0]], [[0], [1]])]
+        self.assertTrue(all(m['status'] == 'computed' for m in measured+complex_states))
+        self.assertTrue(all(m['status'] == 'unavailable' for m in refused))
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')):
+            self.call('compare_measurements', samples=samples[:3], **options)
+            self.call('compare_measurements', samples=[{**samples[0], 'state_index': 2}, samples[3]], **options)
+            missing = self.call('compare_measurements', samples=[samples[0],
+                {**samples[0], 'measurement': refused[0]['resource']}], **options)
+            result = json.loads(self.worker.numerical_session.resources[missing['resource']])['result']
+            self.assertFalse(result['families'][0]['complete_selected_values'])
+            with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                self.call('compare_measurements', samples=[{**samples[0], 'measurement': m['resource']}
+                    for m in complex_states], **options)
+            for different in (samples[3], {**samples[0], 'measurement': other['resource']},
+                              {**samples[0], 'measurement': refused[1]['resource']}):
+                with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
+                    self.call('compare_measurements', samples=[samples[0], different], **options)
+
+    def test_entropy_geometry_comparison_separates_width_length_and_boundary(self):
+        numerical.prepare_task(self.source, self.root/'geometry-input', {**POLICY, 'max_runs': 6})
+        self.worker = Worker(self.root/'geometry-run', 'numerical-study', numerical_task=self.root/'geometry-input')
+        samples = []
+        for shape, periodic in (([1, 2], [True, True]), ([2, 2], [True, True]),
+                                ([2, 1], [True, True]), ([2, 2], [True, False])):
+            p = self.call('plan', shape=shape, periodic=periodic, reason='Contrast geometry with a complete small reference.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            m = self.call('measure', plan=p, kind='entanglement', qs=[1], regions=[[0]], memory_bytes=2**28,
+                          reason='Retain the same local factor cut at different physical geometries.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        options = dict(samples=samples, quantity='entropy_nats', comparison='size', tolerance=1e-8,
+                       correspondence='Fixed local cut; same column number does not identify a physical sector.',
+                       reason='Do not treat strip growth or boundary changes as a common bulk limit.')
+        ref = self.call('compare_measurements', **options)
+        result = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+        self.assertEqual(len(result['families']), 2)
+        torus, cylinder = result['families']
+        self.assertEqual(len(torus['points']), 3)
+        self.assertEqual(len(torus['geometry']['fixed_transverse_extent_families']), 2)
+        self.assertEqual(len(torus['geometry']['equal_cell_count_families']), 1)
+        self.assertIsNone(cylinder['within_tolerance'])
+        self.assertEqual(result['convergence'], 'not_certified')
+        self.assertEqual(result['scaling_assessment'], 'not_performed')
+        with self.assertRaisesRegex(WorkerRefused, 'identical physical geometry'):
+            self.call('compare_measurements', **{**options, 'comparison': 'refinement'})
+        with self.assertRaises(WorkerRefused):
+            self.call('compare_measurements', **{**options, 'tolerance': float('inf')})
 
     def informed_worker(self):
         research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",
@@ -1361,7 +1803,7 @@ class IndependentResearchTest(unittest.TestCase):
             spectra[n] = reference.energies
         with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H or ED for size analysis')), \
              patch('numpy.load', side_effect=AssertionError('No state loads for size analysis')):
-            ref = self.call(worker, 'compare_sizes', plans=anchors, sector_analyses=unions, qs=[1, 2, 3],
+            ref = self.call(worker, 'compare_sizes', sector_analyses=list(unions.values()), qs=[1, 2, 3],
                 sector_sequence='N=L/2 at both sizes, with all ordinary momenta included.',
                 reason='Analyze the same physical finite bands across complete momentum unions.')
             value = json.loads(worker.numerical_session.resources[ref['resource']])['result']
@@ -1385,13 +1827,13 @@ class IndependentResearchTest(unittest.TestCase):
         continued = Worker(self.root/'union-size-run', 'numerical-study', numerical_task=self.root/'union-size-input')
         with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Historical union analysis needs no H')):
             prefix = 'history/s0001/'
-            ref = self.call(continued, 'compare_sizes', plans=[prefix+p for p in anchors],
-                sector_analyses={prefix+p: prefix+r for p, r in unions.items()}, qs=[1, 3],
+            ref = self.call(continued, 'compare_sizes',
+                sector_analyses=[prefix+r for r in unions.values()], qs=[1, 3],
                 reason='Reuse bound momentum-union spectra in a later research context.')
             self.assertEqual(ref['status'], 'raw_series_available')
             with self.assertRaises((ValueError, WorkerRefused)):
-                self.call(continued, 'compare_sizes', plans=[prefix+p for p in anchors],
-                    sector_analyses={prefix+p: prefix+unions[anchors[0]] for p in anchors},
+                self.call(continued, 'compare_sizes',
+                    sector_analyses=[prefix+unions[anchors[0]] for p in anchors],
                     reason='A comparison cannot substitute a different physical size.')
             self.freeze(continued)
 
@@ -1417,7 +1859,7 @@ class IndependentResearchTest(unittest.TestCase):
         measured = self.call(worker, 'measure', plan=plans[1], kind='entanglement', qs=[1], regions=[[0, 2, 5]],
                              memory_bytes=2**30, reason='Measure in physical product coordinates after character-basis ED.')
         self.assertEqual(measured['status'], 'computed', measured)
-        union = self.call(worker, 'measure', plan=plans[0], sector_analysis=compared['resource'],
+        union = self.call(worker, 'measure', sector_analysis=compared['resource'],
             kind='entanglement', qs=[1, 3, 20], regions=[[0, 2, 5]], memory_bytes=2**30,
             reason='Measure the complete low-energy span across distinct momentum blocks.')
         self.assertEqual(union['status'], 'computed', union)
@@ -1446,7 +1888,7 @@ class IndependentResearchTest(unittest.TestCase):
             'quality_tolerance': 1e-9, 'memory_bytes': 2**30}, history=history, history_run=worker.run_root)
         continued = Worker(self.root/'joint-history-run', 'numerical-study', numerical_task=next_task)
         with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('Historical union reuses states')):
-            repeat = self.call(continued, 'measure', plan='history/s0001/'+plans[0],
+            repeat = self.call(continued, 'measure',
                 sector_analysis='history/s0001/'+compared['resource'], kind='entanglement',
                 qs=[1, 3, 20], regions=[[0, 2, 5]], memory_bytes=2**30,
                 reason='Reuse the original cross-sector physical span and its unchanged coverage.')
@@ -1772,7 +2214,7 @@ class HistoricalFrameTest(unittest.TestCase):
              patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
             later = self.followup('mes-derived', previous=first)
             for count in (2, 3):
-                ref = self.measure(later, kind='modular_s', qs=[1], regions=None,
+                ref = self.measure(later, kind='modular_s', regions=None,
                                    mes_bases=references[:count])
                 self.assertEqual(ref['status'], 'computed')
                 payload = json.loads(later.numerical_session.resources[ref['resource']])
@@ -1780,7 +2222,7 @@ class HistoricalFrameTest(unittest.TestCase):
                                  [r['measurement'] for r in references[:count]])
                 self.assertEqual(payload['source_run']['resource'],
                                  'history/s0001/runs/p0001/record.json')
-            composite = self.measure(later, kind='mapping_class', qs=[1], regions=None,
+            composite = self.measure(later, kind='mapping_class', regions=None,
                 mes_bases=references[:1], generator_product='U*S^-1',
                 action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',
                 cycle_action=[[-1, 1], [-1, 0]], framing='Finite binding control, not a Dehn-twist proof.')
@@ -1794,21 +2236,22 @@ class HistoricalFrameTest(unittest.TestCase):
             self.assertNotIn('candidates', projected['result'])
             self.assertEqual(projected['result']['matrix'], payload['result']['projection']['matrix'])
             self.assertEqual(projected['source_measurements'], payload['source_measurements'])
-            failed = self.measure(later, plan='history/s0001/p0002', kind='modular_s',
-                                  qs=[1], regions=None, mes_bases=references[:2])
-            self.assertEqual(failed['status'], 'implementation_failure')
+            with self.assertRaisesRegex(WorkerRefused, 'exactly one source'):
+                self.call(later, 'measure', plan='history/s0001/p0002', kind='modular_s',
+                          mes_bases=references[:2], memory_bytes=256*2**20,
+                          reason='A caller cannot override the MES source.')
             resource = references[0]['measurement']
             raw = later.numerical_session.resources[resource]
             later.numerical_session.resources[resource] = raw+b' '
-            failed = self.measure(later, kind='modular_s', qs=[1], regions=None, mes_bases=references[:2])
-            self.assertEqual(failed['status'], 'implementation_failure')
+            with self.assertRaises(WorkerRefused):
+                self.measure(later, kind='modular_s', regions=None, mes_bases=references[:2])
             later.numerical_session.resources[resource] = raw
             result = self.freeze(later)
             numerical.validate_history(blind_history(result, later.numerical_session.document),
                                        later.numerical_session.document)
             final = self.followup('mes-reopened', previous=later)
             self.assertEqual(len(final.numerical_session.history['studies']), 3)
-            self.assertEqual(self.measure(final, kind='modular_s', qs=[1], regions=None,
+            self.assertEqual(self.measure(final, kind='modular_s', regions=None,
                                          mes_bases=references[:2])['status'], 'computed')
             self.freeze(final)
         self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
@@ -1854,6 +2297,8 @@ class HistoricalFrameTest(unittest.TestCase):
         params = {'plan': 'history/s0001/p0001', 'kind': 'entanglement',
             'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*2**20,
             'reason': 'Measure the same archived physical states, without repeating ED.', **options}
+        if 'mes_bases' in options:
+            del params['plan'], params['qs']
         return self.call(worker, 'measure', **{k: v for k, v in params.items() if v is not None})
 
     def test_modular_analysis_reuses_mes_from_original_and_history_based_studies(self):
@@ -1871,6 +2316,14 @@ class HistoricalFrameTest(unittest.TestCase):
         initial = [mes(original, plan, [0], [1, 0]), mes(original, plan, [1], [0, 1])]
         self.freeze(original)
         self.policy['max_runs'] = 0
+        text_only = self.followup('mes-text', original, frames=False)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical ED arrays')), \
+             patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
+            reused = self.call(text_only, 'measure', kind='modular_s', memory_bytes=256*2**20,
+                mes_bases=[{'measurement': 'history/s0001/'+r['resource'], 'basis_index': 0,
+                            'column_order': [0]} for r in initial], reason='Reuse original small MES matrices only.')
+            self.assertEqual(reused['status'], 'computed')
+            self.freeze(text_only)
         second = self.followup('mes-second', original)
         # A later MES record can itself refer to an older historical frame.
         later = mes(second, 'history/s0001/p0001', [1], [0, 1])
@@ -1882,7 +2335,7 @@ class HistoricalFrameTest(unittest.TestCase):
              patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No native ED for retained MES')), \
              patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
             chosen = [selection('history/s0001/'+r['resource']) for r in initial]
-            measured = self.call(second, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[1],
+            measured = self.call(second, 'measure', kind='modular_s',
                 mes_bases=chosen, memory_bytes=256*2**20, reason='Reuse original frozen MES measurements.')
             result = json.loads(second.numerical_session.resources[measured['resource']])
             self.assertEqual([r['resource'] for r in result['source_measurements']], [r['measurement'] for r in chosen])
@@ -1890,10 +2343,10 @@ class HistoricalFrameTest(unittest.TestCase):
             self.freeze(second)
             third = self.followup('mes-third', second)
             mixed = [chosen[0], selection('history/s0002/'+later['resource'])]
-            measured = self.call(third, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[1],
+            measured = self.call(third, 'measure', kind='modular_s',
                 mes_bases=mixed, memory_bytes=256*2**20, reason='Reuse original and history-based MES together.')
             self.assertEqual(measured['status'], 'computed')
-            generator = self.call(third, 'measure', plan='history/s0001/p0001', kind='mapping_class', qs=[1],
+            generator = self.call(third, 'measure', kind='mapping_class',
                 mes_bases=[mixed[1]], generator_product='U*S^-1',
                 action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
                 mapping_class='U*S^-1', cycle_action=[[1, -1], [1, 0]],
@@ -1910,12 +2363,12 @@ class HistoricalFrameTest(unittest.TestCase):
             self.assertEqual(projected['source_measurements'], value['source_measurements'])
             np.testing.assert_allclose(obs.matrix_from_record(projected['result']['matrix']), [[-1.]], atol=1e-12)
             self.assertNotIn('candidates', projected['result'])
-            wrong = self.call(third, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[2],
-                mes_bases=mixed, memory_bytes=256*2**20, reason='A different prefix cannot reuse these bases.')
-            self.assertNotEqual(wrong['status'], 'computed')
+            with self.assertRaisesRegex(WorkerRefused, 'do not repeat qs'):
+                self.call(third, 'measure', kind='modular_s', qs=[2],
+                    mes_bases=mixed, memory_bytes=256*2**20, reason='A different prefix cannot reuse these bases.')
             frozen = self.freeze(third)
             self.assertEqual(frozen['attempts'], [])
-            self.assertEqual(len(frozen['measurements']), 4)
+            self.assertEqual(len(frozen['measurements']), 3)
         # Reopening consumes the authoritative bound historical catalogue.
         path = third.numerical_session.root/'inputs/history.json'
         path.write_bytes(path.read_bytes()+b'\n')

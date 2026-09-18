@@ -54,22 +54,58 @@ def _emit(observer, phase, **values):
             pass
 
 
-def _canonical(factors):
+def _canonical_matrix(matrix):
+    # Rational entries are already canonical in SymPy. Repeated matrix units,
+    # permutations and grading factors need no entrywise simplification.
+    rational = all(x.is_Rational for x in matrix)
+    if not rational:
+        matrix = matrix.applyfunc(sp.simplify)
+    pivot = next((x for x in matrix if x != 0), None)
+    if pivot is None:
+        return sp.Integer(0), matrix
+    matrix = sp.ImmutableMatrix(matrix if pivot == 1 else matrix / pivot)
+    return pivot, matrix if rational else matrix.applyfunc(sp.simplify)
+
+
+def _normalizer(dimensions, memory_bytes):
+    # Per-call exact memoization, released after this stage. Bound its reserve
+    # using the same conservative symbolic-element proxy as compilation; cache
+    # eviction only repeats work and never drops a Hamiltonian term.
+    from functools import lru_cache
+    entry = 2*2048*max(dimensions, default=1)**2
+    capacity = min(128, max(0, memory_bytes-RUNTIME_ALLOWANCE_BYTES)//(32*entry))
+    cached = lru_cache(maxsize=capacity)(_canonical_matrix)
+
+    def normalize(matrix):
+        return cached(matrix)
+
+    def reserve(mandatory_bytes):
+        nonlocal cached, capacity
+        available = min(capacity, max(0, memory_bytes-mandatory_bytes)//(32*entry))
+        if available < capacity:
+            cached.cache_clear()
+            capacity = available
+            cached = lru_cache(maxsize=capacity)(_canonical_matrix)
+        return capacity*entry
+
+    return normalize, reserve
+
+
+def _canonical(factors, normalizer=_canonical_matrix):
     coefficient, parts = sp.Integer(1), []
     for axis, matrix in sorted(factors.items()):
-        matrix = matrix.applyfunc(sp.simplify)
-        pivot = next((x for x in matrix if x != 0), None)
-        if pivot is None:
+        pivot, matrix = normalizer(matrix)
+        if pivot == 0:
             return sp.Integer(0), ()
         coefficient *= pivot
-        matrix = sp.ImmutableMatrix(matrix / pivot).applyfunc(sp.simplify)
         if matrix != sp.eye(matrix.rows):
             parts.append((axis, matrix))
     return sp.simplify(coefficient), tuple(parts)
 
 
-def _add(destination, coefficient, factors):
-    scale, key = _canonical(factors)
+def _add(destination, coefficient, factors, normalizer=_canonical_matrix):
+    scale, key = _canonical(factors, normalizer)
+    present = key in destination
     value = sp.simplify(destination.get(key, 0) + coefficient * scale)
     # Rational phases can simplify into fractional powers of -1. After
     # quotient-support collisions, conjugate pairs may then be real or zero
@@ -81,13 +117,20 @@ def _add(destination, coefficient, factors):
         destination.pop(key, None)
     else:
         destination[key] = value
+    # The caller can maintain the unchanged storage proxy incrementally.
+    # Count only insertion/removal, including exact cancellations to zero.
+    change = int(value != 0) - int(present)
+    return change * sum(m.rows*m.cols for _, m in key) if change else 0
 
 
 def _compile(model, memory_bytes, observer, memory_peak=None):
     terms = {}
+    elements = 0
+    normalize, cache_reserve = _normalizer([model.spaces[s].dimension for s in model.assignment], memory_bytes)
     placement_cache = {}
     parities = [sp.ImmutableMatrix(sp.diag(*model.spaces[s].parities)) for s in model.assignment]
     started = time.monotonic()
+    progress_stride = max(1, len(model.terms)//100)
     _emit(observer, "operator_compile_start", total=len(model.terms), dimension=model.dimension)
     for number, term in enumerate(model.terms, 1):
         current = {(): term.coefficient} if term.coefficient != 0 else {}
@@ -120,22 +163,26 @@ def _compile(model, memory_bytes, observer, memory_peak=None):
                     product = dict(key)
                     for axis, local in factors.items():
                         product[axis] = product[axis] * local if axis in product else local
-                    _add(following, coefficient, product)
+                    _add(following, coefficient, product, normalize)
             current = following
-            _compile_budget(terms, current, memory_bytes, memory_peak)
+            _compile_budget(terms, current, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         for key, coefficient in current.items():
-            _add(terms, coefficient, dict(key))
-        _compile_budget(terms, placement_cache, memory_bytes, memory_peak)
-        _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
-              tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
+            elements += _add(terms, coefficient, dict(key), normalize)
+        _compile_budget(terms, placement_cache, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+        if number % progress_stride == 0 or number == len(model.terms):
+            _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
+                  tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
     return terms
 
 
-def _compile_budget(terms, working, memory_bytes, memory_peak=None):
+def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
     # Object-size proxy, checked during parity expansion rather than truncating
     # the expansion. Native array/vector estimates are checked separately.
-    elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
+    if elements is None:
+        elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
     proxy = 2048 * (1 + elements + len(terms) + len(working))
+    if cache_reserve is not None:
+        proxy += cache_reserve(proxy+RUNTIME_ALLOWANCE_BYTES)
     if memory_peak is not None:
         memory_peak[0] = max(memory_peak[0], proxy + RUNTIME_ALLOWANCE_BYTES)
     if proxy + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
@@ -144,8 +191,12 @@ def _compile_budget(terms, working, memory_bytes, memory_peak=None):
 
 def _hermiticity(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
+    elements = sum(m.rows*m.cols for key in terms for _, m in key)
+    normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
+    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
-        _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key})
+        _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key}, normalize)
+        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
     value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity', memory_peak)
@@ -194,9 +245,13 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
 
 def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
+    elements = sum(m.rows*m.cols for key in terms for _, m in key)
+    normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
+    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient),
-             {axis: matrix.conjugate() for axis, matrix in key})
+             {axis: matrix.conjugate() for axis, matrix in key}, normalize)
+        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return True
     return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero is True
@@ -349,12 +404,16 @@ def compile_local_products(document, *, memory_bytes, hermitian=False, real_fact
     ``real_factors`` selects an exactly equivalent real-factor expansion when
     the complete action is proved real (needed by real tensor-network kernels).
     """
+    started = time.monotonic()
     peak = [RUNTIME_ALLOWANCE_BYTES]
     model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer, memory_peak=peak)
     dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
     evidence = _hermiticity(terms, dimensions, memory_bytes, observer, peak) if hermitian else None
-    return LocalProductSum(model, terms, evidence, memory_bytes=memory_bytes,
-                           observer=observer, real_factors=real_factors, memory_peak=peak)
+    result = LocalProductSum(model, terms, evidence, memory_bytes=memory_bytes,
+                             observer=observer, real_factors=real_factors, memory_peak=peak)
+    _emit(observer, 'operator_compile_return', dimension=model.dimension, tensor_terms=len(result.terms),
+          dtype=result.dtype.name, elapsed_seconds=time.monotonic()-started)
+    return result
 
 
 class ProductOperator(LinearOperator):

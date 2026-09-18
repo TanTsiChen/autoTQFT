@@ -271,6 +271,11 @@ solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
 explicit comparison and optional declared scaling assumptions. Failed attempts
 and unresolved windows remain available for further independent research.
+`compare_measurements` compares retained ED/MPS region entropies and finite
+TEE combinations through the same derived-evidence/history owner. It loads no
+state, keeps fixed-problem refinement, same-state region contrasts and separate
+boundary/size families distinct, and retains the original precision and sector
+context. Empirical agreement is not a convergence or thermodynamic certificate.
 `spectral_window` owns complete/partial prefix evidence; `finite_size` owns
 geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered

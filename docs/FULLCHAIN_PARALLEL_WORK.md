@@ -106,9 +106,10 @@ completed evidence to make a changed implementation appear compatible.
 
 Read AGENTS.md, this agreement and current status/roadmap. Identify the owning
 session, receiving branch and selected reviewed baseline. Theory, full-chain
-and numerical methods retain their owning worktrees; shared publication uses
-an isolated integration branch. A receiving branch's accepted
-checkpoint is not automatically accepted in main or published remotely.
+and numerical methods retain their owning worktrees; each publication uses
+an isolated branch under the [PR scope boundary](#pr-scope-boundary). A receiving
+branch's accepted checkpoint is not automatically accepted in main or published
+remotely.
 
 Each handoff supplies:
 
@@ -139,6 +140,31 @@ ledger files verbatim or duplicating events. Sender and receiver synchronize
 their own task status at handoff closure. Subsequent work uses the accepted
 baseline, not an accumulating old delivery copy. Publication remains a
 separately authorized action.
+
+## PR scope boundary
+
+Category/theory iterations, including scientific-mainline advances and
+repository-wide refactoring, use their own publication branch, head and PR.
+Do not combine them with numerical-method or full-chain increments in one PR,
+or carry unpublished category work into a numerical/full-chain PR. Scope follows
+the actual work, not directory names: a theory-led repository refactor remains
+a separate delivery when it touches shared files. Numerical and full-chain
+changes may share a PR when they form one coherent reviewed delivery.
+
+Start each publication branch from a named, reviewed published-main commit.
+When a cross-side public-interface change has producer/consumer dependencies,
+declare those dependencies and order separate PRs. After a prerequisite lands,
+prepare the dependent publication head on the resulting main. Independent work
+may continue in parallel. Local combined snapshots can qualify compatibility;
+they do not authorize publishing a mixed scope.
+
+Before each push for a PR, inspect both its commits and its full diff against
+the intended base. Keep only the declared delivery and its necessary receiving
+changes. Review and test the exact proposed head, including applicable E2E
+checks; refresh affected validation when integration changes that head. A pass
+on an earlier combined snapshot does not qualify a differently assembled head.
+Preserve contributor credit and replay coordination events through their
+existing writers when separating deliveries.
 
 ## Accepted full-chain handoffs
 

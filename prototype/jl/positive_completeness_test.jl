@@ -37,6 +37,107 @@ function check_replay_progress(run, expected, required)
     @assert run((_event, _details) -> error("failed observation")) == expected
 end
 
+# I=(x) has a zero. Laurent cofactors must not turn x^-1*x=1 into
+# ordinary ideal membership, in either the dense or sparse verifier backend.
+let W = Solve.Witness, T = Rational{BigInt}
+    x = spvar(1, 1, one(T))
+    one_x = spconst(1, one(T))
+    for sparse in (false, true)
+        gens = sparse ? [W._sp_to_lpoly(x)] : [x]
+        encoding = sparse ? "sparse_stream@v1" : "dense_exponents@v1"
+        doc = Dict{String,Any}(
+            "schema" => "witness@v1", "nvars" => 1, "ordering" => "lex",
+            "coeff_field" => "QQ", "n_gens" => 1,
+            "gens_hash_encoding" => encoding,
+            "gens_sha256" => W.gens_sha(gens; encoding = encoding),
+            "claim" => Dict("kind" => "empty"), "s" => 0,
+            "bub" => W.ser_poly(one_x),
+            "cofactors" => [Dict("1" => W.ser_poly(one_x))])
+        replay(d) = sparse ? W._replay_empty_laurent(d, gens; expected_bub = gens[1]) :
+                            W._replay(d, gens, nothing; expected_bub = x)
+        @assert !replay(doc)["replayed"]
+        localized = deepcopy(doc)
+        localized["bub"], localized["s"] = W.ser_poly(x), 1
+        @assert replay(localized)["replayed"] # (x) really is empty on x != 0.
+        for exponents in ([-1], [-1.0], [true], Int[], [0, 0])
+            forged = deepcopy(doc)
+            forged["cofactors"][1]["1"] = Any[Any["1/1", exponents]]
+            @assert try replay(forged); false catch e; e isa ArgumentError end
+            if !sparse
+                forged["claim"] = Dict("kind" => "vdim", "vdim" => 0)
+                forged["G"] = [W.ser_poly(one_x)]
+                @assert try replay(forged); false catch e; e isa ArgumentError end
+            end
+        end
+    end
+    K, _ = Nemo.cyclotomic_field(5)
+    for field in (nothing, K), exponents in ([-1], [0.0], [false], Int[], [0, 0])
+        coefficient = field === nothing ? "1/1" : ["1/1"]
+        @assert try
+            W.parse_poly(Any[Any[coefficient, exponents]], 1, field); false
+        catch e; e isa ArgumentError end
+    end
+    for coefficient in ("1/0", "1/1/1")
+        @assert try W.parse_poly([[coefficient, [0]]], 1, nothing); false
+                catch e; e isa ArgumentError end
+    end
+    # Dense historical and current sparse traces retain legitimate inverses.
+    # The same expression is refused unless its denominator is a proved unit.
+    xy = spvar(2, 1, one(T)) * spvar(2, 2, one(T)) - spconst(2, one(T))
+    for (encoding, exponents) in (("dense_exponents@v1", [0, -1]),
+                                  ("sparse_monomials@v1", [[2, -1]]))
+        q = W._parse_ltrace_poly([["1/1", exponents]], 2, encoding)
+        replay = W._replay_localized_trace([W._sp_to_lpoly(xy)], [(1, q)], [2], 2, Set([2]))
+        @assert replay.generators !== nothing && isempty(replay.generators)
+        @assert replay.checks["trace_exact"]
+        refused = W._replay_localized_trace([W._sp_to_lpoly(xy)], [(1, q)], [2], 2, Set{Int}())
+        @assert refused.generators === nothing && !refused.checks["binding_trace_denominators"]
+    end
+end
+println("WITNESS_POLYNOMIAL_DOMAIN_PASS"); flush(stdout)
+
+# Compare the interval count and the complete basis with an independent
+# literal divisibility oracle on every subset of small monomial generators.
+let T = Rational{BigInt}
+    for (nv, bound) in ((2, 3), (3, 2))
+        box = [collect(e) for e in Iterators.product(ntuple(_ -> 0:bound-1, nv)...)]
+        powers = [spvar(nv, i, one(T))^bound for i in 1:nv]
+        for mask in 0:(2^length(box)-1)
+            extras = [e for (i, e) in enumerate(box) if !iszero(mask & (1 << (i-1)))]
+            gs = vcat(powers, [SPoly{T}(nv, Dict(e => one(T))) for e in extras])
+            expected = [e for e in box if !any(m -> all(e .>= m), extras)]
+            for ord in (:lex, :degrevlex)
+                @assert standard_monomial_count(gs, ord) == length(expected)
+                @assert standard_monomials(gs, ord) ==
+                    sort(expected; lt = (a, b) -> mono_lt(ord, a, b))
+            end
+        end
+    end
+    @assert standard_monomial_count([spvar(2, 1, one(T))], :lex) === nothing
+    @assert standard_monomial_count([spconst(0, one(T))], :lex) == 0
+    # This finite exact dimension does not fit Int and must not be enumerated.
+    W = Solve.Witness
+    gs = [spvar(70, i, one(T))^2 for i in 1:70]
+    expected = big(2)^70
+    doc = Dict("nvars" => 70, "ordering" => "lex", "n_gens" => 70,
+        "gens_sha256" => W.gens_sha(gs), "claim" => Dict("kind" => "vdim", "vdim" => expected),
+        "G" => W.ser_poly.(gs),
+        "cofactors" => [Dict(string(i) => W.ser_poly(spconst(70, one(T)))) for i in 1:70])
+    doc = JSON.parse(JSON.json(doc))
+    result = W._replay(doc, gs, nothing)
+    @assert result["replayed"] && result["checks"]["standard_monomials"] == expected
+    check_replay_progress(p -> W._replay(doc, gs, nothing; progress = p), result,
+                          ["standard_monomials_start", "standard_monomials_progress", "standard_monomials_returned"])
+    doc["claim"]["vdim"] -= 1
+    @assert !W._replay(doc, gs, nothing)["replayed"]
+    events = Int[]
+    many = [spvar(1, 1, one(T))^2048]
+    basis = standard_monomials(many, :lex; progress = n -> push!(events, n))
+    @assert length(basis) == 2048 && events == [1, 1024, 2048]
+    @assert standard_monomials(many, :lex; progress = _ -> error("observer")) == basis
+end
+println("WITNESS_STANDARD_MONOMIAL_COUNT_PASS"); flush(stdout)
+
 # A radical count must be independently replayable even when the quotient is
 # nonreduced and not generated by one element.  For
 # A = QQ[x,y]/(x^2,y^2), vdim(A)=4 but the exact trace pairing has rank one,
@@ -104,38 +205,17 @@ check_replay_progress(
 # Every field named by ADR 0021's point-count contract is evidence, not
 # commentary.  Mutating the scheme length, method binding, generator identity,
 # or serialized reduced basis must independently break replay.
-tampered_nil_vdim = deepcopy(nildoc)
-tampered_nil_vdim["claim"]["vdim"] = 3
-tampered_nil_vdim_replay = Solve.Witness._replay(
-    tampered_nil_vdim, nil_sparse_gens, nothing)
-@assert tampered_nil_vdim_replay["replayed"] === false
-@assert tampered_nil_vdim_replay["checks"]["claim_vdim"] === false
-
-tampered_nil_method = deepcopy(nildoc)
-tampered_nil_method["claim"]["point_count_method"] =
-    "scheme_length_equals_extracted@v1"
-tampered_nil_method_replay = Solve.Witness._replay(
-    tampered_nil_method, nil_sparse_gens, nothing)
-@assert tampered_nil_method_replay["replayed"] === false
-@assert tampered_nil_method_replay["checks"][
-            "binding_point_count_method"] === false
-
-tampered_nil_hash = deepcopy(nildoc)
-tampered_nil_hash["gens_sha256"] = repeat("0", 64)
-tampered_nil_hash_replay = Solve.Witness._replay(
-    tampered_nil_hash, nil_sparse_gens, nothing)
-@assert tampered_nil_hash_replay["replayed"] === false
-@assert tampered_nil_hash_replay["checks"][
-            "binding_gens_sha256"] === false
-
-tampered_nil_basis = deepcopy(nildoc)
-tampered_nil_basis["G"][1][1][1] = "2/1"
-tampered_nil_basis_replay = Solve.Witness._replay(
-    tampered_nil_basis, nil_sparse_gens, nothing)
-@assert tampered_nil_basis_replay["replayed"] === false
-@assert get(
-    tampered_nil_basis_replay["checks"],
-    "cofactor_identities", false) === false
+for (change!, check) in (
+        (d -> d["claim"]["vdim"] = 3, "claim_vdim"),
+        (d -> d["claim"]["vdim"] = 4.0, "claim_vdim"),
+        (d -> d["claim"]["point_count_method"] = "scheme_length_equals_extracted@v1", "binding_point_count_method"),
+        (d -> d["gens_sha256"] = repeat("0", 64), "binding_gens_sha256"),
+        (d -> d["G"][1][1][1] = "2/1", "cofactor_identities"))
+    tampered = deepcopy(nildoc)
+    change!(tampered)
+    replay = Solve.Witness._replay(tampered, nil_sparse_gens, nothing)
+    @assert replay["replayed"] === false && replay["checks"][check] === false
+end
 
 # The rank is the geometric-point count, not merely the number of rational
 # roots.  QQ[x]/(x^2+1) has two geometric points over QQbar, while

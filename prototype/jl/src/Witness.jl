@@ -171,38 +171,35 @@ function _coeff_field_doc(K, conductor, field_descriptor)
         field_descriptor
 end
 
-_pq(s::AbstractString) = (p = split(s, "/"); parse(BigInt, p[1]) // parse(BigInt, p[2]))
+function _pq(s::AbstractString)
+    p = split(s, "/")
+    length(p) == 2 || throw(ArgumentError("invalid rational coefficient"))
+    n, d = parse.(BigInt, p)
+    iszero(d) && throw(ArgumentError("zero rational denominator"))
+    n // d
+end
+
+"Dense witness exponents are polynomial unless an elimination trace explicitly allows Laurent terms."
+function _parse_exponents(raw, nv::Int; laurent::Bool = false)
+    raw isa AbstractVector && length(raw) == nv &&
+        all(k -> k isa Integer && !(k isa Bool) && (laurent || k >= 0), raw) ||
+        throw(ArgumentError("invalid witness polynomial exponents"))
+    Int.(raw)
+end
 
 "deserialize one polynomial; `K === nothing` reads QQ coefficients, else power-basis vectors of K."
 function parse_poly(v, nv::Int, K)
     if K === nothing
         d = Dict{Vector{Int},Rational{BigInt}}()
-        for t in v; d[Int.(t[2])] = _pq(t[1]); end
+        for t in v; d[_parse_exponents(t[2], nv)] = _pq(t[1]); end
         return SPoly{Rational{BigInt}}(nv, d)
     end
     z = Nemo.gen(K)
     d = Dict{Vector{Int},typeof(zero(K))}()
     for t in v
-        d[Int.(t[2])] = sum(K(_pq(t[1][i])) * z^(i - 1) for i in 1:length(t[1]); init = zero(K))
+        d[_parse_exponents(t[2], nv)] = sum(K(_pq(t[1][i])) * z^(i - 1) for i in 1:length(t[1]); init = zero(K))
     end
     SPoly{typeof(zero(K))}(nv, d)
-end
-
-function parse_trace_poly(v, nv::Int)
-    d = Dict{Vector{Int},Rational{BigInt}}()
-    for t in v
-        e = zeros(Int, nv)
-        seen = Set{Int}()
-        for pair in t[2]
-            i, k = Int(pair[1]), Int(pair[2])
-            (1 <= i <= nv && k != 0 && !(i in seen)) ||
-                error("invalid sparse trace monomial")
-            e[i] = k
-            push!(seen, i)
-        end
-        d[e] = _pq(t[1])
-    end
-    SPoly{Rational{BigInt}}(nv, d)
 end
 
 # ---- emitters (Singular side) ----
@@ -3364,15 +3361,23 @@ implementation are not used.
 """
 function _trace_form_rank(
         G::Vector{SPoly{T}}, ord::Symbol;
-        progress = nothing) where {T}
+        progress = nothing, expected_count = nothing) where {T}
     _trace_form_progress(
         progress, "trace_form_standard_monomials_start",
         0, length(G), 0;
         generator_count = length(G))
-    basis = standard_monomials(G, ord)
+    expected = expected_count === nothing ? standard_monomial_count(G, ord;
+        progress = visited -> Solve._c4_emit_progress(
+            progress, "trace_form_count_progress", visited, length(G), 0, 0;
+            visited_states = visited)) : expected_count
+    expected === nothing && return nothing
+    basis = standard_monomials(G, ord; progress = completed -> Solve._c4_emit_progress(
+        progress, "trace_form_standard_monomials_progress", completed,
+        expected, completed, max(expected - completed, 0);
+        completed_count = completed, unit_count = expected))
     basis === nothing && return nothing
     d = length(basis)
-    standard_monomial_count(G, ord) == d || return nothing
+    expected == d || return nothing
     _trace_form_progress(
         progress, "trace_form_standard_monomials_returned",
         length(G), length(G), d;
@@ -3593,11 +3598,13 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K;
     _emit_progress(progress, checks["buchberger"] ? "buchberger_returned" : "buchberger_failed", (total = length(G),))
     checks["buchberger"] || return out(false)
     _emit_progress(progress, "standard_monomials_start", (total = length(G),))
-    smc = standard_monomial_count(G, ord)                  # 4. the claim, combinatorially
+    smc = standard_monomial_count(G, ord; progress = visited ->
+        _emit_progress(progress, "standard_monomials_progress", (visited_states = visited,)))
     _emit_progress(progress, "standard_monomials_returned", (count = smc,))
     checks["standard_monomials"] = smc
-    checks["claim_vdim"] =
-        smc !== nothing && smc == Int(claim["vdim"])
+    claimed_vdim = get(claim, "vdim", nothing)
+    checks["claim_vdim"] = smc !== nothing &&
+        claimed_vdim isa Integer && !(claimed_vdim isa Bool) && smc == claimed_vdim
     checks["claim_vdim"] || return out(false)
     if haskey(claim, "distinct_points")
         checks["binding_point_count_method"] =
@@ -3610,7 +3617,7 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K;
         trace_progress = progress === nothing ? nothing :
             (event, _coordinates...; details...) ->
                 _emit_progress(progress, event, (; details...))
-        trace_rank = _trace_form_rank(G, ord; progress = trace_progress)
+        trace_rank = _trace_form_rank(G, ord; progress = trace_progress, expected_count = smc)
         checks["trace_form_rank"] = trace_rank
         claimed = claim["distinct_points"]
         checks["claim_distinct_points"] =
@@ -3762,7 +3769,7 @@ end
 
 function _parse_ltrace_poly(v, nv::Int, encoding::String)
     if encoding == "dense_exponents@v1"
-        return _sp_to_lpoly(parse_poly(v, nv, nothing))
+        return _parse_lpoly_dense(v, nv; laurent = true)
     end
     d = Dict{LMono,Rational{BigInt}}()
     for t in v
@@ -3770,6 +3777,8 @@ function _parse_ltrace_poly(v, nv::Int, encoding::String)
         seen = Set{Int}()
         last_i = 0
         for pair in t[2]
+            all(x -> x isa Integer && !(x isa Bool), pair) && length(pair) == 2 ||
+                throw(ArgumentError("invalid sparse trace exponent pair"))
             i, k = Int(pair[1]), Int(pair[2])
             (1 <= i <= nv && k != 0 && !(i in seen) && i > last_i) ||
                 error("invalid sparse trace monomial")
@@ -3808,11 +3817,10 @@ function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") wher
     SHA.bytes2hex(SHA.digest!(ctx))
 end
 
-function _parse_lpoly_dense(v, nv::Int)
+function _parse_lpoly_dense(v, nv::Int; laurent::Bool = false)
     d = Dict{LMono,Rational{BigInt}}()
     for t in v
-        e = Int.(t[2])
-        length(e) == nv || error("witness polynomial exponent length mismatch")
+        e = _parse_exponents(t[2], nv; laurent = laurent)
         d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = _pq(t[1])
     end
     LPoly{Rational{BigInt}}(nv, _lnorm!(d))

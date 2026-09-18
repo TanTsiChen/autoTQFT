@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,255 lines**:
-173 live-core /69,160, 369 claim-scoped /183,978 and one historical /117.
+The current source has **543 executable files /253,359 lines**:
+173 live-core /69,176, 369 claim-scoped /184,066 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -140,6 +140,17 @@ unsupported engine choices return UNRESOLVED without silent fallback.
 This is a maintenance decision, not a theorem that another engine is slower.
 The [optional-engine review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-optional-engine-retirement--2026-09-17)
 preserves its historical successes and the full acceptance scope.
+
+Ordinary-polynomial witness intake now rejects Laurent cofactors, including
+in the sparse localized verifier. The former implementation accepted the false
+identity claim `1 in (x)` via `x^-1*x`; legitimate unit-backed Laurent traces
+remain supported. A read-only domain audit of the original low-rank/R4 roots
+finds no affected exponent or rational coefficient in 143 witness occurrences;
+it is not a fresh replay of every historical theorem. Exact quotient counts
+now use exponent intervals without enumerating the basis; distinct-point
+claims still require the complete trace-form calculation. This correctness
+and mathematical-cost batch adds 104 executable lines, not P1-R contraction.
+See the [witness review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#polynomial-witness-domain-and-exact-quotient-count--2026-09-18).
 
 The named `symmetry` program and general local/API transport reuse existing
 complete constructors, without fixed S1 prompt/hash machinery. Constructor

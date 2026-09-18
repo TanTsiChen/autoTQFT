@@ -1166,6 +1166,12 @@ recorded topology, while fresh native receipts record the actual batch route.
 
 `Solve`, `Presolve`, `Toric` and `Witness` retain full exact ideals,
 unit/nonzero localization, reversible elimination and completeness certificates.
+`Witness` checks the ordinary-polynomial coefficient/exponent domain at intake;
+only independently checked unit-backed traces admit Laurent exponents.
+`SparsePolys` shares the finite leading-ideal box but separates exact interval
+counting from full quotient-basis enumeration. Trace-form point counts still
+use the complete basis and exact field arithmetic; a scheme count is not a
+geometric-point or category count.
 A hidden stratum cap, clipped equation set, finite sample or numeric fit is not
 a valid optimization. `GaugeClasses` constructs genuine complete family
 quotients. Its F-only and joint F/R paths share the exact support-restricted

@@ -141,44 +141,65 @@ end
 
 # ---- the combinatorial claims (no algebra at all, per the witness design) ----
 
-"""Count monomials NOT divisible by any leading monomial of `gs` (= vdim of the ideal when gs is
-a GB of a 0-dimensional ideal).  Returns `nothing` when some variable has NO pure power among the
-leading monomials (the ideal is not visibly 0-dimensional -- the dim==0 claim fails).  A finite
-lattice walk bounded by the pure powers; leaf test = dominance against the leading monomials."""
-function standard_monomial_count(gs::Vector{SPoly{T}}, ord::Symbol) where {T}
+"The complete finite exponent box, or nothing when a variable remains unbounded."
+function _standard_monomial_box(gs, ord)
     isempty(gs) && return nothing
     nv = gs[1].nv
     leads = [lead(g, ord)[1] for g in gs]
     bounds = fill(-1, nv)
     for lm in leads
         i = findfirst(!iszero, lm)
-        i === nothing && return 0                          # a constant leads: unit ideal, no monomials
+        i === nothing && return (leads, zeros(Int, nv))     # unit ideal
         if lm[i] > 0 && all(lm[t] == 0 for t in 1:nv if t != i)
             bounds[i] = bounds[i] < 0 ? lm[i] : min(bounds[i], lm[i])
         end
     end
     any(b -> b < 0, bounds) && return nothing              # some variable unbounded: not proven 0-dim
-    count = 0
-    e = zeros(Int, nv)
-    function rec(i)
-        if i > nv
-            any(lm -> _divides(e, lm), leads) || (count += 1)
-            return
+    (leads, bounds)
+end
+
+function _monomial_progress(progress, visited)
+    if progress !== nothing && (visited == 1 || visited % 1024 == 0)
+        try
+            progress(visited)
+        catch
         end
-        for x in 0:(bounds[i] - 1)                         # exponent >= bound[i] is divisible by the pure power
-            e[i] = x
-            # prune: a partial vector dominating a lead supported on decided coords stays divisible
-            if any(lm -> all(t <= i ? e[t] >= lm[t] : lm[t] == 0 for t in 1:nv), leads)
-                e[i] = 0
-                # larger x only more divisible by that same lead -> stop this level
-                return
-            end
-            rec(i + 1)
-        end
-        e[i] = 0
     end
-    rec(1)
-    count
+end
+
+"""Count the complete standard-monomial set without enumerating its members.
+
+Within an exponent interval containing no leading exponent, precisely the same
+generators divide the chosen prefix. Its width times the suffix count is exact;
+the disjoint intervals cover the entire pure-power box. Empty active sets give
+the remaining box volume directly. Counts use BigInt, not machine arithmetic.
+`nothing` retains its positive-dimensional/unproved meaning. This counts scheme
+length only after the caller has proved that gs is a Groebner basis.
+"""
+function standard_monomial_count(gs::Vector{SPoly{T}}, ord::Symbol;
+                                 progress = nothing) where {T}
+    box = _standard_monomial_box(gs, ord)
+    box === nothing && return nothing
+    leads, bounds = box
+    nv, visited = length(bounds), 0
+    function rec(active, i)
+        visited += 1
+        _monomial_progress(progress, visited)
+        isempty(active) && return prod(BigInt.(bounds[i:end]); init = big(1))
+        i > nv && return big(0)
+        cuts = sort!(unique!(vcat(0, bounds[i],
+            [lm[i] for lm in active if 0 < lm[i] < bounds[i]])))
+        count = big(0)
+        for j in 1:(length(cuts) - 1)
+            selected = [lm for lm in active if lm[i] <= cuts[j]]
+            # A lead supported on the assigned prefix kills this and all
+            # larger exponents, never a surviving standard monomial.
+            any(lm -> all(iszero, @view lm[(i+1):end]), selected) && break
+            count += (cuts[j+1] - cuts[j]) * rec(selected, i+1)
+        end
+        count
+    end
+    rec(leads, 1)
 end
 
 """Enumerate the standard monomials of a zero-dimensional Groebner basis.
@@ -189,25 +210,20 @@ means that zero-dimensionality is not proved by pure powers in the leading ideal
 ideal has the empty basis.  The routine uses only the independently replayed leading
 monomials and is therefore suitable for quotient-algebra calculations in a witness replay.
 """
-function standard_monomials(gs::Vector{SPoly{T}}, ord::Symbol) where {T}
-    isempty(gs) && return nothing
-    nv = gs[1].nv
-    leads = [lead(g, ord)[1] for g in gs]
-    bounds = fill(-1, nv)
-    for lm in leads
-        i = findfirst(!iszero, lm)
-        i === nothing && return Vector{Vector{Int}}()
-        if lm[i] > 0 && all(lm[t] == 0 for t in 1:nv if t != i)
-            bounds[i] = bounds[i] < 0 ? lm[i] : min(bounds[i], lm[i])
-        end
-    end
-    any(b -> b < 0, bounds) && return nothing
-
+function standard_monomials(gs::Vector{SPoly{T}}, ord::Symbol;
+                            progress = nothing) where {T}
+    box = _standard_monomial_box(gs, ord)
+    box === nothing && return nothing
+    leads, bounds = box
+    nv = length(bounds)
     basis = Vector{Vector{Int}}()
     e = zeros(Int, nv)
     function rec(i)
         if i > nv
-            any(lm -> _divides(e, lm), leads) || push!(basis, copy(e))
+            if !any(lm -> _divides(e, lm), leads)
+                push!(basis, copy(e))
+                _monomial_progress(progress, length(basis))
+            end
             return
         end
         for x in 0:(bounds[i] - 1)

@@ -4096,3 +4096,81 @@ Physical contraction is **81 executable lines, zero files**. The census is
 identity responsibility but cannot substitute for larger whole-consumer
 contraction. Full-chain remains at `9da60b48`; four separate receiving tasks
 are still pending, with no new receiving or release claim.
+
+## Polynomial witness domain and exact quotient count — 2026-09-18
+
+The completion/witness review found a reproducible soundness gap before
+accepting the selected counting optimization. On `I=(x)` in `QQ[x]`, both
+ordinary and sparse localized replay accepted `1=x^-1*x` as an emptiness
+certificate. The independently reconstructed generator hash was correct;
+the cofactor did not belong to the required polynomial ring. This is a
+verifier defect, not evidence that a retained category was wrongly computed.
+
+Candidate `f6d8c8ff` in `WORK/theory-witness-domain-KjCCEA9i/source` is compared
+with `81aa0819` in `before`. Ordinary `G`, saturation elements and cofactors
+now require the full nonnegative integer exponent vector and finite rational
+coefficients. The same boundary applies to power-basis coefficients in exact
+number fields. Boolean/floating exponents are not silently coerced. Dense
+historical Laurent traces enter the existing sparse trace parser explicitly;
+negative exponents remain legal there only with independent unit/trace checks.
+The unused second dense trace parser is removed, not wrapped.
+
+Dimension-only replay partitions each exponent coordinate at all relevant
+leading-exponent thresholds. Within a disjoint interval the active divisibility
+conditions are unchanged, so its width multiplies the complete suffix count.
+The count uses `BigInt`; the complete basis is still enumerated when the trace
+form needs it. The already computed dimension is reused, not recounted, and
+observer failure leaves the result unchanged. These are quotient-algebra
+operations, not a replacement for the complete category or its quotient.
+
+Focused qualification includes:
+
+- all **768 subsets** of two- and three-variable small monomial generators,
+  each under both supported orders, against a literal full-box divisibility
+  oracle and the complete ordered basis;
+- a complete serialized GB/cofactor replay with dimension **2^70**, with no
+  basis enumeration or machine-integer truncation, plus the wrong-count refusal;
+- empty and finite-dimensional counterfeits, both dense/sparse proof backends,
+  exact-field exponent refusal, invalid rational denominators, legitimate
+  dense/sparse Laurent traces and refusal without their unit hypothesis;
+- complete trace-form/field/atlas controls, retaining scheme length four versus
+  one geometric point for `QQ[x,y]/(x^2,y^2)` and broken-observer invariance.
+
+The full positive-completeness suite passes in **52.92 s**, peak RSS
+2,730,606,592 bytes. Four exact native emit/replay cases preserve all five
+output files, **3,498 bytes**, across the two sources. Both old backends accept
+the negative-exponent counterfeit and both corrected backends reject it.
+The complete synthetic dimension-248,832 witness replay improves from median
+**10.2878 ms to 0.0330 ms**. The complete four-case capture, including native
+emission and startup, takes 9.91 /8.77 s, peak RSS 911,622,144 /920,174,592
+bytes. Tiny trace-form cases do not show a uniform speedup. No R4 whole-path
+speedup is inferred.
+
+The existing complete original-cohort/R4 reader preserves all 16 projections
+/1,827,168 bytes and the ten-ring join. The separate domain audit reads all
+16,240 files in those original roots: **143 witness occurrences, 42,176
+serialized polynomials and 200,556 terms** satisfy the repaired domain.
+The 72 non-JSON mentions are retained source payloads, not witness documents.
+This audit neither remints completed results nor freshly re-proves every
+historical claim. The frozen round-trip fixture is unchanged.
+
+Whole **G0/G1 passes in 324.19 s**, peak RSS 2,755,100,672 bytes; all measured
+stages have zero swaps. The log ends `COMPLETE_WITNESS_QUALIFICATION_ALL_PASS`.
+The actual compute used `theory-witness-domain`, with one passive watcher and
+external fresh outputs; no R4/model job, development subagent or remote
+operation was introduced. The compute and passive watcher have ended; the
+three affected executable files equal the clean frozen source. Lifecycle,
+gate-policy, scientific-reference and all 123 affected document-path checks
+pass. The frozen source and comparison outputs remain available. The clean,
+inactive `before` checkout was removed; its source is recoverable from
+`81aa0819` and its result files remain. This is local workspace cleanup, not
+repository contraction.
+
+Self-review: **104 executable lines are added, zero files**, giving
+543 /253,359 (173 live /69,176; 369 claim-scoped /184,066; one historical /117).
+This fixes a release-relevant mathematical boundary and a specific exact-count
+cost; it is not P1-R contraction. Julia remains the selected exact independent
+certificate kernel; no unused Python replacement is added. The much larger
+whole-owner contraction and broader proposer usefulness remain open, as do
+the four receiving-owner acceptances. The next unit must return to complete
+scientific responsibilities rather than accumulating parser/test microtasks.

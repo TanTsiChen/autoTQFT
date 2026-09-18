@@ -445,9 +445,11 @@ time budgets. The current design introduces no global fixed-hour timeout.
 Method choice and the decision to continue research belong to the numerical
 agent. C supplies capacity, admission, execution and observations. It does not
 interpret physics, decide ED versus DMRG or kill a job because its estimated
-duration expired. The current tools expose ED planning and C observations;
-the finite MPS module is qualified separately, and shared DMRG planning,
-execution and research-choice qualification are still outstanding.
+duration expired. The current shared tools expose ED and finite TeNPy DMRG
+planning, execution, retained-state refinement and measurements, with scoped
+qualification recorded in [status](../../STATUS.md). Connecting a research
+task validates its resources without selecting or preflighting an experiment;
+the agent's explicit plan determines the method and actual compute estimate.
 
 The independent C driver continues periodic process/resource sampling. A
 submission immediately requests a startup review: confirm driver and stage
@@ -467,8 +469,8 @@ stage movement and resources, preserving missing or ambiguous observations.
 PRIMME candidate residual samples can refer to different Ritz candidates;
 they are not a full-frame residual trajectory or a coverage certificate. Other
 backends expose only their available counters and returned checks. DMRG review
-will need sweeps, energy changes, discarded weights, bond dimensions and method
-convergence diagnostics when that backend is implemented. Do not fabricate
+uses retained sweep energies/changes, discarded weights, bond dimensions and
+native stability/canonical-form diagnostics. Do not fabricate
 unavailable solver diagnostics or infer a hang from elapsed time alone.
 
 `control(action="review")` records inspected output/log references,
@@ -748,6 +750,16 @@ selected skill copied into that fresh home is available. Its verbs are:
 | `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
+Measurements declare one source: `plan` for one ED/MPS run,
+`sector_analysis` for a compared ED union, `candidate_plans` for an ordered
+MPS span, or `mes_bases` for retained MES reuse. Union and MPS-span requests
+do not repeat an anchor plan. MES references supply the original frame,
+candidate order, source count and cycles; the caller selects the basis and
+column order without repeating a plan, union, candidates or `qs`. Physical
+actions, cycle actions and framing still require their explicit declaration.
+Original records with redundant selectors remain readable as historical
+evidence; the current producer does not create that ambiguity.
+
 Plans cannot change local operators or interaction definitions. New microscopic
 proposals return to the proposal side. Further numerical plans or execution
 after analysis freezes require a fresh session. A completed host turn without
@@ -778,7 +790,12 @@ Both reuse the same physical Schmidt convention. A finite TEE combination is
 not a thermodynamic gamma, and MES optimizer convergence is not a completeness
 or topological-order certificate. `modular_s` reads two or three retained MES
 measurements from the same span, with explicit branch/column selection and
-oriented cycle conventions. Two-cut results retain the raw and conditionally
+oriented cycle conventions. This step uses saved coefficient matrices and,
+for MPS, their consistent normalized-candidate Gram metric, without loading
+states or repeating contractions. Missing historical metrics remain an
+explicit unavailable result; incompatible coordinates or metrics are refused.
+Physical-action projections still contract the actual states and operators.
+Two-cut results retain the raw and conditionally
 phase-fixed overlap with `S: null`: independent label permutations, the
 vacuum/Abelian anchor and the cut interpretation remain unresolved.
 `mapping_class` applies submitted parity-even unitary gates and factor

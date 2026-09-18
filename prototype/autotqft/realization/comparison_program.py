@@ -344,10 +344,13 @@ def compare_quantity(params, session):
         sources = [run for run in runs if run.get("prefixes") and
                    "inputs/" + mapping[run["prefixes"]["resource"]]["name"] == observation]
     else:
-        matches = [experiment_reference(ref['resource'], read_numerical(ref)['source_run']) for ref in measurement_refs
-                   if "inputs/" + mapping[ref["resource"]]["name"] == observation]
-        sources = [run for run in runs if matches and
-                   {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]]
+        from autotqft.realization.numerical_program import measurement_sources
+        known = {key: {'resource': key, **{k: row[k] for k in ('sha256', 'byte_count')}}
+                 for key, row in mapping.items()}
+        matches = [row['source_run'] for ref in measurement_refs
+                   if 'inputs/'+mapping[ref['resource']]['name'] == observation
+                   for row in measurement_sources(read_numerical(ref), known, read_numerical, resource=ref['resource'])]
+        sources = [run for run in runs if {k: run[k] for k in ('resource', 'sha256', 'byte_count')} in matches]
     if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
         study = read_numerical(size_matches[0])
         if 'samples' in study['request']:
@@ -356,13 +359,23 @@ def compare_quantity(params, session):
             raise ValueError('A correlation analysis is not ED spectral evidence for a closed-surface dimension.')
         dependencies = {"size_analysis": size_matches[0]}
         points, family, identities = [], None, set()
-        for original_key in study["request"]["plans"]:
+        union_refs = study.get('source_sector_analyses')
+        direct_unions = isinstance(union_refs, list)
+        for original_key in study['request'].get('plans', study['request'].get('sector_analyses', [])):
             key = experiment_reference(size_matches[0]['resource'], {'resource': original_key})['resource']
-            plan_name = experiment_reference(key, {'resource': 'plans/'+key.rsplit('/', 1)[-1]+'/request.json'})['resource']
-            plan_ref = next(experiment_reference(size_matches[0]['resource'], ref) for ref in study['sources']
-                            if experiment_reference(size_matches[0]['resource'], ref)['resource'] == plan_name)
+            if direct_unions:
+                union = experiment_reference(size_matches[0]['resource'], next(r for r in union_refs if r['resource'] == original_key))
+                compared = read_numerical(union)
+                member = experiment_reference(union['resource'], {'resource': compared['request']['plans'][0]})['resource']
+                plan_name = experiment_reference(member, {'resource': 'plans/'+member.rsplit('/', 1)[-1]+'/request.json'})['resource']
+                plan_ref = next(experiment_reference(union['resource'], ref) for ref in compared['sources']
+                                if experiment_reference(union['resource'], ref)['resource'] == plan_name)
+            else:
+                plan_name = experiment_reference(key, {'resource': 'plans/'+key.rsplit('/', 1)[-1]+'/request.json'})['resource']
+                plan_ref = next(experiment_reference(size_matches[0]['resource'], ref) for ref in study['sources']
+                                if experiment_reference(size_matches[0]['resource'], ref)['resource'] == plan_name)
             request = read_numerical(plan_ref)
-            model_ref = experiment_reference(key, request['model'])
+            model_ref = experiment_reference(plan_ref['resource'], request['model'])
             model = read_numerical(model_ref)
             physical = deepcopy(model)
             shape = physical["instance"].pop("shape")
@@ -374,11 +387,11 @@ def compare_quantity(params, session):
             family = physical
             if 'sector_analyses' in study['request']:
                 from autotqft.realization.conserved_sectors import spectral_screen
-                # The numerical reader already bound this union to its anchor
-                # and physical model. Scope historical references once and use
+                # The numerical reader already bound this union to its original
+                # physical model. Scope historical references once and use
                 # the original union, including its unretained prefix limits.
-                union = experiment_reference(size_matches[0]['resource'],
-                                             study['source_sector_analyses'][original_key])
+                if not direct_unions:
+                    union = experiment_reference(size_matches[0]['resource'], union_refs[original_key])
                 spectrum = spectral_screen(read_numerical(union)['result'])
                 source = {'status': spectrum['status'], 'sector_analysis': union}
             else:
@@ -391,7 +404,8 @@ def compare_quantity(params, session):
                 genus=params.get("genus", 1),
                 numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
             points.append({"plan": key, "instance": deepcopy(model["instance"]),
-                "availability": request["availability"], "run_status": source.get("status", "not_run"),
+                'availability': 'retained_sector_union' if direct_unions else request['availability'],
+                "run_status": source.get("status", "not_run"),
                 "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
             dependencies[key + ":plan"] = plan_ref
             dependencies[key + ":model"] = model_ref
@@ -402,13 +416,14 @@ def compare_quantity(params, session):
             "prediction_assumptions": view.get("prediction_assumptions"),
             "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
             "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."}
-    elif len(sources) == 1:
+    elif sources and (len(sources) == 1 or params['quantity'] != 'closed_surface_dimension'):
         source = sources[0]
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
             read_numerical(source["model"]), genus=params.get("genus", 1),
             numerical_summary=read_numerical(source["summary"])
                 if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
-        dependencies = {k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source}
+        dependencies = {(str(i)+':'+k if len(sources) > 1 else k): row[k]
+                        for i, row in enumerate(sources) for k in ('model', 'arrays', 'summary', 'prefixes') if k in row}
     else:
         raise ValueError("Select an original prefix catalogue, size analysis or bound TEE measurement from this study.")
     result.update(request=deepcopy(params),

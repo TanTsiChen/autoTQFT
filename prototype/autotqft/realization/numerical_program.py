@@ -1015,7 +1015,7 @@ def collect(params, session):
        "characters": POSITIVE_INT,
        "json_path": JSON_SELECTION,
        "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
-           " The numerical response shares an 8000-character page allowance across the selected paths; follow each next_offset for the complete value."}}, ("resource",))
+           " The numerical response shares an 8000-character page allowance across the selected paths, reusing unused space from short values; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):
     """Read retained text or exact JSON fields, with complete pagination.
 
@@ -1027,11 +1027,11 @@ def read(params, session):
     key = params["resource"]
     if key not in session.resources or key.endswith((".npz", ".h5")):
         raise ValueError("Unknown or non-text resource; use describe.")
-    # Keep a batch inside the same confined host response budget as one page.
+    # Keep one shared text budget without wasting short selections' unused space.
     # Every shortened selection exposes its own continuation; none is sampled.
-    characters = PAGE_CHARACTERS // len(params.get('json_paths', [None]))
     return {"resource": key, **text_page(session.resources[key], params,
-        default_characters=characters, max_characters=characters)}
+        default_characters=PAGE_CHARACTERS, max_characters=PAGE_CHARACTERS,
+        total_characters=PAGE_CHARACTERS)}
 
 
 def normalize_instance(base, instance, max_cells):

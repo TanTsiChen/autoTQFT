@@ -490,6 +490,47 @@ class NumericalProgramTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call('read', resource=bad['resource'], json_paths=[[], ['x']])
 
+    def test_batch_read_uses_unused_space_without_changing_selected_evidence(self):
+        session = self.worker.numerical_session
+        value = {'quality': 'unresolved', 'observations': 'finite evidence\n' * 350,
+                 'failed_attempts': ['preserved'], 'bulk_gap': None}
+        ref = session.store('diagnostics/unequal-fields.json', numerical.encoded(value))
+        paths = [[key] for key in value]
+        for selected in (paths, list(reversed(paths))):
+            batch = self.call('read', resource=ref['resource'], json_paths=selected)
+            self.assertLessEqual(sum(len(p['text']) for p in batch['selections']),
+                                 numerical.PAGE_CHARACTERS)
+            for path, page in zip(selected, batch['selections']):
+                self.assertIsNone(page['next_offset'])
+                self.assertEqual(json.loads(page['text']), value[path[0]])
+                self.assertEqual(page['sha256'], ref['sha256'])
+                self.assertEqual(page['byte_count'], ref['byte_count'])
+        # An explicit per-selection request remains a ceiling after redistribution.
+        batch = self.call('read', resource=ref['resource'], json_paths=paths,
+                          characters=17)
+        for path, first in zip(paths, batch['selections']):
+            self.assertLessEqual(len(first['text']), 17)
+            pieces, page = [first['text']], first
+            while page['next_offset'] is not None:
+                page = self.call('read', resource=ref['resource'], json_path=path,
+                                 offset=page['next_offset'])
+                pieces.append(page['text'])
+            self.assertEqual(json.loads(''.join(pieces)), value[path[0]])
+
+    def test_batch_read_divides_remaining_space_between_unfinished_values(self):
+        value = {'status': False, 'x': 'x' * 10000, 'y': 'y' * 10000}
+        ref = self.worker.numerical_session.store('diagnostics/long-fields.json', numerical.encoded(value))
+        batch = self.call('read', resource=ref['resource'], json_paths=[[k] for k in value])
+        pages = batch['selections']
+        self.assertEqual(sum(len(p['text']) for p in pages), numerical.PAGE_CHARACTERS)
+        self.assertIsNone(pages[0]['next_offset'])
+        self.assertLessEqual(abs(len(pages[1]['text']) - len(pages[2]['text'])), 1)
+        for key, page in zip(('x', 'y'), pages[1:]):
+            rest = self.call('read', resource=ref['resource'], json_path=[key],
+                             offset=page['next_offset'])
+            self.assertIsNone(rest['next_offset'])
+            self.assertEqual(json.loads(page['text'] + rest['text']), value[key])
+
     def test_modular_measurements_retain_mes_dependencies_and_explicit_physical_action(self):
         from autotqft.realization import observables as obs
         from autotqft.realization.study_handoff import reopen_numerical

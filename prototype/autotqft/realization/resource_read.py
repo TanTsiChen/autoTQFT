@@ -14,11 +14,13 @@ JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "max
     "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
 
 
-def text_page(raw, params, *, default_characters, max_characters):
+def text_page(raw, params, *, default_characters, max_characters, total_characters=None):
     """Page already authorized bytes or an exact JSON value, without following paths.
 
-    Role owners choose the resource and page limits. Selection retains the whole
-    resource binding and does not summarize or certify unselected evidence.
+    Role owners choose the resource and page limits. An optional shared allowance
+    redistributes unused space from short selections, within each requested limit.
+    Selection retains the whole resource binding and does not summarize or certify
+    unselected evidence.
     """
     try:
         text = raw.decode("utf-8")
@@ -73,6 +75,18 @@ def text_page(raw, params, *, default_characters, max_characters):
                                    indent=2, allow_nan=False) + "\n", selection)
 
         if multiple:
-            return {**ref, "selections": [selected(path) for path in params["json_paths"]]}
+            selections = [selected(path) for path in params["json_paths"]]
+            if total_characters is not None:
+                # Allocate complete short values first, then share the remaining
+                # page among longer values. Keep the caller's selection order.
+                remaining, unallocated = total_characters, len(selections)
+                for item in sorted(selections, key=lambda item: len(item["text"])):
+                    length = min(len(item["text"]), remaining // unallocated)
+                    item["text"] = item["text"][:length]
+                    end = offset + length
+                    item["next_offset"] = end if end < item["total_characters"] else None
+                    remaining -= length
+                    unallocated -= 1
+            return {**ref, "selections": selections}
         return selected(params["json_path"])
     return page(text, {})

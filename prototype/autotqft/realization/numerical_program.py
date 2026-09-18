@@ -3071,6 +3071,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                         raise ValueError('Size comparison changed its original sector unions.')
             if field == "measurements":
                 request, mes = _measurement_request(result['request'], known, read, historical=True)
+                matrix_reuse = request['kind'] == 'modular_s' and mes is not None
                 source_ref = result.get('source_run', sources[0])
                 if known.get(source_ref['resource']) != source_ref:
                     raise ValueError('Measurement changed its original source binding.')
@@ -3081,7 +3082,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 if source['status'] != 'computed' or (result['request'].get('plan') is not None and
                                                      result['request']['plan'] != source_plan):
                     raise ValueError("Measurement does not belong to its computed source plan.")
-                if sources[0]['resource'].startswith('history/'):
+                if sources[0]['resource'].startswith('history/') and not matrix_reuse:
                     read(source_reference(source['arrays']))
                 if result.get('method') == 'finite_mps':
                     if not jsonschema.Draft202012Validator(measure.parameters).is_valid(result['request']):
@@ -3104,7 +3105,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                                 trial['state_reference'] != experiment_reference(trial_ref['resource'], original['arrays']) or
                                 trial['summary_reference'] != experiment_reference(trial_ref['resource'], original['summary'])):
                             raise ValueError('MPS measurement changed its source state or summary.')
-                        if trial_ref['resource'].startswith('history/'):
+                        if trial_ref['resource'].startswith('history/') and not matrix_reuse:
                             read(trial['state_reference'])
                         summaries.append(read(trial['summary_reference']))
                     if any(s.get('method') != 'finite_mps' or

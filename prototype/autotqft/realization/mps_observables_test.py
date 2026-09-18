@@ -519,6 +519,19 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             worker.checkpoint()
             reopened = reopen_numerical(worker.run_root, worker.numerical_session.document)
             history = blind_history(reopened, worker.numerical_session.document)
+            numerical.prepare_task(source, root/'text-input', {**policy, 'max_runs': 0}, history=history)
+            text_only = Worker(root/'text-run', 'numerical-study', numerical_task=root/'text-input')
+            with patch.object(mps, 'load_result', side_effect=AssertionError('No tensors in text-only history')), \
+                 patch('tenpy.networks.mps.MPS.overlap', side_effect=AssertionError('No new Gram contractions')):
+                reused = text_only.dispatch('numerical-study.measure', dict(base, kind='modular_s',
+                    mes_bases=[{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in selections]))
+                original = json.loads(worker.numerical_session.resources[overlap['resource']])['result']
+                actual = json.loads(text_only.numerical_session.resources[reused['resource']])['result']
+                self.assertEqual(actual, original)
+                text_only.dispatch('numerical-study.analyze', {'observations': 'Original MES matrices reused.',
+                    'limitations': 'No state tensors supplied.', 'next_questions': 'None for this control.'})
+                text_only.checkpoint()
+                reopen_numerical(text_only.run_root, text_only.numerical_session.document)
             numerical.prepare_task(source, root/'next-input', {**policy, 'max_runs': 0}, history=history, history_run=worker.run_root)
             restored = Worker(root/'next', 'numerical-study', numerical_task=root/'next-input')
             args = dict(base, kind='mapping_class',

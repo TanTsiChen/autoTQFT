@@ -109,6 +109,27 @@ class MPSControls(unittest.TestCase):
                               unit_cell_width=len(sites))
         return mps.MPSResult(products.model, state, 0., {'sector': None})
 
+    def test_trial_expectations_prepare_each_ordered_word_once(self):
+        doc = document('spinless_fermion', complex_action=True)
+        _, vectors = eigh(dense(doc))
+        results = [self.variance_state(doc, vectors[:, i]) for i in (0, -1)]
+        words = {'number': [('n', 0)], 'winding': [('ad', 3), ('a', 0)],
+                 'empty': [('a', 0), ('ad', 0)], 'occupied': [('ad', 0), ('a', 0)]}
+        words = {name: [{'factor_index': i, 'operator': op} for op, i in word]
+                 for name, word in words.items()}
+        with patch.object(mps, 'compile_local_products', wraps=mps.compile_local_products) as compiler:
+            values, estimate = mps.product_expectations(results, words, memory_bytes=MEMORY)
+        self.assertEqual(compiler.call_count, len(words))
+        self.assertLess(estimate['estimated_peak_bytes'], MEMORY)
+        for name, word in words.items():
+            action = dense(observables.product_document(results[0].model, word))
+            expected = [np.vdot(vectors[:, i], action @ vectors[:, i]) for i in (0, -1)]
+            np.testing.assert_allclose(values[name], expected, atol=2e-13)
+        with patch('tenpy.networks.mps.MPS.expectation_value_term',
+                   side_effect=AssertionError('Contraction before its workspace admission')):
+            with self.assertRaises(mps.ReferenceUnavailable):
+                mps.product_expectations(results, words, memory_bytes=mps.RUNTIME_ALLOWANCE_BYTES)
+
     def test_native_variance_matches_same_state_ed_without_full_ket(self):
         from tenpy.networks.mps import MPS
         original_theta = MPS.get_theta
@@ -969,6 +990,52 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_native_correlation_products_and_retained_analysis(self):
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical
+        p = self.call('plan', method='dmrg', mps_options=OPTIONS)['plan']
+        self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+        model = interpret(self.worker.numerical_session.document)
+        local = np.asarray([[0, -.5j], [.5j, 0]], np.complex128)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k), np.complex128), local))
+        operators = [{'factor_index': i, 'operator': name} for i in range(4)]
+        m = self.call('measure', plan=p, kind='products', correlation_operators=operators,
+                      memory_bytes=MEMORY, reason='Complete imaginary-Hermitian spin-channel moments.')
+        self.assertEqual(m['status'], 'computed')
+        state = numerical.retained_mps(self.worker.numerical_session, p, MEMORY)
+        vector = ket(state.state)
+        modes = []
+        for fraction in (0., .25):
+            fourier = np.zeros((16, 16), np.complex128)
+            for i in range(4):
+                term = np.ones((1, 1), np.complex128)
+                for j in range(4):
+                    term = np.kron(term, local if i == j else np.eye(2))
+                fourier += np.exp(2j*np.pi*fraction*i)*term
+            modes.append(np.linalg.norm(fourier @ vector)**2/4)
+        candidate = self.call('measure', candidate_plans=[p], kind='products', correlation_operators=operators,
+                              memory_bytes=MEMORY, reason='The resolved one-candidate projector uses the Gram-aware path.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No native load for scalar analysis')):
+            ref = self.call('analyze_correlations', measurement=m['resource'], operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [.25]], memory_bytes=MEMORY,
+                reason='Same-state finite Fourier comparison, independent of variational convergence.')
+            result = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+            np.testing.assert_allclose([r['raw'] for r in result['structure_factors']], modes, atol=2e-13, rtol=0)
+            other = self.call('analyze_correlations', measurement=candidate['resource'], operators=operators,
+                state={'q': 1}, momenta=[[0.], [.25]], memory_bytes=MEMORY,
+                reason='The normalized one-state projector equals the original pure-state expectation.')
+            compared = json.loads(self.worker.numerical_session.resources[other['resource']])['result']
+            context = json.loads(self.worker.numerical_session.resources[other['resource']])['source_context']
+            self.assertEqual(context['source_frames'][0]['plan'], p)
+            self.assertEqual(context['selected_state'], {'q': 1})
+            self.assertNotIn('source_run', context)
+            np.testing.assert_allclose([r['raw'] for r in compared['structure_factors']], modes, atol=2e-13, rtol=0)
+            self.call('analyze', observations='Qualified same-state moments.', limitations='No ground-state certificate.',
+                      next_questions='Inspect state and geometry dependence.')
+            self.worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, state.model.document)['size_analyses']), 2)
+
     def test_saved_mps_entropy_refinement_and_tee_region_comparison(self):
         from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical
@@ -1060,6 +1127,48 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIsNone(family['points'][0]['value_nats'])
         self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])
         self.assertIsNone(family['within_tolerance'])
+
+    def test_product_admission_separates_loading_and_contraction_peaks(self):
+        from autotqft.realization import numerical_program as numerical
+        session = self.worker.numerical_session
+        plans, results, metadata = [], [], []
+        for chi in (1, 4):
+            plan = self.call('plan', method='dmrg', mps_options={
+                **OPTIONS, 'trunc_params': {'chi_max': chi}})['plan']
+            self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
+            plans.append(plan)
+            results.append(numerical.retained_mps(session, plan, MEMORY))
+            metadata.append(numerical.mps_source(session, plan))
+        word = [{'factor_index': 0, 'operator': 'o0'}]
+        for count in (1, 2):
+            with self.subTest(sources=count):
+                chosen = results[:count]
+                resident = [mps.state_bytes(r.state) for r in chosen]
+                loads = sum(row[2] for row in metadata[:count])
+                statistics = sum(row[1]['costs']['estimate']['native_statistics_bytes']
+                                 for row in metadata[:count])
+                costs = [mps.measurement_estimate(r, operands=word, memory_bytes=MEMORY)
+                         for r in chosen]
+                overhead = sum(map(len, session.resources.values())) + sum(session.workspace_reserve.values())
+                contraction = max(row['estimated_peak_bytes']+sum(resident)-resident[i]
+                                  for i, row in enumerate(costs)) + statistics
+                needed = max(mps.RUNTIME_ALLOWANCE_BYTES+loads, contraction)+overhead
+                duplicated = max(row['estimated_peak_bytes'] for row in costs)+loads+overhead
+                self.assertLess(needed, duplicated)
+                allocation = (needed+duplicated)//2
+                options = (dict(kind='products') if count == 1 else
+                           dict(kind='mps_comparison', other_plan=plans[1],
+                                energy_tolerance=1e-9, observable_tolerance=1e-8))
+                measured = self.call('measure', plan=plans[0], products=[{'operators': word}],
+                    memory_bytes=allocation, reason='Admit each resident input once across sequential phases.', **options)
+                self.assertEqual(measured['status'], 'computed', measured)
+                self.assertLessEqual(measured['resource_estimate']['estimated_peak_bytes'], allocation)
+                view = json.loads(session.resources[measured['resource']])['result']
+                observed = observables.matrix_from_record(view['expectations'] if count == 1 else
+                    view['measured_observables']['0']).ravel()
+                action = dense(observables.product_document(chosen[0].model, word))
+                expected = [np.vdot(ket(r.state), action @ ket(r.state)) for r in chosen]
+                np.testing.assert_allclose(observed, expected, atol=1e-12)
 
     def test_large_local_space_retained_loads_reserve_site_operators(self):
         from autotqft.dshworker import Worker, WorkerRefused
@@ -1293,7 +1402,7 @@ class MPSPublicControls(unittest.TestCase):
         self.assertAlmostEqual(abs(actual-value), 0., places=9)
         events = []
         with patch.object(numerical, 'numerical_progress', side_effect=lambda key, event: events.append(event)), \
-                patch.object(mps.MPSResult, 'expectation', side_effect=RuntimeError('contraction failure')):
+                patch('tenpy.networks.mps.MPS.expectation_value_term', side_effect=RuntimeError('contraction failure')):
             failed = self.call('measure', plan=refined['plan'], kind='products', products=[{'operators': word}],
                 memory_bytes=MEMORY, reason='Check failed observation progress.')
             self.assertEqual(failed['status'], 'implementation_failure')

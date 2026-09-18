@@ -1278,6 +1278,47 @@ prefix metadata. Both regressions fail on the old code and pass with the
 correction; 143 affected public numerical and handoff tests pass. This patch's
 publication checks remain distinct from the earlier actual-model episode.
 
+[Retained correlation analysis](docs/reports/numerical-correlation-analysis-2026-09-17.md)
+adds complete onsite-moment selection, explicit pure-state/projector choice,
+finite raw/connected structure factors and conditional directional second
+moments to the existing ED/MPS tools. All 242 affected tests and ordinary
+G0/G1 pass. Independent Hu MPS checks agree within 6.67e-16. An actual Hu
+fermion role recovers a transport interruption, chooses four measurements and
+sixteen analyses with no new solves, and retains sublattice, state, peak and
+geometry dependence without inferring bulk order or TEE from finite lengths.
+Independent occupation-coordinate checks agree within 2.34e-15. Original
+context remains unchanged. The complete role still costs about nineteen
+minutes versus ten seconds of tools; lower latency and causal learning remain
+unproven. This is local capability qualification; shared receiving and
+publication remain separate. The numerical owner
+[continues from the accepted shared baseline](docs/reports/numerical-shared-sync-2026-09-17.md),
+preserving its fixes and correcting correlation selections in the linked
+report. This synchronization does not extend `8fc4bbb4`'s acceptance to the
+newer correlation capability.
+
+The [decision-cost and experience pilot](docs/reports/numerical-decision-cost-and-experience-2026-09-17.md)
+closes a selected four-cell actual-role evaluation on retained Hu MPS evidence.
+A small reader correction reuses unused batch capacity while preserving exact
+pages and their limits; 185 affected tests and ordinary G0/G1 pass. All four
+roles complete, selecting 23 measurements and 18 analyses with zero new solves.
+Independent receiving agrees within 1.89e-15, and all 233 actual read responses
+match their bound readers. Provider failures and recovery costs remain counted.
+Useful finite judgments and optional experience use are demonstrated; faster
+complete feedback and general causal experience benefit are not. Existing
+literal-product tools cover the selected bond/current and local-projector
+checks. The newer correlation and reader changes still require their own
+full-chain receiving; this evaluation does not extend `8fc4bbb4`'s acceptance.
+
+The [PR #52 state-identity correction](docs/reports/numerical-entropy-state-identity-2026-09-17.md)
+fixes a false refusal when region entropies select the same saved column from
+different requested prefixes. Original coverage and precision context remains
+intact. Isolated fix `76a70808` passes 182 affected tests, build, original Hu
+entropy receiving and G0/G1. Numerical integration `9c7edfca` passes 188 affected
+tests and reopens the four subsequent actual roles with all 237 original files
+unchanged. PR #52 received this original prefix-only correction; the later
+union-anchor defects and their repair are recorded below.
+
+
 The [source and DMRG simplification repair](docs/reports/numerical-source-repair-2026-09-18.md)
 closes the later PR #52 union-anchor identity/precision and optional-cache
 findings locally. Measurements select one actual source; state precision and
@@ -1298,6 +1339,17 @@ and their frozen G0/G1 gates. Full-chain now independently receives isolated
 Hu/review readers pass with original bytes unchanged. The [receiving report](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
 keeps the later correlation/cost increment, combined-head E2E and remote
 publication separate.
+
+The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
+at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and
+contraction peaks, each physical word is prepared once across refinement trials,
+and ED/MPS connected products reuse ordered words and the existing candidate
+norms within one request. All 260 affected controls, three actual Hu-model
+measurement paths, four original agent-result readers and frozen G0/G1 pass.
+Original scientific records and public state bindings remain unchanged. No new
+solver, controller, agent instructions or autonomous-research claim is added;
+metadata-only warm-start planning remains demand-driven.
+
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

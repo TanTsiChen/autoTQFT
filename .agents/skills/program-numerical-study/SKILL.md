@@ -169,6 +169,25 @@ their ED spectral meaning. Begin method choices
 from affordable ED or compatible retained evidence where available; a larger
 DMRG state does not independently establish a phase.
 
+`analyze_correlations` reuses one saved `products` measurement. Select onsite
+`operators` (one `{factor_index, operator}` per site), `state: {state_index: 1}`
+for a pure column/candidate or `{q: 2}` for an actually measured ED prefix or
+resolved complete MPS span. Supply `momenta` as reciprocal-lattice fractions,
+`memory_bytes` and `reason`. It retains raw and connected matrices, mean-field
+contributions and finite structure factors normalized by the selected site
+count. Missing first moments or pairs, including onsite squares, remain missing.
+To measure a complete selected support economically, `measure(kind="products")`
+accepts `correlation_operators` instead of a manually enumerated `products`
+list; the saved request contains every literal single and pair word.
+Analysis currently supports parity-even Hermitian onsite channels. Optional
+`second_moment: {peak: [...], axes: [...], channel: "connected", assumptions: "..."}`
+(or `channel: "raw"`) estimates finite directional second moments from the peak
+and both neighboring momenta. It requires repeated channel support and a valid
+periodic momentum grid. Zero/constrained modes, nonpositive ratios, masked
+supports or open axes leave the length unresolved. A computed conditional
+length does not establish exponential decay, transverse/bond convergence,
+absence of competing order or the scale hierarchy required for TEE.
+
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.
 Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with

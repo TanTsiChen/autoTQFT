@@ -1,11 +1,12 @@
 """Physical local and entanglement measurements of a declared numerical frame.
 
-These are ordinary local and entanglement observations, not TEE, MES, a
-correlation-length fit, or a topological classifier. No target data are read.
+These are local/entanglement observations and finite correlation analyses,
+not TEE, MES, a correlation-length fit or a topological classifier. No target data are read.
 The state columns use the lattice interpreter's physical product basis.
 """
 
 from copy import deepcopy
+from functools import lru_cache
 from itertools import combinations
 import math
 from types import SimpleNamespace
@@ -637,6 +638,18 @@ def product_document(model, operands):
     return document
 
 
+def product_cache_capacity(products, count):
+    """Bound request-local projected words within the existing result allowance.
+
+    Both ED and MPS reserve substantially more than this for Python/JSON
+    records. Keys keep literal order; their conservative per-operand metadata
+    cost can disable reuse for long words. No added admission reserve is needed.
+    """
+    allowance = 512*len(products)*(1+count*count)
+    entry = 512+128*max(len(row['operators']) for row in products)+16*count*count
+    return min(3*len(products), allowance//entry)
+
+
 def product_diagnostics(result, candidates, *, products, memory_bytes):
     """Measure local, string or loop words through the shared graded compiler.
 
@@ -655,7 +668,9 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
     selected = selected_products(result.model, products)
     states = states[:, :max(candidates)]
 
-    def projected(operands):
+    @lru_cache(maxsize=product_cache_capacity(selected, states.shape[1]))
+    def projected(word):
+        operands = [{'factor_index': i, 'operator': name} for i, name in word]
         operator = compile_operator(product_document(result.model, operands), memory_bytes=memory_bytes)
         if coordinates is not None:
             operator, _ = operator.sparse_matrix(coordinates, memory_bytes=memory_bytes)
@@ -663,11 +678,12 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
 
     records = []
     for probe in selected:
-        value = projected(probe["operators"])
+        word = tuple((o['factor_index'], o['operator']) for o in probe['operators'])
+        value = projected(word)
         split = probe.get("connected_split")
         if split is not None:
-            left = projected(probe["operators"][:split])
-            right = projected(probe["operators"][split:])
+            left = projected(word[:split])
+            right = projected(word[split:])
         prefixes = []
         for q in candidates:
             matrix = value[:q, :q]
@@ -685,6 +701,188 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
             "basis": "existing ordered physical factors; rightmost operator acts first",
             "correlation_state": "individual supplied columns and normalized measured-prefix projector P/q",
             "scope": "ordered matrix elements, including parity-changing transitions; no parity-breaking expectation or phase inference"}
+
+
+def correlation_products(operators):
+    """Literal first and second moments; no translation or symmetry shortcut."""
+    if (not isinstance(operators, list) or not operators or any(
+            not isinstance(o, dict) or set(o) != {'factor_index', 'operator'} or
+            type(o['factor_index']) is not int or not isinstance(o['operator'], str) for o in operators) or
+            len({o['factor_index'] for o in operators}) != len(operators)):
+        raise ValueError('Choose one named onsite operator per distinct physical factor.')
+    return ([{'operators': [deepcopy(o)]} for o in operators] +
+            [{'operators': [deepcopy(a), deepcopy(b)]} for i, a in enumerate(operators) for b in operators[i:]])
+
+
+def correlation_analysis(model, measured, *, operators, state, momenta, second_moment=None):
+    """Finite Fourier moments of saved even Hermitian onsite products.
+
+    S(k)=<M(k)^dagger M(k)>/n, M(k)=sum_i exp(i k.r_i) O_i.
+    The connected version subtracts |<M(k)>|^2/n. Full selected-support
+    accounting includes onsite squares; omitted sites are not inferred.
+    Optional periodic second moments are directional finite estimators under
+    caller-declared peak/length-scale assumptions, not decay lengths or fits.
+    """
+    required = correlation_products(operators)
+    selected_products(model, required)
+    from autotqft.lattice.operators import matrix_equal
+    import sympy as sp
+    for op in operators:
+        space = model.spaces[model.assignment[op['factor_index']]]
+        matrix = space.matrix(op['operator'])
+        parity = sp.diag(*space.parities)
+        if not matrix_equal(matrix, matrix.H) or not matrix_equal(parity*matrix, matrix*parity):
+            raise ValueError('Correlation channels must be Hermitian and parity even; use literal products for other channels.')
+    if (set(state) not in ({'state_index'}, {'q'}) or
+            any(type(v) is not int or v < 1 for v in state.values())):
+        raise ValueError('Select one pure state_index or one normalized prefix/span projector q.')
+    if measured['request']['kind'] != 'products':
+        raise ValueError('Correlation analysis needs retained literal product measurements.')
+    result = measured.get('result', {})
+    output = {'status': 'unavailable', 'state': deepcopy(state), 'operators': deepcopy(operators),
+        'normalization': len(operators), 'normalization_scope': 'number of explicitly selected factors',
+        'position_unit': model.document['units']['length'],
+        'phase_convention': 'exp(i*k.(r_j-r_i)); k=2*pi*inverse(reference_vectors)*reciprocal_fractions',
+        'state_quality': 'original measurement/run evidence; no new state-accuracy or ground-space claim',
+        'thermodynamic_correlation_length': None,
+        'scope': 'Finite selected-support structure factors and conditional directional second moments; no order, isotropy or topological-phase certificate.'}
+    if measured['status'] != 'computed':
+        return {**output, 'reason': 'source_measurement_not_computed'}
+    mps = measured.get('method') == 'finite_mps'
+    basic = mps and 'expectations' in result
+    rows = measured['request']['products'] if basic else result.get('products', [])
+
+    def array(record):
+        # Product records also contain scalars/vectors; matrix_from_record
+        # deliberately accepts only rank-two state/action coefficient arrays.
+        real = double_array(record['real'], 'Retained real moments', real=True)
+        imag = double_array(record['imaginary'], 'Retained imaginary moments', real=True)
+        if real.shape != imag.shape or not np.all(np.isfinite(real)) or not np.all(np.isfinite(imag)):
+            raise ValueError('Retained moment components must have matching finite shapes.')
+        return real+1j*imag
+
+    values = array(result['expectations'])[:, 0] if basic else None
+
+    def value(index):
+        if basic:
+            if state not in ({'state_index': 1}, {'q': 1}):
+                raise ValueError('A single MPS has only state_index=1 or q=1.')
+            return complex(values[index])
+        row = rows[index]
+        if mps:
+            if 'q' in state:
+                if state['q'] != result['source_count'] or row['mean_over_span'] is None:
+                    raise ValueError('A projector requires the complete resolved candidate span.')
+                return complex(array(row['mean_over_span']).item())
+            columns = array(row['candidate_expectations'])
+        elif 'q' in state:
+            selected = next((r for r in row['prefixes'] if r['q'] == state['q']), None)
+            if selected is None:
+                raise ValueError('Choose an actually measured projector prefix.')
+            return complex(array(selected['mean_over_subspace']).item())
+        else:
+            columns = array(row['prefixes'][-1]['column_expectations'])
+        if state['state_index'] > len(columns):
+            raise ValueError('Choose an actually measured pure state.')
+        return complex(columns[state['state_index']-1])
+
+    def key(word):
+        return tuple((o['factor_index'], o['operator']) for o in word)
+
+    lookup = {}
+    for i, row in enumerate(rows):
+        k = key(row['operators'])
+        if k in lookup and value(i) != lookup[k]:
+            raise ValueError('Repeated physical products contain different retained values.')
+        lookup[k] = value(i)
+    missing = [p for p in required if key(p['operators']) not in lookup and
+               key(list(reversed(p['operators']))) not in lookup]
+    if missing:
+        return {**output, 'reason': 'incomplete_selected_support', 'missing_products': missing,
+                'missing_product_count': len(missing)}
+    n = len(operators)
+    means = np.asarray([lookup[key([o])] for o in operators], np.complex128)
+    joint = np.empty((n, n), np.complex128)
+    for i, a in enumerate(operators):
+        for j, b in enumerate(operators):
+            k, reverse = key([a, b]), key([b, a])
+            joint[i, j] = lookup[k] if k in lookup else lookup[reverse]
+    if not np.all(np.isfinite(joint)) or not np.all(np.isfinite(means)):
+        raise ValueError('Retained moments must be finite double-precision values.')
+    connected = joint - np.outer(means, means)
+    positions = np.asarray([model.geometry.position(*model.geometry.factors[o['factor_index']])
+                            for o in operators], dtype=np.float64)
+    vectors = np.asarray(model.geometry.vectors, np.float64)
+    allowance = float(64*np.finfo(np.float64).eps*(np.sum(np.abs(joint))+np.sum(np.abs(means))**2)/n)
+    defect = float(max(np.max(np.abs(means.imag)), np.max(np.abs(joint.imag)),
+                       np.max(np.abs(joint-joint.T))))
+    output.update(means=matrix_record(means), joint=matrix_record(joint), connected=matrix_record(connected),
+        positions=positions.tolist(), arithmetic_allowance=allowance,
+        moment_reality_symmetry_defect=defect,
+        arithmetic_scope='roundoff scale for this finite sum only; no state, truncation or measurement error bound')
+    if defect > allowance:
+        return {**output, 'reason': 'inconsistent_even_hermitian_moments'}
+
+    def fourier(fractions):
+        fractions = double_array(fractions, 'Reciprocal fractions', real=True)
+        if fractions.shape != (model.geometry.dimension,) or not np.all(np.isfinite(fractions)):
+            raise ValueError('Each momentum needs finite reciprocal fractions on every reference axis.')
+        k = 2*np.pi*np.linalg.solve(vectors, fractions)
+        phases = np.exp(1j*(positions @ k))
+        raw = np.vdot(phases, joint @ phases)/n
+        fluctuation = np.vdot(phases, connected @ phases)/n
+        return {'reciprocal_fractions': fractions.tolist(), 'wavevector': k.tolist(),
+                'raw': float(raw.real), 'connected': float(fluctuation.real),
+                'mean_field': float(abs(means @ phases)**2/n),
+                'imaginary_defect': float(max(abs(raw.imag), abs(fluctuation.imag))),
+                'status': 'computed' if min(raw.real, fluctuation.real) >= -allowance and
+                          max(abs(raw.imag), abs(fluctuation.imag)) <= allowance else 'inconsistent_moments'}
+
+    output.update(status='computed', structure_factors=[fourier(k) for k in momenta], second_moments=[])
+    if second_moment is not None:
+        peak = fourier(second_moment['peak'])
+        channel = second_moment['channel']
+        if channel not in {'raw', 'connected'}:
+            raise ValueError('Choose raw or connected structure factors explicitly.')
+        # A periodic estimator needs the same local channel in every cell of
+        # each selected sublattice, not a masked/windowed spatial sample.
+        selected = {(model.geometry.factors[o['factor_index']]): (model.assignment[o['factor_index']], o['operator'])
+                    for o in operators}
+        basis = {b for _, b in selected}
+        repeated = all(len({selected.get((cell, b)) for cell in model.geometry.cells}) == 1 and
+                       None not in {selected.get((cell, b)) for cell in model.geometry.cells} for b in basis)
+        inverse = np.linalg.inv(vectors)
+        for axis in second_moment['axes']:
+            if type(axis) is not int or not 0 <= axis < model.geometry.dimension:
+                raise ValueError('Select a valid reference axis.')
+            length = model.geometry.shape[axis]
+            row = {'axis': axis, 'channel': channel, 'peak': peak, 'xi': None,
+                   'status': 'unresolved', 'assumptions': second_moment['assumptions'],
+                   'direction': 'reciprocal-axis direction; not a lattice-bond decay length'}
+            if not repeated or not model.geometry.periodic[axis] or length < 3:
+                row['reason'] = 'requires_complete_repeated_channel_and_periodic_axis_of_length_at_least_three'
+            elif any(abs(float(f)*size-round(float(f)*size)) > 1e-10 for f, size, periodic in
+                     zip(second_moment['peak'], model.geometry.shape, model.geometry.periodic) if periodic):
+                row['reason'] = 'peak_not_on_finite_periodic_momentum_grid'
+            else:
+                offset = np.eye(model.geometry.dimension, dtype=np.float64)[axis]/length
+                plus, minus = fourier(np.asarray(second_moment['peak'])+offset), fourier(np.asarray(second_moment['peak'])-offset)
+                neighbor = (plus[channel]+minus[channel])/2
+                row.update(plus=plus, minus=minus, neighbor_mean=neighbor,
+                           neighbor_asymmetry=abs(plus[channel]-minus[channel]))
+                if any(p['status'] != 'computed' for p in (peak, plus, minus)) or peak[channel] <= allowance or neighbor <= allowance:
+                    row['reason'] = 'structure_factor_not_resolved_positive_at_roundoff_scale'
+                elif peak[channel] < neighbor:
+                    row['reason'] = 'declared_peak_below_neighbor_mean'
+                else:
+                    spacing = 1/float(np.linalg.norm(inverse[:, axis]))
+                    xi = spacing/(2*np.sin(np.pi/length))*math.sqrt(peak[channel]/neighbor-1)
+                    row.update(status='conditional_finite_estimate', xi=float(xi),
+                               xi_over_effective_period=float(xi/(length*spacing)),
+                               effective_period=length*spacing, direction_vector=(inverse[:, axis]*spacing).tolist(),
+                               length_scope='declared physical position units; second moment, not asymptotic exponential decay')
+            output['second_moments'].append(row)
+    return output
 
 
 def region_density_matrices(result, count, region, *, memory_bytes):

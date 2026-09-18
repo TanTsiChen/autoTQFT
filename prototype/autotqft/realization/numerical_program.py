@@ -938,7 +938,7 @@ def guide(params, session):
     return {"next": None, "analysis_frozen": session.frozen,
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
-            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
+            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "analyze_correlations", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
             "scope": "The numerical agent selects experiments and observations; a nonresult does not end independent research."}
 
 
@@ -1015,7 +1015,7 @@ def collect(params, session):
        "characters": POSITIVE_INT,
        "json_path": JSON_SELECTION,
        "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
-           " The numerical response shares an 8000-character page allowance across the selected paths; follow each next_offset for the complete value."}}, ("resource",))
+           " The numerical response shares an 8000-character page allowance across the selected paths, reusing unused space from short values; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):
     """Read retained text or exact JSON fields, with complete pagination.
 
@@ -1027,11 +1027,11 @@ def read(params, session):
     key = params["resource"]
     if key not in session.resources or key.endswith((".npz", ".h5")):
         raise ValueError("Unknown or non-text resource; use describe.")
-    # Keep a batch inside the same confined host response budget as one page.
+    # Keep one shared text budget without wasting short selections' unused space.
     # Every shortened selection exposes its own continuation; none is sampled.
-    characters = PAGE_CHARACTERS // len(params.get('json_paths', [None]))
     return {"resource": key, **text_page(session.resources[key], params,
-        default_characters=characters, max_characters=characters)}
+        default_characters=PAGE_CHARACTERS, max_characters=PAGE_CHARACTERS,
+        total_characters=PAGE_CHARACTERS)}
 
 
 def normalize_instance(base, instance, max_cells):
@@ -1505,6 +1505,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
        "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
        "products": PRODUCTS,
+       "correlation_operators": {'type': 'array', 'minItems': 1, 'items': PRODUCTS['items']['properties']['operators']['items']},
        "state_coefficients": STATE_COEFFICIENTS,
        "construction": {'type': 'string', 'enum': ['kitaev_preskill', 'levin_wen']},
        "mes_options": {'type': 'object', 'additionalProperties': False, 'required': ['starts', 'seed'],
@@ -1544,6 +1545,14 @@ def measure(params, session):
     from autotqft.realization import observables as obs
     from autotqft.realization.study_handoff import read_file
     session.mutable()
+    if 'correlation_operators' in params:
+        if params['kind'] != 'products' or 'products' in params:
+            raise ValueError('Use correlation_operators only as the compact selector for products.')
+        expansion = 2048*len(params['correlation_operators'])**2 + sum(len(raw) for raw in session.resources.values())
+        if expansion > min(params['memory_bytes'], session.policy.get('memory_bytes', params['memory_bytes'])):
+            raise ValueError('The complete correlation-selector expansion exceeds the observation allocation; choose a support or allocation that covers it.')
+        params = deepcopy(params)
+        params['products'] = obs.correlation_products(params.pop('correlation_operators'))
     request = deepcopy(params)
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
@@ -1804,25 +1813,25 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
     from autotqft.realization import mps, observables
     kind = params['kind']
     words = {str(i): item['operators'] for i, item in enumerate(params.get('products', []))}
-    estimates = [mps.measurement_estimate(results[0], memory_bytes=budget,
-        other=results[1] if len(results) == 2 else None)]
-    for result in results:
-        for word in words.values():
-            row = mps.measurement_estimate(result, memory_bytes=budget, operands=word)
-            # Other retained states remain resident during this contraction.
-            row['estimated_peak_bytes'] += sum(v[2] for v in metadata)
-            estimates.append(row)
-    estimate['contractions'] = estimates
+    # Loading is a separate peak already checked above. During contraction,
+    # the native batch estimate includes all input tensors/operators once.
+    # Diagnostic histories and the caller's text/workspace remain resident.
+    statistics = sum(row[1]['costs']['estimate']['native_statistics_bytes'] for row in metadata)
+    estimate['retained_statistics_bytes'] = statistics
+    allocation = budget-overhead-statistics
+    if kind == 'mps_comparison':
+        measured = mps.compare_results(results, observables=words,
+            energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'],
+            memory_bytes=allocation)
+        cost = measured.pop('resource_estimate')
+    else:
+        expectations, cost = mps.product_expectations(results, words, memory_bytes=allocation)
+        values = np.asarray(list(expectations.values()), dtype=np.complex128)
+        measured = {'expectations': observables.matrix_record(values)}
+    estimate['contractions'] = cost['contractions']
     estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
-        max(row['estimated_peak_bytes'] for row in estimates) + overhead)
-    if estimate['estimated_peak_bytes'] <= budget:
-        if kind == 'mps_comparison':
-            measured = mps.compare_results(results, observables=words,
-                energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'], memory_bytes=budget)
-        else:
-            values = np.asarray([results[0].expectation(word, memory_bytes=budget) for word in words.values()], dtype=np.complex128)
-            measured = {'expectations': observables.matrix_record(values[:, None])}
-        output.update(status='computed', result=measured)
+        cost['estimated_peak_bytes'] + overhead + statistics)
+    output.update(status='computed', result=measured)
 
 
 
@@ -2220,6 +2229,121 @@ def _retained_mes_bases(selections, known, read):
         refs.append({k: ref[k] for k in ('resource', 'sha256', 'byte_count')})
         grams.append(value.get('candidate_gram_matrix'))
     return bases, cycles, refs, options, grams
+
+
+def _correlation_evidence(params, known, read, *, recorded=None):
+    historical_view = recorded is not None and 'source_frames' not in recorded
+    ref = known.get(params['measurement'])
+    if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
+        raise ValueError('Select an original retained product measurement.')
+    measured = read(ref)
+    if not historical_view:
+        bound = measurement_sources(measured, known, read, resource=ref['resource'])
+        document = bound[0]['document']
+        context = {'measurement': ref, 'instance': document['instance'],
+            'selected_state': deepcopy(params['state']),
+            'state_selection': measured.get('state_selection'),
+            'frame_columns': [{'source_run': run, 'column': column} for run, column in
+                              _measurement_columns(measured, bound, resource=ref['resource'])],
+            'source_frames': [{**{k: row[k] for k in ('plan', 'source_run', 'source_plan', 'summary_reference')},
+                               'method': row['request']['method'], 'sector': row['request'].get('sector'),
+                               'quality': row['summary'].get('quality')}
+                              for row in bound],
+            'quality_scope': 'per-source evidence for the original measurement frame; selected_state and state_selection identify the analyzed column or projector; no combined precision or stronger certification'}
+        if recorded is not None and all('method' not in row for row in recorded['source_frames']):
+            # Reopen the original frame-wide attribution without rewriting it
+            # or using it for a new selected-state or projector analysis.
+            context['method'] = bound[0]['request']['method']
+            for row in context['source_frames']:
+                row.pop('method')
+        for field in ('spectral_evidence_reference', 'source_sector_analysis'):
+            if field in measured:
+                name = ('historical_anchor_'+field if field == 'spectral_evidence_reference' and
+                        'source_sector_analysis' in measured else field)
+                context[name] = experiment_reference(ref['resource'], measured[field])
+        sources = [ref]
+        for row in bound:
+            sources.extend(row[k] for k in ('source_run', 'source_plan') if row[k] not in sources)
+        return document, measured, context, sources
+    # Completed analyses retain the single-anchor view originally recorded.
+    # It is never used for a new correlation analysis or written back to history.
+    source = experiment_reference(ref['resource'], measured['source_run'])
+    if known.get(source['resource']) != source:
+        raise ValueError('The correlation measurement lost its original run.')
+    run = read(source)
+    key = experiment_reference(source['resource'], {'resource': run['plan']})['resource']
+    plan_ref = known.get(experiment_reference(key, {'resource': 'plans/'+run['plan']+'/request.json'})['resource'])
+    if (plan_ref is None or run['status'] != 'computed' or
+            experiment_reference(ref['resource'], {'resource': measured['request']['plan']})['resource'] != key):
+        raise ValueError('The correlation source must retain its original computed plan.')
+    plan = read(plan_ref)
+    document = read(experiment_reference(source['resource'], plan['model']))
+    context = {'measurement': ref, 'source_run': source, 'source_plan': plan_ref,
+        'summary_reference': experiment_reference(source['resource'], run['summary']),
+        'method': plan['method'], 'sector': plan.get('sector'),
+        'instance': document['instance'], 'state_selection': measured.get('state_selection'),
+        'quality_scope': 'original bound measurement, summary and spectral/variational evidence; no stronger certification'}
+    for field in ('spectral_evidence_reference', 'source_sector_analysis'):
+        if field in measured:
+            context[field] = experiment_reference(ref['resource'], measured[field])
+    if 'candidate_plans' in measured['request']:
+        context['candidate_plans'] = [experiment_reference(ref['resource'], {'resource': p})['resource']
+                                      for p in measured['request']['candidate_plans']]
+    return document, measured, context, [ref, source, plan_ref]
+
+
+@verb({'measurement': TEXT,
+       'operators': {'type': 'array', 'minItems': 1, 'items': PRODUCTS['items']['properties']['operators']['items']},
+       'state': {'oneOf': [
+           {'type': 'object', 'additionalProperties': False, 'required': [key], 'properties': {key: POSITIVE_INT}}
+           for key in ('state_index', 'q')]},
+       'momenta': {'type': 'array', 'minItems': 1, 'items': {'type': 'array', 'minItems': 1, 'items': {'type': 'number'}}},
+       'second_moment': {'type': 'object', 'additionalProperties': False,
+           'required': ['peak', 'axes', 'channel', 'assumptions'], 'properties': {
+               'peak': {'type': 'array', 'minItems': 1, 'items': {'type': 'number'}},
+               'axes': {**FACTORS, 'minItems': 1}, 'channel': {'type': 'string', 'enum': ['raw', 'connected']},
+               'assumptions': TEXT}},
+       'memory_bytes': POSITIVE_INT, 'reason': TEXT},
+      ('measurement', 'operators', 'state', 'momenta', 'memory_bytes', 'reason'))
+def analyze_correlations(params, session):
+    """Analyze saved finite correlations without loading states or fitting a phase."""
+    from autotqft.lattice.geometry import Geometry
+    from autotqft.lattice.model import resolve_spaces, assign_spaces
+    from autotqft.realization import observables
+    from types import SimpleNamespace
+    session.mutable()
+    known = evidence_sources(session.ledger, session.history)
+    known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
+    document, measured, context, sources = _correlation_evidence(params, known, lambda r: _read_evidence(session, r))
+    budget = params['memory_bytes']
+    if budget > session.policy.get('memory_bytes', budget):
+        raise ValueError('The correlation analysis exceeds the research allocation.')
+    n = len(params['operators'])
+    estimate = 2**20 + 2048*n*n + sum(len(raw) for raw in session.resources.values())
+    if estimate > budget:
+        result = {'status': 'unavailable', 'reason': 'correlation_analysis_memory_estimate_exceeds_allocation'}
+    else:
+        # Local definitions and physical coordinates suffice; never compile H
+        # or deserialize a saved state just to Fourier-transform its moments.
+        geometry = Geometry(document['lattice'], document['instance'], document.get('reference_order'))
+        spaces = resolve_spaces(document)
+        assignment = assign_spaces(geometry, spaces, document['assignment'])
+        selected = {(assignment[o['factor_index']], o['operator']) for o in params['operators']
+                    if 0 <= o['factor_index'] < len(assignment)}
+        estimate += sum(512*spaces[s].dimension**2 for s, _ in selected)
+        if estimate > budget:
+            result = {'status': 'unavailable', 'reason': 'local_operator_analysis_memory_estimate_exceeds_allocation'}
+        else:
+            model = SimpleNamespace(document=document, geometry=geometry, spaces=spaces, assignment=assignment)
+            result = observables.correlation_analysis(model, measured, **{k: params[k]
+                for k in ('operators', 'state', 'momenta', 'second_moment') if k in params})
+    output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,
+              'result': result, 'resource_estimate': {'estimated_peak_bytes': estimate, 'allocated_bytes': budget},
+              'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
+    session.ledger.setdefault('size_analyses', []).append(ref)
+    return {**ref, 'status': result['status'], 'reason': result.get('reason'),
+            'missing_product_count': result.get('missing_product_count', 0)}
 
 
 def _measurement_request(params, known, read, *, historical=False):
@@ -2954,6 +3078,13 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     expected.extend(r for r in refs if r not in expected)
                 if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
                     raise ValueError('Retained measurement comparison changed its original values or physical context.')
+            if field == 'size_analyses' and 'measurement' in result['request']:
+                if not jsonschema.Draft202012Validator(analyze_correlations.parameters).is_valid(result['request']):
+                    raise ValueError('Correlation analysis changed its declared source or selection.')
+                _, _, context, expected = _correlation_evidence(result['request'], known, read,
+                    recorded=result.get('source_context'))
+                if sources != expected or result.get('source_context') != context:
+                    raise ValueError('Correlation analysis changed its original physical/state context.')
             if field == 'size_analyses' and 'sector_analyses' in result['request']:
                 selected = result['request']['sector_analyses']
                 retained = result.get('source_sector_analyses')

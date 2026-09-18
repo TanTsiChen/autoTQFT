@@ -25,3 +25,29 @@ consumer checks, not a fresh scientific-agent E2E or a phase result. The later
 correlation/cost delivery `d21f2544` and the combined-head E2E remain pending
 separate receiving. Parameter-path selector simplification and measured MPO
 planning cost remain conditional follow-ups, not blockers for this repair.
+
+## Subsequent correlation and cost integration
+
+The isolated repair is accepted as `b7d853e4`. A separate local integration
+branch merges `d21f2544`, preserving both histories and the prior receiving
+report. All executable source, numerical-role guidance and physical designs
+match the reviewed numerical delivery. The receiving ledger prefix is preserved;
+twenty additional owner events are replayed through the committed writer.
+
+The correlation tool consumes literal retained moments with explicit support,
+pure-state/projector selection and reciprocal coordinates. It assumes no
+Hamiltonian translation symmetry. Its optional finite second-moment estimator
+keeps applicability and caller assumptions separate from correlation decay,
+thermodynamic limits and topological identification. Unsupported channels do
+not block the general ordered-product tools or the research chain.
+
+Request-local reuse preserves full physical operator order and candidate
+normalization. Loading and contraction phases count resident inputs once. No
+solver or research-policy replacement is introduced. The source methods in
+correlation contexts now follow each original frame; the independent prior
+mixed-method control and its nine associated controls pass in 8.582 seconds.
+Completed-reader checks preserve all 645 selected original files (81,421,351
+bytes) without state loading or new solves.
+
+The unified head's broader tests, ordinary gate and actual scientific-agent
+E2E are pending. Local assembly is not publication or a completed E2E claim.

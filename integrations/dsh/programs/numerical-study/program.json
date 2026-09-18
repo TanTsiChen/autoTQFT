@@ -140,6 +140,16 @@
    }
   },
   {
+   "name": "analyze_correlations",
+   "role": "analyze",
+   "firewall_class": "prepared_context",
+   "module": "autotqft.realization.numerical_program",
+   "function": "analyze_correlations",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "compare_measurements",
    "role": "analyze",
    "firewall_class": "prepared_context",

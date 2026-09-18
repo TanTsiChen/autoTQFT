@@ -585,18 +585,25 @@ def measurement_estimate(result, *, memory_bytes, operands=None, other=None):
             result.diagnostics.get('sector') != other.diagnostics.get('sector')):
         raise ValueError('Overlap planning requires the identical physical model and sector.')
     states = [result.state] + ([] if other is None or other is result else [other.state])
-    resident = sum(state_bytes(state) for state in states)
     dtype = np.result_type(*(state.dtype for state in states))
     compiler = 0
     if operands is not None:
-        products = compile_local_products(product_document(result.model, operands), memory_bytes=memory_bytes)
+        products, _ = _prepare_word(result, operands, memory_bytes)
         dtype = np.result_type(dtype, products.dtype)
-        for _ in _neutral_products(products, result.state.sites):
-            pass
         compiler = max(products.compilation_peak[0]-128*2**20,
                        getattr(products, 'charge_component_bytes', 0))
+    return _measurement_cost(states, dtype, compiler)
+
+
+def _prepare_word(result, operands, memory_bytes):
+    products = compile_local_products(product_document(result.model, operands), memory_bytes=memory_bytes)
+    return products, list(_neutral_products(products, result.state.sites))
+
+
+def _measurement_cost(states, dtype, compiler=0):
+    resident = sum(state_bytes(state) for state in states)
     bond = int(max(max(state.chi) for state in states))
-    dimension = int(max(site.dim for site in result.state.sites))
+    dimension = int(max(site.dim for state in states for site in state.sites))
     workspace = 4*np.dtype(dtype).itemsize*bond*bond*dimension*dimension + 2*resident
     peak = RUNTIME_ALLOWANCE_BYTES+resident+compiler+workspace
     headroom = (peak+3)//4
@@ -605,6 +612,44 @@ def measurement_estimate(result, *, memory_bytes, operands=None, other=None):
         'contraction_workspace_bytes': workspace, 'allocator_headroom_bytes': headroom,
         'scalar_dtype': np.dtype(dtype).name,
         'scope': 'One existing MPS ordered-word expectation, normalized overlap or prefix entropy. Native block contractions, no full ket, arbitrary-region density matrix, TEE, MES or modular action.'}
+
+
+def product_expectations(results, products, *, memory_bytes):
+    """Diagonal expectations, preparing each requested word once for the trials.
+
+    Estimates and contractions use the same prepared physical action. Words
+    run sequentially and no cross-trial transition elements are computed.
+    Returned costs include all simultaneously resident native states; callers
+    separately account for retained diagnostic histories and text context.
+    """
+    if not results or not isinstance(products, dict) or any(
+            r.model.document != results[0].model.document or
+            r.diagnostics.get('sector') != results[0].diagnostics.get('sector') for r in results):
+        raise ValueError('Expectations require trials of the identical physical model and native sector.')
+    states = [r.state for r in results]
+    for state in states:
+        require_double_dtype(state.dtype, 'MPS expectation state')
+    dtype = np.result_type(*(state.dtype for state in states))
+    costs = [_measurement_cost(states, dtype)]
+    if costs[0]['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('MPS expectation workspace exceeds the measurement allocation.')
+    measured = {}
+    for name, operands in products.items():
+        compiled, terms = _prepare_word(results[0], operands, memory_bytes)
+        compiler = max(compiled.compilation_peak[0]-128*2**20,
+                       getattr(compiled, 'charge_component_bytes', 0))
+        cost = _measurement_cost(states, np.result_type(dtype, compiled.dtype), compiler)
+        if cost['estimated_peak_bytes'] > memory_bytes:
+            raise ReferenceUnavailable('MPS ordered-word contraction exceeds the measurement allocation.')
+        measured[name] = [sum((coefficient*(state.expectation_value_term(term, autoJW=False)
+                             if term else 1.0) for coefficient, term in terms), 0.0) for state in states]
+        if not np.all(np.isfinite(measured[name])):
+            raise FloatingPointError('Nonfinite MPS observation.')
+        costs.append(cost)
+        # Native operator blocks from one word need not survive its contraction.
+        del compiled, terms
+    return measured, {'estimated_peak_bytes': max(row['estimated_peak_bytes'] for row in costs),
+                      'contractions': costs}
 
 
 def _check_state(state, model, *, real=False):
@@ -626,13 +671,15 @@ def _check_state(state, model, *, real=False):
         raise FloatingPointError('Invalid retained MPS norm.')
 
 
-def operator_matrix(results, operands, *, memory_bytes, observer=None):
+def operator_matrix(results, operands, *, memory_bytes, observer=None, norms=None):
     """Normalized <candidate_i|word|candidate_j> from native environments.
 
     Compile the full ordered physical word once, including its JW strings and
     repeated sites. No intermediate projection or full ket is constructed.
     The current route requires identical native sectors; charge-changing terms
     have zero matrix elements within that sector, including off-diagonal ones.
+    A caller measuring an unchanged ordered frame may pass its already computed
+    Gram diagonal as ``norms``; it remains responsible for that correspondence.
     """
     from tenpy.networks.mps import MPSEnvironment
 
@@ -641,8 +688,7 @@ def operator_matrix(results, operands, *, memory_bytes, observer=None):
         raise ValueError('Operator matrices require candidates of the same physical model and native sector.')
     for r in results:
         require_double_dtype(r.state.dtype, 'MPS operator-matrix candidate')
-    products = compile_local_products(product_document(results[0].model, operands), memory_bytes=memory_bytes)
-    terms = list(_neutral_products(products, results[0].state.sites))
+    products, terms = _prepare_word(results[0], operands, memory_bytes)
     dtype = np.result_type(products.dtype, *(r.state.dtype for r in results))
     resident = sum(state_bytes(r.state) for r in results)
     bond = max(max(r.state.chi) for r in results)
@@ -661,8 +707,9 @@ def operator_matrix(results, operands, *, memory_bytes, observer=None):
     started = time.monotonic()
     _emit(observer, 'mps_operator_start', total=q*q)
     try:
-        norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
-        if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+        norms = (np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
+                 if norms is None else double_array(norms, 'MPS candidate norms', real=True))
+        if norms.shape != (q,) or not np.all(np.isfinite(norms)) or np.any(norms <= 0):
             raise FloatingPointError('Invalid MPS operator-matrix normalization.')
         matrix = np.empty((q, q), dtype=dtype)
         for i, bra in enumerate(results):
@@ -707,15 +754,8 @@ class MPSResult:
         The operand format is the existing ED product format. Repeated sites
         and parity-odd operators keep their full physical action.
         """
-        products = compile_local_products(product_document(self.model, operands),
-                                          memory_bytes=memory_bytes)
-        value = 0.0
-        for coefficient, term in _neutral_products(products, self.state.sites):
-            value += coefficient*(self.state.expectation_value_term(term, autoJW=False)
-                                  if term else 1.0)
-        if not np.isfinite(value):
-            raise FloatingPointError('Nonfinite MPS observation.')
-        return value
+        measured, _ = product_expectations([self], {'word': operands}, memory_bytes=memory_bytes)
+        return measured['word'][0]
 
     def bond_entanglement(self):
         """Schmidt probabilities and entropy for every ordered chain prefix.
@@ -848,8 +888,7 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
         raise ValueError('Compare refinements of the identical physical model and sector.')
     if any(not math.isfinite(r.energy) for r in results):
         raise FloatingPointError('Nonfinite variational energy.')
-    measured = {name: [r.expectation(word, memory_bytes=memory_bytes) for r in results]
-                for name, word in observables.items()}
+    measured, estimate = product_expectations(results, observables, memory_bytes=memory_bytes)
     best = min(range(len(results)), key=lambda i: results[i].energy)
     pairs = []
     for i, j in itertools.combinations(range(len(results)), 2):
@@ -861,7 +900,8 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
             'normalized_overlap': {'real': float(np.real(overlap)), 'imaginary': float(np.imag(overlap))},
             'fidelity': float(abs(overlap)**2), 'observable_changes': changes,
             'selected_observables_agree': all(v <= observable_tolerance for v in changes.values()) if changes else None})
-    return {'status': 'compared_variational_results', 'lowest_trial_energy_index': best,
+    return {'status': 'compared_variational_results', 'resource_estimate': estimate,
+            'lowest_trial_energy_index': best,
             'higher_trial_energy_indices': [i for i, r in enumerate(results)
                 if r.energy-results[best].energy > energy_tolerance],
             'energies': [r.energy for r in results],

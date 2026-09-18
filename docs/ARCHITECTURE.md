@@ -263,9 +263,10 @@ decisions; it does not qualify general MPS research or thermodynamic inference.
 existing role readers. Each role authorizes its own resources and page limits;
 the helper has no filesystem, category or scientific-policy dependency. The
 numerical reader shares one page allowance across a batch and preserves each
-selection's original binding and continuation. Detached C includes this small
-utility in its declared numerical source closure, without importing lattice
-research inputs.
+selection's original binding, per-value limit and continuation. Unused space
+from short selections is available to longer selections within that allowance.
+Detached C includes this small utility in its declared numerical source
+closure, without importing lattice research inputs.
 `numerical_program.plan` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
@@ -276,6 +277,11 @@ TEE combinations through the same derived-evidence/history owner. It loads no
 state, keeps fixed-problem refinement, same-state region contrasts and separate
 boundary/size families distinct, and retains the original precision and sector
 context. Empirical agreement is not a convergence or thermodynamic certificate.
+`analyze_correlations` consumes retained literal first and second moments in
+the same owner. `observables` computes raw/connected finite structure factors
+and optional conditional directional second moments, with explicit pure-state
+or normalized-projector selection. Geometry supplies the physical positions;
+no state loading, Hamiltonian compilation or automatic decay fit is involved.
 `spectral_window` owns complete/partial prefix evidence; `finite_size` owns
 geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered

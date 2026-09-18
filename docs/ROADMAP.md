@@ -884,9 +884,9 @@ The next development order is:
 1. The qualified native/job cost, finite-chain admission and turn-completion
    commits are accepted at `9a67cdc4`; the final owner report `ca71b7e4` also
    passes [full-chain receiving](reports/numerical-native-fixes-receiving-2026-09-17.md).
-   They are published on main. Deliver the optional
+   They are published on main. The optional
    [DMRG variance and observable-judgment increment](reports/numerical-dmrg-observable-2026-09-17.md),
-   together with the general MPO repair below. Their
+   and general MPO repair have completed shared receiving. Their
    [combined numerical consumers](reports/numerical-mps-combined-delivery-2026-09-17.md)
    now pass on accepted main, including retained-operator load accounting.
    The [retained entropy increment](reports/numerical-entropy-series-2026-09-17.md)
@@ -894,23 +894,40 @@ The next development order is:
    region/state-interpretation evaluation. Its final qualification is complete.
    The [full-chain receiving](reports/numerical-mps-fullchain-receiving-2026-09-17.md)
    integrates this delivery on published main while preserving the owner history
-   and original evidence. Publication remains separate and does not gate
-   independent numerical development.
+   and original evidence; its local acceptance is `8fc4bbb4`.
+   The [correlation increment](reports/numerical-correlation-analysis-2026-09-17.md)
+   qualifies finite structure factors and conditional second moments, including
+   original Hu ED/MPS receiving and actual agent use. It remains outside that
+   shared acceptance. Remote publication and receiving of this next increment
+   retain their own ownership and do not gate independent numerical development.
+   The [decision-cost and experience evaluation](reports/numerical-decision-cost-and-experience-2026-09-17.md)
+   qualifies the subsequent small batch-reader correction and four actual
+   retained-MPS role cells. Deliver the correlation and reader increments
+   together with their original scientific limits and separate receiving.
+   Before merging PR #52, receive the separately qualified
+   [selected-state entropy correction](reports/numerical-entropy-state-identity-2026-09-17.md)
+   `76a70808` on its existing head. This fix does not require those later
+   capabilities and is already integrated into the numerical development branch.
 2. Prioritize any demonstrated correctness or evidence-interpretation defect
    in the supported path. Qualify the changed proposition and preserve the
    original failed episode; a new size alone is not a new developer test.
-3. The entropy episode identifies a concrete next need: general correlation
-   and structure-factor analysis that helps assess physical length scales and
-   competing order. Reuse retained local/product measurements, state the
-   finite-geometry and estimator assumptions, and qualify representative
-   small-size references before evaluating actual choices. A few correlators
-   or a fit on a thin strip do not establish a two-dimensional correlation length.
-4. Evaluate complete decision cost and consequential experience transfer with
-   matched controls. The entropy episode spends most walltime outside its
-   numerical tools; repeated evidence reads and restored-context inspection
-   warrant assessment, not an assumed causal diagnosis. Inspect existing bound
-   JSON selections before adding tools or instructions. A favorable conclusion is
-   not evidence of learning or lower latency.
+3. The selected matched decision-cost and experience pilot is complete. Exact
+   replay establishes a small pagination improvement; all four actual roles
+   make useful scoped judgments and pass independent receiving. Added experience
+   is used without copying a foreign physical answer, but similar useful tests
+   also occur without it. General causal benefit and lower complete latency
+   remain unproven, with provider interruptions and recovery included. Keep
+   experience optional. Further cost or transfer experiments need a new named
+   question and matched evidence; do not repeat this case until it favors a
+   preferred policy or add instructions merely because model time exceeds tool
+   time.
+4. Extend observables only for a demonstrated unsupported research consumer.
+   The qualified correlation path now exposes pure-state/projector differences,
+   sublattice geometry and peak-dependent conditional lengths. It supplies no
+   automatic two-dimensional correlation length, absence of competing order or
+   TEE scale hierarchy. An agent's proposed bond/current or wider-size inquiry
+   is a research task; first assess existing literal-product tools and retained
+   evidence before adding a new estimator or running model studies in development.
 5. Select other P2 tool extensions only for a concrete blocked research
    consumer, preserving the demand-driven scope below.
 

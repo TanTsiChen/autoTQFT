@@ -49,6 +49,38 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_connected_words_reuse_fixed_candidate_norms_and_ordered_actions(self):
+        from tenpy.networks.mps import MPS
+        doc = document('spinless_fermion', n=8)
+        rng = np.random.default_rng(5281)
+        columns = np.linalg.qr(rng.normal(size=(256, 2))+1j*rng.normal(size=(256, 2)))[0]
+        results = from_columns(doc, columns)
+        results[1].state.norm = 2.5
+        operators = [{'factor_index': i, 'operator': 'n'} for i in range(8)]
+        products = [{'operators': [a, b], 'connected_split': 1}
+                    for i, a in enumerate(operators) for b in operators[i:]]
+        products += [{'operators': [{'factor_index': 0, 'operator': a},
+                                   {'factor_index': 0, 'operator': b}], 'connected_split': 1}
+                     for a, b in (('a', 'ad'), ('ad', 'a'))]
+        with patch.object(mps, 'operator_matrix', wraps=mps.operator_matrix) as action, \
+             patch.object(MPS, 'overlap', autospec=True, side_effect=MPS.overlap) as overlap:
+            answer = measured.product_diagnostics(results, products=products, memory_bytes=MEMORY)
+        self.assertEqual(action.call_count, 48)  # 44 density words plus two ordered words and two factors.
+        self.assertEqual(overlap.call_count, 4)  # One Gram matrix for the unchanged two-candidate frame.
+        with patch.object(obs, 'product_cache_capacity', return_value=0):
+            uncached = measured.product_diagnostics(results, products=products,
+                memory_bytes=answer['resource_estimate']['estimated_peak_bytes'])
+        self.assertEqual(answer, uncached)
+        reference = obs.product_diagnostics(ed_frame(doc, columns), [2], products=products, memory_bytes=MEMORY)
+        for row, exact in zip(answer['products'], reference['products']):
+            np.testing.assert_allclose(obs.matrix_from_record(row['candidate_matrix']),
+                obs.matrix_from_record(exact['prefixes'][0]['projected_matrix']), atol=4e-13)
+            np.testing.assert_allclose(values(row['connected_per_candidate']),
+                values(exact['prefixes'][0]['connected_per_column']), atol=4e-13)
+        self.assertEqual(results[1].state.norm, 2.5)
+        with self.assertRaises((ValueError, FloatingPointError)):
+            mps.operator_matrix(results, [operators[0]], memory_bytes=MEMORY, norms=np.ones(1, np.float64))
+
     def test_retained_complex_nonorthogonal_mes_metric_matches_full_vectors(self):
         from tenpy.networks.mps import MPS
         columns = np.zeros((16, 2), np.complex128)
@@ -496,6 +528,18 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                 products=[{'operators': [{'factor_index': 0, 'operator': z}, {'factor_index': 2, 'operator': z}],
                            'connected_split': 1}])
             self.assertEqual(transitions['status'], 'computed')
+            operators = [{'factor_index': i, 'operator': z} for i in (0, 2)]
+            moments = call('measure', **base, kind='products', candidate_plans=candidates,
+                           correlation_operators=operators)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Saved candidate moments need no load')):
+                for state in ({'q': 2}, {'state_index': 2}):
+                    ref = call('analyze_correlations', **base, measurement=moments['resource'],
+                               operators=operators, state=state, momenta=[[0., 0.]])
+                    value = json.loads(worker.numerical_session.resources[ref['resource']])
+                    self.assertAlmostEqual(value['result']['structure_factors'][0]['raw'], .5, places=12)
+                    self.assertEqual([r['plan'] for r in value['source_context']['source_frames']], candidates)
+                    self.assertEqual(value['source_context']['selected_state'], state)
+                    self.assertNotIn('source_run', value['source_context'])
             for kind, args in [('entanglement', {'regions': [[0, 2]]}),
                                ('tee', {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'})]:
                 self.assertEqual(call('measure', plan=selected['plan'], **base, kind=kind, **args)['status'], 'computed')

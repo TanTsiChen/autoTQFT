@@ -707,6 +707,23 @@ alone, checkable before solving, that excludes both forms of the A1 family by
 construction. No category new to the mathematical literature, and no modular
 category beyond the standard families, has been found.
 
+The boundary is now stated from the code rather than inferred. The qualified
+exact verifier is multiplicity-free by construction: `verification/scalar.py`
+returns the typed `UNSUPPORTED` result for any `N[a,b,c] > 1` because the v1
+pentagon is multiplicity-free, `scalar_spec.py` rejects a presentation that is
+not flagged multiplicity-free, and the presentation family caps rank at 16. Six
+mutually independent specifications across sessions 08 to 13 -- non-degenerate,
+no nontrivial invertible, branching generator graph, rank 13 to 16 outside two
+named families, and two cost-bounded variants -- all returned categories from
+the same short list: the type-A1 family in full and adjoint form, the
+metaplectic family, the pointed categories, and products of these. Those are
+the classified ones, and each enumeration was a search rather than a census, so
+none of them closes a ring. Reaching a braided fusion category that is not
+already understood therefore needs a presentation family and a qualified
+verifier carrying multiplicity `N > 1`, with matrix-valued F and R, or a rank
+beyond 16. That is a new family and a separate verifier qualification, not a
+session, and this campaign licenses no shortcut around it.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

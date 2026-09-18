@@ -377,6 +377,54 @@ reason above, and requires that if no such ring exists the proposer say so with
 the enumeration that shows it, state whether that enumeration is a census or a
 search, and then relax exactly one condition in a stated order, never silently.
 
+## The boundary of what this verifier can decide
+
+Sessions 12 and 13 make it worth stating the search space exactly, because the
+campaign's negative result is about that space rather than about any category.
+
+The qualified exact verifier is multiplicity-free by construction, not by
+convention. `prototype/autotqft/verification/scalar.py` returns the typed
+`UNSUPPORTED` result for any `N[a,b,c] > 1` with the reason "v1 pentagon is
+multiplicity-free", and `scalar_spec.py` rejects a presentation whose
+`multiplicity_free` flag is not true. The presentation family caps rank at 16.
+So everything this campaign can decide lives in one bounded region: braided
+fusion categories that are multiplicity-free and of rank at most 16.
+
+Within that region the campaign's own enumerations keep returning the same
+short list. Session 09 solved three rings from scratch under a
+non-degeneracy requirement and got the type-A1 family in full and adjoint
+form. Session 10 enumerated the rings at rank 10 to 14 whose only invertible is
+the unit and got exactly five, all adjoint A1. Session 11 enumerated the rings
+at rank 10 to 12 with a branching generator graph and got exactly seven: three
+metaplectic and four Tambara-Yamagami rings that a declared theorem excludes
+from braiding. Session 12 swept rank 13 to 16 and eliminated the remaining
+standard sources one by one -- the untwisted double of the alternating group on
+four letters fails multiplicity-freeness in its own electric sector, the
+untwisted double of the order-10 dihedral group has the metaplectic multiset,
+the centre of the order-three Tambara-Yamagami category failed its
+tensor-primality probe, and four Tambara-Yamagami rings on cyclic groups
+together with two graded rings were reported unable to be non-degenerate --
+leaving the pointed cyclic rings, which it then solved.
+
+Each of those enumerations is a search rather than a census, and each carries
+its author's scope limit, so none of them closes a ring. Together they
+nevertheless say something consistent and useful: at multiplicity-free rank 10
+to 16 the modular categories this machinery reaches are the A1 family, the
+metaplectic family, the pointed categories, and products of these. Those are
+the classified ones. A search confined to what a scalar multiplicity-free
+verifier can decide should be expected to keep meeting them, and the campaign
+has met them under six mutually independent specifications.
+
+The consequence for the outstanding half of the goal is concrete rather than
+rhetorical. Finding a braided fusion category that is not already understood
+needs one of two things this repository does not yet have: a presentation
+family and a qualified verifier that carry multiplicity `N > 1`, where the
+fusion coefficients index matrix-valued F and R rather than scalars; or a rank
+beyond the family's ceiling of 16. The first is a new family and a separate
+verifier qualification, which is a project with its own assurance argument and
+not a session. Nothing in this campaign licenses skipping that qualification,
+and a search that cannot be verified is not a search.
+
 ## Nonclaims
 
 Retained identities are distinct within the scanned runs only. The generated

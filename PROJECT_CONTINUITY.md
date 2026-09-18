@@ -367,6 +367,43 @@ verification or identity exceeds the session belongs in a dedicated
 verification run against the retained candidate, with its own budget, not in
 an in-session validate call that can only end as a typed nonresult.
 
+### Choose a search target by what the verifier can reach
+
+A search is bounded by the region its verifier can decide, and that region is
+not where new objects are most likely to be. The 2026-09-18 campaign made both
+halves of this measurable.
+
+Verification cost is driven by the F-coordinate count, not by the rank. Three
+rank-13 rings in that campaign differ by more than an order of magnitude: a
+path-shaped one needs about 5.6 million pentagon equations and verifies inside
+a session, while one with no invertible objects needs 126,834,501 and a
+rank-14 one needs 241,224,178, against a measured verifier rate of 36,889,508
+predicates in 14,454 s. Rank alone is a bad proxy: ask the enumeration for the
+coordinate and pentagon counts and make the cost bound part of the target, so
+that a candidate which cannot be verified is never proposed. A candidate that
+cannot be verified is not a result.
+
+The reachable region is also the well-understood one. Under three different
+briefs with three different constraints, every complete non-degenerate category
+the campaign produced fell into the type-A1 family, whose generator fusion
+graph is a simple path, or into the two-invertible family with global dimension
+4N and rank (N+7)/2. That is not a property of the briefs; it is where the
+pentagon and hexagon systems admit solutions at multiplicity-free rank 10 to
+12. Expect a search restricted to what a scalar multiplicity-free verifier can
+decide to keep returning known families, and treat a rediscovery as a control
+rather than a disappointment.
+
+The practical consequence is to discriminate on the fusion ring before solving,
+not on the output afterwards. A condition such as "some self-dual object whose
+fusion graph has a vertex of degree three or more" costs a few lines, excludes
+a whole family by construction, and is checkable before any equation is set up.
+Judging an output familiar after it verifies wastes the slot and invites the
+reviewer's own blind spots: the same campaign shipped a shape screen that
+tested pointedness, factorization and several dimension profiles but omitted
+transparency, and so reported no standard match for a category that was
+symmetric, hence Rep(G). Lead a novelty screen with the property the claim
+depends on.
+
 ### Isolate heavy work
 
 Known-long work runs from frozen safe copies with fresh external writable

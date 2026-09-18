@@ -965,15 +965,18 @@ the live backend telemetry owner. Remaining boundary gaps are not
 permission for new live-to-claim dependencies.
 
 Classification is not a reason to retain or delete code. Each physical cut maps
-one whole scientific consumer, including dynamic includes, artifacts, gates,
-active processes and historical reads; qualifies the retained owner on the same
-proposition; and removes the predecessor without a compatibility wrapper.
+the whole affected responsibility, including dynamic includes, artifacts, gates,
+active processes and supported recorded-result reads; qualifies the retained
+scientific obligations; and removes the predecessor without a compatibility
+wrapper.
 Moving, relabelling, copying or compressing source is not physical contraction.
 Independent mathematics and required adverse controls remain.
 
 Original databases, completed scientific bytes, dated reports, ADRs and ledger
 events keep their evidence boundaries. Producing commits can preserve obsolete
-historical execution when no supported current consumer needs that code.
+historical execution when no supported current scientific or consumer obligation
+needs that code. Current main need not retain every old protocol, reader or
+exclusive test; use the [retirement boundary](../PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility).
 The already-retired Atlas component/runtime framework's numbered and
 current-labelled source declarations and paired schemas are removed as well.
 These were source-bound proposal configurations, not current APIs or completed
@@ -981,8 +984,9 @@ databases; their original contents remain in Git. This does not remove recorded
 evidence embedded in a completed archive, mathematical kernels, independent
 checks or the maintained identity-domain and closed-artifact owners.
 Completed-result readers check recorded inputs and evidence, not equality with
-today's implementation; non-self-contained historical pair claims still require
-their full exact replay. Hashes do not replace mathematical checking.
+today's implementation; a non-self-contained historical pair claim used by a
+maintained consumer still requires its full exact replay. Hashes do not replace
+mathematical checking.
 
 The physical census is in [status](../STATUS.md#current-code-state).
 The [P1-R roadmap](ROADMAP.md#p1-r--physical-repository-focus-and-usability)

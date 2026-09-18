@@ -1090,7 +1090,7 @@ M0 stage extraction and bounded 1B retirement are complete; physical P1-R is not
 Python owns control/accounting/evidence; native kernels remain where exact
 mathematics, independent assurance or measured cost justify them.
 Each cut selects a whole obsolete consumer or measured kernel cutover,
-compares complete outputs and affected/historical consumers, then removes the
+compares complete outputs and affected supported consumers, then removes the
 predecessor without an alias or new workflow. The retained current owner must
 not be scientifically weaker. Reported source counts include tests and
 full-chain additions; document shortening is not executable contraction.
@@ -1098,9 +1098,12 @@ full-chain additions; document shortening is not executable contraction.
 The [contraction report](docs/reports/theory-control-owner-contraction-2026-09-11.md)
 and linked dated reviews retain completed owner cuts, independent checks and
 unfavorable experiments. Current causal cohorts, matrix pair/partition,
-coverage/quotient and historical readers are real consumers, not disposable
-because they are claim-scoped. Their remaining contraction and the Python/
-Julia boundary are ongoing obligations, not blocked on R4 completion.
+coverage/quotient and supported recorded-result readers are real consumers, not
+disposable because they are claim-scoped. Obsolete experiment protocols need no
+perpetual main-branch compatibility: the [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
+is agreed, and the former general compatibility clarification is closed. Actual
+dependency review and scientific qualification still govern each cut. Remaining
+contraction and the Python/Julia boundary are not blocked on R4 completion.
 
 ## Nonclaims and known gaps
 

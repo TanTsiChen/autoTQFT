@@ -393,24 +393,38 @@ experiment. In particular, each scientific milestone selects the current
 checks required by its proposition; a completed package-specific replay must
 not become the universal G5 implementation.
 
-The large flat prototype corpus is claim-scoped history and laboratory code.
-It can remain when an exact claim or replay needs it, but it must not silently
-re-enter the live dependency graph. Retirement requires source-binding and
-artifact review, not file-count enthusiasm.
-That review includes completed archives in ignored external work/data roots,
-not just Git-tracked fixtures and databases. No tracked import or schema hit
-does not prove there is no persisted consumer. A retired producer's original
-records may still need a small exact reader at the surviving scientific owner.
-Completed data does not require retaining its obsolete producer. The cyclic
-compiler retirement qualifies all ten actual historical source/F byte joins,
-ordinary complete verification, adverse controls and no-process history
-reading using the retained owners. Preserve those scientific obligations,
-not a second receipt-producing compiler or a compatibility wrapper.
+### Retire obsolete experiments without perpetual compatibility
+
+The main branch maintains the current scientific workflow, not every historical
+experiment protocol. Completed obsolete protocols and their exclusive harnesses,
+readers and tests may leave main when no current scientific or consumer
+obligation needs them. Their producing revisions remain in Git; no compatibility
+wrapper, parallel archive framework or new version lock is required. An old test
+or stored artifact alone does not create a perpetual current-code obligation.
+
+Review actual static/dynamic, artifact and process dependencies, including
+relevant completed archives outside Git. Distinguish immutable scientific data,
+still-needed mathematics and supported current consumers from obsolete operating
+protocols. Preserve or qualify a replacement for required exact verification,
+independent mathematics, complete accounting, minimal resume and current result
+readers. Combine static review with dynamic checks of the retained scientific
+capabilities and affected consumers; do not require main to execute every retired
+protocol. Historical replay can use the producing revision. Git preserves code,
+not missing data or runtimes, so do not claim an untested replay succeeded.
+
+Completed databases and retained scientific evidence are not rewritten or deleted
+by protocol retirement. A needed original-result reader may remain small and
+read-only at the current scientific owner without retaining its producer. The
+cyclic compiler retirement preserves all ten actual source/F byte joins, complete
+verification and adverse controls this way. Routine qualified retirements within
+this boundary do not need repeated approval; a concrete unresolved consumer or
+scientific compatibility loss needs a scoped decision, not a blanket blocker.
+
 An aggregate positive inventory is not the complete trial history: retain
 failed slots, repeated exact sources and their original denominator when
-retiring a producer. Qualify those through the existing completed-run reader,
-without rebuilding a second inventory framework or binding completed results
-to today's source tree.
+retiring a producer. When a current claim consumes that history, qualify those
+through its completed-run reader, without rebuilding a second inventory framework
+or binding completed results to today's source tree.
 
 ### Prefer minimal scientific machinery
 

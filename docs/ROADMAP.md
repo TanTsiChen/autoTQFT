@@ -93,7 +93,7 @@ The active sequence is:
    coverage, quotient and source/evidence responsibilities together. Replace
    duplicate ownership and remove its superseded implementation/tests in the
    same qualified unit. Preserve direct emptiness queries, every proposal and
-   origin, parent/child causality, full denominators and historical reads.
+   origin, parent/child causality, full denominators and supported recorded reads.
    Distinguish useful mathematics, necessary recorded-result interpretation
    and obsolete operational protocols; an old test is not by itself a reason
    to retain an obsolete protocol. Conversely, do not merge independent
@@ -1177,20 +1177,25 @@ later reviewed engineering decision changes it. The
 [current census](../STATUS.md#current-code-state) is far above both ceilings.
 Lifecycle labels, shorter documents, file moves and a gate pass do not close it.
 
-A unit must name a complete replaced consumer or fixed-workload kernel, map
-its static/dynamic/artifact/gate/process/historical dependencies, and preserve
-its actual scientific proposition through a current owner. Acceptance requires
-complete before/after outputs, affected negative and recorded-read controls,
-the scoped development qualification, and removal of the predecessor in the
-same unit. Known-long tests use frozen safe copies; main stays available.
+A unit names a complete consumer, fixed-workload kernel or obsolete protocol and
+maps its static/dynamic/artifact/gate/process/historical dependencies. Qualify
+retained scientific obligations through their current owners with complete
+before/after outputs and affected negative and recorded-read controls. A retired
+protocol with no current obligation need not be recreated merely to run its old
+tests; check the affected retained capabilities instead. Remove the predecessor
+in the same qualified unit. Known-long tests use frozen safe copies; main stays
+available.
 Do not add a compatibility wrapper, parallel framework or reminted artifact.
 
 Classify retained obligations by scientific use, not old filenames or tests.
 Age, reachability, size or Git history alone does not authorize deletion.
 Completed data, ADRs, reports and ledger history stay at their evidence
-boundaries. An obsolete executable harness may retire when the still-required
-claim remains reproducible from its results, producing revision and current
-qualified consumer. Operational plumbing is not independent mathematics.
+boundaries. Apply the [retirement boundary](../PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility):
+qualify retained scientific capabilities and affected current consumers, while
+obsolete experiment protocols and their exclusive readers/tests can move out of
+main. Historical replay may use the producing revision; it does not also require
+a current compatibility implementation. Operational plumbing is not independent
+mathematics.
 
 Python owns control, accounting and evidence by default. Keep native kernels
 where exact mathematics, independent assurance or measured workload cost

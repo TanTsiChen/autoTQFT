@@ -160,6 +160,9 @@ Every executable source is classified in
 `scripts/source_lifecycle_inventory.csv`. Retirement requires review of
 source-bound artifacts, dynamic includes, frozen replays, and independence
 claims. Do not delete by reachability or file count alone.
+Historical experiments do not require perpetual main-branch compatibility;
+follow the [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
+to separate current scientific obligations from producing-revision replay.
 
 Python is the default for new control, contracts, filesystem behavior, and
 evidence. Retain Julia or another native system for a selected exact,
@@ -205,8 +208,9 @@ and audit contracts under `harness/contracts/` remain ordinary reviewed source;
 there is no repository-owned generic agent-profile adapter layer.
 
 Released artifacts and completed databases are immutable historical evidence.
-New code must reproduce their declared bytes or produce a scoped successor; it
-must not rewrite them in place.
+Maintained consumers must check their declared bytes and evidence or consume a
+scoped successor; they must not rewrite original data in place. This does not
+require current main to retain every obsolete experiment protocol.
 
 Use fresh external writable roots for runs. Proposal responses, progress logs,
 watcher state, caches, and checkpoints have no standalone scientific authority.

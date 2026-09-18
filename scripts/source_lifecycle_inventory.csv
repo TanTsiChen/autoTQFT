@@ -285,9 +285,6 @@ prototype/external_record_native_claim_profile_anyonwiki_full_integration_test.p
 prototype/external_record_native_claim_profile_anyonwiki_independent.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki_test.py,claim-scoped
 prototype/external_record_native_claim_profile_test.py,claim-scoped
-prototype/external_record_union_selector.py,claim-scoped
-prototype/external_record_union_selector_full_integration_test.py,claim-scoped
-prototype/external_record_union_selector_test.py,claim-scoped
 prototype/fusion_realization.py,claim-scoped
 prototype/fusion_realization_test.py,claim-scoped
 prototype/fusion_rings.py,claim-scoped

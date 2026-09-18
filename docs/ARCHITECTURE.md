@@ -922,6 +922,10 @@ fixed trial launchers do not acquire retention authority merely from age.
 
 External source work uses `source_universe` and its reference policy for three
 sources, complete occurrence/rank/N windows and source-native assertions.
+The current query reads the three original universes directly; the obsolete
+union-selection/membership-envelope producer is retired. Its producing-source
+binding remains historical policy evidence, not an import or current-code lock.
+Primary source construction and the three independent source replayers remain.
 Unknown ranks, missing N, ambiguity, incomplete mappings and unfavorable
 dispositions remain in the denominator. Per-object FP evidence has an
 independent native check; complete input is derived once per owning operation,

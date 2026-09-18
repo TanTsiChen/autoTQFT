@@ -26,7 +26,6 @@ import zlib
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import external_record_union_selector as UNION
 import source_universe as SOURCE
 
 
@@ -502,8 +501,7 @@ def _validate_bindings(bindings, declared):
     # implementation. Actual membership and every assignment are checked below;
     # a current-code digest lock would invalidate unchanged completed evidence.
     expected_selector = declared["bindings"]["union_selector"]
-    if bindings["union_selector"] != expected_selector or (
-            tuple(UNION.MEMBERSHIP_SOURCES) != _SOURCE_ORDER):
+    if bindings["union_selector"] != expected_selector:
         raise ThreeDatabaseReferencePolicyRejected(
             "external-record union-selector binding changed")
 

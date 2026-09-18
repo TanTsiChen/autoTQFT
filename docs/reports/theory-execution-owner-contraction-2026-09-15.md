@@ -4788,3 +4788,55 @@ alone cannot meet the 120,000-line goal. Further work must remove superseded
 responsibilities without deleting unique mathematics or other owners' active
 work. Full P1-A usefulness, physical P1-R, five receiving acceptances and the
 broader enumeration/external obligations remain open.
+
+## Retire the unused external selection-envelope protocol — 2026-09-18
+
+Baseline `3ed75bb7`; frozen candidate `1072fbf0` in
+`WORK/theory-union-envelope-retirement-kMEaiEEg`. The current complete reference
+query did not call the old union selector; its sole non-test executable
+dependency was a three-source-name constant. The selector and its two exclusive
+tests retire. The source policy, historical binding, primary source builders,
+independent replayers, complete rank/N preparation and N-fibre mathematics
+remain unchanged. No compatibility wrapper or new output protocol is added.
+Historical selection-envelope production/replay uses the preserved producing
+revision; current queries do not mint or consume those envelopes.
+
+The actual pinned AnyonWiki/Gannon–Hoehn/Kac integrations pass before and after:
+all **2,745 /677 /426 source-local records**, without deduplication. Every
+source-universe identity and complete independent-replay summary agrees with
+the pinned registry. The current public-entry test retains all 3,848 records
+and all nine rank-action partitions; it rejects missing or duplicate sources,
+annex substitution, changed definitions and coherently reminted duplicate,
+omitted or replaced records. All mutations affect fresh temporary mappings,
+not the source captures. Six affected source, fibre and boundary suites pass.
+
+All **5,560,823 canonical reference bytes**, **6,471,888 public CLI bytes**
+(including policy/universe identities) and **28 complete rank-eight N fibres**
+agree before/after. Those fibres retain 27 empty results and one result with
+eight mappings. All **3,906 original files /47,357,335 bytes** are unchanged.
+These are source-accounting and necessary-invariant comparisons, not category
+validity, equivalence, external-error, union-closure or novelty conclusions.
+
+Three warm complete queries give medians **5.36556 -> 5.52196 s**;
+whole comparison processes take **17.51 -> 17.59 s**, peak RSS
+**251,346,944 -> 248,987,648 bytes**. Public CLI processes take 5.62 /5.66 s.
+There is no speedup. The old selection-specific integration takes 32.61 s;
+the new integration adds actual query and invalid-query work and takes 68.49 s,
+so those different test workloads are not a performance comparison.
+
+G0/G1 passes on the frozen candidate in **313.66 s**, peak RSS
+**2,766,798,848 bytes**, zero swaps. The log ends
+`COMPLETE_UNION_RETIREMENT_ALL_PASS`. Both retained executable files and the
+lifecycle inventory match the frozen source; all three retired files are
+absent. Current link, scientific-reference, structural, privacy and diff
+checks pass. Computation has ended; there is no continuing scientific worker.
+The passive watcher is closed. The clean, inactive baseline checkout is
+removed; its commit is retained in main's ancestry. Candidate source, logs and
+all comparison artifacts remain. This reclaims a redundant checkout, not data.
+
+Executable contraction is **three files /992 lines**, leaving
+**537 /251,629**: 173 live-core /68,929, 363 claim-scoped /182,583 and one
+historical /117. This is one obsolete-protocol retirement, not whole P1-R.
+The source policy and native mathematical kernels are not removed just because
+they are claim-scoped. Full P1-A usefulness, the physical P1-R ceilings, five
+receiving acceptances and broader enumeration/external work remain open.

@@ -1,4 +1,4 @@
-"""Focused replay and one-fault controls for the three-database policy."""
+"""Reference-role and complete input controls; --external replays all three sources."""
 
 import base64
 from collections import Counter
@@ -7,8 +7,12 @@ import hashlib
 import json
 import os
 import tempfile
+import sys
+import time
 import zlib
 from unittest.mock import patch
+
+import jsonschema
 
 import three_database_category_reference_policy as POLICY
 
@@ -347,5 +351,141 @@ def main():
         "capabilities=2875/951/22 exact_positive=0")
 
 
+def _full_source_integration():
+    """Check actual source builders/replayers and the current complete query.
+
+    These counts describe the pinned capture, not search or capability limits.
+    Generated mapping artifacts are disposable; original sources are read-only.
+    No selection envelope, category verdict or product artifact is minted here.
+    """
+    import source_universe_anyonwiki as AW
+    import source_universe_anyonwiki_independent as AW_INDEPENDENT
+    import source_universe_ghy_online as GHY
+    import source_universe_ghy_independent as GHY_INDEPENDENT
+    import source_universe_kac as KAC
+    import source_universe_kac_independent as KAC_INDEPENDENT
+
+    source = POLICY.SOURCE
+    started = time.monotonic()
+    inputs = {}
+    for name in ("ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_SOURCE_CAPTURE",
+                 "KAC_VALIDATION_DERIVED"):
+        value = os.environ.get(name)
+        if not value or not os.path.exists(value):
+            raise ValueError(name + " must name a present external input")
+        inputs[name] = os.path.realpath(value)
+    with open(source.SOURCE_REGISTRY_PATH, encoding="utf-8") as handle:
+        registry = json.load(handle)
+    expected_replays = {
+        "anyonwiki": {"source_item_count": 5393, "source_record_count": 2745,
+            "based_ring_record_count": 353, "modular_data_record_count": 410,
+            "listed_categorification_record_count": 989,
+            "aggregate_categorification_record_count": 993,
+            "shared_categorification_locator_count": 723,
+            "listed_only_categorification_locator_count": 266,
+            "aggregate_only_categorification_locator_count": 270},
+        "gannon_hoehn": {"source_item_count": 2038, "source_record_count": 677,
+            "parsed_record_count": 655, "field_absent_record_count": 21,
+            "parse_unresolved_record_count": 1},
+        "kac": {"query_point_count": 426, "parsed_record_count": 426,
+            "full_fusion_record_count": 130, "metadata_only_record_count": 296},
+    }
+    with tempfile.TemporaryDirectory(prefix="autotqft-reference-inputs-") as temporary:
+        roots = {name: os.path.join(temporary, name) for name in POLICY._SOURCE_ORDER}
+        for root in roots.values():
+            os.makedirs(root)
+        generators = (
+            (AW.generate, (inputs["ANYONWIKI_DIR"],)),
+            (GHY.generate, (inputs["GANNONHOEHN_DIR"],)),
+            (KAC.generate, (inputs["KAC_SOURCE_CAPTURE"], inputs["KAC_VALIDATION_DERIVED"])),
+        )
+        universes, paths = {}, {}
+        for name, (generate, arguments) in zip(POLICY._SOURCE_ORDER, generators):
+            print("BEGIN_REFERENCE_SOURCE", name, flush=True)
+            document = generate(*arguments, roots[name], registry)
+            universes[name] = document
+            body = document["body"]
+            enumeration = body["enumeration"]
+            replay = registry["sources"][name]["source_universe_replay"]
+            assert enumeration["entire_pinned_snapshot"] is True
+            assert enumeration["source_item_accounting_complete"] is True
+            assert enumeration["source_local_record_identity_preserved"] is True
+            assert enumeration["deduplicated_before_accounting"] is False
+            assert document["universe_id"] == replay["universe_id"]
+            for field in ("source_item_count", "source_record_count"):
+                assert enumeration[field] == replay[field]
+            paths[name] = os.path.join(roots[name], "source_universe.json")
+            with open(paths[name], "xb") as handle:
+                handle.write(POLICY.CI.canonical_bytes(document))
+        replayers = (
+            ("anyonwiki", AW_INDEPENDENT.replay, {"root": inputs["ANYONWIKI_DIR"]}),
+            ("gannon_hoehn", GHY_INDEPENDENT.replay,
+             {"capture_root": inputs["GANNONHOEHN_DIR"]}),
+            ("kac", KAC_INDEPENDENT.replay, {"capture_path": inputs["KAC_SOURCE_CAPTURE"],
+             "query_manifest_path": os.path.join(source.REPO, "sources", "kac_query_manifest_v2.json")}),
+        )
+        for name, replay, arguments in replayers:
+            print("BEGIN_REFERENCE_INDEPENDENT", name, flush=True)
+            actual = replay(paths[name], artifact_root=roots[name],
+                            source_registry=registry, **arguments)
+            assert actual == expected_replays[name]
+        print("BEGIN_COMPLETE_REFERENCE_QUERY", flush=True)
+        selected = list(paths.values())
+        with patch("subprocess.Popen", side_effect=AssertionError("reference query launched a process")):
+            result = POLICY.prepare_reference_inputs(selected, range(1, 10))
+            expected_ids = [(name, record["record_id"]) for name in POLICY._SOURCE_ORDER
+                            for record in universes[name]["body"]["records"]]
+            assert [(row["source_id"], row["record_id"]) for row in result["rows"]] == expected_ids
+            assert len(set(expected_ids)) == result["occurrence_count"] == 3848
+            for buckets in result["actions_by_rank"].values():
+                assert sorted(i for bucket in buckets.values() for i in bucket) == list(range(3848))
+            assert POLICY.prepare_reference_inputs(reversed(selected), range(1, 10)) == result
+
+            def reject(requested):
+                try:
+                    POLICY.prepare_reference_inputs(requested, [3, 8])
+                except (ValueError, TypeError, jsonschema.ValidationError):
+                    return
+                raise AssertionError("invalid source selection entered the complete reference query")
+
+            reject(selected[:2])
+            reject([selected[0], selected[0], selected[2]])
+            annex = os.path.join(temporary, "annex.json")
+            with open(annex, "w") as handle:
+                json.dump({"schema": "ghy-current-support-adapter-contract@v1-candidate",
+                           "source_id": "gannon_hoehn", "annex_role": "VALIDATION_SUPPORT_ANNEX",
+                           "claim_boundaries": {"external_union_membership_authority": False}}, handle)
+            reject([selected[0], annex, selected[2]])
+            # Alter only fresh test copies, never the source capture.
+            # A coherently reminted replacement universe is still not the pinned one.
+            original = universes["gannon_hoehn"]
+            for mutation in ("definition", "duplicate", "omission", "replacement"):
+                changed = copy.deepcopy(original)
+                body = changed["body"]
+                if mutation == "definition":
+                    body["universe_definition_id"] += "-replacement"
+                elif mutation == "duplicate":
+                    body["records"].append(copy.deepcopy(body["records"][0]))
+                elif mutation == "omission":
+                    body["records"].pop()
+                else:
+                    body["records"][0]["record_id"] += "-replacement"
+                body["enumeration"]["source_record_count"] = len(body["records"])
+                changed["universe_id"] = source._hash_id(source.UNIVERSE_SCHEMA, body)
+                with open(paths["gannon_hoehn"], "wb") as handle:
+                    handle.write(POLICY.CI.canonical_bytes(changed))
+                reject(selected)
+            with open(paths["gannon_hoehn"], "wb") as handle:
+                handle.write(POLICY.CI.canonical_bytes(original))
+            assert POLICY.prepare_reference_inputs(selected, range(1, 10)) == result
+    print("COMPLETE_REFERENCE_INPUT_INTEGRATION_PASS", result["occurrence_count"],
+          "seconds", time.monotonic() - started, flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--external"]:
+        _full_source_integration()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("usage: three_database_category_reference_policy_test.py [--external]")

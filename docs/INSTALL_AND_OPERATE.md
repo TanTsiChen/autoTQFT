@@ -347,6 +347,19 @@ write a new scope artifact. Complete unit-fixing N fibres are checked separately
 Reexecuting a historical scope-bound aggregate uses its preserved producing
 source; no completed DB or original report is migrated or rewritten.
 
+For claim-selected source integration, set the local `ANYONWIKI_DIR`,
+`GANNONHOEHN_DIR`, `KAC_SOURCE_CAPTURE` and `KAC_VALIDATION_DERIVED` inputs to
+the pinned captures, then run:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy_test.py --external
+```
+
+This reconstructs all three source universes, runs their independent replayers
+and exercises the current complete query and invalid-source controls. It
+creates only disposable mapping artifacts, not a new selection envelope or
+category verdict. External captures are not required by ordinary G0/G1.
+
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
 wrapper. The [trial record](reports/z14-seed-trial-readiness-2026-09-01.md)

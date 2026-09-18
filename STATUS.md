@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **540 executable files /252,621 lines**:
-173 live-core /68,929, 366 claim-scoped /183,575 and one historical /117.
+The qualified source has **537 executable files /251,629 lines**:
+173 live-core /68,929, 363 claim-scoped /182,583 and one historical /117.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 33 open ledger tasks remain visible. The
@@ -78,6 +78,13 @@ merging its assigned results. Malformed envelopes cannot be reminted as valid
 batch output; interrupted writes remain unfinished work. The complete five-input
 A1/SO(5)₂ comparison passes, without a speedup claim or a completed-data change.
 [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#external-batch-intake-and-fixed-field-experiment--2026-09-18).
+
+The unused external union-selection/envelope layer is retired. The current
+reference entry retains all 3,848 source records, three independent source
+replays and all 28 original rank-eight N fibres, with identical complete
+public output and no original-data changes. This removes three executable
+files /992 lines; it is not a speedup or an external-union closure result.
+[Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-unused-external-selection-envelope-protocol--2026-09-18).
 
 ### Measured scientific-consumer costs
 

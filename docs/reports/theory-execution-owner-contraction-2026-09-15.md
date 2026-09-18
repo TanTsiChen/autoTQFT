@@ -3288,3 +3288,47 @@ is removed. Census is **546 executable files /253,037 lines**: 171 live
 is not material physical P1-R closure. The
 maintainability ceiling, model usefulness and actual downstream acceptance
 remain separate open obligations.
+
+## Retired Atlas source declarations — 2026-09-17
+
+From `6bce9e11`, candidate `e9900b1f` removes 89 obsolete source declarations
+and paired schemas: **5,632,792 bytes /3,908 non-executable lines**. The exact
+scope is the tracked `atlas_validator_component_*`, `atlas_runtime_contract_*`
+and `atlas_cr1_runtime_contract_*` JSON families in `prototype/` and its
+`schemas/` directory. No executable implementation is added or deleted.
+
+Their producers and loaders were already retired. Current Python, Julia,
+shell, harness and workflow code has no filename-stem or schema-identifier
+consumer, including dynamic profile routing. The canonical `kb`, `rings` and
+`symmetry` stores have no such source-path dependencies. The
+[earlier P1-R123 review](p1-r123-proposal-only-atlas-registry-contraction-2026-09-05.md)
+explicitly distinguishes these old configurations from current APIs, replay
+roots, immutable databases and released evidence. Historical reports and ADRs
+remain unchanged; the exact configurations are recoverable from the producing
+Git history. They are not reminted against today's implementation.
+
+Work `WORK/theory-retired-declarations-s8boRaYT` freezes the deletion before
+qualification. Complete original low-rank/R4 reads preserve all sixteen
+projections /1,827,168 bytes and all 266 /15,974 source files without launching
+solvers. The original Z5 theorem archive also reopens through the actual
+partition reader with construction, subprocesses and fresh verification
+forbidden. Its 83 artifacts, full partition/scope and all 84 files
+/2,645,833 bytes survive three fresh and three idempotent publications;
+missing, changed and late-changed published members are still refused. The
+entire publication/collision projection matches the earlier qualified output.
+All 84 original files remain unchanged.
+
+Original cohort reads pass in **24.05 seconds**, peak RSS **171,982,848 bytes**;
+the complete theorem publication/collision comparison passes in **2.79 seconds**,
+peak RSS **103,333,888 bytes**. Combined G0/G1 passes in **417.03 seconds**,
+peak RSS **2,755,592,192 bytes**; all three runs report zero swaps.
+The log ends in `RETIRED_SOURCE_DECLARATIONS_ALL_PASS`. The deleted source
+paths match the frozen candidate. Compute exited normally and the sole passive
+watcher is closed. The exact deleted declarations remain recoverable from
+`6bce9e11` and their producing history; no completed database was removed.
+
+This is a bounded non-executable repository cleanup, not a new scientific capability or a
+reduction in the **546 executable files /253,037 lines** census. The whole
+P1-R ceiling remains unmet. Do not mistake declaration removal for retiring
+the remaining generic execution/retention responsibilities, mathematical
+verification or required historical readers.

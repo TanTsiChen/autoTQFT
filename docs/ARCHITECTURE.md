@@ -888,6 +888,12 @@ Independent mathematics and required adverse controls remain.
 Original databases, completed scientific bytes, dated reports, ADRs and ledger
 events keep their evidence boundaries. Producing commits can preserve obsolete
 historical execution when no supported current consumer needs that code.
+The already-retired Atlas component/runtime framework's numbered and
+current-labelled source declarations and paired schemas are removed as well.
+These were source-bound proposal configurations, not current APIs or completed
+databases; their original contents remain in Git. This does not remove recorded
+evidence embedded in a completed archive, mathematical kernels, independent
+checks or the maintained identity-domain and closed-artifact owners.
 Completed-result readers check recorded inputs and evidence, not equality with
 today's implementation; non-self-contained historical pair claims still require
 their full exact replay. Hashes do not replace mathematical checking.

@@ -88,6 +88,11 @@ The [complete consumer report](docs/reports/bounded-structural-selection-2026-09
 records the scope, original-byte controls and pending receiving-owner acceptance.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
+The 89 obsolete Atlas component/runtime source declarations and paired schemas
+are retired after consumer review, complete original-result/theorem-archive
+reads and G0/G1. Their 5,632,792 bytes remain recoverable from Git. This removes
+non-executable clutter only; the executable census above is unchanged. See the
+[declaration review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retired-atlas-source-declarations--2026-09-17).
 All 32 open ledger tasks remain visible.
 
 ### Executable scientific chain and language boundary

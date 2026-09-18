@@ -28,7 +28,6 @@ import category_l0_canon as L0_CANON
 import db_schema as DBS
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 from autotqft.completion import scalar as PROPOSAL_ADAPTER
@@ -577,7 +576,7 @@ class BoundedCohortRunner:
     def _session_binding(self, proposer):
         try:
             return REFERENCE.build(
-                proposer.session_id, PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA,
+                proposer.session_id, PROPOSAL_ADAPTER.SNAPSHOT_SCHEMA,
                 proposer.snapshot_manifest_raw)
         except (AttributeError, KeyError, TypeError, ValueError) as exc:
             raise BoundedCohortRejected(
@@ -1427,7 +1426,7 @@ class BoundedCohortRunner:
             try:
                 session.close()
             except (LOCAL_CAMPAIGN.LocalVerificationCampaignUnavailable,
-                    PROPOSER_CAMPAIGN.CausalProposalCampaignUnavailable,
+                    PROPOSAL_ADAPTER.CausalProposalCampaignUnavailable,
                     OSError) as exc:
                 if first_error is None:
                     first_error = exc
@@ -1446,7 +1445,7 @@ class BoundedCohortRunner:
         verifier = None
         try:
             cohort_digest = _sha256(_canonical_bytes(cohort))[:24]
-            proposer = PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
+            proposer = PROPOSAL_ADAPTER.CausalProposalCampaignSession(
                 session_nonce=("bounded-rank2-pilot-" if self.rank == 2 else
                     f"bounded-rank{self.rank}-runner-") + cohort_digest,
                 environment=clean_environment)
@@ -1459,13 +1458,13 @@ class BoundedCohortRunner:
                 verifier=verifier)
             topology = self._topology_observation(
                 proposer.telemetry, verifier.telemetry, ring_runs)
-        except (PROPOSER_CAMPAIGN.CausalProposalCampaignUnavailable,
+        except (PROPOSAL_ADAPTER.CausalProposalCampaignUnavailable,
                 LOCAL_CAMPAIGN.LocalVerificationCampaignUnavailable,
                 OSError) as exc:
             raise BoundedCohortUnavailable(
                 f"rank-{self.rank} persistent campaign is unavailable") from exc
         except (ATTEMPT.CausalCategoryAttemptRejected,
-                PROPOSER_CAMPAIGN.CausalProposalCampaignRejected,
+                PROPOSAL_ADAPTER.CausalProposalCampaignRejected,
                 LOCAL_CAMPAIGN.LocalVerificationCampaignRejected) as exc:
             raise BoundedCohortRejected(
                 f"rank-{self.rank} exact proposal/archive pipeline rejected") from exc

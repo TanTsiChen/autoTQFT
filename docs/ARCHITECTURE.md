@@ -750,7 +750,12 @@ confirms every physical byte; subsequent reads check the full joins afresh.
 
 The claim-scoped generic completion boundary is `completion.scalar`: exact
 N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty
-and full-domain requests. The mixed flat proposal adapter is retired.
+and full-domain requests. It owns both one-shot and persistent execution;
+the mixed flat proposal adapter and separate persistent campaign owner are
+retired, without compatibility facades. Native progress interpretation belongs
+to `backends.singular_progress`, also used by the passive display tools.
+Persistent source snapshots use the current component inventory when produced;
+recorded snapshots are read by their own components, not today's source paths.
 One-object proposal verification belongs to `verification.local_batch`;
 covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
 sharing the existing staged Julia input boundary but retaining their separate
@@ -1186,7 +1191,9 @@ events is not claimed to expose its internal completion percentage.
 Python owns process lifetime, one bounded response reader and optional exit
 diagnostics beside raw stderr. Observation failure cannot fabricate a response,
 mask a process failure or mint a negative result. There is no diagnostic
-authority envelope or generic durable supervisor.
+authority envelope or generic durable supervisor. Optional native-tail parsing
+and typed observation construction share this failure boundary: either may
+fail without losing the raw progress tail or aborting the scientific request.
 
 Resume reuses only a whole independently validated/reopened unit under identical
 scientific inputs, source/runtime/rules and denominator. Partial Singular bases,

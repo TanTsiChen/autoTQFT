@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import json
 
-import singular_native_protocol_telemetry as TELEMETRY
+from autotqft.backends import singular_progress as TELEMETRY
 
 
 def _message(
@@ -252,7 +252,7 @@ def main() -> int:
     _reject(TELEMETRY.summarize_events, events, window_seconds=True)
 
     print(
-        "singular_native_protocol_telemetry_test=PASS typed=true legacy=true "
+        "singular_progress_test=PASS typed=true legacy=true "
         "expanding=true draining=true completion_fraction=null eta=null "
         "winner=null authority=false")
     return 0

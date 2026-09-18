@@ -36,7 +36,6 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
-import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification import scalar_coverage as COVERAGE_OWNER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
@@ -245,7 +244,7 @@ def validate_intent(document):
     if persistent:
         session_binding = body["producer_session_binding"]
         if (
-                session_binding["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA or
+                session_binding["artifact_schema"] != ADAPTER.SNAPSHOT_SCHEMA or
                 body["mode"] not in {"fusion", "braiding"} or
                 body["command_profile"] != "persistent-julia-category-campaign@v1" or
                 body["invocation_topology_profile"] != "persistent-worker-request@v1" or
@@ -539,8 +538,8 @@ def _intent_registry():
         TERMINAL_SCHEMA: loads_terminal,
         BATCH_ARCHIVE.SELECTION_SCHEMA:
             BATCH_ARCHIVE.loads_selection_qualification,
-        PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
-            PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
+        ADAPTER.SNAPSHOT_SCHEMA:
+            ADAPTER.loads_snapshot_manifest,
     }
     json_schemas = tuple(loaders)
     profiles = [
@@ -719,7 +718,7 @@ def _build_intent(
         process_failure_model = "one-supervised-local-subprocess-candidate"
     else:
         if (
-                type(proposal_session) is not PROPOSAL_CAMPAIGN.CausalProposalCampaignSession or
+                type(proposal_session) is not ADAPTER.CausalProposalCampaignSession or
                 prepared["mode"] not in {"fusion", "braiding"} or
                 proposal_session.next_request_ordinal != invocation_ordinal):
             raise CausalCategoryAttemptRejected(
@@ -1698,7 +1697,7 @@ def _supervise_prepared(
                 prepared["mode"], prepared["driver_input_raw"],
                 prepared["environment"], launch_observer=launch_observer)
             witness_bytes = None
-    except PROPOSAL_CAMPAIGN.CausalProposalCampaignUnavailable as exc:
+    except ADAPTER.CausalProposalCampaignUnavailable as exc:
         failure = CausalCategoryAttemptNonterminal(
             "producer process did not yield a completed normal-return batch",
             intent["attempt_id"], intent_manifest_id)
@@ -1765,7 +1764,7 @@ def supervise_scalar_fusion(
     if (
             proposal_session is not None and
             type(proposal_session) is not
-                PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
+                ADAPTER.CausalProposalCampaignSession):
         raise CausalCategoryAttemptRejected(
             "ordinary scalar F requires the ordinary persistent session")
     prepared = ADAPTER.prepare_scalar_fusion(
@@ -1787,7 +1786,7 @@ def supervise_scalar_braiding(
     if (
             proposal_session is not None and
             type(proposal_session) is not
-                PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
+                ADAPTER.CausalProposalCampaignSession):
         raise CausalCategoryAttemptRejected(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
@@ -1833,7 +1832,7 @@ def find_braided_positive(
     environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     result = {"fusion_attempt": None, "fusion_verifications": (),
               "braiding_attempts": [], "selected": None}
-    with PROPOSAL_CAMPAIGN.CausalProposalCampaignSession(
+    with ADAPTER.CausalProposalCampaignSession(
             session_nonce=attempt_nonce, environment=environment) as proposer:
         fusion = supervise_scalar_fusion(
             n_reference, n_raw, base_directory=base,

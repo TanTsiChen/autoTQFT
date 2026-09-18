@@ -18,7 +18,7 @@ from autotqft.verification import local_batch as VERIFIER, closed_object as OBJE
 from autotqft.completion import quantum_group as A1
 import causal_discovery_positive_test as FIXTURE
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_causal_proposal_campaign as PROPOSER
+from autotqft.completion import scalar as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 from autotqft.evidence import reference as REFERENCE
 

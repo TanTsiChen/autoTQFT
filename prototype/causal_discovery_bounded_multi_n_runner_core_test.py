@@ -652,7 +652,7 @@ def _check_runner(rank):
                 for outcome in _FUSION_OUTCOMES[ring_id]]
     session_binding = _reference(
         "synthetic-persistent-proposer-session" if rank == 2 else f"synthetic-rank{rank}-session",
-        CORE.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA)
+        CORE.PROPOSAL_ADAPTER.SNAPSHOT_SCHEMA)
     validity = RUNNER._validity_document(
         cohort, session_binding, ring_runs, live_survivors, topology)
     RUNNER._schema_validator().validate(validity)

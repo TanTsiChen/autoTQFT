@@ -11,7 +11,6 @@ import time
 from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER
 from autotqft.completion import scalar as ADAPTER
 
 
@@ -27,11 +26,11 @@ def _remint_snapshot(document):
     """Rebind deliberately changed synthetic metadata, never an archived DB."""
     rows = [[r["logical_name"], r["byte_count"], r["sha256"]]
             for r in document["components"]]
-    digest = CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+    digest = ADAPTER._sha256(CI.canonical_bytes([
         "autotqft-persistent-proposer-snapshot@v1", rows]))
     document["implementation_snapshot_sha256"] = digest
     document["session_id"] = "causal-proposal-campaign-session-sha256-" + (
-        CAMPAIGN_PROPOSER._sha256(CI.canonical_bytes([
+        ADAPTER._sha256(CI.canonical_bytes([
             "autotqft-causal-proposal-campaign-session@v1",
             document["session_profile"], document["session_nonce"], digest])))
     return document
@@ -74,7 +73,7 @@ Base.Libc.flush_cstdio()
 
         def request(identity, mode=None, name=None):
             return CI.canonical_bytes({
-                "schema": CAMPAIGN_PROPOSER.COMMAND_SCHEMA,
+                "schema": ADAPTER.COMMAND_SCHEMA,
                 "command": "close" if name is None else "propose",
                 "request_id": identity, "mode": mode,
                 "input_path": None if name is None else str(root / name),
@@ -130,7 +129,7 @@ Base.Libc.flush_cstdio()
 def _native_stdout_controls(environment, *, driver=None):
     """Inject buffered C output through the unchanged production entrypoints."""
     if driver is None:
-        driver = Path(__file__).parent / "jl/scientific_scalar_category_proposal_driver.jl"
+        driver = Path(ADAPTER.CATEGORY_DRIVER)
     probe_source = '''include(popfirst!(ARGS))
 function proposal_request(mode, input_path, output_directory=nothing)
     request = JSON.parsefile(input_path)
@@ -188,7 +187,7 @@ main()
                     assert result["complete_presentations"] == []
 
         def command(case, ordinal):
-            return json.dumps({"schema": CAMPAIGN_PROPOSER.COMMAND_SCHEMA,
+            return json.dumps({"schema": ADAPTER.COMMAND_SCHEMA,
                 "command": "propose" if case else "close", "request_id": "request-%d" % ordinal,
                 "mode": "fusion" if case else None,
                 "input_path": str(inputs[case]) if case else None,
@@ -222,7 +221,7 @@ def main():
             os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(
-            "solver_verifier_causal_proposal_campaign_test: runtime "
+            "scalar_completion_test: runtime "
             "unavailable; no scientific verdict")
         return
 
@@ -248,60 +247,60 @@ def main():
     _native_stdio_controls(n_raw, parent_raw, one_shot_f, one_shot_r, scientific_environment)
 
     launches = []
-    original_launch = CAMPAIGN_PROPOSER._launch_worker
+    original_launch = ADAPTER._launch_worker
 
     def observed_launch(arguments, *, environment):
         launches.append(tuple(arguments))
         return original_launch(arguments, environment=environment)
 
-    CAMPAIGN_PROPOSER._launch_worker = observed_launch
+    ADAPTER._launch_worker = observed_launch
     persistent_started = time.perf_counter_ns()
     session = None
     dispatches = []
     try:
-        session = CAMPAIGN_PROPOSER.CausalProposalCampaignSession(
+        session = ADAPTER.CausalProposalCampaignSession(
             session_nonce="focused-vec-z2-f-to-r",
             environment=hostile)
         assert not (
             VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
-        assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(
+        assert ADAPTER.loads_snapshot_manifest(
             session.snapshot_manifest_raw) == session.snapshot_manifest
         assert session.snapshot_manifest["session_id"] == session.session_id
         component_names = [
             row["logical_name"]
             for row in session.snapshot_manifest["components"]]
         assert component_names == list(
-            CAMPAIGN_PROPOSER._SESSION_COMPONENT_FILES)
+            ADAPTER._SESSION_COMPONENT_FILES)
         assert all(
             name in component_names for name in
-            CAMPAIGN_PROPOSER._CONTROLLER_SNAPSHOT_FILES)
+            ADAPTER._CONTROLLER_SNAPSHOT_FILES)
         historical = copy.deepcopy(session.snapshot_manifest)
         historical["components"][2]["logical_name"] = (
             "prototype/retired_proposal_owner.py")
         _remint_snapshot(historical)
         historical_raw = CI.canonical_bytes(historical)
-        assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(historical_raw) == historical
+        assert ADAPTER.loads_snapshot_manifest(historical_raw) == historical
         for changed in (historical, _remint_snapshot(dict(
                 copy.deepcopy(historical), components=historical["components"][:-1]))):
-            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
-                changed, expected_components=CAMPAIGN_PROPOSER._SESSION_COMPONENT_FILES),
-                CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+            _must_fail(lambda: ADAPTER.validate_snapshot_manifest(
+                changed, expected_components=ADAPTER._SESSION_COMPONENT_FILES),
+                ADAPTER.CausalProposalCampaignRejected)
         for name in ("", ".", "../outside.py", "/absolute.py", "a//b.py", "a\\b.py"):
             changed = copy.deepcopy(historical)
             changed["components"][0]["logical_name"] = name
-            _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
-                _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+            _must_fail(lambda: ADAPTER.validate_snapshot_manifest(
+                _remint_snapshot(changed)), ADAPTER.CausalProposalCampaignRejected)
         changed = copy.deepcopy(historical)
         changed["components"].append(copy.deepcopy(changed["components"][0]))
-        _must_fail(lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
-            _remint_snapshot(changed)), CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+        _must_fail(lambda: ADAPTER.validate_snapshot_manifest(
+            _remint_snapshot(changed)), ADAPTER.CausalProposalCampaignRejected)
         assert CI.canonical_bytes(historical) == historical_raw
         changed_snapshot = copy.deepcopy(session.snapshot_manifest)
         changed_snapshot["components"][0]["sha256"] = "0" * 64
         _must_fail(
-            lambda: CAMPAIGN_PROPOSER.validate_snapshot_manifest(
+            lambda: ADAPTER.validate_snapshot_manifest(
                 changed_snapshot),
-            CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+            ADAPTER.CausalProposalCampaignRejected)
         persistent_f = session.execute(
             "fusion", n_raw,
             dispatch_observer=lambda: dispatches.append("fusion"))
@@ -338,14 +337,9 @@ def main():
         assert telemetry["temporary_input_file_write_count"] == 3
         assert telemetry["temporary_output_file_read_count"] == 3
         assert telemetry["explicit_fsync_count"] == 0
-        assert session.scientific_authority is False
-        assert session.coverage_authority is False
-        assert session.identity_authority is False
-        assert session.writer_authority is False
-        assert session.product_authority is False
         _must_fail(
             lambda: session.execute("fusion_atlas", n_raw),
-            CAMPAIGN_PROPOSER.CausalProposalCampaignRejected)
+            ADAPTER.CausalProposalCampaignRejected)
 
         # An unexpected worker death is operational and poisons the session;
         # it is never converted into an empty proposal or scientific result.
@@ -353,18 +347,18 @@ def main():
         session._process.wait()
         _must_fail(
             lambda: session.execute("fusion", n_raw),
-            CAMPAIGN_PROPOSER.CausalProposalCampaignUnavailable)
+            ADAPTER.CausalProposalCampaignUnavailable)
         assert session.telemetry["worker_poison_count"] == 1
         _must_fail(
             lambda: session.execute("fusion", n_raw),
-            CAMPAIGN_PROPOSER.CausalProposalCampaignUnavailable)
+            ADAPTER.CausalProposalCampaignUnavailable)
     finally:
-        CAMPAIGN_PROPOSER._launch_worker = original_launch
+        ADAPTER._launch_worker = original_launch
         if session is not None:
             session.close()
 
     print(
-        "solver_verifier_causal_proposal_campaign_test: exact one-shot/"
+        "scalar_completion_test: exact one-shot/"
         "persistent F/R outputs agree; one persistent untrusted worker served "
         "two complete solver requests, external sources stayed scrubbed, and "
         "worker failure remained operational; observed one_shot_ns=%d "

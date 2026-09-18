@@ -3449,3 +3449,84 @@ not another source-string gate, formatting pass or isolated micro-helper. Old
 operational protocols and every historical test are not automatically retained;
 original completed-data readers, distinct mathematical predicates, independent
 checks and whole-unit recovery remain explicit acceptance obligations.
+
+## One scalar completion worker owner — 2026-09-17
+
+The flat persistent proposer is retired into the existing
+`completion.scalar` owner alongside one-shot preparation and complete-return
+assembly. No compatibility facade or new execution protocol is introduced.
+Native progress interpretation moves verbatim to `backends.singular_progress`;
+the passive watcher and analyzer use it directly. New source snapshots name
+the current files, while completed snapshots retain their recorded component
+names and bytes. This does not extend resume policy to completed databases.
+
+Static comparison preserves all persistent worker lifecycle/request methods
+apart from optional event assembly and five unused always-false object
+properties. Wire authority fields and their validation remain unchanged.
+Native Julia/Singular mathematics is unchanged. A real baseline defect is
+reproduced: optional native-tail parsing could raise before the existing
+observation failure boundary and abort the request. Parsing now occurs once
+inside that boundary; failure retains raw counters, tail and enclosing stage
+without fabricating a typed observation or interrupting the request. Duplicate
+validation of already checked optional events is removed within the same owner.
+
+`WORK/theory-scalar-worker-owner-P0nS6Rlf` retains the original failure and
+qualification logs. Frozen production `32921eff5` passes actual one-shot versus
+persistent native F/R, progress/exit failures, all three cohort contracts and
+whole-ring recovery. The subsequent attempt test found five stale references
+to the retired module alias. Final candidate `a4ebae8d` corrects only that test;
+production bytes are unchanged. Complete optional progress comparison preserves
+all **72 outputs /61,789 bytes**, with the old parser failure separately
+reproduced and the repaired raw view retained.
+
+The complete qualification passes:
+
+| Obligation | Elapsed seconds |
+| --- | ---: |
+| All three bounded cohort contracts | 12.44 |
+| Whole-ring recovery and operational/empty controls | 2.38 |
+| Actual one-shot/persistent native outputs, stdio and failure behavior | 116.13 |
+| Persistent causal F/R and optional observation/exit failures | 42.74 |
+| Complete causal F/R and first-positive consumers | 63.01 |
+| Complete survivor math, transport, archive and original reads | 91.11 |
+| Sixteen complete ordinary returns, 24,891 bytes | 69.27 |
+| Three full atlas returns and two quotients, 6,596 bytes | 148.74 |
+| Two full coverage quotients, 611 bytes | 50.98 |
+| Seven find-one/global-F-empty returns, 11,296 bytes | 87.89 |
+| Original bounded and R4 reads, with new solves forbidden | 25.63 |
+| Combined G0/G1 | 327.61 |
+
+All **26 complete returns and four quotient outputs /43,394 bytes** match
+the established baseline. This is complete contract-output comparison, not
+a new category census or automatic acceptance of an emptiness claim.
+All sixteen original scientific projections /1,827,168 bytes match; 266
+low-rank and 15,974 R4 files remain unchanged. The original ten-ring join
+retains 71 complete N/F, 119 N/F/R, 31 F classes, 38 F parents, 20 positive
+and 18 empty R domains, and 55 joint F/R classes.
+
+The original-read process peaks at 175,439,872 bytes; G0/G1 at 2,794,127,360
+bytes. Every measured process reports zero swaps. The existing warm-worker
+comparison observes 28.30 seconds for the two one-shot requests and 17.13
+seconds in one persistent worker; this preserves that mechanism and is not
+evidence that moving its owner speeds up algebra. The optional parser is
+scanned once instead of twice; no whole-solver speedup is claimed.
+
+Both `COMPLETE_SCALAR_OWNER_ALL_PASS` and the subsequent
+`COMPLETE_GLOBAL_EMPTY_IDENTICAL` are present. Source matches the final frozen
+candidate; computation has ended and its sole passive watcher is closed.
+The executable census is **548 /254,067**: live 173 /69,121, claim-scoped
+374 /184,829, historical 1 /117. Net removal is **one file /69 lines**, not a
+material whole-repository contraction; the backend reclassification is not
+counted as a scientific addition or removal. No model call, R4 restart,
+completed-DB rewrite, remote publication or receiving-owner acceptance occurs.
+
+Self-review keeps the remaining whole attempt/batch/cohort responsibility as
+the next contraction target. Distinct predicates, independent mathematics and
+real historical readers cannot be discarded by import reachability; obsolete
+operational protocols and duplicate qualification are not preserved merely
+because they once had tests. The 300-file /120,000-line goal remains far unmet.
+This unit's task is corrected to `T-SV-EXEC`: earlier notes under `T-SPINE`
+were development context, not progress of its separate DB-entry coverage task.
+All 33 open tasks remain open. Current status prose is shortened by linking
+historical units rather than repeating them; that is documentation cleanup,
+not executable-source contraction.

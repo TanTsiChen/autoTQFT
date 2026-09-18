@@ -155,7 +155,7 @@ class _FakeAdapter:
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
         session = REFERENCE.build(
             "synthetic-session-" + ring_id,
-            COHORT.PROPOSER_CAMPAIGN.SNAPSHOT_SCHEMA, session_raw)
+            COHORT.PROPOSAL_ADAPTER.SNAPSHOT_SCHEMA, session_raw)
         ring_run = {
             "cohort_ordinal": ring["cohort_ordinal"],
             "ring_id": ring_id,

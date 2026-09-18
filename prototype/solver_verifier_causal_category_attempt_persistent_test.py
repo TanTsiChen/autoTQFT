@@ -14,7 +14,7 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_category_attempt_test as FIXTURE
-import solver_verifier_causal_proposal_campaign as PROPOSER
+from autotqft.completion import scalar as PROPOSER
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as VERIFIER
 
@@ -195,7 +195,6 @@ def _cheap_progress_controls():
     structured = PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX + CI.canonical_json(stage)
     human = "pentagon: exact GB basis_start iteration=2 selected=16"
     original_interval = PROPOSER._progress_silence_interval_ns
-    original_builder = PROPOSER.SINGULAR_TELEMETRY.build_observation
     PROPOSER._progress_silence_interval_ns = lambda _elapsed: 5_000_000
     try:
         events = []
@@ -230,20 +229,20 @@ def _cheap_progress_controls():
             assert session._telemetry[
                 "worker_progress_observer_failure_count"] == 1
 
-        def broken_builder(**_fields):
-            raise ValueError("focused typed-observation failure")
-        PROPOSER.SINGULAR_TELEMETRY.build_observation = broken_builder
-        events = []
-        with _progress_worker([(0, "ss-.h"), (0.04, "")]) as session:
-            _read_progress(session, events.append)
-        native = [event for event in events if
-                  event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
-        assert native and all("singular_native_observation" not in event
-                              for event in native)
-        assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+        for component in ("build_observation", "scan_native_tail"):
+            events = []
+            with patch.object(PROPOSER.SINGULAR_TELEMETRY, component,
+                              side_effect=ValueError("focused optional-display failure")), \
+                    _progress_worker([(0, "ss-.h"), (0.04, "")]) as session:
+                _read_progress(session, events.append)
+            native = [event for event in events if
+                      event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
+            assert native and all("singular_native_observation" not in event
+                                  for event in native)
+            assert all("raw protocol tail: ss-.h" in event["message"] for event in native)
+            assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
     finally:
         PROPOSER._progress_silence_interval_ns = original_interval
-        PROPOSER.SINGULAR_TELEMETRY.build_observation = original_builder
 
     float_stage = dict(stage, details=dict(stage["details"], seconds=12.085))
     malformed = (PROPOSER.SINGULAR_TELEMETRY.STAGE_PREFIX +

@@ -31,7 +31,7 @@ _PROTOTYPE = os.path.join(os.path.dirname(_HERE), "prototype")
 if _PROTOTYPE not in sys.path:
     sys.path.insert(0, _PROTOTYPE)
 
-import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
+from autotqft.backends import singular_progress as SINGULAR_TELEMETRY
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "

@@ -38,81 +38,47 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-After this incoming integration, the complete-consumer-qualified source has
-**549 executable files /254,136 lines**: 172 live-core /68,353,
-376 claim-scoped /185,666 and one historical /117. The incoming functionality
-adds three executable files and 1,264 lines; this is not P1-R contraction.
-The public category inventory now derives its summary from the complete
-checked export instead of reopening the same proof twice. Eight original
-results retain identical full inspection/task outputs. The measured D(S3)
-inspection improves from 6.65 to 3.97 seconds; inspection plus task preparation
-from 12.97 to 10.92 seconds. This is consumer cost, not solver speedup.
-Full consumer controls and G0/G1 pass; the regression adds 23 net lines,
-not physical contraction. See the [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-read-per-public-inspection--2026-09-17).
-The complete request/bundle/receipt qualification now shares its repeated
-fixture setup: 1,012 lines become 793, with all 309 real interface calls and
-116 named refusals preserved. Affected coverage/empty-domain consumers and
-G0/G1 pass; production mathematics is unchanged. See the
-[comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-request-and-receipt-qualification--2026-09-17).
-Direct R verification now binds the original request's exact F occurrence and
-positive receipt; an equal N/F presentation under a different receipt cannot
-replace it. Causal R/C8 and survivor identity share that parent check.
-Complete return comparisons, both R quantifiers, adverse parent substitutions,
-one-shot/persistent execution, original low-rank/R4 reads and G0/G1 pass.
-The repair adds 31 net executable lines, not a contraction or new mathematical
-scope; see the [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-request-parent-binding--2026-09-17).
-The mixed scalar proposal adapter is retired: complete returns, local
-verification and covered-family quotient proposals use their corresponding
-stage owners. All four full native comparisons /43,394 bytes, original
-low-rank/R4 reads, persistent execution, recovery and G0/G1 pass. This is
-63 net executable lines removed, no net file; see the
-[qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#scalar-completion-verification-and-quotient-owners--2026-09-17).
-The obsolete source-string matrix test and duplicate launcher are retired;
-actual native C7, parent-receipt and complete matrix mathematics remain and
-pass. This removes one file and 192 executable lines. DSH now records the
-observed main/branch/detached checkout instead of unconditionally claiming
-main; detached does not imply a frozen snapshot, and old manifests stay
-unchanged. See the [qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-matrix-source-string-gate--2026-09-17).
-The complete scalar F/R coverage-to-quotient qualification now has one test
-owner instead of two duplicate entrypoints: 742 lines become 302, with all
-10 complete captured outputs and 30 named refusal checks preserved. Production
-and independent mathematics are unchanged; see the
-[consumer contraction](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-coverage-qualification-consumer--2026-09-17).
-Operation-local reuse of equal exact Laurent monomials preserves every support,
-automorphism and character. In the matched normalized D(S3) consumer, complete
-SP2 including checking improves from 20.142 to 17.207 seconds, and search to
-retention from 27.726 to 25.422 seconds. Full downstream elapsed time is
-effectively unchanged. Full scalar/native controls and G0/G1 pass; see the
-[complete-path comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#operation-local-exact-laurent-reuse--2026-09-17).
-Complete normalized D(S3) now uses selected exact Q(zeta_24) arithmetic:
-the full public proposal-to-lattice-read comparison improves from 100.281
-to 67.252 seconds with identical mathematical outputs. Native differentials,
-independent C6, original reads and G0/G1 pass. This adds 61 executable lines,
-not a P1-R contraction or a new-category result; see the
-[bounded-field qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-normalized-double-bounded-field-arithmetic--2026-09-17).
-The obsolete expanded SAT encoding is retired in Python and Julia; the
-retained shared-circuit certificate and independent proof checks preserve
-all 115 released ring inputs, every minimizer and original proof bytes.
-The same unit repairs a stale normalized-Spine adapter by sharing the exact
-context owner, with full LRAT and F/R identity controls. This removes 556
-net executable lines, not files or scientific capabilities; see the
-[complete comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-expanded-canonical-sat-and-share-the-complete-context--2026-09-17).
-N/F/R share their existing exact-byte artifact owner; the standalone N
-implementation and test predecessor are retired without merging their
-different mathematical predicates or independent checks. All 6,561 small
-rank-two N inputs, complete F/R outputs, real archive-to-SP2 consumers and
-original DB reads are preserved. This is a small ownership cut, not a
-measured speedup or material whole-repository closure.
-The legacy hexagon/round-trip fixture producers are retired; their complete
-outputs and unique negative controls remain qualified through maintained
-owners. Direct tensor-closed product selection now passes the complete public
-search/identity/retention and actual lattice-read path. Its rank-eight
-D(S3)-Semion grading-graph child has complete 116 N /2,623 F /101 R; this
-does not verify the rank-sixteen ambient product. The same-unit exact
-quartic formula reduces the full independent replay from 649.744 to 2.797
-seconds with identical scientific outputs, not an ordinary-search speedup.
-The [complete consumer report](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17)
-records the scope, original-byte controls and pending receiving-owner acceptance.
+The current source has **548 executable files /254,067 lines**:
+173 live-core /69,121, 374 claim-scoped /184,829 and one historical /117.
+The current scalar-worker unit removes one file and 69 executable lines;
+complete affected consumers and G0/G1 pass. Its backend move is a reclassification,
+not a new scientific capability. The incoming integration previously added
+three files /1,264 lines, and the public-read correction added 23 lines;
+those additions are not counted as contraction.
+
+Generic scalar completion now owns both one-shot and persistent execution,
+without the separate flat campaign implementation. Optional Singular progress
+interpretation belongs to the backend owner; parser failure retains raw
+progress without aborting a request. Recorded snapshots use their original
+component inventory, not today's paths. The [worker qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-scalar-completion-worker-owner--2026-09-17)
+records the real defect, retained mathematical scope and current test state.
+
+Complete returns, local verification and covered-family quotients have their
+corresponding stage owners. The dependent-R check binds the original request's
+exact F occurrence and positive receipt; an equal N/F under another receipt is
+not a substitute. Complete request/receipt and coverage qualification share
+their setup without removing distinct predicates, adverse controls or
+independent mathematics. Original result reads do not acquire current-code
+locks. Earlier source and qualification cuts are recorded in the
+[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+
+The public inventory derives its row from the complete checked category export,
+avoiding a second proof read. Eight original results retain identical complete
+inspection/task outputs. Measured D(S3) inspection improves 6.65 -> 3.97 seconds;
+inspection plus task preparation improves 12.97 -> 10.92 seconds. This is
+consumer cost, not solver speedup; [complete comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-read-per-public-inspection--2026-09-17).
+
+Qualified mathematical changes include exact Q(zeta_24) arithmetic for normalized
+D(S3), reducing its complete public path from 100.281 to 67.252 seconds, and
+operation-local Laurent reuse, reducing the compared SP2 kernel from 20.142 to
+17.207 seconds without a material whole-consumer speedup. Native differentials,
+independent checks and original bytes remain qualified at their recorded sources.
+The [direct tensor-closed product consumer](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17)
+returns the complete rank-eight D(S3)-Semion grading-graph child
+(116 N /2,623 F /101 R), not the rank-sixteen ambient product. Its exact quartic
+formula reduces complete independent replay from 649.744 to 2.797 seconds;
+this is not an ordinary-search speedup or receiving-owner acceptance.
+
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Lifecycle labels,
 file moves, shorter documents and passed gates do not satisfy them.
 The 89 obsolete Atlas component/runtime source declarations and paired schemas

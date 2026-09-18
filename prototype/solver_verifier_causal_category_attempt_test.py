@@ -234,7 +234,7 @@ def check_braided_search():
         fusion = SimpleNamespace(verify_many=Mock(return_value=(negative, *parents)))
         children = [SimpleNamespace(verify_many=Mock(return_value=rows))
                     for rows in ((negative,), (negative, positive, negative))]
-        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, 'CausalProposalCampaignSession') as proposer, \
+        with patch.object(ATTEMPT.ADAPTER, 'CausalProposalCampaignSession') as proposer, \
                 patch.object(ATTEMPT.LOCAL_CAMPAIGN, 'LocalVerificationCampaignSession') as verifier, \
                 patch.object(ATTEMPT, 'supervise_scalar_fusion', return_value=fusion) as f, \
                 patch.object(ATTEMPT, 'supervise_scalar_braiding', side_effect=children) as r:
@@ -265,12 +265,12 @@ def check_braided_search():
         if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):
             return
         launches = []
-        original = ATTEMPT.PROPOSAL_CAMPAIGN._launch_worker
+        original = ATTEMPT.ADAPTER._launch_worker
         def launch(*args, **kwargs):
             assert not forbidden.intersection(kwargs['environment'])
             launches.append(True)
             return original(*args, **kwargs)
-        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN, '_launch_worker', side_effect=launch), \
+        with patch.object(ATTEMPT.ADAPTER, '_launch_worker', side_effect=launch), \
                 patch.object(ATTEMPT.LOCAL_CAMPAIGN, '_launch_worker',
                              side_effect=AssertionError('selected Python search started a verifier worker')), \
                 patch.object(ATTEMPT.LOCAL_BATCH, '_launch_kernel_process',
@@ -309,7 +309,7 @@ def check_braided_search():
                        'altered archived membership')
         reject(lambda: search('real'), 'reuse of completed search output')
 
-        execute = ATTEMPT.PROPOSAL_CAMPAIGN.CausalProposalCampaignSession.execute
+        execute = ATTEMPT.ADAPTER.CausalProposalCampaignSession.execute
         def interrupt(self, mode, raw, *, dispatch_observer=None, progress_observer=None):
             if mode == 'fusion':
                 return execute(self, mode, raw, dispatch_observer=dispatch_observer,
@@ -317,7 +317,7 @@ def check_braided_search():
             self._request_ordinal += 1
             dispatch_observer()
             self._poison('synthetic dependent R interruption after intent')
-        with patch.object(ATTEMPT.PROPOSAL_CAMPAIGN.CausalProposalCampaignSession, 'execute', interrupt):
+        with patch.object(ATTEMPT.ADAPTER.CausalProposalCampaignSession, 'execute', interrupt):
             try:
                 search('interrupted')
             except ATTEMPT.CausalCategoryAttemptNonterminal as exc:

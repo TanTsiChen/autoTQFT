@@ -850,7 +850,7 @@ class _ProductionAdapter:
         digest = campaign["campaign_id"].rsplit("-", 1)[-1][:16]
         proposer = None
         try:
-            proposer = COHORT.PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
+            proposer = COHORT.PROPOSAL_ADAPTER.CausalProposalCampaignSession(
                 session_nonce=(
                     "rank4-ring-v2-%s-%s" % (digest, ring["ring_id"].lower())),
                 environment=environment)
@@ -943,9 +943,9 @@ def _runtime_reference(document):
 
 def _production_bindings(
         repo: str, environment: Mapping[str, str], expected_commit: str):
-    proposer = COHORT.PROPOSER_CAMPAIGN
+    proposer = COHORT.PROPOSAL_ADAPTER
     verifier = COHORT.LOCAL_CAMPAIGN
-    _sources, proposer_rows, proposer_digest = proposer._snapshot_sources()
+    _sources, proposer_rows, proposer_digest = proposer.snapshot_proposer_sources()
     (_implementation, _implementation_raw, implementation_reference,
      verifier_components, _verifier_sources) = verifier._implementation_snapshot()
     runtime_contexts = (

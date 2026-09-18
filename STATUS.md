@@ -614,7 +614,7 @@ seven retained roots reopen without processes; 393 original files are unchanged.
 These known-family controls qualify the joined mechanism, not general discovery.
 
 The [2026-09-18 search campaign](docs/reports/tqft-search-method-development-2026-09-18.md)
-ran four accounted `method-development` sessions with `gpt-6-astra` at effort
+ran six accounted `method-development` sessions with `gpt-6-astra` at effort
 `max` toward non-pointed, non-degenerate braided categories of rank 8-16.
 Model-derived methods (quantum Racah recoupling in a square-root-free gauge;
 local-module Z2 zesting of SU(2)_k x C(Z4,q_s); D(S3) and D(D5) from
@@ -630,8 +630,26 @@ satisfies every pentagon equation in the feedback diagnostic but no braiding
 in the proposer's scalar ansatz (inverse hexagon counterexample). No output is
 a novelty claim. The bounded `AUTOTQFT_METHOD_MAX_OUTPUT_BYTES` ceiling
 (default unchanged) was added after rank-11 and rank-16 experiments ended as
-`unsupported_output` on size alone; rank-15 and rank-16 validations were
-still running at the time of writing.
+`unsupported_output` on size alone.
+
+Sessions 03 and 04 have since ended. The campaign's twelve terminal
+validations carry ten distinct SP2 identities; session 04's two rank-8 roots
+are byte-equal to session 02's. Both rank-16 D(D5) candidates verified
+completely and exhausted the 3600 s identity budget, ending `unresolved` at
+stage identity with their verifications retained. The rank-15 candidate never
+returned: its session ended while the verifier was in flight at 36,889,508 of
+94,533,328 pentagon predicates after 14,454 s, so its record is the
+conservative in-flight placeholder. The sizing rule this establishes is in
+[Project continuity](PROJECT_CONTINUITY.md#a-session-wall-clock-is-not-a-verification-wall-clock).
+A post-hoc reading of the cached AnyonWiki ring list shows the whole rank <= 9
+catalogue is multiplicity-free, matching the present scalar verifier family,
+and that 49 of the 85 rings with a blank braided flag at ranks 7-9 have a
+commutative ring and so are not excluded from carrying a braiding. Sessions 05
+and 06 are running against the smallest of those, and against the sign-zested
+D(S3) ring with a general R rather than the refuted zesting ansatz; both also
+require the proposer to invent and submit an original construction principle.
+A blank catalogue field is an absent record, not a theorem and not a novelty
+statement, and no category new to the mathematical literature has been found.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

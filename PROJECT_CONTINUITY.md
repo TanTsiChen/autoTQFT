@@ -344,6 +344,29 @@ A completed compiler or verifier result can be an immutable downstream input.
 A completed database or released artifact is outside attempt-resume policy and
 must never be mutated or invalidated by applying checkpoint rules to it.
 
+### A session wall clock is not a verification wall clock
+
+An agent session and the exact verification it requests have independent
+budgets, and the session's is the shorter one. When a session ends while a
+qualified-verifier call is still in flight, the run surface cannot reach the
+worker over the protocol, assembles the manifest from the on-disk ledger, and
+retains the conservative in-flight placeholder that the validate owner wrote
+before calling: stage `completion`, outcome `unresolved`, zero seconds, no
+`reason`. That is correct -- an interrupted verification is a nonresult, and
+the placeholder must never be upgraded after the fact -- but the elapsed exact
+work is then visible only in the progress log. Read the progress log before
+concluding that such a request did nothing: one 2026-09-18 rank-15 candidate
+had reached 36,889,508 of 94,533,328 pentagon predicates over 14,454 s when
+its session ended.
+
+The scientific consequence is a sizing rule, not a schema change. Estimate the
+verification cost against the session wall clock before proposing a candidate:
+at the current scalar rank scale a rank-11 presentation verifies and takes its
+identity inside a session, while rank 15 and 16 do not. A candidate whose
+verification or identity exceeds the session belongs in a dedicated
+verification run against the retained candidate, with its own budget, not in
+an in-session validate call that can only end as a typed nonresult.
+
 ### Isolate heavy work
 
 Known-long work runs from frozen safe copies with fresh external writable

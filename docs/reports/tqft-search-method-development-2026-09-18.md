@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records four accounted `method-development` sessions launched on
+This report records six accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -90,16 +90,99 @@ the twisted case). The proposer's own algebra shows the two hexagons demand
 t11^2 = -w and t11^2 = w simultaneously for lambda = B, so this scalar
 ansatz admits no braiding; the associative zesting of D(S3) by B is a
 verified fusion-category structure on ring FR^{8,2}_15 in the diagnostic only,
-and no braided evidence is retained. The lambda = 0 inputs reproduce session
-02's untwisted and parity-twisted D(S3) identities exactly; version 3 was
-qualified on those, and two rank-16 D(D5) candidates entered validation. The
-untwisted rank-16 D(D5) verified completely, but its exact identity exhausted
-the declared 3600 s budget and ended as the typed nonresult `unresolved` at
-stage identity (4286.1 s in total); the whole verification is retained under
-its `complete_verification_root`. Its parity-twisted twin was in validation
-at the time of writing, as was session 03's rank-15 candidate (12.7 M of
-94.5 M predicates after 3607 s). Both runs continue in their tmux sessions;
-their manifests are written last and are the only completion evidence.
+and no braided evidence is retained.
+
+Both runs have since ended. Session 04 took 10866.5 s over six slots and one
+method in three versions: two terminal identities (both rank 8, the untwisted
+and the parity-twisted D(S3)), two `verifier_rejection`, and two `unresolved`
+at stage identity. Its two terminal identities are byte-equal to session 02's
+two, so the campaign's four sessions produced twelve terminal validations
+carrying ten distinct SP2 identities. Version 3 was qualified on the lambda = 0
+inputs. The two rank-16 D(D5) candidates both verified completely and both
+exhausted the declared 3600 s identity budget, ending as the typed nonresult
+`unresolved` at stage identity with their whole verifications retained under
+their `complete_verification_root`s.
+
+Session 03 took 17364.2 s over three slots. Its third validation request, the
+rank-15 Zest(SU(2)_14) candidate (8.92 MB parameter payload), is recorded as
+`unresolved` at stage `completion` with zero elapsed seconds and no `reason`
+field. That record is exactly the conservative in-flight placeholder that
+`validate_candidate` checkpoints to disk before calling the evidence owner: the
+call never returned. The progress log shows what it did do -- the qualified
+exact verifier reached 36,889,508 of 94,533,328 pentagon predicates in
+14,454 s of wall clock before the run surface ended the session, could not
+reach the worker over the protocol ("worker request ledger exceeded 30000 ms")
+and assembled the manifest from the on-disk ledger. Nothing about the typed
+outcome is wrong -- an interrupted verification is a nonresult either way --
+but roughly four hours of exact checking is invisible in the per-request
+accounting, and the progress log is its only evidence. The operational
+consequence is recorded in PROJECT_CONTINUITY: at rank >= 15 a single
+verification exceeds a whole session's wall clock, so such a candidate needs a
+dedicated verification run rather than an in-session validate call.
+
+## Where an uncatalogued braided category can actually be looked for
+
+The campaign's first four sessions all proposed by *evaluating a named
+construction*, and every rank <= 9 output landed on a ring the catalogue
+already carries with a modular flag. To choose the next targets a third
+machine-local post-hoc tool reads the cached AnyonWiki ring list directly and
+mines the *open braided cells*: rings whose BFC (braided fusion category) flag
+is blank, meaning the catalogue records no decision either way. For each it
+computes commutativity, the Frobenius-Perron dimensions, the global dimension,
+the group formed by the invertible objects and whether the ring factors as a
+tensor product of smaller rings.
+
+Three readings matter, and all three are readings of a cached external page
+with no authority:
+
+- Every ring page in that list is named `FR_n_1_m_k`, and the `1` is the
+  multiplicity index. The entire rank <= 9 list is multiplicity-free. The
+  present verifier family `untrusted-presented-scalar-braided-presentation@v1`
+  is likewise multiplicity-free, so this campaign cannot reach the corner of
+  the subject the catalogue does not cover; a multiplicity-carrying family
+  would be a separate qualification.
+- Of the 85 open cells at ranks 7-9, 36 have a non-commutative fusion ring and
+  so admit no braiding for a trivial reason. The remaining 49 are the live
+  ones. None of the ten shortlisted by smallest global dimension factors as a
+  tensor product of smaller rings.
+- A blank flag is not a theorem-level negative and is not evidence of novelty
+  in the literature. Several open cells carry construction names of their own
+  (`Adj(SO(13)_2)`, `HI(Z_4)`, `[Z_3 <| Z_6]`), so the object is plainly known
+  even where the cell is blank. Only the unnamed cells are worth stating as
+  open questions, and only as questions.
+
+The rank-7 cell FR^{7,2}_3 illustrates the last point: its BFC flag is blank,
+but the catalogue lists sixteen fusion categories on that ring and every one
+of them is marked braided=false, so the cell is decided in substance.
+
+## Sessions 05 and 06 (frozen `844b78e7`, 16 MiB ceiling)
+
+Two further sessions were launched from the same frozen checkout with
+independent run roots, each in its own named tmux session with `compute` and
+`progress` windows. Both change the *method class*: instead of evaluating a
+named construction they solve the defining equations on a ring fixed in
+advance, and both carry a required deliverable asking the proposer for an
+original construction principle of its own, run and submitted to the exact
+verifier like any other.
+
+- Session 05 states four target rings intrinsically -- by invertible group,
+  grading, dimension profile and global dimension, with non-factorization to be
+  checked by the proposer -- and requires the method to derive each ring and
+  then solve the pentagon and hexagon systems on it. The targets are the
+  smallest live open cells: rank 8 with Z6 invertibles and two objects of
+  dimension sqrt(3) (D^2 = 12); rank 9 with Z2 x Z2 invertibles, four objects
+  of dimension sqrt(2) and one of dimension 2 (D^2 = 16); rank 9 with Z4
+  invertibles and five objects of dimension 2 (D^2 = 24); and rank 8 with Z4
+  invertibles and four objects of dimension 1 + sqrt(2).
+- Session 06 returns to the sign-zested D(S3) ring, stated intrinsically, and
+  forbids the zesting ansatz refuted in session 04. It asks for the gauge
+  classes of pentagon solutions on that ring and then for a general R, one
+  unknown per admissible triple, constrained only by the two hexagons.
+
+The briefs remain source-blind: they state mathematics, never a catalogue row,
+a flag or a novelty status. Sessions 05 and 06 carried facts (i) and (ii) about
+the sign-zested double only because those are this project's own prior exact
+results.
 
 ## Nonclaims
 
@@ -108,4 +191,8 @@ methods are research material inside their run roots; a qualified version is
 an operational availability record for its declared domain. The post-hoc tools
 decide nothing: non-degeneracy is a floating-point diagnostic, and a catalogue
 match or miss is a reading of a cached external page, not an exact
-equivalence, a novelty statement or an external-error claim.
+equivalence, a novelty statement or an external-error claim. The open-cell
+mining is the same kind of reading: a blank catalogue field is an absence of a
+record, never a theorem that no braided categorification exists, and never a
+statement that one would be new to the literature. No category new to the
+mathematical literature has been found by this campaign.

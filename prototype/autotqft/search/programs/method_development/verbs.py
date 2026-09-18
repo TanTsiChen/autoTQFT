@@ -60,6 +60,7 @@ MAX_SOURCE_BYTES = 65536
 MAX_TEXT_BYTES = 16384
 MAX_INPUT_BYTES = 4096
 MAX_SPEC_BYTES = 1048576
+MAX_SPEC_BYTES_CAP = 64 * 1048576
 MAX_LITERAL_DEGREE = 64
 MAX_LITERAL_BITS = 256
 MAX_LABEL_CHARS = 64
@@ -77,6 +78,7 @@ _DISPROVED = re.compile(r"receipt outcome DISPROVED\b")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _KIT_SHA256 = hashlib.sha256(_KIT_SOURCE.encode("utf-8")).hexdigest()
 _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
+_OUTPUT_LIMIT = "AUTOTQFT_METHOD_MAX_OUTPUT_BYTES"
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
@@ -184,6 +186,21 @@ def _max_versions():
         return MAX_VERSIONS_DEFAULT
     if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > 64:
         _refuse("invalid_request", _TEXT_LIMIT + " must be a positive integer up to 64")
+    return int(raw)
+
+
+def _max_output_bytes():
+    """The emitted-presentation size ceiling of this run: the default, or a launch-declared larger scope.
+
+    Larger complete presentations (rank 11 to 16 quantum-group-type families) exceed
+    the default; the override is an operational scope recorded by describe, never a
+    statement about any category, and it is capped so untrusted output stays bounded.
+    """
+    raw = os.environ.get(_OUTPUT_LIMIT, "").strip()
+    if not raw:
+        return MAX_SPEC_BYTES
+    if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > MAX_SPEC_BYTES_CAP:
+        _refuse("invalid_request", _OUTPUT_LIMIT + " must be a positive integer up to %d" % MAX_SPEC_BYTES_CAP)
     return int(raw)
 
 
@@ -438,7 +455,7 @@ def describe(params, worker, program):
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
                    "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": MAX_SECONDS,
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": PRESENTED.MAX_RANK,
-                   "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": MAX_SPEC_BYTES,
+                   "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": _max_output_bytes(),
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
@@ -560,8 +577,9 @@ def _no_duplicate_keys(pairs):
 
 def _decode_output(raw):
     """(spec, None) or (None, (class, reason)) for the bytes the method wrote."""
-    if len(raw) > MAX_SPEC_BYTES:
-        return None, ("unsupported_output", "the emitted presentation exceeds %d bytes" % MAX_SPEC_BYTES)
+    limit = _max_output_bytes()
+    if len(raw) > limit:
+        return None, ("unsupported_output", "the emitted presentation exceeds %d bytes" % limit)
     try:
         spec = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
     except (UnicodeDecodeError, ValueError) as exc:
@@ -774,7 +792,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
             else:
                 started = time.time()
                 result, files = CONFINED.isolated_python(
-                    program_raw, {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], seconds=seconds)
+                    program_raw, {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], seconds=seconds,
+                    output_bytes=max(CONFINED.MAX_OUTPUT_BYTES, _max_output_bytes()))
                 record["seconds"] = round(time.time() - started, 3)
                 record["exit_code"] = result.get("exit_code")
                 record["peak_sampled_rss"] = result.get("peak_sampled_rss")

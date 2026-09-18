@@ -763,6 +763,27 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_VERSIONS": "abc"}):
                 _refused(self, worker, "describe", {}, "invalid_request")
 
+    def test_declared_output_ceiling_is_a_bounded_operational_scope(self):
+        """The emitted-presentation ceiling is the default unless a launch declares a larger bounded scope."""
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "ceiling", PROGRAM)
+            self.assertEqual(_call(worker, "describe", {})["limits"]["max_output_bytes"], VERBS.MAX_SPEC_BYTES)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_OUTPUT_BYTES": str(16 * VERBS.MAX_SPEC_BYTES)}):
+                self.assertEqual(_call(worker, "describe", {})["limits"]["max_output_bytes"], 16 * VERBS.MAX_SPEC_BYTES)
+                spec, problem = VERBS._decode_output(b'{"a":[' + b"1," * VERBS.MAX_SPEC_BYTES + b"1]}")
+                self.assertIsNone(problem)
+                self.assertEqual(len(spec["a"]), VERBS.MAX_SPEC_BYTES + 1)
+            for bad in ("0", "abc", "-1", str(VERBS.MAX_SPEC_BYTES_CAP + 1)):
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_OUTPUT_BYTES": bad}):
+                    self.assertIn("AUTOTQFT_METHOD_MAX_OUTPUT_BYTES", _refused(self, worker, "describe", {}, "invalid_request"))
+            # Beyond the ceiling the output is the typed class unsupported_output, never a candidate or a verdict.
+            spec, problem = VERBS._decode_output(b"{" + b" " * VERBS.MAX_SPEC_BYTES + b"}")
+            self.assertIsNone(spec)
+            self.assertEqual(problem[0], "unsupported_output")
+            self.assertIn("exceeds %d bytes" % VERBS.MAX_SPEC_BYTES, problem[1])
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_OUTPUT_BYTES": "64"}):
+                self.assertEqual(VERBS._decode_output(b"{" + b" " * 70 + b"}")[1], ("unsupported_output", "the emitted presentation exceeds 64 bytes"))
+
 
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")
 class MethodDevelopmentConfinementTest(unittest.TestCase):

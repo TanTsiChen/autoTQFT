@@ -293,7 +293,7 @@ def execution_capability():
             "authority": "proposal_diagnostic_only_not_independent_verification_or_blind_numerics"}
 
 
-def isolated_python(code, inputs, outputs, *, seconds=30):
+def isolated_python(code, inputs, outputs, *, seconds=30, output_bytes=MAX_OUTPUT_BYTES):
     """Run one diagnostic with only copied inputs and declared output files.
 
     stdout/stderr are private capture descriptors. The child cannot read them
@@ -307,6 +307,7 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
         return {**result, "reason": "No qualified confined execution backend on this platform."}, files
     import resource  # The qualified backend is POSIX; unavailable hosts need no POSIX import.
     if (type(seconds) is not int or not 1 <= seconds <= 60 or
+            type(output_bytes) is not int or not MAX_OUTPUT_BYTES <= output_bytes <= 64 * 1024 * 1024 or
             len(outputs) > 8 or len(set(outputs)) != len(outputs) or
             any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", n) or ".." in n
                 for n in [*inputs, *outputs])):
@@ -355,7 +356,7 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
             # RLIMIT_CPU counts aggregate CPU time across threads, while the
             # request's seconds and polling deadline are elapsed wall time.
             for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)*capability['threads']),
-                                (resource.RLIMIT_FSIZE, MAX_OUTPUT_BYTES),
+                                (resource.RLIMIT_FSIZE, output_bytes),
                                 (resource.RLIMIT_NOFILE, 64), (resource.RLIMIT_CORE, 0)):
                 resource.setrlimit(kind, (value, value))
 
@@ -397,7 +398,7 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
                 exit_code = child.wait()
         for name in ("stdout", "stderr"):
             files[name + ".txt"] = (root / name).read_bytes()
-            if len(files[name + ".txt"]) >= MAX_OUTPUT_BYTES:
+            if len(files[name + ".txt"]) >= output_bytes:
                 status = "resource_limit"
         if exit_code in {-signal.SIGXCPU, -signal.SIGXFSZ}:
             status = "resource_limit"

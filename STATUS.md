@@ -1321,9 +1321,15 @@ connection no longer performs an unselected ED preflight. The later numerical
 correlation consumer is also adapted on its own delivery branch. All 338
 combined controls, 14 actual Hu-model C jobs, original evidence receiving and
 final combined G0/G1 pass. Completed results remain unchanged; there is no new
-scientific-agent or phase-identification claim. PR #52 remains draft at
-`e19393ff`; receive this isolated repair before its merge, and receive the
-later correlation feature separately. No remote publication occurred here.
+scientific-agent or phase-identification claim. The subsequent receiving review
+found a mixed-source method label still attached to the first member. The
+[method attribution correction](docs/reports/numerical-source-method-attribution-2026-09-18.md)
+now keeps methods in the existing contributing-source/frame records, while
+completed older analyses retain their recorded views. Isolated `2295a765` and
+combined `54924e6c` pass 225 and 238 affected controls, original-file receiving
+and their frozen G0/G1 gates. Receive the isolated PR #52 correction first, then
+the later correlation/cost delivery. Shared acceptance and publication remain
+separate; no remote write occurred here.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

@@ -380,6 +380,26 @@ def main():
         assert not next(row["ok"] for row in rejected["checks"]
             if row["check"] == "S[0] Verlinde reproduces N")
 
+    # Equal ratios on supp(S^2) do not prove the whole modular relation.
+    # For this exact S and T=diag(1,-1), S^2=I but (ST)^3 has nonzero
+    # off-diagonals despite equal diagonal entries. Both semion twists pass.
+    S = AW.sympy.Matrix([[1, 1], [1, -1]]) / AW.sympy.sqrt(2)
+    assert S*S == AW.sympy.eye(2)
+    false_cube = (S * AW.sympy.diag(1, -1)) ** 3
+    assert false_cube[0, 0] == false_cube[1, 1] and false_cube[0, 1] != 0
+    modular = dict(id="complete-modular-relation", rank=2, dims=[1, 1], fpdim=2,
+        dual=[0, 1], N={(a, b, a ^ b): 1 for a in range(2) for b in range(2)},
+        smatrices=[[[complex(x) for x in row] for row in S.tolist()]])
+    for twist, valid in ((AW.sympy.Rational(1, 2), False),
+                         (AW.sympy.Rational(1, 4), True),
+                         (AW.sympy.Rational(3, 4), True)):
+        checked = DX.selfcheck(dict(modular, twist_blocks=[[[0, twist]]]))
+        relation = next(row for row in checked["checks"]
+                        if row["check"] == "S[0] (ST)^3 scalar*S^2")
+        assert relation["ok"] is valid
+        if valid:
+            assert checked["ok"]
+
     # A T fingerprint is not an object-identity key. Kac source capture retains
     # every query point and only what the source printed. Exact c/T and
     # fingerprint coincidences appear only in the separately linked

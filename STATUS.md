@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The qualified source has **543 executable files /253,221 lines**:
-173 live-core /69,148, 369 claim-scoped /183,956 and one historical /117.
+The qualified source has **543 executable files /253,232 lines**:
+173 live-core /69,148, 369 claim-scoped /183,967 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -699,6 +699,13 @@ unacknowledged source error or a refuted category. A subsequent five-response
 official HTTPS check confirms identical original HTML/std/m bytes and that
 caveat; it does not authenticate a whole source universe or admit an error.
 The broader source-data S+h campaign remains open.
+
+The numeric source diagnostic now checks `(ST)^3 = scalar*S^2` on the
+whole matrix, including zero entries of `S^2`. A constructed exact counterexample
+exposed the old subpredicate's gap; it did not pass the other record checks.
+All 353 original source reports remain byte-identical, with no source writes
+or newly established external error. See the
+[complete-relation qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-modular-relation-diagnostic--2026-09-18).
 
 Common exact F/R fields and local matrix serialization now preserve all four
 positive and 81 perturbed controls and all 28 complete R4/R3/S2/A1/so(5)_2

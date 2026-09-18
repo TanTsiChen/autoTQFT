@@ -4390,3 +4390,33 @@ does not materially approach the whole-P1-R ceilings. Actual F/R execution
 was already shared with bounded enumeration; deleting its unique recovery
 adapter would lose a promised capability. The next work must preserve that
 distinction rather than present another helper cut as whole-protocol retirement.
+
+## Complete modular-relation diagnostic — 2026-09-18
+
+Baseline `20c7a3bc` and frozen candidate `924f4177` are compared in
+`WORK/theory-modular-relation-tZ4O00DA`. The numeric source diagnostic previously
+tested `(ST)^3 = scalar*S^2` only where `S^2` was nonzero. For the exact
+normalized rank-two Hadamard matrix and `T=diag(1,-1)`, the tested ratios agree
+but the untested off-diagonals are nonzero. This incorrectly accepted one
+subpredicate; other checks rejected the record. It is not evidence of an
+accepted invalid category or an error in an external database.
+
+The existing diagnostic now checks the full finite matrices at its existing
+tolerance. The already computed `S^2` is reused across twists, and unused
+fusion-matrix allocation/helpers are removed. Both actual semion controls
+remain valid. Exact witness assertions and the affected recognition suite
+pass; numeric diagnostics remain distinct from exact category verification.
+
+Both versions read all **353 source records** with zero parse/check exceptions.
+All **257,452 report bytes are identical** and **1,253 original files remain
+unchanged**. Diagnostic elapsed times are **0.362573 -> 0.359088 s**; this is
+not a measured performance improvement. G0/G1 passes in **313.25 s**, peak RSS
+**2,748,317,696 bytes**, zero swaps. The run ends
+`COMPLETE_MODULAR_RELATION_ALL_PASS`; computation and its passive watcher
+are closed, and both changed executable files match the frozen candidate.
+
+Self-review: the correction adds **11 executable lines /zero files**, leaving
+**543 /253,232**. Scientific completeness justifies this small increase; it
+does not advance physical P1-R contraction. The next scoped contraction
+places independent-C7 and matrix-artifact progress controls in their existing
+scientific test owners without combining independent mathematics.

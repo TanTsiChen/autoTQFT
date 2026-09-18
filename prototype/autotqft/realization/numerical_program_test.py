@@ -21,6 +21,34 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def mixed_method_union(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        document, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
+        self.source = self.root/'mixed-method-model.json'
+        self.source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(self.source, self.root/'mixed-method-input',
+            {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'mixed-method-run', 'numerical-study',
+                             numerical_task=self.root/'mixed-method-input')
+        plans = []
+        for momentum in (0, 1):
+            options = {} if momentum == 0 else {'method': 'matrix_free', 'low_energy': {
+                'dense_pilot_max_dimension': 1, 'initial_count': 2, 'minimum_count': 2,
+                'max_count': 4, 'memory_bytes': 2**29}}
+            plan = self.call('plan', sector={'charges': charges, 'label': [4],
+                'translation': {'axes': [0], 'momenta': [momentum]}}, **options)
+            self.assertEqual(self.call('run', plan=plan['plan'])['status'], 'computed')
+            plans.append(plan)
+        session = self.worker.numerical_session
+        count = sum(len(json.loads(session.resources[session.runs[p['plan']]['summary']['resource']])['energies'])
+                    for p in plans)
+        union = self.call('compare_sectors', plans=[p['plan'] for p in plans], charge_label=[4],
+            qs=[count], memory_bytes=2**30, reason='Retain complete-sector and iterative sources together.')
+        levels = json.loads(session.resources[union['resource']])['result']['levels']
+        indices = [next(i+1 for i, row in enumerate(levels) if row['source'] == p['plan']) for p in plans]
+        self.assertEqual([p['method'] for p in plans], ['complete_sector_reference', 'iterative_low_energy'])
+        return plans, union, count, indices
+
     def chern_worker(self, *, spectator=5):
         document = deepcopy(self.document)
         document['local_spaces']['Q']['operators'].update({
@@ -871,6 +899,77 @@ class NumericalProgramTest(unittest.TestCase):
             self.call('compare_measurements', samples=[refs[0], refs[2]], **options)
         with self.assertRaisesRegex(WorkerRefused, 'sector_sequence'):
             self.call('compare_measurements', samples=refs[:2], **{**options, 'comparison': 'size'})
+
+    def test_entropy_methods_follow_actual_sources_and_preserve_completed_views(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        plans, union, count, indices = self.mixed_method_union()
+        session = self.worker.numerical_session
+        options = dict(kind='entanglement', sector_analysis=union['resource'], qs=[count],
+                       memory_bytes=2**30, reason='Method attribution follows the measured state.')
+        measured = [self.call('measure', regions=[region], **options) for region in ([0], [0, 1])]
+        samples = [{'measurement': m['resource'], 'state_index': indices[1], 'region_index': 0} for m in measured]
+        contrast = dict(quantity='entropy_nats', comparison='region', correspondence='Same saved iterative source column.',
+                        reason='Different ED methods must not inherit the first union member label.')
+        ref = self.call('compare_measurements', samples=samples, **contrast)
+        payload = json.loads(session.resources[ref['resource']])
+        for point in payload['result']['families'][0]['points']:
+            self.assertNotIn('method', point)
+            self.assertEqual([(s['plan'], s['method']) for s in point['state_sources']],
+                             [(plans[1]['plan'], 'iterative_low_energy')])
+        coefficients = np.zeros((count, 1), np.complex128)
+        coefficients[np.asarray(indices)-1, 0] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        mixed = [self.call('measure', regions=[region], state_coefficients=obs.matrix_record(coefficients),
+                          **options) for region in ([0], [0, 1])]
+        comparison = self.call('compare_measurements', **contrast, samples=[{
+            'measurement': m['resource'], 'state_index': 1, 'region_index': 0} for m in mixed])
+        points = json.loads(session.resources[comparison['resource']])['result']['families'][0]['points']
+        self.assertEqual({s['method'] for s in points[0]['state_sources']}, {p['method'] for p in plans})
+        self.assertNotIn('method', points[0])
+        # Completed source-list records predate per-source methods. Preserve
+        # their original first-member label, even when it was misleading.
+        legacy = deepcopy(payload)
+        for point in legacy['result']['families'][0]['points']:
+            point['method'] = plans[0]['method']
+            for source in point['state_sources']:
+                source.pop('method')
+        old = session.store('size-analyses/f0003.json', numerical.encoded(legacy))
+        session.ledger['size_analyses'].append(old)
+        for original, field in ((payload, 'source'), (legacy, 'common')):
+            changed = deepcopy(original)
+            point = changed['result']['families'][0]['points'][0]
+            if field == 'source':
+                point['state_sources'][0]['method'] = plans[0]['method']
+            else:
+                point['method'] = plans[1]['method']
+            binding = {'resource': ref['resource'], **numerical.binding(numerical.encoded(changed))}
+            ledger = deepcopy(session.ledger); ledger['size_analyses'] = [binding]
+            with self.assertRaisesRegex(ValueError, 'original values or physical context'):
+                numerical.read_derived(None, ledger,
+                    lambda r: changed if r == binding else json.loads(session.resources[r['resource']]),
+                    ledger['input_bindings'])
+        self.call('analyze', observations='Methods belong to each actual source.',
+                  limitations='No combined accuracy or phase claim.', next_questions='None in this regression.')
+        self.worker.checkpoint()
+        original_bytes = dict(session.resources)
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state loading on text analysis')), \
+             patch.object(dense, 'solve', side_effect=AssertionError('No new solve on history')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            numerical.prepare_task(self.source, self.root/'mixed-history-input',
+                {**POLICY, 'max_runs': 0, 'memory_bytes': 2**30}, history=blind_history(reopened, session.document))
+            self.worker = Worker(self.root/'mixed-history-run', 'numerical-study',
+                                 numerical_task=self.root/'mixed-history-input')
+            result = self.call('compare_measurements', **contrast,
+                samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in samples])
+            fresh = json.loads(self.worker.numerical_session.resources[result['resource']])
+            source = fresh['result']['families'][0]['points'][0]['state_sources'][0]
+            self.assertEqual(source['method'], 'iterative_low_energy')
+            self.assertEqual(source['plan'], 'history/s0001/'+plans[1]['plan'])
+            self.call('analyze', observations='Original mixed-method sources reused.',
+                      limitations='No independent repeat.', next_questions='None in this regression.')
+            self.worker.checkpoint()
+            reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(session.resources, original_bytes)
 
     def test_union_identity_and_precision_follow_contributing_saved_columns(self):
         from autotqft.realization import mps, observables as obs

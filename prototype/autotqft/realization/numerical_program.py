@@ -2483,8 +2483,9 @@ def _measurement_columns(measured, sources, *, resource=''):
     return [(sources[0]['source_run'], i+1) for i in range(max(measured['request']['qs']))]
 
 
-def _entropy_sample(sample, quantity, known, read, *, historical_view=False):
+def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     """Select an original scalar and its physical context without loading a state."""
+    historical_view = recorded is not None and 'state_sources' not in recorded
     ref = known.get(sample['measurement'])
     if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
         raise ValueError('Select a retained measurement from this study or its bound history.')
@@ -2572,7 +2573,7 @@ def _entropy_sample(sample, quantity, known, read, *, historical_view=False):
             sector = {'selected_sector_union': union_ref}
     point = {'selection': deepcopy(sample), 'measurement': ref, 'plan': key,
         'source_run': source, 'source_plan': plan_ref, 'summary_reference': summary_ref,
-        'method': plan['method'], 'instance': document['instance'], 'sector': sector,
+        'instance': document['instance'], 'sector': sector,
         'source_plan_sector': plan.get('sector'),
         'state_index': sample['state_index'], 'state_context': scope,
         'regions': regions, 'construction': request.get('construction'),
@@ -2613,7 +2614,8 @@ def _entropy_sample(sample, quantity, known, read, *, historical_view=False):
                         'residual_norm': residuals[index-1] if index <= len(residuals) else None}
                        for index, real, imaginary in contributions]
             state_sources.append({**{k: original[k] for k in ('plan', 'source_run', 'source_plan', 'summary_reference')},
-                'sector': plan.get('sector'), 'columns': columns, 'quality': summary.get('quality'),
+                'method': plan['method'], 'sector': plan.get('sector'),
+                'columns': columns, 'quality': summary.get('quality'),
                 'mps_options': plan.get('solver_options', {}).get('options') if mps else None,
                 'initial_plan': experiment_reference(original['source_run']['resource'],
                     {'resource': plan['initial_state']['plan']})['resource'] if plan.get('initial_state') else None})
@@ -2625,6 +2627,15 @@ def _entropy_sample(sample, quantity, known, read, *, historical_view=False):
         refs = [ref]
         for original in state_sources:
             refs.extend(original[k] for k in ('source_run', 'source_plan') if original[k] not in refs)
+    if recorded is not None and (historical_view or
+            all('method' not in source for source in recorded['state_sources'])):
+        # Earlier completed points attributed the first/anchor method to the
+        # whole state. Validate that recorded view, never emit it for new work.
+        point['method'] = context['request']['method']
+        for source in point.get('state_sources', []):
+            source.pop('method')
+    if historical_view and 'source_plan_sector' not in recorded:
+        point['sector'] = point.pop('source_plan_sector')
     return point, document, refs, identity
 
 
@@ -3052,17 +3063,11 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
                 expected, points = [], []
                 retained = [p for family in result['result']['families'] for p in family['points']]
-                historical_view = all('state_sources' not in p for p in retained)
                 for sample in result['request']['samples']:
                     point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read,
-                                                       historical_view=historical_view)
+                        recorded=next((p for p in retained if p['selection'] == sample), None))
                     points.append(point)
                     expected.extend(r for r in refs if r not in expected)
-                if historical_view and all('source_plan_sector' not in p for p in retained):
-                    # The initial consumer recorded the anchor sector only.
-                    # Keep those completed views, without upgrading their scope.
-                    for point in points:
-                        point['sector'] = point.pop('source_plan_sector')
                 if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
                     raise ValueError('Retained measurement comparison changed its original values or physical context.')
             if field == 'size_analyses' and 'measurement' in result['request']:

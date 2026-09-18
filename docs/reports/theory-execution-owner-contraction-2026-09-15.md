@@ -3931,3 +3931,88 @@ it canonicalizes one given N and cannot replace the exhaustive ring search.
 Its independent proof reconstruction/replay remains a distinct obligation,
 not redundant control to delete for source counts. Broader P1-A usefulness,
 four receiving acceptances and the full visible backlog remain open.
+
+## Retire short-ID edge production without retiring its mathematics — 2026-09-18
+
+The complete graph/root-last archive review found no replacement worth making:
+its atomic immutable publication and collision semantics are not those of a
+plain new-file writer. No parallel archive, cache or extra reference protocol
+was introduced. The next actual contraction removes `spine_edges.jl` and
+`Spine.jl`, the remaining short-ID edge generator and its historical signature
+and forwarding layer. Current SP2 and recorded KB readers do not need either
+producer. The SAT evidence adapter and identity controls now consume
+`ScalarIdentity` directly; they retain complete canonical N, automorphisms,
+F/joint-FR invariance, saturated integer lattices and historical identity
+codec vectors. No independent SAT or C7 mathematics is removed.
+
+The two useful mathematical operations survive at `GaugeClasses`, not in a
+new family framework: exact scalar reverse braiding and the index of the
+fixed-row lattice in its sum with the support lattice. Reversal remains an
+untrusted complete-table transform followed by ordinary verification and
+identity, not equivalence to the original category or a product edge writer.
+The index remains unresolved for unequal rational spans. Smith factors now
+multiply as arbitrary-precision integers. The actual old function returns
+zero on a two-generator example whose finite index is **2^80**; the new
+function returns the correct integer. This is a reproduced diagnostic defect,
+not evidence that a retained category or quotient was invalid.
+
+Baseline is local main `01e3b71b`; its old producer bytes are retained in
+the earlier clean `c5e5ff6a` copy. Qualification uses
+`WORK/theory-spine-math-NSxr6hA0`, final frozen source `74671f40`.
+The first copy `61ef9a21` passed identity/SAT controls, but the invalid-index
+control exposed a native matrix-slice segmentation fault. A range check at
+the mathematical entry boundary fixes it; the failed source/log are retained,
+and no running source was patched. An old external A1 harness also imported a
+previously retired generation-only module before its read branch; the fresh
+read-only harness removes that unrelated dependency, not an archive check.
+
+Residual-index controls pass **1,254 assertions**, including independent
+determinantal-divisor comparisons for all 625 two-by-two matrices with entries
+in -2:2, rank mismatch, zero lattice, large index and invalid indices. Identity,
+canonical integration and independent SAT controls pass in 6.51, 7.34 and
+4.28 seconds. The complete refinement/adversarial suite passes in 30.25
+seconds, including missing/zero braiding rejection and the transposed-channel
+convention. All **18 complete refinement artifacts /2,728,124 bytes** equal
+their baseline, with fresh complete replay including the recorded Z3 fixture.
+Whole generation/replay takes **36.05 -> 36.56 seconds**, peak RSS
+1,772,945,408 -> 1,741,701,120 bytes: no measured speedup. All 18 reverse
+presentations also complete ordinary verification, refinement/identity and
+full replay in 36.19 seconds /1,696,808,960-byte peak RSS.
+
+Both original KB reads preserve **5,864 files /54,141,425 bytes** and identical
+full validity and four-table projections, with child processes forbidden.
+They retain 5,560 entries, 98 spine rows, 387 memberships and 141 events,
+including the same quarantine of stale historical R identities. The original
+A1 archive retains all 13 files /47,057 bytes and complete selection
+qualification in 0.33 seconds, with constructors and child processes forbidden.
+Full C4 passes in **75.99 seconds /1,856,290,816-byte peak RSS**. Python
+refinement, KB, own-canon and boundary controls pass. Original cohort/R4 reads
+pass in 23.41 seconds /167,723,008-byte peak RSS: all sixteen projections
+/1,827,168 bytes, 266 low-rank files and 15,974 original R4 files remain
+unchanged. The ten-ring join still has 71 N/F, 119 N/F/R, 31 F classes,
+38 F parents, 20 positive/18 empty R domains and 55 F/R classes. G0/G1 passes
+in **335.38 seconds /2,766,241,792-byte peak RSS** with zero swaps and
+`COMPLETE_SPINE_MATH_ALL_PASS`. All eleven affected source/inventory paths
+match the final frozen copy; unchanged identity, verifier, refinement and SAT
+kernels retain their original bytes. The sole compute ended and its passive
+watcher is closed. Source, failures and complete external comparisons remain.
+
+Self-review: **two executable files /299 lines** are removed, leaving
+**543 /253,336** (173 live /69,121; 369 claim-scoped /184,098; one historical
+/117). This is a complete obsolete protocol retirement with a mathematical
+correctness repair, not whole P1-R closure, new category discovery, a new
+LLM-usefulness result or consumer acceptance. Current full identities and
+original DBs are not rewritten. The retired code remains recoverable from Git.
+The next unit must again select a complete consumer responsibility, not extend
+these primitives into a new catalogue framework. The finite method-neutral
+P1-A chain, generic enumeration and full visible backlog remain in scope;
+four downstream acceptances still require the receiving owner.
+
+The next review targets complete based-ring comparison consumers, not removal
+by filename. Preliminary inspection confirms that Python `fusion_rings`
+retains multiplicity-above-one enumeration, which the current Julia L0 route
+cannot replace. `enum_reconcile` already reads the released canon and retains
+an intentionally independent canonical-key calculation. Its external corpus
+comparison is a real obligation. Any consolidation must preserve these roles,
+all ring isomorphisms and the exact legacy/current output contracts; no new
+heavy search or exposed model question is admitted merely to fill capacity.

@@ -1,8 +1,9 @@
 #!/usr/bin/env julia
 
-include(joinpath(@__DIR__, "src", "Spine.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 include(joinpath(@__DIR__, "src", "BasedRingCanonicalSAT.jl"))
-using .Spine
+using .ScalarIdentity
 using .BasedRingCanonicalSAT
 
 rank_one_problem = prepare_problem(
@@ -33,7 +34,7 @@ z3_N = Any[
 ]
 
 problem = prepare_problem(["1", "a", "b"], "1", z3_N)
-layout = Spine._canonical_based_ring_layout(
+layout = ScalarIdentity._canonical_based_ring_layout(
     ["1", "a", "b"], "1", z3_N)
 candidate = BigInt.(layout.payload["canonical_cell_vector"])
 mapping = Int[

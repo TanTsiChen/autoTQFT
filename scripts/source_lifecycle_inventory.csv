@@ -379,7 +379,6 @@ prototype/jl/scientific_scalar_coverage_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_fusion_main_slice_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_quotient_candidate_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_quotient_driver.jl,claim-scoped
-prototype/jl/spine_edges.jl,claim-scoped
 prototype/jl/spine_identity_v2_test.jl,claim-scoped
 prototype/jl/src/A1WZW.jl,live-core
 prototype/jl/src/AtlasFIndependent.jl,live-core
@@ -417,7 +416,6 @@ prototype/jl/src/ScalarIdentity.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
-prototype/jl/src/Spine.jl,claim-scoped
 prototype/jl/src/Toric.jl,claim-scoped
 prototype/jl/src/Verify.jl,live-core
 prototype/jl/src/Witness.jl,claim-scoped

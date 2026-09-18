@@ -62,8 +62,9 @@ expect_rejected(() -> normalized_context(
 # The proposal-only Spine adapter consumes the normalized token without
 # repeating either factorial sweep and must reproduce both current F and joint
 # F/R orbit signatures byte-for-byte.
-include(joinpath(@__DIR__, "src", "Spine.jl"))
-using .Spine
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
+using .ScalarIdentity
 include(joinpath(
     @__DIR__, "src", "BasedRingCanonicalSpineAdapter.jl"))
 using .BasedRingCanonicalSpineAdapter
@@ -89,7 +90,7 @@ for a in z3_labels[2:end], b in z3_labels[2:end]
         zeta3^(z3_exponent[a] * z3_exponent[b])
 end
 
-exhaustive_context = Spine._canonical_orbit_context(
+exhaustive_context = ScalarIdentity._orbit_context(
     z3_labels, "1", z3_rows)
 normalized_spine_context =
     BasedRingCanonicalSpineAdapter.canonical_orbit_context_from_normalized(
@@ -118,23 +119,18 @@ Set(Tuple(sort(collect(automorphism); by = first))
 Set(Tuple(sort(collect(automorphism); by = first))
     for automorphism in exhaustive_context.automorphisms) ||
     error("normalized Spine Aut(N) differs from exhaustive context")
-Spine._canonical_f_orbit_signature(z3_F, normalized_spine_context) ==
-    Spine._canonical_f_orbit_signature(z3_F, exhaustive_context) ||
-    error("normalized and exhaustive F signatures differ")
-Spine._canonical_joint_fr_orbit_signature(
-    z3_F, z3_R, normalized_spine_context) ==
-    Spine._canonical_joint_fr_orbit_signature(
-        z3_F, z3_R, exhaustive_context) ||
-    error("normalized and exhaustive joint F/R signatures differ")
-Spine._canonical_f_orbit_signature_v2(z3_F, normalized_spine_context) ==
-    Spine._canonical_f_orbit_signature_v2(z3_F, exhaustive_context) ||
-    error("normalized and exhaustive canonical-lattice F signatures differ")
-Spine._canonical_joint_fr_orbit_signature_v2(
-    z3_F, z3_R, normalized_spine_context) ==
-    Spine._canonical_joint_fr_orbit_signature_v2(
-        z3_F, z3_R, exhaustive_context) ||
-    error(
-        "normalized and exhaustive canonical-lattice joint F/R signatures differ")
+for signature in ((table, ctx) -> ScalarIdentity._f_orbit_signature(table, ctx).serialized,
+                  ScalarIdentity._f_orbit_signature_reference)
+    signature(z3_F, normalized_spine_context) ==
+        signature(z3_F, exhaustive_context) ||
+        error("normalized and exhaustive canonical-lattice F signatures differ")
+end
+for signature in ((ft, rt, ctx) -> ScalarIdentity._joint_orbit_signature(ft, rt, ctx).serialized,
+                  ScalarIdentity._joint_orbit_signature_reference)
+    signature(z3_F, z3_R, normalized_spine_context) ==
+        signature(z3_F, z3_R, exhaustive_context) ||
+        error("normalized and exhaustive canonical-lattice joint F/R signatures differ")
+end
 
 expect_rejected(() ->
     BasedRingCanonicalSpineAdapter.canonical_orbit_context_from_normalized(

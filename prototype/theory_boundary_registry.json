@@ -1018,7 +1018,6 @@
       "summary": "Legacy catalogue and validity-event addresses remain truncated. The current complete category chain uses full exact BR/SP2 envelopes, canonical saturated gauge lattices and retained method-labelled origins. Product activation and ADR 0023 migration remain deferred. Unconsumed product spine/event/origin prototypes are retired, not represented as a production subsystem.",
       "current_scope": "The existing identity.spine owner supplies exact based-ring/F/R and recorded NOCAT identity designations, never validity by designation alone. Independent Python/SymPy and Julia/Nemo gauge-lattice mathematics, full parent envelopes and exact reference/collision checks remain. L0 release/canonical consumers retain complete recorded leaves, independent N validation and required fresh exhaustion replay. The nineteen-entry proposal registry and original database bytes are unchanged. Current scientific consumers no longer import the inactive KB product layer. Its product-specific document/event/origin validators and synthetic controls remain reproducible at their producing source; there is no tracked spine@v2 or validity-event@v2/v3 database to migrate. Historical short-ID KB readers remain. Consumed multi-origin product records, released profile/writer activation, complete migration accounting and their integration controls remain explicit M4 requirements. This retirement does not relax those future scientific obligations or create any writer authority.",
       "locations": [
-        "prototype/jl/src/Spine.jl",
         "prototype/jl/src/ScalarIdentity.jl",
         "prototype/kb_validity.py",
         "prototype/kb_validity_test.py",
@@ -1058,10 +1057,6 @@
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/Spine.jl",
-          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve.canonical_json(parts)))[1:16]"
-        },
-        {
           "path": "prototype/kb_validity.py",
           "token": "return \"EV-\" + _event_digest(body)[:24]"
         },
@@ -1098,10 +1093,6 @@
           "token": "function IdentityDomains(raw::Vector{UInt8}, expected_sha256::AbstractString)"
         },
         {
-          "path": "prototype/jl/src/Spine.jl",
-          "token": "function _full_spine_identity("
-        },
-        {
           "path": "prototype/jl/src/ScalarIdentity.jl",
           "token": "unit-duality-layout-lexmin@v1"
         },
@@ -1112,10 +1103,6 @@
         {
           "path": "prototype/jl/src/ScalarIdentity.jl",
           "token": "function _mint_spine_identity("
-        },
-        {
-          "path": "prototype/jl/src/Spine.jl",
-          "token": "function _canonical_f_orbit_signature("
         },
         {
           "path": "prototype/jl/src/CanonicalGaugeLattice.jl",

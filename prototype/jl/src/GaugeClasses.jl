@@ -28,9 +28,46 @@ export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
        replay_refinement_lineage_orbit_map,
        normalize_matrix_gauge_units,
        verify_matrix_parent_gauge_witness,
+       residual_gauge_order, reverse_braiding,
        JOINT_GAUGE_RULESET
 
 const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
+
+"""Index `(L_fixed + L_support) / L_fixed` of scalar slice gauge lattices.
+
+A rank mismatch leaves continuous freedom and returns `nothing`. Equal ranks
+give the exact finite index, including one for the zero lattice. Smith factors
+stay arbitrary-precision: a product of individually small factors can exceed
+machine integers. This is slice accounting, not category coverage or validity.
+"""
+function residual_gauge_order(matrix::Nemo.ZZMatrix,
+                              fixed::AbstractVector{Int}, support::AbstractVector{Int})
+    # The native matrix slice does not reliably bounds-check vector indices.
+    all(1 <= row <= Nemo.nrows(matrix) for row in Iterators.flatten((fixed, support))) ||
+        throw(BoundsError(matrix, (fixed, support)))
+    fixed_rows = matrix[fixed, :]
+    combined_rows = vcat(fixed_rows, matrix[support, :])
+    Nemo.rank(fixed_rows) == Nemo.rank(combined_rows) || return nothing
+    covolumes = map((fixed_rows, combined_rows)) do rows
+        smith = Nemo.snf(rows)
+        prod((BigInt(smith[i, i]) for i in
+              1:min(Nemo.nrows(smith), Nemo.ncols(smith))
+              if !iszero(smith[i, i])); init=BigInt(1))
+    end
+    order, remainder = divrem(covolumes...)
+    iszero(remainder) || error("nested gauge lattices have a nonintegral index")
+    order
+end
+
+"""Exact scalar reverse braiding, `R_rev(a,b;c) = 1/R(b,a;c)`.
+
+The caller supplies a complete invertible scalar R table; missing transposed
+channels and zeros reject. F is unchanged. The result still needs the ordinary
+complete verifier and identity path, and never merges a category with its reverse.
+"""
+function reverse_braiding(table::AbstractDict{NTuple{3,String},Nemo.QQBarFieldElem})
+    Dict(key => inv(table[(key[2], key[1], key[3])]) for key in keys(table))
+end
 
 function _notify_progress(
         progress, phase, state, completed, total, coordinate=nothing)

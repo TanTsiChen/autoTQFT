@@ -12,6 +12,29 @@ const Solve = RA.Solve
 const Verify = RA.Verify
 const Q = Solve.QQBAR
 
+@testset "exact residual gauge index" begin
+    G = RA.GaugeClasses
+    # Independent determinantal divisors for every two-dimensional matrix
+    # with entries in -2:2, not an SNF replay of the implementation.
+    for a in -2:2, b in -2:2, c in -2:2, d in -2:2
+        matrix = Nemo.matrix(Nemo.ZZ, 2, 2, [a, b, c, d])
+        determinant = a*d - b*c
+        expected = determinant != 0 ? nothing :
+            a == b == 0 ? (c == d == 0 ? BigInt(1) : nothing) :
+            BigInt(div(gcd(a, b), gcd(gcd(a, b), gcd(c, d))))
+        @test G.residual_gauge_order(matrix, [1], [2]) == expected
+        @test G.residual_gauge_order(matrix, [1, 2], [2]) == 1
+    end
+    @test G.residual_gauge_order(Nemo.zero_matrix(Nemo.ZZ, 0, 0), Int[], Int[]) == 1
+    # Each Smith factor fits Int64, but their product does not. The legacy
+    # diagnostic silently overflowed here; the true index is 2^80.
+    n = big(2)^40
+    matrix = Nemo.matrix(Nemo.ZZ, 4, 2, [n, 0, 0, n, 1, 0, 0, 1])
+    @test G.residual_gauge_order(matrix, [1, 2], [3, 4]) == big(2)^80
+    @test G.residual_gauge_order(matrix, [1, 2], [1, 2]) == 1
+    @test_throws BoundsError G.residual_gauge_order(matrix, [5], [1])
+end
+
 function pointed_z3()
     labels = ["1", "a", "b"]
     exponent = Dict("1" => 0, "a" => 1, "b" => 2)
@@ -69,6 +92,28 @@ end
                 labels, "1", Nd, F, R)
         artifact =
             RA.build_scalar_refinement_artifact(path)
+
+        # Reversal changes the full braided category, not its fusion parent.
+        # It remains untrusted until the same complete refinement consumer
+        # checks N/F/R, child completeness, quotients and exact identities.
+        reverse_R = RA.GaugeClasses.reverse_braiding(R)
+        @test RA.GaugeClasses.reverse_braiding(reverse_R) == R
+        @test R != reverse_R
+        asymmetric = Dict(("a", "b", "1") => Q(2), ("b", "a", "1") => Q(3))
+        @test RA.GaugeClasses.reverse_braiding(asymmetric) ==
+            Dict(("a", "b", "1") => inv(Q(3)), ("b", "a", "1") => inv(Q(2)))
+        reverse_path = emit_parent(directory, "reverse-z3", labels, "1", Nd, F, reverse_R)
+        reverse_artifact = RA.build_scalar_refinement_artifact(reverse_path)
+        @test RA.replay_scalar_refinement_artifact(reverse_artifact)["replayed"] === true
+        @test reverse_artifact["parent_spec"]["N"] == artifact["parent_spec"]["N"]
+        @test reverse_artifact["parent_spec"]["F"] == artifact["parent_spec"]["F"]
+        @test reverse_artifact["parent_spec"]["R"] != artifact["parent_spec"]["R"]
+        missing_R = copy(R)
+        delete!(missing_R, ("a", "b", "1"))
+        @test_throws KeyError RA.GaugeClasses.reverse_braiding(missing_R)
+        zero_R = copy(R)
+        zero_R[("a", "b", "1")] = Q(0)
+        @test_throws DivideError RA.GaugeClasses.reverse_braiding(zero_R)
 
         @test artifact["schema"] ==
               "scalar-refinement-bundle@proposal-v1"

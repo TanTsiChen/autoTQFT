@@ -5,7 +5,6 @@
 #   localized EMPTY additionally replays every presolve elimination and binds the reduced ideal;
 #   a tampered trace is rejected.
 include(joinpath(@__DIR__, "src", "Solve.jl"))
-include(joinpath(@__DIR__, "src", "Spine.jl"))
 using .Solve
 import JSON, SHA, Singular
 
@@ -16,8 +15,7 @@ exact_root_payload = Dict(
     "coeffs" => [1, 0, 1],
     "root_order" => "real_imag_lex_exact@v1",
     "root_index" => 1)
-@assert length(Spine._table(
-    Dict("1|1|1|1|1|1" => exact_root_payload), Val(6))) == 1
+@assert Solve.Verify.rebuild_algnum(exact_root_payload)^2 == -1
 
 # Toric scalar-deduplication keys preserve the complete exact normalized term
 # stream while keeping one runtime type even for very large determinants.

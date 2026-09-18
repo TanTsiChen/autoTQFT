@@ -738,10 +738,13 @@ coverage remain separate claims. Every class requires its complete distinct
 anchors and spanning evidence. An absent pair edge proves neither distinctness
 nor exhaustion.
 The claim-scoped native refinement artifact owner calls `ScalarIdentity`
-directly and reuses its canonical based-ring context. It no longer depends on
-the retired short-spine producer. `Spine.jl` retains historical signature and
-residual/edge mathematics only; no short-spine generation or compatibility
-routing endpoint remains. Existing full identities and old records are unchanged.
+directly and reuses its canonical based-ring context. The obsolete short-ID
+spine/edge producers and their identity forwarding module are retired; recorded
+KB readers do not need them. `GaugeClasses` retains exact scalar reverse
+braiding and arbitrary-precision residual slice-gauge index calculations.
+Neither calculation certifies a category, merges it with its reverse, proves
+coverage or writes catalogue edges. Complete verification and SP2 identity
+still belong to their existing owners; original records are unchanged.
 F and joint F/R quotient endpoints check their distinct complete prerequisites,
 then share exact replay and receipt assembly; sharing execution does not turn
 a per-parent partition into global coverage.

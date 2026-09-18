@@ -19,7 +19,7 @@ from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
 
 
@@ -347,7 +347,7 @@ def main():
             "writer_authority": False,
             "product_authority": False,
         }
-        original_driver = ADAPTER._run_category_driver
+        original_driver = ADAPTER.run_category_driver
 
         def strict_parent_proposer(
                 mode, input_raw, _environment, *, launch_observer=None):
@@ -357,14 +357,14 @@ def main():
             launch_observer()
             return copy.deepcopy(producer_output)
 
-        ADAPTER._run_category_driver = strict_parent_proposer
+        ADAPTER.run_category_driver = strict_parent_proposer
         try:
             causal_parent_attempt = ATTEMPT.supervise_scalar_fusion(
                 n_reference, n_raw, base_directory=causal_directory,
                 attempt_nonce="vec-s3-parent-0001", invocation_ordinal=1,
                 source_mode="synthetic_regression")
         finally:
-            ADAPTER._run_category_driver = original_driver
+            ADAPTER.run_category_driver = original_driver
         assert len(causal_parent_attempt.proposal_ids) == 1
         causal_parent = causal_parent_attempt.verify_one(
             causal_parent_attempt.proposal_ids[0])

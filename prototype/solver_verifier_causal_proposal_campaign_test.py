@@ -12,7 +12,7 @@ from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 
 
 def _must_fail(action, expected):
@@ -65,8 +65,8 @@ end
 main()
 Base.Libc.flush_cstdio()
 '''
-    command = ADAPTER._category_driver_command(
-        environment, "-e", instrumented, ADAPTER._CATEGORY_DRIVER)
+    command = ADAPTER.category_driver_command(
+        environment, "-e", instrumented, ADAPTER.CATEGORY_DRIVER)
     with tempfile.TemporaryDirectory(prefix="proposal-native-stdio-") as temporary:
         root = Path(temporary).resolve()
         for name, raw in (("short", n_raw), ("long", parent_raw), ("failure", n_raw)):
@@ -163,7 +163,7 @@ main()
 
         def run(*arguments, commands=""):
             return subprocess.run(
-                ADAPTER._category_driver_command(environment, str(probe), str(driver), *arguments),
+                ADAPTER.category_driver_command(environment, str(probe), str(driver), *arguments),
                 env=environment, input=commands, capture_output=True, text=True, check=False)
 
         for case in ("normal", "error", "interrupt"):
@@ -235,13 +235,13 @@ def main():
     _native_stdout_controls(scientific_environment)
 
     one_shot_started = time.perf_counter_ns()
-    one_shot_f = ADAPTER._run_category_driver(
+    one_shot_f = ADAPTER.run_category_driver(
         "fusion", n_raw, scientific_environment)
     ADAPTER.validate_category_output(one_shot_f, "fusion", n_document)
     assert one_shot_f["complete_presentations"]
     parent = one_shot_f["complete_presentations"][0]["spec"]
     parent_raw = CI.canonical_bytes(parent)
-    one_shot_r = ADAPTER._run_category_driver(
+    one_shot_r = ADAPTER.run_category_driver(
         "braiding", parent_raw, scientific_environment)
     ADAPTER.validate_category_output(one_shot_r, "braiding", parent)
     one_shot_elapsed = time.perf_counter_ns() - one_shot_started
@@ -315,7 +315,7 @@ def main():
         # A valid exact presentation supplied to the wrong proposer mode is a
         # typed unsupported request, not a worker failure.  The persistent
         # route must match the one-shot document and remain live afterward.
-        unsupported_one_shot = ADAPTER._run_category_driver(
+        unsupported_one_shot = ADAPTER.run_category_driver(
             "fusion", parent_raw, scientific_environment)
         unsupported_persistent = session.execute(
             "fusion", parent_raw,

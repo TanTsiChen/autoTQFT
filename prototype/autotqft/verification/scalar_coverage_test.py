@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import closed_artifact_closure as CLOSURE
 from closed_artifact_closure_test import archive_quotient_fixture
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import contract as COMPLETION
@@ -251,8 +251,8 @@ def check(kind):
             ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
         rejects(lambda: QUOTIENT.validate_fusion_coverage_dependency(resolved, primary),
                 "primary object evidence substituted for family coverage")
-    proposed = (ADAPTER.propose_scalar_braiding_quotient_candidate(family, groups) if braided else
-                ADAPTER.propose_scalar_fusion_quotient_candidate(resolved, execution))
+    proposed = (QUOTIENT.propose_scalar_braiding_quotient_candidate(family, groups) if braided else
+                QUOTIENT.propose_scalar_fusion_quotient_candidate(resolved, execution))
     quotient = _archive_quotient(proposed, kind)
     proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups, quotient) if braided else
              QUOTIENT.execute_scalar_fusion_global_quotient(resolved, execution, quotient))

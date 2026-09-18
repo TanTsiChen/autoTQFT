@@ -32,8 +32,14 @@ individual theory deliveries are recorded in the
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
 After the current complete-consumer qualifications, source has
-**546 executable files /253,100 lines**: 171 live-core /67,552,
-374 claim-scoped /185,431 and one historical /117.
+**546 executable files /253,037 lines**: 171 live-core /67,552,
+374 claim-scoped /185,368 and one historical /117.
+The mixed scalar proposal adapter is retired: complete returns, local
+verification and covered-family quotient proposals use their corresponding
+stage owners. All four full native comparisons /43,394 bytes, original
+low-rank/R4 reads, persistent execution, recovery and G0/G1 pass. This is
+63 net executable lines removed, no net file; see the
+[qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#scalar-completion-verification-and-quotient-owners--2026-09-17).
 The obsolete source-string matrix test and duplicate launcher are retired;
 actual native C7, parent-receipt and complete matrix mathematics remain and
 pass. This removes one file and 192 executable lines. DSH now records the

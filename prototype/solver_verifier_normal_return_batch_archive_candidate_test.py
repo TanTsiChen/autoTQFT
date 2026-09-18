@@ -20,7 +20,8 @@ from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_batch_archive_candidate as REPLAY
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.verification import local_batch as LOCAL
+from autotqft.completion import scalar as ADAPTER
 from autotqft.completion import quantum_group as A1
 
 
@@ -379,9 +380,9 @@ def source_batch_controls(batch):
     prefixed_parent = REFERENCE.build(
         "category-producer-output-sha256-" + REPLAY._sha256(parent_raw),
         parent_ref["artifact_schema"], parent_raw)
-    with patch.object(ADAPTER, "_run_category_driver", return_value=(
+    with patch.object(ADAPTER, "run_category_driver", return_value=(
             CI.loads_exact_json(artifacts[producer].decode("utf-8")))):
-        prefixed = ADAPTER.propose_scalar_fusion_children(
+        prefixed = ADAPTER.propose_scalar_fusion(
             prefixed_parent, parent_raw, source_mode="synthetic_regression")
     with tempfile.TemporaryDirectory() as directory:
         state = BATCH_ARCHIVE.archive_batch(prefixed, os.path.join(directory, "archive"))
@@ -389,8 +390,8 @@ def source_batch_controls(batch):
     for outcome in ("COMPLETED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"):
         output = category_output("fusion", [])
         output["execution_outcome"] = outcome
-        with patch.object(ADAPTER, "_run_category_driver", return_value=output):
-            empty = ADAPTER.propose_scalar_fusion_children(
+        with patch.object(ADAPTER, "run_category_driver", return_value=output):
+            empty = ADAPTER.propose_scalar_fusion(
                 parent_ref, parent_raw, source_mode="synthetic_regression")
         if outcome != "COMPLETED":
             no_normal_return(lambda: BATCH_ARCHIVE._state_from_batch(empty), outcome)
@@ -431,13 +432,13 @@ def adapter_controls():
             patch.object(ADAPTER.subprocess, "Popen") as process:
         process.return_value.returncode = 0
         process.return_value.communicate.return_value = (b"{}", None)
-        assert ADAPTER._run_category_driver("fusion", b"{}", environment) == {}
+        assert ADAPTER.run_category_driver("fusion", b"{}", environment) == {}
         assert command.call_count == process.call_count == 1
         args, keywords = command.call_args
-        assert args[0] == environment and args[1:3] == (ADAPTER._CATEGORY_DRIVER, "fusion")
+        assert args[0] == environment and args[1:3] == (ADAPTER.CATEGORY_DRIVER, "fusion")
         assert keywords == {"repo": ADAPTER._REPO}
         args, keywords = process.call_args
-        assert args[0][:3] == ["configured-julia", ADAPTER._CATEGORY_DRIVER, "fusion"]
+        assert args[0][:3] == ["configured-julia", ADAPTER.CATEGORY_DRIVER, "fusion"]
         assert keywords["cwd"] == ADAPTER._REPO
         assert keywords["stderr"] is None  # Ordinary progress needs no debug switch.
     forbidden = (VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
@@ -445,8 +446,8 @@ def adapter_controls():
     hostile = dict(os.environ, **{name: "forbidden-source" for name in forbidden})
     assert not forbidden.intersection(VERIFY_ENVIRONMENT.scrub_source_blind(hostile))
     for choice in (0, 1, None, "true", [], {}):
-        for prepare, args in ((ADAPTER._prepare_scalar_fusion, (None, None)),
-                              (ADAPTER._prepare_scalar_braiding, (None,))):
+        for prepare, args in ((ADAPTER.prepare_scalar_fusion, (None, None)),
+                              (ADAPTER.prepare_scalar_braiding, (None,))):
             try:
                 prepare(*args, full_domain=choice)
             except ADAPTER.ProposalAdapterRejected as exc:
@@ -459,9 +460,9 @@ def adapter_controls():
     child = fusion_child(parent, 1)
     rows = [{"origin_id": "adapter/o1", "spec": child},
             {"origin_id": "adapter/o2", "spec": child}]
-    with patch.object(ADAPTER, "_run_category_driver",
+    with patch.object(ADAPTER, "run_category_driver",
                       return_value=category_output("fusion", rows)):
-        duplicate = ADAPTER.propose_scalar_fusion_children(
+        duplicate = ADAPTER.propose_scalar_fusion(
             parent_ref, parent_raw, source_mode="synthetic_regression")
     accounting = duplicate.bundle["body"]["materialization_accounting"]
     assert len(duplicate.proposal_ids) == 1
@@ -471,8 +472,8 @@ def adapter_controls():
         "byte_duplicate_materializations")] == [2, 1, 1]
     bad = category_output("fusion", rows)
     bad["complete_presentations"][0]["spec"]["cat"] = "solver-index-is-not-a-category-label"
-    with patch.object(ADAPTER, "_run_category_driver", return_value=bad):
-        reject(lambda: ADAPTER.propose_scalar_fusion_children(
+    with patch.object(ADAPTER, "run_category_driver", return_value=bad):
+        reject(lambda: ADAPTER.propose_scalar_fusion(
             parent_ref, parent_raw, source_mode="synthetic_regression"),
             "solver-origin index disguised as presentation label")
 
@@ -551,9 +552,7 @@ def native_controls():
         n["ring"] = "R1_PROPOSAL_ADAPTER_V2" if full_domain else "R1_PROPOSAL_ADAPTER"
         name = "proposal-adapter-v2-rank-one-n" if full_domain else "proposal-adapter-rank-one-n"
         n_ref, n_raw = reference(name, "complete-exact-n-presentation@v1", n)
-        make_f = ADAPTER.propose_scalar_fusion_atlas if full_domain else ADAPTER.propose_scalar_fusion_children
-        make_r = ADAPTER.propose_scalar_braiding_family if full_domain else ADAPTER.propose_scalar_braiding_children
-        fusion = make_f(n_ref, n_raw, source_mode="synthetic_regression")
+        fusion = ADAPTER.propose_scalar_fusion(n_ref, n_raw, full_domain=full_domain, source_mode="synthetic_regression")
         query = "enumerate_declared_finite_solution_domain" if full_domain else "find_one_presentation"
         f_ref, f_raw, _ = checked_native_batch(
             fusion, "category_coordinates", query,
@@ -564,12 +563,12 @@ def native_controls():
         assert fusion.request["body"]["solver_route_profile"] == (
             REPLAY.FUSION_ATLAS_ROUTE if full_domain else REPLAY.FUSION_ROUTE)
         original_bundle = CI.canonical_bytes(fusion.bundle)
-        parent_execution = ADAPTER.verify_one_proposal(fusion, f_ref["artifact_id"])
+        parent_execution = LOCAL.verify_one_proposal(fusion, f_ref["artifact_id"])
         parent = parent_execution.receipt
         assert parent["body"]["outcome"] == "PROVED"
         assert parent["body"]["verifier_role"] == "primary_exact"
         assert parent["body"]["solver_invoked"] is False
-        braiding = make_r(parent_execution, source_mode="synthetic_regression")
+        braiding = ADAPTER.propose_scalar_braiding(parent_execution, full_domain=full_domain, source_mode="synthetic_regression")
         r_ref, r_raw, _ = checked_native_batch(
             braiding, "category_coordinates",
             query if full_domain else "complete_partial_presentation",
@@ -579,7 +578,7 @@ def native_controls():
         # The empty rank-one F and R tables have equal bytes but distinct types.
         assert r_raw == f_raw and r_ref["artifact_id"] != f_ref["artifact_id"]
         assert r_ref["artifact_schema"] != f_ref["artifact_schema"]
-        child = ADAPTER.verify_one_proposal(
+        child = LOCAL.verify_one_proposal(
             braiding, r_ref["artifact_id"], parent_execution=parent_execution).receipt
         assert child["body"]["outcome"] == "PROVED"
         assert child["body"]["verifier_role"] == "dependent_exact"
@@ -587,7 +586,7 @@ def native_controls():
         assert [row["cost_class"] for row in child["body"]["predicate_plan"]] == [
             "C0_contract_bytes", "C0_contract_bytes", "C5_child_profile"]
         if not full_domain:
-            standalone = ADAPTER.OBJECT.execute_closed_presentation(
+            standalone = LOCAL.OBJECT.execute_closed_presentation(
                 r_ref, r_raw, "braided_fusion_category").receipt
             assert standalone["body"]["outcome"] == child["body"]["outcome"]
             cost = lambda receipts: sum(
@@ -597,14 +596,14 @@ def native_controls():
         assert CI.canonical_bytes(fusion.bundle) == original_bundle
         assert all(row["verification_state"] == "NOT_YET_VERIFIED"
                    for batch in (fusion, braiding) for row in batch.bundle["body"]["proposals"])
-        reject(lambda: ADAPTER.verify_one_proposal(
+        reject(lambda: LOCAL.verify_one_proposal(
             fusion, f_ref["artifact_id"], parent_execution=parent_execution),
             "parent on primary verification")
-        reject(lambda: ADAPTER.verify_one_proposal(braiding, r_ref["artifact_id"]),
+        reject(lambda: LOCAL.verify_one_proposal(braiding, r_ref["artifact_id"]),
                "R without proved F parent")
-        reject(lambda: ADAPTER.verify_one_proposal(fusion, "solver-proposal-sha256-" + "0" * 64),
+        reject(lambda: LOCAL.verify_one_proposal(fusion, "solver-proposal-sha256-" + "0" * 64),
                "proposal outside batch")
-        reject(lambda: ADAPTER.propose_scalar_fusion_children(n_ref, n_raw + b" "),
+        reject(lambda: ADAPTER.propose_scalar_fusion(n_ref, n_raw + b" "),
                "N bytes outside reference")
         reject(lambda: pickle.dumps(fusion), "serialized batch")
         reject(lambda: copy.copy(fusion), "copied batch")
@@ -616,14 +615,14 @@ def native_controls():
         ref, raw, producers = checked_native_batch(
             symmetry, "symmetry_coordinates", "complete_partial_presentation", "no-equivalence-claim@v1")
         assert producers[0]["spec"] == CI.loads_exact_json(raw.decode())
-        receipt = ADAPTER.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
+        receipt = LOCAL.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
         assert receipt["body"]["outcome"] == "PROVED" and receipt["body"]["solver_invoked"] is False
     supplied = CI.loads_exact_json(Path(__file__).with_name("fixtures").joinpath(
         "scalar_refinement_z3_parent.spec.json").read_text())
     supplied["R"] = {}
     ref, raw = reference("proposal-adapter-supplied-f", ADAPTER.FUSION_PRESENTATION_PROFILE, supplied)
-    reject(lambda: ADAPTER.propose_scalar_fusion_children(ref, raw), "supplied F on N-only route")
-    reject(lambda: ADAPTER.propose_scalar_braiding_children(object()), "unproved F parent")
+    reject(lambda: ADAPTER.propose_scalar_fusion(ref, raw), "supplied F on N-only route")
+    reject(lambda: ADAPTER.propose_scalar_braiding(object()), "unproved F parent")
     print("native return chain: complete F, dependent R, full F/R domains and recorded A1 PASS")
 
 
@@ -650,7 +649,7 @@ def archive_controls():
     positive_temporary = tempfile.TemporaryDirectory()
     archive = os.path.join(positive_temporary.name, "archive")
     with ExitStack() as stack:
-        for owner,name in ((ADAPTER,"_run_category_driver"), (ADAPTER,"verify_one_proposal"),
+        for owner,name in ((ADAPTER,"run_category_driver"), (LOCAL,"verify_one_proposal"),
                 (A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
             stack.enter_context(patch.object(owner,name,fatal))
         stack.enter_context(patch.dict(sys.modules,{c7_module_name:fake_c7}))

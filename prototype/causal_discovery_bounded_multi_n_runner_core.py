@@ -31,7 +31,7 @@ import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
-import solver_verifier_proposal_adapters as PROPOSAL_ADAPTER
+from autotqft.completion import scalar as PROPOSAL_ADAPTER
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 

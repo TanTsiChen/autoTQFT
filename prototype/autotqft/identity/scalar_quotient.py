@@ -1368,3 +1368,153 @@ def execute_scalar_braiding_global_quotient(
             ((key, execution.artifact_bytes(key))
              for _, execution in resolved_groups for key in execution.artifact_ids),
             [(family_reference["artifact_id"], family_raw)]))
+
+
+# Proposal-only classification of already covered scalar families. The separate
+# quotient executors still verify every claimed relation; persistence uses the
+# ordinary closed-artifact archive, not a second proposal-handle protocol.
+_QUOTIENT_DRIVER = os.path.join(
+    _REPO, "prototype", "jl", "scientific_scalar_quotient_candidate_driver.jl")
+_QUOTIENT_OUTPUT_FIELDS = {
+    "schema", "authority", "execution_outcome", "quotient_claim",
+    "scientific_verdict", "exact_equivalence_authority",
+    "global_quotient_authority", "category_identity_authority",
+    "writer_authority", "product_authority",
+}
+_QUOTIENT_OUTPUT_PROFILES = {
+    "fusion": (
+        "scientific-scalar-fusion-quotient-proposal-output@v1-candidate",
+        "untrusted_exact_partition_proposal_no_verdict_no_identity_no_writer"),
+    "braiding": (
+        "scientific-scalar-braiding-quotient-proposal-output@v1-candidate",
+        "untrusted_exact_joint_partition_proposal_no_verdict_no_identity_no_writer"),
+}
+
+
+def _run_quotient(kind, presentation_raws, environment, *, domain_raw=None):
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+    if kind not in _QUOTIENT_OUTPUT_PROFILES:
+        raise ScalarQuotientRejected("unknown scalar quotient profile")
+    folder, stem = ("proposals", "proposal") if kind == "fusion" else ("pairs", "pair")
+    files = {folder + "/" + stem + "-%06d.json" % index: raw
+             for index, raw in enumerate(presentation_raws, 1)}
+    if kind == "fusion":
+        files["domain.json"] = domain_raw
+    with PROCESS.staged_julia_inputs(files, prefix="autotqft-quotient-proposal-") as root:
+        root = Path(root)
+        (root / folder).mkdir(exist_ok=True)
+        output_path = root / "output.json"
+        arguments = ([root / "domain.json"] if kind == "fusion" else []) + [
+            root / folder, str(len(presentation_raws))]
+        try:
+            completed = subprocess.run(
+                PROCESS.configured_julia_command(
+                    scientific_environment, _QUOTIENT_DRIVER, kind, *arguments, output_path,
+                    repo=_REPO),
+                cwd=_REPO, env=scientific_environment,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=None,
+                check=False)
+        except (
+                PROCESS.ExactBackendProcessConfigurationError,
+                OSError) as exc:
+            raise ScalarQuotientRejected(
+                "quotient proposer process could not start") from exc
+        if completed.returncode != 0 or not output_path.is_file():
+            raise ScalarQuotientRejected(
+                "quotient proposer process did not emit one closed result")
+        raw = output_path.read_bytes()
+    try:
+        output = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ScalarQuotientRejected(
+            "quotient proposer output is not exact JSON") from exc
+    schema, authority = _QUOTIENT_OUTPUT_PROFILES[kind]
+    if (
+            not isinstance(output, dict) or set(output) != _QUOTIENT_OUTPUT_FIELDS or
+            output["schema"] != schema or output["authority"] != authority or
+            output["execution_outcome"] != "COMPLETED" or
+            output["quotient_claim"] is None or
+            output["scientific_verdict"] != "NONE" or
+            any(output[field] is not False for field in (
+                "exact_equivalence_authority", "global_quotient_authority",
+                "category_identity_authority", "writer_authority",
+                "product_authority"))):
+        raise ScalarQuotientRejected(
+            "quotient proposer did not return an authority-free exact partition")
+    return output["quotient_claim"]
+
+
+def propose_scalar_fusion_quotient_candidate(
+        resolved_input, coverage_execution, *, environment=None):
+    """Propose, but do not prove, the quotient of one frozen covered F family."""
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
+        raise ScalarQuotientRejected(
+            "fusion quotient proposer requires a resolved domain input")
+    # This validates the exact positive C8 parent and all receipt evidence
+    # before any proposer process is launched.
+    validate_fusion_coverage_dependency(
+        resolved_input, coverage_execution)
+    input_body = resolved_input.document["body"]
+    request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
+        input_body["solver_request"]["artifact_id"]))
+    if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
+        raise ScalarQuotientRejected(
+            "fusion quotient was not predeclared by the enumeration request")
+    coverage = F_COVERAGE.loads_candidate(
+        resolved_input.artifact_bytes(
+            input_body["coverage_certificate_candidate"]["artifact_id"]))
+    rows = coverage["body"]["proposal_bindings"]
+    domain_reference = request["body"]["exact_coordinate_domain"]
+    domain_raw = resolved_input.artifact_bytes(domain_reference["artifact_id"])
+    presentations = []
+    for row in rows:
+        reference = row["proposal_artifact"]
+        raw = resolved_input.artifact_bytes(reference["artifact_id"])
+        _artifact_bytes_match(reference, raw, "frozen F proposal")
+        presentations.append(raw)
+    claim = _run_quotient("fusion", presentations, environment, domain_raw=domain_raw)
+    try:
+        return build_scalar_fusion_quotient_candidate(
+            resolved_input, coverage_execution, claim)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ScalarQuotientRejected(
+            "fusion quotient proposal did not satisfy its exact contract") from exc
+
+
+def propose_scalar_braiding_quotient_candidate(
+        resolved_braided_family, coverage_groups, *, environment=None):
+    """Propose, but do not prove, the joint quotient of all covered F/R pairs."""
+    if not isinstance(
+            resolved_braided_family, DOMAIN.ResolvedFrozenParentFamily):
+        raise ScalarQuotientRejected(
+            "joint quotient proposer requires a resolved braided family")
+    portable, pairs, resolved_groups = validate_braiding_coverage_groups(
+        coverage_groups)
+    del portable
+    if set(resolved_braided_family.member_ids) != {
+            row["proposal_artifact"]["artifact_id"] for row in pairs}:
+        raise ScalarQuotientRejected(
+            "joint quotient family differs from the covered F/R pair union")
+    for resolved_input, _execution in resolved_groups:
+        input_body = resolved_input.document["body"]
+        request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
+            input_body["solver_request"]["artifact_id"]))
+        if request["body"]["equivalence_profile"] != (
+                EQUIVALENCE_PROFILE):
+            raise ScalarQuotientRejected(
+                "joint quotient was not predeclared by one R-family request")
+    presentations = []
+    for row in pairs:
+        resolved_input, _execution = resolved_groups[row["group_index"] - 1]
+        reference = row["proposal_artifact"]
+        raw = resolved_input.artifact_bytes(reference["artifact_id"])
+        _artifact_bytes_match(reference, raw, "frozen F/R pair")
+        presentations.append(raw)
+    claim = _run_quotient("braiding", presentations, environment)
+    try:
+        return build_scalar_braiding_quotient_candidate(
+            resolved_braided_family, coverage_groups, claim)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ScalarQuotientRejected(
+            "joint quotient proposal did not satisfy its exact contract") from exc

@@ -25,7 +25,7 @@ from unittest.mock import patch
 import db_schema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -184,11 +184,9 @@ def main():
             raw = CI.canonical_bytes(specification)
             reference = REFERENCE.build("supplied-not-n-only", "complete-exact-n-presentation@v1", raw)
             with patch("subprocess.Popen", side_effect=AssertionError("invalid request launched algebra")):
-                for proposer in (ADAPTER.propose_scalar_fusion_children,
-                                 ADAPTER.propose_scalar_fusion_atlas,
-                                 ADAPTER.propose_scalar_fusion_empty):
+                for options in ({}, {"full_domain": True}, {"empty_domain": True}):
                     try:
-                        proposer(reference, raw, environment=environment)
+                        ADAPTER.propose_scalar_fusion(reference, raw, environment=environment, **options)
                     except ADAPTER.ProposalAdapterRejected:
                         pass
                     else:

@@ -1345,12 +1345,12 @@
       "summary": "Qualified verification of supplied complete F/R proves validity of that category witness, not enumerative completeness. Only a claim to enumerate completions from a ring requires N-only generation.",
       "current_scope": "Current N-only proposal entrypoints reject supplied F/F/R before launch; original complete results remain independently replayable without their retired producer.",
       "locations": [
-        "prototype/solver_verifier_proposal_adapters.py",
+        "prototype/autotqft/completion/scalar.py",
         "prototype/rank_one_braided_replay_test.py"
       ],
       "source_tokens": [
         {
-          "path": "prototype/solver_verifier_proposal_adapters.py",
+          "path": "prototype/autotqft/completion/scalar.py",
           "token": "fusion proposal requires exact scalar N-only spec@v3"
         },
         {
@@ -1375,7 +1375,7 @@
       "summary": "Global F coverage, F completeness, braided completeness, and the F-coverage route are explicit request controls. A run without the strict requests cannot support an enumerative claim.",
       "current_scope": "Original ring results retain their explicit completeness requests and are read without current environment equality. Current completion uses typed query_kind requests; C8 coverage and global quotients are separate exact consumers. Rank one uses its exact empty-coordinate theorem.",
       "locations": [
-        "prototype/solver_verifier_proposal_adapters.py",
+        "prototype/autotqft/completion/scalar.py",
         "prototype/db_schema.py",
         "prototype/db_schema_test.py",
         "prototype/rank_one_braided_replay_test.py",
@@ -1900,7 +1900,7 @@
       "current_scope": "One independently verified F witness refutes nonexistence; current completion retains every sibling before verification. Historical NOCAT_AUDIT metadata remains readable but is no longer a runtime control; the old mixed native scheduler is retired.",
       "locations": [
         "prototype/nocat_solver_contract_test.py",
-        "prototype/solver_verifier_proposal_adapters.py",
+        "prototype/autotqft/completion/scalar.py",
         "prototype/campaigns/c4_nocat_v2.json",
         "prototype/rank_one_braided_replay_test.py"
       ],

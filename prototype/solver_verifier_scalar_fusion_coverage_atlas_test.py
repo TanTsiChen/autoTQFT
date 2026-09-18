@@ -12,7 +12,7 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -187,7 +187,7 @@ def main():
         assert kernel["exact_equivalence_computed"] is False
         assert kernel["global_quotient_computed"] is False
 
-        quotient_candidate = ADAPTER.propose_scalar_fusion_quotient_candidate(
+        quotient_candidate = QUOTIENT.propose_scalar_fusion_quotient_candidate(
             resolved_input, execution, environment=environment)
         assert quotient_candidate["body"]["scientific_verdict"] == "NONE"
         assert quotient_candidate["body"]["global_quotient_authority"] is False
@@ -380,7 +380,7 @@ def main():
             global_braided_family,
             subject_bytes_by_id=global_braided_raw_by_id,
             receipt_bytes_by_id=global_braided_receipt_bytes)
-        joint_candidate = ADAPTER.propose_scalar_braiding_quotient_candidate(
+        joint_candidate = QUOTIENT.propose_scalar_braiding_quotient_candidate(
             resolved_global_braided_family, r_coverage_groups, environment=environment)
         joint_execution = (
             QUOTIENT.execute_scalar_braiding_global_quotient(

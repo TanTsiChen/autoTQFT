@@ -58,6 +58,7 @@ prototype/autotqft/completion/cyclic_near_group.py,live-core
 prototype/autotqft/completion/finite_symmetry.py,live-core
 prototype/autotqft/completion/quantum_group.py,live-core
 prototype/autotqft/completion/representations.py,live-core
+prototype/autotqft/completion/scalar.py,claim-scoped
 prototype/autotqft/completion/tambara_yamagami.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
@@ -479,7 +480,6 @@ prototype/solver_verifier_normal_return_batch_archive_candidate.py,claim-scoped
 prototype/solver_verifier_normal_return_batch_archive_candidate_test.py,claim-scoped
 prototype/solver_verifier_object_executor_test.py,claim-scoped
 prototype/solver_verifier_object_matrix_test.py,claim-scoped
-prototype/solver_verifier_proposal_adapters.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_atlas_test.py,claim-scoped

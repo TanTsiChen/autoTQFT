@@ -17,7 +17,8 @@ import jsonschema
 
 import db_schema
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_proposal_adapters as ADAPTERS
+from autotqft.verification import local_batch as LOCAL
+from autotqft.completion import scalar as ADAPTERS
 
 
 HERE = Path(__file__).resolve().parent
@@ -74,8 +75,8 @@ def _run_query(spec, environment, *, empty=False):
     reference = REFERENCE.build(
         "nocat-input-sha256-" + hashlib.sha256(raw).hexdigest(),
         "complete-exact-n-presentation@v1", raw)
-    method = ADAPTERS.propose_scalar_fusion_empty if empty else ADAPTERS.propose_scalar_fusion_children
-    return method(reference, raw, environment=environment, source_mode="external_validation_no_ingest")
+    return ADAPTERS.propose_scalar_fusion(reference, raw, empty_domain=empty,
+        environment=environment, source_mode="external_validation_no_ingest")
 
 
 def main():
@@ -92,7 +93,7 @@ def main():
         assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in body["proposals"])
         # A single fully checked witness refutes nonexistence. The complete
         # producer batch still contains every sibling and no coverage claim.
-        checked = ADAPTERS.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
+        checked = LOCAL.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
         assert checked.receipt["body"]["outcome"] == "PROVED"
         assert body["scientific_verdict"] == "NONE"
         assert body["search_exhaustion_authority"] is False
@@ -103,7 +104,7 @@ def main():
             batch.artifact_bytes(key).decode() for key in batch.artifact_ids
             if key.startswith("category-producer-output-sha256-")))
         def reject(changed):
-            with patch.object(ADAPTERS, "_run_category_driver", return_value=changed):
+            with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
                 try:
                     _run_query(spec, environment)
                 except (ValueError, jsonschema.ValidationError):
@@ -122,7 +123,7 @@ def main():
         changed["complete_presentations"].append(copy.deepcopy(changed["complete_presentations"][0]))
         changed["complete_presentations"][-1]["origin_id"] = "main-slice/repeated"
         changed["raw_engine_candidates_seen"] += 1
-        with patch.object(ADAPTERS, "_run_category_driver", return_value=changed):
+        with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
             repeated = _run_query(spec, environment)
         accounting = repeated.bundle["body"]["materialization_accounting"]
         assert accounting["complete_presentations_materialized"] == 3
@@ -136,7 +137,7 @@ def main():
         assert positive.bundle["body"]["certificate_candidates"] == []
         assert sorted(positive.proposal(key)[1] for key in positive.proposal_ids) == sorted(
             batch.proposal(key)[1] for key in batch.proposal_ids)
-        assert ADAPTERS.verify_one_proposal(
+        assert LOCAL.verify_one_proposal(
             positive, positive.proposal_ids[0], environment=environment).receipt["body"]["outcome"] == "PROVED"
 
     print("NOCAT_GLOBAL_EMPTY_START R4_010", flush=True)
@@ -144,12 +145,12 @@ def main():
     find = _run_query(spec, environment)
     assert not find.proposal_ids and not find.bundle["body"]["certificate_candidates"]
     captured = []
-    native = ADAPTERS._run_category_driver
+    native = ADAPTERS.run_category_driver
     def capture(*args, **kwargs):
         result = native(*args, **kwargs)
         captured.append(result)
         return result
-    with patch.object(ADAPTERS, "_run_category_driver", side_effect=capture):
+    with patch.object(ADAPTERS, "run_category_driver", side_effect=capture):
         empty = _run_query(spec, environment, empty=True)
     output, witnesses = captured[0]
     body = empty.bundle["body"]
@@ -166,7 +167,7 @@ def main():
         assert witnesses[reference["file"]] in [empty.artifact_bytes(key) for key in empty.artifact_ids]
 
     def reject_empty(changed_output, changed_witnesses):
-        with patch.object(ADAPTERS, "_run_category_driver", return_value=(changed_output, changed_witnesses)):
+        with patch.object(ADAPTERS, "run_category_driver", return_value=(changed_output, changed_witnesses)):
             try:
                 _run_query(spec, environment, empty=True)
             except (ValueError, jsonschema.ValidationError):
@@ -195,7 +196,7 @@ def main():
             "file": "nocat/empty_proof.json", "sha256": hashlib.sha256(raw).hexdigest()}}
         reject_empty(reminted, changed)
     # A bounded miss retains all partial witness bytes without an empty claim.
-    with patch.object(ADAPTERS, "_run_category_driver", return_value=(
+    with patch.object(ADAPTERS, "run_category_driver", return_value=(
             {**output, "execution_outcome": "UNSUPPORTED", "empty_locus_proof": None},
             {name: raw for name, raw in witnesses.items() if name != "nocat/empty_proof.json"})):
         unresolved = _run_query(spec, environment, empty=True)

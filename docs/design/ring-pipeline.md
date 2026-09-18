@@ -194,7 +194,7 @@ one-ring orchestration is also retired. Current Python completion owners select
 distinct proposal, full-atlas, coverage and quotient queries over the retained
 exact kernels; no producer status is a recovery or database-admission interface.
 
-Global F emptiness is a separate `propose_scalar_fusion_empty` query, using the
+Global F emptiness selects `propose_scalar_fusion(..., empty_domain=True)`, using the
 same native C4 certificate and every required gauge-zero witness. It may return
 positive F candidates or an unresolved result instead. Full-atlas proposals
 remain a separate available route after a miss; no automatic sequence is
@@ -213,10 +213,12 @@ introduced, and completed databases are not regenerated.
 
 Claim-scoped category-coordinate code includes:
 
+- `prototype/autotqft/completion/scalar.py`: N-only F queries and parent-bound R completion
+- `prototype/autotqft/verification/local_batch.py`: ordinary and dependent verification
+- `prototype/autotqft/identity/scalar_quotient.py`: covered-family quotient proposals and checks
 - `prototype/solver_verifier_causal_category_attempt.py`
 - `prototype/causal_discovery_bounded_multi_n_runner_core.py`
 - `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
-- `prototype/solver_verifier_proposal_adapters.py`
 - `prototype/jl/scientific_scalar_category_proposal_driver.jl`
 - `prototype/jl/braided_result_replay.jl` for original recorded results
 - `prototype/jl/src/Enumerate.jl`
@@ -225,9 +227,14 @@ Claim-scoped category-coordinate code includes:
 - `prototype/jl/src/MatrixFusionScheme.jl`
 - related exact verifier, witness, and equivalence tests
 
-These files remain bound to their named claims. They must not be imported as a
-second live package beneath `prototype/autotqft/` without a proposition-scoped
-cutover and exact differential.
+The mixed proposal/verification/quotient adapter is retired. Direct callers use
+`completion.scalar.propose_scalar_fusion` with explicit `full_domain` or
+`empty_domain`, and `propose_scalar_braiding` with explicit `full_domain`.
+All returned rows are materialized; the flags select the request's quantifier,
+not a hidden candidate cap. Causal consumers use the same prepared request and
+complete-return assembler, while original archives use recorded bytes.
+These generic capabilities remain claim-scoped; their package location alone
+does not broaden the supported live search or confer mathematical authority.
 
 ## Release boundary
 

@@ -748,8 +748,16 @@ join. Typed references alone do not establish the declared equivalence.
 An archive operation reuses its checked semantics after the common publisher
 confirms every physical byte; subsequent reads check the full joins afresh.
 
-The remaining claim-scoped enumeration consumer comprises the proposal
-adapters, causal category attempt, normal-return archive and
+The claim-scoped generic completion boundary is `completion.scalar`: exact
+N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty
+and full-domain requests. The mixed flat proposal adapter is retired.
+One-object proposal verification belongs to `verification.local_batch`;
+covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
+sharing the existing staged Julia input boundary but retaining their separate
+coverage premises. Consumers call these stage owners directly, without a
+compatibility facade or private cross-stage helper.
+The remaining claim-scoped enumeration consumer comprises the causal category
+attempt, normal-return archive and
 `causal_discovery_bounded_multi_n_runner_core.BoundedCohortRunner`. It preserves
 intent, one complete batch/terminal, every returned origin, exact F-to-R
 causality and every eligible verifier call. Its declared low-rank/R4 cohorts,

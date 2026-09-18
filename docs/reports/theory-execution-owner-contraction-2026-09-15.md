@@ -3236,3 +3236,55 @@ next P1-R dependency is the complete generic completion/retention responsibility
 preserving all query quantifiers, siblings, origins, F-to-R parents, coverage,
 quotient and affected original reads; another source-string cleanup or exposed
 model replay would not address that dependency.
+
+## Scalar completion, verification and quotient owners — 2026-09-17
+
+The mixed flat `solver_verifier_proposal_adapters.py` is retired. Complete
+scalar N-to-F and parent-bound F-to-R returns belong to `completion.scalar`;
+single-proposal verification uses `verification.local_batch`; covered-family
+quotient proposals use `identity.scalar_quotient`. Five overlapping completion
+wrappers become two entrypoints with explicit full-domain/empty-domain choices.
+Existing causal and archive consumers use the same preparation and whole-return
+assembly. No compatibility facade, schema successor, native algorithm change
+or expansion of the live search domain is introduced. These generic owners
+remain claim-scoped. Native persistent execution and independent C7/C8 remain.
+
+Work `WORK/theory-completion-owners-62S5Qk9d` compares qualified `13f0165c`
+with candidate `299c7985`. The existing complete native controls preserve all
+materialized spec bytes, origin labels, request quantifiers, complete counts,
+certificate kinds and exact quotient claims:
+
+| Complete consumer | Captured bytes | Before / candidate seconds |
+| --- | ---: | ---: |
+| Normal returns, including N→F→R and A1 | 24,891 | 72.03 /67.27 |
+| Full Vec(Z2) atlas, C8 and F/F-R quotients | 6,596 | 146.91 /139.86 |
+| Direct global emptiness, positive witnesses and refusals | 11,296 | 83.84 /82.20 |
+| Scalar F/R coverage and quotient controls | 611 | 48.77 /48.43 |
+
+All four captures compare exactly: **43,394 bytes**. Implementation-bound
+receipt identities are not asserted equal after source migration. These single
+matched runs establish no evident cost regression, not an algorithmic speedup.
+Causal one-shot, persistent attempt, campaign/progress, cohort and whole-ring
+recovery controls pass in 62.59, 42.20, 120.00, 13.15 and 2.48 seconds.
+
+Original-result reads separately pass in **25.86 seconds**, peak RSS
+**170,967,040 bytes**, zero swaps. All sixteen full bounded projections
+/**1,827,168 bytes** are identical. All 266 original low-rank and 15,974 R4
+files remain unchanged; the reader forbids subprocess solves. This preserves
+the closed original ten-ring join, not a new R4 computation or a census.
+
+The first G0/G1 run exposes three stale current boundary-registry locations
+pointing to the deleted adapter and stops there. Candidate `5009dfa8` changes
+only those source locations; the original failure log is retained. Its fresh
+combined G0/G1 passes in **421.51 seconds**, peak RSS **2,761,998,336 bytes**,
+zero swaps; `final-run.log` ends in `COMPLETE_SCALAR_STAGE_OWNERS_PASS`.
+Changed executable source equals this frozen candidate. Compute exited normally
+and its passive watcher is closed. No model run, original-data rewrite or
+downstream receiving-owner acceptance occurred.
+
+The candidate loses **63 net executable lines and no net file**. A mixed owner
+is removed. Census is **546 executable files /253,037 lines**: 171 live
+/67,552, 374 claim-scoped /185,368 and one historical /117. A file migration
+is not material physical P1-R closure. The
+maintainability ceiling, model usefulness and actual downstream acceptance
+remain separate open obligations.

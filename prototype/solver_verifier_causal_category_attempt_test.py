@@ -14,7 +14,8 @@ from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.verification import local_batch as LOCAL
+from autotqft.completion import scalar as ADAPTER
 
 
 class SimulatedCrash(RuntimeError):
@@ -107,7 +108,7 @@ def scientific_receipt_signature(verification):
 
 
 def exact_kernel_bytes(execution):
-    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.CHILD_KERNEL_SCHEMA}
+    schemas = {LOCAL.OBJECT.KERNEL_SCHEMA, LOCAL.CHILD_KERNEL_SCHEMA}
     return frozenset(execution.artifact_bytes(reference["artifact_id"])
         for row in execution.receipt["body"]["execution_trace"]
         for reference in row["evidence_artifacts"]
@@ -152,7 +153,7 @@ def counted_local_batch(action):
 
 
 def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
-    original = ADAPTER._run_category_driver
+    original = ADAPTER.run_category_driver
 
     def driver(mode, _raw, _environment, *, launch_observer=None):
         assert mode == "fusion"
@@ -160,7 +161,7 @@ def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
         launch_observer()
         return copy.deepcopy(output)
 
-    ADAPTER._run_category_driver = driver
+    ADAPTER.run_category_driver = driver
     try:
         n_raw = CI.canonical_bytes(rank_one_n() if input_spec is None else input_spec)
         n_reference = REFERENCE.build(
@@ -171,7 +172,7 @@ def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
             attempt_nonce=nonce, invocation_ordinal=ordinal,
             source_mode="synthetic_regression", environment={})
     finally:
-        ADAPTER._run_category_driver = original
+        ADAPTER.run_category_driver = original
 
 
 def check_recorded_verifications(attempt, verifications, role, base):
@@ -381,8 +382,8 @@ def main():
         def forbidden_verifier(*_args, **_kwargs):
             raise AssertionError("invalid physical attempt reached a verifier")
 
-        with patch.object(ADAPTER.OBJECT, "execute_closed_presentation", forbidden_verifier), \
-                patch.object(ADAPTER.CHILD, "execute_braided_child_presentation", forbidden_verifier), \
+        with patch.object(LOCAL.OBJECT, "execute_closed_presentation", forbidden_verifier), \
+                patch.object(LOCAL, "execute_braided_child_presentation", forbidden_verifier), \
                 patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch", forbidden_verifier), \
                 patch.object(ATTEMPT.LOCAL_BATCH, "execute_braided_child_batch", forbidden_verifier):
             for role in ("intent", "batch", "terminal"):
@@ -411,11 +412,11 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         order = []
         original_intent = ATTEMPT._publish_intent
-        original_driver = ADAPTER._run_category_driver
+        original_driver = ADAPTER.run_category_driver
         original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
         original_terminal = ATTEMPT._publish_terminal
-        original_object = ADAPTER.OBJECT.execute_closed_presentation
-        original_child = ADAPTER.CHILD.execute_braided_child_presentation
+        original_object = LOCAL.OBJECT.execute_closed_presentation
+        original_child = LOCAL.execute_braided_child_presentation
         original_validate = ADAPTER.validate_category_output
         checked_return = Mock(wraps=original_validate)
 
@@ -445,12 +446,12 @@ def main():
             raise AssertionError("verifier ran before causal terminal handoff")
 
         ATTEMPT._publish_intent = traced_intent
-        ADAPTER._run_category_driver = traced_driver
+        ADAPTER.run_category_driver = traced_driver
         ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
-        ADAPTER.OBJECT.execute_closed_presentation = verifier_forbidden
-        ADAPTER.CHILD.execute_braided_child_presentation = verifier_forbidden
+        LOCAL.OBJECT.execute_closed_presentation = verifier_forbidden
+        LOCAL.execute_braided_child_presentation = verifier_forbidden
         ADAPTER.validate_category_output = checked_return
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
@@ -463,12 +464,12 @@ def main():
                 source_mode="synthetic_regression", environment={})
         finally:
             ATTEMPT._publish_intent = original_intent
-            ADAPTER._run_category_driver = original_driver
+            ADAPTER.run_category_driver = original_driver
             ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
-            ADAPTER.OBJECT.execute_closed_presentation = original_object
-            ADAPTER.CHILD.execute_braided_child_presentation = original_child
+            LOCAL.OBJECT.execute_closed_presentation = original_object
+            LOCAL.execute_braided_child_presentation = original_child
             ADAPTER.validate_category_output = original_validate
 
         assert order == ["intent", "launch", "batch", "terminal"]
@@ -495,14 +496,14 @@ def main():
             raise AssertionError(
                 "proposal-batch reopen launched producer or verifier work")
 
-        original_producer = ADAPTER._run_category_driver
+        original_producer = ADAPTER.run_category_driver
         original_verifier = ATTEMPT.LOCAL_BATCH.execute_primary_batch
         try:
-            ADAPTER._run_category_driver = forbidden_reopen_work
+            ADAPTER.run_category_driver = forbidden_reopen_work
             ATTEMPT.LOCAL_BATCH.execute_primary_batch = forbidden_reopen_work
             reopened_batch = completed.reopen_proposal_batch()
         finally:
-            ADAPTER._run_category_driver = original_producer
+            ADAPTER.run_category_driver = original_producer
             ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
         assert type(reopened_batch) is COMPLETION.MaterializedProposalBatch
         assert reopened_batch.proposal_ids == completed.proposal_ids
@@ -545,13 +546,13 @@ def main():
         # An exact retry must carry a new nonce/attempt identity.  Reusing the
         # same identity is rejected before a second producer launch.
         calls = {"producer": 0}
-        original_driver = ADAPTER._run_category_driver
+        original_driver = ADAPTER.run_category_driver
 
         def should_not_launch(*_args, **_kwargs):
             calls["producer"] += 1
             raise AssertionError("duplicate attempt identity launched producer")
 
-        ADAPTER._run_category_driver = should_not_launch
+        ADAPTER.run_category_driver = should_not_launch
         try:
             reject(
                 lambda: ATTEMPT.supervise_scalar_fusion(
@@ -560,7 +561,7 @@ def main():
                     source_mode="synthetic_regression", environment={}),
                 "a reused attempt nonce/identity")
         finally:
-            ADAPTER._run_category_driver = original_driver
+            ADAPTER.run_category_driver = original_driver
         assert calls["producer"] == 0
 
         # The terminal loader must fail closed if the independently archived
@@ -603,13 +604,13 @@ def main():
     # A process failure after launch is NONTERMINAL and cannot publish batch
     # or terminal roots.
     with tempfile.TemporaryDirectory() as temporary:
-        original = ADAPTER._run_category_driver
+        original = ADAPTER.run_category_driver
 
         def process_failure(_mode, _raw, _environment, *, launch_observer=None):
             launch_observer()
             raise SimulatedCrash("producer process interrupted")
 
-        ADAPTER._run_category_driver = process_failure
+        ADAPTER.run_category_driver = process_failure
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
             n_reference = REFERENCE.build(
@@ -626,11 +627,11 @@ def main():
             else:
                 raise AssertionError("process interruption became terminal")
         finally:
-            ADAPTER._run_category_driver = original
+            ADAPTER.run_category_driver = original
 
     # A failure before the batch root leaves no selection-eligible root.
     with tempfile.TemporaryDirectory() as temporary:
-        original_driver = ADAPTER._run_category_driver
+        original_driver = ADAPTER.run_category_driver
         original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
 
         def driver(mode, _raw, _environment, *, launch_observer=None):
@@ -641,7 +642,7 @@ def main():
         def batch_failure(_self, *_args, **_kwargs):
             raise SimulatedCrash("before batch root")
 
-        ADAPTER._run_category_driver = driver
+        ADAPTER.run_category_driver = driver
         ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             batch_failure)
         try:
@@ -660,14 +661,14 @@ def main():
             else:
                 raise AssertionError("pre-batch-root stop became terminal")
         finally:
-            ADAPTER._run_category_driver = original_driver
+            ADAPTER.run_category_driver = original_driver
             ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
 
     # A failure after the batch root but before terminal retains the proposal
     # batch but does not close the outer causal attempt.
     with tempfile.TemporaryDirectory() as temporary:
-        original_driver = ADAPTER._run_category_driver
+        original_driver = ADAPTER.run_category_driver
         original_terminal = ATTEMPT._publish_terminal
 
         def driver(mode, _raw, _environment, *, launch_observer=None):
@@ -678,7 +679,7 @@ def main():
         def terminal_failure(*_args, **_kwargs):
             raise SimulatedCrash("before terminal root")
 
-        ADAPTER._run_category_driver = driver
+        ADAPTER.run_category_driver = driver
         ATTEMPT._publish_terminal = terminal_failure
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
@@ -696,7 +697,7 @@ def main():
             else:
                 raise AssertionError("pre-terminal-root stop became terminal")
         finally:
-            ADAPTER._run_category_driver = original_driver
+            ADAPTER.run_category_driver = original_driver
             ATTEMPT._publish_terminal = original_terminal
 
     # Finally exercise an actual Julia producer process when the permanent
@@ -736,7 +737,7 @@ def main():
             reject(lambda: ATTEMPT.summarize_verified_attempt(
                 foreign, [fusion_verification], "fusion"),
                 "verification from another attempt with identical proposal bytes")
-            f_oracle = ADAPTER.OBJECT.execute_closed_presentation(
+            f_oracle = LOCAL.OBJECT.execute_closed_presentation(
                 f_reference, fusion_verification.execution.artifact_bytes(
                     f_reference["artifact_id"]), "fusion_category")
             assert exact_kernel_bytes(f_oracle) == exact_kernel_bytes(
@@ -846,7 +847,7 @@ def main():
             check_recorded_verifications(
                 braided, [braided_verification], "braiding", temporary)
             r_reference = braided_receipt["body"]["subject"]
-            r_oracle = ADAPTER.CHILD.execute_braided_child_presentation(
+            r_oracle = LOCAL.execute_braided_child_presentation(
                 fusion_verification.execution, r_reference,
                 braided_verification.execution.artifact_bytes(
                     r_reference["artifact_id"]))

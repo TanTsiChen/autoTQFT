@@ -21,7 +21,7 @@ import time
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.evidence import exact_json as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 
 
 COMMAND_SCHEMA = (
@@ -38,7 +38,7 @@ _DRIVER_RELATIVE = (
 _CONTROLLER_SNAPSHOT_FILES = (
     "prototype/solver_verifier_causal_proposal_campaign.py",
     "prototype/singular_native_protocol_telemetry.py",
-    "prototype/solver_verifier_proposal_adapters.py",
+    "prototype/autotqft/completion/scalar.py",
     "prototype/autotqft/__init__.py",
     "prototype/autotqft/backends/__init__.py",
     "prototype/autotqft/backends/julia_process.py",
@@ -392,7 +392,7 @@ class CausalProposalCampaignSession:
             self._telemetry["worker_process_launch_attempt_count"] = 1
             started = time.perf_counter_ns()
             self._process = _launch_worker(
-                ADAPTER._category_driver_command(
+                ADAPTER.category_driver_command(
                     self._environment, driver, "--session", self._root),
                 environment=self._environment)
             try:
@@ -767,7 +767,7 @@ class CausalProposalCampaignSession:
             raise CausalProposalCampaignRejected(
                 "persistent proposer supports direct scalar F/R only")
         try:
-            input_document = ADAPTER._exact_spec(
+            input_document = ADAPTER.exact_scalar_input(
                 input_raw, "persistent proposer input")
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalProposalCampaignRejected(

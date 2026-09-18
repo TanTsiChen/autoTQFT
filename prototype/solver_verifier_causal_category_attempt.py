@@ -37,7 +37,7 @@ from autotqft.verification import local_batch as LOCAL_BATCH
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 from autotqft.verification import scalar_coverage as COVERAGE_OWNER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
@@ -425,7 +425,7 @@ def _producer_components(mode):
     paths = [
         ("python_causal_supervisor", __file__),
         ("python_proposal_adapter", ADAPTER.__file__),
-        ("julia_category_driver", ADAPTER._CATEGORY_DRIVER),
+        ("julia_category_driver", ADAPTER.CATEGORY_DRIVER),
         ("julia_project", os.path.join(_HERE, "jl", "Project.toml")),
         ("julia_manifest", os.path.join(_HERE, "jl", "Manifest.toml")),
     ]
@@ -457,7 +457,7 @@ def _request_document(raw):
 
 def _spec_document(raw):
     try:
-        return ADAPTER._exact_spec(raw, "causal attempt presentation input")
+        return ADAPTER.exact_scalar_input(raw, "causal attempt presentation input")
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "causal attempt presentation input is invalid") from exc
@@ -896,7 +896,7 @@ def _validate_loaded_intent_closure(loaded):
                 receipt_body["verification_scope"] !=
                     "one_closed_presentation" or
                 receipt_body["proposition_profile"] !=
-                    ADAPTER.CHILD.CHILD_PARENT_PROPOSITION_PROFILE or
+                    LOCAL_BATCH.CHILD_PARENT_PROPOSITION_PROFILE or
                 receipt_body["outcome"] != "PROVED"):
             raise CausalCategoryAttemptRejected(
                 "upstream parent receipt is not an exact positive F proof")
@@ -1388,7 +1388,7 @@ def _validate_parent_matches_request(parent_execution, request):
         (
             _parent_receipt, parent_receipt_reference, parent_receipt_raw,
             parent_reference, parent_raw,
-        ) = ADAPTER.CHILD.validate_fusion_parent(parent_execution)
+        ) = LOCAL_BATCH.validate_fusion_parent(parent_execution)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "archived R verification requires one exact positive F parent") \
@@ -1478,7 +1478,7 @@ def _fusion_parent_binding(parent_verification):
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an archived scalar-F verification")
     try:
-        ADAPTER.CHILD.validate_fusion_parent(reopened["execution"])
+        LOCAL_BATCH.validate_fusion_parent(reopened["execution"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an exact positive F verification") \
@@ -1707,11 +1707,11 @@ def _supervise_prepared(
                 progress_observer=progress_observer)
             witness_bytes = None
         elif prepared["mode"] == "fusion_atlas":
-            output, witness_bytes = ADAPTER._run_category_driver(
+            output, witness_bytes = ADAPTER.run_category_driver(
                 "fusion_atlas", prepared["driver_input_raw"], prepared["environment"],
                 launch_observer=launch_observer)
         else:
-            output = ADAPTER._run_category_driver(
+            output = ADAPTER.run_category_driver(
                 prepared["mode"], prepared["driver_input_raw"],
                 prepared["environment"], launch_observer=launch_observer)
             witness_bytes = None
@@ -1785,7 +1785,7 @@ def supervise_scalar_fusion(
                 PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
         raise CausalCategoryAttemptRejected(
             "ordinary scalar F requires the ordinary persistent session")
-    prepared = ADAPTER._prepare_scalar_fusion(
+    prepared = ADAPTER.prepare_scalar_fusion(
         n_reference, n_raw, full_domain=full_domain,
         environment=environment, source_mode=source_mode)
     return _supervise_prepared(
@@ -1808,7 +1808,7 @@ def supervise_scalar_braiding(
         raise CausalCategoryAttemptRejected(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding(
+    prepared = ADAPTER.prepare_scalar_braiding(
         upstream_parent["execution"], full_domain=full_domain, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
@@ -1930,7 +1930,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
             handle.write(parent_raw)
         try:
             completed = subprocess.run(
-                ADAPTER._category_driver_command(
+                ADAPTER.category_driver_command(
                     scientific_environment, _BRAIDING_COUNT_DRIVER,
                     parent_path, str(len(replay_rows)), output_directory,
                 ),

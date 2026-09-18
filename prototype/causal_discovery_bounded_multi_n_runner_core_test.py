@@ -870,9 +870,9 @@ def _check_runner(rank):
         original_identity = (
             CORE.SURVIVOR.validate_recorded_identity)
         original_batch = CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch
-        original_c4 = CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
+        original_c4 = CORE.ATTEMPT.LOCAL_BATCH.OBJECT.execute_closed_presentation
         original_c5 = (
-            CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation)
+            CORE.ATTEMPT.LOCAL_BATCH.execute_braided_child_presentation)
         identity_validations = []
         lattice_validations = []
         lattice = CORE.SURVIVOR.SCALAR_IDENTITY.GAUGE_LATTICE
@@ -904,9 +904,9 @@ def _check_runner(rank):
         CORE.SURVIVOR.validate_recorded_identity = validate_identity
         lattice.validate_canonical_saturated_left_kernel = validate_lattice
         CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch = forbidden_execution
-        CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
+        CORE.ATTEMPT.LOCAL_BATCH.OBJECT.execute_closed_presentation = (
             forbidden_execution)
-        CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
+        CORE.ATTEMPT.LOCAL_BATCH.execute_braided_child_presentation = (
             forbidden_execution)
         try:
             assert RUNNER.validate_result(
@@ -923,8 +923,8 @@ def _check_runner(rank):
             CORE.SURVIVOR.validate_recorded_identity = original_identity
             lattice.validate_canonical_saturated_left_kernel = original_lattice
             CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch = original_batch
-            CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
-            CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
+            CORE.ATTEMPT.LOCAL_BATCH.OBJECT.execute_closed_presentation = original_c4
+            CORE.ATTEMPT.LOCAL_BATCH.execute_braided_child_presentation = (
                 original_c5)
         # Two independent complete reads, without the retired immediate mode.
         assert len(identity_validations) == 2 * survivor_count

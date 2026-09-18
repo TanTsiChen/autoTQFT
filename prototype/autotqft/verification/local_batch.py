@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
+from autotqft.completion import contract as COMPLETION
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
 from autotqft.evidence import reference as REFERENCE
@@ -985,6 +986,55 @@ def _braided_executions_from_state(parent_execution, parent_state, normalized, s
         verification_route_profile=CHILD_ROUTE, fresh_process=False,
         batch_evidence=(state["batch_reference"], state["batch_raw"]))
         for subject, row in zip(normalized, state["batch"]["results"]))
+
+
+def verify_one_proposal(
+        batch, proposal_id, *, parent_execution=None, environment=None):
+    """Dispatch exactly one archived proposal to its route-scoped verifier.
+
+    The immutable proposal bundle remains ``NOT_YET_VERIFIED``; the returned
+    process-local execution capability carries the separate scoped receipt.
+    No set, quotient, category-identity, admission, or writer operation is
+    scheduled here.
+    """
+    if not isinstance(batch, COMPLETION.MaterializedProposalBatch):
+        raise LocalVerificationBatchRejected(
+            "proposal verification requires a resolved proposal batch")
+    request = batch.request
+    batch.bundle  # Validate the complete proposal accounting at this boundary.
+    reference, raw = batch.proposal(proposal_id)
+    body = request["body"]
+    route = body["solver_route_profile"]
+    if route in COMPLETION.DIRECT_REQUEST_FIELDS:
+        try:
+            COMPLETION.validate_direct_request(request)
+        except COMPLETION.CompletionContractRejected as exc:
+            raise LocalVerificationBatchRejected("proposal has the wrong direct verifier binding") from exc
+    if route in {
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-pentagon-global-empty-locus@v1"}:
+        if parent_execution is not None:
+            raise LocalVerificationBatchRejected("scalar F proposal has the wrong verifier dispatch binding")
+        return OBJECT.execute_closed_presentation(
+            reference, raw, "fusion_category", environment=environment)
+    if route in {
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
+        if parent_execution is None:
+            raise LocalVerificationBatchRejected(
+                "scalar R proposal has the wrong verifier dispatch binding")
+        return execute_braided_child_presentation(
+            parent_execution, reference, raw, environment=environment)
+    if route == "a1-wzw-q6j-fr-constructor@v1":
+        if parent_execution is not None:
+            raise LocalVerificationBatchRejected(
+                "A1 proposal has the wrong verifier dispatch binding")
+        return OBJECT.execute_closed_presentation(
+            reference, raw, "braided_fusion_category",
+            environment=environment)
+    raise LocalVerificationBatchRejected(
+        "proposal batch has no registered one-object verifier dispatch")
 
 
 def execute_primary_batch(

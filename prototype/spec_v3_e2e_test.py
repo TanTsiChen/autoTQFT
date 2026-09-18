@@ -13,7 +13,7 @@ import tempfile
 from unittest import mock
 
 import db_schema
-import solver_verifier_proposal_adapters as PROPOSAL
+from autotqft.completion import scalar as PROPOSAL
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as FILES
@@ -39,7 +39,7 @@ def _emit_solved(directory):
                 unrecognised=[], multiplicity_free=True)
     raw = CI.canonical_bytes(spec)
     reference = REFERENCE.build("ising-N-only", "complete-exact-n-presentation@v1", raw)
-    batch = PROPOSAL.propose_scalar_fusion_children(reference, raw)
+    batch = PROPOSAL.propose_scalar_fusion(reference, raw)
     assert batch.bundle["body"]["execution_outcome"] == "COMPLETED"
     assert batch.bundle["body"]["materialization_accounting"]["raw_engine_candidates_seen"] == 4
     items = [batch.proposal(proposal_id) for proposal_id in batch.proposal_ids]

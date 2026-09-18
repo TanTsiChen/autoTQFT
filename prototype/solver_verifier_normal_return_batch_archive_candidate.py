@@ -33,7 +33,7 @@ from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_proposal_adapters as ADAPTER
+from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.completion import quantum_group as A1
 
@@ -796,7 +796,7 @@ def _category_reconstruction(request, bundle, context):
             "scalar producer return changed its schema or content identity")
     output = _parse_canonical(raw, "complete scalar producer return")
     parent_ref = request["body"]["exact_coordinate_domain"]
-    parent = ADAPTER._exact_spec(
+    parent = ADAPTER.exact_scalar_input(
         resolver.get(parent_ref, "scalar coordinate parent"), "scalar parent")
     if (parent["indexing"] != "scalar@v1" or parent["R"] or
             (fusion and parent["F"])):

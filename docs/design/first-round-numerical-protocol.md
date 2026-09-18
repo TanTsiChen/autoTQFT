@@ -2113,7 +2113,12 @@ against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
 
 `measure(kind="modular_s")` accepts two or three retained MES bases with
-oriented physical cycles. Two cuts return their raw overlap, Gram matrices
+oriented physical cycles. `boundary_cycle` gives the primitive winding along
+an entanglement boundary in the torus period-generator basis. For example, a
+strip restricted along x and wrapping y has cycle `[0,1]` or `[0,-1]`; the
+ordered pair `[[0,1],[-1,0]]` has the required intersection +1. The caller must
+justify the correspondence with the actual regions: an integer-cycle check
+does not verify the geometry. Two cuts return their raw overlap, Gram matrices
 and, where the anchor overlaps are nonzero, a phase-fixed representative.
 They leave `S` unset: independent label permutations and vacuum/Abelian-anchor
 identification remain unresolved. Phase fixing or matrix symmetry cannot

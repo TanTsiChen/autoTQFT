@@ -1511,7 +1511,11 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
        "mes_options": {'type': 'object', 'additionalProperties': False, 'required': ['starts', 'seed'],
            'properties': {'starts': {'type': 'integer', 'minimum': 2}, 'seed': {'type': 'integer', 'minimum': 0},
                'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1}}},
-       "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}},
+       "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'},
+           'description': 'Oriented primitive winding of the entanglement boundary in the torus period-generator basis. '
+               'A strip restricted along x and wrapping y has cycle [0,1] or [0,-1]. '
+               'The ordered pair for modular_s must have intersection +1. '
+               'Correspondence between the region and the declared cycle is a physical input, not verified by this field.'},
        "mes_bases": {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': {
            'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
            'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},

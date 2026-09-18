@@ -722,7 +722,28 @@ none of them closes a ring. Reaching a braided fusion category that is not
 already understood therefore needs a presentation family and a qualified
 verifier carrying multiplicity `N > 1`, with matrix-valued F and R, or a rank
 beyond 16. That is a new family and a separate verifier qualification, not a
-session, and this campaign licenses no shortcut around it.
+session, and this campaign licenses no shortcut around it. The rank half of
+that boundary was not a fact: the family's own comment described its rank
+ceiling as an operational scope, the closed-presentation verifier bounds no
+rank, and `AUTOTQFT_PRESENTED_MAX_RANK` now declares it per launch (default 16,
+at most 32).
+
+Session 13 produced the campaign's one verifier receipt of note. Told to
+propose rather than verify, it built rank-32 twisted-double categories and took
+a centralizer to rank 16, rejecting its own degenerate first branch and
+repairing a real defect in its recoupling code that a hexagon diagnostic
+exposed. One candidate was then verified outside any session through the
+standalone path: `"outcome": "PROVED"` on a complete exact N/F/R presentation
+of 2,006,848 bytes in 284.6 s, rank 16, D^2 = 72, dimensions 1^4 2^8 3^4,
+invertible group C4, tensor-prime, only the unit transparent, beyond the cached
+ring list and matching no screened family shape. It is still not a new kind of
+object: every dimension is an integer and D^2 = 72 = 2^3 * 3^2 has two distinct
+prime divisors, so by Etingof, Nikshych and Ostrik the category is solvable and
+weakly group-theoretical. That criterion is now the screen's first test, ahead
+of every shape comparison, and applied backwards it settles the session-08
+outputs as well. Session 14 states the escape condition directly at rank 17 to
+24: at least three distinct prime divisors of the global dimension, or an
+irrational simple dimension.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

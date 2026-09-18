@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records eleven accounted `method-development` sessions launched on
+This report records fourteen accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -424,6 +424,78 @@ beyond the family's ceiling of 16. The first is a new family and a separate
 verifier qualification, which is a project with its own assurance argument and
 not a session. Nothing in this campaign licenses skipping that qualification,
 and a search that cannot be verified is not a search.
+
+## Sessions 11 to 14, a verifier receipt, and the criterion that settles them
+
+Session 11 required a self-dual object whose fusion graph has a vertex of
+degree three or more, which excludes a path graph and therefore the whole A1
+family by a ring-only test made before any equation is solved. Its enumeration
+returned seven rings at rank 10 to 12: three with two invertibles, (N-1)/2
+objects of dimension 2 and two of dimension sqrt(N) for N = 13, 15, 17, and
+four Tambara-Yamagami rings on C9, C3xC3, C10 and C11 that a declared theorem
+excludes from carrying a braiding. Its solved candidate verified and is the
+N = 13 member, predicted in advance and confirmed by the post-hoc screen.
+
+Session 12 swept rank 13 to 16 with both families excluded by a computed
+multiset comparison, and returned ten derived obstructions and three terminal
+identities. The obstructions are a systematic sweep of the standard modular
+sources: the untwisted double of the alternating group on four letters fails
+multiplicity-freeness in its own electric sector, the untwisted double of the
+order-10 dihedral group carries the excluded metaplectic multiset at rank 16,
+the centre of the order-three Tambara-Yamagami category failed its
+tensor-primality probe, and four Tambara-Yamagami rings on cyclic groups with
+two graded rings were reported unable to be non-degenerate under a declared
+modular-centralizer theorem. The three terminal identities are pointed:
+rank 16 on C16 with D^2 = 16 over Q(zeta_32), for three distinct quadratic
+forms. That brief had omitted a non-pointed condition earlier briefs carried,
+so the session answered exactly what it was asked and not what was wanted.
+
+Session 13 was told to propose rather than verify, on the measured ground that
+writing a candidate costs under a second while checking one at this rank costs
+hours. It spent its whole budget on twisted doubles, writing seven rank-16
+candidates and nine derived obstructions and validating none. Its method built
+rank-32 twisted-double categories and took a centralizer down to rank 16
+without a tensor factorization; its first branch came out degenerate with two
+transparent objects and S-rank 8 and was rejected, and its second failed a
+local hexagon diagnostic, which it traced to a real defect in its own
+recoupling code -- intermediate electric representation columns overwriting
+sums on a shared external triple basis vector -- and repaired by retaining
+every contribution and ordering roots by exact cyclotomic Galois orbits.
+
+One of those candidates was then verified outside any session, through the
+standalone path. The qualified exact verifier returned a receipt with
+`"outcome": "PROVED"` on a complete exact N/F/R presentation of 2,006,848
+bytes in 284.6 s: rank 16, D^2 = 72, Frobenius-Perron dimensions 1^4 2^8 3^4,
+invertible group C4, fusion ring tensor-prime, and only the unit transparent.
+It is beyond the cached ring list, matches none of the screened family shapes,
+and is unlike anything else this campaign produced.
+
+It is nevertheless not a new kind of object, and the reason is a theorem rather
+than a shape match. Every dimension is an integer and D^2 = 72 = 2^3 * 3^2 has
+exactly two distinct prime divisors, so by Etingof, Nikshych and Ostrik the
+category is solvable and hence weakly group-theoretical: built from pointed
+categories by extensions and equivariantizations. That agrees with what its
+own author said it constructed, a centralizer in a twisted double of a group of
+order 12, and with the arithmetic, since a twisted double of that order has
+global dimension 144 and 144/72 = 2.
+
+That criterion is now the first test the machine-local screen applies, ahead of
+every shape comparison, because it is strictly stronger: a shape test asks
+whether an output resembles a family someone listed, while integrality together
+with a two-prime global dimension places the category in the group-theoretical
+world however it was built. Applied backwards it also settles the session-08
+outputs at once, whose global dimension was 16.
+
+Session 14 therefore states the escape condition directly: rank 17 to 24,
+non-degenerate, non-pointed, tensor-prime, outside both named families, and
+required to have either a global dimension with at least three distinct prime
+divisors or a simple object of irrational dimension. If every dimension is an
+integer and the global dimension is p^a q^b the specification is not met,
+whatever else holds. Rank above 16 became available by declaring the family's
+rank ceiling, which the family's own comment already described as an
+operational scope; the frozen checkout for that session was rebuilt at the
+commit carrying it, and the effective ceiling was checked inside the checkout
+before launch rather than assumed from the exported variable.
 
 ## Nonclaims
 

@@ -134,13 +134,13 @@ references can bias an otherwise well-converged constrained result.
 For MPS, `measure` accepts ordinary `products`, `entanglement` (all chain
 prefixes or explicit physical `regions`), and `mps_comparison` with
 `other_plan`, `energy_tolerance` and `observable_tolerance`. A comparison may
-also select `products`. Omit ED `qs`. Adding ordered `candidate_plans` to
+also select `products`. Omit ED `qs`. Selecting ordered `candidate_plans` for
 `products` measures all transition matrix elements, the actual candidate Gram
 metric and scalar deviations within a resolved span. `connected_split` then
 measures the complete physical product and its factors; intermediate
 subspace projections are not inserted. Dependent candidates retain raw
-matrices without an invented full-rank ensemble. The first candidate must be
-`plan`, and all candidates must share a physical model and native sector.
+matrices without an invented full-rank ensemble. Omit `plan` for that route;
+all candidates must share a physical model and native sector.
 
 Separate finite MPS routes also support `tee` with three disjoint physical
 regions and a KP/LW `construction`; `mes` with one region, `mes_options` and
@@ -347,6 +347,12 @@ may use fewer threads than their grant; assess actual cost and numerical output.
 
 ## Observe retained states and compare sizes
 
+Declare exactly one measurement source: `plan` for a single ED/MPS run,
+`sector_analysis` for an ED union, `candidate_plans` for an ordered MPS span,
+or `mes_bases` for reuse of saved MES bases. MES references already bind the
+source frame and state count; omit `plan`, `candidate_plans` and `qs` when
+using them. Coverage remains separate from the selected state's source precision.
+
 Read each run's summary, quality, costs and all relevant `prefixes.json` pages.
 Distinguish pair convergence, subspace accuracy, lowest-index/multiplicity
 coverage, finite splitting/exterior gap, asymptotic assumptions and phase.
@@ -445,6 +451,8 @@ Measurements from earlier studies use their registered
 `history/sNNNN/measurements/mNNNN.json` resource. The original physical frame,
 prefix, basis choice and bytes remain bound; new ED or MES optimization is not
 required merely to derive another observation from those same results.
+Saved MPS coefficient and Gram matrices suffice for this overlap analysis,
+including text-only history. Physical-action projection still needs the states.
 Finite MES overlap produces a labelled finite estimate, with the original Gram
 matrices, overlap conditioning and modular consistency errors. A poorly
 conditioned overlap inversion is unresolved. Size/cut stability remains necessary
@@ -524,9 +532,9 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
-Optional `sector_analyses` maps every anchor plan to its retained sector
-comparison. It uses each original union's intervals and coverage instead of
-that anchor's individual spectrum, including through `history/sNNNN/`.
+Use an ordered `sector_analyses` list instead of `plans` to compare retained
+unions directly, including through `history/sNNNN/`. Each comparison supplies
+its physical instance and complete original union evidence.
 
 For a restricted-sector fit, also declare `sector_sequence`: explain how its
 charges and labels vary with size (for example fixed filling or fixed particle

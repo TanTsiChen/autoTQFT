@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records seven accounted `method-development` sessions launched on
+This report records nine accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -260,6 +260,67 @@ qualified methods are listed and applicable, and declares the 900 s wall. Its
 brief hands back the three derived obstructions above as orientation with
 their scope limits intact -- they are this project's own results, not external
 records -- and asks for the gauge-class enumeration none of them performed.
+
+## Sessions 07 and 08, and a correction to the post-hoc reading
+
+Session 07 applied session 05's qualified `stabilizer-polynomial-elimination`
+across run roots through `--method-roots`: the method the model wrote in one
+session, qualified there, ran in a later session and reached a terminal
+identity. That is the reuse path working, not merely described.
+
+With the 900 s wall the rank-8 gauge enumeration that had previously been cut
+off completed in 77.8 s. It reports 527 F and 57 R coordinates, 5297 pentagons,
+nonvanishing propagated to 527/527 F entries, 50 independent gauge weights, an
+F-only ideal with 48 nonzero slice solutions, then both hexagons (1440
+equations, 1054 distinct) giving a combined Groebner basis of [1]. The rank-9
+target reduces to [1] on a subsystem the method first derives to be necessary:
+exactly one fixed object, self-dual, whose square is all four invertibles. A
+deeper branch of the same target later consumed the whole 900 s and was typed
+`resource_stop`, so the wall is again the binding constraint, one order of
+magnitude further along.
+
+Session 08 asked for rank 10 to 14, above every catalogue, with the ring
+derived intrinsically and then solved rather than constructed -- the point
+being that a category obtained by solving is not a member of a named family by
+construction. It ran 1483 s over four slots with no implementation failures at
+all, qualified `graded-stabilizer-equation-elimination` v1, and returned two
+terminal identities: rank 10 (1101 F, 93 R, 14,457 pentagons, solved in 0.45 s)
+and rank 12 (1859 F, 137 R, 26,513 pentagons, 0.58 s), both with D^2 = 16, both
+with no based tensor factor, both beyond the cached ring list.
+
+Neither is a modular category, and so neither is a Reshetikhin-Turaev TQFT.
+The proposer established this itself, before any post-hoc reading, through a
+`graded-stabilizer-nondegeneracy-probe` that returned two `derived_obstruction`
+documents with exact monodromy data: the rank-10 branch has every one of its
+ten objects transparent, so that braiding is symmetric and Deligne's theorem
+makes the category Rep(G) for a group of order 16; the rank-12 branch has a
+Mueger centre of four invertibles and an S-matrix of exact rank 3 out of 12.
+Each document limits itself explicitly: "Proposer diagnostics for this
+deterministic branch only. No assertion that every completion on this ring is
+degenerate, no exhaustive gauge or field search, no independent verification,
+no category identification, and no novelty claim."
+
+The correction is on this repository's side. The machine-local shape screen
+written for ranks above the catalogue first reported "NONE of the screened
+standard shapes" for both outputs. It tested pointedness, tensor
+factorization, SU(2)_k dimension multisets, Tambara-Yamagami and near-group
+shapes, and omitted the one test that dominates all of them. Transparency is
+now the gating test in that tool: a category whose Mueger centre is everything
+is labelled symmetric and Tannakian, one with any nontrivial transparent
+object is labelled not modular and not a TQFT, and the metaplectic SO(N)_2
+dimension profile -- which occupies much of rank 10 to 14 -- was added
+alongside. The lesson is not about the model's output, which was correctly
+diagnosed by its own author; it is that a novelty screen must lead with the
+property the claim depends on.
+
+Session 08's brief carried the defect that produced this: it said a degenerate
+but verified braided category was still a useful complete result. Session 09
+makes non-degeneracy a hard requirement -- trivial Mueger centre and invertible
+monodromy-weighted S-matrix, checked inside the method before emitting, with
+degenerate branches returned as `derived_obstruction` rather than spending a
+validation slot -- and carries the measured lesson that both failed rings had
+eight invertible objects against D^2 = 16, so the pointed part held half the
+global dimension.
 
 ## Nonclaims
 

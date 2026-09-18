@@ -670,6 +670,22 @@ per-execution wall (default 60, at most 900) reported by `describe`. Session
 with their authors' scope limits intact for the gauge-class enumeration none
 of them performed.
 
+Cross-session method reuse works: session 07 applied session 05's qualified
+method from another run root and reached a terminal identity, and the 900 s
+wall carried a rank-8 gauge enumeration that had been cut off to a combined
+Groebner basis of [1] in 77.8 s. Session 08 asked for rank 10 to 14 with the
+ring solved rather than constructed, ran four slots with no implementation
+failures, qualified `graded-stabilizer-equation-elimination`, and returned
+verified terminal identities at rank 10 and rank 12 (D^2 = 16, no tensor
+factor, beyond the cached ring list). Neither is modular, so neither is a
+Reshetikhin-Turaev TQFT: the proposer's own non-degeneracy probe reported the
+rank-10 branch symmetric (every object transparent, hence Rep(G) for a group
+of order 16 by Deligne) and the rank-12 branch degenerate (Mueger centre of
+four, exact S-rank 3 of 12). The machine-local shape screen initially missed
+this and has been corrected so transparency gates every other test. Session 09
+makes non-degeneracy a hard requirement. No category new to the mathematical
+literature, and no modular category beyond the catalogue, has been found.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

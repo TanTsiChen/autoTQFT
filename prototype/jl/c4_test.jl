@@ -909,32 +909,31 @@ no_probe = Solve._c4_exact_standard_basis(
 @assert Singular.dimension(no_probe.basis) == -1
 @assert no_probe.selected == length(many_gens)
 
-# The bounded proposer runs its Groebner call in a forked Singular process.
-# Integer hit/miss results cross that boundary exactly, and neither a completed
-# child nor an expired operational deadline damages the parent kernel.
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, 2, "std", 5) == 1
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "std", 5) === nothing
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, 2, "slimgb", 5) == 1
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "slimgb", 5) === nothing
-@assert Solve.Witness._unit_ideal_probe_isolated(
-    Rprobe, [xprobe, xprobe - 1], "std", 5)
-@assert !Solve.Witness._unit_ideal_probe_isolated(
-    Rprobe, [xprobe * yprobe], "std", 5)
-@assert Solve.Witness._exact_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, "std", 5) == 1
-@assert Solve.Witness._exact_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, "std", 5) === nothing
+# The one isolated owner preserves exact, degree-bounded and unit-ideal modes.
+# The unit ideal is the s=0 case; a miss is never a theorem. Keep both engines,
+# rational transport, higher powers and the finite exponent denominator.
+for engine in ("std", "slimgb"), db in (nothing, 4)
+    for (gens, b, smax, expected) in (
+            ([xprobe], xprobe, 2, 1),
+            ([xprobe * yprobe], xprobe, 2, nothing),
+            ([xprobe, xprobe - 1], one(Rprobe), 0, 0),
+            ([xprobe * yprobe], one(Rprobe), 0, nothing),
+            ([xprobe^3], xprobe, 2, nothing),
+            ([xprobe^3], xprobe, 3, 3),
+            ([(Singular.QQ(2) / Singular.QQ(3)) * xprobe], xprobe, 2, 1))
+        @assert Solve.Witness.isolated_membership_probe(
+            Rprobe, gens, b, smax, engine, 5; degree_bound = db) === expected
+        @assert isempty(Solve.Witness._direct_child_states())
+    end
+end
 @assert isempty(Solve.Witness._direct_child_states())
 @assert Singular.reduce(
     xprobe, Singular.std(Singular.Ideal(Rprobe, [xprobe]))) == 0
 Rindexed, indexed_vars = Singular.polynomial_ring(
     Singular.QQ, ["x(1)", "x(2)"]; ordering = :degrevlex)
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rindexed, [indexed_vars[1]], indexed_vars[1], 2, 2, "std", 5) == 1
+@assert Solve.Witness.isolated_membership_probe(
+    Rindexed, [indexed_vars[1]], indexed_vars[1], 2, "std", 5;
+    degree_bound = 2) == 1
 
 # Exercise a child that is killed while std is running, not merely a deadline
 # rejected before launch.  The cyclic-8 full basis is intentionally used only
@@ -954,16 +953,19 @@ for k in 1:7
     push!(timeout_gens, p)
 end
 push!(timeout_gens, prod(timeout_vars) - 1)
-running_child_killed = false
-try
-    Solve.Witness._bounded_membership_probe_isolated(
-        Rtimeout, timeout_gens, one(Rtimeout), 0, 0, "std", 1)
-catch err
-    global running_child_killed =
-        err isa Solve.Witness.BoundedProbeBudgetExceeded
+for (db, budget_error) in ((0, Solve.Witness.BoundedProbeBudgetExceeded),
+                           (nothing, Solve.Witness.ExactProbeBudgetExceeded))
+    running_child_killed = false
+    try
+        Solve.Witness.isolated_membership_probe(
+            Rtimeout, timeout_gens, one(Rtimeout), 0, "std", 1;
+            degree_bound = db)
+    catch err
+        running_child_killed = err isa budget_error
+    end
+    @assert running_child_killed
+    @assert isempty(Solve.Witness._direct_child_states())
 end
-@assert running_child_killed
-@assert isempty(Solve.Witness._direct_child_states())
 @assert Singular.reduce(
     timeout_vars[1],
     Singular.std(Singular.Ideal(Rtimeout, [timeout_vars[1]]))) == 0

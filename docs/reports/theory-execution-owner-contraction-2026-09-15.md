@@ -3755,3 +3755,73 @@ responsibility. Next work must still select a whole execution/retention or
 source-adapter responsibility with a real replacement and explicit historical
 read obligations. Broader P1-A usefulness, four receiving acceptances, bounded
 enumeration, external assertions and publication remain separate open work.
+
+## One isolated membership-discovery owner — 2026-09-18
+
+Baseline `ef17ca71`; frozen candidate `7733f3a7`, retained with its qualification
+under `WORK/theory-membership-owner-bNkCxXD2`. Three Julia launchers and three
+Singular procedures repeated the same polynomial transport, forked execution,
+budget handling and child cleanup. `Witness.isolated_membership_probe` replaces
+them with one membership query. Exact discovery uses degree bound zero;
+degree-bounded discovery retains its supplied bound. Unit-ideal discovery is
+the same mathematical question with `b=1, smax=0`.
+
+This retires duplicate execution, not an algebraic method. Both `std` and
+`slimgb`, all incremental strategies, bounded ladders and complete fallbacks
+remain. A miss or timeout has no scientific negative meaning. Every successful
+proposal still requires exact cofactors and independent complete-generator
+replay. Certificate formats, original-result readers and completed DBs are
+unchanged; there is no compatibility wrapper or new source/version lock.
+
+The complete 28-case comparison covers both engines and both degree modes,
+linear/unit/higher-power hits, nonmembership within the proposed exponent
+range, and rational coefficient transport. All full outputs agree. Three-call
+median probe time is **1.5743 -> 1.5761 seconds**: no measured speedup. Whole
+comparison processes take 10.72 /10.75 seconds, peak RSS 837,795,840
+/848,953,344 bytes. Production also checks unsupported parameters, while
+operational zero/negative budgets preserve their two exception types.
+
+The full C4 suite passes in 74.49 seconds, peak RSS 1,869,479,936 bytes. It
+checks indexed variable transport, actually running Cyclic-8 children stopped
+by both budget modes, no surviving child, usable parent state, complete
+cofactor replay and the retained positive counterexamples to false NOCAT.
+Positive-completeness controls pass in 54.49 seconds, peak RSS 2,839,511,040
+bytes, including nonreduced and exact coefficient-field point counts.
+
+All four complete-return comparisons agree: ordinary 16 returns /24,891 bytes;
+atlas three returns and two quotients /6,596 bytes; coverage two quotients
+/611 bytes; and global-empty seven returns /11,296 bytes. This is the full
+26-return /four-quotient /43,394-byte comparison, not selected survivors.
+Normal, atlas and coverage runs take 67.88, 149.73 and 51.40 seconds.
+Complete original reads pass in 24.66 seconds, peak RSS 172,015,616 bytes:
+16 cohort projections /1,827,168 bytes and all 266 low-rank files are unchanged.
+The original ten-ring R4 join preserves 71 N/F, 119 N/F/R, 31 F classes,
+38 F parents, 20 positive/18 empty R domains and 55 F/R classes; all 15,974
+R4 files and the complete joined result remain unchanged.
+
+G0/G1 passes in 329.66 seconds, peak RSS 2,786,476,032 bytes. All measured
+qualification processes report zero swaps. `COMPLETE_MEMBERSHIP_OWNER_ALL_PASS`
+is present. Computation ended and its one passive watcher was closed; frozen
+source and external evidence remain. No R4 computation was restarted.
+
+Self-review: the whole repeated native execution responsibility is removed,
+but this is a modest local contraction: **70 additions /160 deletions**, net
+90 executable lines, no file removal. Census is 546 /253,727 (live 173 /69,121;
+claim-scoped 372 /184,489; historical one /117), far above the physical P1-R
+goal. Distinct incremental algorithms and independent mathematics must not be
+deleted solely because old experiments were expensive. A related mathematical
+audit found repeated trace-pairing normal forms: the 64-dimensional
+`QQ[x,y]/(x^8,y^8)` control requests 2,080 pair reductions for 225 distinct
+monomials. But its measured median complete trace calculation is only 3.38 ms;
+this diagnostic does not justify prioritizing a new optimization or claiming
+whole-consumer savings. Five exact-rank controls pass in the bounded audit.
+
+A profile of the complete original 225,296-byte result instead finds 107
+schema-definition checks, 105 from `validate_spec_v3`, within a single read.
+The profiled read takes 3.759 seconds, not an ordinary latency measurement;
+schema-definition checks account for 1.463 seconds of cumulative time. All
+266 original files are unchanged and no solver runs. The next concrete cost
+review is reuse of the already loaded, validated schema definition, while
+preserving every instance/semantic check and error selection. It is not a
+validity cache, schema weakening or new framework. Broader P1-A usefulness,
+whole P1-R and the four actual receiving acceptances remain open.

@@ -672,6 +672,11 @@ authority. Find-one, global-empty and full-atlas queries stay distinct, with
 all returned siblings retained before any existential verification stop.
 The independent original-result replayer and mathematical kernels remain;
 recorded results are read without their producer or current-code equality.
+Native isolated membership discovery has one owner in `Witness.jl` for
+degree-bounded, exact and unit-ideal queries. It shares Singular transport,
+timeout and child cleanup, not scientific acceptance. A hit still needs exact
+cofactors and independent replay; a miss or timeout supplies no negative claim.
+The incremental standard-basis algorithms and their distinct progress remain.
 The complete atlas/C8/quotient control uses the current causal archive owner.
 Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;

@@ -566,7 +566,7 @@ Base.showerror(io::IO, err::ExactProbeBudgetExceeded) =
     print(io, "isolated exact proposer exceeded its ", err.seconds,
           " second operational budget")
 
-const _BOUNDED_WATCHDOG_READY = Ref(false)
+const _MEMBERSHIP_WATCHDOG_READY = Ref(false)
 const _SIGKILL = 9
 
 function _pid_exists(pid::Int)
@@ -666,10 +666,10 @@ The library watchdog forks a second Singular process.  A killed Groebner
 proposal therefore cannot poison the parent kernel, which remains available
 for the required exact fallback.
 """
-function _ensure_bounded_watchdog!()
-    _BOUNDED_WATCHDOG_READY[] && return
+function _ensure_membership_watchdog!()
+    _MEMBERSHIP_WATCHDOG_READY[] && return
     Singular.libSingular.call_interpreter(raw"""
-proc autotqft_bounded_probe_v1(ideal I, poly b, int smax, int db, string engine)
+proc autotqft_membership_probe_v1(ideal I, poly b, int smax, int db, string engine)
 {
   int olddb=degBound;
   degBound=db;
@@ -685,147 +685,55 @@ proc autotqft_bounded_probe_v1(ideal I, poly b, int smax, int db, string engine)
   }
   return(-1);
 }
-proc autotqft_unit_ideal_probe_v1(ideal I, string engine)
-{
-  ideal G;
-  if (engine=="std") { G=std(I); }
-  else { G=slimgb(I); }
-  if (reduce(1,G)==0) { return(1); }
-  return(0);
-}
-proc autotqft_exact_membership_probe_v1(ideal I, poly b, int smax, string engine)
-{
-  ideal G;
-  if (engine=="std") { G=std(I); }
-  else { G=slimgb(I); }
-  poly p=1;
-  for (int s=0; s<=smax; s++)
-  {
-    if (reduce(p,G)==0) { return(s); }
-    p=p*b;
-  }
-  return(-1);
-}
+
 """)
-    _BOUNDED_WATCHDOG_READY[] = true
+    _MEMBERSHIP_WATCHDOG_READY[] = true
 end
 
-"""Run one exact membership proposal in a killable Singular child process."""
-function _bounded_membership_probe_isolated(
-        R, selected, b, smax, degBound, engine, timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+"""Propose the first `s` in `0:smax` with `b^s` in the selected ideal.
+
+All modes share one isolated Singular call and child cleanup. A supplied
+`degree_bound` selects a degree-bounded proposal; `nothing` selects an exact
+standard basis. Unit-ideal probing is the case `b=1, smax=0`. Every hit still
+requires an exact cofactor certificate and independent replay. A miss concerns
+only this proposer and a timeout is operational, never a scientific negative.
+"""
+function isolated_membership_probe(
+        R, selected, b, smax::Int, engine, timeout_seconds::Int;
+        degree_bound::Union{Nothing,Int} = nothing)
+    budget_error = degree_bound === nothing ?
+        ExactProbeBudgetExceeded : BoundedProbeBudgetExceeded
+    timeout_seconds > 0 || throw(budget_error(timeout_seconds))
+    smax >= 0 || error("isolated membership exponent bound must be nonnegative")
+    (degree_bound === nothing || degree_bound >= 0) ||
+        error("isolated membership degree bound must be nonnegative")
     isempty(selected) &&
-        error("isolated bounded probe requires at least one generator")
+        error("isolated membership probe requires at least one generator")
     engine in ("std", "slimgb") ||
-        error("unsupported bounded Groebner engine")
-    _ensure_bounded_watchdog!()
+        error("unsupported isolated membership Groebner engine")
+    _ensure_membership_watchdog!()
     ideal_expr =
         "ideal(" *
         join((_watchdog_poly_expr(g) for g in selected), ",") *
         ")"
     command =
-        "autotqft_bounded_probe_v1(" * ideal_expr * ",(" *
+        "autotqft_membership_probe_v1(" * ideal_expr * ",(" *
         _watchdog_poly_expr(b) * ")," * string(smax) * "," *
-        string(degBound) *
+        string(degree_bound === nothing ? 0 : degree_bound) *
         ",\"" * engine * "\")"
     before = Set(keys(_direct_child_states()))
     result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
+        Singular.LibGeneral.watchdog(R, timeout_seconds, command)
     finally
         _cleanup_watchdog_children(before)
     end
-    result == "Killed" &&
-        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+    result == "Killed" && throw(budget_error(timeout_seconds))
     result isa Integer ||
-        error("isolated bounded probe returned an unsupported result")
+        error("isolated membership probe returned an unsupported result")
     value = Int(result)
     value == -1 && return nothing
     0 <= value <= smax ||
-        error("isolated bounded probe returned an invalid exponent")
-    value
-end
-
-"""Run an unbounded exact unit-ideal proposal in a killable Singular child.
-
-A `true` result is still only a proposal: the caller must extract an exact
-cofactor identity against the original generators and independently replay it.
-A `false` result concerns only the selected subideal and cannot support a
-scientific negative.  Timeout is purely operational.
-"""
-function _unit_ideal_probe_isolated(
-        R, selected, engine, timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    isempty(selected) &&
-        error("isolated exact proposer requires at least one generator")
-    engine in ("std", "slimgb") ||
-        error("unsupported exact proposer Groebner engine")
-    _ensure_bounded_watchdog!()
-    ideal_expr =
-        "ideal(" *
-        join((_watchdog_poly_expr(g) for g in selected), ",") *
-        ")"
-    command =
-        "autotqft_unit_ideal_probe_v1(" * ideal_expr *
-        ",\"" * engine * "\")"
-    before = Set(keys(_direct_child_states()))
-    result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
-    finally
-        _cleanup_watchdog_children(before)
-    end
-    result == "Killed" &&
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    result isa Integer ||
-        error("isolated exact proposer returned an unsupported result")
-    Int(result) in (0, 1) ||
-        error("isolated exact proposer returned an invalid result")
-    Int(result) == 1
-end
-
-"""Run unbounded exact localized-membership discovery in a killable child.
-
-The exponent limit only bounds this proposer.  A miss or timeout has no
-scientific meaning and must fall through to a complete route.
-"""
-function _exact_membership_probe_isolated(
-        R, selected, b, smax::Int, engine,
-        timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    smax >= 0 ||
-        error("isolated exact proposer exponent bound must be nonnegative")
-    isempty(selected) &&
-        error("isolated exact proposer requires at least one generator")
-    engine in ("std", "slimgb") ||
-        error("unsupported exact proposer Groebner engine")
-    _ensure_bounded_watchdog!()
-    ideal_expr =
-        "ideal(" *
-        join((_watchdog_poly_expr(g) for g in selected), ",") *
-        ")"
-    command =
-        "autotqft_exact_membership_probe_v1(" * ideal_expr *
-        ",(" * _watchdog_poly_expr(b) * ")," * string(smax) *
-        ",\"" * engine * "\")"
-    before = Set(keys(_direct_child_states()))
-    result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
-    finally
-        _cleanup_watchdog_children(before)
-    end
-    result == "Killed" &&
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    result isa Integer ||
-        error("isolated exact proposer returned an unsupported result")
-    value = Int(result)
-    value == -1 && return nothing
-    0 <= value <= smax ||
-        error("isolated exact proposer returned an invalid exponent")
+        error("isolated membership probe returned an invalid exponent")
     value
 end
 
@@ -838,8 +746,8 @@ function _bounded_membership_probe_with_deadline(
             progress = progress)
     remaining = ceil(Int, deadline - time())
     remaining > 0 || throw(BoundedProbeBudgetExceeded(0))
-    _bounded_membership_probe_isolated(
-        R, selected, b, smax, degBound, engine, remaining)
+    isolated_membership_probe(
+        R, selected, b, smax, engine, remaining; degree_bound = degBound)
 end
 
 """Run one untracked membership probe and release its Singular-owned working set immediately."""
@@ -2346,7 +2254,7 @@ function toric_global_membership_candidate(
     end
     if hit === nothing && exact_stage_budget_seconds > 0
         exact_s = try
-            _exact_membership_probe_isolated(
+            isolated_membership_probe(
                 system.ring, system.generators,
                 system.bubble, smax, gb_engine,
                 exact_stage_budget_seconds)
@@ -2437,7 +2345,7 @@ function toric_branch_membership_candidates(
         end
         if hit === nothing && exact_stage_budget_seconds > 0
             exact_s = try
-                _exact_membership_probe_isolated(
+                isolated_membership_probe(
                     system.ring, system.generators,
                     system.bubble, smax, gb_engine,
                     exact_stage_budget_seconds)

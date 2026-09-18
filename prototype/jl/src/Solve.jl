@@ -1809,9 +1809,9 @@ function _c4_exact_standard_basis(
             length(generators) - selected_count)
         started = time_ns()
         unit_hit = try
-            Witness._unit_ideal_probe_isolated(
-                R, generators[selected], "std",
-                probe_budget_seconds)
+            Witness.isolated_membership_probe(
+                R, generators[selected], one(R), 0, "std",
+                probe_budget_seconds) !== nothing
         catch err
             if err isa Witness.ExactProbeBudgetExceeded
                 _c4_emit_progress(

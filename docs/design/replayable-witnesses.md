@@ -264,6 +264,13 @@ search-tree exhaustion is a different proof obligation.
   both Laurent-character and generic exact Groebner counting.
   Every admitted route reconstructs `bub^s = Σ c_i f_i` against the complete bound generator
   list, and the same engine-free replayer checks it. A route failure is only an emission failure.
+  Isolated discovery uses one `Witness.isolated_membership_probe` owner for
+  degree-bounded and exact standard bases; the unit-ideal query is the same
+  membership question with `b=1, smax=0`. Both engines share positional-variable
+  transport, operational timeout and child cleanup. The degree bound changes
+  discovery, not certificate acceptance. Neither a missed exponent nor a killed
+  child proves nonmembership or nonexistence. Exact cofactor extraction and
+  independent complete-list replay remain separate from a probe hit.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);

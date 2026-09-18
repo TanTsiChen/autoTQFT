@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-17. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-18. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -38,47 +38,30 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **546 executable files /253,817 lines**:
-173 live-core /69,121, 372 claim-scoped /184,579 and one historical /117.
-Complete retained identity reading now binds logical N/F/R to the original
-presentation bytes from the same archive opening. Eight coherently reminted
-same-N cross-presentation substitutions accepted by the old reader are rejected;
-the original computed results are unchanged. Producer and reader share their
-coordinate transport and record construction. The added checks cost time:
-the measured full low-rank read changes 0.699 -> 1.104 seconds, still with eight
-archive openings. Production shrinks six lines, but regressions make the total
-grow twelve: this correctness repair is not material P1-R contraction.
-The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17)
-records the scope, cost and still-unmet physical goal.
+The current source has **546 executable files /253,727 lines**:
+173 live-core /69,121, 372 claim-scoped /184,489 and one historical /117.
+Complete scalar execution, attempt/cohort reading, verification, coverage,
+quotients and L0 publication use their shared stage owners. Full original
+returns, exact F-parent causality, independent mathematics and recorded-byte
+readers remain; completed results do not acquire current-code locks. The
+[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
+records the retired implementations and complete qualification, while
+[architecture](docs/ARCHITECTURE.md#2-live-owners) owns the module boundaries.
 
-Complete attempt/cohort reading also shares receipt validation and topology
-accounting. Fourteen stored summary receipts are checked once, formerly two
-or three times; an unrelated-route receipt is rejected at the standalone
-reader as well as the enclosing cohort. Its earlier
-[qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-attempt-and-cohort-validation-responsibility--2026-09-17)
-preserves complete ordinary/empty/atlas returns and original bounded/R4 reads.
+Retained identity reading binds logical N/F/R to original presentation bytes
+from the same archive opening. Eight coherently reminted same-N substitutions
+accepted by the old reader are rejected. This is a correctness repair, with
+full low-rank read cost 0.699 -> 1.104 seconds, not a speedup or evidence of
+incorrect original computations; see the [input-binding qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17).
 
-L0 publication and complete canonical-ring reading share one owner; the
-separate canon module and duplicated native fixture are retired. All seven
-canonical ranks and 115 independent based-ring checks remain. The
-[L0 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-l0-publication-and-complete-read-owner--2026-09-17)
-records its complete original-byte comparisons.
-
-Generic scalar completion now owns both one-shot and persistent execution,
-without the separate flat campaign implementation. Optional Singular progress
-interpretation belongs to the backend owner; parser failure retains raw
-progress without aborting a request. Recorded snapshots use their original
-component inventory, not today's paths. The [worker qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-scalar-completion-worker-owner--2026-09-17)
-records the real defect, retained mathematical scope and current test state.
-
-Complete returns, local verification and covered-family quotients have their
-corresponding stage owners. The dependent-R check binds the original request's
-exact F occurrence and positive receipt; an equal N/F under another receipt is
-not a substitute. Complete request/receipt and coverage qualification share
-their setup without removing distinct predicates, adverse controls or
-independent mathematics. Original result reads do not acquire current-code
-locks. Earlier source and qualification cuts are recorded in the
-[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+Isolated native degree-bounded, exact and unit-ideal membership discovery now
+uses one execution/cleanup owner. The full 28-case outputs agree; median probe
+time is 1.5743 -> 1.5761 seconds, with no measured speedup. Complete C4 and
+positive-completeness controls pass, including real child timeouts and exact
+certificate replay. Net reduction is 90 executable lines, no files: a local
+maintenance improvement, not material whole-repository closure. The
+[membership review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-isolated-membership-discovery-owner--2026-09-18)
+records the retained algorithms, complete comparisons and remaining scope.
 
 The public inventory derives its row from the complete checked category export,
 avoiding a second proof read. Eight original results retain identical complete

@@ -1032,13 +1032,6 @@ def verify_one_proposal(
         return execute_braided_child_presentation(
             parent_execution, reference, raw, environment=environment,
             request_inputs=body["input_artifacts"])
-    if route == "a1-wzw-q6j-fr-constructor@v1":
-        if parent_execution is not None:
-            raise LocalVerificationBatchRejected(
-                "A1 proposal has the wrong verifier dispatch binding")
-        return OBJECT.execute_closed_presentation(
-            reference, raw, "braided_fusion_category",
-            environment=environment)
     raise LocalVerificationBatchRejected(
         "proposal batch has no registered one-object verifier dispatch")
 

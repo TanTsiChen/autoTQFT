@@ -4945,3 +4945,58 @@ files**, to **535 /250,601**; schema source separately loses 22 lines. This is
 a useful mathematical scheduling and protocol-retirement unit, not material
 whole P1-R closure. The physical ceiling, broader P1-A usefulness, five actual
 receiving acceptances and the remaining enumeration/external work stay open.
+
+## Retire the obsolete A1 direct-return archive protocol — 2026-09-18
+
+Baseline `71f03746`; bounded qualification sources and logs are in
+`WORK/theory-a1-protocol.VFNdQFik`. The general A1 materializer and current
+public quantum-group search/evidence path already own the scientific capability.
+The older direct-return producer was retired earlier; only its archive
+reconstruction, route dispatch and exclusive tests remained. Those branches
+and their schema alternatives are now removed. The current constructor keeps
+its existing route identifier; sharing that identifier did not make the old
+two-input protocol a dependency of the current four-input public path.
+No native mathematics, complete current result reader, independent verifier,
+bounded F/R route, minimal resume or completed database is removed or changed.
+
+The initial qualification caught a real over-broad deletion: dropping three
+opaque A1 schema names changed the registry identity of unrelated scalar
+archives. The names are restored without restoring the A1 interpreter. The
+registry identifies recorded archive structure, not today's supported routes.
+The failure log remains; this was a reader regression caught before commit,
+not a mathematical failure or permission to remint existing data.
+
+Corrected qualification establishes:
+
+- Both complete F/R request, bundle, replay, projection and archive states
+  preserve **182,431 bytes**. Current code reopens the pre-change archives with
+  every subprocess launch forbidden and every original file unchanged.
+- Native direct and full-domain N→F→R controls pass in **62.99 s**, including
+  all returned proposals, origin multiplicities and exact parent bindings.
+- All five current public A1 levels 1–4 /SO(5)₂ inputs reach complete verified
+  identity terminals and actual lattice task/worker reads in **73.93 s**.
+  Their entire SPEC, verifier and identity kernels equal original results;
+  all **65 original files /6,524,177 bytes** remain unchanged. These are checked
+  existing inputs, not five new category identities or receiving-owner acceptance.
+- Current construction rejects all **16** wrong-level/incomplete-output inputs
+  on both revisions. This checks input completeness/binding, not a nonexistence
+  theorem or independent coherence proof.
+- Preserved source `71f03746` actually reopens the old A1 direct-return archive
+  without construction or algebra. Current main no longer interprets that
+  protocol. All **13 original files /47,057 bytes** still match their recorded
+  bytes; no historical archive is rewritten or silently promoted.
+
+The corrected whole command ends `A1_PROTOCOL_RETIREMENT_QUALIFIED`; its owned
+terminal is closed. Contract, archive and the three structural checks pass.
+Full G0/G1 is not rerun: its separately diagnosed process-observation permission
+limitation remains, and the qualified full-gate baseline is not relabelled.
+No speedup is claimed from these single execution measurements. The native
+mathematical/Python control boundary is unchanged.
+
+Net executable reduction: **257 lines /zero files**, leaving **535 /250,344**
+(173 live /68,932; 361 claim-scoped /181,295; one historical /117). The two schema
+files separately lose 61 lines. This completes one obsolete protocol's
+retirement, not physical P1-R or broader P1-A closure. Self-review keeps the
+next larger dependency on complete execution/result ownership, with actual
+current consumers and necessary original reads; another small helper cut or
+exposed model rerun would not address the still-large maintainability gap.

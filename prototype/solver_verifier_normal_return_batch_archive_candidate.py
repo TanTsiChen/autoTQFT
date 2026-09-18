@@ -1,7 +1,7 @@
 """Durable-before-selection boundary for one replayed normal-return batch.
 
 The input is one ``ResolvedProposalBatch`` returned by a proposal adapter.
-This owner interprets the complete returned scalar/atlas/A1 batch, rebuilds its
+This owner interprets the complete returned scalar/atlas batch, rebuilds its
 proposal/origin and v1/v2 wire projection, then
 delegates objects-first/root-last persistence to ``closed_artifact_closure``.
 The historical bridge envelope remains an unchanged wire artifact, not a
@@ -35,7 +35,6 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
-from autotqft.completion import quantum_group as A1
 
 
 REPLAY_SCHEMA = "scientific-solver-normal-return-replay-receipt@v1-candidate"
@@ -65,17 +64,15 @@ FUSION_ATLAS_ROUTE = (
 BRAIDING_ROUTE = "scalar-hexagon-normal-return-batch@v1"
 BRAIDING_ENUMERATION_ROUTE = (
     "scalar-hexagon-enumeration-normal-return-batch@v1")
-A1_ROUTE = "a1-wzw-q6j-fr-constructor@v1"
 SUPPORTED_ROUTES = {
     FUSION_ROUTE, FUSION_ATLAS_ROUTE, BRAIDING_ROUTE,
-    BRAIDING_ENUMERATION_ROUTE, A1_ROUTE}
+    BRAIDING_ENUMERATION_ROUTE}
 
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
 BUNDLE_V2_SCHEMA = "scientific-solver-proposal-bundle@v2-candidate"
 NORMAL_RETURN = "NORMAL_RETURN"
 RAW_NOT_EXPOSED = "NOT_EXPOSED"
-RAW_NOT_APPLICABLE_CONSTRUCTOR = "NOT_APPLICABLE_NON_ENUMERATIVE_CONSTRUCTOR"
 RAW_DISPOSITION_MANIFEST_BOUND = "DISPOSITION_MANIFEST_BOUND"
 
 class NormalReturnReplayRejected(ValueError):
@@ -124,9 +121,9 @@ _SCHEMA_PATHS = {
         "schema.json"),
 }
 
-# These are exactly the artifact profiles used by the supported direct
-# normal-return routes.  An unknown profile is an explicit unsupported residual, never an
-# invitation to omit bytes or infer a profile from payload shape.
+# Preserve the recorded registry identity, including three retired A1 schema
+# names: changing it would invalidate unrelated existing scalar archives.
+# Route replay, not this opaque-byte registry, decides supported semantics.
 _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     COMPLETION.REQUEST_SCHEMA,
     COMPLETION.BUNDLE_SCHEMA,
@@ -139,7 +136,7 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
     F_COVERAGE.CANDIDATE_SCHEMA,
     "exact-polynomial-witness@v1",
-    A1.PRIMARY_SCHEMA,
+    "symmetry-a1-s1-primary-output@v1",
     "complete-exact-n-presentation@v1",
     ADAPTER.FUSION_PRESENTATION_PROFILE,
     ADAPTER.BRAIDED_PRESENTATION_PROFILE,
@@ -532,64 +529,6 @@ class _ExactResolver:
         return self._cache[artifact_id]
 
 
-def _a1_parameter_documents(level):
-    """Reconstruct the recorded A1 wire contract without running a constructor."""
-    if isinstance(level, bool) or not isinstance(level, int) or level <= 0:
-        raise NormalReturnReplayRejected("A1 symmetry level must be a positive integer")
-    ruleset = {
-        "schema": "symmetry-construction-ruleset@v1-candidate",
-        "ruleset": A1.RULESET,
-        "data_profile": A1.DATA_PROFILE,
-        "formula_contract": CI.copy_exact(A1.FORMULA_CONTRACT),
-        "scientific_verdict": "NONE",
-        "verifier_authority": False,
-        "coverage_authority": False,
-        "writer_authority": False,
-    }
-    ruleset_raw = CI.canonical_bytes(ruleset)
-    ruleset_reference = REFERENCE.build(
-        "symmetry-ruleset-sha256-" + _sha256(ruleset_raw),
-        ruleset["schema"], ruleset_raw)
-    parameter = {
-        "schema": "symmetry-constructor-parameter@v1-candidate",
-        "ruleset": ruleset_reference,
-        "coordinates": {"level": level},
-        "coordinate_semantics": "a1-positive-integral-level",
-        "requested_output": "complete-exact-nfr-presentation@v1",
-        "scientific_verdict": "NONE",
-        "family_exhaustion_authority": False,
-        "category_identity_authority": False,
-        "writer_authority": False,
-    }
-    parameter_raw = CI.canonical_bytes(parameter)
-    parameter_reference = REFERENCE.build(
-        "symmetry-parameter-sha256-" + _sha256(parameter_raw),
-        parameter["schema"], parameter_raw)
-    return (
-        parameter, parameter_raw, parameter_reference,
-        ruleset, ruleset_raw, ruleset_reference)
-
-
-def _a1_parameter_binding(parameter, parameter_reference,
-                          ruleset, ruleset_reference):
-    # Reuse the literal formula/parameter contract, not the constructor,
-    # current source/runtime or a historical S1 wrapper.
-    try:
-        level = parameter["coordinates"]["level"]
-        expected, _, expected_ref, expected_rules, _, expected_rules_ref = (
-            _a1_parameter_documents(level))
-        if (CI.canonical_bytes(parameter) != CI.canonical_bytes(expected) or
-                CI.canonical_bytes(ruleset) != CI.canonical_bytes(expected_rules) or
-                parameter_reference != expected_ref or
-                ruleset_reference != expected_rules_ref):
-            raise NormalReturnReplayRejected(
-                "A1 parameter/ruleset differs from its formula contract")
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnReplayRejected(
-            "invalid A1 normal-return parameter/ruleset") from exc
-    return level
-
-
 def _return_bundle(request, proposals, return_reference, *,
                    execution_outcome="COMPLETED", certificate_candidates=()):
     """Encode the recorded wire format for one direct return.
@@ -626,14 +565,6 @@ def _return_bundle(request, proposals, return_reference, *,
         raw_accounting.update(
             state=RAW_DISPOSITION_MANIFEST_BOUND,
             disposition_manifest=return_reference, manifest_validation_authority=False)
-    elif route == A1_ROUTE:
-        parameter, ruleset = request["body"]["input_artifacts"]
-        raw_accounting.update(
-            state=RAW_NOT_APPLICABLE_CONSTRUCTOR, constructor_profile=route,
-            constructor_parameter_artifacts=[parameter],
-            construction_ruleset_artifacts=[ruleset],
-            family_exhaustion_authority=False, census_authority=False,
-            constructor_semantics_authentication_authority=False)
     body = {
         "authority": (
             "untrusted_solver_proposals_adapter_declared_normal_return_"
@@ -841,69 +772,6 @@ def _category_reconstruction(request, bundle, context):
     return reconstruction, route_replay
 
 
-def _a1_reconstruction(request, bundle, context):
-    if bundle["body"]["execution_outcome"] != "COMPLETED":
-        raise NormalReturnReplayRejected(
-            "A1 constructor normal return must be completed")
-    parameter_reference, ruleset_reference = request["body"]["input_artifacts"]
-    if (
-            parameter_reference["artifact_schema"] !=
-                "symmetry-constructor-parameter@v1-candidate" or
-            ruleset_reference["artifact_schema"] !=
-                "symmetry-construction-ruleset@v1-candidate"):
-        raise NormalReturnReplayRejected(
-            "A1 constructor accounting changed parameter/ruleset ownership")
-    parameter_raw = context["resolver"].get(
-        parameter_reference, "A1 constructor parameter")
-    ruleset_raw = context["resolver"].get(
-        ruleset_reference, "A1 construction ruleset")
-    parameter = _parse_canonical(
-        parameter_raw, "A1 constructor parameter")
-    ruleset = _parse_canonical(
-        ruleset_raw, "A1 construction ruleset")
-    level = _a1_parameter_binding(
-        parameter, parameter_reference, ruleset, ruleset_reference)
-
-    return_reference = context["return_reference"]
-    primary_raw = context["resolver"].get(
-        return_reference, "A1 primary constructor return")
-    if (
-            return_reference["artifact_schema"] != A1.PRIMARY_SCHEMA or
-            return_reference["media_type"] != "application/json" or
-            return_reference["artifact_id"] !=
-                "a1-primary-output-sha256-" + _sha256(primary_raw)):
-        raise NormalReturnReplayRejected(
-            "A1 return artifact is not the direct primary-output identity")
-    primary = _parse_canonical(
-        primary_raw, "A1 primary constructor return")
-    try:
-        A1.validate_primary_output(primary, expected_level=level)
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise NormalReturnReplayRejected(
-            "A1 primary output differs from its parameterized return contract") from exc
-    rows = [{
-        "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
-        "spec": primary["spec"],
-    }]
-    reconstruction = COMPLETION.project_materializations(
-        request, rows, lane="symmetry_coordinates",
-        producer_artifacts=[return_reference])
-    reconstruction["certificate_candidates"] = []
-    if len(reconstruction["proposals"]) != 1:
-        raise NormalReturnReplayRejected(
-            "one A1 parameter did not reconstruct exactly one return proposal")
-    route_replay = {
-        "kind": "A1_SINGLE_PARAMETERIZED_CONSTRUCTOR_NORMAL_RETURN",
-        "constructor_parameter_artifact": parameter_reference,
-        "construction_ruleset_artifact": ruleset_reference,
-        "level": level,
-        "single_parameterized_constructor_return_authenticated": True,
-        "constructor_semantics_authentication_authority": False,
-        "family_exhaustion_authority": False,
-    }
-    return reconstruction, route_replay
-
-
 def _build_receipt(request, bundle, context, reconstruction, route_replay):
     invocation = context["invocation"]
     presentations = reconstruction["reconstructed_presentations"]
@@ -964,10 +832,7 @@ def replay_normal_return(request, bundle, artifact_resolver):
     """Reconstruct one whole recorded return; no solver or verifier is invoked."""
     context = _common_context(request, bundle, artifact_resolver)
     try:
-        reconstruction, route_replay = (
-            _a1_reconstruction(request, bundle, context)
-            if context["route"] == A1_ROUTE else
-            _category_reconstruction(request, bundle, context))
+        reconstruction, route_replay = _category_reconstruction(request, bundle, context)
         expected_bundle = _return_bundle(
             request, reconstruction["proposals"], context["return_reference"],
             execution_outcome=bundle["body"]["execution_outcome"],
@@ -1006,8 +871,6 @@ def _find_return_artifact(route, artifacts):
         schema, prefix = (
             ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
             "category-atlas-producer-output-sha256-")
-    elif route == A1_ROUTE:
-        schema, prefix = A1.PRIMARY_SCHEMA, "a1-primary-output-sha256-"
     else:
         raise NormalReturnBatchArchiveUnsupported(
             "batch route has no direct normal-return replay")
@@ -1171,7 +1034,7 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
     invocation = v2_bundle["body"]["proposal_accounting"]["invocations"][0]
     count = replay_receipt["body"]["authenticated_normal_return_presentation_count"]
     # All supported direct scalar returns expose complete-row counts (not
-    # internal CAS counts); the A1 constructor contributes exactly one row.
+    # internal CAS counts).
     expected_v1 = COMPLETION.build_bundle(
         request, v2_bundle["body"]["execution_outcome"],
         v2_bundle["body"]["proposals"], count, count, True,

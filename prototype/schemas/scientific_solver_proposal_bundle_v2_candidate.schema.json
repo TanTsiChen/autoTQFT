@@ -144,36 +144,6 @@
         "c8_set_claim_authority": {"const": false}
       }
     },
-    "rawConstructor": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "state", "constructor_profile", "constructor_parameter_artifacts",
-        "construction_ruleset_artifacts", "family_exhaustion_authority",
-        "census_authority", "constructor_semantics_authentication_authority",
-        "raw_candidate_disposition_authority",
-        "c8_set_claim_authority"
-      ],
-      "properties": {
-        "state": {
-          "const": "NOT_APPLICABLE_NON_ENUMERATIVE_CONSTRUCTOR"
-        },
-        "constructor_profile": {"$ref": "#/$defs/profile"},
-        "constructor_parameter_artifacts": {
-          "type": "array", "minItems": 1,
-          "items": {"$ref": "#/$defs/artifactReference"}
-        },
-        "construction_ruleset_artifacts": {
-          "type": "array", "minItems": 1,
-          "items": {"$ref": "#/$defs/artifactReference"}
-        },
-        "family_exhaustion_authority": {"const": false},
-        "census_authority": {"const": false},
-        "constructor_semantics_authentication_authority": {"const": false},
-        "raw_candidate_disposition_authority": {"const": false},
-        "c8_set_claim_authority": {"const": false}
-      }
-    },
     "rawManifest": {
       "type": "object",
       "additionalProperties": false,
@@ -229,7 +199,6 @@
         "raw_candidate_accounting": {
           "oneOf": [
             {"$ref": "#/$defs/rawNotExposed"},
-            {"$ref": "#/$defs/rawConstructor"},
             {"$ref": "#/$defs/rawManifest"}
           ]
         }

@@ -207,7 +207,9 @@ formula/twist/category checks, original SP2/L0/cross-path joins, the beyond-wind
 generation and source-firewall controls, and complete SO(5)₂ validation.
 It has measured multi-minute native work: use a frozen persistent copy for a
 new full run. Historical S1 manifest/origin replay uses its producing source,
-not a duplicate current generator or a reminted completed result.
+not a duplicate current generator or a reminted completed result. The separate
+obsolete A1 direct-return archive protocol is retained in source `71f03746`;
+current public A1 results use the ordinary finite-symmetry reader.
 
 TY callers use `autotqft.search.braided_ty.V4` or `.E3` directly. The V4
 control also checks the complete C4 fusion construction and a wrong-inverse

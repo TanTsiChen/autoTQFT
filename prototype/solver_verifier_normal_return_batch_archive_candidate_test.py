@@ -22,7 +22,6 @@ import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_batch_archive_candidate as REPLAY
 from autotqft.verification import local_batch as LOCAL
 from autotqft.completion import scalar as ADAPTER
-from autotqft.completion import quantum_group as A1
 
 
 class SimulatedCrash(RuntimeError):
@@ -262,18 +261,6 @@ def rank_one_spec(cat):
         "unrecognised": [],
         "multiplicity_free": True,
     }
-
-
-def a1_primary_level_one():
-    artifact = Path(__file__).resolve().parents[1] / (
-        "symmetry/a1_s1_levels_1_4_release_v1/members/level-0001/artifact.json")
-    recorded = CI.loads_exact_json(artifact.read_text())[
-        "construction_replay_identity"]["payload"]["candidate"]
-    primary = {"schema": A1.PRIMARY_SCHEMA, "level": 1,
-        **{key: recorded[key] for key in (
-            "spec", "standard_zeta", "qfactorial_index_max", "coverage", "producer_checks")}}
-    A1.validate_primary_output(primary, expected_level=1)
-    return primary
 
 
 def clone_batch(batch, *, artifacts=None, request_raw=None, bundle_raw=None):
@@ -543,7 +530,7 @@ def checked_native_batch(batch, lane, query, equivalence, *, certificate=False):
 
 
 def native_controls():
-    """Actual N->F->R, full F/R domains and A1; no synthetic mathematical verdict."""
+    """Actual N->F->R and full F/R domains; no synthetic mathematical verdict."""
     if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
         raise RuntimeError("--native requires the configured exact runtime")
     parent_execution = None
@@ -608,22 +595,13 @@ def native_controls():
         reject(lambda: pickle.dumps(fusion), "serialized batch")
         reject(lambda: copy.copy(fusion), "copied batch")
 
-    # Recorded A1 batches remain verifiable. New A1 construction uses the
-    # public quantum-group owner, not a second direct-return producer.
-    symmetry = build_cases()[2]["batch"]
-    with patch.object(A1, "generate_primary", side_effect=AssertionError("read ran constructor")):
-        ref, raw, producers = checked_native_batch(
-            symmetry, "symmetry_coordinates", "complete_partial_presentation", "no-equivalence-claim@v1")
-        assert producers[0]["spec"] == CI.loads_exact_json(raw.decode())
-        receipt = LOCAL.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
-        assert receipt["body"]["outcome"] == "PROVED" and receipt["body"]["solver_invoked"] is False
     supplied = CI.loads_exact_json(Path(__file__).with_name("fixtures").joinpath(
         "scalar_refinement_z3_parent.spec.json").read_text())
     supplied["R"] = {}
     ref, raw = reference("proposal-adapter-supplied-f", ADAPTER.FUSION_PRESENTATION_PROFILE, supplied)
     reject(lambda: ADAPTER.propose_scalar_fusion(ref, raw), "supplied F on N-only route")
     reject(lambda: ADAPTER.propose_scalar_braiding(object()), "unproved F parent")
-    print("native return chain: complete F, dependent R, full F/R domains and recorded A1 PASS")
+    print("native return chain: complete F, dependent R and full F/R domains PASS")
 
 
 def archive_controls():
@@ -650,7 +628,7 @@ def archive_controls():
     archive = os.path.join(positive_temporary.name, "archive")
     with ExitStack() as stack:
         for owner,name in ((ADAPTER,"run_category_driver"), (LOCAL,"verify_one_proposal"),
-                (A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
+                (BATCH_ARCHIVE,"qualify_archived_proposals")):
             stack.enter_context(patch.object(owner,name,fatal))
         stack.enter_context(patch.dict(sys.modules,{c7_module_name:fake_c7}))
         reconstruction = stack.enter_context(patch.object(
@@ -1047,40 +1025,11 @@ def build_cases():
             (parent_receipt_reference, parent_receipt_raw),
         ])
 
-    (
-        _parameter, parameter_raw, parameter_reference,
-        _ruleset, ruleset_raw, ruleset_reference,
-    ) = REPLAY._a1_parameter_documents(1)
-    a1_request = COMPLETION.build_request(
-        query_kind="complete_partial_presentation",
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=REPLAY.BRAIDED_PRESENTATION_PROFILE,
-        input_artifacts=[parameter_reference, ruleset_reference],
-        exact_coordinate_domain=parameter_reference,
-        solver_route_profile=REPLAY.A1_ROUTE,
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode="synthetic_regression")
-    primary = a1_primary_level_one()
-    primary_raw = CI.canonical_bytes(primary)
-    primary_reference = REFERENCE.build(
-        "a1-primary-output-sha256-" + REPLAY._sha256(primary_raw),
-        A1.PRIMARY_SCHEMA, primary_raw)
-    a1_rows = [{
-        "origin_id": "a1-wzw-q6j-fr/level-0001",
-        "spec": primary["spec"],
-    }]
-    a1 = make_case(
-        a1_request, a1_rows, None, primary_reference, primary_raw,
-        lane="symmetry_coordinates",
-        retained_input_bytes=[
-            (parameter_reference, parameter_raw),
-            (ruleset_reference, ruleset_raw),
-        ])
-    return fusion, braiding, a1
+    return fusion, braiding
 
 
 
-def positive_controls(fusion, braiding, a1):
+def positive_controls(fusion, braiding):
     fusion_receipt = REPLAY.replay_normal_return(
         fusion["request"], fusion["bundle"], fusion["artifacts"])
     REPLAY.validate_normal_return_replay_receipt(
@@ -1099,18 +1048,7 @@ def positive_controls(fusion, braiding, a1):
     assert braiding_receipt["body"][
         "authenticated_normal_return_presentation_count"] == 1
 
-    a1_receipt = REPLAY.replay_normal_return(
-        a1["request"], a1["bundle"], a1["artifacts"])
-    a1_route = a1_receipt["body"]["route_replay"]
-    assert a1_route["kind"] == (
-        "A1_SINGLE_PARAMETERIZED_CONSTRUCTOR_NORMAL_RETURN")
-    assert a1_route["level"] == 1
-    assert a1_route[
-        "single_parameterized_constructor_return_authenticated"] is True
-    assert a1_route["constructor_semantics_authentication_authority"] is False
-    assert a1_route["family_exhaustion_authority"] is False
-
-    for receipt in (fusion_receipt, braiding_receipt, a1_receipt):
+    for receipt in (fusion_receipt, braiding_receipt):
         body = receipt["body"]
         assert body["adapter_normal_return_batch_authenticated"] is True
         assert body[
@@ -1442,55 +1380,6 @@ def cross_request_control(fusion):
 
 
 
-def a1_controls(a1):
-    # One parameter returns exactly one primary output; an empty projection
-    # cannot be authenticated merely by consistent counts and hashes.
-    empty = REPLAY._return_bundle(a1["request"], [], a1["return_reference"])
-    reject(lambda: REPLAY.replay_normal_return(
-        a1["request"], empty, current_artifacts(a1, bundle=empty)))
-
-    # Bind a different exact parameter to the same level-one primary output.
-    parameter_reference, ruleset_reference = a1["request"]["body"][
-        "input_artifacts"]
-    parameter = CI.loads_exact_json(
-        a1["artifacts"][parameter_reference["artifact_id"]].decode("utf-8"))
-    parameter["coordinates"]["level"] = 2
-    parameter_raw = CI.canonical_bytes(parameter)
-    wrong_parameter_reference = REFERENCE.build(
-        "symmetry-parameter-sha256-" + REPLAY._sha256(parameter_raw),
-        parameter_reference["artifact_schema"], parameter_raw)
-    request = COMPLETION.build_request(
-        query_kind="complete_partial_presentation",
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=REPLAY.BRAIDED_PRESENTATION_PROFILE,
-        input_artifacts=[wrong_parameter_reference, ruleset_reference],
-        exact_coordinate_domain=wrong_parameter_reference,
-        solver_route_profile=REPLAY.A1_ROUTE,
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode="synthetic_regression")
-    proposals = a1["bundle"]["body"]["proposals"]
-    bundle = REPLAY._return_bundle(request, proposals, a1["return_reference"])
-    artifacts = current_artifacts(a1, request=request, bundle=bundle)
-    artifacts[wrong_parameter_reference["artifact_id"]] = parameter_raw
-    reject(lambda: REPLAY.replay_normal_return(request, bundle, artifacts))
-
-    # A fully rehashed but parameter-inconsistent primary document is not an
-    # authenticated A1 return.
-    primary = CI.loads_exact_json(a1["return_raw"].decode("utf-8"))
-    primary["level"] = 2
-    primary["qfactorial_index_max"] = 5
-    wrong_raw = CI.canonical_bytes(primary)
-    wrong_reference = REFERENCE.build(
-        "a1-primary-output-sha256-" + REPLAY._sha256(wrong_raw),
-        A1.PRIMARY_SCHEMA, wrong_raw)
-    bundle = REPLAY._return_bundle(a1["request"], proposals, wrong_reference)
-    artifacts = current_artifacts(a1, bundle=bundle)
-    artifacts[wrong_reference["artifact_id"]] = wrong_raw
-    reject(lambda: REPLAY.replay_normal_return(
-        a1["request"], bundle, artifacts))
-
-
-
 def operational_failure_controls(fusion):
     class ExhaustedResolver:
         def __getitem__(self, _artifact_id):
@@ -1510,14 +1399,13 @@ def operational_failure_controls(fusion):
 
 
 def replay_controls():
-    fusion, braiding, a1 = build_cases()
-    positive_controls(fusion, braiding, a1)
+    fusion, braiding = build_cases()
+    positive_controls(fusion, braiding)
     direct_accounting_controls(fusion)
     invocation_controls(fusion, braiding)
     return_artifact_controls(fusion, braiding)
     origin_and_proposal_controls(fusion)
     cross_request_control(fusion)
-    a1_controls(a1)
     operational_failure_controls(fusion)
     print(
         "normal_return_replay_controls: "

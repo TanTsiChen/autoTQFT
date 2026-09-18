@@ -158,34 +158,6 @@
         "c8_set_claim_authority": {"const": false}
       }
     },
-    "a1Replay": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind", "constructor_parameter_artifact",
-        "construction_ruleset_artifact", "level",
-        "single_parameterized_constructor_return_authenticated",
-        "constructor_semantics_authentication_authority",
-        "family_exhaustion_authority"
-      ],
-      "properties": {
-        "kind": {
-          "const": "A1_SINGLE_PARAMETERIZED_CONSTRUCTOR_NORMAL_RETURN"
-        },
-        "constructor_parameter_artifact": {
-          "$ref": "#/$defs/artifactReference"
-        },
-        "construction_ruleset_artifact": {
-          "$ref": "#/$defs/artifactReference"
-        },
-        "level": {"type": "integer", "minimum": 1},
-        "single_parameterized_constructor_return_authenticated": {
-          "const": true
-        },
-        "constructor_semantics_authentication_authority": {"const": false},
-        "family_exhaustion_authority": {"const": false}
-      }
-    },
     "body": {
       "type": "object",
       "additionalProperties": false,
@@ -233,8 +205,7 @@
             "scalar-pentagon-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
             "scalar-hexagon-normal-return-batch@v1",
-            "scalar-hexagon-enumeration-normal-return-batch@v1",
-            "a1-wzw-q6j-fr-constructor@v1"
+            "scalar-hexagon-enumeration-normal-return-batch@v1"
           ]
         },
         "input_artifacts": {
@@ -251,8 +222,7 @@
             {"$ref": "#/$defs/scalarFusionReplay"},
             {"$ref": "#/$defs/scalarFusionAtlasReplay"},
             {"$ref": "#/$defs/scalarBraidingReplay"},
-            {"$ref": "#/$defs/scalarBraidingEnumerationReplay"},
-            {"$ref": "#/$defs/a1Replay"}
+            {"$ref": "#/$defs/scalarBraidingEnumerationReplay"}
           ]
         },
         "reconstructed_presentations": {

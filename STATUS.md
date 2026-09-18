@@ -7,7 +7,7 @@ owns modules and languages. Full task detail remains in the
 
 autoTQFT is in scientific development, not production. The selected scalar
 braided reference chain passed its **local M3 first developer-release controls**
-on the recorded producing source. The combined local tree now passes its
+on the recorded producing source. That combined-source qualification covers
 runtime, original-evidence, actual receiving and documentation review, as
 recorded in the [current qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
 It has not been published as that release,
@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **535 executable files /250,601 lines**:
-173 live-core /68,933, 361 claim-scoped /181,551 and one historical /117.
+The current source has **535 executable files /250,344 lines**:
+173 live-core /68,932, 361 claim-scoped /181,295 and one historical /117.
 The latest retirement passes its focused scientific checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
@@ -99,6 +99,15 @@ G0/G1 remains unqualified in the current environment: method execution and C4
 child observation require process operations currently denied. Their failing
 sources are unchanged from the pre-retirement baseline; no unsafe fallback or
 test bypass is introduced. [Evidence and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-native-ring-result-replay-protocol--2026-09-18).
+
+The obsolete A1 direct-return archive protocol is also retired, including its
+exclusive projection tests and dispatch. Current public A1/SO(5)₂ construction,
+complete verification, identity and actual lattice reads pass on all five
+selected inputs; original result bytes are unchanged. Full scalar F/R archives
+retain identical output, including their recorded registry identity. This
+removes another 257 executable lines, not whole P1-R debt. Historical A1
+direct-return archives use preserved source `71f03746`, not current main.
+[Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-a1-direct-return-archive-protocol--2026-09-18).
 
 ### Measured scientific-consumer costs
 

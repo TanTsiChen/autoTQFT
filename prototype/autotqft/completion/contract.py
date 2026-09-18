@@ -45,7 +45,6 @@ DIRECT_REQUEST_FIELDS = {
         ("scalar-hexagon-normal-return-batch@v1", "complete_partial_presentation", "braided-fusion", "nfr", "no"),
         ("scalar-hexagon-enumeration-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "braided-fusion", "nfr", "joint-fr"),
         ("exact-scalar-hexagon-emptiness@v1", "propose_empty_domain_certificate", "braided-fusion", "nfr", "joint-fr"),
-        ("a1-wzw-q6j-fr-constructor@v1", "complete_partial_presentation", "braided-fusion", "nfr", "no"),
     )
 }
 DIRECT_REQUEST_FIELDS["scalar-pentagon-global-empty-locus@v1"] = dict(

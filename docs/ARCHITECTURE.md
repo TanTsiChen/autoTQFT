@@ -683,10 +683,13 @@ complete materialization and all raw-candidate origins. The single-direct-return
 v2 wire projection belongs to the existing normal-return archive, not a generic
 v2 completion framework. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
-The duplicate A1 direct-return producer is also retired. New construction uses
-the existing general quantum-group materializer and public search owner. Its
-old parameter/ruleset wire projection remains only in the normal-return reader;
-original A1 batches can still be reopened and verified without their producer.
+The obsolete A1 direct-return producer, wire reconstruction and verifier
+dispatch are retired. Current A1 construction and retained-result reading use
+the general quantum-group materializer and public symmetry/evidence owners.
+The old direct-return protocol uses preserved source `71f03746`, not a main-branch
+compatibility implementation. Three opaque A1 schema names remain in the
+recorded archive registry because its identity also binds current scalar
+archives; those names do not enable the retired route.
 The old native ring-result producer and its duplicate query/materialization
 collector are retired. Direct global F-emptiness candidates use the existing
 scalar native driver and Python completion owner. Its original C4 kernel
@@ -872,7 +875,7 @@ Attempt and batch readers decode already checked closure bytes without
 repeating profile/edge validation in that operation. They still bind internal
 root IDs and every semantic join; all three physical attempt archives are
 freshly reopened. A valid generic graph cannot alias another document identity.
-The direct scalar/A1 row-count convention is local to those routes; it does
+The direct scalar row-count convention is local to those routes; it does
 not constrain generic solvers' internal candidate counts. Reconstructed v2
 evidence also owns its certificate list, not the caller's declaration.
 Within one identity batch, the causal-attempt owner opens every distinct

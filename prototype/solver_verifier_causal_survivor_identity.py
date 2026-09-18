@@ -320,8 +320,13 @@ def _checked_pair(fusion, braided):
         raise CausalSurvivorIdentityRejected(
             "braided survivor names a different positive F receipt")
 
-    fusion_spec = _load_spec(fusion["proposal_raw"], "fusion survivor")
-    braided_spec = _load_spec(braided["proposal_raw"], "braided survivor")
+    return _presentation_coordinates(fusion["proposal_raw"], braided["proposal_raw"])
+
+
+def _presentation_coordinates(fusion_raw, braided_raw):
+    """The same complete input binding for fresh and recorded occurrences."""
+    fusion_spec = _load_spec(fusion_raw, "fusion survivor")
+    braided_spec = _load_spec(braided_raw, "braided survivor")
     if fusion_spec["R"]:
         raise CausalSurvivorIdentityRejected(
             "fusion survivor unexpectedly contains R coordinates")
@@ -478,7 +483,7 @@ _FALSE_FIELDS = (
 )
 
 
-def _build_document(fusion, braided, coordinates, kernel, implementation):
+def _build_document(fusion_binding, braided_binding, coordinates, kernel, implementation):
     if not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity kernel fields changed")
@@ -487,8 +492,8 @@ def _build_document(fusion, braided, coordinates, kernel, implementation):
         "scope": (
             "one_archive_qualified_complete_multiplicity_free_scalar_"
             "braided_presentation"),
-        "fusion_archive_binding": _artifact_binding(fusion),
-        "braided_archive_binding": _artifact_binding(braided),
+        "fusion_archive_binding": fusion_binding,
+        "braided_archive_binding": braided_binding,
         "logical_n": CI.copy_exact(coordinates["N"]),
         "logical_f": CI.copy_exact(coordinates["F"]),
         "logical_r": CI.copy_exact(coordinates["R"]),
@@ -509,54 +514,28 @@ def _build_document(fusion, braided, coordinates, kernel, implementation):
     }
 
 
-def validate_recorded_identity(document, *, progress=None):
-    if (
-            not isinstance(document, dict) or
-            set(document) != {"schema", "result_id", "body"} or
-            document.get("schema") != RESULT_SCHEMA or
-            document["result_id"] != _result_id(document["body"])):
-        raise CausalSurvivorIdentityRejected(
-            "survivor identity result envelope changed")
-    body = document["body"]
-    expected_fields = {
-        "authority", "scope", "fusion_archive_binding",
-        "braided_archive_binding", "logical_n", "logical_f", "logical_r",
-        "implementation", "kernel", "fusion_semantic_parent",
-        "semantic_subject", "one_presentation_orbit_identity_established",
-        "equivalence_ruleset", "persistent_artifact_emitted",
-        *_FALSE_FIELDS,
-    }
-    if (
-            not isinstance(body, dict) or set(body) != expected_fields or
-            body["authority"] != AUTHORITY or
-            body["scope"] !=
-                "one_archive_qualified_complete_multiplicity_free_scalar_"
-                "braided_presentation" or
-            body["one_presentation_orbit_identity_established"] is not True or
-            body["equivalence_ruleset"] !=
-                "equivalence@v1-joint-fr-gauge@2" or
-            body["persistent_artifact_emitted"] is not False or
-            any(body[field] is not False for field in _FALSE_FIELDS)):
-        raise CausalSurvivorIdentityRejected(
-            "survivor identity result crossed its authority boundary")
-    _validate_recorded_implementation(body["implementation"])
-    _validate_kernel(body["kernel"], body["logical_r"], progress=progress)
+def validate_recorded_identity(document, fusion_raw, braided_raw, *, progress=None):
+    """Bind the complete recorded coordinates to this occurrence's input bytes.
+
+    The enclosing reader owns the physical archive/receipt joins. This checks
+    their actual presentations, not just equal N or coordinate counts. The
+    stored kernel's lattices are checked; its invariant values are not freshly
+    evaluated and this is not independent mathematical assurance or resume.
+    """
     try:
-        _same_identity(
-            body["logical_f"]["payload"]["n_logical_presentation"],
-            body["logical_n"], "stored survivor N parent")
-        _same_identity(
-            body["logical_r"]["payload"]["f_logical_presentation"],
-            body["logical_f"], "stored survivor F parent")
+        body = document["body"]
+        coordinates = _presentation_coordinates(fusion_raw, braided_raw)
+        _validate_recorded_implementation(body["implementation"])
+        _validate_kernel(body["kernel"], coordinates["R"], progress=progress)
+        expected = _build_document(
+            body["fusion_archive_binding"], body["braided_archive_binding"],
+            coordinates, body["kernel"], body["implementation"])
+        if _canonical_bytes(document) != _canonical_bytes(expected):
+            raise CausalSurvivorIdentityRejected(
+                "stored survivor identity differs from its complete input binding")
     except (KeyError, TypeError) as exc:
         raise CausalSurvivorIdentityRejected(
-            "stored survivor logical lineage is incomplete") from exc
-    _same_identity(
-        body["kernel"]["fusion_semantic_parent"],
-        body["fusion_semantic_parent"], "stored fusion SP2")
-    _same_identity(
-        body["kernel"]["semantic_subject"],
-        body["semantic_subject"], "stored braided SP2")
+            "stored survivor identity is incomplete") from exc
     return document
 
 
@@ -602,7 +581,8 @@ def resolve_braided_survivor_identity_batch(occurrences, *, environment=None):
     for occurrence, kernel in zip(prepared, kernels):
         recorded = dict(kernel, schema=KERNEL_SCHEMA,
                         upstream_validity_receipts_consumed_by_python=True)
-        document = _build_document(occurrence["fusion"], occurrence["braided"],
+        document = _build_document(
+            _artifact_binding(occurrence["fusion"]), _artifact_binding(occurrence["braided"]),
             occurrence["coordinates"], recorded, implementation)
         results.append({"occurrence_id": occurrence["occurrence_id"], "result": document})
     return results

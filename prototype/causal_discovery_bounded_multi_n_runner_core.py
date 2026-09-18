@@ -900,11 +900,16 @@ class BoundedCohortRunner:
         cross-ring denominator and session topology. No algebra or comparison
         with current producing source is performed by this recorded reader.
         """
+        presentations = {}
         def checked_rows(summary, role, ordinal, inputs):
             if not full_archive_reopen:
                 return ATTEMPT.validate_verification_summary(summary, role)
-            state, _raws = ATTEMPT.reopen_recorded_verifications(
+            state, raws = ATTEMPT.reopen_recorded_verifications(
                 summary, base_directory, role)
+            for key, raw in raws.items():
+                if key in presentations and presentations[key] != raw:
+                    raise ValueError("one proposal identity names different bytes")
+                presentations[key] = raw
             body = state["intent"]["body"]
             if (body["invocation_ordinal"] != ordinal or
                     body["source_mode"] != "source_blind_discovery" or
@@ -949,11 +954,17 @@ class BoundedCohortRunner:
                             [row["parent_receipt_id"]] for child in child_rows)):
                     raise ValueError("dependent R changed its exact proved F parent")
                 children.append((parent, child_rows))
-            return fusion_rows, children
+            return fusion_rows, children, presentations
         except (KeyError, TypeError, ValueError) as exc:
             raise BoundedCohortRejected("ring F/R summaries or archive joins are invalid") from exc
 
     def validate_validity_freeze(
+            self, document, *, result_root, repo=REPO, full_archive_reopen=True):
+        self._read_validity_freeze(document, result_root=result_root, repo=repo,
+                                   full_archive_reopen=full_archive_reopen)
+        return document
+
+    def _read_validity_freeze(
             self, document, *, result_root, repo=REPO, full_archive_reopen=True):
         """Check recorded provenance and complete archives, not today's code hashes.
 
@@ -994,11 +1005,12 @@ class BoundedCohortRunner:
         attempt_ids = []
         terminal_locators = []
         expected_survivors = []
+        survivor_presentations = []
         base_directory = os.path.join(
             os.path.realpath(result_root), ATTEMPT_DIRECTORY)
         session_binding = body["proposer_session_binding"]
         for ring, ring_run in zip(cohort["rings"], ring_runs):
-            _parents, children = self.validate_ring_run(ring, ring_run,
+            _parents, children, presentations = self.validate_ring_run(ring, ring_run,
                 base_directory=base_directory, session_binding=session_binding,
                 full_archive_reopen=full_archive_reopen)
             summaries = [ring_run["fusion_attempt"],
@@ -1016,6 +1028,10 @@ class BoundedCohortRunner:
                             ring, row["parent_verification_ordinal"],
                             braiding_ordinal, child_ordinal, parent, child,
                             len(expected_survivors) + 1))
+                        if full_archive_reopen:
+                            survivor_presentations.append((
+                                presentations[parent["proposal_reference"]["artifact_id"]],
+                                presentations[child["proposal_reference"]["artifact_id"]]))
         if ordinals != list(range(1, len(ordinals) + 1)):
             raise BoundedCohortRejected(
                 f"rank-{self.rank} request ordinals are not one global sequence")
@@ -1053,17 +1069,17 @@ class BoundedCohortRunner:
         if body["execution_topology_observation"] != expected_topology:
             raise BoundedCohortRejected(
                 f"rank-{self.rank} persisted topology is inconsistent")
-        return document
+        return survivor_presentations
 
     def _validity_reference(self, document):
         raw = _canonical_bytes(document)
         return REFERENCE.build(
             document["validity_freeze_id"], self.validity_schema, raw)
 
-    def _validate_identity_document(self, document):
+    def _validate_identity_document(self, document, fusion_raw, braided_raw):
         """Replay the complete Python exact identity validator, but not Julia SP2."""
         try:
-            return SURVIVOR.validate_recorded_identity(document)
+            return SURVIVOR.validate_recorded_identity(document, fusion_raw, braided_raw)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "stored survivor identity implementation is unavailable") from exc
@@ -1103,11 +1119,6 @@ class BoundedCohortRunner:
                     "equivalence@v1-joint-fr-gauge@2"):
             raise BoundedCohortRejected(
                 "survivor identity crossed its frozen archive occurrence")
-
-    def _identity_join(self, document, locator, cohort, ring_runs):
-        self._validate_identity_document(document)
-        self._identity_archive_join(
-            document, locator, cohort, ring_runs)
 
     def _identity_phase(
             self, frozen_validity, live_survivors, *, environment):
@@ -1274,11 +1285,14 @@ class BoundedCohortRunner:
                 f"bounded rank-{self.rank} result invented reference or novelty status")
         return body
 
-    def _validate_result_identity_joins(self, body, validity):
-        for row in body["identity_occurrences"]:
-            self._identity_join(
+    def _validate_result_identity_joins(self, body, validity, presentations):
+        if len(presentations) != len(body["identity_occurrences"]):
+            raise BoundedCohortRejected("identity inputs lost a complete occurrence")
+        for row, (fusion_raw, braided_raw) in zip(body["identity_occurrences"], presentations):
+            self._identity_archive_join(
                 row["survivor_identity_result"], row["survivor_locator"],
                 validity["body"]["cohort"], validity["body"]["ring_runs"])
+            self._validate_identity_document(row["survivor_identity_result"], fusion_raw, braided_raw)
 
     def validate_result(self, document, *, result_root, repo=REPO):
         """Reopen archives and Python identity evidence; never C4/C5/Julia SP2."""
@@ -1289,10 +1303,10 @@ class BoundedCohortRunner:
             f"bounded rank-{self.rank} validity freeze")
         body = self._validate_result_envelope(
             document, validity, validity_raw, root)
-        self.validate_validity_freeze(
+        presentations = self._read_validity_freeze(
             validity, result_root=result_root, repo=root,
             full_archive_reopen=True)
-        self._validate_result_identity_joins(body, validity)
+        self._validate_result_identity_joins(body, validity, presentations)
         return document
 
     def scientific_projection(self, document, validity):
@@ -1431,7 +1445,7 @@ class BoundedCohortRunner:
                 frozen_validity != validity):
             raise BoundedCohortRejected(
                 f"rank-{self.rank} validity changed at persistence")
-        self.validate_validity_freeze(
+        presentations = self._read_validity_freeze(
             frozen_validity, result_root=output_dir, repo=root,
             full_archive_reopen=True)
 
@@ -1451,7 +1465,7 @@ class BoundedCohortRunner:
         self._validate_result_schema(reopened_result)
         body = self._validate_result_envelope(
             reopened_result, frozen_validity, frozen_raw, root)
-        self._validate_result_identity_joins(body, frozen_validity)
+        self._validate_result_identity_joins(body, frozen_validity, presentations)
         return reopened_result
 
 

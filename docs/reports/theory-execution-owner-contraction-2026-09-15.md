@@ -3689,3 +3689,69 @@ unique mathematics by reachability. P1-A usefulness, selected-partition and
 coverage quantifiers, independent evidence and downstream acceptance remain
 separate obligations. No new model question, R4 search or remote mutation
 was introduced.
+
+## Bind recorded survivor identities to their complete presentations — 2026-09-17
+
+Baseline `399d7ec6`; frozen candidate `4781499f`, work
+`WORK/theory-identity-binding-Q8LRQVVF`. The measured baseline `0ab1a25f`
+has the same affected production code. Whole-owner review found a correctness
+gap worth fixing before further contraction: a complete result reader accepted
+a different same-N presentation's logical coordinates and identity under the
+original archive references when the outer record IDs were coherently reminted.
+All eight such substitutions in the original low-rank result pass the old
+reader and fail the new reader. This is a reader counterexample, not evidence
+that the original computed results are wrong.
+
+The existing complete archive read now carries the original F and dependent-R
+bytes, in occurrence order, into identity validation. Producer and reader share
+the complete logical-coordinate transport and record construction. The latter
+replaces a parallel fixed-field/lineage validator. There is no new wire format,
+source-version lock, cache, solver execution or completed-DB migration. The
+record's character lattices remain checked; its invariant values are not
+independently recomputed. This input-binding repair must not be described as
+complete protection against coherently forged mathematical kernel outputs.
+
+The complete original result retains all 225,296 bytes and all 266 source files.
+Each read still opens eight complete attempt archives, not a second archive
+pass. Three-call median time changes **0.699 -> 1.104 seconds**; this is extra
+cost for a formerly missing check, not a speedup. Measurement-process peaks
+are 100,974,592 /101,056,512 bytes. The first measurement attempt mistakenly
+serialized floating-point timings with the exact scientific JSON codec; the
+external harness now uses ordinary diagnostic JSON. Production was unchanged.
+
+All three cohort controls pass in 12.53 seconds; whole-ring recovery passes in
+2.50 seconds. Full real survivor mathematics/transport/archive controls pass
+in 96.32 seconds, peak RSS 2,256,240,640 bytes, retaining selected, native,
+mixed-field, relabelled and duplicate occurrences. The complete original-read
+harness passes in 25.06 seconds, peak RSS 167,460,864 bytes: all 16 projections
+/1,827,168 bytes agree; the original R4 join retains 71 N/F, 119 N/F/R,
+31 F classes, 38 F parents, 20 positive/18 empty R domains and 55 F/R classes,
+with all 15,974 original R4 files unchanged. No new R4 solve was launched.
+
+G0/G1 passes in 329.95 seconds, peak RSS 2,770,894,848 bytes. All measured
+qualification processes report zero swaps. `COMPLETE_IDENTITY_BINDING_ALL_PASS`
+is present; all four changed executable files equal the frozen qualification
+source. The ordinary gate is not an independent external claim or a release.
+
+A fresh complete low-rank cohort also passes in 45.21 seconds, peak RSS
+2,204,958,720 bytes, with zero swaps. Its nine identities, every returned F/R
+presentation, all F-to-R parent assignments and complete mathematical kernels
+retain the same ordered 177,750-byte comparison as the original cohort. Fresh
+publication and another full read both pass; runtime/source provenance is
+correctly not required to equal the older execution. The originals remain
+unchanged. `COMPLETE_FRESH_IDENTITY_BINDING_ALL_PASS` is present. The sequential
+compute jobs have ended and their single passive watcher is closed; the frozen
+source and external results are retained. Other development worktrees were
+read only, with no new acceptance of the four pending theory deliveries.
+
+Self-review: this unit repairs a demonstrated scientific input-binding gap,
+but is **not material P1-R contraction**. Production shrinks by six lines;
+the added regression controls make the executable total grow by twelve to
+546 files /253,817 lines (live 173 /69,121; claim-scoped 372 /184,579;
+historical one /117). The 300-file /120,000-line ceiling remains far unmet.
+The reviewed 608-line survivor owner already delegated its mathematics to the
+shared kernel; moving it into a larger cohort file would not remove a redundant
+responsibility. Next work must still select a whole execution/retention or
+source-adapter responsibility with a real replacement and explicit historical
+read obligations. Broader P1-A usefulness, four receiving acceptances, bounded
+enumeration, external assertions and publication remain separate open work.

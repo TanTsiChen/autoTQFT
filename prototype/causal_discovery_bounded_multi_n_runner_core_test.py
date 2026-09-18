@@ -866,7 +866,7 @@ def _check_runner(rank):
         _must_fail(lambda: RUNNER.validate_result(
             reopened, result_root=root, repo=foreign_repo))
 
-        original_freeze = RUNNER.validate_validity_freeze
+        original_freeze = RUNNER._read_validity_freeze
         original_identity = (
             CORE.SURVIVOR.validate_recorded_identity)
         original_batch = CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch
@@ -883,13 +883,17 @@ def _check_runner(rank):
                 document, *, result_root, repo=CORE.REPO,
                 full_archive_reopen=True):
             assert full_archive_reopen is True
-            return original_freeze(
+            original_freeze(
                 document, result_root=result_root, repo=repo,
                 full_archive_reopen=False)
+            # Explicit synthetic presentation transport for the synthetic
+            # archive joins. Real full-archive reads are qualified separately.
+            raw = CI.canonical_bytes(cohort["rings"][0]["input_spec"])
+            return [(raw, raw) for _ in document["body"]["survivor_locators"]]
 
-        def validate_identity(document):
+        def validate_identity(document, fusion_raw, braided_raw):
             identity_validations.append(document["result_id"])
-            return original_identity(document) if rank == 2 else document
+            return original_identity(document, fusion_raw, braided_raw) if rank == 2 else document
 
         def validate_lattice(matrix, basis):
             lattice_validations.append((copy.deepcopy(matrix), copy.deepcopy(basis)))
@@ -899,7 +903,7 @@ def _check_runner(rank):
             forbidden.append(True)
             raise AssertionError(f"persisted rank-{rank} replay reran C4/C5/Julia SP2")
 
-        RUNNER.validate_validity_freeze = (
+        RUNNER._read_validity_freeze = (
             freeze_without_archive_io)
         CORE.SURVIVOR.validate_recorded_identity = validate_identity
         lattice.validate_canonical_saturated_left_kernel = validate_lattice
@@ -919,7 +923,7 @@ def _check_runner(rank):
             finally:
                 del RUNNER._implementation_binding
         finally:
-            del RUNNER.validate_validity_freeze
+            del RUNNER._read_validity_freeze
             CORE.SURVIVOR.validate_recorded_identity = original_identity
             lattice.validate_canonical_saturated_left_kernel = original_lattice
             CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch = original_batch

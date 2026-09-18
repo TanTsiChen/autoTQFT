@@ -88,6 +88,14 @@ identity. Positive-dimensional quotient problems remain unresolved unless a
 complete exact quotient theorem covers them. Sampling representatives is not
 an exact partition.
 
+A completed occurrence reader must join its recorded logical N/F/R to the
+actual presentation bytes selected by its original F and dependent-R archives.
+Matching archive references, a based-ring identity or coordinate counts alone
+does not establish that binding. Carry the bytes from the same full archive
+read; do not run another solver or apply attempt-resume source locks. Checking
+the recorded input and character lattices is distinct from independently
+re-evaluating the identity kernel's invariant values.
+
 ## Outcome semantics
 
 At each stage distinguish:

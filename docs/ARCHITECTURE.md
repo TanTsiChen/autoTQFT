@@ -782,6 +782,14 @@ rows without replaying the same receipt validation. Fresh and retained cohort
 paths derive process/transport accounting from one complete invocation count.
 Fixed nonclaim fields remain enforced by their closed schemas; strict compact
 reference semantics, physical reads and cross-document joins remain separate.
+The complete read carries each surviving occurrence's original F/R bytes from
+that same archive opening into identity validation. Fresh and recorded identity
+paths share the complete logical N/F/R transport; a same-ring presentation with
+different coordinates cannot replace the recorded input merely by reminting
+outer identifiers. The recorded envelope is reconstructed against those inputs,
+without another archive pass or a current-source lock. This validates input
+binding and the stored character lattices, not an independent fresh evaluation
+of the kernel's invariant values.
 Its L0 source publication and complete canonical-ring read share
 `category_l0_release`. The separate canon module is retired. Python checks all
 release members, all rank files and every independent based-ring/identity

@@ -234,9 +234,13 @@ def check_archive_batch():
             # producer/source lookup. Late corruption never becomes a prefix.
             with patch.object(IDENTITY, "_implementation_binding", side_effect=AssertionError("reader asks for current source")), \
                  patch("subprocess.Popen", side_effect=AssertionError("reader reran science")):
-                for row in results:
+                prepared = IDENTITY._reopen_batch_occurrences(occurrences)
+                for row, occurrence in zip(results, prepared):
                     document = row["result"]
-                    assert IDENTITY.validate_recorded_identity(document) == document
+                    def validate(record):
+                        return IDENTITY.validate_recorded_identity(
+                            record, occurrence["fusion"]["proposal_raw"], occurrence["braided_raw"])
+                    assert validate(document) == document
                     for change in ("authority", "subject", "lineage", "kernel"):
                         bad = copy.deepcopy(document)
                         if change == "authority": bad["body"]["novelty_authority"] = True
@@ -244,14 +248,24 @@ def check_archive_batch():
                         elif change == "lineage": bad["body"]["logical_f"] = bad["body"]["logical_n"]
                         else: bad["body"]["kernel"]["joint_character_lattice_rank"] += 1
                         bad["result_id"] = IDENTITY._result_id(bad["body"])
-                        rejects(lambda: IDENTITY.validate_recorded_identity(bad))
+                        rejects(lambda: validate(bad))
+                    # A different, completely valid same-N presentation must
+                    # not replace this occurrence under its original archive
+                    # references, even with fully reminted outer identities.
+                    other = bodies[1] if row["occurrence_id"] != "1" else bodies[0]
+                    bad = copy.deepcopy(document)
+                    for key in ("logical_n", "logical_f", "logical_r", "kernel",
+                                "fusion_semantic_parent", "semantic_subject"):
+                        bad["body"][key] = copy.deepcopy(other[key])
+                    bad["result_id"] = IDENTITY._result_id(bad["body"])
+                    rejects(lambda: validate(bad))
                 document = results[-1]["result"]
                 for key,value in (("file","../outside.py"), ("file","/outside.py"),
                                   ("byte_length",True), ("byte_length",-1), ("sha256","x"*64)):
                     bad = copy.deepcopy(document)
                     bad["body"]["implementation"]["files"][0][key] = value
                     bad["result_id"] = IDENTITY._result_id(bad["body"])
-                    rejects(lambda: IDENTITY.validate_recorded_identity(bad))
+                    rejects(lambda: validate(bad))
                 for value in (False, 1, None):
                     bad = dict(document["body"]["kernel"], upstream_validity_receipts_consumed_by_python=value)
                     rejects(lambda: IDENTITY._validate_kernel(bad, document["body"]["logical_r"]))

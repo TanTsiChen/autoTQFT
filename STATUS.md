@@ -38,17 +38,25 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **546 executable files /253,805 lines**:
-173 live-core /69,121, 372 claim-scoped /184,567 and one historical /117.
-Complete attempt/cohort reading shares receipt validation and topology
-accounting. It also rejects a coherently reminted but unrelated-route receipt
-at the standalone reader, not only its enclosing cohort. The unit removes
-103 executable lines, no files; complete returns, original bounded/R4 reads
-and G0/G1 pass. Fourteen stored summary receipts are checked once per complete
-read, formerly two or three times. Whole low-rank result reading changes
-0.671 -> 0.641 seconds: a modest reader gain, not solver acceleration.
-The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-attempt-and-cohort-validation-responsibility--2026-09-17)
-keeps the still-unmet physical goal explicit.
+The current source has **546 executable files /253,817 lines**:
+173 live-core /69,121, 372 claim-scoped /184,579 and one historical /117.
+Complete retained identity reading now binds logical N/F/R to the original
+presentation bytes from the same archive opening. Eight coherently reminted
+same-N cross-presentation substitutions accepted by the old reader are rejected;
+the original computed results are unchanged. Producer and reader share their
+coordinate transport and record construction. The added checks cost time:
+the measured full low-rank read changes 0.699 -> 1.104 seconds, still with eight
+archive openings. Production shrinks six lines, but regressions make the total
+grow twelve: this correctness repair is not material P1-R contraction.
+The [qualification and self-review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17)
+records the scope, cost and still-unmet physical goal.
+
+Complete attempt/cohort reading also shares receipt validation and topology
+accounting. Fourteen stored summary receipts are checked once, formerly two
+or three times; an unrelated-route receipt is rejected at the standalone
+reader as well as the enclosing cohort. Its earlier
+[qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-attempt-and-cohort-validation-responsibility--2026-09-17)
+preserves complete ordinary/empty/atlas returns and original bounded/R4 reads.
 
 L0 publication and complete canonical-ring reading share one owner; the
 separate canon module and duplicated native fixture are retired. All seven

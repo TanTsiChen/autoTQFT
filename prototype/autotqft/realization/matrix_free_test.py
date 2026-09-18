@@ -94,6 +94,21 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_optional_normalization_cache_preserves_near_budget_requests(self):
+        document = physical('binary-cell')
+        reference = dense.solve(document, max_dimension=256, tolerance=1e-10)
+        budget = 129*2**20
+        operator = mf.compile_hamiltonian(document, memory_bytes=budget)
+        np.testing.assert_allclose(operator @ np.eye(operator.shape[0]), reference.matrix, atol=1e-13)
+        normalizer, reserve = mf._normalizer([2], budget)
+        matrix = sp.ImmutableMatrix([[0, 2], [2, 0]])
+        expected = mf._canonical_matrix(matrix)
+        self.assertEqual(normalizer(matrix), expected)
+        self.assertEqual(reserve(budget-1), 0)
+        self.assertEqual(normalizer(matrix), expected)
+        with self.assertRaises(dense.ReferenceUnavailable):
+            mf.compile_hamiltonian(document, memory_bytes=mf.RUNTIME_ALLOWANCE_BYTES)
+
     def test_real_sum_of_complex_off_diagonal_terms_matches_full_diagonalization(self):
         rng = np.random.default_rng(1294)
         for diagonal in (0, 1):
@@ -630,11 +645,11 @@ class MatrixFreeTest(unittest.TestCase):
         from dataclasses import replace
         original = mf._compile_budget
         counts = []
-        def checked(terms, working, memory_bytes, memory_peak=None, *, elements=None, workspace_bytes=0):
+        def checked(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
             reference = sum(m.rows*m.cols for key in terms for _, m in key)
             self.assertEqual(elements, reference)
             counts.append(reference)
-            return original(terms, working, memory_bytes, memory_peak, elements=elements, workspace_bytes=workspace_bytes)
+            return original(terms, working, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         for name in ('binary-cell', 'square-fermion', 'edge-qubits'):
             model = interpret(physical(name))
             model = replace(model, terms=model.terms+tuple(

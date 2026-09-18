@@ -1000,8 +1000,8 @@ class MPSPublicControls(unittest.TestCase):
             family = json.loads(session.resources[ref['resource']])['result']['families'][0]
             self.assertFalse(family['within_tolerance'])
             self.assertGreater(family['observed_spread_nats'], 1e-3)
-            self.assertEqual([r['mps_options']['trunc_params']['chi_max'] for r in family['points']], [1, 4])
-            self.assertTrue(all(r['quality']['status'] == 'variational_state_returned' for r in family['points']))
+            self.assertEqual([r['state_sources'][0]['mps_options']['trunc_params']['chi_max'] for r in family['points']], [1, 4])
+            self.assertTrue(all(r['state_sources'][0]['quality']['status'] == 'variational_state_returned' for r in family['points']))
             same = self.call('compare_measurements', samples=[samples[1], {**samples[1], 'measurement': physical['resource']}], **options)
             self.assertTrue(json.loads(session.resources[same['resource']])['result']['families'][0]['within_tolerance'])
             with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
@@ -1044,6 +1044,18 @@ class MPSPublicControls(unittest.TestCase):
             quantity='entropy_nats', comparison='refinement', tolerance=1e-8,
             correspondence='Same state and cut, different retained parity evidence.', reason='Missing parity is not a zero entropy.')
         family = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']['families'][0]
+        self.assertTrue(family['within_tolerance'])
+        self.assertTrue(all(p['status'] == 'computed' for p in family['points']))
+        session = self.worker.numerical_session
+        old = json.loads(session.resources[a['resource']])
+        old['result'] = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        legacy = session.store('measurements/m0003.json', numerical.encoded(old))
+        session.ledger['measurements'].append(legacy)
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                                                       for r in (legacy, b)],
+            quantity='entropy_nats', comparison='region', tolerance=1e-8,
+            correspondence='Original prefix diagnostics lack parity evidence.', reason='Do not upgrade historical diagnostics.')
+        family = json.loads(session.resources[ref['resource']])['result']['families'][0]
         self.assertEqual(family['points'][0]['status'], 'physical_parity_not_recorded')
         self.assertIsNone(family['points'][0]['value_nats'])
         self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])

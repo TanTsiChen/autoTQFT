@@ -1269,7 +1269,7 @@ refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
 Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
 through the shared readers with their scientific limits intact. All 304 affected
 Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
-pass on the initial executable source. PR #52 publishes this receiving at
+pass on the initial executable source. Draft PR #52 carries this receiving from
 `8fc4bbb4`; its fetched-head actual nine-role E2E completes ED/MPS, entropy
 comparison and lattice proposer feedback while retaining insufficient bulk
 evidence and an allocation pause. The numerical owner's follow-up `76a70808`
@@ -1277,6 +1277,27 @@ is received unchanged to fix same-state region comparisons across different
 prefix metadata. Both regressions fail on the old code and pass with the
 correction; 143 affected public numerical and handoff tests pass. This patch's
 publication checks remain distinct from the earlier actual-model episode.
+
+The [source and DMRG simplification repair](docs/reports/numerical-source-repair-2026-09-18.md)
+closes the later PR #52 union-anchor identity/precision and optional-cache
+findings locally. Measurements select one actual source; state precision and
+union coverage remain separate. MES overlaps reuse saved coefficient/Gram
+matrices, fresh MPS prefix/region entropy shares parity semantics, and C
+connection no longer performs an unselected ED preflight. The later numerical
+correlation consumer is also adapted on its own delivery branch. All 338
+combined controls, 14 actual Hu-model C jobs, original evidence receiving and
+final combined G0/G1 pass. Completed results remain unchanged; there is no new
+scientific-agent or phase-identification claim. The subsequent receiving review
+found a mixed-source method label still attached to the first member. The
+[method attribution correction](docs/reports/numerical-source-method-attribution-2026-09-18.md)
+now keeps methods in the existing contributing-source/frame records, while
+completed older analyses retain their recorded views. Isolated `2295a765` and
+combined `54924e6c` pass 225 and 238 affected controls, original-file receiving
+and their frozen G0/G1 gates. Full-chain now independently receives isolated
+`1d92892e`: 225 affected controls, the prior mixed-method reproducer and original
+Hu/review readers pass with original bytes unchanged. The [receiving report](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
+keeps the later correlation/cost increment, combined-head E2E and remote
+publication separate.
 
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state

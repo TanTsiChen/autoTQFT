@@ -190,9 +190,19 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
     model = _validate([result], tolerance)
     orders = [_order(model, region) for region in regions]
     cost = _allocation([result], orders, memory_bytes)
+    identity = list(range(result.state.L))
+    defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
     rows = []
     for region, order in zip(regions, orders):
-        state, movement = _prepare(result, order, observer=observer)
+        # An already canonical chain prefix needs only its saved Schmidt
+        # values. Share the physical/parity semantics with general regions.
+        if order == identity and defect <= tolerance:
+            state = result.state
+            movement = {'factor_order': order, 'adjacent_swaps': 0,
+                'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': 0.,
+                'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
+        else:
+            state, movement = _prepare(result, order, observer=observer)
         if movement['canonical_norm_defect'] > tolerance:
             raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
         probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
@@ -410,6 +420,16 @@ def modular_s(results, bases, cycles, *, memory_bytes, tolerance=1e-7):
     # Normalize each source without altering its phase or gauge.
     norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
     gram = _gram([r.state for r in results])/np.sqrt(norms[:, None]*norms[None, :])
+    return modular_s_from_gram(gram, bases, cycles, tolerance=tolerance)
+
+
+def modular_s_from_gram(gram, bases, cycles, *, tolerance=1e-7):
+    """Reuse a retained normalized-candidate metric without native MPS work."""
+    gram = double_array(gram, 'MPS candidate Gram matrix')
+    if (not math.isfinite(tolerance) or not 0 < tolerance < 1 or gram.ndim != 2 or
+            gram.shape[0] != gram.shape[1] or np.linalg.norm(np.diag(gram)-1) > tolerance or
+            len(bases) not in (2, 3) or any(b.shape[0] != gram.shape[0] for b in bases)):
+        raise ValueError('MES overlap requires a normalized metric in common candidate coordinates.')
     _, weights = _whitening(gram, tolerance)
     root = linalg.cholesky(gram, lower=False)
     matrices = [root @ double_array(b, 'MPS MES coefficients') for b in bases]

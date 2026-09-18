@@ -223,7 +223,8 @@ class JobsTest(unittest.TestCase):
         planned = self.root / "planned-task"
         numerical.prepare_task(self.source, planned, report["policy"])
         receipt = self.root / "planned-receipt.json"
-        request = jobs.prepare(planned, self.pool.root, receipt, **report["allocation"])
+        with patch.object(numerical, 'method_request', side_effect=AssertionError('Connection must not select an experiment')):
+            request = jobs.prepare(planned, self.pool.root, receipt, **report["allocation"])
         self.assertEqual(request["status"], "research_execution_connected")
         worker = self.worker("planned-run", planned, receipt)
         worker.dispatch("numerical-study.plan", {"reason": "Use the granted research allocation."})

@@ -904,7 +904,7 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector; optional orthogonal_plans supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES and conditional modular_s/mapping_class, plus mps_comparison without qs. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector; optional orthogonal_plans supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES or physical actions, mes_bases alone for retained MES overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
@@ -1532,18 +1532,33 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
            {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
        "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
        "memory_bytes": POSITIVE_INT, "reason": TEXT},
-      ("plan", "kind", "memory_bytes", "reason"))
+      ("kind", "memory_bytes", "reason"))
 def measure(params, session):
-    """Measure declared physical supports on retained prefixes, preserving their uncertainty."""
+    """Measure retained states with exactly one source selector.
+
+    Supply plan for one ED/MPS run, sector_analysis for an ED union,
+    candidate_plans for an ordered MPS span, or mes_bases for MES reuse.
+    MES references already bind their source count; omit qs for that route.
+    Physical supports/actions remain explicit and uncertainty is retained.
+    """
     from autotqft.realization import observables as obs
     from autotqft.realization.study_handoff import read_file
     session.mutable()
+    request = deepcopy(params)
+    known = evidence_sources(session.ledger, session.history)
+    known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
+    params, mes = _measurement_request(params, known, lambda r: _read_evidence(session, r))
     key = params["plan"]
     selected = experiment(session, key)
     if selected.record is None or selected.record['status'] != 'computed':
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
+    if params['kind'] == 'modular_s':
+        if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
+                'mes_bases', 'kind', 'memory_bytes', 'reason', 'tolerance'}:
+            raise ValueError('MES overlap needs two or three retained bases and no repeated state source.')
+        return _mes_overlap(params, request, session, mes)
     if selected.request['method'] == 'finite_mps':
-        return _measure_mps(params, session)
+        return _measure_mps(params, session, request, mes)
     if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
         raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
@@ -1628,7 +1643,7 @@ def measure(params, session):
     estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
     estimate["estimated_peak_bytes"] += estimate["prior_solver_workspace_bytes"]
     source = experiment_reference(key, {k: record[k] for k in ("resource", "sha256", "byte_count")})
-    output = {"request": deepcopy(params), "source_run": source,
+    output = {"request": request, "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
               "resource_estimate": {**estimate, "allocated_bytes": budget},
               "spectral_evidence_reference": experiment_reference(key, record["prefixes"]),
@@ -1636,6 +1651,7 @@ def measure(params, session):
     if path_sources:
         output['source_grid' if kind == 'chern' else 'source_path'] = path_sources
     if sector_source is not None:
+        del output['source_run'], output['spectral_evidence_reference']
         output.update(source_sector_analysis=sector_source['reference'],
                       source_sectors=sector_source['sources'], sector_levels=sector_source['levels'],
                       sector_prefix_evidence=sector_source['prefixes'])
@@ -1655,7 +1671,7 @@ def measure(params, session):
                 measured = _chern_measurement(params, session, path_evidence, grid)
                 output.update(status='computed', result=measured)
             else:
-                _measure_frame(params, session, model, qs, budget, options, source, output, sector_source=sector_source)
+                _measure_frame(params, session, model, qs, budget, options, output, sector_source=sector_source, mes=mes)
         except dense_reference.ReferenceUnavailable as exc:
             output.update(status="unavailable", reason=str(exc))
         except Exception:
@@ -1663,7 +1679,8 @@ def measure(params, session):
             output.update(status="implementation_failure", reason="Observation failed; inspect the trusted worker log.")
     ref = session.store("measurements/m%04d.json" % (len(session.ledger.get("measurements", [])) + 1), encoded(output))
     session.ledger.setdefault("measurements", []).append(ref)
-    return {**ref, "status": output["status"], "request": deepcopy(params), "source_run": source,
+    return {**ref, "status": output["status"], "request": request,
+            **{k: output[k] for k in ('source_run', 'source_sector_analysis') if k in output},
             "resource_estimate": output["resource_estimate"]}
 
 
@@ -1684,9 +1701,9 @@ def _mps_measurement_request(params):
             kind == 'modular_s' and (not {'mes_bases', 'candidate_plans'} <= set(params) or len(params['mes_bases']) not in (2, 3)) or
             kind == 'mapping_class' and not {'action', 'mapping_class', 'cycle_action', 'framing'} <= set(params)):
         raise ValueError('Declare the physical regions, candidate MPS trials or explicit modular action for this measurement.')
-    if 'candidate_plans' in params and (not params['candidate_plans'] or params['candidate_plans'][0] != params['plan'] or
+    if 'candidate_plans' in params and (not params['candidate_plans'] or
                                       len(set(params['candidate_plans'])) != len(params['candidate_plans'])):
-        raise ValueError('Declare distinct ordered MPS candidates starting with the anchor plan.')
+        raise ValueError('Declare distinct ordered MPS candidates.')
     if kind == 'mapping_class' and ('mes_bases' in params or 'generator_product' in params) and (
             len(params.get('mes_bases', [])) != 1 or 'state_coefficients' in params):
         raise ValueError('A generator extraction needs one retained MES basis with the same MPS candidates.')
@@ -1703,11 +1720,11 @@ def _mps_measurement_request(params):
         raise ValueError('Compare two distinct finite trials.')
 
 
-def _measure_mps(params, session):
+def _measure_mps(params, session, request, mes):
     started = time.monotonic()
     numerical_progress(params['plan'], {'phase': 'mps_measurement_start'})
     try:
-        result = _mps_contractions(params, session)
+        result = _mps_contractions(params, session, request, mes)
     except Exception:
         numerical_progress(params['plan'], {'phase': 'mps_measurement_failure', 'elapsed_seconds': time.monotonic()-started})
         raise
@@ -1716,7 +1733,7 @@ def _measure_mps(params, session):
     return result
 
 
-def _mps_contractions(params, session):
+def _mps_contractions(params, session, request, mes):
     """Contract retained variational states; never construct an ED frame."""
     from autotqft.realization import mps, observables
     _mps_measurement_request(params)
@@ -1743,10 +1760,12 @@ def _mps_contractions(params, session):
     estimate = {'estimated_peak_bytes': mps.RUNTIME_ALLOWANCE_BYTES + sum(row[2] for row in metadata) + overhead,
                 'retained_load_bytes': sum(row[2] for row in metadata), 'resident_overhead_bytes': overhead,
                 'allocated_bytes': budget}
-    output = {'method': 'finite_mps', 'request': deepcopy(params), 'source_run': sources[0]['source_run'],
+    output = {'method': 'finite_mps', 'request': request,
               'source_trials': sources, 'input_bindings': deepcopy(session.ledger['input_bindings']),
               'resource_estimate': estimate,
               'scope': 'Selected finite variational state contractions and trial comparisons; no ground-space, gap or phase certificate.'}
+    if 'plan' in request:
+        output['source_run'] = sources[0]['source_run']
     if estimate['estimated_peak_bytes'] <= budget:
         try:
             results = [retained_mps(session, key, budget) for key in keys]
@@ -1757,9 +1776,9 @@ def _mps_contractions(params, session):
                 estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
                     measured['resource_estimate']['estimated_peak_bytes']+overhead)
                 output.update(status='computed', result=measured)
-            elif (kind in {'tee', 'mes', 'modular_s', 'mapping_class'} or kind == 'entanglement' and 'regions' in params
+            elif (kind in {'tee', 'mes', 'mapping_class', 'entanglement'}
                     or kind == 'products' and 'candidate_plans' in params):
-                measured = _mps_topology(params, session, results, sources, budget-overhead)
+                measured = _mps_topology(params, results, budget-overhead, mes=mes)
                 estimate['contractions'] = [measured['resource_estimate']]
                 estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
                     measured['resource_estimate']['estimated_peak_bytes']+overhead)
@@ -1777,8 +1796,8 @@ def _mps_contractions(params, session):
         output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
     ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
-    return {**ref, 'status': output['status'], 'request': deepcopy(params),
-            'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
+    return {**ref, 'status': output['status'], 'request': request, 'resource_estimate': estimate,
+            **{k: output[k] for k in ('source_run', 'source_trials') if k in output}}
 
 
 def _mps_basic_contractions(params, results, metadata, estimate, output, budget, overhead):
@@ -1800,10 +1819,6 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
         if kind == 'mps_comparison':
             measured = mps.compare_results(results, observables=words,
                 energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'], memory_bytes=budget)
-        elif kind == 'entanglement':
-            measured = results[0].bond_entanglement()
-            measured = {k: v.tolist() if isinstance(v, np.ndarray) else
-                        [x.tolist() for x in v] if k == 'probabilities' else v for k, v in measured.items()}
         else:
             values = np.asarray([results[0].expectation(word, memory_bytes=budget) for word in words.values()], dtype=np.complex128)
             measured = {'expectations': observables.matrix_record(values[:, None])}
@@ -1811,7 +1826,7 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
 
 
 
-def _mps_topology(params, session, results, sources, budget):
+def _mps_topology(params, results, budget, *, mes=None):
     """Representation-specific contractions behind the existing measure verb."""
     from autotqft.realization import mps_observables as native, observables as obs, topological_observables as topo
     kind = params['kind']
@@ -1822,7 +1837,8 @@ def _mps_topology(params, session, results, sources, budget):
     if ('boundary_cycle' in params or kind in {'modular_s', 'mapping_class'}) and not torus:
         raise ValueError('A modular/cycle interpretation requires a two-dimensional periodic geometry.')
     if kind == 'entanglement':
-        return native.entanglement(results[0], regions=params['regions'], **common)
+        regions = params.get('regions', [list(range(i)) for i in range(1, results[0].state.L)])
+        return native.entanglement(results[0], regions=regions, **common)
     if kind == 'products':
         return native.product_diagnostics(results, products=params['products'],
             tolerance=params.get('tolerance', 1e-8), **common)
@@ -1834,28 +1850,24 @@ def _mps_topology(params, session, results, sources, budget):
         if 'boundary_cycle' in params:
             measured['boundary_cycle'] = params['boundary_cycle']
         return measured
-    bases, cycles, refs = _retained_mes_bases(params, session, sources[0]['source_run']) if 'mes_bases' in params else ([], [], [])
-    if kind == 'modular_s':
-        measured = native.modular_s(results, bases, cycles, memory_bytes=budget, tolerance=params.get('tolerance', 1e-7))
-        measured['resource_estimate'] = native.estimate(results, orders=[])
-    else:
-        cycle = params['cycle_action']
-        if cycle[0][0]*cycle[1][1]-cycle[0][1]*cycle[1][0] != 1:
-            raise ValueError('Declare an oriented unimodular torus cycle action.')
-        operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
-                      for step in params['action']]
-        coefficients = bases[0] if bases else obs.matrix_from_record(params['state_coefficients']) if 'state_coefficients' in params else None
-        measured = native.mapping_class(results, operations=operations, coefficients=coefficients,
-                                        tolerance=params.get('tolerance', 1e-6), **common)
-        measured.update(action_convention=ACTION_CONVENTION, declared_mapping_class=params['mapping_class'],
-                        cycle_action=cycle, framing=params['framing'],
-                        interpretation='supplied physical operation and cycle/framing hypothesis; not inferred from overlap or model name')
-        if bases:
-            measured['mes_boundary_cycle'] = cycles[0]
-        if 'generator_product' in params:
-            cost = measured['resource_estimate']
-            measured = topo.modular_generator_candidates(measured, word=params['generator_product'], tolerance=params.get('tolerance', 1e-6))
-            measured['resource_estimate'] = cost
+    bases, cycles, refs = mes[:3] if mes is not None else ([], [], [])
+    cycle = params['cycle_action']
+    if cycle[0][0]*cycle[1][1]-cycle[0][1]*cycle[1][0] != 1:
+        raise ValueError('Declare an oriented unimodular torus cycle action.')
+    operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
+                  for step in params['action']]
+    coefficients = bases[0] if bases else obs.matrix_from_record(params['state_coefficients']) if 'state_coefficients' in params else None
+    measured = native.mapping_class(results, operations=operations, coefficients=coefficients,
+                                    tolerance=params.get('tolerance', 1e-6), **common)
+    measured.update(action_convention=ACTION_CONVENTION, declared_mapping_class=params['mapping_class'],
+                    cycle_action=cycle, framing=params['framing'],
+                    interpretation='supplied physical operation and cycle/framing hypothesis; not inferred from overlap or model name')
+    if bases:
+        measured['mes_boundary_cycle'] = cycles[0]
+    if 'generator_product' in params:
+        cost = measured['resource_estimate']
+        measured = topo.modular_generator_candidates(measured, word=params['generator_product'], tolerance=params.get('tolerance', 1e-6))
+        measured['resource_estimate'] = cost
     if refs:
         measured['source_measurements'] = refs
     return measured
@@ -1917,7 +1929,7 @@ def _mps_ed_overlap(params, session):
             'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
 
 
-def _measure_frame(params, session, model, qs, budget, options, source, output, *, sector_source=None):
+def _measure_frame(params, session, model, qs, budget, options, output, *, sector_source=None, mes=None):
     from autotqft.realization import observables as obs
     key, kind = params['plan'], params['kind']
     result = (_sector_measurement_frame(sector_source, session, budget) if sector_source is not None else
@@ -1928,7 +1940,7 @@ def _measure_frame(params, session, model, qs, budget, options, source, output, 
         result, selection = obs.selected_states(result, qs[0], coefficients)
         measured_counts = [selection['selected_count']]
         output['state_selection'] = selection
-    if kind in {'tee', 'mes', 'modular_s', 'mapping_class'}:
+    if kind in {'tee', 'mes', 'mapping_class'}:
         from autotqft.realization import topological_observables as topo
         if kind == 'tee':
             measured = topo.tee(result, measured_counts[0], regions=options['regions'],
@@ -1938,17 +1950,12 @@ def _measure_frame(params, session, model, qs, budget, options, source, output, 
                 memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
             if 'boundary_cycle' in params:
                 measured['boundary_cycle'] = params['boundary_cycle']
-        elif kind == 'modular_s':
-            bases, cycles, refs = _retained_mes_bases(params, session, source)
-            output['source_measurements'] = refs
-            estimator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
-            measured = estimator(bases, cycles)
         else:
             operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                           if 'matrix' in step else step for step in options['action']]
             states = result.states[:, :measured_counts[0]]
             if 'mes_bases' in params:
-                bases, cycles, refs = _retained_mes_bases(params, session, source)
+                bases, cycles, refs = mes[:3]
                 output['source_measurements'] = refs
                 output['mes_boundary_cycle'] = cycles[0]
                 states = states @ bases[0]
@@ -2167,32 +2174,35 @@ def _transport_measurement(params, session, model, evidence, coefficients):
     return measured
 
 
-def _retained_mes_bases(params, session, source):
+def _retained_mes_bases(selections, known, read):
     """Read chosen MES branches with their original physical-frame bindings."""
     from autotqft.realization import observables as obs
-    known = {r['resource']: r for r in session.ledger.get('measurements', [])}
-    for ordinal, study in enumerate(session.history['studies'] if session.history else [], 1):
-        for ref in study.get('measurements', []):
-            qualified = experiment_reference('history/s%04d/' % ordinal, ref)
-            known[qualified['resource']] = qualified
-    bases, cycles, refs = [], [], []
-    for selection in params['mes_bases']:
+    bases, cycles, refs, grams = [], [], [], []
+    coordinates, physical, method, options = None, None, None, None
+    for selection in selections:
         ref = known.get(selection['measurement'])
         if ref is None:
             raise ValueError('Select a retained MES measurement from this numerical study or its bound history.')
-        measured = _read_evidence(session, ref)
+        measured = read(ref)
         request, value = measured['request'], measured.get('result', {})
         mps_frame = measured.get('method') == 'finite_mps'
-        matching_frame = (request.get('qs') == params.get('qs') if not mps_frame else
-            [experiment_reference(ref['resource'], {'resource': p})['resource']
-             for p in request.get('candidate_plans', [])] == params.get('candidate_plans', [params['plan']]))
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
-                experiment_reference(ref['resource'], measured['source_run']) != source or not matching_frame or
-                mps_frame != (experiment(session, params['plan']).request['method'] == 'finite_mps') or
-                (experiment_reference(ref['resource'], measured['source_sector_analysis'])['resource']
-                 if measured.get('source_sector_analysis') else None) != params.get('sector_analysis') or
                 value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
             raise ValueError('MES overlap analysis needs retained bases from the same source prefix with physical cycles.')
+        sources = measurement_sources(measured, known, read, resource=ref['resource'])
+        columns = _measurement_columns(measured, sources, resource=ref['resource'])
+        if coordinates is not None and (columns != coordinates or sources[0]['document'] != physical or
+                                        mps_frame != method):
+            raise ValueError('MES bases require the same ordered original state coordinates and physical model.')
+        if coordinates is None:
+            coordinates, physical, method = columns, sources[0]['document'], mps_frame
+            if mps_frame:
+                options = {'candidate_plans': [s['plan'] for s in sources]}
+            elif 'source_sector_analysis' in measured:
+                options = {'sector_analysis': experiment_reference(ref['resource'], measured['source_sector_analysis'])['resource'],
+                           'qs': [len(columns)]}
+            else:
+                options = {'plan': sources[0]['plan'], 'qs': [len(columns)]}
         chosen = selection['basis_index']
         if chosen >= len(value['bases']):
             raise ValueError('The selected MES basis was not found by the retained search.')
@@ -2203,14 +2213,163 @@ def _retained_mes_bases(params, session, source):
         coefficients = coefficients[:, order]
         if 'state_selection' in measured:
             coefficients = obs.matrix_from_record(measured['state_selection']['coefficients']) @ coefficients
+        if coefficients.shape[0] != len(columns):
+            raise ValueError('MES coefficients changed their original source coordinates.')
         bases.append(coefficients)
         cycles.append(value['boundary_cycle'])
         refs.append({k: ref[k] for k in ('resource', 'sha256', 'byte_count')})
-    return bases, cycles, refs
+        grams.append(value.get('candidate_gram_matrix'))
+    return bases, cycles, refs, options, grams
 
 
-def _entropy_sample(sample, quantity, known, read):
+def _measurement_request(params, known, read, *, historical=False):
+    """Resolve the one declared source; inferred fields are never a new request."""
+    selectors = {'plan', 'sector_analysis', 'candidate_plans', 'mes_bases'} & set(params)
+    if not selectors or not historical and len(selectors) != 1:
+        raise ValueError('Declare exactly one source: plan, sector_analysis, candidate_plans or mes_bases.')
+    resolved, mes = deepcopy(params), None
+    if historical and 'mes_bases' in params and 'plan' in params:
+        # Old attempts already declared all frame selectors, including failed
+        # reuse attempts. Reading one must not retry today's MES analysis.
+        return resolved, None
+    if 'mes_bases' in params:
+        if not historical and 'qs' in params:
+            raise ValueError('Retained MES bases already bind their source count; do not repeat qs.')
+        mes = _retained_mes_bases(params['mes_bases'], known, read)
+        resolved.update(mes[3])
+    if 'sector_analysis' in resolved:
+        reference = known.get(resolved['sector_analysis'])
+        if reference is None:
+            raise ValueError('Select a retained sector comparison.')
+        comparison = read(reference)
+        if not comparison['result']['levels']:
+            raise ValueError('A measured union needs retained physical columns.')
+        if historical and params.get('plan') and params['plan'] not in [
+                experiment_reference(reference['resource'], {'resource': p})['resource'] for p in comparison['request']['plans']]:
+            raise ValueError('The historical anchor is not a member of its sector comparison.')
+        resolved['plan'] = experiment_reference(reference['resource'],
+            {'resource': comparison['result']['levels'][0]['source']})['resource']
+    elif 'candidate_plans' in resolved:
+        if not resolved['candidate_plans']:
+            raise ValueError('Select a nonempty ordered MPS candidate list.')
+        resolved['plan'] = resolved['candidate_plans'][0]
+    return resolved, mes
+
+
+def _mes_overlap(params, request, session, mes):
+    """Interferometry of saved small matrices; no state load or contraction."""
+    from autotqft.realization import observables as obs, topological_observables as topo, mps_observables as native
+    bases, cycles, refs, _, metrics = mes
+    budget, tolerance = params['memory_bytes'], params.get('tolerance', 1e-7)
+    if budget > session.policy.get('memory_bytes', budget):
+        raise ValueError('The observation allocation exceeds the research memory allocation.')
+    selected = experiment(session, params['plan'])
+    document = selected.document
+    if len(document['instance']['shape']) != 2 or not all(document['instance']['periodic']):
+        raise ValueError('A modular interpretation requires a two-dimensional periodic geometry.')
+    peak = (128*2**20 + sum(len(raw) for raw in session.resources.values()) +
+            sum(session.workspace_reserve.values()) + 8192*sum(b.size for b in bases))
+    output = {'request': request, 'source_measurements': refs,
+              'input_bindings': deepcopy(session.ledger['input_bindings']),
+              'resource_estimate': {'estimated_peak_bytes': peak, 'allocated_bytes': budget,
+                  'retained_state_load_bytes': 0, 'scope': 'Retained coefficient/metric matrices and interpreter allowance.'},
+              'scope': 'Finite MES overlap in original saved coordinates; physical interpretation remains conditional.'}
+    if selected.request['method'] == 'finite_mps':
+        output['method'] = 'finite_mps'
+        output['source_trials'] = []
+        for key in params['candidate_plans']:
+            record = experiment(session, key).record
+            output['source_trials'].append({'plan': key,
+                'source_run': experiment_reference(key, {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
+                'state_reference': experiment_reference(key, record['arrays']),
+                'summary_reference': experiment_reference(key, record['summary'])})
+    elif 'sector_analysis' in params:
+        source = _sector_measurement_source(params, session)
+        output.update(source_sector_analysis=source['reference'], source_sectors=source['sources'],
+                      sector_levels=source['levels'], sector_prefix_evidence=source['prefixes'])
+    else:
+        output['source_run'] = experiment_reference(params['plan'],
+            {k: selected.record[k] for k in ('resource', 'sha256', 'byte_count')})
+        output['spectral_evidence_reference'] = experiment_reference(params['plan'], selected.record['prefixes'])
+    if peak > budget:
+        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
+    elif output.get('method') == 'finite_mps' and any(g is None for g in metrics):
+        output.update(status='unavailable', reason='retained_MES_candidate_metric_not_recorded')
+    else:
+        try:
+            if output.get('method') == 'finite_mps':
+                grams = [obs.matrix_from_record(g) for g in metrics]
+                if any(g.shape != grams[0].shape or np.linalg.norm(g-grams[0], 'fro') >
+                       tolerance*max(1., float(np.linalg.norm(grams[0], 'fro'))) for g in grams[1:]):
+                    raise ValueError('Retained MES metrics disagree in their common original coordinates.')
+                measured = native.modular_s_from_gram(grams[0], bases, cycles, tolerance=tolerance)
+            else:
+                evaluator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
+                measured = evaluator(bases, cycles, tolerance=tolerance)
+            output.update(status='computed', result=measured)
+        except dense_reference.ReferenceUnavailable as exc:
+            output.update(status='unavailable', reason=str(exc))
+        except ValueError:
+            raise
+        except Exception:
+            log_failure()
+            output.update(status='implementation_failure', reason='MES overlap failed; inspect the trusted worker log.')
+    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    session.ledger.setdefault('measurements', []).append(ref)
+    return {**ref, 'request': request, 'status': output['status'], 'resource_estimate': output['resource_estimate']}
+
+
+def measurement_sources(measured, known, read, *, resource=''):
+    """Resolve original saved runs, without loading states or choosing an anchor.
+
+    The ordered columns of a union are already recorded in sector_levels;
+    MPS candidates are already ordered in source_trials. Keep those bindings
+    and their individual diagnostics instead of inventing a combined quality.
+    """
+    qualify = lambda r: experiment_reference(resource, r)
+    if 'source_sector_analysis' in measured:
+        selected = {qualify({'resource': level['source']})['resource']
+                    for level in measured['sector_levels']}
+        references = [qualify(row['source_run']) for row in measured['source_sectors']
+                      if qualify({'resource': row['plan']})['resource'] in selected]
+    elif 'source_trials' in measured:
+        references = [qualify(row['source_run']) for row in measured['source_trials']]
+    else:
+        references = [qualify(measured['source_run'])]
+    rows = []
+    for reference in references:
+        if known.get(reference['resource']) != reference:
+            raise ValueError('The measurement lost an original source run.')
+        run = read(reference)
+        scoped = lambda r: experiment_reference(reference['resource'], r)
+        key = scoped({'resource': run['plan']})['resource']
+        plan_ref = known.get(scoped({'resource': 'plans/'+run['plan']+'/request.json'})['resource'])
+        if run['status'] != 'computed' or plan_ref is None:
+            raise ValueError('The measurement needs its original computed sources.')
+        plan = read(plan_ref)
+        summary_ref = scoped(run['summary'])
+        rows.append({'plan': key, 'source_run': reference, 'source_plan': plan_ref,
+                     'summary_reference': summary_ref, 'request': plan,
+                     'summary': read(summary_ref), 'document': read(scoped(plan['model']))})
+    if not rows or any(row['document'] != rows[0]['document'] for row in rows):
+        raise ValueError('Measurement sources must describe one identical physical Hamiltonian.')
+    return rows
+
+
+def _measurement_columns(measured, sources, *, resource=''):
+    """The original run/column coordinates; energy ordering is not identity."""
+    by_plan = {s['plan']: s['source_run'] for s in sources}
+    if 'sector_levels' in measured:
+        return [(by_plan[experiment_reference(resource, {'resource': v['source']})['resource']],
+                 v['sector_index']) for v in measured['sector_levels']]
+    if measured.get('method') == 'finite_mps':
+        return [(s['source_run'], 1) for s in sources]
+    return [(sources[0]['source_run'], i+1) for i in range(max(measured['request']['qs']))]
+
+
+def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     """Select an original scalar and its physical context without loading a state."""
+    historical_view = recorded is not None and 'state_sources' not in recorded
     ref = known.get(sample['measurement'])
     if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
         raise ValueError('Select a retained measurement from this study or its bound history.')
@@ -2220,20 +2379,16 @@ def _entropy_sample(sample, quantity, known, read):
     expected_kind = 'entanglement' if quantity == 'entropy_nats' else 'tee'
     if request['kind'] != expected_kind or (quantity == 'entropy_nats') != ('region_index' in sample):
         raise ValueError('Select an entropy region or a TEE state with the matching quantity.')
-    source = qualify(measured['source_run'])
-    if known.get(source['resource']) != source:
-        raise ValueError('The measurement lost its original source run.')
-    run = read(source)
-    key = experiment_reference(source['resource'], {'resource': run['plan']})['resource']
-    plan_ref = known.get(experiment_reference(key,
-        {'resource': 'plans/'+run['plan']+'/request.json'})['resource'])
-    if plan_ref is None or qualify({'resource': request['plan']})['resource'] != key or run['status'] != 'computed':
-        raise ValueError('The measurement does not belong to its original computed plan.')
-    plan = read(plan_ref)
+    bound = measurement_sources(measured, known, read, resource=ref['resource'])
+    # Historical comparison files recorded the arbitrary anchor's context.
+    # Reopen that original view only when validating such a completed file;
+    # every new analysis uses the actual contributing columns below.
+    context = (measurement_sources({'source_run': measured['source_run']}, known, read,
+                                   resource=ref['resource'])[0] if historical_view else bound[0])
+    source = context['source_run']
+    key, plan_ref, plan = context['plan'], context['source_plan'], context['request']
     qualify_run = lambda r: experiment_reference(source['resource'], r)
-    document = read(qualify_run(plan['model']))
-    summary_ref = qualify_run(run['summary'])
-    summary = read(summary_ref)
+    document, summary_ref, summary = context['document'], context['summary_reference'], context['summary']
     mps = plan['method'] == 'finite_mps'
     if mps and sample['state_index'] != 1:
         raise ValueError('A single retained MPS has only state_index=1.')
@@ -2281,6 +2436,10 @@ def _entropy_sample(sample, quantity, known, read):
     for k in ('spectral_evidence_reference', 'source_sector_analysis'):
         if k in measured:
             scope[k] = qualify(measured[k])
+    if not historical_view and 'source_sector_analysis' in scope:
+        for field in ('spectral_evidence', 'spectral_evidence_reference'):
+            if field in scope:
+                scope['historical_anchor_'+field] = scope.pop(field)
     sector = deepcopy(plan.get('sector'))
     refs = [ref, source, plan_ref]
     if 'source_sector_analysis' in scope:
@@ -2298,7 +2457,7 @@ def _entropy_sample(sample, quantity, known, read):
             sector = {'selected_sector_union': union_ref}
     point = {'selection': deepcopy(sample), 'measurement': ref, 'plan': key,
         'source_run': source, 'source_plan': plan_ref, 'summary_reference': summary_ref,
-        'method': plan['method'], 'instance': document['instance'], 'sector': sector,
+        'instance': document['instance'], 'sector': sector,
         'source_plan_sector': plan.get('sector'),
         'state_index': sample['state_index'], 'state_context': scope,
         'regions': regions, 'construction': request.get('construction'),
@@ -2319,7 +2478,48 @@ def _entropy_sample(sample, quantity, known, read):
             raise ValueError('Select an actually declared coefficient column.')
         column = [(i+1, r[index], c[index]) for i, (r, c) in enumerate(zip(real, imaginary))
                   if r[index] != 0 or c[index] != 0]
-    identity = (source, scope.get('source_sector_analysis'), column)
+    coordinates = _measurement_columns(measured, bound, resource=ref['resource'])
+    if not column or any(i > len(coordinates) for i, _, _ in column):
+        raise ValueError('A coefficient column extends beyond its saved physical frame.')
+    identity = [(coordinates[i-1][0], coordinates[i-1][1], real, imaginary)
+                for i, real, imaginary in column]
+    identity.sort(key=lambda v: (v[0]['resource'], v[1]))
+    if not historical_view:
+        state_sources = []
+        for original in bound:
+            contributions = [(index, real, imaginary) for run_ref, index, real, imaginary in identity
+                             if run_ref == original['source_run']]
+            if not contributions:
+                continue
+            summary, plan = original['summary'], original['request']
+            residuals = summary.get('quality', {}).get('residuals', [])
+            columns = [{'column': index, 'coefficient': {'real': real, 'imaginary': imaginary},
+                        'energy': summary.get('energies', [summary.get('energy')])[index-1],
+                        'residual_norm': residuals[index-1] if index <= len(residuals) else None}
+                       for index, real, imaginary in contributions]
+            state_sources.append({**{k: original[k] for k in ('plan', 'source_run', 'source_plan', 'summary_reference')},
+                'method': plan['method'], 'sector': plan.get('sector'),
+                'columns': columns, 'quality': summary.get('quality'),
+                'mps_options': plan.get('solver_options', {}).get('options') if mps else None,
+                'initial_plan': experiment_reference(original['source_run']['resource'],
+                    {'resource': plan['initial_state']['plan']})['resource'] if plan.get('initial_state') else None})
+        # One common physical context, plus each contributing source's evidence.
+        for k in ('plan', 'source_run', 'source_plan', 'summary_reference', 'source_plan_sector',
+                  'quality', 'mps_options', 'initial_plan'):
+            point.pop(k)
+        point['state_sources'] = state_sources
+        refs = [ref]
+        for original in state_sources:
+            refs.extend(original[k] for k in ('source_run', 'source_plan') if original[k] not in refs)
+    if recorded is not None and (historical_view or
+            all('method' not in source for source in recorded['state_sources'])):
+        # Earlier completed points attributed the first/anchor method to the
+        # whole state. Validate that recorded view, never emit it for new work.
+        point['method'] = context['request']['method']
+        for source in point.get('state_sources', []):
+            source.pop('method')
+    if historical_view and 'source_plan_sector' not in recorded:
+        point['sector'] = point.pop('source_plan_sector')
     return point, document, refs, identity
 
 
@@ -2372,7 +2572,7 @@ def compare_measurements(params, session):
                 # the points; this does not complete an incomplete partition.
                 labels = [r['label'] for r in union['sectors'] if r['returned_count'] and
                           r['status'] in {'passed_returned_pair_checks', 'passed_low_energy_checks'}]
-                return (point['source_plan_sector']['charges'], union.get('translation_axes'), sorted(labels))
+                return (point['state_sources'][0]['sector']['charges'], union.get('translation_axes'), sorted(labels))
             translation = sector.get('translation', {})
             return (sector['charges'], translation.get('axes'),
                     [sector['label']+translation.get('momenta', [])])
@@ -2422,8 +2622,8 @@ def compare_measurements(params, session):
 
 @verb({"plans": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA,
-       'sector_analyses': {'type': 'object', 'additionalProperties': TEXT},
-       'sector_sequence': TEXT, "reason": TEXT}, ("plans", "reason"))
+       'sector_analyses': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
+       'sector_sequence': TEXT, "reason": TEXT}, ("reason",))
 def compare_sizes(params, session):
     """Compare ordinary experiments, keeping distinct boundaries in separate series.
 
@@ -2434,11 +2634,18 @@ def compare_sizes(params, session):
     session.mutable()
     sources, family, groups, identities, union_sources, union_selections = [], None, {}, set(), {}, {}
     unions = params.get('sector_analyses')
-    if unions is not None and set(unions) != set(params['plans']):
-        raise ValueError('A union size comparison needs one retained sector comparison for each anchor plan.')
-    for key in params["plans"]:
-        selected = experiment(session, key)
-        document, request = selected.document, selected.request
+    if ('plans' in params) == (unions is not None):
+        raise ValueError('Select either plans or sector_analyses directly, without duplicate anchors.')
+    keys = params.get('plans', unions)
+    for key in keys:
+        if unions is not None:
+            ref, comparison, document, _, _ = _sector_comparison_source(key,
+                evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
+            request = {'method': 'sector_union', 'instance': document['instance'],
+                       'size_role': 'spectrum', 'availability': 'retained_sector_union'}
+        else:
+            selected = experiment(session, key)
+            document, request = selected.document, selected.request
         if request['method'] == 'finite_mps':
             raise ValueError('ED gap/GSD scaling cannot use a single variational MPS energy as a spectrum.')
         shape = tuple(document["instance"]["shape"])
@@ -2450,15 +2657,12 @@ def compare_sizes(params, session):
         family = current
         identities.add((shape, boundary))
         group = groups.setdefault(boundary, {"document": document, "attempts": [], "schedule": []})
-        sources.append(experiment_reference(key, {"resource": "plans/" + request['plan'] + "/request.json", **binding(encoded(request))}))
+        if unions is None:
+            sources.append(experiment_reference(key, {"resource": "plans/" + request['plan'] + "/request.json", **binding(encoded(request))}))
         group["schedule"].append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
                          "availability": request["availability"]})
         if unions is not None:
             from autotqft.realization import conserved_sectors
-            ref, comparison, physical, _, _ = _sector_comparison_source(key, unions[key],
-                evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
-            if physical != document:
-                raise ValueError('The sector union changed the physical model of its size anchor.')
             sources.append(ref)
             union_sources[key] = ref
             label = comparison['result'].get('charge_label')
@@ -2485,7 +2689,7 @@ def compare_sizes(params, session):
     declared = params.get("finite_size")
     selections = [{'plan': key, 'sector': (deepcopy(union_selections[key]) if unions is not None else
                                           deepcopy(experiment(session, key).request.get('sector')))}
-                  for key in params['plans']]
+                  for key in keys]
     selected = [r['sector'] is not None for r in selections]
     if declared and any(selected):
         if not all(selected):
@@ -2512,7 +2716,7 @@ def compare_sizes(params, session):
     output = {"request": deepcopy(params), "sources": sources, "result": result,
               "input_bindings": deepcopy(session.ledger["input_bindings"])}
     if union_sources:
-        output['source_sector_analyses'] = union_sources
+        output['source_sector_analyses'] = list(union_sources.values())
     ref = session.store("size-analyses/f%04d.json" % (len(session.ledger.get("size_analyses", [])) + 1), encoded(output))
     session.ledger.setdefault("size_analyses", []).append(ref)
     return {**ref, "status": result["status"], "scaling_assessment": result["scaling_assessment"]}
@@ -2582,7 +2786,7 @@ def _read_evidence(session, ref):
     return json.loads(read_file(root, ref['resource'], ref))
 
 
-def _sector_comparison_source(anchor, resource, known, read):
+def _sector_comparison_source(resource, known, read):
     """Resolve one original physical comparison for measurements or scaling."""
     ref = known.get(resource)
     if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?sector-analyses/s[0-9]+\.json', ref['resource']):
@@ -2590,8 +2794,6 @@ def _sector_comparison_source(anchor, resource, known, read):
     comparison = read(ref)
     request = deepcopy(comparison['request'])
     request['plans'] = [experiment_reference(ref['resource'], {'resource': p})['resource'] for p in request['plans']]
-    if anchor not in request['plans']:
-        raise ValueError('The anchor must be a source of its sector comparison.')
     document, charges, entries, sources, spectra, _ = _sector_inputs(request, known, read)
     expected = [experiment_reference(ref['resource'], r) for r in comparison['sources']]
     if sources != expected:
@@ -2601,7 +2803,7 @@ def _sector_comparison_source(anchor, resource, known, read):
 
 def _sector_measurement_source(params, session):
     """Select already compared levels, binding every contributing physical frame."""
-    ref, comparison, document, entries, spectra = _sector_comparison_source(params['plan'], params['sector_analysis'],
+    ref, comparison, document, entries, spectra = _sector_comparison_source(params['sector_analysis'],
         evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
     qs = sorted(params['qs'])
     levels = deepcopy(comparison['result']['levels'][:max(qs)])
@@ -2730,7 +2932,8 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             result = read(ref)
             if result["input_bindings"] != inputs:
                 raise ValueError("Derived numerical evidence belongs to a different input.")
-            sources = [result["source_run"]] if field == "measurements" else result["sources"]
+            sources = ([row['source_run'] for row in measurement_sources(result, known, read)]
+                       if field == 'measurements' else result['sources'])
             if not sources or any(known.get(r["resource"]) != r for r in sources):
                 raise ValueError("Derived numerical evidence changed a source binding.")
             if field == 'sector_analyses':
@@ -2743,43 +2946,54 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 if not jsonschema.Draft202012Validator(compare_measurements.parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
                 expected, points = [], []
+                retained = [p for family in result['result']['families'] for p in family['points']]
                 for sample in result['request']['samples']:
-                    point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read)
+                    point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read,
+                        recorded=next((p for p in retained if p['selection'] == sample), None))
                     points.append(point)
                     expected.extend(r for r in refs if r not in expected)
-                retained = [p for family in result['result']['families'] for p in family['points']]
-                if all('source_plan_sector' not in p for p in retained):
-                    # The initial consumer recorded the anchor sector only.
-                    # Keep those completed views, without upgrading their scope.
-                    for point in points:
-                        point['sector'] = point.pop('source_plan_sector')
                 if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
                     raise ValueError('Retained measurement comparison changed its original values or physical context.')
             if field == 'size_analyses' and 'sector_analyses' in result['request']:
                 selected = result['request']['sector_analyses']
-                retained = result.get('source_sector_analyses', {})
-                if set(selected) != set(result['request']['plans']) or set(selected) != set(retained):
-                    raise ValueError('Size comparison dropped a physical sector union.')
-                for anchor, resource in selected.items():
-                    reference, _, physical, _, _ = _sector_comparison_source(anchor, resource, known, read)
-                    plan = read(known[experiment_reference(anchor, {'resource': 'plans/'+anchor.rsplit('/', 1)[-1]+'/request.json'})['resource']])
-                    if (retained[anchor] != reference or reference not in sources or
-                            physical != read(experiment_reference(anchor, plan['model']))):
-                        raise ValueError('Size comparison changed its original sector union or physical input.')
+                retained = result.get('source_sector_analyses')
+                if isinstance(selected, dict):
+                    # Original completed size studies used an anchor-to-union
+                    # map. Validate those bytes without reproducing that API.
+                    if set(selected) != set(result['request']['plans']) or set(selected) != set(retained):
+                        raise ValueError('Size comparison dropped a physical sector union.')
+                    for anchor, resource in selected.items():
+                        reference, comparison, physical, _, _ = _sector_comparison_source(resource, known, read)
+                        plan = read(known[experiment_reference(anchor, {'resource': 'plans/'+anchor.rsplit('/', 1)[-1]+'/request.json'})['resource']])
+                        members = [experiment_reference(reference['resource'], {'resource': p})['resource']
+                                   for p in comparison['request']['plans']]
+                        if (anchor not in members or retained[anchor] != reference or reference not in sources or
+                                physical != read(experiment_reference(anchor, plan['model']))):
+                            raise ValueError('Size comparison changed its original sector union or physical input.')
+                else:
+                    expected = [_sector_comparison_source(resource, known, read)[0] for resource in selected]
+                    if retained != expected or sources != expected or 'plans' in result['request']:
+                        raise ValueError('Size comparison changed its original sector unions.')
             if field == "measurements":
-                source = read(sources[0])
+                request, mes = _measurement_request(result['request'], known, read, historical=True)
+                matrix_reuse = request['kind'] == 'modular_s' and mes is not None
+                source_ref = result.get('source_run', sources[0])
+                if known.get(source_ref['resource']) != source_ref:
+                    raise ValueError('Measurement changed its original source binding.')
+                source = read(source_ref)
                 def source_reference(ref):
-                    return experiment_reference(sources[0]['resource'], ref)
+                    return experiment_reference(source_ref['resource'], ref)
                 source_plan = source_reference({'resource': source['plan']})['resource']
-                if source["status"] != "computed" or result["request"]["plan"] != source_plan:
+                if source['status'] != 'computed' or (result['request'].get('plan') is not None and
+                                                     result['request']['plan'] != source_plan):
                     raise ValueError("Measurement does not belong to its computed source plan.")
-                if sources[0]['resource'].startswith('history/'):
+                if sources[0]['resource'].startswith('history/') and not matrix_reuse:
                     read(source_reference(source['arrays']))
                 if result.get('method') == 'finite_mps':
                     if not jsonschema.Draft202012Validator(measure.parameters).is_valid(result['request']):
                         raise ValueError('MPS measurement changed its declared request.')
-                    _mps_measurement_request(result['request'])
-                    keys = result['request'].get('candidate_plans', [source_plan] + ([result['request']['other_plan']]
+                    _mps_measurement_request(request)
+                    keys = request.get('candidate_plans', [source_plan] + ([request['other_plan']]
                         if result['request']['kind'] == 'mps_comparison' else []))
                     trials = result.get('source_trials', [])
                     if len(trials) != len(keys) or trials[0]['source_run'] != sources[0] or any(
@@ -2796,7 +3010,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                                 trial['state_reference'] != experiment_reference(trial_ref['resource'], original['arrays']) or
                                 trial['summary_reference'] != experiment_reference(trial_ref['resource'], original['summary'])):
                             raise ValueError('MPS measurement changed its source state or summary.')
-                        if trial_ref['resource'].startswith('history/'):
+                        if trial_ref['resource'].startswith('history/') and not matrix_reuse:
                             read(trial['state_reference'])
                         summaries.append(read(trial['summary_reference']))
                     if any(s.get('method') != 'finite_mps' or
@@ -2855,19 +3069,19 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     if "spectral_evidence" in result or reference != source_reference(source["prefixes"]):
                         raise ValueError("Measurement changed its original spectral evidence reference.")
                     read(reference)
-                elif "spectral_evidence" not in result:
+                elif 'spectral_evidence' not in result and 'source_sector_analysis' not in result:
                     raise ValueError("Measurement is missing its original spectral evidence.")
-                if 'sector_analysis' in result['request']:
+                if 'sector_analysis' in request:
                     reference = result.get('source_sector_analysis', {})
-                    if known.get(reference.get('resource')) != reference or reference.get('resource') != result['request']['sector_analysis']:
+                    if known.get(reference.get('resource')) != reference or reference.get('resource') != request['sector_analysis']:
                         raise ValueError('A union measurement changed its original sector comparison.')
                     comparison = read(reference)
                     request = deepcopy(comparison['request'])
                     request['plans'] = [experiment_reference(reference['resource'], {'resource': p})['resource'] for p in request['plans']]
-                    if result['request']['plan'] not in request['plans']:
+                    if result['request'].get('plan') and result['request']['plan'] not in request['plans']:
                         raise ValueError('The union measurement anchor is not a compared sector.')
                     _, _, entries, _, spectra, _ = _sector_inputs(request, known, read)
-                    qs = result['request']['qs']
+                    qs = mes[3]['qs'] if mes is not None else result['request']['qs']
                     levels = deepcopy(comparison['result']['levels'][:max(qs)])
                     for level in levels:
                         level['source'] = experiment_reference(reference['resource'], {'resource': level['source']})['resource']

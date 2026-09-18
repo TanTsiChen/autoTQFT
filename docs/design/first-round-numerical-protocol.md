@@ -484,12 +484,24 @@ state fixed. Size comparisons retain separate boundaries, oriented growth and
 fixed-width families. Restricted inputs need a declared sector sequence;
 that declaration does not prove fixed filling or identify anyon sectors.
 Original state precision, spectral coverage, native stability, state selection,
-failed measurements and absent error estimates remain visible. The maximum
-spread uses all selected values rather than only the last pair. An optional
+failed measurements and absent error estimates remain visible. Pure-state
+identity follows the selected original run/column bindings and nonzero
+complex coefficients.
+Each point's `state_sources` preserves the actually contributing source
+methods, summaries, per-column residuals and coefficients. A method belongs to
+its source, not to the first member of a union or an entire mixed-method state.
+No one source's tolerance becomes a precision guarantee for a coherent
+superposition. Whole-union
+coverage remains separate in the original comparison and prefix evidence.
+Completed historical comparisons retain their recorded anchor-derived fields;
+a new comparison resolves the actual contributors and labels any retained
+anchor spectrum as historical context. The maximum spread uses all selected
+values rather than only the last pair. An optional
 tolerance describes empirical agreement, not a certified error, extrapolation
 or thermodynamic TEE. Fermionic chain-prefix diagnostics without a retained
-parity check remain diagnostics; an explicit physical-region measurement can
-supply that missing check. This analysis lives in the existing derived-evidence
+parity check remain diagnostics. Fresh prefix and explicit-region requests
+both retain the physical parity assessment, using saved Schmidt values directly
+for canonical prefixes. This analysis lives in the existing derived-evidence
 and history path, with no new solver, measurement kernel or workflow controller.
 
 Generic microscopic F/R extraction is outside the committed ED development
@@ -2009,7 +2021,8 @@ or failed blocks. Optional `charge_label` limits a comparison to explicit fixed
 charges. It cannot establish ordering against other charges. `measure` can
 select a retained `sector_analysis`: selected columns are restored and aligned
 in their physical coordinates without another solve. `compare_sizes` accepts
-`sector_analyses`, mapping each size's anchor plan to its original comparison.
+an ordered `sector_analyses` list of the original comparisons, without an
+additional member-plan selection. Ordinary single-run series use `plans`.
 The same finite-size owner consumes the original union intervals and coverage;
 an anchor's individual momentum spectrum is not substituted for the union.
 Nonconsecutive q selections remain explicit missing assessments, not invented
@@ -2018,7 +2031,7 @@ union, including historical analyses, and retain its evidence reference.
 Full-space scope and prefix coverage are separate: a union excluding other
 charge sectors remains restricted, while an unrestricted union can support a qualified low prefix
 without a complete high-energy spectrum. Unretained prefixes remain unavailable;
-comparison neither reconstructs them from anchor runs nor recomputes the union.
+comparison neither reconstructs them from member runs nor recomputes the union.
 Parameter paths/grids currently use individual retained
 frames in a common sector, rather than a changing union selection.
 

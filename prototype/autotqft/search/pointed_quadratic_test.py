@@ -146,8 +146,7 @@ def _parameter_orbit_controls():
             for j, (c, d) in enumerate(coordinates):
                 table[i][j][index[((a+c) % orders[0], (b+d) % orders[1])]] = 1
         # Independent full N-preserving backtracking, not generator-image code.
-        permutations = SPINE._based_ring_automorphisms({
-            "rank": len(coordinates), "unit": 0, "table": table})
+        permutations = SPINE.based_ring_isomorphisms(table, table, 0, 0)
         assert set(permutations) == set(SPINE.abelian_automorphisms(orders))
         assert len(permutations) == group_order
         original = CI.canonical_bytes(constructor.stratum_document())

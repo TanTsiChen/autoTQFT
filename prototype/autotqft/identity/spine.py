@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import functools
+from collections import Counter
 from itertools import product
+from math import factorial, prod
 import re
 
 from autotqft.evidence import exact_json as CI
@@ -138,29 +140,58 @@ def abelian_automorphisms(orders):
             yield permutation
 
 
-def _based_ring_automorphisms(domain):
-    """Every bijection of labels fixing the unit and preserving N, as image lists.
+_ISOMORPHISM_PROGRESS_CHUNK = 1 << 14
 
-    Backtracking with forward propagation: the next source is one whose
-    image is pinned by an assigned product when such a source exists, so a
-    pointed ring costs about one node per automorphism.
+
+def based_ring_isomorphisms(source, target, source_unit, target_unit, *, progress=None):
+    """All unit-preserving exact tensor bijections, as index-image tuples.
+
+    This integer kernel consumes dense N cubes checked by the caller; it is
+    not a based-ring axiom validator or a category-equivalence decision.
+    Every colour is a relabelling invariant. An assigned product selects the
+    next source when possible (particularly useful for pointed rings).
+    Each extension checks precisely the newly determined tensor cells, in
+    all three positions, including repeated indices. Inductively every cell
+    has been checked at a leaf; no commutativity or multiplicity bound is used.
+    Output follows source/product index order and the product-guided search.
+    Observation is best-effort and has no mathematical control role.
     """
-    rank, unit, table = domain["rank"], domain["unit"], domain["table"]
-    labels = [index for index in range(rank) if index != unit]
-    signature = {}
-    for x in range(rank):
-        signature[x] = (
+    rank = len(source)
+    if rank != len(target):
+        return []
+    labels = [index for index in range(rank) if index != source_unit]
+
+    def colours(table, unit):
+        return [(
             x == unit,
             tuple(sorted(table[x][b][c] for b in range(rank) for c in range(rank))),
             tuple(sorted(table[b][x][c] for b in range(rank) for c in range(rank))),
             tuple(sorted(table[b][c][x] for b in range(rank) for c in range(rank))),
-        )
+        ) for x in range(rank)]
+
+    left = colours(source, source_unit)
+    right = left if source is target and source_unit == target_unit else colours(target, target_unit)
+    blocks = Counter(left)
+    if blocks != Counter(right):
+        return []
+    candidates = [[y for y in range(rank) if left[x] == right[y]] for x in range(rank)]
     image = [None] * rank
-    image[unit] = unit
+    image[source_unit] = target_unit
     used = [False] * rank
-    used[unit] = True
-    assigned = [unit]
+    used[target_unit] = True
+    assigned = [source_unit]
     found = []
+    nodes = 0
+    denominator = prod(factorial(size) for size in blocks.values()) if progress is not None else 0
+
+    def observe(state):
+        try:
+            if progress is not None:
+                progress({"phase": "PRIMARY_CONSTRAINT_BACKTRACK", "state": state,
+                          "search_nodes_visited": nodes, "complete_candidates_checked": len(found),
+                          "colour_preserving_candidate_bijection_count": denominator})
+        except Exception:
+            pass
 
     def consistent(x, y):
         # every fusion cell that involves x together with assigned sources
@@ -168,32 +199,36 @@ def _based_ring_automorphisms(domain):
             ia = image[a]
             for b in assigned:
                 ib = image[b]
-                if (table[a][b][x] != table[ia][ib][y] or
-                        table[a][x][b] != table[ia][y][ib] or
-                        table[x][a][b] != table[y][ia][ib]):
+                if (source[a][b][x] != target[ia][ib][y] or
+                        source[a][x][b] != target[ia][y][ib] or
+                        source[x][a][b] != target[y][ia][ib]):
                     return False
-            if (table[a][x][x] != table[ia][y][y] or
-                    table[x][a][x] != table[y][ia][y] or
-                    table[x][x][a] != table[y][y][ia]):
+            if (source[a][x][x] != target[ia][y][y] or
+                    source[x][a][x] != target[y][ia][y] or
+                    source[x][x][a] != target[y][y][ia]):
                 return False
-        return table[x][x][x] == table[y][y][y]
+        return source[x][x][x] == target[y][y][y]
 
     def next_source():
         remaining = [x for x in labels if image[x] is None]
         for a in assigned:
             for b in assigned:
                 for x in remaining:
-                    if table[a][b][x] > 0:
+                    if source[a][b][x] > 0:
                         return x
         return remaining[0]
 
     def visit():
+        nonlocal nodes
         if len(assigned) == rank:
             found.append(tuple(image))
             return
         x = next_source()
-        for y in range(rank):
-            if used[y] or signature[y] != signature[x] or not consistent(x, y):
+        for y in candidates[x]:
+            nodes += 1
+            if progress is not None and nodes % _ISOMORPHISM_PROGRESS_CHUNK == 0:
+                observe("OBSERVED")
+            if used[y] or not consistent(x, y):
                 continue
             image[x] = y
             used[y] = True
@@ -203,7 +238,10 @@ def _based_ring_automorphisms(domain):
             used[y] = False
             image[x] = None
 
-    visit()
+    observe("STARTED")
+    if source[source_unit][source_unit][source_unit] == target[target_unit][target_unit][target_unit]:
+        visit()
+    observe("RETURNED")
     return found
 
 
@@ -394,7 +432,8 @@ def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
     count of the search must agree or the layout is refused.
     """
     domain = _based_ring_layout_domain(labels, unit, fusion_tensor)
-    automorphisms = _based_ring_automorphisms(domain)
+    automorphisms = based_ring_isomorphisms(
+        domain["table"], domain["table"], domain["unit"], domain["unit"])
     search = _LayoutSearch(domain, automorphisms)
     search.search(frozenset(search.positions), dict(search.initial_domain), automorphisms, 1)
     if search.best_vector is None or search.best_inverse is None:

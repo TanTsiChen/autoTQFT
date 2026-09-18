@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **543 executable files /253,336 lines**:
-173 live-core /69,121, 369 claim-scoped /184,098 and one historical /117.
+The current source has **543 executable files /253,255 lines**:
+173 live-core /69,160, 369 claim-scoped /183,978 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -56,6 +56,15 @@ without a compatibility producer. The residual index no longer overflows
 machine integers. Complete identities and historical KB interpretation remain
 separate from those diagnostic calculations; the [math-owner review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-short-id-edge-production-without-retiring-its-mathematics--2026-09-18)
 records qualification, failures and the two-file /299-line contraction.
+
+Ring identity comparison, primary complete N fibres and canonical-N
+automorphisms now share one product-guided integer search. The independent
+fixed-order algorithm remains separate; legacy key bytes and mapping order
+are preserved. The complete comparison of 110 ring-window occurrences and
+2,686 pairs is byte-equal.
+This contracts 81 executable lines, no files; it is not material whole-P1-R
+closure. See the [fibre comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-based-ring-bijection-kernel--2026-09-18)
+for full scopes and measured costs.
 
 Retained identity reading binds logical N/F/R to original presentation bytes
 from the same archive opening. Eight coherently reminted same-N substitutions

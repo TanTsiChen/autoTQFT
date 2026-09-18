@@ -6,6 +6,7 @@ import itertools
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
 
@@ -78,6 +79,11 @@ def main():
             zero_coefficients_implicit=True)
         if associative:
             assert INDEPENDENT._subject(subject)["document"] == subject
+            reordered = copy.deepcopy(subject)
+            reordered["labels"].reverse()
+            reordered["N"].sort(key=lambda row: tuple(reordered["labels"].index(x) for x in row[:3]))
+            assert FIBRE.enumerate_complete_fibre(subject, reordered)["complete_mapping_fibre"] == (
+                _brute_mapping_rows(subject, reordered))
         else:
             _rejects(lambda: INDEPENDENT._subject(subject))
 
@@ -151,15 +157,15 @@ def main():
     assert progress[3]["search_nodes_visited"] > 0
 
     chunked_progress = []
-    primary_chunk = FIBRE._PRIMARY_PROGRESS_CHUNK
+    primary_chunk = SPINE._ISOMORPHISM_PROGRESS_CHUNK
     independent_chunk = INDEPENDENT._PROGRESS_CHUNK
     try:
-        FIBRE._PRIMARY_PROGRESS_CHUNK = 1
+        SPINE._ISOMORPHISM_PROGRESS_CHUNK = 1
         INDEPENDENT._PROGRESS_CHUNK = 1
         chunked_fibre = FIBRE.enumerate_complete_fibre(
             z3, renamed, progress=chunked_progress.append)
     finally:
-        FIBRE._PRIMARY_PROGRESS_CHUNK = primary_chunk
+        SPINE._ISOMORPHISM_PROGRESS_CHUNK = primary_chunk
         INDEPENDENT._PROGRESS_CHUNK = independent_chunk
     assert CI.canonical_bytes(chunked_fibre) == CI.canonical_bytes(fibre)
     assert {row["phase"] for row in chunked_progress
@@ -195,12 +201,14 @@ def main():
     labels = tuple(str(i) for i in range(len(permutations)))
     s3 = _group(labels, tuple(tuple(permutations.index(tuple(a[b[i]] for i in range(3)))
                                    for b in permutations) for a in permutations))
-    with patch.object(FIBRE, "_colour", wraps=FIBRE._colour) as colour:
-        primary = FIBRE._complete_primary(INDEPENDENT._subject(s3), INDEPENDENT._subject(s3))
-    assert colour.call_count == 2*len(labels)
+    primary = FIBRE._complete_primary(INDEPENDENT._subject(s3), INDEPENDENT._subject(s3))
     s3_fibre = FIBRE.enumerate_complete_fibre(s3, s3)
     assert s3_fibre["mapping_count"] == 6
     assert primary["complete_mapping_fibre"] == s3_fibre["complete_mapping_fibre"] == _brute_mapping_rows(s3,s3)
+    # Independent evidence must not become a second call to the shared kernel.
+    with patch.object(SPINE, "based_ring_isomorphisms", return_value=[]):
+        assert INDEPENDENT.reconstruct(s3,s3)["mapping_count"] == 6
+        _rejects(lambda: FIBRE.enumerate_complete_fibre(s3,s3))
     with patch.object(INDEPENDENT, "validate_result", wraps=INDEPENDENT.validate_result) as validate:
         assert FIBRE.validate_result(s3_fibre) == s3_fibre
     assert validate.call_count == 1

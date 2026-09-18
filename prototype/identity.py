@@ -37,6 +37,7 @@ from autotqft.verification import based_ring as VBR
 from autotqft.verification import scalar as FC
 import verify_modular as MOD
 from autotqft.backends import exact_algebraic as NF
+from autotqft.identity import spine as SPINE
 
 PROFILE = "FusionRingIdentity@v0-draft"
 
@@ -101,42 +102,15 @@ def _isos(A, B):
     colB = {b: _color(lb, ub, Nb, db, b) for b in lb}
     if sorted(colA.values()) != sorted(colB.values()):
         return []
-    cand = {a: [b for b in lb if colB[b] == colA[a]] for a in la}
-    if any(not cand[a] for a in la):
-        return []
-    order = sorted(la, key=lambda a: len(cand[a]))       # most-constrained first
-
-    out, sigma, used = [], {}, set()
-
-    def consistent(a, ap):
-        """Every fully-assigned triple that involves a must match under sigma."""
-        m = dict(sigma)
-        m[a] = ap
-        dom = set(m)
-        for x in dom:
-            for y in dom:
-                for z in dom:
-                    if a in (x, y, z):
-                        if Na.get((x, y, z), 0) != Nb.get((m[x], m[y], m[z]), 0):
-                            return False
-        return True
-
-    def bt(i):
-        if i == len(order):
-            out.append(dict(sigma))
-            return
-        a = order[i]
-        for ap in cand[a]:
-            if ap in used or not consistent(a, ap):
-                continue
-            sigma[a] = ap
-            used.add(ap)
-            bt(i + 1)
-            used.discard(ap)
-            del sigma[a]
-
-    bt(0)
-    return out
+    # Preserve the legacy DFS ordering (including first witnesses), not just
+    # the set of maps. Its colour order is a codec obligation, not a second
+    # search. The current identity owner checks every tensor cell exactly.
+    order = sorted(range(len(la)), key=lambda i: sum(colB[b] == colA[la[i]] for b in lb))
+    left = [[[Na.get((a,b,c),0) for c in la] for b in la] for a in la]
+    right = [[[Nb.get((a,b,c),0) for c in lb] for b in lb] for a in lb]
+    images = SPINE.based_ring_isomorphisms(left, right, la.index(ua), lb.index(ub))
+    images.sort(key=lambda row: tuple(row[i] for i in order))
+    return [{la[i]: lb[row[i]] for i in order} for row in images]
 
 
 def isomorphisms(specA, specB):

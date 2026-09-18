@@ -4016,3 +4016,83 @@ an intentionally independent canonical-key calculation. Its external corpus
 comparison is a real obligation. Any consolidation must preserve these roles,
 all ring isomorphisms and the exact legacy/current output contracts; no new
 heavy search or exposed model question is admitted merely to fill capacity.
+
+## One complete based-ring bijection kernel — 2026-09-18
+
+The selected operation is the **entire exact unit-preserving N-isomorphism
+fibre**, including empty fibres and all automorphisms, not one witness or a
+digest match. Candidate `0cfcd131` at
+`WORK/theory-ring-fibre-pwCF7SS5/source` is compared with clean `56c8269e`
+at `before`. The compute uses `theory-ring-fibre`, one passive progress window,
+fresh external outputs and one native thread. No development subagent,
+R4 restart, model allocation, result migration or remote operation is involved.
+
+`identity.spine` generalizes its existing product-guided automorphism search
+to two dense integer tensors. It pins the unit, filters by necessary slice
+invariants and checks every newly determined cell in all three positions,
+including repeated indices. Induction on assigned labels establishes the
+complete tensor check at a leaf. Preserving the unit-pairing coefficients
+also preserves each simple dual on the checked input domain. There is no
+associativity, commutativity, multiplicity, machine-integer or rank shortcut.
+The input owners still validate their declared domains.
+
+The recursive algorithms in `identity` and the primary complete-fibre module
+are removed. Their required input/output codecs and ordering remain:
+legacy DFS order (including first witnesses) is reconstructed from
+the old colour order, and the modern result retains every sorted map. The
+legacy sparse canonical key is **not** redefined as the current canonical-N
+payload. The independent fixed-order implementation is unchanged; poisoning
+the shared primary still makes the two-path consumer reject disagreement.
+Canonical-N, legacy comparison and the primary are now shared mathematics,
+not three independent checks.
+
+Complete comparison preserves **7,812,025 bytes** across:
+
+- all 72 multiplicity-free rings through rank six and all 38 presentations
+  from multiplicity-bound-two windows through rank four, with full outputs;
+- all **2,686 within-window pairs**, comparing every ordered legacy mapping
+  and full dual-path result after target relabelling/basis reversal;
+- full canonical transports and automorphism lists for S3, D4, Q8, Rep(A4),
+  C15 and rank-16 Z2^4, each in three label orders;
+- complete legacy keys and the independent AnyonWiki N-key comparison for
+  all six multiplicity-free windows. This is not an F/R reproduction or
+  external-error claim.
+
+Before/after complete capture takes **18.09 /17.43 seconds**, peak RSS
+237,322,240 /233,963,520 bytes. Five complete C15 dual-path calls have median
+**31.01 /25.64 ms**; the primary alone has **8.79 /3.21 ms**. The aggregate
+2,686-pair stage is 2.901 /2.836 seconds. This is a small selected-consumer
+improvement, not a universal search speedup. Python stays the existing
+integer owner; native exact verification and independent kernels are not
+replaced merely to change language.
+
+Focused controls pass, including all associative members of the 625-table
+rank-three input control against an unpruned permutation oracle, noncommutative
+S3, unusual labels, failed observation and primary/independent separation.
+The pointed-quadratic consumer passes. Original cohort/R4 reads take 23.42 s:
+all 16 projections /1,827,168 bytes agree; 266 low-rank and 15,974 R4 files are
+unchanged. The ten-ring join remains 71 complete N/F, 119 N/F/R, 31 F classes,
+38 F parents, 20 positive and 18 empty R domains, and 55 joint F/R classes.
+
+Qualification also exposed three **external harness** mistakes: the initial
+source-blind environment lacked the comparison's corpus path; a package test
+was invoked as a file instead of a module; and exporting the corpus path
+globally then caused the ordinary source-blind gate to reject it. These are
+not algorithm failures or passes. The corpus environment is now scoped to
+the comparison subprocess; failed logs remain and production code is unchanged.
+Full clean-environment **G0/G1 passes in 324.74 s**, peak RSS 2,774,614,016
+bytes, zero swaps; `run-04.log` ends with `COMPLETE_RING_FIBRE_ALL_PASS`.
+The five affected executable files equal the frozen candidate byte-for-byte;
+independent source and enumeration/reconciliation implementations are unchanged.
+Lifecycle, gate-policy, scientific-reference, 122 affected document links and
+privacy-self-test checks pass. The compute and passive watcher are closed;
+the final source and all comparison/failure outputs remain retained.
+The clean, inactive `before` checkout was removed after qualification;
+its exact source is recoverable from `56c8269e`. This local worktree cleanup
+does not count as repository source contraction.
+
+Physical contraction is **81 executable lines, zero files**. The census is
+543 /253,255, far above the 300 /120,000 ceiling. This removes duplicate
+identity responsibility but cannot substitute for larger whole-consumer
+contraction. Full-chain remains at `9da60b48`; four separate receiving tasks
+are still pending, with no new receiving or release claim.

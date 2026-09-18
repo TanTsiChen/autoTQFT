@@ -28,9 +28,10 @@ particular, proposal success is not category existence, verifier success is not
 novelty, and one pair decision is not a global quotient.
 
 Complete scalar identity uses the SP2 owner after complete exact verification.
-The claim-scoped `identity.py` retains independent ring, modular-data and
-supplied-gauge checks, not its obsolete heuristic gauge solver or a second
-profile-guessing category-comparison entrypoint.
+The claim-scoped `identity.py` retains its legacy ring-key codec, modular-data
+and supplied-gauge checks, not its obsolete heuristic gauge solver or a second
+profile-guessing category-comparison entrypoint. Its complete ring mappings
+use the current identity owner, with legacy map ordering retained.
 
 Claim-scoped canonical-SAT evidence uses one shared-bit relabeling encoding,
 with separate Python and Julia CNF reconstruction and proof replay. Its old
@@ -710,8 +711,11 @@ protocol on measured whole-workload cost; automatic per-batch selection is
 not a universal replacement for a warm native worker. This does not change
 attempt lifetime, mathematical domains or recorded-result interpretation.
 
-`identity.spine` owns canonical N, its full automorphism group, invertible
-objects, adjoint structure and universal grading. These do not supply F/R,
+`identity.spine` owns canonical N, complete unit-preserving tensor bijections
+(including its full automorphism group), invertible objects, adjoint structure
+and universal grading. Its product-guided integer search checks each newly
+determined tensor cell, including all three positions and repeated indices;
+callers retain their input validation and output codecs. These do not supply F/R,
 physical symmetry actions, or a lattice model.
 `identity.lattice` owns exact integer matrices, the full saturated kernel and
 canonical HNF. Unit elimination and whole-equation content division preserve
@@ -901,8 +905,10 @@ category equivalence, reproduction, external error and union/novelty are
 different claims. Full external reproduction does not gate trial search.
 Complete N-fibre consumers reuse `verification.based_ring.check` for their
 common input axioms, with a bijective temporary label transport for the
-legacy codec. They retain independent minimum-domain and fixed-order mapping
-searches, not duplicate dense input-axiom loops. Original input labels,
+legacy codec. The primary uses `identity.spine`'s product-guided search; the
+independent fixed-order search and its full leaf checks remain separate. The
+legacy identity API and canonical-N automorphisms sharing the primary kernel
+are not additional independent evidence. Original input labels,
 multiplicities, complete mappings and historical result bytes are preserved;
 the shared input check is not independent mathematical assurance.
 

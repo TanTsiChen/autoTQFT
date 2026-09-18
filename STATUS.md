@@ -38,8 +38,8 @@ individual theory deliveries are recorded in the
 [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
 and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 
-The current source has **546 executable files /253,727 lines**:
-173 live-core /69,121, 372 claim-scoped /184,489 and one historical /117.
+The current source has **546 executable files /253,781 lines**:
+173 live-core /69,121, 372 claim-scoped /184,543 and one historical /117.
 Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use their shared stage owners. Full original
 returns, exact F-parent causality, independent mathematics and recorded-byte
@@ -50,9 +50,14 @@ records the retired implementations and complete qualification, while
 
 Retained identity reading binds logical N/F/R to original presentation bytes
 from the same archive opening. Eight coherently reminted same-N substitutions
-accepted by the old reader are rejected. This is a correctness repair, with
-full low-rank read cost 0.699 -> 1.104 seconds, not a speedup or evidence of
-incorrect original computations; see the [input-binding qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17).
+accepted by the old reader are rejected; see the [input-binding qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#bind-recorded-survivor-identities-to-their-complete-presentations--2026-09-17).
+Its complete original-result read now reuses checked schema definitions,
+reducing warm median cost **1.041 -> 0.629 seconds** with the entire output
+unchanged. Every input and scientific semantic check still runs. The actual
+eight-category public inspection/task outputs also remain identical, without
+a measured D(S3) consumer speedup. This cost fix adds 54 executable lines;
+it is not P1-R contraction or model/search advantage. The [schema-cost review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reuse-schema-definitions-without-caching-input-validity--2026-09-18)
+records the complete comparisons and distinct scopes.
 
 Isolated native degree-bounded, exact and unit-ideal membership discovery now
 uses one execution/cleanup owner. The full 28-case outputs agree; median probe

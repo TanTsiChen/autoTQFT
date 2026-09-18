@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+from unittest.mock import patch
 
 import jsonschema
 
@@ -816,7 +817,43 @@ def _rejects(doc, validate, why):
     raise AssertionError("off-contract document was ACCEPTED: " + why)
 
 
+def _schema_definition_reuse():
+    """Reuse definition checking, not instance verdicts or semantic checks."""
+    def outcome(validate, document):
+        try:
+            validate(document)
+        except jsonschema.ValidationError as exc:
+            return (type(exc), exc.message, list(exc.absolute_path),
+                    list(exc.absolute_schema_path))
+        return None
+
+    documents = [None, {}, [], _spec(), _spec_v2(), _spec_v3_scalar(),
+                 _spec_v3_matrix(), _verdicts(), _ring_result_empty()]
+    DBS._schema_validator.cache_clear()
+    for filename in (
+            "spec.schema.json", "spec_v2.schema.json", "spec_v3.schema.json",
+            "verdicts.schema.json", "ring_result.schema.json",
+            "ring_result_v2.schema.json", "fusion_category_realization.schema.json"):
+        definition = DBS.schema(filename)
+        expected = [outcome(lambda doc: jsonschema.validate(doc, definition), doc)
+                    for doc in documents]
+        validator = jsonschema.validators.validator_for(definition)
+        with patch.object(validator, "check_schema", wraps=validator.check_schema) as checked:
+            for _ in range(2):
+                actual = [outcome(lambda doc: DBS._validate_schema(doc, filename), doc)
+                          for doc in documents]
+                assert actual == expected, filename
+            assert checked.call_count == 1, filename
+
+    changed = _spec_v3_scalar()
+    DBS.validate_spec_v3(changed)
+    changed["unit"] = "not-a-label"
+    _rejects(changed, DBS.validate_spec_v3, "mutated input after schema reuse")
+    print("db_schema_definition_reuse: all seven drafts/errors preserved; inputs rechecked")
+
+
 def main():
+    _schema_definition_reuse()
     DBS.validate_spec(_spec())                                     # positive
     counterexample = os.path.join(
         os.path.dirname(__file__), "fixtures", "fusion_category",

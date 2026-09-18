@@ -107,16 +107,33 @@ def schema(filename):
         return json.load(fh)
 
 
+@functools.lru_cache(maxsize=None)
+def _schema_validator(filename):
+    """Check the already process-local schema once, never cache input validity."""
+    document = schema(filename)
+    validator = jsonschema.validators.validator_for(document)
+    validator.check_schema(document)
+    return validator(document)
+
+
+def _validate_schema(doc, filename):
+    # Preserve jsonschema.validate's draft and best-error selection while
+    # avoiding its repeated schema-definition check for every input document.
+    error = jsonschema.exceptions.best_match(
+        _schema_validator(filename).iter_errors(doc))
+    if error is not None:
+        raise error
+
+
 def validate_spec(doc):
     """Validate a spec@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
-    jsonschema.validate(doc, schema("spec.schema.json"))
+    _validate_schema(doc, "spec.schema.json")
     return _validate_spec_common(doc, f_segments=6, r_segments=3)
 
 
 def validate_fusion_realization(doc):
     """Validate the shape of an exact constructive categorification witness."""
-    jsonschema.validate(
-        doc, schema("fusion_category_realization.schema.json"))
+    _validate_schema(doc, "fusion_category_realization.schema.json")
     return doc
 
 
@@ -229,7 +246,7 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
 def validate_spec_v2(doc):
     """Validate a spec@v2 document (schema shape + the code-authoritative multiplicity
     index bounds); raise jsonschema.ValidationError on violation.  Returns the doc."""
-    jsonschema.validate(doc, schema("spec_v2.schema.json"))
+    _validate_schema(doc, "spec_v2.schema.json")
     _validate_spec_common(doc, f_segments=10, r_segments=5)
     return _multiplicity_index_bounds(doc, SPEC_V2)
 
@@ -241,7 +258,7 @@ def validate_spec_v3(doc):
     `multiplicity@v2` retains the ten-/five-segment matrix indexing.  Both use
     exact polynomial root indices and reject legacy finite-decimal selectors.
     """
-    jsonschema.validate(doc, schema("spec_v3.schema.json"))
+    _validate_schema(doc, "spec_v3.schema.json")
     if doc["indexing"] == "scalar@v1":
         return _validate_spec_common(
             doc, f_segments=6, r_segments=3,
@@ -348,7 +365,7 @@ def spec_to_v2(doc):
 
 def validate_verdicts(doc):
     """Validate a verdicts@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
-    jsonschema.validate(doc, schema("verdicts.schema.json"))
+    _validate_schema(doc, "verdicts.schema.json")
     for artifact, row in doc["results"].items():
         verdict = row["verdict"]
         pseudo = row.get("pseudo_unitary")
@@ -538,7 +555,7 @@ def validate_verdicts(doc):
 def validate_ring_result_v1(doc):
     """Read a historical ring_result@v1 artifact.  V1 is evidence-readable but is never a
     current production/ingest contract: its EMPTY status predates C4 proof admission."""
-    jsonschema.validate(doc, schema("ring_result.schema.json"))
+    _validate_schema(doc, "ring_result.schema.json")
     return doc
 
 
@@ -957,7 +974,7 @@ def nocat_proof_witnesses(proof):
 
 def validate_ring_result(doc):
     """Validate the ring_result@v2 producer envelope, not certificate authority."""
-    jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
+    _validate_schema(doc, "ring_result_v2.schema.json")
     status = doc["pipeline_status"]
     pent = doc.get("pentagon", {})
     fcomp = doc.get("f_completeness")

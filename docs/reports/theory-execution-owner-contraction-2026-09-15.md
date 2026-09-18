@@ -3825,3 +3825,57 @@ review is reuse of the already loaded, validated schema definition, while
 preserving every instance/semantic check and error selection. It is not a
 validity cache, schema weakening or new framework. Broader P1-A usefulness,
 whole P1-R and the four actual receiving acceptances remain open.
+
+## Reuse schema definitions without caching input validity — 2026-09-18
+
+Baseline `ff185315`; frozen candidate `84ef4006` under
+`WORK/theory-schema-reuse-Oel34nb7`. The preceding profile found repeated
+schema-definition checking, not repeated independent mathematics. The existing
+`db_schema` owner now selects and checks one validator per already cached
+schema definition. All seven contract entrypoints still validate every input
+and execute their unchanged semantic predicates. The library's draft selection
+and `best_match` error selection are retained. No schema, exact-value domain,
+certificate, wire format, recorded DB or current-source requirement changes.
+
+All seven definitions match the uncached library's complete acceptance/error
+outcomes on nine input shapes each, twice. The tests require one definition
+check and demonstrate that mutating a previously accepted input is still
+rejected. The existing 212 off-contract controls pass. This is definition
+reuse, not input, proof or result caching.
+
+The complete original 225,296-byte low-rank result is unchanged, as are all
+266 files. Three warm reads give median **1.04112 -> 0.62942 seconds**, about
+40% less time; cold first reads are 1.12191 /0.73015 seconds. A separate
+instrumented read counts 107 -> two definition checks. Profiled times are
+diagnostics, not the latency comparison above. Both versions still invoke
+`validate_spec_v3` and `_validate_spec_common` 105 times, presentation-coordinate
+checking nine times and the complete validity read once.
+
+Eight actual retained-category inspections and complete lattice task reads
+retain all 181,140,265 comparison bytes and all 104 source files. Each
+inspection performs one fresh evidence read and preparation adds another;
+neither invokes a constructor or solver. Normalized D(S3) inspection changes
+3.71972 -> 3.75352 seconds, and the complete consumer 10.08818 -> 10.13786:
+**no measured public-consumer speedup**. Whole comparison processes take
+19.14 /16.41 seconds, peak RSS 2,307,735,552 /2,307,883,008 bytes.
+The 106 actual category-input/operator/lattice/worker controls pass in 14.226
+seconds (whole process 14.63 seconds, peak RSS 180,453,376 bytes).
+Original-cohort/R4 reading passes in 22.47 seconds, peak RSS 171,327,488 bytes.
+All 16 projections /1,827,168 bytes and the full original R4 join remain;
+all 15,974 R4 files are unchanged. G0/G1 passes in 327.48 seconds, peak RSS
+2,759,573,504 bytes. All measured processes report zero swaps and
+`COMPLETE_SCHEMA_REUSE_ALL_PASS` is present. Both changed executable files
+equal the frozen source. Computation ended and its passive watcher is closed;
+the source, comparisons and profiles remain available. No source DB was
+written and no new model or R4 search was run.
+
+Self-review: this is a demonstrated complete-reader cost improvement, not
+material physical contraction. It adds 17 production and 37 test lines; census
+is 546 /253,781 (live 173 /69,121; claim-scoped 372 /184,543; historical one
+/117). The two current units together net minus 36 executable lines and remove
+no files. Whole P1-R remains far from its 300-file /120,000-line goal. Do not
+expand definition reuse into a generic proof cache or spend the next unit on
+more isolated guard helpers. Return to complete obsolete consumer/protocol
+contraction with the same full scientific and historical-read obligations.
+The trace-product diagnostic remains unimplemented; broader P1-A usefulness,
+four actual receiving acceptances and scoped P2 work remain open.

@@ -86,6 +86,12 @@ value language, sorted keys, tuple-to-list conversion and child isolation;
 they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
+The retained Python/Julia data-contract owner `db_schema` reuses one checked
+validator for each already process-local schema definition. Every document
+still receives complete shape and semantic validation, with the library's
+draft and error selection preserved. Neither input validity nor mathematical
+proofs are cached; recorded artifacts and contracts are unchanged.
+
 The claim-scoped `evidence.matrix_artifact` owner shares N/F/R canonical-byte
 and identity decoding. N retains complete dense/sparse fusion tensors and two
 based-ring checks; F/R retain their full matrix coordinates, exact parents

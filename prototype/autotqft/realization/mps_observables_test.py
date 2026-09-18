@@ -496,6 +496,18 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                 products=[{'operators': [{'factor_index': 0, 'operator': z}, {'factor_index': 2, 'operator': z}],
                            'connected_split': 1}])
             self.assertEqual(transitions['status'], 'computed')
+            operators = [{'factor_index': i, 'operator': z} for i in (0, 2)]
+            moments = call('measure', **base, kind='products', candidate_plans=candidates,
+                           correlation_operators=operators)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Saved candidate moments need no load')):
+                for state in ({'q': 2}, {'state_index': 2}):
+                    ref = call('analyze_correlations', **base, measurement=moments['resource'],
+                               operators=operators, state=state, momenta=[[0., 0.]])
+                    value = json.loads(worker.numerical_session.resources[ref['resource']])
+                    self.assertAlmostEqual(value['result']['structure_factors'][0]['raw'], .5, places=12)
+                    self.assertEqual([r['plan'] for r in value['source_context']['source_frames']], candidates)
+                    self.assertEqual(value['source_context']['selected_state'], state)
+                    self.assertNotIn('source_run', value['source_context'])
             for kind, args in [('entanglement', {'regions': [[0, 2]]}),
                                ('tee', {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'})]:
                 self.assertEqual(call('measure', plan=selected['plan'], **base, kind=kind, **args)['status'], 'computed')

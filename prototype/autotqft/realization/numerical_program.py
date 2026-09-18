@@ -2231,11 +2231,34 @@ def _retained_mes_bases(selections, known, read):
     return bases, cycles, refs, options, grams
 
 
-def _correlation_evidence(params, known, read):
+def _correlation_evidence(params, known, read, *, historical_view=False):
     ref = known.get(params['measurement'])
     if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
         raise ValueError('Select an original retained product measurement.')
     measured = read(ref)
+    if not historical_view:
+        bound = measurement_sources(measured, known, read, resource=ref['resource'])
+        document = bound[0]['document']
+        context = {'measurement': ref, 'instance': document['instance'],
+            'method': bound[0]['request']['method'], 'selected_state': deepcopy(params['state']),
+            'state_selection': measured.get('state_selection'),
+            'frame_columns': [{'source_run': run, 'column': column} for run, column in
+                              _measurement_columns(measured, bound, resource=ref['resource'])],
+            'source_frames': [{**{k: row[k] for k in ('plan', 'source_run', 'source_plan', 'summary_reference')},
+                               'sector': row['request'].get('sector'), 'quality': row['summary'].get('quality')}
+                              for row in bound],
+            'quality_scope': 'per-source evidence for the original measurement frame; selected_state and state_selection identify the analyzed column or projector; no combined precision or stronger certification'}
+        for field in ('spectral_evidence_reference', 'source_sector_analysis'):
+            if field in measured:
+                name = ('historical_anchor_'+field if field == 'spectral_evidence_reference' and
+                        'source_sector_analysis' in measured else field)
+                context[name] = experiment_reference(ref['resource'], measured[field])
+        sources = [ref]
+        for row in bound:
+            sources.extend(row[k] for k in ('source_run', 'source_plan') if row[k] not in sources)
+        return document, measured, context, sources
+    # Completed analyses retain the single-anchor view originally recorded.
+    # It is never used for a new correlation analysis or written back to history.
     source = experiment_reference(ref['resource'], measured['source_run'])
     if known.get(source['resource']) != source:
         raise ValueError('The correlation measurement lost its original run.')
@@ -2315,7 +2338,6 @@ def analyze_correlations(params, session):
             'missing_product_count': result.get('missing_product_count', 0)}
 
 
-def _entropy_sample(sample, quantity, known, read):
 def _measurement_request(params, known, read, *, historical=False):
     """Resolve the one declared source; inferred fields are never a new request."""
     selectors = {'plan', 'sector_analysis', 'candidate_plans', 'mes_bases'} & set(params)
@@ -3046,7 +3068,8 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'size_analyses' and 'measurement' in result['request']:
                 if not jsonschema.Draft202012Validator(analyze_correlations.parameters).is_valid(result['request']):
                     raise ValueError('Correlation analysis changed its declared source or selection.')
-                _, _, context, expected = _correlation_evidence(result['request'], known, read)
+                _, _, context, expected = _correlation_evidence(result['request'], known, read,
+                    historical_view='source_frames' not in result.get('source_context', {}))
                 if sources != expected or result.get('source_context') != context:
                     raise ValueError('Correlation analysis changed its original physical/state context.')
             if field == 'size_analyses' and 'sector_analyses' in result['request']:

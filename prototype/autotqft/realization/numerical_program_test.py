@@ -695,6 +695,66 @@ class NumericalProgramTest(unittest.TestCase):
             worker.checkpoint()
             self.assertEqual(len(reopen_numerical(worker.run_root, s.document)['size_analyses']), 1)
 
+    def test_correlations_bind_union_columns_and_each_source_quality(self):
+        from autotqft.lattice.model import interpret
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        numerical.prepare_task(self.source, self.root/'correlation-union-input', {**POLICY, 'memory_bytes': 2**30})
+        self.worker = Worker(self.root/'correlation-union-run', 'numerical-study', numerical_task=self.root/'correlation-union-input')
+        s, plans = self.worker.numerical_session, []
+        for momentum, tolerance in ((0, 1e-9), (1, 1e-11)):
+            p = self.call('plan', shape=[2, 1], quality_tolerance=tolerance,
+                sector={'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1],
+                        'translation': {'axes': [0], 'momenta': [momentum]}})['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            plans.append(p)
+        union = self.call('compare_sectors', plans=plans, charge_label=[1], qs=[4], memory_bytes=2**28,
+                          reason='Complete momentum partition of the one-particle space.')
+        model = interpret(s.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k)), np.diag([0, 1])))
+        operators = [{'factor_index': i, 'operator': name} for i in range(4)]
+        measured = self.call('measure', kind='products', sector_analysis=union['resource'], qs=[4],
+            correlation_operators=operators, memory_bytes=2**28, reason='Literal full-support moments in the union.')
+        args = dict(measurement=measured['resource'], operators=operators, state={'q': 4},
+                    momenta=[[0., 0.]], memory_bytes=2**28, reason='Finite fixed-number sum rule.')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No loading to analyze saved moments')):
+            result = self.call('analyze_correlations', **args)
+            payload = json.loads(s.resources[result['resource']])
+            context = payload['source_context']
+            self.assertNotIn('source_run', context)
+            self.assertNotIn('sector', context)
+            self.assertEqual({row['quality']['tolerance'] for row in context['source_frames']}, {1e-9, 1e-11})
+            self.assertEqual([row['plan'] for row in context['source_frames']], plans)
+            levels = json.loads(s.resources[measured['resource']])['sector_levels']
+            for column, level in zip(context['frame_columns'], levels):
+                self.assertEqual(column['column'], level['sector_index'])
+                self.assertEqual(column['source_run']['resource'], s.runs[level['source']]['resource'])
+            self.assertAlmostEqual(payload['result']['structure_factors'][0]['raw'], .25, places=12)
+            self.assertAlmostEqual(payload['result']['structure_factors'][0]['connected'], 0., places=12)
+            altered = deepcopy(payload)
+            altered['source_context']['source_frames'][0]['quality']['tolerance'] *= .1
+            changed = {'resource': result['resource'], **numerical.binding(numerical.encoded(altered))}
+            ledger = deepcopy(s.ledger); ledger['size_analyses'] = [changed]
+            with self.assertRaisesRegex(ValueError, 'original physical/state context'):
+                numerical.read_derived(None, ledger,
+                    lambda r: altered if r == changed else json.loads(s.resources[r['resource']]),
+                    ledger['input_bindings'])
+            self.call('analyze', observations='Physical union coordinates and source precision are distinct.',
+                limitations='Finite sum rule only.', next_questions='None for this control.')
+            self.worker.checkpoint()
+            reopened = reopen_numerical(self.worker.run_root, s.document)
+        numerical.prepare_task(self.source, self.root/'correlation-union-history', {**POLICY, 'max_runs': 0},
+                               history=blind_history(reopened, s.document))
+        later = Worker(self.root/'correlation-union-later', 'numerical-study', numerical_task=self.root/'correlation-union-history')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical arrays supplied')):
+            result = later.dispatch('numerical-study.analyze_correlations',
+                                    {**args, 'measurement': 'history/s0001/'+measured['resource']})
+            self.assertEqual(result['status'], 'computed')
+            later.dispatch('numerical-study.analyze', {'observations': 'Original union moments reused.',
+                'limitations': 'No new state computation.', 'next_questions': 'None for this control.'})
+            later.checkpoint()
+            reopen_numerical(later.run_root, s.document)
+
     def test_entropy_comparison_keeps_regions_failures_and_original_sources(self):
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         session = self.worker.numerical_session

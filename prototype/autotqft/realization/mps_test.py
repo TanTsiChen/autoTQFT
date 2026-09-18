@@ -993,7 +993,7 @@ class MPSPublicControls(unittest.TestCase):
                     term = np.kron(term, local if i == j else np.eye(2))
                 fourier += np.exp(2j*np.pi*fraction*i)*term
             modes.append(np.linalg.norm(fourier @ vector)**2/4)
-        candidate = self.call('measure', plan=p, candidate_plans=[p], kind='products', correlation_operators=operators,
+        candidate = self.call('measure', candidate_plans=[p], kind='products', correlation_operators=operators,
                               memory_bytes=MEMORY, reason='The resolved one-candidate projector uses the Gram-aware path.')
         with patch.object(mps, 'load_result', side_effect=AssertionError('No native load for scalar analysis')):
             ref = self.call('analyze_correlations', measurement=m['resource'], operators=operators,
@@ -1005,6 +1005,10 @@ class MPSPublicControls(unittest.TestCase):
                 state={'q': 1}, momenta=[[0.], [.25]], memory_bytes=MEMORY,
                 reason='The normalized one-state projector equals the original pure-state expectation.')
             compared = json.loads(self.worker.numerical_session.resources[other['resource']])['result']
+            context = json.loads(self.worker.numerical_session.resources[other['resource']])['source_context']
+            self.assertEqual(context['source_frames'][0]['plan'], p)
+            self.assertEqual(context['selected_state'], {'q': 1})
+            self.assertNotIn('source_run', context)
             np.testing.assert_allclose([r['raw'] for r in compared['structure_factors']], modes, atol=2e-13, rtol=0)
             self.call('analyze', observations='Qualified same-state moments.', limitations='No ground-state certificate.',
                       next_questions='Inspect state and geometry dependence.')

@@ -132,8 +132,16 @@ def _exercise_python_scalar():
             assert run(broken)["outcome"] == "DISPROVED"
             del broken[table][key]
             assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
+    changed_phase = copy.deepcopy(double)
+    changed_phase["R"][next(iter(changed_phase["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    # Q(sqrt(-3), i) is inside the qualified Q(zeta_24) arithmetic domain.
+    # Arithmetic selection is not scientific acceptance of the changed R.
+    assert scalar.selected_presentation(CI.canonical_bytes(changed_phase)) is not None
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("admitted phase invoked native")):
+        assert run(changed_phase)["outcome"] == "DISPROVED"
     outside = copy.deepcopy(double)
-    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.sqrt(5))
     assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
     with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):

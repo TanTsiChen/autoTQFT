@@ -36,102 +36,45 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source has **520 executable files /234,720 lines**:
-181 live-core /73,579, 338 claim-scoped /161,024 and one historical /117.
-The C4 strategy cut at `ff60b2e3` removes five old experimental selectors and
-**122 executable lines**, while retaining all complete direct/incremental/
-localized routes, original polynomial controls, exact certificates and
-independent replay. Full positive/empty solving, F/R, coverage and quotient
-comparisons pass; all **33,871 scientific comparison bytes** agree. Complete
-**272.05 /274.15 s** establishes no speedup.
-[C4 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-historical-c4-strategy-portfolio--2026-09-19).
-P1-A selected manifest intake at `74f51c34` now finds deeper runs and counts
-overlapping/repeated/aliased roots once, consistently for report and allocation.
-All **67** affected controls pass; no original accounting is rewritten. This
-adds **45 executable lines** and does not yet account for launches without a
-terminal manifest or whole provider/research cost.
-[Intake qualification](docs/reports/method-development-loop-2026-09-17.md#11-complete-selected-manifest-intake--2026-09-19).
-Combined source `74f51c34` passes **G0/G1 in 315.16 s**, zero swaps. Both units
-together remove **77 executable lines /zero files**, not whole P1-R completion.
-The sole worker/watcher, **113 MiB** expanded source and empty staging are
-closed; approximately **1.0 MiB** of necessary comparison/driver/log evidence
-remains, with source in Git and no receiver dependency on removed paths.
-Earlier complete scalar-refinement contraction and typed method-outcome
-reporting remain qualified; their full mathematics, refusal controls, original
-reads and costs are recorded in the
-[refinement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-refinement-boundary--2026-09-19)
-and [method-report](docs/reports/method-development-loop-2026-09-17.md#10-one-typed-outcome-rule-for-method-reporting--2026-09-19)
-qualifications. Their closed experiments are not work to restart.
-The prior fixed pre-genesis catalog retirement at `85fb0497` remains qualified.
-Its original 5,542-record snapshot and counterexample witnesses remain unchanged
-and replay on `d7de406f`; the old assertions are not a current positive DB.
-Current complete retained-result reads and ordinary gates pass as recorded in the
-[Catalog retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-fixed-pre-genesis-reference-catalog--2026-09-19).
-The preceding complete source-reference intake at `129eed4e` preserves all
-41,284,874 comparison bytes across three source reconstructions, independent
-replays, 3,848 occurrences and both public rank/N consumers. It removes the
-candidate-policy self-mirror and repeated mapping reads, not source mathematics.
-Its full-cost comparison shows no speedup; focused suites, G0/G1 and storage
-closeout are recorded in the
-[reference intake qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-source-reference-intake--2026-09-19).
-The qualified independent C6/C7 cut at `157bfb4d` consumes complete coordinates directly, without the
-physical/logical/validity envelope protocol. All 124 complete F/R decodings,
-two original refusals, nine full C7 returns and all 25 distinct native
-input/output cases agree; the additional wrong-F parent control is rejected
-by both R kernels. Complete domains, explicit dual/unit checks and native
-independent mathematics remain. Matched full controls take **714.83 /520.12 s**,
-with native calls reduced from 51 to 36, including the new negative control.
-This is removal of duplicate verification, not faster algebra or an ordinary
-duplicate-verification requirement. Full G0/G1 passes in **316.03 s**, zero
-swaps. The cut removes **443 executable lines /zero files**; moving active
-mathematical owners and the shared contract is not counted as contraction.
-Both expanded checkouts and the sole watcher are closed; Git sources and
-3.5 MiB of complete comparisons, drivers and logs remain. Earlier pair-scope
-and supplied-parent cuts retain their full qualification in the
-[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
-The earlier `0c1d11bd` repair supplies the original bound negative evidence
-that method reporting now counts. Wrong bindings and failed retention remain
-nonresults; feedback reads the original failure without recomputation.
-[Bound negative feedback qualification](docs/reports/method-development-loop-2026-09-17.md#9-bound-original-negative-feedback--2026-09-19).
-The scalar archive cut removes **two executable files /1,915 lines** and
-four exclusive schemas. The existing batch owner retains original bytes
-root-last without a generic graph/registry/result protocol. Complete
-reconstruction, corruption/collision checks, conservative whole-ring recovery
-and producing-revision original reads pass; no completed DB is migrated.
-Frozen source `6b1500e8` passes full low-rank output equality, native F/R,
-coverage/quotient, causal attempts and G0/G1 (**318.00 s**, zero swaps).
-The earlier selected-partition cut and runtime-family repair remain qualified;
-their complete mathematics and incoming numerical capabilities remain intact.
-Runtime accounting preserves malformed proposal slots and rejects missing
-candidate IDs before science. Each retried candidate summary now describes
-only that attempt; earlier complete results remain readable and selectable.
-Failed/non-completed runs retain their available attempts and costs and cannot
-silently disappear from allocation comparisons. These corrections pass
-92 worker/category-consumer, 12 method-development and 19 accounting tests;
-they add 105 executable lines, not P1-R contraction or a model-advantage result.
-The [attempt-accounting review](docs/reports/bounded-structural-selection-2026-09-13.md#attempt-local-terminals-and-comparison-intake--2026-09-19)
-records the reproduced failures, full receiving controls and cost scope.
-The prior process-observation blocker is no longer reproduced.
-The empty-R C8-to-terminal cut removes another **355 executable lines** and
-one exclusive schema. Both query forms now bind original zero-return bundles
-directly; all 40,535 scientific comparison bytes agree, including full Vec(S3)
-hexagon witnesses and adverse outcomes. Original and current terminal reads
-start no computation and leave their evidence unchanged. Positive F/R controls
-pass in 51.54 s and full G0/G1 in 329.57 s, with zero swaps. This is protocol
-contraction, not a solver speedup or deletion of the supplied C7 family.
-The [empty-domain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-empty-r-domains-without-a-second-declaration--2026-09-19)
-records scope, costs, failures and the completed checkout cleanup.
-The nonempty C8-to-quotient cut removes **776 executable lines** and its
-exclusive 143-line declaration schema. Complete original returns now feed C8
-directly; quotients read its original evidence without another resolved input.
-All **67,139 scientific comparison bytes** agree across positive F/R covers,
-full atlas and main-slice/zero-strata controls, exact quotients and false-member
-refusals. Original/current reads preserve all evidence. Full-path
-**234.65/236.74 s** shows no speedup; all native mathematics is unchanged.
-See the [covered-family qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-covered-families-without-a-second-declaration--2026-09-19)
-for original reads, refusal controls, empty-R/G0/G1 validation and completed
-work-unit cleanup. Final review also fixes the selection of actual member
-proofs when a request contains additional reference-proof inputs.
+Current source `22658cc2` has **520 executable files /234,877 lines**:
+181 live-core /73,615, 338 claim-scoped /161,145 and one historical /117.
+The latest two units add **157 executable lines /zero files**. They repair
+accounting and remove redundant algebra, but do not contract the repository.
+
+P1-A intake now accounts for recorded one-shot launches before their terminal
+manifest. Missing or malformed terminal evidence remains an explicit unknown
+and cannot authorize a favorable allocation; no terminal is fabricated.
+All **70** affected report/allocation/actual-worker/method controls pass.
+Whole provider/research cost and launches leaving no record remain outside
+this qualification. No model run or TypeScript-host E2E was performed.
+See the [launch-accounting qualification](docs/reports/method-development-loop-2026-09-17.md#12-account-for-recorded-launches-before-their-terminal--2026-09-19).
+
+The whole generic witness review preserves distinct discovery, exact lifting
+and independent replay responsibilities. A supplied target now lifts directly
+without an unused discovery basis, while full cofactor checks and independent
+replay remain mandatory. Complete controls reduce explicit discovery calls
+**9 to 2**, preserve **4,871** normalized witness and **33,871** category
+comparison bytes, and reopen all six original proofs unchanged. Complete
+**276.49 /283.88 s** establishes no full-path speedup. See the
+[witness qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#lift-known-targets-without-a-second-discovery-basis--2026-09-19)
+for the exact scope, costs, failures and combined-source gate.
+Frozen `22658cc2` passes **G0/G1 in 316.67 s**, zero swaps. The sole theory
+worker/watcher and its expanded source/staging are closed; necessary proof,
+comparison and log evidence occupies approximately **1.0 MiB**, with actual
+source recoverable from Git and no receiver dependency on removed paths.
+
+Earlier whole-consumer cuts remain qualified: scalar execution/retention,
+coverage and quotients, supplied-parent and independent C6/C7, source-native
+reference intake, fixed pre-genesis catalog retirement and scalar refinement.
+Required native mathematics, complete denominators, original-read obligations
+and counterexample evidence remain. Their detailed deltas and full comparisons
+belong in the [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md),
+not an accumulating current-status chronology. Closed experiments are not work
+to restart. The retired catalog's assertions are not a current positive DB.
+Bound negative feedback and typed method reporting retain exact input binding;
+wrong bindings, failed retention and missing evidence remain nonresults.
+See the [method report](docs/reports/method-development-loop-2026-09-17.md).
+
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 32 open ledger tasks remain visible. The

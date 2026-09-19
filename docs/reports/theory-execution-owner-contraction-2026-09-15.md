@@ -6421,3 +6421,92 @@ and replay mathematics cannot be deleted or merged by size alone. Continue the
 P1-A complete-launch/accounting review without a new model or R4 run. Actual
 receiving owner `cd240642` and five pending public deliveries are unchanged;
 producer qualification still does not constitute receiving acceptance.
+
+## Lift known targets without a second discovery basis — 2026-09-19
+
+Implementation `22658cc2`, compared with `d821ec61`, follows the whole generic
+witness review. Bounded discovery, exact lifting and independent replay serve
+different scientific purposes; sparse and Laurent arithmetic cover different
+domains. The review does not justify retiring the owner or its independent
+mathematics. It does find an unnecessary complete standard-basis computation:
+the unbounded emitter computed a discovery basis even when its proposed target
+power was supplied and the basis was never consumed.
+
+The emitter now lifts a supplied target directly. When the bubble is one,
+all powers are the same target, so exponent discovery is unnecessary too.
+The proposed power or selected core is not trusted: extraction and the complete
+cofactor identity must succeed against the original generator list, followed
+by independent replay. Unknown powers of a nontrivial bubble keep exact
+discovery. All coefficient fields, equations, strata and proof premises remain.
+The existing unbounded lift now receives the existing progress callback with
+start/return/native-protocol observations; a failing observer does not alter
+scientific bytes. Python control and justified native algebra stay in place.
+
+Nine complete controls cover declared/unknown unit targets, declared/unknown
+localized powers, a squared target, reordered selected cores mapped to the
+full generator list, false power, false core and exhausted discovery. Six
+certificates replay and three false/unresolved proposals emit no certificate.
+Explicit project discovery-basis calls fall **9 to 2**; this does not count or
+eliminate algebra internal to `Singular.lift`. Complete normalized scientific
+comparison is identical at **4,871 bytes**. Only operational
+`context.generator_core.discovery_gb` is excluded, because it truthfully changes
+from `std` to `none`; cofactors, generator bindings, scopes and all replay fields
+are compared. The candidate independently replays all six original baseline
+proof files and leaves every original byte unchanged.
+
+Both revisions pass the full native C4 suite, the complete production comparison
+of positive Fibonacci and global R4_010 empty results through direct/localized
+routes, all retained basis-route controls, and the complete F/R, coverage and
+quotient consumers. All **33,871 category comparison bytes** agree. Maintained
+controls additionally require false-target/core refusal, proper progress
+coordinates and byte-identical results when observation fails.
+
+| Complete stage | Before seconds | After seconds | Before peak RSS bytes | After peak RSS bytes |
+|---|---:|---:|---:|---:|
+| Nine witness controls | 8.46 | 8.58 | 998,309,888 | 940,736,512 |
+| Native C4 suite | 69.41 | 71.33 | 1,864,744,960 | 1,825,062,912 |
+| Solving and proof comparison | 35.16 | 35.72 | 1,874,788,352 | 1,897,086,976 |
+| F/R consumer | 113.54 | 114.73 | 2,174,468,096 | 2,177,761,280 |
+| Coverage and quotient | 49.92 | 53.52 | 1,380,417,536 | 1,385,365,504 |
+
+Every stage has zero swaps; summed elapsed time is **276.49 /283.88 s**. The
+candidate also reads the six original proofs. These measurements establish
+no full-path speedup and no arbitrary-ring complexity improvement. Capturing
+the original baseline proofs in a separate nine-case pass takes **8.57 s**;
+the complete baseline was not repeated for that capture.
+
+Two disposable harness failures precede the successful comparison: an exporter
+attempted unsupported mutation of a parsed JSON object, and a later Bash
+empty-array expansion failed before Julia started. Both workers were terminal
+before driver correction; neither scientific code nor a live source was patched.
+Their small logs/metrics remain. A watcher initially opened a not-yet-created
+log, then attached to the same running worker with follow mode; no computation
+was restarted for that observer race.
+
+The mathematics repair adds **50 executable lines /zero files**, including 43
+test lines. Together with launch accounting it adds **157 lines**, not source
+contraction. Current test-inclusive census is **520 /234,877** (181 live
+/73,615; 338 claim-scoped /161,145; one historical /117). Both **300 /120,000**
+ceilings remain far unmet. Do not call this full P1-R progress merely because
+redundant computation was removed. Whole-protocol retirement and coordinated
+other-owner contraction remain necessary; core mathematics cannot be removed
+to meet a count. Public receiving owner `cd240642` and its five pending theory
+deliveries are unchanged. Producer tests do not confer owner acceptance.
+
+Frozen combined `22658cc2` passes full **G0/G1 in 316.67 s**, peak RSS
+**2,809,004,032 bytes**, zero swaps. After terminal, clean-tree and open-file
+checks, the **113 MiB** expanded source and four empty staging directories are
+removed. The compute session and sole observer are closed. Original DBs,
+shared environment and both actual Git revisions remain unchanged/recoverable.
+`WORK/theory-launch-accounting.vgsAyl0V` retains approximately **1.0 MiB** of
+original/current proofs, complete comparisons, drivers, metrics and logs,
+including the failed harness attempts. No receiver depends on removed paths.
+
+The next whole-consumer review covers finite-symmetry construction/proposal
+closure, proof/identity joins, original reads and public consumption. Current
+v3 reads recorded artifacts, while v2 still invokes constructor replay; the
+v3 schema references v2 definitions, and the consumer compatibility control
+is a synthetic v2 layout. These facts require actual dependency/original-record
+review, not deletion by a legacy label. No complete retirement is yet justified.
+The current status/roadmap chronology is shortened without changing backlog or
+scientific evidence; documentation reduction is not executable contraction.

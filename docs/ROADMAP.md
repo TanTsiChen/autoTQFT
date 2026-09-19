@@ -89,75 +89,46 @@ The active sequence is:
    retirements are recorded in the [execution report](reports/theory-execution-owner-contraction-2026-09-15.md),
    not new experiments to rerun after every change. Completed data has no
    new current-code lock. Generic local/API proposal transport remains.
-2. **Contract complete P1-R consumers.** Review real scientific dependencies,
-   remove duplicate operational ownership with its superseded implementation
-   and exclusive tests, and qualify the complete affected path in the same
-   unit. Keep direct emptiness queries, every proposal/origin, exact parent
-   causality, full denominators, independent mathematics and required original
-   reads. The original scalar batch/attempt/cohort/identity/retention cuts are
-   closed; do not redesign their graphs, resume, wrappers or caches.
-   C8 now consumes original finite or zero-return bundles directly. Global
-   quotients reopen actual positive C8 evidence, not another caller-maintained
-   declaration. Positive parents remain genuine parent-consuming C7 premises;
-   selected partitions and terminal accounting also need their exact finite
-   member sets. None of these supplied sets proves ambient exhaustion.
-   Historical experimental envelopes use their qualified producing revisions,
-   without rewriting completed evidence or permanently adapting every old run.
-   The AnyonWiki source-record consumer now retains its four scoped source
-   channels and independent reconstruction without the generic declaration/ID
-   graph. Do not reopen that transport cut or merge its independent parser.
-   The isolated public-S4/selected-product receiving candidate now supplies
-   the required consumer delta and original-read evidence; owning-session
-   acceptance remains pending. The supplied-parent consumer now checks each
-   exact positive input once in `verification.receipt.SuppliedParents`; its
-   former build/two-map-resolve protocol is retired. Complete C7, quotient,
-   terminal and retained-read qualification closes this unit at `d09c14c8`.
-   The pair-scope cut at `fc805205` separates the two exact positive C7 premises
-   from the selected/global consumer's full member denominator. Complete
-   pair/persisted/selected scientific comparisons, native controls and G0/G1
-   qualification close this unit. The independent C6/C7 coordinate cut at
-   `157bfb4d` also closes with full-domain/full-cost comparison and G0/G1.
-   Its direct inputs retain complete coordinates, label-safe mapping, explicit
-   dual/unit checks, strict-unit formulas, dense/multiplicity domains and
-   independent mathematics. Do not reopen its retired envelope protocol.
-   The whole source-native reference intake at `129eed4e` preserves all
-   3,848 occurrences, native roles, expected capabilities, rank/N action
-   buckets and independent source reconstruction. Its public query and fixed
-   declaration remain; only the second candidate-policy API/schema and
-   duplicate artifact reads retire. Do not reopen this completed question as
-   another helper optimization. The fixed pre-genesis own-reference catalog
-   protocol retires at `85fb0497` after complete original reconstruction and
-   independent replay on recoverable `d7de406f`, and full current retained-result
-   comparison. Original data and positive counterexample witnesses remain;
-   its old assertion count is neither a current positive DB nor novelty proof.
-   The whole scalar refinement boundary is now qualified at `a463f278`: its
-   complete native mathematics, original reads and child identities remain,
-   while the unused structural mirror retires. Do not repeat this closed
-   comparison as a new profile experiment. Keep declared broader-profile
-   obligations visible without making them a first scalar-release gate.
-   The named historical C4 strategy portfolio retires at `ff60b2e3`, with
-   complete positive/empty solving, witness replay, F/R, coverage/quotient and
-   ordinary-gate qualification. Direct, incremental and localized routes and
-   all original polynomial controls remain. Do not reopen the five old
-   selectors or claim that this small cut closes the generic owner.
-   **Next review the whole generic scalar witness responsibility**: bounded
-   discovery, exact lifting, independent replay and its complete consumers.
-   Separate necessary mathematical alternatives and independent proof
-   arithmetic from superseded operational protocols. Sparse and Laurent
-   representations serve distinct domains; their size is not duplication
-   evidence. Select a material contraction or Python/native cutover only after
-   full dependency and cost review, preserving positive/empty/unresolved
-   outputs, all equations, strata, certificates and original reads. Do not
-   restart the closed R4 join or substitute helper timings for full-path cost. Few
-   callers alone do not make a public scientific entry or independent kernel
-   dead code. Preserve scalar versus matrix
-   hypotheses and the full useful generic enumeration route. Do not delete
-   mathematics to meet a file count, merge independent checks, or count source
-   moves, classification and test weakening as contraction.
-   Full P1-R still requires the 300-file /120,000-line ceiling and coordinated
-   other-owner delivery, not only extraction or passed gates. Detailed closed
-   cuts and their full comparisons belong in the
-   [execution report](reports/theory-execution-owner-contraction-2026-09-15.md).
+2. **Contract complete P1-R consumers.** Review a whole scientific
+   responsibility, its actual consumers and full cost. Remove superseded
+   implementation, exclusive schemas and tests in the same qualified unit;
+   keep complete positive/negative/unresolved outputs, exact parent causality,
+   all equations/strata, independent mathematics and necessary original reads.
+   The scalar execution/retention, C8/quotient, supplied-parent, independent
+   C6/C7, source-reference, old catalog and scalar-refinement cuts are closed.
+   Their full comparisons belong in the
+   [execution report](reports/theory-execution-owner-contraction-2026-09-15.md),
+   not a recurring queue of small follow-up optimizations.
+   Historical experiment protocols use qualified Git revisions; completed
+   evidence is neither rewritten nor locked to current code.
+
+   The generic witness review distinguishes bounded discovery, exact lifting
+   and independent replay. It removes an unused discovery basis for known
+   targets at `22658cc2`, but finds no basis for deleting native witness
+   mathematics or merging sparse/Laurent domains. Full comparison passes;
+   this correctness/operation-count unit adds source and is not contraction.
+   Do not reopen the retired C4 selectors or closed R4 join.
+
+   **Next review the complete retained finite-symmetry consumer**:
+   construction/proposal closure, proof/identity join, original-result reading
+   and actual public consumption. Trace current dependencies and retained
+   original records before selecting a whole obsolete protocol for retirement.
+   In particular, distinguish current recorded-byte reads from the v2
+   constructor-replay path and its synthetic compatibility control; that test
+   alone does not establish a present scientific consumer. Preserve actual
+   completed-DB obligations and needed schemas; do not delete a referenced
+   schema or strip provenance merely because a newer format exists. If no
+   material retirement is justified, state that and move to the next complete
+   owner instead of manufacturing helper changes.
+
+   Python owns control/evidence; a native or independent mathematical kernel
+   stays where its scientific or measured benefit is justified. A language
+   cutover compares complete affected output and full cost, then removes the
+   replaced implementation. Do not create a parallel framework.
+   The **300-file /120,000-line** whole-repository ceilings require material
+   contraction and coordinated other-owner delivery. Source moves,
+   classification, arbitrary file merging, compression, documentation edits
+   and weakened tests do not meet them.
 3. **Alternate with a useful P1-A dependency.** Review the complete advertised
    category-proposer/search/verify/retain/consume path: supported profiles,
    exact output completeness, identity scope, cost/launch behavior and actual
@@ -176,13 +147,13 @@ The active sequence is:
    at `1072871c`. The complete scripted episode, proof immutability, attribution,
    failed-attempt/cost controls and ordinary gate qualify the correction. Keep
    reporting operational: it does not replay or mint scientific verdicts.
-   Selected manifest discovery at `74f51c34` now removes the parent-depth
-   omission and overlapping/aliased-root double count for both report and
-   allocation. Next review complete launch-to-accounting intake using the
-   existing prelaunch `launch.json` and terminal manifest boundaries. Runs
-   without a terminal manifest and unavailable provider/research costs remain
-   explicit gaps; missing evidence must not manufacture a favorable comparison.
-   Do not add a supervisor, source lock or another run-record framework.
+   Selected intake now preserves deep/aliased run selection and, at
+   `d821ec61`, recorded launches with no readable terminal. Those selected
+   unknowns prevent a favorable incomplete allocation. Complete controls close
+   this defect without reminting manifests or claiming a host/model E2E.
+   Unavailable whole provider/research cost and launches leaving no record
+   remain explicit limits. Do not invent a supervisor, source lock, zero-cost
+   fallback or new run-record framework to fill them.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

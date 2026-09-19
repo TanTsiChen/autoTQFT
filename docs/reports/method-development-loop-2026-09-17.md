@@ -490,3 +490,48 @@ the next intake review should use those actual boundaries and keep missing
 accounting explicit, not invent zero cost or start a new supervisor. No new
 scientific verdict, model advantage, family coverage or receiver acceptance
 follows from this repair.
+
+## 12. Account for recorded launches before their terminal — 2026-09-19
+
+Implementation `d821ec61` extends the preceding intake through the host's
+existing `launch.json` boundary. The real host records launch before execution
+and writes the terminal manifest last. Discovery previously omitted a selected
+launch with no terminal, and reporting skipped unreadable manifests. Such an
+omission could make allocation appear favorable. Five controlled failing
+subcases reproduce the defect; this is not a finding about a historical model
+experiment or proof that an unfinished launch has crashed.
+
+The shared finder now returns expected manifest paths for both recorded
+launches and terminals. Either file marks a run boundary; explicit nested
+selection remains possible. Known web-only launches without a terminal are
+not one-shot observations. For allocation, a valid launch naming another
+program is unrelated; malformed or unknown launch metadata remains an explicit
+gap, not a reason to discard the observation. Missing selected root directories
+are errors. Existing depth/alias handling and deterministic ordering remain.
+
+Reports expose selected-run count, terminal-intake completeness and unaccounted
+paths/reasons alongside the existing groups. Allocation with a relevant gap
+stays in calibration rather than using a favorable incomplete comparison.
+Missing cost is unknown, not zero. No manifest is synthesized, and no original
+launch, worker ledger, scientific result or database is rewritten. No live
+job query, supervisor, version lock or additional run-record protocol is added.
+Terminal-intake completeness is not worker success, whole-cost availability
+or scientific completeness; a launch leaving no record is still undiscoverable.
+Physically copied directories are not deduplicated by content.
+
+All **70** report/allocation/actual-worker/method controls pass in **8.427 s**
+(**8.72 s** whole process), RSS **138,870,784 bytes**, zero swaps. They cover a
+previously model-favorable comparison, missing/malformed launch metadata,
+unrelated programs, web runs, nested staging, explicit nested roots, missing
+input roots and complete JSON/text reporting. Original bytes remain unchanged.
+The actual confined worker executes in these controls; no TypeScript-host E2E
+or model experiment ran. The test root is canonicalized for the platform's
+temporary-directory alias, matching the existing public path contract.
+
+This repair adds **107 executable lines /zero files**: 36 production and 71
+test lines. It does not close whole provider/research cost accounting or prove
+model usefulness. Combined-source qualification, work-unit storage disposition
+and the full-repository self-review are recorded in the
+[witness qualification](theory-execution-owner-contraction-2026-09-15.md#lift-known-targets-without-a-second-discovery-basis--2026-09-19).
+The original failing controls, full focused log and metrics remain at
+`WORK/theory-launch-accounting.vgsAyl0V`.

@@ -1076,9 +1076,11 @@ function replay_scalar_refinement_artifact(artifact)
 end
 
 function load_scalar_refinement_artifact(path::AbstractString)
+    raw = read(path, String)
     artifact =
-        CanonicalIdentity.loads_exact_json(
-            read(path, String))
+        CanonicalIdentity.loads_exact_json(raw)
+    raw == CanonicalIdentity.canonical_json(artifact) * "\n" ||
+        error("scalar refinement artifact is not one canonical exact-JSON line")
     replay =
         replay_scalar_refinement_artifact(artifact)
     get(replay, "replayed", false) ||
@@ -1092,11 +1094,9 @@ function write_scalar_refinement_artifact(
         output_path::AbstractString)
     artifact =
         build_scalar_refinement_artifact(spec_path)
-    replay =
-        replay_scalar_refinement_artifact(artifact)
-    get(replay, "replayed", false) ||
-        error(
-            "new scalar refinement artifact failed its own fresh replay")
+    # The builder already checks the full parent, child sets and exact
+    # quotient. A second invocation of that same builder is not independent
+    # assurance. A subsequent load freshly replays all original evidence.
     open(output_path, "w") do io
         write(
             io,

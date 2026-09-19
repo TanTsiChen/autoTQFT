@@ -447,8 +447,6 @@ prototype/report_contracts.py,claim-scoped
 prototype/report_contracts_test.py,claim-scoped
 prototype/resource_semantics_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
-prototype/scalar_refinement_artifact.py,claim-scoped
-prototype/scalar_refinement_artifact_test.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_causal_product_modular_projection_independent.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism.py,claim-scoped

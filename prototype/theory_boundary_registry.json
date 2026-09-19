@@ -852,8 +852,8 @@
       "id": "categorical_refinement_enumeration_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Accepted ADR 0022 keeps parent and child evidence separate, requires balanced children to bind their Drinfeld-induced pivotal child, and separates parent unitarizability from child-compatible unitarity. The proposal implementation now includes complete scalar pivotal/balancing enumeration, exact parent-stabilizer quotient and forgetful equivariance, canonical parent-bound child and lineage identities, and one persistent scalar bundle whose fresh Julia replay regenerates every mathematical claim while independent Python code replays the schema, exact-value, full-envelope reference, partition, count, and identity-registry boundary. Direct atomic child witnesses, compatible-metric existence completeness, multiplicity-v2 refinement orbits, a released artifact profile, and product wiring remain open.",
-      "current_scope": "ADR 0022 scientific semantics and the explicit EGNO/Bartlett/source-row coordinate convention are accepted but product activation is deferred. Exact scalar spec@v3 parents can now produce a proposal-only bundle binding full F/R parent envelopes, complete Smith-enumerated raw pivotal and balanced sets, stabilizer quotients, Drinfeld lineage, classification partitions, and a completeness identity. Z3 controls prove gauge and presentation invariance, distinct-parent separation, quotient agreement, mutation rejection, rank-one empty-coordinate support, and representability of a mathematically complete empty child set. The Julia replay is a fresh run of the same exact mathematical core, not a second mathematical implementation; Python independently owns only the persistence and identity boundary. No released child or lineage schema, direct atomic child witness, complete compatible-metric existence artifact, multiplicity equivalence@v2 child orbit, or product authority exists.",
+      "summary": "Accepted ADR 0022 keeps parent and child evidence separate, requires balanced children to bind their Drinfeld-induced pivotal child, and separates parent unitarizability from child-compatible unitarity. The proposal implementation includes complete scalar pivotal/balancing enumeration, exact parent-stabilizer quotient and forgetful equivariance, canonical parent-bound child and lineage identities, and a persistent scalar bundle whose fresh native replay regenerates every mathematical claim. The unused Python structural mirror and exclusive schema are retired; their semantic and byte-boundary controls belong to the retained complete native consumer. Direct atomic child witnesses, compatible-metric existence completeness, multiplicity-v2 refinement orbits, a released artifact profile, and product wiring remain open.",
+      "current_scope": "ADR 0022 scientific semantics and the explicit EGNO/Bartlett/source-row coordinate convention are accepted but product activation is deferred. Exact scalar spec@v3 parents produce a proposal-only bundle binding full F/R parent envelopes, complete Smith-enumerated raw pivotal and balanced sets, stabilizer quotients, Drinfeld lineage, classification partitions, and a completeness identity. Z3 controls retain gauge and presentation invariance, distinct-parent separation, quotient agreement, mutation rejection, rank-one empty-coordinate support, and representability of a mathematically complete empty child set. Native original-result reads require canonical exact bytes and freshly replay the whole mathematical result. This is a fresh run of the same mathematical core, not a second algorithmic implementation; the retired Python mirror was structural validation only. Original proposal data and identity profiles remain unchanged. No released child or lineage schema, direct atomic child witness, complete compatible-metric existence artifact, multiplicity equivalence@v2 child orbit, or product authority exists.",
       "locations": [
         "docs/design/categorical-refinement-profiles.md",
         "docs/decisions/0022-exact-categorical-refinement-child-contract.md",
@@ -863,9 +863,6 @@
         "prototype/jl/src/RefinementArtifacts.jl",
         "prototype/jl/refinement_artifact_test.jl",
         "prototype/jl/refinement_artifact_replay.jl",
-        "prototype/scalar_refinement_artifact.py",
-        "prototype/scalar_refinement_artifact_test.py",
-        "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
         "prototype/fixtures/scalar_refinement_z3.artifact.proposal.json",
         "prototype/jl/matrix_hexagon_test.jl",
         "prototype/jl/unitary_witness_test.jl",
@@ -921,8 +918,8 @@
           "token": "function replay_scalar_refinement_artifact(artifact)"
         },
         {
-          "path": "prototype/scalar_refinement_artifact.py",
-          "token": "def validate_artifact(artifact):"
+          "path": "prototype/jl/refinement_artifact_test.jl",
+          "token": "original refinement record and persistence boundary"
         },
         {
           "path": "prototype/jl/refinement_artifact_test.jl",
@@ -1029,8 +1026,6 @@
         "prototype/autotqft/identity/domains.py",
         "prototype/identity_domain_registry_proposal.json",
         "prototype/identity_domain_registry_test.py",
-        "prototype/scalar_refinement_artifact.py",
-        "prototype/scalar_refinement_artifact_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
         "prototype/jl/src/RefinementArtifacts.jl",
@@ -1039,7 +1034,6 @@
         "prototype/jl/spine_identity_v2_test.jl",
         "prototype/schemas/canonical_identity_v1.schema.json",
         "prototype/schemas/identity_domain_registry_v1_proposal.schema.json",
-        "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
         "prototype/schemas/spine_v2_proposal.schema.json",
         "prototype/schemas/spine_origin_v1_proposal.schema.json",
         "prototype/schemas/kb_evidence_validity_event_v2_proposal.schema.json",
@@ -1081,8 +1075,8 @@
           "token": "\"activation\":\"proposal-only\""
         },
         {
-          "path": "prototype/scalar_refinement_artifact.py",
-          "token": "IDENTITY_DOMAIN_REGISTRY_SHA256 = ("
+          "path": "prototype/jl/src/RefinementArtifacts.jl",
+          "token": "function _validate_registered_bundle_identities(artifact)"
         },
         {
           "path": "prototype/jl/src/RefinementArtifacts.jl",

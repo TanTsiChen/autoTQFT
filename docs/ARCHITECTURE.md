@@ -1001,9 +1001,15 @@ revision; current main does not keep their temporary proposition protocol.
 
 The Python matrix-fusion-scheme artifact owner and native
 `MatrixFusionScheme.jl` independently reconstruct the full polynomial problem.
-Scalar structural refinement and the native equation/Smith lineage likewise
-have distinct mathematical roles. Their independence is not duplicate plumbing
-to remove. Historical artifact serializers, grading/writer wrappers and unused
+Scalar refinement retains its native complete parent checks, independent
+Smith/count and stabilizer/lineage predicates, canonical child identities and
+complete mathematical replay. The unused Python bundle-schema/structure mirror
+is retired, with its semantic negative and canonical-byte controls at the
+existing native consumer. It was not an independent category-theory verifier.
+A new write builds the fully checked bundle once; a later load freshly replays
+the original complete result. Original artifacts and identity domains remain
+unchanged, and old structural-only reads use qualified Git source `82494170`.
+Historical artifact serializers, grading/writer wrappers and unused
 fixed trial launchers do not acquire retention authority merely from age.
 
 External source work uses `source_universe` and its reference policy for three

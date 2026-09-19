@@ -5915,3 +5915,85 @@ source remains `cd240642`, with no new accepting commit for the five pending
 theory deliveries. Its worktree is untouched. Whole P1-A/P1-R and the goal
 remain active; closed model questions, the original ten-ring R4 join and this
 record-transport cut are not new experiments to reopen.
+
+## Single-pass supplied positive parents — 2026-09-19
+
+Implementation `0b20096d` replaces the supplied-family builder followed by a
+two-map resolver with `verification.receipt.SuppliedParents`. Every scalar and
+matrix C7, scalar quotient and terminal-accounting consumer is migrated. The
+old owner and its exclusive protocol test entry are removed; scientific
+negative controls now run with the actual pair consumer. This removes **two
+executable files /440 executable lines**, not just a file move. The test repair
+below adds eight lines, for **432 net removed lines**. Current census is
+**526 /237,913**, including tests; the 300 /120,000 goal remains unmet.
+
+The finite-member manifest is **not** discarded. It binds the supplied set
+used by pair and global quotient evidence, but never proves C8 exhaustion.
+Original canonical manifest bytes, exact positive subject/receipt joins,
+duplicate-byte/ID refusal, profile strength and complete parent membership
+remain. The read-only manifest parser does not resolve or validate a proof by
+itself. All 23 pre-existing receipt functions/classes have unchanged ASTs.
+No Julia or backend file changes: scalar character lattices, all
+relabelings, matrix full-gauge certificates and standalone N-only exclusions
+retain their different mathematical hypotheses. No completed DB is rewritten.
+
+Against frozen `850b36f3`, eight baseline parent sets (including real primary
+and dependent receipts) reconstruct exactly. All **599,699 bytes** of eight
+returned/reconstructed pair-and-kernel payloads agree, including full subject
+coordinates and exact witnesses. These payloads have **three pair IDs**;
+reconstruction and alternate matrix-route checks are not eight distinct
+categories. The complete pair controls take **89.782 /89.312 seconds** before/
+after: no solver or mathematical speedup is established. The enclosing baseline
+run also executes actual object/C8/joint-quotient controls (262.40 seconds), so
+its total is not comparable to the after driver's pair-only total. Both captured
+process peaks are approximately 2.08 GB with no swaps; this is not a matched
+pair-only memory comparison or a memory-saving claim.
+
+A separately matched complete intake of the same eight sets, repeated twenty
+times with full manifest/subject/receipt equality, takes **2.040 /0.406 seconds**
+(160 complete sets; RSS 31,227,904 /31,129,600 bytes, zero swaps). This is scoped
+removal of repeated validation and serialization, not faster C7 algebra.
+Adverse controls preserve unresolved-parent, wrong-subject/profile, duplicate,
+mutable-input, changed-byte, missing-proof and authority-escalation refusal.
+The existing manifest parser still refuses altered membership and receipt IDs.
+
+Complete consumer qualification is retained under
+`WORK/theory-supplied-parents.X6U5eLjQ`. Real object-to-C7 (27.21 seconds) and the
+complete positive Vec(Z2) C8/F/R/global-quotient chain (144.25 seconds) pass;
+empty Vec(S3) domains and their original/causal terminal accounting pass in
+78.52 seconds. The next object test exposes a stale assumption that adding
+exact `i` is outside the Python arithmetic domain. The original `850b36f3`
+reproduces the same failure: its already-qualified bounded field contains this
+value. `d09c14c8` changes only that test, requiring the admitted but corrupted R
+table to be **DISPROVED**, and retains a genuinely out-of-domain `sqrt(5)`
+fallback control. It does not narrow production arithmetic or remove a negative
+case. Complete Python controls pass, then full scalar/genuine-matrix object
+verification and original retention pass in 48.99 seconds, and dependent R
+controls pass in 8.26 seconds. Full positive-coverage/quotient adverse controls
+pass in **51.00 seconds**. Selected matrix proof/retained replay passes in
+**103.64 seconds** (three complete parents, two classes, two terminal pair
+proofs and 28 semantic negatives). Standalone C7 passes in **78.40 seconds**
+(six full dispositions, malformed/runtime failures and real internal progress).
+This retained native oracle is not another implementation-independent matrix
+assurance claim. Final **G0/G1 passes in 318.57 seconds**, RSS **2,785,804,288
+bytes**, zero swaps.
+
+The computation and sole watcher are closed. Both expanded source directories
+(approximately **223 MiB**) are removed after process, open-file and dependency
+checks. Actual sources `850b36f3`, `0b20096d` and `d09c14c8` remain reachable in
+Git; the shared environment is unchanged. The work root retains **1.9 MiB** of
+complete comparison inputs/results, small drivers, metrics and passing/failing
+logs, not extra permanent source checkouts or DB copies. Actual full-chain
+`cd240642` remains unchanged, and the five previously qualified receiving
+scopes still require their owner's
+accepting record. No new model allocation or whole P1-A/P1-R completion follows.
+
+Self-review distinguishes two positive C7 parents from the surrounding finite
+selection. The remaining pair-to-ambient-family reference is operational
+coupling, unlike the selected/global consumer's complete member denominator.
+Review the whole pair/persisted/selected path before any further cut, preserving
+the qualified profile domain, all exact witnesses and the separate N-only
+exclusion route. The later coordinate-transport review must retain the genuine
+matrix ordinary/independent C6 route (`AtlasFIndependent`/`AtlasRIndependent`),
+not replace it with the narrower scalar C6 wrapper. No scientific kernel is
+retired merely because its caller count is small.

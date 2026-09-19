@@ -98,8 +98,9 @@ The active sequence is:
    closed; do not redesign their graphs, resume, wrappers or caches.
    C8 now consumes original finite or zero-return bundles directly. Global
    quotients reopen actual positive C8 evidence, not another caller-maintained
-   declaration. Supplied positive families remain genuine generic C7 and
-   terminal-accounting premises; they are not exhaustive-domain claims.
+   declaration. Positive parents remain genuine parent-consuming C7 premises;
+   selected partitions and terminal accounting also need their exact finite
+   member sets. None of these supplied sets proves ambient exhaustion.
    Historical experimental envelopes use their qualified producing revisions,
    without rewriting completed evidence or permanently adapting every old run.
    The AnyonWiki source-record consumer now retains its four scoped source
@@ -107,12 +108,22 @@ The active sequence is:
    graph. Do not reopen that transport cut or merge its independent parser.
    The isolated public-S4/selected-product receiving candidate now supplies
    the required consumer delta and original-read evidence; owning-session
-   acceptance remains pending. Next review the whole generic C7/supplied-family
-   consumer for unnecessary operational duplication and clear scientific
-   ownership: positive parent receipts, exact pair membership and actual
-   scalar/matrix kernel evidence must remain. Source-native reference
-   consumers remain a separate later candidate. Few callers alone do not make
-   a public scientific entry or independent kernel dead code. Preserve scalar versus matrix
+   acceptance remains pending. The supplied-parent consumer now checks each
+   exact positive input once in `verification.receipt.SuppliedParents`; its
+   former build/two-map-resolve protocol is retired. Complete C7, quotient,
+   terminal and retained-read qualification closes this unit at `d09c14c8`.
+   Next review the remaining pair-to-ambient-family coupling across the whole
+   pair/persisted/selected consumer: a C7 decision mathematically concerns its
+   two exact positive parents, whereas the selected/global view owns its full
+   member denominator. Any cut must preserve both obligations and all original
+   pair witnesses. Then audit the independent C6/C7 coordinate consumer's
+   duplicated transport separately from its essential complete coordinates,
+   strict-unit formulas, dense/multiplicity domains and independent mathematics.
+   Direct-input cuts require full-domain and full-cost evidence, not deletion
+   of those checks.
+   Source-native reference consumers remain a separate later candidate. Few
+   callers alone do not make a public scientific entry or independent kernel
+   dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
    mathematics to meet a file count, merge independent checks, or count source
    moves, classification and test weakening as contraction.

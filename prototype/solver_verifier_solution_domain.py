@@ -5,9 +5,8 @@ receipts for C7, but is never evidence that it is exhaustive. A declared domain
 additionally binds the exact enumeration request, lossless proposal bundle,
 every proposal's scoped object receipt and an untrusted coverage candidate.
 Those bytes are inputs for a later profile-specific C8 checker, not a coverage,
-quotient, identity, admission or writer verdict. Empty-domain inputs retain
-their separate schema, exact zero-proposal accounting, F-parent join and
-independent emptiness requirement.
+quotient, identity, admission or writer verdict. Empty R-domain proofs instead
+consume the original zero-return bundle directly in verification.scalar_coverage.
 """
 
 from autotqft.completion import contract as COMPLETION
@@ -18,7 +17,6 @@ import os
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.verification import local_batch as CHILD
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 
@@ -29,12 +27,6 @@ FAMILY_AUTHORITY = (
 SCHEMA = "scientific-solution-domain-family-input@v1-candidate"
 AUTHORITY = (
     "declared_domain_c8_input_only_no_coverage_verdict_no_identity_no_writer")
-EMPTY_SCHEMA = "scientific-empty-solution-domain-input@v1-candidate"
-EMPTY_AUTHORITY = (
-    "declared_empty_domain_c8_input_only_no_emptiness_verdict_no_identity_no_writer")
-EMPTY_READY = "READY_FOR_EMPTY_C8_CERTIFICATE_REPLAY"
-EMPTY_CANDIDATE_SCHEMA = "scientific-scalar-braiding-coverage-candidate@v1-candidate"
-EMPTY_MEMBER_PROPOSITION_PROFILE = "braided-fusion-category-validity@v1"
 CANONICALIZER = "autotqft-exact-json@v1"
 DIGEST_ALGORITHM = "sha256"
 READY = "READY_FOR_C8_CERTIFICATE_REPLAY"
@@ -58,12 +50,11 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-@functools.lru_cache(maxsize=3)
+@functools.lru_cache(maxsize=2)
 def _schema_validator(schema=SCHEMA):
     name = {
         FAMILY_SCHEMA: "frozen_parent_family",
         SCHEMA: "solution_domain_family_input",
-        EMPTY_SCHEMA: "empty_solution_domain_input",
     }[schema]
     path = os.path.join(
         _HERE, "schemas", "scientific_" + name + "_v1_candidate.schema.json")
@@ -73,11 +64,11 @@ def _schema_validator(schema=SCHEMA):
     return jsonschema.Draft202012Validator(document)
 
 
-def _input_id(body, *, empty=False):
-    profile = "empty-solution-domain-input" if empty else "solution-domain-family-input"
+def _input_id(body):
+    profile = "solution-domain-family-input"
     return profile + "-sha256-" + _sha256(CI.canonical_bytes([
         "autotqft-scientific-" + profile + "@v1",
-        EMPTY_SCHEMA if empty else SCHEMA, body]))
+        SCHEMA, body]))
 
 
 def _document_reference(document, id_field):
@@ -639,7 +630,7 @@ def loads_exact_solution_domain_family_input(raw_bytes):
 
 
 class ResolvedSolutionDomainInput:
-    """Frozen family or empty-domain bytes; the profile is not a verdict."""
+    """Frozen nonempty-family bytes; the profile is not a verdict."""
 
     __slots__ = ("_document", "_artifact_bytes")
 
@@ -756,222 +747,3 @@ def resolve_solution_domain_family_input(
             raise SolutionDomainInputRejected(
                 "positive-family bytes differ from proposal bytes")
     return ResolvedSolutionDomainInput(CI.canonical_bytes(document), artifacts)
-
-
-def validate_empty_solution_domain_input(document):
-    try:
-        CI.canonical_bytes(document)
-        _schema_validator(EMPTY_SCHEMA).validate(document)
-    except (TypeError, ValueError, jsonschema.ValidationError,
-            jsonschema.SchemaError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input structural contract failed") from exc
-    if document["input_id"] != _input_id(document["body"], empty=True):
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input identity is stale")
-    body = document["body"]
-    if body["authority"] != EMPTY_AUTHORITY:
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input authority changed")
-    try:
-        for field in (
-                "solver_request", "solver_proposal_bundle",
-                "coverage_certificate_candidate", "fusion_parent_subject",
-                "fusion_parent_receipt"):
-            REFERENCE.validate(body[field])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input has an invalid reference") from exc
-    if (
-            body["solver_request"]["artifact_schema"] !=
-                COMPLETION.REQUEST_SCHEMA or
-            body["solver_proposal_bundle"]["artifact_schema"] !=
-                COMPLETION.BUNDLE_SCHEMA or
-            body["coverage_certificate_candidate"]["artifact_schema"] !=
-                EMPTY_CANDIDATE_SCHEMA or
-            body["fusion_parent_receipt"]["artifact_schema"] !=
-                RECEIPT.SCHEMA or
-            body["member_proposition_profile"] !=
-                EMPTY_MEMBER_PROPOSITION_PROFILE or
-            body["c8_replay_readiness"] != EMPTY_READY):
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input binds another proposition")
-    expected_query = (
-        "propose_empty_domain_certificate"
-        if body["coverage_candidate_binding"] == EMBEDDED_CANDIDATE else
-        "enumerate_declared_finite_solution_domain")
-    if body["query_kind"] != expected_query:
-        raise SolutionDomainInputRejected(
-            "empty candidate provenance differs from its query quantifier")
-    return document
-
-
-def _validated_empty_parent(parent_execution):
-    try:
-        (
-            receipt, receipt_reference, receipt_raw,
-            subject_reference, subject_raw,
-        ) = CHILD.validate_fusion_parent(parent_execution)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty domain requires one exact positive F-parent execution") from exc
-    return (
-        receipt, receipt_reference, receipt_raw,
-        subject_reference, subject_raw)
-
-
-def _validate_empty_request_bundle(
-        request, bundle, parent_reference, parent_receipt_reference, binding,
-        coverage_reference):
-    try:
-        COMPLETION.validate_request(request)
-        COMPLETION.validate_bundle(bundle, request)
-    except (TypeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty domain request or bundle is invalid") from exc
-    body = request["body"]
-    expected_query = (
-        "propose_empty_domain_certificate"
-        if binding == EMBEDDED_CANDIDATE else
-        "enumerate_declared_finite_solution_domain")
-    expected_route = (
-        "exact-scalar-hexagon-emptiness@v1"
-        if binding == EMBEDDED_CANDIDATE else
-        "scalar-hexagon-enumeration-normal-return-batch@v1")
-    if (
-            binding not in {EMBEDDED_CANDIDATE, POST_ARCHIVE_CANDIDATE} or
-            body["query_kind"] != expected_query or
-            body["solver_route_profile"] != expected_route or
-            body["target_profile"] != EMPTY_MEMBER_PROPOSITION_PROFILE or
-            body["presentation_profile"] != "complete-exact-nfr-presentation@v1" or
-            body["equivalence_profile"] != "joint-fr-equivalence@v1" or
-            body["exact_coordinate_domain"] != parent_reference or
-            body["input_artifacts"] != [
-                parent_reference, parent_receipt_reference]):
-        raise SolutionDomainInputRejected(
-            "empty domain request changed its parent, route, or quantifier")
-    bundle_body = bundle["body"]
-    accounting = bundle_body["materialization_accounting"]
-    if (
-            bundle_body["execution_outcome"] != "COMPLETED" or
-            bundle_body["proposals"] or
-            accounting["raw_engine_candidates_seen"] != 0 or
-            accounting["complete_presentations_materialized"] != 0 or
-            accounting["distinct_complete_presentations"] != 0 or
-            accounting["emitted_distinct_proposals"] != 0 or
-            accounting["all_raw_candidate_dispositions_accounted"] is not True):
-        raise SolutionDomainInputRejected(
-            "empty domain requires exact completed zero-proposal accounting")
-    certificates = bundle_body["certificate_candidates"]
-    if binding == EMBEDDED_CANDIDATE:
-        expected = [{
-            "certificate_kind": "empty_locus",
-            "artifact": coverage_reference,
-            "scientific_authority": False,
-        }]
-        if certificates != expected:
-            raise SolutionDomainInputRejected(
-                "embedded empty candidate differs from the solver bundle")
-    elif certificates:
-        raise SolutionDomainInputRejected(
-            "post-archive empty candidate was also embedded in solver history")
-
-
-def build_empty_solution_domain_input(
-        request, bundle, parent_execution, *, coverage_candidate_bytes,
-        coverage_candidate_binding, coverage_candidate_reference):
-    """Build a no-verdict exact empty-domain C8 input manifest."""
-    (
-        _receipt, parent_receipt_reference, _parent_receipt_raw,
-        parent_reference, _parent_raw,
-    ) = _validated_empty_parent(parent_execution)
-    try:
-        REFERENCE.validate(coverage_candidate_reference)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty coverage candidate reference is invalid") from exc
-    if coverage_candidate_reference["artifact_schema"] != EMPTY_CANDIDATE_SCHEMA:
-        raise SolutionDomainInputRejected(
-            "empty coverage candidate has another profile")
-    _artifact_bytes_match(
-        coverage_candidate_reference, coverage_candidate_bytes,
-        "empty coverage candidate")
-    _validate_empty_request_bundle(
-        request, bundle, parent_reference, parent_receipt_reference,
-        coverage_candidate_binding, coverage_candidate_reference)
-    request_body = request["body"]
-    body = {
-        "authority": EMPTY_AUTHORITY,
-        "solver_request": _document_reference(request, "request_id"),
-        "solver_proposal_bundle": _document_reference(bundle, "bundle_id"),
-        "coverage_certificate_candidate": CI.copy_exact(
-            coverage_candidate_reference),
-        "coverage_candidate_binding": coverage_candidate_binding,
-        "fusion_parent_subject": CI.copy_exact(parent_reference),
-        "fusion_parent_receipt": CI.copy_exact(parent_receipt_reference),
-        "member_proposition_profile": EMPTY_MEMBER_PROPOSITION_PROFILE,
-        "presentation_profile": request_body["presentation_profile"],
-        "query_kind": request_body["query_kind"],
-        "domain_semantics": (
-            "complete_exact_hexagon_coordinate_domain_over_one_exact_f_parent"),
-        "zero_proposal_semantics": (
-            "archived_zero_presentation_batch_requires_independent_exact_"
-            "emptiness_replay"),
-        "c8_replay_readiness": EMPTY_READY,
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "exact_equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    document = {
-        "schema": EMPTY_SCHEMA,
-        "canonicalizer": CANONICALIZER,
-        "digest_algorithm": DIGEST_ALGORITHM,
-        "input_id": _input_id(body, empty=True),
-        "body": body,
-    }
-    return validate_empty_solution_domain_input(document)
-
-
-def loads_exact_empty_solution_domain_input(raw_bytes):
-    return _load_exact_input(raw_bytes, validate_empty_solution_domain_input,
-                             SolutionDomainInputRejected, "empty solution-domain input")
-
-
-def resolve_empty_solution_domain_input(
-        document, *, request_bytes, bundle_bytes, parent_execution,
-        coverage_candidate_bytes):
-    """Resolve every exact artifact before the profile-specific C8 replay."""
-    validate_empty_solution_domain_input(document)
-    try:
-        request = COMPLETION.loads_exact_document(request_bytes)
-        bundle = COMPLETION.loads_exact_document(
-            bundle_bytes, request=request)
-    except (TypeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "resolved empty request or bundle bytes are invalid") from exc
-    body = document["body"]
-    rebuilt = build_empty_solution_domain_input(
-        request, bundle, parent_execution,
-        coverage_candidate_bytes=coverage_candidate_bytes,
-        coverage_candidate_binding=body["coverage_candidate_binding"],
-        coverage_candidate_reference=body["coverage_certificate_candidate"])
-    if rebuilt != document:
-        raise SolutionDomainInputRejected(
-            "resolved bytes disagree with the complete empty-domain declaration")
-    artifacts = {}
-    for reference, raw in (
-            (body["solver_request"], request_bytes),
-            (body["solver_proposal_bundle"], bundle_bytes),
-            (body["coverage_certificate_candidate"],
-             coverage_candidate_bytes),
-            *((body[field], parent_execution.artifact_bytes(body[field]["artifact_id"]))
-              for field in ("fusion_parent_subject", "fusion_parent_receipt"))):
-        _artifact_bytes_match(reference, raw, "resolved empty-domain artifact")
-        _put_artifact(artifacts, reference["artifact_id"], raw)
-    return ResolvedSolutionDomainInput(
-        CI.canonical_bytes(document), artifacts)

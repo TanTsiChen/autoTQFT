@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **529 executable files /241,152 lines**:
-174 live-core /69,861, 354 claim-scoped /171,174 and one historical /117.
+The current source has **529 executable files /240,797 lines**:
+174 live-core /69,861, 354 claim-scoped /170,819 and one historical /117.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete
@@ -50,6 +50,15 @@ their complete mathematics and incoming numerical capabilities remain intact.
 The subsequent missing-candidate-ID accounting fix adds 25 lines, including
 its actual-worker regression; 33 worker and 58 category-consumer tests pass.
 The prior process-observation blocker is no longer reproduced.
+The empty-R C8-to-terminal cut removes another **355 executable lines** and
+one exclusive schema. Both query forms now bind original zero-return bundles
+directly; all 40,535 scientific comparison bytes agree, including full Vec(S3)
+hexagon witnesses and adverse outcomes. Original and current terminal reads
+start no computation and leave their evidence unchanged. Positive F/R controls
+pass in 51.54 s and full G0/G1 in 329.57 s, with zero swaps. This is protocol
+contraction, not a solver speedup or deletion of the supplied C7 family.
+The [empty-domain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-empty-r-domains-without-a-second-declaration--2026-09-19)
+records scope, costs, failures and the completed checkout cleanup.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 32 open ledger tasks remain visible. The

@@ -16,7 +16,7 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-from solver_verifier_contract_test import changed_kernel_evidence
+from solver_verifier_contract_test import changed_kernel_evidence, _remint
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 from autotqft.completion import scalar as ADAPTER
@@ -77,6 +77,56 @@ def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
         complete_presentations_materialized=0,
         all_raw_candidate_dispositions_accounted=True)
     return request, candidate, bundle, logical_name
+
+
+def _empty_contract_controls(request, bundle, parent, candidate, witnesses):
+    """Refuse broken premises before algebra, for both actual empty routes."""
+    original = CI.canonical_bytes(bundle)
+    candidate_reference = COVERAGE.candidate_reference(candidate)
+
+    def check(changed_request=request, changed_bundle=bundle, changed_candidate=candidate):
+        COVERAGE.execute_empty_locus(changed_request, changed_bundle, parent, changed_candidate,
+                                     witness_bytes_by_logical_name=witnesses)
+
+    with patch.object(COVERAGE, "_execute_coverage", side_effect=AssertionError("bad premise reached algebra")):
+        for field, value in (
+                ("presentation_profile", "unrelated-matrix-profile@v1"),
+                ("target_profile", "fusion-category-validity@v1"),
+                ("equivalence_profile", "fusion-equivalence@v1"),
+                ("solver_route_profile", "unrelated-route@v1"),
+                ("query_kind", "find_one_presentation"),
+                ("exact_coordinate_domain", dict(request["body"]["exact_coordinate_domain"], sha256="0" * 64)),
+                ("input_artifacts", list(reversed(request["body"]["input_artifacts"]))),
+                ("input_artifacts", [request["body"]["input_artifacts"][0]]),
+                ("input_artifacts", [dict(request["body"]["input_artifacts"][0], sha256="0" * 64),
+                                     request["body"]["input_artifacts"][1]])):
+            changed_request = COMPLETION._mint(COMPLETION.REQUEST_SCHEMA, {**request["body"], field: value})
+            changed_bundle = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
+                **bundle["body"], "request_reference": REFERENCE.build(
+                    changed_request["request_id"], COMPLETION.REQUEST_SCHEMA, CI.canonical_bytes(changed_request))})
+            rejects(lambda: check(changed_request, changed_bundle), "a changed empty-domain " + field)
+        for key, value in (
+                ("raw_engine_candidates_seen", 1),
+                ("complete_presentations_materialized", 1),
+                ("distinct_complete_presentations", 1),
+                ("emitted_distinct_proposals", 1),
+                ("all_raw_candidate_dispositions_accounted", False)):
+            changed_bundle = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
+                **bundle["body"], "materialization_accounting": {
+                    **bundle["body"]["materialization_accounting"], key: value}})
+            rejects(lambda: check(changed_bundle=changed_bundle), "nonzero or unfinished accounting: " + key)
+        for certificates in ([], [{"certificate_kind": "empty_locus",
+                                  "artifact": candidate_reference, "scientific_authority": False}]):
+            if certificates != bundle["body"]["certificate_candidates"]:
+                changed_bundle = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
+                    **bundle["body"], "certificate_candidates": certificates})
+                rejects(lambda: check(changed_bundle=changed_bundle), "changed empty-candidate provenance")
+        changed_bundle = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
+            **bundle["body"], "execution_outcome": "RESOURCE_STOPPED"})
+        rejects(lambda: check(changed_bundle=changed_bundle), "an unfinished empty solver return")
+        rejects(lambda: check(changed_candidate={"untrusted": "not an emptiness proof"}),
+                "arbitrary untrusted bytes instead of a full empty candidate")
+    assert CI.canonical_bytes(bundle) == original
 
 
 def main():
@@ -157,8 +207,7 @@ def main():
 
     # Production enumeration keeps the solver's zero-member normal-return
     # bundle immutable.  Its independent post-archive emptiness candidate is
-    # bound through a distinct portable C8 input, never spliced back into the
-    # producer history.
+    # bound directly by the C8 receipt, never spliced into producer history.
     enumeration_request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="braided-fusion-category-validity@v1",
@@ -185,38 +234,14 @@ def main():
             temporary, enumeration_candidate, {logical_name: witness_raw})
         frozen_candidate = COVERAGE.loads_candidate(
             frozen_candidate_raw)
-        empty_input = DOMAIN.build_empty_solution_domain_input(
-            enumeration_request, enumeration_bundle, parent_execution,
-            coverage_candidate_bytes=frozen_candidate_raw,
-            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-            coverage_candidate_reference=COVERAGE.candidate_reference(
-                frozen_candidate))
-        resolved_empty_input = DOMAIN.resolve_empty_solution_domain_input(
-            empty_input,
-            request_bytes=CI.canonical_bytes(enumeration_request),
-            bundle_bytes=CI.canonical_bytes(enumeration_bundle),
-            parent_execution=parent_execution,
-            coverage_candidate_bytes=frozen_candidate_raw)
-        assert resolved_empty_input.c8_replay_readiness == DOMAIN.EMPTY_READY
-        rejects(lambda: QUOTIENT._input_reference(resolved_empty_input),
-                "an empty-domain envelope relabelled as a quotient family")
-        rejects(lambda: DOMAIN.loads_exact_solution_domain_family_input(
-            CI.canonical_bytes(empty_input)), "an empty-domain input as a nonempty family")
         rejects(lambda: COVERAGE.execute_family_coverage(
-            resolved_empty_input,
-            witness_bytes_by_logical_name=frozen_witnesses),
-            "an empty-domain capability as nonempty R coverage")
+            enumeration_bundle, witness_bytes_by_logical_name=frozen_witnesses),
+            "an empty bundle as nonempty R coverage")
         postarchive_execution = COVERAGE.execute_empty_locus(
-            resolved_empty_input,
+            enumeration_request, enumeration_bundle, parent_execution, frozen_candidate,
             witness_bytes_by_logical_name=frozen_witnesses)
-        changed = copy.deepcopy(empty_input)
-        changed["body"]["presentation_profile"] = "unrelated-matrix-profile@v1"
-        changed["input_id"] = DOMAIN._input_id(changed["body"], empty=True)
-        forged = DOMAIN.ResolvedSolutionDomainInput(CI.canonical_bytes(changed), {
-            key: resolved_empty_input.artifact_bytes(key) for key in resolved_empty_input.artifact_ids})
-        with patch.object(COVERAGE, "_execute_coverage", side_effect=AssertionError("bad declaration reached algebra")):
-            rejects(lambda: COVERAGE.execute_empty_locus(forged, witness_bytes_by_logical_name=frozen_witnesses),
-                    "a directly constructed empty input with a contradictory presentation profile")
+        _empty_contract_controls(
+            enumeration_request, enumeration_bundle, parent_execution, frozen_candidate, frozen_witnesses)
         changed_request = COMPLETION._mint(COMPLETION.REQUEST_SCHEMA, {
             **enumeration_request["body"], "presentation_profile": "unrelated-matrix-profile@v1"})
         rejects(lambda: COVERAGE.build_candidate(changed_request, parent_reference, parent_receipt,
@@ -235,17 +260,11 @@ def main():
             "corrupt retained post-archive empty candidate bytes")
     assert postarchive_execution.receipt["body"]["outcome"] == "PROVED"
     assert postarchive_execution.receipt["body"]["subject"][
-        "artifact_schema"] == DOMAIN.EMPTY_SCHEMA
+        "artifact_schema"] == COMPLETION.BUNDLE_SCHEMA
     assert execution.receipt["body"]["subject"]["artifact_schema"] == (
         COMPLETION.BUNDLE_SCHEMA)
-    rejects(
-        lambda: DOMAIN.build_empty_solution_domain_input(
-            enumeration_request, enumeration_bundle, parent_execution,
-            coverage_candidate_bytes=frozen_candidate_raw,
-            coverage_candidate_binding=DOMAIN.EMBEDDED_CANDIDATE,
-            coverage_candidate_reference=COVERAGE.candidate_reference(
-                frozen_candidate)),
-        "an enumeration candidate relabelled as embedded producer output")
+    _empty_contract_controls(request, bundle, parent_execution, candidate,
+                             {logical_name: witness_raw})
 
     parent_receipt_raw = parent_execution.artifact_bytes(
         parent_receipt["receipt_id"])
@@ -260,8 +279,7 @@ def main():
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={
             parent_receipt["receipt_id"]: parent_receipt_raw})
-    # Both recorded subject forms retain their exact empty-locus/parent join.
-    # The post-archive C8 input is distinct from the legacy producer bundle;
+    # Both query forms retain their original bundle and exact parent join;
     # neither needs another proof or runtime observation for set accounting.
     legacy_partition = QUOTIENT.terminal_braiding_partition(
         resolved_fusion_family, [], [execution])
@@ -280,6 +298,21 @@ def main():
         resolved_fusion_family, [], [postarchive_execution], execution),
         "an all-empty family carrying a positive quotient")
     for original in (execution, postarchive_execution):
+        with patch("subprocess.Popen", side_effect=AssertionError("terminal accounting launched algebra")):
+            QUOTIENT.terminal_braiding_partition(resolved_fusion_family, [], [original])
+        bound = original.receipt["body"]["execution_trace"][0]["evidence_artifacts"]
+        for reference in bound:
+            def remove_binding(body):
+                body["execution_trace"][0]["evidence_artifacts"] = [
+                    row for row in bound if row != reference]
+            altered = RECEIPT.ReceiptEvidence(
+                _remint(original.receipt, remove_binding, refresh_reuse_key=True),
+                ((key, original.artifact_bytes(key)) for key in original.artifact_ids))
+            # The bundle remains independently bound as the receipt subject.
+            if reference == original.receipt["body"]["subject"]:
+                continue
+            rejects(lambda: QUOTIENT.terminal_braiding_partition(resolved_fusion_family, [], [altered]),
+                    "an empty terminal missing one exact original premise binding")
         for mutation in (
                 lambda value: value.update(outcome="UNRESOLVED"),
                 lambda value: value.update(coverage_route="trivial"),
@@ -402,28 +435,17 @@ def main():
             candidate_directory, causal_candidate, causal_witnesses)
         causal_request = causal_r_state["request"]
         original_bundle_raw = CI.canonical_bytes(causal_r_bundle)
-        rejects(lambda: DOMAIN.build_empty_solution_domain_input(
-            causal_request, causal_r_bundle, parent_execution,
-            coverage_candidate_bytes=causal_candidate_raw,
-            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-            coverage_candidate_reference=COVERAGE.candidate_reference(causal_candidate)),
+        rejects(lambda: COVERAGE.execute_empty_locus(
+            causal_request, causal_r_bundle, parent_execution, causal_candidate,
+            witness_bytes_by_logical_name=frozen_causal_witnesses),
             "another positive F parent substituted at the post-archive C8 boundary")
-        causal_empty_input = DOMAIN.build_empty_solution_domain_input(
-            causal_request, causal_r_bundle, causal_parent.execution,
-            coverage_candidate_bytes=causal_candidate_raw,
-            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-            coverage_candidate_reference=COVERAGE.candidate_reference(causal_candidate))
-        resolved_causal_empty = DOMAIN.resolve_empty_solution_domain_input(
-            causal_empty_input, request_bytes=CI.canonical_bytes(causal_request),
-            bundle_bytes=CI.canonical_bytes(causal_r_bundle),
-            parent_execution=causal_parent.execution,
-            coverage_candidate_bytes=causal_candidate_raw)
         causal_empty_execution = COVERAGE.execute_empty_locus(
-            resolved_causal_empty,
+            causal_request, causal_r_bundle, causal_parent.execution,
+            COVERAGE.loads_candidate(causal_candidate_raw),
             witness_bytes_by_logical_name=frozen_causal_witnesses)
         assert causal_empty_execution.receipt["body"]["outcome"] == "PROVED"
         assert causal_empty_execution.receipt["body"]["subject"][
-            "artifact_schema"] == DOMAIN.EMPTY_SCHEMA
+            "artifact_schema"] == COMPLETION.BUNDLE_SCHEMA
         assert CI.canonical_bytes(causal_r_bundle) == original_bundle_raw
 
         causal_parent_reference = causal_parent.receipt["body"]["subject"]
@@ -471,7 +493,7 @@ def main():
     print(
         "solver_verifier_scalar_braiding_empty_test: proved Vec(S3) has no "
         "scalar R child by fresh complete-hexagon replay, rejected a tampered "
-        "claim, distinguished legacy embedded and production post-archive "
+        "claim, distinguished direct embedded and production post-archive "
         "empty-candidate provenance, closed a real causal zero-member R "
         "solver/archive/C8/accounting chain, rejected a corrupt candidate "
         "file, retained only the F-parent dependency, and invoked no child, "

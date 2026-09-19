@@ -82,7 +82,6 @@ class _ScalarCoverage:
         'prototype/jl/src/ChildCharts.jl',
         'prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json',
         'prototype/autotqft/verification/local_batch.py',
-        'prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json',
     )
     _JULIA_SNAPSHOT_FILES = tuple(
         relative for relative in _COMPONENT_FILES
@@ -1200,134 +1199,78 @@ class _BraidingCoverage(_ScalarCoverage):
 
         return parent_receipt, parent_receipt_reference
 
-    def execute_empty_locus(self,
-            request_or_resolved_input, bundle=None, parent_execution=None,
-            candidate=None, *, witness_bytes_by_logical_name, environment=None):
-        """Replay exact absence of every scalar R child over one proved F parent.
+    def validate_empty_domain(self, request, bundle, parent_reference, parent_receipt, candidate):
+        """Check the exact zero-return proposition, without proving emptiness.
 
-        This endpoint deliberately has no frozen positive-family input.  An empty
-        locus is a C8 theorem over the complete hexagon coordinate domain, not a
-        degenerate instance of a nonempty family and not a quotient claim.
+        Direct empty queries carry their candidate in the producer bundle.
+        Enumeration keeps its original zero return unchanged and supplies the
+        independent candidate to C8 afterwards. Neither absence alone is proof.
         """
-        resolved_empty_input = (
-            request_or_resolved_input
-            if isinstance(
-                request_or_resolved_input,
-                DOMAIN.ResolvedSolutionDomainInput)
-            else None)
-        if resolved_empty_input is not None:
-            if bundle is not None or parent_execution is not None or candidate is not None:
-                raise ScalarCoverageRejected(
-                    "resolved empty-domain replay forbids parallel legacy inputs")
-            empty_input = resolved_empty_input.document
-            DOMAIN.validate_empty_solution_domain_input(empty_input)
-            empty_body = empty_input["body"]
-            try:
-                request = COMPLETION.loads_exact_document(
-                    resolved_empty_input.artifact_bytes(
-                        empty_body["solver_request"]["artifact_id"]))
-                bundle = COMPLETION.loads_exact_document(
-                    resolved_empty_input.artifact_bytes(
-                        empty_body["solver_proposal_bundle"]["artifact_id"]),
-                    request=request)
-                candidate_raw = resolved_empty_input.artifact_bytes(
-                    empty_body["coverage_certificate_candidate"]["artifact_id"])
-                candidate = self.loads_candidate(
-                    candidate_raw)
-                parent_reference = empty_body["fusion_parent_subject"]
-                parent_raw = resolved_empty_input.artifact_bytes(
-                    parent_reference["artifact_id"])
-                parent_receipt_reference = empty_body["fusion_parent_receipt"]
-                parent_receipt_raw = resolved_empty_input.artifact_bytes(
-                    parent_receipt_reference["artifact_id"])
-                parent_receipt = RECEIPT.loads_exact_document(parent_receipt_raw, primary_only=False)
-            except (KeyError, TypeError, ValueError) as exc:
-                raise ScalarCoverageRejected(
-                    "resolved empty-domain input is not exactly closed") from exc
-            input_raw = CI.canonical_bytes(empty_input)
-            subject_reference = REFERENCE.build(
-                empty_input["input_id"], DOMAIN.EMPTY_SCHEMA, input_raw)
-            compatibility_mode = False
-        else:
-            request = request_or_resolved_input
-            try:
-                (
-                    parent_receipt, parent_receipt_reference, _parent_receipt_raw,
-                    parent_reference, parent_raw,
-                ) = CHILD.validate_fusion_parent(parent_execution)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "empty R-locus replay requires a positive fusion-parent execution") \
-                    from exc
-            try:
-                COMPLETION.validate_request(request)
-                COMPLETION.validate_bundle(bundle, request)
-                self.validate_candidate(candidate)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "empty R-locus request, bundle, or candidate is invalid") from exc
-            candidate_raw = CI.canonical_bytes(candidate)
-            empty_input = None
-            input_raw = None
-            subject_reference = None
-            compatibility_mode = True
-        expected_query = (
-            "propose_empty_domain_certificate" if compatibility_mode else
-            "enumerate_declared_finite_solution_domain")
-        request_body, expected_parent_receipt_reference = (
-            self._validated_parent_request(
-                request, parent_reference, parent_receipt, expected_query))
-        candidate_body = candidate["body"]
-        candidate_ref = self.candidate_reference(candidate)
-        request_raw = CI.canonical_bytes(request)
-        request_ref = COMPLETION.document_reference(request)
-        bundle_raw = CI.canonical_bytes(bundle)
-        bundle_ref = REFERENCE.build(
-            bundle["bundle_id"], COMPLETION.BUNDLE_SCHEMA, bundle_raw)
-        expected_certificates = ([{
-            "certificate_kind": "empty_locus", "artifact": candidate_ref,
+        request_body, parent_receipt_reference = self._validated_parent_request(
+            request, parent_reference, parent_receipt,
+            {"propose_empty_domain_certificate", "enumerate_declared_finite_solution_domain"})
+        try:
+            COMPLETION.validate_bundle(bundle, request)
+            candidate_reference = self.candidate_reference(candidate)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected(
+                "empty R-locus bundle or candidate is invalid") from exc
+        embedded = request_body["query_kind"] == "propose_empty_domain_certificate"
+        expected_route = ("exact-scalar-hexagon-emptiness@v1" if embedded else
+                          "scalar-hexagon-enumeration-normal-return-batch@v1")
+        request_reference = COMPLETION.document_reference(request)
+        bundle_reference = COMPLETION.bundle_reference(bundle, request)
+        bundle_body, candidate_body = bundle["body"], candidate["body"]
+        accounting = bundle_body["materialization_accounting"]
+        certificates = ([{
+            "certificate_kind": "empty_locus", "artifact": candidate_reference,
             "scientific_authority": False,
-        }] if compatibility_mode else [])
+        }] if embedded else [])
         if (
-                request_body["query_kind"] != expected_query or
-                bundle["body"]["proposals"] or
-                bundle["body"]["certificate_candidates"] !=
-                expected_certificates or
-                bundle["body"]["execution_outcome"] != "COMPLETED" or
-                bundle["body"]["materialization_accounting"][
-                    "all_raw_candidate_dispositions_accounted"] is not True or
-                candidate_body["solver_request"] != request_ref or
+                request_body["solver_route_profile"] != expected_route or
+                request_body["equivalence_profile"] != "joint-fr-equivalence@v1" or
+                request_body["input_artifacts"] != [parent_reference, parent_receipt_reference] or
+                bundle_body["execution_outcome"] != "COMPLETED" or
+                bundle_body["proposals"] or
+                any(accounting[key] != 0 for key in (
+                    "raw_engine_candidates_seen", "complete_presentations_materialized",
+                    "distinct_complete_presentations", "emitted_distinct_proposals")) or
+                accounting["all_raw_candidate_dispositions_accounted"] is not True or
+                bundle_body["certificate_candidates"] != certificates or
+                candidate_body["solver_request"] != request_reference or
                 candidate_body["fusion_parent_subject"] != parent_reference or
-                candidate_body["fusion_parent_receipt"] !=
-                expected_parent_receipt_reference or
+                candidate_body["fusion_parent_receipt"] != parent_receipt_reference or
                 candidate_body["exact_coordinate_domain"] != parent_reference or
-                candidate_body["coverage_route"] !=
-                "replayed_hexagon_empty_witness" or
+                candidate_body["coverage_route"] != "replayed_hexagon_empty_witness" or
                 candidate_body["proposal_bindings"]):
             raise ScalarCoverageRejected(
-                "empty R-locus bindings do not close one exact parent domain")
-        if not compatibility_mode and (
-                empty_body["coverage_candidate_binding"] !=
-                    DOMAIN.POST_ARCHIVE_CANDIDATE or
-                empty_body["solver_request"] != request_ref or
-                empty_body["solver_proposal_bundle"] != bundle_ref or
-                empty_body["presentation_profile"] != request_body["presentation_profile"] or
-                empty_body["coverage_certificate_candidate"] != candidate_ref or
-                empty_body["fusion_parent_subject"] != parent_reference or
-                empty_body["fusion_parent_receipt"] != parent_receipt_reference):
-            raise ScalarCoverageRejected(
-                "post-archive empty-domain manifest changed one exact dependency")
+                "empty R-locus changed its exact parent, zero accounting, query or candidate provenance")
+        return (request_reference, bundle_reference, candidate_reference,
+                parent_reference, parent_receipt_reference)
 
-        bindings = ([subject_reference] if subject_reference is not None else []) + [
-            request_ref, bundle_ref, candidate_ref, parent_reference, parent_receipt_reference]
-        parent = parent_execution if compatibility_mode else resolved_empty_input
+    def execute_empty_locus(self, request, bundle, parent_execution, candidate, *,
+                            witness_bytes_by_logical_name, environment=None):
+        """Replay the full empty hexagon locus over one proved F parent.
+
+        The receipt binds the original bundle and independent candidate bytes,
+        not a second caller-maintained declaration or a positive-family input.
+        """
+        try:
+            (parent_receipt, _parent_receipt_reference, _parent_receipt_raw,
+             parent_reference, parent_raw) = CHILD.validate_fusion_parent(parent_execution)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected(
+                "empty R-locus replay requires a positive fusion-parent execution") from exc
+        bindings = self.validate_empty_domain(
+            request, bundle, parent_reference, parent_receipt, candidate)
+        request_reference, bundle_reference, candidate_reference = bindings[:3]
         artifacts = chain(
-            ((key, parent.artifact_bytes(key)) for key in parent.artifact_ids),
-            [] if compatibility_mode else [(subject_reference["artifact_id"], input_raw)],
-            ((reference["artifact_id"], raw) for reference, raw in (
-                (request_ref, request_raw), (bundle_ref, bundle_raw), (candidate_ref, candidate_raw))))
+            ((key, parent_execution.artifact_bytes(key)) for key in parent_execution.artifact_ids),
+            ((reference["artifact_id"], CI.canonical_bytes(document)) for reference, document in (
+                (request_reference, request), (bundle_reference, bundle),
+                (candidate_reference, candidate))))
         return self._execute_coverage(
-            candidate, parent_raw, [], subject=bundle_ref if compatibility_mode else subject_reference,
+            candidate, parent_raw, [], subject=bundle_reference,
             bindings=bindings, artifacts=artifacts, parent_receipt_ids=[parent_receipt["receipt_id"]],
             witness_bytes_by_logical_name=witness_bytes_by_logical_name,
             environment=environment, empty=True)

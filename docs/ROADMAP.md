@@ -128,9 +128,14 @@ The active sequence is:
    with its exclusive tests/schemas: the original scalar batch owner retains
    all objects before one original-bundle reference list. Complete low-rank
    science, recovery, native F/R, coverage/quotient and original reads pass.
-   Next audit the solution-domain/frozen-family declarations and their actual
-   C8/quotient consumers together: separate indispensable set/parent/disposition
-   premises from duplicated construction/resolve envelopes. Establish complete
+   The empty-R declaration is now removed from the whole C8-to-terminal
+   consumer: both query forms bind original zero-return bundles directly,
+   preserving full F-parent evidence, independent empty-ideal replay and exact
+   terminal denominators. Retain the supplied positive family: it is a real
+   C7 premise, not an obsolete experiment. Next audit the remaining nonempty
+   solution-domain/frozen-family declarations and actual C8/quotient consumers
+   together: separate indispensable set/parent/disposition premises from
+   duplicated construction/resolve envelopes. Establish complete
    positive, empty, nonterminal and original-read obligations before selecting
    a cut; few production imports alone do not make an independent kernel or a
    qualified public reference CLI dead code. Do not redesign attempt/recovery

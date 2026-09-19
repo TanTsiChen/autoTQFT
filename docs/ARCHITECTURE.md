@@ -793,9 +793,17 @@ reuse proposal state or replace any coverage or verification premise.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. `solver_verifier_solution_domain` reconstructs
-one complete declaration, checks positive parents and all proposal dispositions,
-and resolves actual bound artifacts. A supplied positive family is not itself
-proof of an exhaustive solution domain. The generic matrix pair/selected
+the nonempty-family declaration, checks positive parents and all proposal
+dispositions, and resolves actual bound artifacts. A supplied positive family
+is not itself proof of an exhaustive solution domain. Empty R instead consumes
+the original request, zero-return bundle, complete F-parent execution and
+untrusted candidate directly. One coverage-owned intake checks both embedded
+direct-query and separate post-enumeration candidate provenance. Its receipt
+binds the original bundle, exact parent and full witness; terminal accounting
+reopens those premises and the original kernel without starting algebra.
+The redundant empty-domain declaration/schema is retired; historical envelope
+results use qualified `8b73bce6`, without changing completed bytes.
+The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
 The matrix pair owner consumes complete original parent evidence, validates the
 frozen family and invokes the existing persisted C7 replayer. It returns the

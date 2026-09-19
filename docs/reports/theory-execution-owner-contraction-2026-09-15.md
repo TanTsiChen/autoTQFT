@@ -5604,3 +5604,83 @@ an off-stratum proposal into an unresolved validation; its shared entrypoint
 needs a focused correction, not another model allocation. Further contraction
 must address complete scientific consumers, not relabel core mathematics or
 delete independent verification because it has few production imports.
+
+## Original empty-R domains without a second declaration — 2026-09-19
+
+The dependency audit separates two different obligations. Supplied positive
+families remain actual premises of generic C7 and complete quotient accounting;
+their few callers do not make them dead code. The empty-R declaration instead
+duplicates an existing exact request, zero-return bundle, proved F parent and
+untrusted emptiness candidate. Its build/resolve API, schema and exclusive
+envelope controls are removed together with both consumers' compatibility
+branches. Positive-family C8/C7 and all native mathematics remain unchanged.
+
+`verification.scalar_coverage.validate_empty_domain` owns the original empty
+premises. A direct empty query still embeds its candidate; a completed
+enumeration keeps its original candidate-free bundle and supplies the candidate
+only to C8. Exact query/route/profile, complete zero accounting, original F
+subject/receipt, candidate provenance and complete witness checks remain.
+Arbitrary bytes, unfinished/nonzero returns and changed parent/profile inputs
+are refused before algebra. The receipt's subject is the original bundle in
+both cases, and full parent evidence remains available. The shared terminal
+consumer checks those original premises plus the exact kernel and one terminal
+per supplied F parent. It does not replay algebra, infer emptiness from zero
+returns, or treat an empty domain as a positive category family.
+
+Qualification uses one reused clean checkout and the shared environment in
+`WORK/theory-empty-domain.6pkle6wT`, with serial native execution in tmux.
+Baseline `8b73bce6` and candidate `997ddb88` execute the real Vec(S3) complete
+hexagon workload, both query forms, a changed witness and the causal
+F-attempt -> actual zero-member R-return -> independently proposed certificate
+-> C8 -> terminal partition chain. **All 40,535 scientific bytes agree**:
+complete parent presentations, candidates' mathematical payloads, witnesses,
+complete native kernels, predicate plans and outcomes. Only provenance/receipt
+addresses are excluded from that projection; no mathematical field is omitted.
+There are three positive empty-domain proofs and one `UNRESOLVED` corrupted
+witness result, not four positive categories. The three terminal partitions
+reopen in separate processes with subprocess creation forbidden. The old
+reader uses `8b73bce6`; no compatibility adapter or completed-data migration is
+introduced. Original 74 and combined 81 retained objects remain byte-identical
+during their respective reads.
+
+Complete baseline/candidate process wall time is **73.87/74.43 s**, with
+peak RSS **2,017,738,752/2,026,848,256 bytes** and zero swaps. This does not show
+a speedup. Internal replay exposes all 142 hexagon generators /50 variables;
+no equation, stratum, coefficient field or proof premise changes. The native
+Julia and backend files are byte-identical, so there is no language cutover or
+claim of a new mathematical optimization in this protocol removal. A new
+solver shortcut would require its own complete theorem qualification.
+
+The affected positive F/R coverage, separate quotients and refusal controls
+pass in **51.54 s**. Full ordinary G0/G1 passes in **329.57 s**, including
+generic C7, live symmetry/search controls and the native scientific kernel;
+peak RSS is **2,771,304,448 bytes**, with zero swaps. The focused supplied-family
+and nonempty-declaration controls also pass. The final production/test files
+are byte-identical to the qualified `997ddb88` snapshot. Documentation and
+coordination refinements do not change that executable source.
+
+The baseline harness completed every scientific check and saved its full
+outputs, then failed to encode a floating-point timing value with exact JSON.
+The external timer retained the cost; the driver now records time as a string.
+The first candidate also exposed a wrong bundle-reference helper call before
+algebra. The existing request-bound bundle helper replaces it. Both actual
+query inputs and all new pre-algebra refusals then pass a no-process preflight;
+no scientific check is disabled to resolve either failure.
+
+All qualification processes are terminal. After clean-worktree and process
+checks, the **113-MiB** expanded checkout is removed, and no owned tmux
+session remains. Baseline/candidate outputs, the complete comparison, original
+read evidence, failure logs and command records remain at the same work root;
+their 81 shared content objects occupy **2.1 MiB**. The actual candidate source
+remains reachable through `refs/autotqft/qualification/empty-domain-20260919`,
+and the baseline remains in main history. No environment is copied, no
+completed DB is changed and no remote action is taken.
+
+Net physical contraction is **355 executable lines /zero executable files**,
+plus the exclusive **106-line schema**: **529 files /240,797 lines** remain
+(174 live /69,861; 354 claim-scoped /170,819; one historical /117).
+This complete consumer cut is not whole P1-R or P1-A closure. Remaining
+nonempty-family declarations require their own dependency review; do not
+remove generic enumeration, supplied C7 parents or independent mathematics
+to meet the physical target. P1-A continues on actual supported-runtime and
+receiving obligations, without reallocating a closed model experiment.

@@ -1029,13 +1029,11 @@ def _validated_execution_receipt(execution, expected_type, label):
 
 def _empty_terminal(execution):
     receipt, receipt_reference = _validated_execution_receipt(
-        execution, ReceiptEvidence,
-        "empty R-locus")
+        execution, ReceiptEvidence, "empty R-locus")
     receipt_body = receipt["body"]
     if (
             receipt_body["verification_scope"] != "declared_empty_locus" or
-            receipt_body["proposition_profile"] !=
-            R_COVERAGE.EMPTY_PROPOSITION_PROFILE or
+            receipt_body["proposition_profile"] != R_COVERAGE.EMPTY_PROPOSITION_PROFILE or
             receipt_body["outcome"] != "PROVED" or
             len(receipt_body["parent_receipt_ids"]) != 1):
         raise ScalarQuotientRejected(
@@ -1044,73 +1042,39 @@ def _empty_terminal(execution):
         RECEIPT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=R_COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
     bundle_reference = receipt_body["subject"]
-    subject_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
+    bound = _receipt_references(receipt)
+    candidates = [reference for reference in bound
+                  if reference["artifact_schema"] == R_COVERAGE.CANDIDATE_SCHEMA]
+    if len(candidates) != 1:
+        raise ScalarQuotientRejected("empty terminal must bind exactly one coverage candidate")
+    candidate_reference = candidates[0]
     try:
-        subject = CI.loads_exact_json(subject_raw.decode("utf-8"))
-        if subject.get("schema") == DOMAIN.EMPTY_SCHEMA:
-            empty_input = DOMAIN.loads_exact_empty_solution_domain_input(
-                subject_raw)
-            empty_body = empty_input["body"]
-            request_reference = empty_body["solver_request"]
-            bundle_reference = empty_body["solver_proposal_bundle"]
-            candidate_reference = empty_body[
-                "coverage_certificate_candidate"]
-            expected_parent_subject = empty_body["fusion_parent_subject"]
-            expected_parent_receipt = empty_body["fusion_parent_receipt"]
-            post_archive = True
-        else:
-            empty_input = None
-            request_reference = subject["body"]["request_reference"]
-            candidate_reference = None
-            expected_parent_subject = None
-            expected_parent_receipt = None
-            post_archive = False
-        request_raw = execution.artifact_bytes(request_reference["artifact_id"])
-        bundle_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
-        request = COMPLETION.loads_exact_document(request_raw)
-        bundle = COMPLETION.loads_exact_document(
-            bundle_raw, request=request)
+        bundle = CI.loads_canonical_document(
+            execution.artifact_bytes(bundle_reference["artifact_id"]), "empty-domain bundle")
+        request_reference = bundle["body"]["request_reference"]
+        request = COMPLETION.loads_exact_document(
+            execution.artifact_bytes(request_reference["artifact_id"]))
+        candidate = R_COVERAGE.loads_candidate(
+            execution.artifact_bytes(candidate_reference["artifact_id"]))
+        candidate_body = candidate["body"]
+        parent_subject = candidate_body["fusion_parent_subject"]
+        parent_receipt_reference = candidate_body["fusion_parent_receipt"]
+        parent_receipt = RECEIPT.loads_exact_document(
+            execution.artifact_bytes(parent_receipt_reference["artifact_id"]), primary_only=False)
+        expected = R_COVERAGE.validate_empty_domain(
+            request, bundle, parent_subject, parent_receipt, candidate)
     except (UnicodeDecodeError, TypeError, ValueError, KeyError) as exc:
         raise ScalarQuotientRejected(
-            "empty terminal request or bundle is not exactly resolved") from exc
-    certificates = bundle["body"]["certificate_candidates"]
-    if post_archive:
-        if (
-                certificates or empty_body["coverage_candidate_binding"] !=
-                    DOMAIN.POST_ARCHIVE_CANDIDATE):
-            raise ScalarQuotientRejected(
-                "post-archive empty terminal changed candidate provenance")
-    else:
-        if len(certificates) != 1 or certificates[0][
-                "certificate_kind"] != "empty_locus":
-            raise ScalarQuotientRejected(
-                "empty terminal bundle does not select exactly one empty claim")
-        candidate_reference = certificates[0]["artifact"]
-    candidate_raw = execution.artifact_bytes(
-        candidate_reference["artifact_id"])
-    candidate = R_COVERAGE.loads_candidate(
-        candidate_raw)
-    candidate_body = candidate["body"]
+            "empty terminal request, zero bundle or parent is not exactly resolved") from exc
     if (
-            R_COVERAGE.candidate_reference(candidate) != candidate_reference or
-            candidate_body["solver_request"] != request_reference or
-            candidate_body["coverage_route"] !=
-            "replayed_hexagon_empty_witness" or
-            candidate_body["proposal_bindings"] or
-            receipt_body["parent_receipt_ids"] != [
-                candidate_body["fusion_parent_receipt"]["artifact_id"]] or
-            (post_archive and (
-                candidate_body["fusion_parent_subject"] !=
-                    expected_parent_subject or
-                candidate_body["fusion_parent_receipt"] !=
-                    expected_parent_receipt))):
-        raise ScalarQuotientRejected(
-            "empty terminal is detached from its exact F parent")
+            bundle_reference != COMPLETION.bundle_reference(bundle, request) or
+            candidate_reference != R_COVERAGE.candidate_reference(candidate) or
+            any(reference not in bound for reference in expected) or
+            receipt_body["parent_receipt_ids"] != [parent_receipt["receipt_id"]]):
+        raise ScalarQuotientRejected("empty terminal is detached from its exact F parent or evidence")
     return {
-        "fusion_parent_subject": CI.copy_exact(
-            candidate_body["fusion_parent_subject"]),
-        "fusion_parent_receipt": CI.copy_exact(
-            candidate_body["fusion_parent_receipt"]),
+        "fusion_parent_subject": CI.copy_exact(parent_subject),
+        "fusion_parent_receipt": CI.copy_exact(parent_receipt_reference),
         "terminal_kind": "empty_locus",
         "terminal_receipt": receipt_reference,
     }, execution

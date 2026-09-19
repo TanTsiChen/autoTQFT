@@ -362,6 +362,28 @@ and exercises the current complete query and invalid-source controls. It
 creates only disposable mapping artifacts, not a new selection envelope or
 category verdict. External captures are not required by ordinary G0/G1.
 
+The AnyonWiki native source-record check uses the same pinned source plus the
+recorded Git history objects needed for its table-semantics transitions:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/external_record_native_claim_profile_anyonwiki_test.py
+"$AUTOTQFT_PYTHON" -B prototype/external_record_native_claim_profile_anyonwiki_full_integration_test.py
+```
+
+The second command streams all 2,745 source occurrences through the primary
+and independent adapters, reporting completed record counts. Run it from a
+qualified frozen source with the shared environment and an independent output
+root. Scope external-source environment variables to those commands; ordinary
+source-blind category/identity checks must not inherit them. A shallow source
+capture can provide current table bytes but lack the history needed to
+establish their meaning; this is operational unavailability,
+not a source refutation. Current `anyonwiki-source-record@v1` values retain
+the complete scoped field/assertion projection without per-item hash graphs or
+producer-source copies. They are not verified categories. Historical generic
+native-profile records use source `2e9fbf26` or their own producing revision;
+do not rewrite them or remint their IDs against current code. Exact N/FP
+artifact references retain their existing byte format.
+
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
 wrapper. The [trial record](reports/z14-seed-trial-readiness-2026-09-01.md)

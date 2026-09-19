@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **529 executable files /240,126 lines**:
-174 live-core /69,871, 354 claim-scoped /170,138 and one historical /117.
+The current source has **528 executable files /238,345 lines**:
+174 live-core /69,871, 353 claim-scoped /168,357 and one historical /117.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete
@@ -154,6 +154,16 @@ replays and all 28 original rank-eight N fibres, with identical complete
 public output and no original-data changes. This removes three executable
 files /992 lines; it is not a speedup or an external-union closure result.
 [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-unused-external-selection-envelope-protocol--2026-09-18).
+
+AnyonWiki source records now use source-local field/item keys without a
+second declaration/hash graph or per-record producer copy. All **2,745 scoped
+source occurrences** preserve their full selected scientific content and
+independent replay results across **457,606,843 comparison bytes**. Both
+source parsers and the independent N/FP mathematics remain. Missing fields,
+finite-decimal coordinates and ring-level S/T retain their distinct meanings;
+this is not complete external-record reproduction or a new category result.
+The cut removes **one executable file /1,781 lines** and a 574-line schema.
+[Qualification and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#direct-native-source-records-without-a-declaration-graph--2026-09-19).
 
 The obsolete native ring-result replay command, its exclusive rank-one test
 and routing exporter are retired; the structural coverage-audit reader and

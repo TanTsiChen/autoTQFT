@@ -989,20 +989,17 @@ def _payload(artifacts, body):
 
 
 def _raw_field(
-        artifacts, source_occurrence, bindings, *, key, raw_item_id,
+        artifacts, *, key, raw_item_id,
         locator, raw, media_type="text/plain"):
     reference = _artifact(
         artifacts, "anyonwiki-source-raw-field@v1-candidate", raw,
         media_type=media_type)
     return NATIVE.build_raw_field(
-        source_occurrence, bindings, key, raw_item_id,
-        NATIVE.build_field_locator(
-            "source-specific-logical-key@v1", locator),
-        reference)
+        key, raw_item_id, locator, reference)
 
 
 def _assertion(
-        source_occurrence, bindings, *, item_key, field, payload,
+        *, item_key, field, payload,
         assertion_profile, subject_level, source_subject_key,
         convention, comparison_mode="EXACT_EQUALITY_REQUIRED",
         coordinate_ordering=None):
@@ -1011,9 +1008,9 @@ def _assertion(
         not_applicable if coordinate_ordering is None else
         NATIVE.explicit_profiles("DECLARED", [coordinate_ordering]))
     return NATIVE.build_assertion_item(
-        source_occurrence, bindings, item_key,
+        item_key,
         [field["source_field_occurrence_key"]],
-        [field["raw_field_id"]],
+        [field["source_field_occurrence_key"]],
         assertion_profile=assertion_profile,
         assertion_payload=payload,
         subject_level=subject_level,
@@ -1026,17 +1023,17 @@ def _assertion(
         comparison_mode=comparison_mode)
 
 
-def _blank_item(source_occurrence, bindings, item_key, field_key):
+def _blank_item(item_key, field_key):
     return NATIVE.build_non_assertion_item(
-        source_occurrence, bindings, item_key, "SOURCE_FIELD_ABSENT",
+        item_key, "SOURCE_FIELD_ABSENT",
         [field_key], [],
         detail_profile="anyonwiki-blank-table-cell-not-false@v1-candidate")
 
 
 def _aggregate_absent_r_item(
-        source_occurrence, bindings, item_key, field_key):
+        item_key, field_key):
     return NATIVE.build_non_assertion_item(
-        source_occurrence, bindings, item_key, "SOURCE_FIELD_ABSENT",
+        item_key, "SOURCE_FIELD_ABSENT",
         [field_key], [],
         detail_profile=(
             "anyonwiki-aggregate-optional-r-source-field-absent-"
@@ -1044,16 +1041,16 @@ def _aggregate_absent_r_item(
 
 
 def _metadata_item(
-        source_occurrence, bindings, item_key, field, detail_profile):
+        item_key, field, detail_profile):
     return NATIVE.build_non_assertion_item(
-        source_occurrence, bindings, item_key,
+        item_key,
         "SOURCE_METADATA_NONASSERTION",
-        [field["source_field_occurrence_key"]], [field["raw_field_id"]],
+        [field["source_field_occurrence_key"]], [field["source_field_occurrence_key"]],
         detail_profile=detail_profile)
 
 
 def _ring_items(
-        projection, semantic, source_occurrence, bindings, artifacts,
+        projection, semantic, artifacts,
         record, items_by_path, root, source_cache):
     page = semantic["source_documents"]["ring_list"]["path"]
     source_item, _page_raw = _bound_source_item(
@@ -1072,8 +1069,7 @@ def _ring_items(
         raise AnyonWikiNativeClaimRejected(
             "AnyonWiki multiplication bytes changed within one session")
     fusion_field = _raw_field(
-        artifacts, source_occurrence, bindings,
-        key="based-ring/fusion-tensor", raw_item_id=multtab_item["item_id"],
+        artifacts, key="based-ring/fusion-tensor", raw_item_id=multtab_item["item_id"],
         locator="%s#whole-file" % projection["multtab_path"],
         raw=multtab_raw, media_type="text/csv")
     raw_fields.append(fusion_field)
@@ -1086,7 +1082,6 @@ def _ring_items(
         "detail_page_scientific_fields_complete": False,
     })
     items.append(_assertion(
-        source_occurrence, bindings,
         item_key="based-ring:fusion-tensor", field=fusion_field,
         payload=fusion_payload,
         assertion_profile=tensor_semantic["assertion_profile"],
@@ -1102,11 +1097,10 @@ def _ring_items(
         item_key = "ring-categorifiability-status:%s" % column.lower()
         if token == "":
             items.append(_blank_item(
-                source_occurrence, bindings, item_key, field_key))
+                item_key, field_key))
             continue
         raw_field = _raw_field(
-            artifacts, source_occurrence, bindings,
-            key=field_key, raw_item_id=raw_item_id,
+            artifacts, key=field_key, raw_item_id=raw_item_id,
             locator="losmffr/rows/%s/%s" % (
                 projection["ring"], column),
             raw=token.encode("ascii"))
@@ -1130,7 +1124,6 @@ def _ring_items(
                 "same_witness_as_other_columns_asserted": False,
             })
             items.append(_assertion(
-                source_occurrence, bindings,
                 item_key=item_key, field=raw_field,
                 payload=assertion_payload,
                 assertion_profile=rule["f_negative_assertion_profile"],
@@ -1152,7 +1145,6 @@ def _ring_items(
             "same_witness_as_other_columns_asserted": False,
         })
         items.append(_assertion(
-            source_occurrence, bindings,
             item_key=item_key, field=raw_field,
             payload=assertion_payload,
             assertion_profile=rule["t_positive_assertion_profile"],
@@ -1164,7 +1156,7 @@ def _ring_items(
 
 
 def _category_items(
-        projection, semantic, source_occurrence, bindings, artifacts,
+        projection, semantic, artifacts,
         record, items_by_path, root, source_cache):
     page = semantic["source_documents"]["category_list"]["path"]
     source_item, _page_raw = _bound_source_item(
@@ -1175,8 +1167,7 @@ def _category_items(
     items = []
 
     existence_field = _raw_field(
-        artifacts, source_occurrence, bindings,
-        key="listed-category/existence", raw_item_id=raw_item_id,
+        artifacts, key="listed-category/existence", raw_item_id=raw_item_id,
         locator="losmffc/rows/%s/%s/data-link" % (
             projection["ring"], projection["category"]),
         raw=projection["data_link"].encode("utf-8"))
@@ -1188,7 +1179,6 @@ def _category_items(
         "source_boolean": True,
     })
     items.append(_assertion(
-        source_occurrence, bindings,
         item_key="listed-category:existence", field=existence_field,
         payload=existence_payload,
         assertion_profile=semantic["listed_category_table"][
@@ -1206,11 +1196,10 @@ def _category_items(
         item_key = "listed-category:property:%s" % name
         if not field["present"]:
             items.append(_blank_item(
-                source_occurrence, bindings, item_key, field_key))
+                item_key, field_key))
             continue
         raw_field = _raw_field(
-            artifacts, source_occurrence, bindings,
-            key=field_key, raw_item_id=raw_item_id,
+            artifacts, key=field_key, raw_item_id=raw_item_id,
             locator="losmffc/rows/%s/%s/property/%s" % (
                 projection["ring"], projection["category"], name),
             raw=field["raw_cell"].encode("utf-8"))
@@ -1224,7 +1213,6 @@ def _category_items(
             "source_boolean": True,
         })
         items.append(_assertion(
-            source_occurrence, bindings,
             item_key=item_key, field=raw_field,
             payload=property_payload,
             assertion_profile=rules[name]["assertion_profile"],
@@ -1235,7 +1223,7 @@ def _category_items(
 
 
 def _aggregate_items(
-        projection, semantic, source_occurrence, bindings, artifacts,
+        projection, semantic, artifacts,
         record, items_by_path, root, source_cache):
     del items_by_path, root, source_cache
     rules = semantic["aggregate_archive_categories"]
@@ -1246,8 +1234,7 @@ def _aggregate_items(
     items = []
 
     existence_field = _raw_field(
-        artifacts, source_occurrence, bindings,
-        key="aggregate-category/existence",
+        artifacts, key="aggregate-category/existence",
         raw_item_id=raw_item_id,
         locator=projection["category_path"],
         raw=projection["category_path_raw"])
@@ -1264,7 +1251,6 @@ def _aggregate_items(
         "source_correctness_authority_asserted": False,
     })
     items.append(_assertion(
-        source_occurrence, bindings,
         item_key="aggregate-category:existence", field=existence_field,
         payload=existence_payload,
         assertion_profile=rules["record_existence_assertion_profile"],
@@ -1273,8 +1259,7 @@ def _aggregate_items(
         convention="anyonwiki-aggregate-category-path@v1-candidate"))
 
     support_field = _raw_field(
-        artifacts, source_occurrence, bindings,
-        key="aggregate-category/fusion-support",
+        artifacts, key="aggregate-category/fusion-support",
         raw_item_id=raw_item_id,
         locator=projection["struct_path"],
         raw=projection["structconst_raw"])
@@ -1290,7 +1275,6 @@ def _aggregate_items(
         "source_correctness_authority_asserted": False,
     })
     items.append(_assertion(
-        source_occurrence, bindings,
         item_key="aggregate-category:fusion-support", field=support_field,
         payload=support_payload,
         assertion_profile=rules["fusion_support_assertion_profile"],
@@ -1317,8 +1301,7 @@ def _aggregate_items(
             kind, profile_key, path_key, raw_key, summary_key, claim_kind,
             ordering) in numeric_specs:
         field = _raw_field(
-            artifacts, source_occurrence, bindings,
-            key="aggregate-category/%s" % kind,
+            artifacts, key="aggregate-category/%s" % kind,
             raw_item_id=raw_item_id,
             locator=projection[path_key], raw=projection[raw_key])
         raw_fields.append(field)
@@ -1334,7 +1317,6 @@ def _aggregate_items(
             "category_identity_asserted": False,
         })
         items.append(_assertion(
-            source_occurrence, bindings,
             item_key="aggregate-category:%s" % kind, field=field,
             payload=payload,
             assertion_profile=rules[profile_key],
@@ -1349,12 +1331,10 @@ def _aggregate_items(
     r_field_key = "aggregate-category/r-symbol"
     if projection["hexsol_raw"] is None:
         items.append(_aggregate_absent_r_item(
-            source_occurrence, bindings,
             "aggregate-category:r-symbol", r_field_key))
     else:
         r_field = _raw_field(
-            artifacts, source_occurrence, bindings,
-            key=r_field_key, raw_item_id=raw_item_id,
+            artifacts, key=r_field_key, raw_item_id=raw_item_id,
             locator=projection["hexsol_path"], raw=projection["hexsol_raw"])
         raw_fields.append(r_field)
         r_payload = _payload(artifacts, {
@@ -1370,7 +1350,6 @@ def _aggregate_items(
             "category_identity_asserted": False,
         })
         items.append(_assertion(
-            source_occurrence, bindings,
             item_key="aggregate-category:r-symbol", field=r_field,
             payload=r_payload,
             assertion_profile=rules["r_symbol_assertion_profile"],
@@ -1384,14 +1363,12 @@ def _aggregate_items(
                 "anyonwiki-aggregate-r-symbol-row-order@v1-candidate")))
 
     packaged_field = _raw_field(
-        artifacts, source_occurrence, bindings,
-        key="aggregate-category/individual-zip",
+        artifacts, key="aggregate-category/individual-zip",
         raw_item_id=raw_item_id,
         locator=projection["individual_zip_path"],
         raw=projection["individual_zip_raw"], media_type="application/zip")
     raw_fields.append(packaged_field)
     items.append(_metadata_item(
-        source_occurrence, bindings,
         "aggregate-category:individual-zip", packaged_field,
         "anyonwiki-aggregate-individual-zip-packaged-copy-metadata-"
         "not-scientific-assertion@v1-candidate"))
@@ -1399,7 +1376,7 @@ def _aggregate_items(
 
 
 def _modular_items(
-        projection, semantic, source_occurrence, bindings, artifacts,
+        projection, semantic, artifacts,
         record, items_by_path, root, source_cache):
     rules = semantic["fusion_ring_s_t_rows"]
     subject_level = rules["subject_level"]
@@ -1421,8 +1398,7 @@ def _modular_items(
         raw_item_id = source_item["item_id"]
         field_key = "fusion-ring-s-t/%s" % kind
         raw_field = _raw_field(
-            artifacts, source_occurrence, bindings,
-            key=field_key, raw_item_id=raw_item_id,
+            artifacts, key=field_key, raw_item_id=raw_item_id,
             locator="fusion-ring-data/%s/block-%d/row-%d/%s" % (
                 projection["ring"], projection["block"],
                 projection["row"], kind),
@@ -1441,7 +1417,6 @@ def _modular_items(
             "category_identity_asserted": False,
         })
         items.append(_assertion(
-            source_occurrence, bindings,
             item_key="fusion-ring-s-t:%s" % kind,
             field=raw_field, payload=assertion_payload,
             assertion_profile=assertion_profile,
@@ -1462,7 +1437,6 @@ class AnyonWikiNativeClaimCandidate:
     def __init__(self, profile, artifacts):
         self._profile_raw = CI.canonical_bytes(profile)
         self._artifacts = dict(artifacts)
-        NATIVE.loads_exact_profile(self._profile_raw)
         NATIVE.validate_artifact_closure(profile, self._artifacts)
 
     @property
@@ -1485,9 +1459,9 @@ class AnyonWikiNativeClaimCandidate:
 
 
 def _build_validated_record_profile(
-        universe, record, *, root, semantic, semantic_raw, source_bytes,
+        record, *, root, semantic, semantic_raw, source_bytes,
         items_by_path, source_cache, archive_cache, snapshot_raw,
-        semantic_schema_raw, adapter_raw):
+        semantic_schema_raw):
     """Build after one exact process-local session validation."""
     record_id = record["record_id"]
     projection = _record_projection(
@@ -1502,11 +1476,7 @@ def _build_validated_record_profile(
     source_record = _artifact(
         artifacts, "source-local-record@v1", record_raw)
     source_occurrence = NATIVE.build_source_occurrence(
-        "anyonwiki", record_id,
-        NATIVE.build_source_locator(
-            "SOURCE_LOCAL_LOGICAL_KEY",
-            "records/" + record_id.replace(":", "/")),
-        source_snapshot, source_record)
+        record_id, source_snapshot, source_record)
 
     parse_envelope_raw = CI.canonical_bytes({
         "schema": PARSE_ENVELOPE_SCHEMA,
@@ -1525,10 +1495,6 @@ def _build_validated_record_profile(
         "source_schema": _artifact(
             artifacts, SEMANTIC_SCHEMA,
             semantic_schema_raw),
-        "source_adapter": _artifact(
-            artifacts,
-            "anyonwiki-native-claim-adapter-source@v1-candidate",
-            adapter_raw, media_type="text/plain"),
         "semantic_profile": _artifact(
             artifacts, SEMANTIC_SCHEMA, semantic_raw),
     }
@@ -1536,42 +1502,32 @@ def _build_validated_record_profile(
     if projection["semantic_scope"] == (
             "ring_status_and_exact_fusion_tensor_detail_science_pending"):
         raw_fields, items = _ring_items(
-            projection, semantic, source_occurrence, bindings, artifacts,
+            projection, semantic, artifacts,
             record, items_by_path, root, source_cache)
     elif projection["semantic_scope"] == (
             "listed_category_existence_and_positive_properties_only"):
         raw_fields, items = _category_items(
-            projection, semantic, source_occurrence, bindings, artifacts,
+            projection, semantic, artifacts,
             record, items_by_path, root, source_cache)
     elif projection["semantic_scope"] == (
             "aggregate_category_numeric_solution_occurrence"):
         raw_fields, items = _aggregate_items(
-            projection, semantic, source_occurrence, bindings, artifacts,
+            projection, semantic, artifacts,
             record, items_by_path, root, source_cache)
     elif projection["semantic_scope"] == (
             "fusion_ring_associated_s_t_row_only"):
         raw_fields, items = _modular_items(
-            projection, semantic, source_occurrence, bindings, artifacts,
+            projection, semantic, artifacts,
             record, items_by_path, root, source_cache)
     else:
         raise AnyonWikiNativeClaimRejected(
             "the candidate projection escaped its declared scope")
 
-    native_item_keys = sorted(item["native_item_key"] for item in items)
-    raw_field_keys = sorted(
-        field["source_field_occurrence_key"] for field in raw_fields)
-    source_field_keys = sorted({
-        key for item in items
-        for key in item["source_field_occurrence_keys"]
-    })
     profile = NATIVE.build_profile(
         source_occurrence=source_occurrence,
         bindings=bindings,
         raw_fields=raw_fields,
-        items=items,
-        adapter_declared_native_item_keys=native_item_keys,
-        adapter_declared_raw_field_occurrence_keys=raw_field_keys,
-        adapter_declared_source_field_occurrence_keys=source_field_keys)
+        items=items)
     return AnyonWikiNativeClaimCandidate(profile, artifacts)
 
 
@@ -1587,10 +1543,10 @@ class AnyonWikiNativeClaimSession:
     """
 
     __slots__ = (
-        "_universe", "_root", "_semantic", "_semantic_raw",
+        "_root", "_semantic", "_semantic_raw",
         "_source_bytes", "_source_cache", "_records_by_id",
         "_items_by_path", "_snapshot_raw", "_semantic_schema_raw",
-        "_adapter_raw", "_archive_cache")
+        "_archive_cache")
 
     def __init__(
             self, universe, *, root, artifact_root, source_registry,
@@ -1616,7 +1572,6 @@ class AnyonWikiNativeClaimSession:
                 len(exact_universe["body"]["source_items"])):
             raise AnyonWikiNativeClaimRejected(
                 "the exact source-universe indices contain aliases")
-        self._universe = exact_universe
         self._root = root
         self._semantic = semantic
         self._semantic_raw = semantic_raw
@@ -1637,7 +1592,6 @@ class AnyonWikiNativeClaimSession:
         self._snapshot_raw = CI.canonical_bytes(
             exact_universe["body"]["snapshot"])
         self._semantic_schema_raw = _read(SEMANTIC_SCHEMA_PATH)
-        self._adapter_raw = _read(__file__)
 
     def supported_record_ids(self):
         """Return all four implemented source-record channels."""
@@ -1664,15 +1618,14 @@ class AnyonWikiNativeClaimSession:
                 "the source universe does not contain the requested record") \
                 from exc
         return _build_validated_record_profile(
-            self._universe, record, root=self._root,
+            record, root=self._root,
             semantic=self._semantic, semantic_raw=self._semantic_raw,
             source_bytes=self._source_bytes,
             items_by_path=self._items_by_path,
             source_cache=self._source_cache,
             archive_cache=self._archive_cache,
             snapshot_raw=self._snapshot_raw,
-            semantic_schema_raw=self._semantic_schema_raw,
-            adapter_raw=self._adapter_raw)
+            semantic_schema_raw=self._semantic_schema_raw)
 
     def build_many(self, record_ids):
         """Build an explicit finite set; this is not a completeness claim."""

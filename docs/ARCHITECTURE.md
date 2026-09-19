@@ -1004,6 +1004,19 @@ independent native check; complete input is derived once per owning operation,
 not repeatedly behind wrappers. Source occurrence, exact parse, datum validity,
 category equivalence, reproduction, external error and union/novelty are
 different claims. Full external reproduction does not gate trial search.
+
+The AnyonWiki source-record consumer carries original source/semantic bytes,
+all scoped raw fields and typed assertions/non-assertions directly. Source-local
+keys replace per-field/item binding digests, IDs and a second declaration
+partition. The primary and independent source projections remain distinct;
+the input-byte reference codec is still shared with exact N/FP derivation.
+The owning operation checks the closed artifact map once, and independent
+source reconstruction checks every field and scientific item. Structural
+transport validation alone is not source correctness or semantic completeness.
+Producer source is not copied into every record or checked against today's
+checkout. Old generic native-profile experiments use their producing revision;
+original source captures, N/FP artifacts and completed data are not rewritten.
+
 Complete N-fibre consumers reuse `verification.based_ring.check` for their
 common input axioms, with a bijective temporary label transport for the
 legacy codec. The primary uses `identity.spine`'s product-guided search; the

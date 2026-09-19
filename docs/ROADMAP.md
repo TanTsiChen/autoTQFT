@@ -102,9 +102,13 @@ The active sequence is:
    terminal-accounting premises; they are not exhaustive-domain claims.
    Historical experimental envelopes use their qualified producing revisions,
    without rewriting completed evidence or permanently adapting every old run.
-   Next review remaining whole generic C7/supplied-family and source-native
-   reference consumers for unnecessary operational duplication and clear
-   scientific ownership. Few callers alone do not make a public scientific
+   The AnyonWiki source-record consumer now retains its four scoped source
+   channels and independent reconstruction without the generic declaration/ID
+   graph. Do not reopen that transport cut or merge its independent parser.
+   Next alternate to the required actual P1-A consumer delivery, then review
+   remaining whole generic C7/supplied-family and source-native reference
+   consumers for unnecessary operational duplication and clear scientific
+   ownership. Few callers alone do not make a public scientific
    entry or independent kernel dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
    mathematics to meet a file count, merge independent checks, or count source

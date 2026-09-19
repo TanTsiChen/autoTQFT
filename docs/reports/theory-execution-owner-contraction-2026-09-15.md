@@ -5783,3 +5783,135 @@ chronology of already-qualified cuts. Next alternate to the advertised
 release-profile and actual-receiving P1-A audit; subsequent P1-R work must
 contract a whole scientific consumer, not revisit this declaration or tune
 another helper. Closed model questions and the ten-ring R4 join stay closed.
+
+## Direct native source records without a declaration graph — 2026-09-19
+
+This P1-R unit reviews the entire AnyonWiki source-record consumer, not the
+number of imports alone. Baseline is `2e9fbf26`; qualified candidate source is
+`144f50b2bdc0a6e475a2aa3e3793f7180ffea457`, retained at
+`refs/autotqft/qualification/native-record-20260919`. Evidence and comparison
+commands are under `WORK/theory-native-record.LOqHizH9`.
+
+The four source-specific projections and their independent reconstruction are
+useful mathematics/semantics and remain. The generic declaration protocol is
+not: it repeatedly reminted a source-occurrence ID, per-field binding digest
+and ID, per-item digest and ID, adapter-declared copies of the same sets,
+accounting partitions and an outer profile ID. Every record also retained a
+copy of the producer source. None authenticated source truth, producer
+execution, product blindness or a category. The only other runtime consumers
+of that module use its exact input-byte references for N/FP derivation, not
+the generic profile protocol.
+
+Current `anyonwiki-source-record@v1` keeps the original source occurrence,
+snapshot, source record, semantic schema/profile, parse envelope, raw fields,
+typed assertions/non-assertions and all exact payload bytes. Source-local keys
+join fields and items directly. One owning closure check validates transport
+and accounting; independent source reconstruction still compares every field
+and item against the actual pinned source. The primary record is untrusted,
+and structural validation alone grants no source-correctness or completeness
+authority. Both adapters retain separate source parsers, history checks,
+aggregate support/numeric parsing and source-meaning construction. Sixty-four
+source/semantic functions and classes have identical ASTs. All Julia and
+backend files are unchanged. The N/FP exact artifact reference format remains
+byte-identical; no completed database is migrated.
+
+The complete before/after comparison reconstructs the 5,393-item source
+universe and independently replays it, then streams every one of the
+**2,745 occurrences** through primary construction and independent replay:
+
+| Source channel | Occurrences |
+| --- | ---: |
+| Exact based-ring tensor and ring-status projection | 353 |
+| Separately listed category occurrence/properties | 989 |
+| Aggregate support/F/pivotal/optional-R token streams | 993 |
+| Ring-associated S and paired twist row | 410 |
+
+All **457,606,843 complete comparison bytes** agree. The comparison removes
+only the retired internal IDs/declaration graph and producer copy, replacing
+raw-field IDs by their source-local keys; it retains all referenced scientific
+inputs, raw tokens, exact payloads, coordinates, comparison modes, subjects,
+conventions and independent outcomes. It does not compare a hash in place of
+those values. The separate full integration confirms **11,367 assertion,
+2,470 absence and 993 metadata items**, with no record omitted or deduplicated.
+That integration passes in **38.79 s**, peak RSS **380,600,320 bytes**, zero
+swaps.
+
+The source-only projection still does not contain every scientific field of
+each ring detail page. A source F token is a history-supported source-negative
+Boolean assertion, not a theorem that its category cannot exist. A blank or
+missing R file is not a negative. Decimal F/R/pivotal coordinates are not
+promoted to exact algebraic solutions; an S/T row is not a complete category.
+These distinctions remain in both output and adverse controls. This unit
+neither reproduces all external records nor establishes an external error,
+category equivalence, novelty or union closure.
+
+The focused source-record controls pass in **3.50 s**. The old generic
+declaration/URI/ID-remint fixture and its 574-line schema are retired with that
+unused protocol. Actual consumer controls retain forged tensors, omissions,
+false missing-R negation, S/T-to-category promotion, duplicate items, raw-token
+mutations and independent history/semantic failure cases. Additional controls
+remove or alter every retained artifact, supply extra bytes, reject malformed
+exact JSON, alter each interpretation binding with otherwise valid references,
+and change comparison mode, units, order or subject. Producer-file reads are
+forbidden while rebuilding a complete source record. The exact N/FP primary
+and separate Julia/Nemo consumers also pass in **0.21/18.83 s**.
+
+The first pilot selected an existing shallow source capture, which lacked a
+recorded history object. It failed before source-record construction; the
+existing full-history capture supplies the required objects without fetching
+or copying a database. The first ordinary gate inherited `ANYONWIKI_DIR` from
+the preceding external command and correctly refused a source-blind identity
+call. External variables are now scoped to the external command only; no
+firewall, mathematical predicate or source-history check is relaxed. Original
+failure logs remain with the qualification evidence.
+
+The comparison collector takes **106.62/39.79 s**, but baseline writes a
+compressed comparison stream while candidate reads it. Those asymmetric times
+are not a speedup measurement. A separate identical-operation measurement
+covers source-universe construction/replay and every primary/independent
+source record without writing a comparison dump.
+
+That identical-operation pair completes all 2,745 records in **83.91/39.31 s**
+process wall time, peak RSS **451,575,808/462,077,952 bytes**, zero swaps.
+Observed elapsed time is about 53% lower on this fixed consumer; peak memory
+is slightly higher and safely within the development budget. This is one
+paired full-path observation, not a general asymptotic improvement, solver
+speedup or a Julia-to-Python mathematical cutover. The source/semantic
+algorithms are unchanged; repeated operational ID/validation work is removed.
+Both runs reuse one detached checkout sequentially at their exact recorded
+commits, the same existing capture and the same environment, with separate
+logs and automatic temporary-mapping cleanup.
+
+Final ordinary G0/G1 passes on `144f50b2` in **313.32 s**, peak RSS
+**2,746,105,856 bytes**, zero swaps, including the native C4 controls. Lifecycle,
+entry and applicability inventories pass; the privacy self-test passes all
+20 controls and the intended staged source/current documents pass scanning.
+This is not remediation of the separate historical all-ref privacy findings
+and does not authorize remote publication.
+
+Every owned worker is terminal. After clean-worktree and process checks, the
+**113-MiB** expanded checkout and approximately **47-MiB** temporary comparison
+stream are removed, and the sole compute/progress tmux session is closed.
+The stream was a reproducible comparison copy, not a completed DB or unique
+scientific source. Original external captures, source universes and existing
+N/FP evidence remain unchanged. Actual baseline/candidate source is reachable
+in Git; the existing environment is reused. Small commands, qualification and
+cost drivers, metrics and all successful/failing logs remain in the work root;
+no receiver depends on the discarded staging or source expansion.
+
+Net contraction is **one executable file /1,781 lines**, plus the exclusive
+**574-line schema**: **528 files /238,345 executable lines** remain, including
+tests (174 live /69,871; 353 claim-scoped /168,357; one historical /117).
+This does not meet the 300-file /120,000-line goal. The cut removes operational
+declarations and their exclusive synthetic protocol tests, not useful source
+math, source-history premises, independent parsing or scientific adverse cases.
+It introduces no cache, supervisor, current-code lock, native-kernel rewrite
+or new model experiment.
+
+The work-unit self-review keeps broader source completeness and full external
+reproduction open. Next alternate to the required public-S4/selected-product
+P1-A receiving boundary, then another whole P1-R consumer. The actual other-owner
+source remains `cd240642`, with no new accepting commit for the five pending
+theory deliveries. Its worktree is untouched. Whole P1-A/P1-R and the goal
+remain active; closed model questions, the original ten-ring R4 join and this
+record-transport cut are not new experiments to reopen.

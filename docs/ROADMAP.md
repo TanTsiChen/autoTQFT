@@ -125,12 +125,18 @@ The active sequence is:
    buckets and independent source reconstruction. Its public query and fixed
    declaration remain; only the second candidate-policy API/schema and
    duplicate artifact reads retire. Do not reopen this completed question as
-   another helper optimization. **Next audit the entire pre-genesis own-reference
-   catalog against the current complete-category runtime and retained identity
-   consumers.** Its closed fixed snapshot is neither a current positive DB nor
-   a proof of novelty. Review public/data-bound consumers and qualify original
-   reads before retiring an unused producer/replay/release cluster; preserve
-   actual scientific obligations, original data and recoverable producing source.
+   another helper optimization. The fixed pre-genesis own-reference catalog
+   protocol retires at `85fb0497` after complete original reconstruction and
+   independent replay on recoverable `d7de406f`, and full current retained-result
+   comparison. Original data and positive counterexample witnesses remain;
+   its old assertion count is neither a current positive DB nor novelty proof.
+   **Next review the complete scalar refinement producer, identity and recorded
+   result boundary.** Separate its complete Smith/Drinfeld/stabilizer mathematics
+   and canonical child identities from historical bundle plumbing. Qualify full
+   child sets, original reads, negative controls and whole cost before any cut;
+   do not discard active mathematical ability merely because runtime category
+   proposals do not yet request refinements. Keep declared broader-profile
+   obligations visible without making them a first scalar-release gate.
    Coordinate this with the P1-A supported-release review below. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix

@@ -6199,3 +6199,79 @@ Actual receiver `cd240642` remains untouched and five public receiving scopes
 remain pending. Next alternate a P1-A supported-release/actual-consumer review
 with the whole pre-genesis own-reference catalog audit. That historical
 catalog's assertion count cannot substitute for a verified current category DB.
+
+## Retire the fixed pre-genesis reference catalog — 2026-09-19
+
+Implementation `85fb0497` removes the original fixed-catalog producer,
+independent replayer, release reader and exclusive test, plus their two
+schemas. Static imports, dynamic entrypoints, public commands, source-bound
+declarations and gate review find no current mathematical or runtime consumer
+of this closed snapshot protocol. The source declaration and release binding
+remain original evidence; their producing code is recoverable at qualified
+`d7de406f`. The generic `source_universe` reader and all three external-source
+constructors and independent replayers remain. No gate selector, native kernel,
+current category implementation, original fixture or DB is removed.
+
+Before retirement, the complete original snapshot is reopened, rebuilt from
+the repository's original KB/evidence and independently reconstructed with the
+primary generator disabled. The entire document and every mapping file agree:
+**5,542 records, 5,569 source items and 41,486,914 bytes**. All **5,543 original
+files** retain their initial tree identity. This includes 5,524 category
+assertions, twelve nonterminal assertions, six positive validity witnesses and
+24 negative-assertion source items. The six original counterexample category
+fixtures remain. Neither an old UMTC/classification assertion nor a negative
+source token is promoted to a complete present-day category verdict. Primary,
+independent and original-release checks take **43.75 s**, peak RSS
+**576,552,960 bytes**, zero swaps. The exclusive historical mutation suite
+passes in **0.24 s**.
+
+The matched current-consumer comparison uses the same six original roots:
+original/coherent S4, S4 with/without optional module information, Semion and
+the selected rank-eight product. `search.programs.retained.retained_roots`
+reopens complete evidence, identity and representation data; the actual worker's
+`stacking.list_retained` reads the same positives. Every complete specification
+equals the original `SPEC.json`. All **322,584 comparison bytes** agree before
+and after retirement, and **78 original files /75,645,949 bytes** remain
+unchanged. Constructor calls and subprocess creation are forbidden throughout;
+all four retired module names are poisoned. Pointing the current consumer only
+at the old catalog produces no current positive category. Original-read,
+selected-ID, missing/damaged/repaired result and nonresult controls remain in
+the current worker tests. The old catalog never supplies runtime novelty or
+validity authority.
+
+Whole current-consumer times are **7.67 /7.57 s**, peak RSS
+**915,947,520 /915,456,000 bytes**, zero swaps. This is unchanged complete
+consumer behavior, **not evidence of mathematical or whole-search speedup**.
+All **92** affected worker/category-input/handoff controls pass in **9.630 s**
+(9.93 s process time), RSS **155,910,144 bytes**, zero swaps. A focused main
+worker run, source-universe and lifecycle/gate-policy checks also pass before
+the coherent implementation commit. All current math/native files, source
+declarations and KB bytes match the pre-cut baseline.
+
+Frozen `85fb0497` passes the complete ordinary **G0/G1 gate in 313.55 s**, peak
+RSS **2,744,172,544 bytes**, zero swaps, including native mathematical controls.
+After terminal, clean-worktree and open-file checks, the sole **109 MiB**
+expanded source, empty staging directory and **24 KiB** duplicate comparison
+buffer are removed. Both source revisions remain Git-reachable; shared
+environment, original source catalog, counterexample witnesses and six complete
+category roots remain unchanged. The tmux unit and its sole passive watcher
+are closed; no receiver depends on the removed paths. The small drivers,
+before/after metrics and full logs remain at `WORK/theory-own-reference.oqpcCMGN`.
+Reproduction restores `d7de406f` for the original protocol/baseline and
+`85fb0497` for the matched current read, using a fresh output root.
+
+Net **four executable files /1,561 lines**, plus two schemas /176 lines, retire.
+The test-inclusive census is **522 /235,854** (181 live /73,591; 340 claim-scoped
+/162,146; one historical /117), still far above **300 /120,000**. Current
+retained-result qualification is not receiving-owner acceptance. Actual
+`cd240642` remains untouched with its own coordination edits; five public
+receiving scopes remain pending. No model run, R4 restart, external reproduction
+claim, category novelty claim or remote operation occurs.
+
+Work-unit self-review selects the complete scalar refinement producer,
+canonical child identity and recorded-result responsibility as the next audit.
+Its Smith completeness, Drinfeld lineage, stabilizer quotient and independent
+boundary controls are real scientific obligations, not dead code inferred from
+a small caller count. Review and compare the whole responsibility before any
+contraction or language migration; keep broader-profile work distinct from the
+first scalar release and continue the P1-A advertised/actual-consumer review.

@@ -36,21 +36,32 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source has **526 executable files /237,415 lines**:
-181 live-core /73,591, 344 claim-scoped /163,707 and one historical /117.
-The complete source-reference intake at `129eed4e` reads each checked mapping
-once, without the obsolete candidate-policy submission/self-mirror protocol.
-All **41,284,874 scientific comparison bytes** agree across three complete
-source reconstructions, independent replays, 3,848 occurrences and both public
-rank/N query consumers. The source-role, expected-capability, absent-field and
-unresolved boundaries remain unchanged. Each complete query opens 3,826 mapping
-files rather than 7,652. Whole comparison times **80.64 /81.48 s** do not show
-a speedup; peak RSS is 508.9 /526.3 MB, zero swaps. All six focused source suites
-pass. The final test-only cleanup scopes four rejected-construction directories
-to their controls; no source record, category or verifier is changed. Net
-**149 executable lines /zero files** and one 504-line candidate schema are
-removed. The retained declaration and completed DBs are unchanged. Full gate
-and storage closeout are recorded in the
+Current source has **522 executable files /235,854 lines**:
+181 live-core /73,591, 340 claim-scoped /162,146 and one historical /117.
+The fixed pre-genesis own-reference catalog protocol retires at `85fb0497`:
+four executable files /1,561 lines and two exclusive schemas. Its original
+5,542-record snapshot and scientific witnesses remain unchanged. Qualified Git
+source `d7de406f` reconstructs all **41,486,914 original bytes** and independently
+replays every record; current main need not preserve that closed experiment's
+producer/release protocol. The 5,524 category assertions are not a current
+positive category DB; twelve nonterminal assertions and six positive witnesses
+against historical negative assertions retain their distinct meanings.
+Current retained-result consumers reopen six complete categories and preserve
+all **322,584 comparison bytes**, including full specifications, proof/identity
+scope and optional representation data. All 78 original files remain unchanged.
+No constructor, subprocess or retired catalog module is used. Full current-read
+times **7.67 /7.57 s**, zero swaps, do not establish a speedup. All 92 affected
+worker/category-input/handoff tests and full G0/G1 (**313.55 s**, zero swaps)
+pass. The sole expanded source and watcher are closed; original data, Git source
+and the small qualification record remain. This is theory-side qualification,
+not acceptance of the five pending deliveries by their receiving owner.
+[Catalog retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-fixed-pre-genesis-reference-catalog--2026-09-19).
+The preceding complete source-reference intake at `129eed4e` preserves all
+41,284,874 comparison bytes across three source reconstructions, independent
+replays, 3,848 occurrences and both public rank/N consumers. It removes the
+candidate-policy self-mirror and repeated mapping reads, not source mathematics.
+Its full-cost comparison shows no speedup; focused suites, G0/G1 and storage
+closeout are recorded in the
 [reference intake qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-source-reference-intake--2026-09-19).
 The qualified independent C6/C7 cut at `157bfb4d` consumes complete coordinates directly, without the
 physical/logical/validity envelope protocol. All 124 complete F/R decodings,

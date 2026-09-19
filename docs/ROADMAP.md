@@ -116,7 +116,8 @@ The active sequence is:
 3. **Alternate with a useful P1-A dependency.** Review the complete advertised
    category-proposer/search/verify/retain/consume path: supported profiles,
    exact output completeness, identity scope, cost/launch behavior and actual
-   consumer needs. The family-advertisement and missing-candidate-ID failures
+   consumer needs. The family-advertisement, missing-candidate-ID and retry
+   summary failures, and the omission of non-completed runs from allocation,
    are corrected; do not repeat them as experiments or reopen qualified
    constructor and indicator-receiving questions.
    Select a genuinely new supported scientific question before another model
@@ -161,6 +162,14 @@ The active sequence is:
    reopen that coordination question or infer S4 acceptance from it.
    Construction groups/modules are not physical
    symmetry actions or independently proved fusion metrics.
+   For the next receiving unit, first close the reproduced public-S4 and
+   selected-product read gaps on the receiver's actual source. The earlier
+   scalar reference release remains qualified, but cannot stand in for these
+   advertised additions. Review optional S4 group/module enrichment with its
+   own scope; include shared pagination and ordered-member reads as separate
+   consumer/cost changes. Preserve original data and require the receiver's
+   accepting commit; do not copy over its active worktree or rerun constructors
+   merely to repair a read boundary.
 6. **Admit P2 for named open mathematics.** A rank/multiplicity/profile window
    or source-native assertion needs its complete denominator and resource
    rationale. Preserve the closed original ten-ring R4 join and selected R5

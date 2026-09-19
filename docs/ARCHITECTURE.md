@@ -1090,6 +1090,12 @@ invented candidate artifact or verification. Missing or contradictory ledgers
 remain unknown; allocation also requires attributable occurrences and one
 comparable run-method label. This is operational accounting, not validity or
 novelty evidence, and does not change the policy's emitted-candidate budget.
+Available failed-run attempts and costs remain visible; a non-completed or
+unreadable selected run cannot disappear from an automatic allocation
+comparison. Such a comparison keeps calibration, without blocking research
+or revoking complete proofs. A retried candidate's summary follows its current
+attempt; prior successes remain in their original validation rows and roots,
+not as stale identity/result fields attached to the new attempt.
 Every validation request contributes its worker and child CPU, including
 retries and nonresults. Allocation retains one final recorded disposition per
 candidate; retries do not inflate its terminal denominator. Equal-yield CPU

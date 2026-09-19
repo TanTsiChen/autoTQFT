@@ -4,8 +4,9 @@
 Compares the deterministic-enumeration and model-selection proposal methods
 of one program using all recorded proposal occurrences and verified terminal yield, and moves discretionary proposal
 slots toward the method with the better complete-verified distinct-identity
-yield.  It reads completed accounted manifests and their worker ledgers; it
-never reads external answer rows, running jobs, or novelty results.  A
+yield. It retains available accounting from terminal runs, but a non-completed
+or invalid selected record makes the comparison ineligible for reallocation.
+It never reads external answer rows, running jobs, or novelty results. A
 deterministic exploration floor is always retained.  The document it writes
 (`autotqft-dsh-allocation@v1`) is consumed by the dsh policy plugin as a
 per-method proposal-slot cap; it decides no validity and has no authority.
@@ -43,21 +44,25 @@ def _empty_metrics():
 
 
 def observe(paths, program):
-    """Fold completed accounted manifests of `program` into per-method metrics."""
+    """Fold recorded attempts without choosing only successfully completed runs."""
     metrics = {"deterministic": _empty_metrics(), "model": _empty_metrics()}
     skipped = []
     eligible, labels = True, set()
     for path in paths:
         document = load(path)
         if document is None:
+            eligible = False
             skipped.append((str(path), "not a run manifest"))
             continue
         body = document["body"]
         if body["program"]["name"] != program:
             continue
         if body["terminal"]["state"] != "completed":
+            # Dropping an interrupted/failed arm can manufacture a favorable
+            # yield or cost comparison. Keep its known attempts as diagnostics;
+            # incomplete accounting cannot drive an automatic allocation.
+            eligible = False
             skipped.append((str(path), "terminal " + body["terminal"]["state"]))
-            continue
         labels.add(group_key(body))
         ledger = worker_ledger(Path(path).parent)
         occurrences = proposal_occurrences(body, ledger)
@@ -158,7 +163,7 @@ def decide(metrics, slots, floor, min_terminal):
     det, mod = metrics["deterministic"], metrics["model"]
     if any(not method.get("comparison_eligible", True) for method in (det, mod)):
         return {**calibration, "changed": False,
-                "reason": "incomplete proposal accounting or incomparable method labels; calibration split retained"}
+                "reason": "non-completed runs, incomplete accounting or incomparable method labels; calibration split retained"}
     if det["terminal"] < min_terminal or mod["terminal"] < min_terminal:
         return {**calibration, "changed": False,
                 "reason": "insufficient terminal evidence: deterministic %d, model %d terminal outcomes; %d required per method" % (det["terminal"], mod["terminal"], min_terminal)}

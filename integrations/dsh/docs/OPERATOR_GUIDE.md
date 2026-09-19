@@ -255,8 +255,13 @@ worker ledger, with deterministic, model-selected and unattributed subtotals.
 Missing or contradictory accounting is unknown, not zero. Keep the ledger;
 do not rewrite old runs to fill missing labels. The allocation controller
 includes these recorded failures in its per-slot attempt denominator, never
-as verified terminal evidence; incomplete accounting or incomparable method
-labels preserve calibration. The policy's emitted-candidate budget is unchanged.
+as verified terminal evidence. It also retains available attempts and costs
+from failed, interrupted or otherwise non-completed selected runs; dropping
+those runs cannot justify a favorable allocation. Any such run, unreadable
+selected manifest, incomplete accounting or incomparable method label keeps
+the calibration split. This is a limit on automatic reallocation, not a veto
+on further proposals or earlier proofs. Unrelated programs stay outside the
+comparison. The policy's emitted-candidate budget is unchanged.
 
 Validation CPU includes both the worker process and its children for every
 allowed request, including failed/repeated validations. The old `verifier_cpu`
@@ -266,7 +271,11 @@ Python validation cost fairly on their own. Equal-yield allocation uses
 tie-break. Allocation preserves every proposal occurrence and final recorded
 disposition, but charges each actual validation request once even if several
 occurrences share a candidate. The report counts all requests and retained positives. Historical
-proofs are not revoked or rewritten by these accounting views. This measures
+proofs are not revoked or rewritten by these accounting views. A candidate's
+summary follows its current validation attempt: a retry starts unresolved
+without borrowing an earlier terminal reference or identity. Every earlier
+validation and retained result stays separately readable and selectable for
+handoff. This measures
 validation CPU, not model/provider cost or whole research latency.
 
 ## 4. Run root layout

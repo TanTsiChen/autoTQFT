@@ -74,8 +74,7 @@ class DshAllocationControllerTest(unittest.TestCase):
             # Deterministic enumeration repeats the same two identities across runs; the model finds four distinct ones.
             _write_run(root, "d1", "finite-symmetry", [(DET, POS, "SP2-1", 30.0), (DET, POS, "SP2-2", 30.0), (DET, POS, "SP2-1", 30.0), (DET, POS, "SP2-2", 30.0)])
             _write_run(root, "m1", "finite-symmetry", [(MOD, POS, "SP2-3", 31.0), (MOD, POS, "SP2-4", 29.0), (MOD, "verifier_rejection", None, 5.0), (MOD, POS, "SP2-5", 30.0)])
-            _write_run(root, "ignored-failed", "finite-symmetry", [(MOD, POS, "SP2-9", 30.0)] * 4, state="failed")
-            _write_run(root, "other-program", "extension", [(MOD, POS, "SP2-8", 30.0)] * 4)
+            _write_run(root, "other-program", "extension", [(MOD, POS, "SP2-8", 30.0)] * 4, state="failed")
             document = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
             self.assertTrue(document["changed"])
             self.assertEqual(document["allocation"], {"deterministic_slots": 1, "model_slots": 3})
@@ -83,9 +82,42 @@ class DshAllocationControllerTest(unittest.TestCase):
             self.assertEqual((methods["deterministic"]["distinct_identities"], methods["model"]["distinct_identities"]), (2, 3))
             self.assertEqual(methods["model"]["verifier_rejections"], 1)
             self.assertEqual(methods["model"]["runs"], 1)
-            self.assertTrue(any("terminal failed" in reason for _, reason in document["evidence"]["skipped"]))
             self.assertIn("model selection yields", document["reason"])
             self.assertFalse(document["scientific_authority"])
+
+    def test_unfinished_runs_cannot_be_discarded_to_favor_a_method(self):
+        module = _load_module()
+        for state in ("failed", "profile_drift", "budget_exhausted", "interrupted", "accounting_mismatch"):
+            for kind, method in ((DET, "deterministic"), (MOD, "model")):
+                with self.subTest(state=state, method=method), tempfile.TemporaryDirectory() as root:
+                    _write_run(root, "d", "finite-symmetry", [(DET, POS, "D%d" % (i % 2), 1.0) for i in range(4)])
+                    _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+                    failed = _write_run(root, "unfinished", "finite-symmetry",
+                                        [(kind, "unresolved", None, 100.0)] * 8, state=state)
+                    original = {p.relative_to(failed): p.read_bytes() for p in failed.rglob("*") if p.is_file()}
+                    result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+                    self.assertFalse(result["changed"])
+                    self.assertEqual(result["allocation"], {"deterministic_slots": 2, "model_slots": 2})
+                    metrics = result["evidence"]["methods"][method]
+                    self.assertEqual((metrics["runs"], metrics["proposed"], metrics["validation_requests"]), (2, 12, 12))
+                    self.assertEqual((metrics["unresolved"], metrics["validation_cpu_seconds"]), (8, 804.0))
+                    self.assertFalse(metrics["comparison_eligible"])
+                    self.assertIsNone(metrics["distinct_identities_per_slot"])
+                    self.assertTrue(any("terminal " + state in reason for _, reason in result["evidence"]["skipped"]))
+                    self.assertEqual({p.relative_to(failed): p.read_bytes() for p in failed.rglob("*") if p.is_file()}, original)
+
+    def test_unreadable_selected_manifest_is_not_a_zero_cost_run(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            _write_run(root, "d", "finite-symmetry", [(DET, POS, "D", 1.0)] * 4)
+            _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+            unreadable = Path(root) / "unreadable.json"
+            for raw in ("null", "{"):
+                unreadable.write_text(raw)
+                result = module.build([*module.find_manifests([root]), unreadable], "finite-symmetry", 4, 1, 4)
+                self.assertFalse(result["changed"])
+                self.assertTrue(any(reason == "not a run manifest" for _, reason in result["evidence"]["skipped"]))
+                self.assertEqual(unreadable.read_text(), raw)
 
     def test_floor_and_tie_break_rules(self):
         module = _load_module()

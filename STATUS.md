@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **529 executable files /240,021 lines**:
-174 live-core /69,861, 354 claim-scoped /170,043 and one historical /117.
+The current source has **529 executable files /240,126 lines**:
+174 live-core /69,871, 354 claim-scoped /170,138 and one historical /117.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete
@@ -47,8 +47,15 @@ Frozen source `6b1500e8` passes full low-rank output equality, native F/R,
 coverage/quotient, causal attempts and G0/G1 (**318.00 s**, zero swaps).
 The earlier selected-partition cut and runtime-family repair remain qualified;
 their complete mathematics and incoming numerical capabilities remain intact.
-The subsequent missing-candidate-ID accounting fix adds 25 lines, including
-its actual-worker regression; 33 worker and 58 category-consumer tests pass.
+Runtime accounting preserves malformed proposal slots and rejects missing
+candidate IDs before science. Each retried candidate summary now describes
+only that attempt; earlier complete results remain readable and selectable.
+Failed/non-completed runs retain their available attempts and costs and cannot
+silently disappear from allocation comparisons. These corrections pass
+92 worker/category-consumer, 12 method-development and 19 accounting tests;
+they add 105 executable lines, not P1-R contraction or a model-advantage result.
+The [attempt-accounting review](docs/reports/bounded-structural-selection-2026-09-13.md#attempt-local-terminals-and-comparison-intake--2026-09-19)
+records the reproduced failures, full receiving controls and cost scope.
 The prior process-observation blocker is no longer reproduced.
 The empty-R C8-to-terminal cut removes another **355 executable lines** and
 one exclusive schema. Both query forms now bind original zero-return bundles
@@ -345,6 +352,15 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Normalized D(S3) fusion basis `f0538dbb` | `5541bf70`, published in PR #43: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
 | S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Their separate receiving records remain pending |
 | Ordered retained-member reads, qualified at `fbc10199` | Sender-side public input/task checks pass; explicit full-chain acceptance remains pending |
+
+Read-only review of actual receiving source `cd240642` exposes a concrete
+gap: both original public S4 outputs and the rank-eight selected product
+fail its recorded-input contracts, while the Semion control reads. Current
+theory reads all four complete originals; all 52 files remain unchanged and
+no constructor or subprocess is allowed. This is a receiving-version gap,
+not a category refutation. The [current receiving review](docs/reports/bounded-structural-selection-2026-09-13.md#attempt-local-terminals-and-comparison-intake--2026-09-19)
+separates these needed new-domain reads, optional S4 metadata and the two
+shared-reader performance changes; no accepting commit is inferred.
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

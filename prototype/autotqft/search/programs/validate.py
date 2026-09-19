@@ -159,6 +159,11 @@ def validate_candidate(params, worker, program):
         entry["identity_wall_budget_seconds"] = float(budget) if budget else None
     except ValueError:
         raise WorkerRefused("invalid_request", "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number: " + budget[:40]) from None
+    # The candidate summary follows the current attempt; earlier successes
+    # remain independently readable in their validation rows and retained roots.
+    record["outcome"] = entry["outcome"]
+    record.pop("identity_id", None)
+    record.pop("retained_root_reference", None)
     worker.ledger["validations"].append(entry)
     worker.checkpoint()  # the in-flight validation is visible on disk while the owners run
     try:

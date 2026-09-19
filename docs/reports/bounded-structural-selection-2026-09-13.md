@@ -785,3 +785,81 @@ and original-read obligations established before retirement. P1-A continues
 supported-profile, cost/launch and actual receiving review. Read-only review
 of the receiving worktree at `215a7297` finds no new explicit acceptance for
 the five pending interface increments; its ongoing edits are untouched.
+
+## Attempt-local terminals and comparison intake — 2026-09-19
+
+Review over `2b4f50f5` reproduces two operational defects in the actual
+proposal/validate/retain/consume and method-allocation paths. Neither is a
+failure of the underlying category mathematics.
+
+After one real complete V4 success, a resource-failed retry left the old
+identity and retained-root reference on the candidate's new unresolved
+summary. The shared entry now sets the attempt-local unresolved summary and
+clears those two terminal fields before its in-flight checkpoint. Earlier
+validation rows and completed roots are untouched. The failing-before,
+passing-after regression follows a real success, an injected early resource
+stop, an injected identity-stage stop with a real complete saved proof, and a
+real successful retry. All four attempts and costs remain; the last identity
+is the original one and sees only the earlier success as its duplicate.
+Actual public handoff still selects the first success and preserves all
+three then-recorded attempts in the lattice task. Selecting the failed
+attempt creates no task. Those reads start no process, and all original
+result bytes remain unchanged. No synthetic positive mathematical verdict is
+used, and a failed retry does not refute an earlier complete category.
+
+The allocation controller previously discarded every non-completed run
+before comparing methods. A ten-case control (five terminal non-completion
+states on either method) shows that an apparently favorable split could
+survive after eight unresolved attempts and 800 seconds of recorded CPU
+were omitted. The controller now retains known attempts/costs from those
+records but marks that selected comparison ineligible for automatic
+reallocation. Unreadable selected manifests cannot disappear either;
+unrelated identified programs remain outside the comparison. Existing
+calibration and explicit research execution remain available. This qualifies
+comparison intake, not the statistical optimality of the allocation rule,
+provider-cost fairness, method usefulness or category validity. Unselected
+runs and crashes with no discoverable terminal manifest are outside this
+manifest-reader qualification, not proved absent or free; complete experiment
+accounting must still expose them. The earlier
+draft decision 77's completed-run-only filter is superseded at this boundary;
+the same allocation contract, floor and ordinary complete-cohort rule remain.
+
+All **92 worker/category-input/handoff controls pass in 9.631 s** (whole
+process 9.92 s, peak RSS 157,138,944 bytes, zero swaps); all **12 method
+development controls pass in 4.957 s** (whole 5.21 s, peak RSS 97,796,096
+bytes, zero swaps). The **13 allocation and six yield tests pass in
+0.054/0.018 s**. These bounded tests use their ordinary temporary contexts,
+which clean up on exit. No frozen source/environment copy, model run or
+native mathematics change is needed; no whole G0/G1 rerun or speedup is
+claimed for these five-line runtime and five-net-line allocation changes.
+Logs and a small read-only receiving driver remain at
+`WORK/theory-proposer-accounting.4dYdA082`; no completed DB is changed.
+
+The same review checks actual other-owner source `cd240642`, without editing
+that worktree, against existing original outputs. Both public S4 outputs
+(each 43 N /566 F /34 R) fail its strict result schema; the selected rank-eight
+product (116 N /2,623 F /101 R) fails its source-candidate intake. A Semion
+control (4 N /1 F /1 R) reads. Current theory reads all four, exactly matching
+their complete original SPECs. Both readers preserve all **52 original files**
+with process creation forbidden. These are receiver capability differences,
+not new invalid-category claims or evidence of receiving-owner acceptance.
+
+| Pending delivery | Actual receiving obligation |
+| --- | --- |
+| Public S4 `12fdca6a` and selected-product `92b2d433` | Repair/receive the reproduced complete-input gaps before claiming those advertised outputs work on the downstream source. Qualify a coherent source delta and original reads, not an unreviewed cherry-pick or regenerated data. |
+| Ordinary S4 group/modules `235e29df` | Optional enrichment of the same category; preserve exact recorded data and absence in older records. No physical symmetry or new universal first-release premise. |
+| Shared pagination `4f2aa553` and ordered members `fbc10199` | Existing shared consumers still need explicit receiving and full output/cost checks. These do not fix S4/selected-product support by themselves. |
+
+The old bounded M3 reference qualification remains its own completed scope.
+None of the five deliveries gains an accepting commit from this sender-side
+review. Current docs retain each gap separately.
+
+This repair adds **105 executable lines /zero files**, including complete
+regressions: **529 files /240,126 lines** remain (174 live /69,871;
+354 claim-scoped /170,138; one historical /117). It is not P1-R contraction.
+The work-unit review now returns to whole scientific-consumer contraction,
+not more saturated model pilots or another accounting framework. Generic C7
+supplied families and independent scalar/matrix mathematics have actual
+consumers and must survive; source-native reference responsibilities need
+the same semantic dependency review. P1-A continues the explicit receiving
+gaps, while whole P1-A/P1-R and the physical ceilings remain open.

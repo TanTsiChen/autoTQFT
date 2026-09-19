@@ -932,6 +932,69 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertFalse((Path(root) / "validations").exists())
                     self.assertFalse((Path(root) / "verification").exists())
 
+    def test_failed_retries_do_not_borrow_an_earlier_terminal(self):
+        from autotqft.evidence import finite_symmetry as BRIDGE
+        from autotqft.realization import category_handoff, category_input, lattice_task
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            worker = WORKER.Worker(root / "category", "finite-symmetry")
+            proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            request = {"candidate_record_id": proposal["candidate_record_id"]}
+            first = worker.dispatch("finite-symmetry.validate", request)
+            self.assertEqual(first["outcome"], category_handoff.POSITIVE)
+            original_root = worker.run_root / first["retained_root"]
+            original = {p.name: p.read_bytes() for p in original_root.iterdir()}
+
+            def fail(*args, **kwargs):
+                # The in-flight snapshot must describe this attempt, not an
+                # earlier success. This is an operational fault, not a verdict.
+                snapshot = json.loads((worker.run_root / "worker/ledger.json").read_bytes())
+                current = snapshot["candidates"][0]
+                self.assertEqual(current["outcome"], "unresolved")
+                self.assertNotIn("identity_id", current)
+                self.assertNotIn("retained_root_reference", current)
+                raise MemoryError("retry resource control")
+
+            for owner, function, proved in ((BRIDGE, "run_real", False),
+                                             (BRIDGE.IDENTITY, "_run_kernel", True)):
+                with patch.object(owner, function, side_effect=fail):
+                    result = worker.dispatch("finite-symmetry.validate", request)
+                self.assertEqual((result["outcome"], "MemoryError" in result["reason"]), ("unresolved", True))
+                self.assertEqual(result["verification_proved"], proved)
+                self.assertEqual(result["identity"], {"status": "not_computed"})
+                self.assertIsNone(result["retained_root_reference"])
+                self.assertNotIn("identity_id", worker.ledger["candidates"][0])
+                self.assertNotIn("retained_root_reference", worker.ledger["candidates"][0])
+            worker.checkpoint()
+            brief = root / "brief.md"
+            brief.write_text("Read the complete retained category and full attempt history.\n")
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff recomputed science")):
+                before = category_handoff.inspect_category_run(worker.run_root)
+                self.assertEqual(before["positive_validation_ordinals"], [1])
+                ready = category_handoff.prepare_category_run_task(
+                    root / "task", run_root=worker.run_root, validation=1, brief=brief)
+                self.assertEqual(ready["status"], "proposal_input_ready")
+                _, files, _ = lattice_task.read_task(root / "task")
+                self.assertEqual(json.loads(files["category-feedback.json"])["validations"], before["validations"])
+                unavailable = category_handoff.prepare_category_run_task(
+                    root / "no-task", run_root=worker.run_root, validation=3, brief=brief)
+                self.assertEqual(unavailable["status"], "category_not_ready")
+                self.assertFalse((root / "no-task").exists())
+            last = worker.dispatch("finite-symmetry.validate", request)
+            self.assertEqual(last["outcome"], category_handoff.POSITIVE)
+            self.assertEqual(last["identity_comparison"]["prior_validation_ordinals"], [1])
+            self.assertEqual(last["identity"]["id"], first["identity"]["id"])
+            self.assertEqual(worker.ledger["candidates"][0]["retained_root_reference"], last["retained_root_reference"])
+            self.assertEqual(category_input.export_category_input(worker.run_root / last["retained_root"])["complete_presentation"],
+                             json.loads(original["SPEC.json"]))
+            self.assertEqual([row["outcome"] for row in worker.ledger["validations"]],
+                             [category_handoff.POSITIVE, "unresolved", "unresolved", category_handoff.POSITIVE])
+            self.assertTrue(all(row["seconds"] >= 0 and row["cpu_seconds"] >= 0 and
+                                row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
+            self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)
+
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.evidence import finite_symmetry as BRIDGE

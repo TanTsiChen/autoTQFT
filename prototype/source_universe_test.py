@@ -258,7 +258,9 @@ def rank_window_controls(registry):
                 categorical_rank_max_inclusive=bound, source_registry=registry)
 
         write_inputs()
-        report = query()
+        with patch.object(SOURCE, "read_bound_artifact", wraps=SOURCE.read_bound_artifact) as read:
+            report = query()
+            assert read.call_count == 6  # one checked value, not two filesystem reads
         assert report["summary"]["source_local_record_count"] == 6
         assert report["summary"]["record_disposition_counts"] == {"EXACT_SOURCE_N_SINGLETON": 6}
         assert report["summary"]["external_rank_window_fusion_multiplicity_max"] == 3
@@ -315,8 +317,12 @@ def main():
         body = _body(root, registry)
         universe = SOURCE.seal_source_universe(
             body, artifact_root=root, source_registry=registry)
-        SOURCE.validate_source_universe(
+        checked, comparisons = SOURCE.validate_source_universe(
             universe, artifact_root=root, source_registry=registry)
+        assert checked == universe
+        assert set(comparisons) == {mapping["mapping_id"]
+            for record in body["records"] for mapping in record["comparison_mappings"]
+            if mapping["state"] == "AVAILABLE"}
 
         def bad_body(change):
             candidate = copy.deepcopy(body)

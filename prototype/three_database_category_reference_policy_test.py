@@ -1,6 +1,5 @@
 """Reference-role and complete input controls; --external replays all three sources."""
 
-import base64
 from collections import Counter
 import copy
 import hashlib
@@ -9,7 +8,6 @@ import os
 import tempfile
 import sys
 import time
-import zlib
 from unittest.mock import patch
 
 import jsonschema
@@ -19,49 +17,6 @@ import three_database_category_reference_policy as POLICY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-
-
-def _load():
-    with open(POLICY.POLICY_PATH, encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def _remint(document):
-    document["policy_id"] = POLICY._policy_id(document["body"])
-    return document
-
-
-def _reject(document, label):
-    try:
-        POLICY.validate_policy(_remint(document))
-    except (TypeError, ValueError):
-        return
-    raise AssertionError("three-database policy failed open: " + label)
-
-
-def _ids(package):
-    raw = zlib.decompress(base64.b64decode(package["payload"], validate=True))
-    return raw.decode("utf-8")[:-1].split("\n")
-
-
-def _replace_package(package, record_ids):
-    raw = ("\n".join(record_ids) + "\n").encode("utf-8")
-    compressed = zlib.compress(raw, 9)
-    package.update({
-        "record_count": len(record_ids),
-        "uncompressed_byte_count": len(raw),
-        "compressed_byte_count": len(compressed),
-        "uncompressed_sha256": hashlib.sha256(raw).hexdigest(),
-        "compressed_sha256": hashlib.sha256(compressed).hexdigest(),
-        "payload": base64.b64encode(compressed).decode("ascii"),
-    })
-
-
-def _one(assignments, predicate):
-    rows = [row for row in assignments if predicate(row)]
-    if len(rows) != 1:
-        raise AssertionError("focused policy selector did not identify one row")
-    return rows[0]
 
 
 def _reference_input_controls():
@@ -122,7 +77,12 @@ def _reference_input_controls():
         def load(path, **kwargs):
             assert kwargs["artifact_root"] == os.path.dirname(path)
             assert kwargs["source_registry"]["schema"] == "sources-manifest@v3"
-            return copy.deepcopy(documents[path])
+            document = copy.deepcopy(documents[path])
+            comparisons = {mapping["mapping_id"]: source.read_bound_artifact(
+                kwargs["artifact_root"], mapping["artifact"], "test invariants")
+                for record in document["body"]["records"]
+                for mapping in record["comparison_mappings"] if mapping["state"] == "AVAILABLE"}
+            return document, comparisons
         def reject(action):
             try:
                 action()
@@ -195,9 +155,24 @@ def main():
         assert POLICY.read_policy() == (policy, assignments)
     # The saved policy is configuration, not a replacement for deriving its
     # exact per-record meaning from source channels and native selector sets.
-    with patch.object(POLICY, "_assignment", wraps=POLICY._assignment) as assign:
+    with patch.object(POLICY, "_assignment", wraps=POLICY._assignment) as assign, \
+         patch.object(POLICY, "_load_json_bytes", wraps=POLICY._load_json_bytes) as read:
         assert POLICY.read_policy() == (policy, assignments)
         assert assign.call_count == 3848
+        assert sum(call.args[1] == "declared reference policy" for call in read.call_args_list) == 1
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "declaration.json")
+        for field in ("schema", "policy_id"):
+            changed = dict(policy, **{field: "corrupt"})
+            with open(path, "wb") as handle:
+                handle.write(POLICY.CI.canonical_bytes(changed))
+            with patch.object(POLICY, "POLICY_PATH", path):
+                try:
+                    POLICY.read_policy()
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("corrupt retained declaration was accepted")
     assert len(assignments) == 3848
     assert len({row["record_id"] for row in assignments}) == 3848
     assert hashlib.sha256(POLICY.CI.canonical_bytes(assignments)).hexdigest() == (
@@ -282,60 +257,10 @@ def main():
         }
     assert not any("current-support" in row["record_id"] for row in assignments)
 
-    # Same-count, syntactically valid record substitution cannot remint scope.
-    changed = copy.deepcopy(policy)
-    package = changed["body"]["record_id_expansion"]
-    record_ids = _ids(package)
-    record_ids[0] = (
-        "anyonwiki:aggregate-categorification:FR_99_1_0_1:1_1_1")
-    record_ids[:2745] = sorted(record_ids[:2745])
-    _replace_package(package, record_ids)
-    _reject(changed, "same-channel record-ID substitution")
-
-    # Swapping one FC-positive based ring for another based-ring ID preserves
-    # count and channel but must not preserve the approved semantic selector.
-    changed = copy.deepcopy(policy)
-    fc_package = changed["body"]["selector_sets"][
-        "anyonwiki_fc_positive_record_ids"]
-    fc_ids = _ids(fc_package)
-    nonpositive = next(
-        row["record_id"] for row in by_channel["based_ring"]
-        if row["reference_role"] == "NONCATEGORY_ASSOCIATED_RECORD")
-    fc_ids[0] = nonpositive
-    fc_ids.sort()
-    _replace_package(fc_package, fc_ids)
-    _reject(changed, "FC-positive selector substitution")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["rules"]["reference_role_rules"][-1][
-        "reference_role"] = "CATEGORY_REFERENCE_OCCURRENCE"
-    _reject(changed, "Kac unresolved role promotion")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["rules"]["verdict_fields"][
-        "disabled_exact_fields"].remove("central_charge_mod_8")
-    _reject(changed, "central-charge verdict enablement")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["rules"]["verdict_fields"][
-        "exact_positive_reference_count"] = 1
-    changed["body"]["rules"]["verdict_fields"][
-        "exact_positive_allowed"] = True
-    _reject(changed, "rank-or-N positive match promotion")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["summary"]["reference_role_counts"][
-        "CATEGORY_REFERENCE_OCCURRENCE"] += 1
-    _reject(changed, "summary remint")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["bindings"]["union_selector"]["sha256"] = "0" * 64
-    _reject(changed, "union-selector substitution")
-
-    changed = copy.deepcopy(policy)
-    changed["body"]["bindings"]["ghy_validation_support_annex"][
-        "external_union_member"] = True
-    _reject(changed, "GHY annex admission")
+    # The fixed repository declaration is not an untrusted policy submission
+    # API. Actual inputs remain the universes and their bound artifacts: controls
+    # above and --external refuse substituted membership, missing capabilities,
+    # ambiguous mappings and annex admission without reminting the declaration.
 
     # Direct source/channel parsing is fail closed; no generic kind fallback.
     try:

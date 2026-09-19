@@ -819,7 +819,7 @@ def _main():
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
     if args.replay:
-        document = SOURCE.load_source_universe(
+        document, _comparisons = SOURCE.load_source_universe(
             args.output, artifact_root=args.artifact_root,
             source_registry=source_registry)
         if not replay(

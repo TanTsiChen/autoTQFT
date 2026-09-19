@@ -324,7 +324,7 @@ def replay(universe_path, *, repo, artifact_root,
     repo = os.path.realpath(repo)
     artifact_root = os.path.realpath(artifact_root)
     contract = _contract(contract_path)
-    universe = SOURCE.load_source_universe(
+    universe, _comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root)
     body = universe["body"]
     if (

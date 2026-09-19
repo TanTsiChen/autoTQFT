@@ -543,7 +543,7 @@ def _main():
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     if args.replay:
-        document = SOURCE.load_source_universe(
+        document, _comparisons = SOURCE.load_source_universe(
             args.output, artifact_root=args.artifact_root)
         matched, summary = replay(
             document, repo=args.repo, artifact_root=args.artifact_root,

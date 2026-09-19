@@ -89,7 +89,7 @@ def validate(release_path, *, repo, artifact_root):
         raise ValueError("own-canon universe definition pin is stale")
 
     universe_path = os.path.join(artifact_root, "source_universe.json")
-    universe = SOURCE.load_source_universe(
+    universe, _comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root)
     body = universe["body"]
     pinned = release["universe"]

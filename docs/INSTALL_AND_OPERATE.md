@@ -347,6 +347,13 @@ Artifacts resolve beside each universe. The Python entry is
 `three_database_category_reference_policy.prepare_reference_inputs(paths, ranks)`.
 It validates the complete source envelopes, policy membership and exact
 invariant bindings, then returns every occurrence and rank-action bucket.
+`read_policy()` reads the existing repository declaration once and derives all
+source-native roles and capabilities. It no longer accepts another candidate
+policy or path; the old submission/schema protocol is recoverable at
+`36c1ec79`. The declaration and all completed source artifacts remain unchanged.
+`source_universe.load_source_universe` and `validate_source_universe` return
+`(document, comparisons_by_mapping_id)`. Use those checked operation-local
+values directly; each new operation reopens and checks its actual inputs.
 It does not authenticate raw source extraction, prove category equivalence or
 write a new scope artifact. Complete unit-fixing N fibres are checked separately.
 Reexecuting a historical scope-bound aggregate uses its preserved producing

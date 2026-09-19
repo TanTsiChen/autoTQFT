@@ -280,7 +280,7 @@ def replay(
         universe_path, *, capture_path, artifact_root, source_registry,
         query_manifest_path):
     """Return independently replayed counts or raise on any mismatch."""
-    universe = SOURCE.load_source_universe(
+    universe, _comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     capture, capture_raw = _load(capture_path, "Kac source capture")

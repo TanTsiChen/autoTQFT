@@ -265,12 +265,15 @@ def _assert_acyclic(records):
 
 def validate_source_universe(
         document, *, artifact_root, source_registry=None):
-    """Validate the lossless envelope, not its completeness assertion.
+    """Return the checked envelope and its decoded artifacts by mapping ID.
 
     Raw external bytes are deliberately *not* resolved below ``artifact_root``.
     They are bound by snapshot-relative paths and hashes and must be replayed by
     the registered source adapter against the pinned local snapshot.  Only our
     validation-derived comparison artifacts resolve below ``artifact_root``.
+    These operation-local values do not authenticate source extraction or
+    establish the envelope's completeness assertion. Consumers use them directly;
+    there is no persistent cache or second read of the same artifact.
     """
     CI.reject_floats(document)
     jsonschema.Draft202012Validator(
@@ -337,7 +340,7 @@ def validate_source_universe(
     if enumeration["unresolved_source_record_count"] != unresolved_records:
         raise ValueError("unresolved source-record count is stale")
 
-    mapping_ids = []
+    mapping_ids, comparisons = [], {}
     reverse = {item_id: [] for item_id in item_by_id}
     for record in records:
         record_id = record["record_id"]
@@ -429,6 +432,7 @@ def validate_source_universe(
                         invariant_body["mapping_id"] != mapping["mapping_id"]):
                     raise ValueError(
                         "necessary-invariant mapping is bound to another record")
+            comparisons[mapping["mapping_id"]] = comparison
 
     if len(mapping_ids) != len(set(mapping_ids)):
         raise ValueError("mapping IDs are not source-universe unique")
@@ -437,7 +441,7 @@ def validate_source_universe(
             raise ValueError(
                 "source item and source record membership disagree")
     _assert_acyclic(records)
-    return document
+    return document, comparisons
 
 
 def seal_source_universe(body, *, artifact_root, source_registry=None):
@@ -449,15 +453,15 @@ def seal_source_universe(body, *, artifact_root, source_registry=None):
 
 
 def load_source_universe(path, *, artifact_root=None, source_registry=None):
+    """Read once; return the complete checked envelope and mapping values."""
     document, _raw = _load_json(path, "source-local universe")
-    validate_source_universe(
+    return validate_source_universe(
         document,
         artifact_root=artifact_root or os.path.dirname(os.path.abspath(path)),
         source_registry=source_registry)
-    return document
 
 
-def _rank_window_record(source_id, record, root, bound):
+def _rank_window_record(source_id, record, comparisons, bound):
     mappings = [mapping for mapping in record["comparison_mappings"]
                 if mapping["mapping_kind"] == "exact_necessary_invariants"]
     available = [mapping for mapping in mappings if mapping["state"] == "AVAILABLE"]
@@ -479,10 +483,7 @@ def _rank_window_record(source_id, record, root, bound):
     }
     if len(available) != 1:
         return row
-    # The universe reader already checked the entire profile and record join.
-    # Reopening its bound bytes here cannot substitute another profile; do not
-    # repeat its schema and mathematical-input validation in the same query.
-    profile = read_bound_artifact(root, available[0]["artifact"], "rank-window invariants")
+    profile = comparisons[available[0]["mapping_id"]]
     invariants = profile["body"]["invariants"]
     row["exact_invariant_profile_id"] = profile["profile_id"]
     rank = invariants["rank"]
@@ -561,8 +562,8 @@ def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_regist
     sources, rows, seen = [], [], set()
     for path in universe_paths:
         root = os.path.dirname(os.path.abspath(path))
-        universe = load_source_universe(path, artifact_root=root,
-                                        source_registry=source_registry)
+        universe, comparisons = load_source_universe(
+            path, artifact_root=root, source_registry=source_registry)
         body = universe["body"]
         source_id, enumeration = body["source_id"], body["enumeration"]
         if source_id not in _EXTERNAL_IDS or source_id in seen:
@@ -582,7 +583,7 @@ def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_regist
                 "source_item_count", "source_record_count",
                 "unresolved_source_item_count", "unresolved_source_record_count")},
         })
-        rows.extend(_rank_window_record(source_id, record, root, bound)
+        rows.extend(_rank_window_record(source_id, record, comparisons, bound)
                     for record in body["records"])
     if seen != _EXTERNAL_IDS:
         raise ValueError("rank-window query requires all three external sources")
@@ -631,7 +632,7 @@ def _main():
         return
     if len(args.universe) != 1:
         parser.error("multiple universes require an explicit rank window")
-    document = load_source_universe(
+    document, _comparisons = load_source_universe(
         args.universe[0],
         artifact_root=args.artifact_root,
         source_registry=registry)

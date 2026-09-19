@@ -1,9 +1,9 @@
-"""Strict candidate policy for the finite three-database reference scope.
+"""Complete source-native reference inputs for the finite three-database scope.
 
-The artifact validated here assigns a source-native reference role and an
+The retained declaration assigns a source-native reference role and an
 orthogonal exact-comparison capability to every record identity in the frozen
-AnyonWiki, legacy GHY, and finite-Kac record union.  It is a policy candidate,
-not source authentication, category equivalence, or a
+AnyonWiki, legacy GHY, and finite-Kac record union. It is repository
+configuration, not source authentication, category equivalence, or a
 ``THREE_DATABASE_UNMATCHED`` verdict.
 
 The compact record payload is a lossless encoding of all 3,848 record IDs.
@@ -23,8 +23,6 @@ import os
 import re
 import zlib
 
-import jsonschema
-
 from autotqft.evidence import exact_json as CI
 import source_universe as SOURCE
 
@@ -39,9 +37,6 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
 POLICY_PATH = os.path.join(
     REPO, "sources", "three_database_category_reference_policy_v1_candidate.json")
-SCHEMA_PATH = os.path.join(
-    _HERE, "schemas",
-    "three_database_category_reference_policy_v1_candidate.schema.json")
 
 _SOURCE_ORDER = ("anyonwiki", "gannon_hoehn", "kac")
 _SOURCE_COUNTS = {
@@ -68,19 +63,11 @@ _KAC_QUERY = re.compile(
     r"[ABCDEFG]:[1-9][0-9]*:[1-9][0-9]*$")
 
 class ThreeDatabaseReferencePolicyRejected(ValueError):
-    """The candidate policy or one of its live bindings is inconsistent."""
+    """The retained declaration or a source binding is inconsistent."""
 
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
-
-
-def _copy_exact(value):
-    try:
-        return CI.copy_exact(value)
-    except (TypeError, ValueError) as exc:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "three-database policy is not exact JSON") from exc
 
 
 def _policy_id(body):
@@ -199,14 +186,10 @@ def _registry_projection(registry):
     }
 
 
-def _decode_package(container, expected, label):
-    if not isinstance(container, dict) or set(container) != set(expected) | {
-            "payload"}:
-        raise ThreeDatabaseReferencePolicyRejected(
-            label + " encoded record-ID package shape changed")
-    if {key: container[key] for key in expected} != expected:
-        raise ThreeDatabaseReferencePolicyRejected(
-            label + " encoded record-ID package metadata changed")
+def _decode_package(container, label):
+    # This is one checked repository declaration, not a second candidate to
+    # compare against an identical copy. The recorded payload binds its bytes.
+    expected = container
     payload = container["payload"]
     if not isinstance(payload, str) or not payload:
         raise ThreeDatabaseReferencePolicyRejected(
@@ -294,17 +277,11 @@ def _validate_membership_order(record_ids):
             "three-database record-ID sequence has an extra segment")
 
 
-def _selector_sets(document, membership_ids, declared):
-    containers = document["body"]["selector_sets"]
-    templates = declared["selector_sets"]
-    if set(containers) != set(templates):
-        raise ThreeDatabaseReferencePolicyRejected(
-            "policy selector-set names changed")
+def _selector_sets(body, membership_ids):
     membership = set(membership_ids)
     decoded = {}
-    for name, template in templates.items():
-        expected = {key: value for key, value in template.items() if key != "payload"}
-        values = _decode_package(containers[name], expected, name)
+    for name, package in body["selector_sets"].items():
+        values = _decode_package(package, name)
         if values != sorted(values) or any(value not in membership for value in values):
             raise ThreeDatabaseReferencePolicyRejected(
                 name + " is not an ordered subset of external record IDs")
@@ -364,19 +341,14 @@ def _assignment(record_id, selectors):
     }
 
 
-def _replay_assignments(document, declared):
-    expansion = document["body"]["record_id_expansion"]
+def _replay_assignments(body):
+    expansion = body["record_id_expansion"]
     if expansion.get("source_order") != list(_SOURCE_ORDER):
         raise ThreeDatabaseReferencePolicyRejected(
             "record-ID expansion source order changed")
-    package = {key: value for key, value in expansion.items()
-               if key != "source_order"}
-    template = declared["record_id_expansion"]
-    expected = {key: value for key, value in template.items()
-                if key not in {"payload", "source_order"}}
-    record_ids = _decode_package(package, expected, "three-database membership")
+    record_ids = _decode_package(expansion, "three-database membership")
     _validate_membership_order(record_ids)
-    selectors = _selector_sets(document, record_ids, declared)
+    selectors = _selector_sets(body, record_ids)
     return [_assignment(record_id, selectors) for record_id in record_ids]
 
 
@@ -470,18 +442,8 @@ def _validate_native_semantics(bindings):
             "Kac unresolved category-role boundary changed")
 
 
-def _validate_bindings(bindings, declared):
-    if not isinstance(bindings, dict) or set(bindings) != {
-            "source_registry", "native_semantics", "union_selector",
-            "ghy_validation_support_annex"}:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "three-database policy bindings changed")
-
+def _validate_bindings(bindings):
     registry_binding = bindings["source_registry"]
-    if not isinstance(registry_binding, dict) or set(registry_binding) != {
-            "path", "projection", "projection_sha256"}:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "source-registry policy binding shape changed")
     if registry_binding["path"] != "sources/manifest.json":
         raise ThreeDatabaseReferencePolicyRejected(
             "source-registry policy binding path changed")
@@ -496,14 +458,6 @@ def _validate_bindings(bindings, declared):
             "source-registry universe projection changed")
 
     _validate_native_semantics(bindings["native_semantics"])
-
-    # Completed policy metadata identifies the producing selector, not today's
-    # implementation. Actual membership and every assignment are checked below;
-    # a current-code digest lock would invalidate unchanged completed evidence.
-    expected_selector = declared["bindings"]["union_selector"]
-    if bindings["union_selector"] != expected_selector:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "external-record union-selector binding changed")
 
     annex_relative = (
         "sources/ghy_current_support_adapter_contract_v1_candidate.json")
@@ -526,14 +480,8 @@ def _validate_bindings(bindings, declared):
             "GHY validation-support annex boundary changed")
 
 
-def _load_schema():
-    with open(SCHEMA_PATH, encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-
-def _declared_policy():
-    """Read existing checked-in policy configuration, not an input candidate.
+def read_policy():
+    """Read the retained declaration and derive every source role/capability.
 
     It is trusted repository data like the old literal configuration in this
     module, not proof that external assertions are true. Full assignment and
@@ -541,54 +489,22 @@ def _declared_policy():
     """
     with open(POLICY_PATH, "rb") as handle:
         document = _load_json_bytes(handle.read(), "declared reference policy")
-    jsonschema.Draft202012Validator(_load_schema()).validate(document)
-    if document["policy_id"] != _policy_id(document["body"]):
-        raise ThreeDatabaseReferencePolicyRejected("declared policy identity changed")
-    return document
-
-
-def validate_policy(document):
-    """Return a validated policy and its complete 3,848-record assignment list."""
-    exact = _copy_exact(document)
-    try:
-        jsonschema.Draft202012Validator(_load_schema()).validate(exact)
-    except jsonschema.ValidationError as exc:
+    if document.get("schema") != SCHEMA:
         raise ThreeDatabaseReferencePolicyRejected(
-            "three-database policy schema validation failed") from exc
-    body = exact["body"]
-    declared = _declared_policy()["body"]
+            "declared reference policy schema changed")
+    body = document["body"]
     if body["authority"] != AUTHORITY:
         raise ThreeDatabaseReferencePolicyRejected(
             "three-database policy authority changed")
-    if exact["policy_id"] != _policy_id(body):
+    if document["policy_id"] != _policy_id(body):
         raise ThreeDatabaseReferencePolicyRejected(
             "three-database policy identity changed")
-    if body["scope"] != declared["scope"]:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "three-database policy scope changed")
-    if body["claim_boundaries"] != declared["claim_boundaries"]:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "three-database policy claim boundaries changed")
-    if body["rules"] != declared["rules"]:
-        raise ThreeDatabaseReferencePolicyRejected(
-            "three-database role or comparison rules changed")
-    _validate_bindings(body["bindings"], declared)
-    assignments = _replay_assignments(exact, declared)
-    replayed_summary = _replayed_summary(assignments)
-    if (
-            replayed_summary != declared["summary"] or
-            body["summary"] != replayed_summary):
+    _validate_bindings(body["bindings"])
+    assignments = _replay_assignments(body)
+    if body["summary"] != _replayed_summary(assignments):
         raise ThreeDatabaseReferencePolicyRejected(
             "three-database assignment summary changed")
-    return exact, assignments
-
-
-def read_policy(path=POLICY_PATH):
-    """Read the policy and derive every role/capability once, without a code lock."""
-    with open(path, "rb") as handle:
-        document = _load_json_bytes(
-            handle.read(), "three-database category-reference policy")
-    return validate_policy(document)
+    return document, assignments
 
 
 ACTION_KEYS = (
@@ -634,7 +550,8 @@ def prepare_reference_inputs(universe_paths, candidate_ranks):
     records, universes = {}, {}
     for path in universe_paths:
         root = os.path.dirname(os.path.abspath(path))
-        universe = SOURCE.load_source_universe(path, artifact_root=root, source_registry=registry)
+        universe, comparisons = SOURCE.load_source_universe(
+            path, artifact_root=root, source_registry=registry)
         body = universe["body"]
         source = body["source_id"]
         if source not in bindings or source in universes:
@@ -650,22 +567,20 @@ def prepare_reference_inputs(universe_paths, candidate_ranks):
         if [row["record_id"] for row in body["records"]] != expected:
             raise ValueError("reference policy and complete source membership disagree")
         universes[source] = universe["universe_id"]
-        records.update({(source,row["record_id"]): (root,row) for row in body["records"]})
+        records.update({(source,row["record_id"]): (row,comparisons) for row in body["records"]})
     if set(universes) != set(bindings):
         raise ValueError("reference inputs require every declared source")
 
     rows, artifact_count = [], 0
     for ordinal, assignment in enumerate(assignments):
         source, record_id = assignment["source_id"], assignment["record_id"]
-        root, record = records[source,record_id]
+        record, comparisons = records[source,record_id]
         available = [mapping for mapping in record["comparison_mappings"]
                      if mapping["mapping_kind"] == "exact_necessary_invariants"
                      and mapping["state"] == "AVAILABLE"]
         if len(available) > 1:
             raise ValueError("reference exact-invariant mapping is ambiguous")
-        # The complete universe read has checked the profile and record join.
-        # Reopen its bound bytes, without repeating schema/mathematical checks.
-        profile = (SOURCE.read_bound_artifact(root, available[0]["artifact"], "reference invariants")
+        profile = (comparisons[available[0]["mapping_id"]]
                    if available else None)
         invariant = profile["body"]["invariants"] if profile else {}
         fusion = invariant.get("fusion_tensor")

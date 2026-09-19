@@ -281,17 +281,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"solver_verifier_equivalence_executor_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "The parent-receipt C7 executor checks the exact candidate-pair equivalence proposition, preserves nonterminal outcomes, and cannot infer set closure from one pair decision.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-solution-domain-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Complete supplied-parent membership/receipt binding, C7 pair equivalence, C8 finite-domain exhaustion and global quotient remain distinct. Every proposal disposition and exact input is accounted; malformed, missing, nonterminal and hidden-authority controls fail closed.",
+      "exact_proposition": "The parent-receipt C7 executor checks exact supplied positive parents once and the complete candidate-pair equivalence proposition. Exact bytes, finite membership, profile strength, immutable reads and nonterminal outcomes are preserved. Supplied members and a pair decision cannot infer C8 exhaustion, a global quotient or category identity; malformed, missing, duplicate and hidden-authority controls fail closed.",
       "owner": "qualification",
       "composite_components": []
     },

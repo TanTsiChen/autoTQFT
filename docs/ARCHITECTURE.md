@@ -801,8 +801,13 @@ algebra. The quotient consumer reopens these original C8 premises and the
 recorded kernel, without rebuilding a second declaration, rechecking object
 validity or repeating coverage. Julia retains the complete ideal, zero-stratum,
 atlas and Aut(N)/gauge mathematics; Python owns intake and retained reading.
-`solver_verifier_solution_domain` now only owns supplied positive families for
-C7 and terminal accounting. Such a family is not an exhaustive-domain proof.
+`verification.receipt.SuppliedParents` checks supplied positive parents once
+for C7 and terminal accounting. It replaces the separate family builder plus
+two-map resolver: exact subject bytes, positive closed-object receipts, profile
+strength and duplicate rejection remain mandatory. The existing finite-member
+manifest is still the persisted subject of these scoped claims; its read-only
+parser does not infer proof validity or rebuild an execution. Such a supplied
+family is not an exhaustive-domain proof.
 Empty R still consumes the original zero-return bundle, complete F-parent
 execution and untrusted candidate directly; absence of returned R values is
 not itself a proof. Terminal accounting reopens every positive or empty premise

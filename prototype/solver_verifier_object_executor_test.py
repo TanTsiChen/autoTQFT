@@ -13,7 +13,6 @@ from unittest import mock
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as EXECUTOR
 from autotqft.completion import representations as REPRESENTATIONS
 
@@ -433,19 +432,12 @@ def main():
         assert exact_kernel["solver_invoked"] is False
         _exercise_retention(execution)
 
-        family = DOMAIN.build_frozen_parent_family(
+        resolved = RECEIPT.SuppliedParents(
             body["proposition_profile"], [{
                 "subject_reference": subject,
                 "subject_bytes": subject_raw,
                 "receipt": receipt,
             }])
-        resolved = DOMAIN.resolve_frozen_parent_family(
-            family,
-            subject_bytes_by_id={subject["artifact_id"]: subject_raw},
-            receipt_bytes_by_id={
-                receipt["receipt_id"]:
-                    execution.artifact_bytes(receipt["receipt_id"]),
-            })
         assert resolved.parent_receipt(
             subject["artifact_id"])["receipt_id"] == receipt["receipt_id"]
         for reference in (

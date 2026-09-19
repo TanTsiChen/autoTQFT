@@ -31,7 +31,6 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as OBJECT
 from autotqft.identity import selected_partition as PARTITION
-import solver_verifier_solution_domain as DOMAIN
 
 
 PAIR_SCHEMA = "scientific-exact-presentation-pair@v1-candidate"
@@ -108,7 +107,6 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
@@ -173,7 +171,7 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
     family_reference = body["frozen_parent_family"]
-    if family_reference["artifact_schema"] != DOMAIN.FAMILY_SCHEMA:
+    if family_reference["artifact_schema"] != RECEIPT.FAMILY_SCHEMA:
         raise PairEquivalenceRejected(
             "exact presentation pair does not bind a frozen parent family")
     members = body["members"]
@@ -218,14 +216,14 @@ def build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile):
     """Select one canonical unordered pair from one resolved family."""
-    if not isinstance(resolved_family, DOMAIN.ResolvedFrozenParentFamily):
+    if not isinstance(resolved_family, RECEIPT.SuppliedParents):
         raise PairEquivalenceRejected(
             "pair selection requires a resolved frozen parent family")
     if categorical_profile not in _ACCEPTED_PARENT_PROFILES:
         raise PairEquivalenceRejected("unsupported categorical pair profile")
-    # This call checks both member identities and rejects a self-pair while
-    # retaining the exact subject/receipt byte capability inside the process.
-    resolved_family.pair(left_artifact_id, right_artifact_id)
+    if (left_artifact_id == right_artifact_id or
+            not {left_artifact_id, right_artifact_id}.issubset(resolved_family.member_ids)):
+        raise PairEquivalenceRejected("pair selection requires two different supplied parents")
     family = resolved_family.manifest_document()
     member_profile = family["body"]["member_proposition_profile"]
     if member_profile not in _ACCEPTED_PARENT_PROFILES[
@@ -718,7 +716,6 @@ _MATRIX_ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
@@ -1341,9 +1338,9 @@ def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
     if body["categorical_profile"] != "fusion_category":
         raise MatrixPairEquivalenceRejected("selected matrix evidence requires the qualified fusion-pair route")
     family_ref = body["frozen_parent_family"]
-    family = DOMAIN.loads_exact_frozen_parent_family(_read_pair_artifact(family_ref, artifacts))
+    family = RECEIPT.loads_supplied_parent_manifest(_read_pair_artifact(family_ref, artifacts))
     if (family_ref["artifact_id"] != family["manifest_id"] or
-            family_ref["artifact_schema"] != DOMAIN.FAMILY_SCHEMA or
+            family_ref["artifact_schema"] != RECEIPT.FAMILY_SCHEMA or
             family["body"]["member_proposition_profile"] != body["member_proposition_profile"] or
             any(member not in family["body"]["members"] for member in body["members"])):
         raise MatrixPairEquivalenceRejected("matrix pair differs from its frozen family membership")

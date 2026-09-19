@@ -15,7 +15,6 @@ from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
-import solver_verifier_solution_domain as DOMAIN
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -130,15 +129,8 @@ def main():
                 "subject_bytes": raw,
                 "receipt": receipt,
             })
-        family = DOMAIN.build_frozen_parent_family(
+        resolved_family = RECEIPT.SuppliedParents(
             "fusion-category-validity@v1", family_members)
-        resolved_family = DOMAIN.resolve_frozen_parent_family(
-            family,
-            subject_bytes_by_id=proposal_raw_by_id,
-            receipt_bytes_by_id={
-                receipt["receipt_id"]: CI.canonical_bytes(receipt)
-                for receipt in object_receipts.values()
-            })
         execution = COVERAGE.execute_family_coverage(
             request, bundle, candidate,
             proposal_bytes_by_id=proposal_raw_by_id,
@@ -235,8 +227,6 @@ def main():
         # replay the global joint F/R quotient.
         r_coverage_groups = []
         global_braided_members = []
-        global_braided_raw_by_id = {}
-        global_braided_receipt_bytes = {}
         for f_k in sorted(f_artifacts_by_k):
             parent_reference, parent_raw = f_artifacts_by_k[f_k]
             parent_execution = object_executions[
@@ -281,18 +271,12 @@ def main():
                     item["cost_class"] != "C4_global_coherence"
                     for item in child_receipt["body"]["predicate_plan"])
                 r_receipts_by_id[reference["artifact_id"]] = child_receipt
-                receipt_raw = child_execution.artifact_bytes(
-                    child_receipt["receipt_id"])
-                global_braided_receipt_bytes[
-                    child_receipt["receipt_id"]] = receipt_raw
                 member = {
                     "subject_reference": reference,
                     "subject_bytes": raw,
                     "receipt": child_receipt,
                 }
                 global_braided_members.append(member)
-                global_braided_raw_by_id[
-                    reference["artifact_id"]] = raw
 
             assert len(r_proposal_refs) == len(r_batch.proposal_ids) == 2
             r_coverage_execution = R_COVERAGE.execute_family_coverage(
@@ -323,13 +307,9 @@ def main():
             assert r_kernel["braided_child_validity_recomputed"] is False
             r_coverage_groups.append(r_coverage_execution)
 
-        global_braided_family = DOMAIN.build_frozen_parent_family(
+        resolved_global_braided_family = RECEIPT.SuppliedParents(
             "braided-fusion-category-validity@v1",
             global_braided_members)
-        resolved_global_braided_family = DOMAIN.resolve_frozen_parent_family(
-            global_braided_family,
-            subject_bytes_by_id=global_braided_raw_by_id,
-            receipt_bytes_by_id=global_braided_receipt_bytes)
         joint_candidate = QUOTIENT.propose_scalar_braiding_quotient_candidate(
             resolved_global_braided_family, r_coverage_groups, environment=environment)
         joint_execution = (

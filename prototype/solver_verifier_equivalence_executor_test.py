@@ -16,7 +16,6 @@ from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 
 
@@ -35,7 +34,8 @@ def _reference(identity, raw, schema="complete-exact-nfr-presentation@v1"):
     return REFERENCE.build(identity, schema, raw)
 
 
-def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-object@v1"):
+def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-object@v1",
+                      outcome="PROVED"):
     runtime = _reference(
         "runtime-" + suffix, b"runtime:" + suffix.encode("ascii"),
         "runtime-contract@v1")
@@ -86,6 +86,8 @@ def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-ob
         "outcome": "PROVED",
         "evidence_artifacts": [evidence],
     } for item in plan]
+    if outcome != "PROVED":
+        trace = [dict(trace[0], outcome=outcome)]
     return RECEIPT.build_primary(
         subject=subject,
         proposition_profile=profile,
@@ -95,7 +97,7 @@ def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-ob
         component_closure=[component],
         predicate_plan=plan,
         execution_trace=trace,
-        outcome="PROVED")
+        outcome=outcome)
 
 
 def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
@@ -105,7 +107,7 @@ def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
     subject_b = _reference(prefix + "-presentation-b", raw_b, schema)
     receipt_a = _positive_receipt(subject_a, prefix + "-a", profile, route=route)
     receipt_b = _positive_receipt(subject_b, prefix + "-b", profile, route=route)
-    family = DOMAIN.build_frozen_parent_family(profile, [
+    resolved = RECEIPT.SuppliedParents(profile, [
         {
             "subject_reference": subject_b,
             "subject_bytes": raw_b,
@@ -117,17 +119,73 @@ def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
             "receipt": receipt_a,
         },
     ])
-    resolved = DOMAIN.resolve_frozen_parent_family(
-        family,
-        subject_bytes_by_id={
-            subject_a["artifact_id"]: raw_a,
-            subject_b["artifact_id"]: raw_b,
-        },
-        receipt_bytes_by_id={
-            receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
-            receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
-        })
-    return family, resolved, (receipt_a, receipt_b)
+    return resolved.manifest_document(), resolved, (receipt_a, receipt_b)
+
+
+def supplied_parent_controls():
+    """Complete finite membership is a dependency, never C8 exhaustion."""
+    profile = "braided-fusion-category-validity@v1"
+    raw_a, raw_b = b'{"object":"a"}', b'{"object":"b"}'
+    subject_a, subject_b = _reference("parent-a", raw_a), _reference("parent-b", raw_b)
+    receipt_a = _positive_receipt(subject_a, "a", profile)
+    receipt_b = _positive_receipt(subject_b, "b", profile)
+    rows = [dict(subject_reference=subject_b, subject_bytes=raw_b, receipt=receipt_b),
+            dict(subject_reference=subject_a, subject_bytes=raw_a, receipt=receipt_a)]
+    parents = RECEIPT.SuppliedParents(profile, rows)
+    document = parents.manifest_document()
+    raw = CI.canonical_bytes(document)
+    assert parents.member_ids == ("parent-a", "parent-b")
+    assert parents.member_proposition_profile == profile
+    assert parents.subject_bytes("parent-a") == raw_a
+    assert parents.parent_receipt("parent-a") == receipt_a
+    assert parents.manifest_reference() == REFERENCE.build(
+        document["manifest_id"], RECEIPT.FAMILY_SCHEMA, raw)
+    assert RECEIPT.loads_supplied_parent_manifest(raw) == document
+    assert document["body"]["member_set_semantics"] == (
+        "exactly_the_supplied_frozen_members_no_solution_domain_claim")
+    assert document["body"]["scientific_verdict"] == "NONE"
+    for field in ("solution_family_exhaustion_authority", "exact_equivalence_authority",
+                  "global_quotient_authority", "category_identity_authority",
+                  "admission_authority", "writer_authority", "product_authority"):
+        assert document["body"][field] is False
+    changed = parents.manifest_document()
+    changed["body"]["members"].clear()
+    rows[0]["receipt"]["body"]["outcome"] = "UNRESOLVED"
+    rows[1]["subject_reference"]["artifact_id"] = "mutated-input"
+    assert CI.canonical_bytes(parents.manifest_document()) == raw
+    assert parents.parent_receipt("parent-b")["body"]["outcome"] == "PROVED"
+    row = dict(subject_reference=document["body"]["members"][0]["subject"],
+               subject_bytes=raw_a, receipt=parents.parent_receipt("parent-a"))
+    duplicate = _reference("different-id-same-bytes", raw_a)
+    for members, label in (
+            ([], "empty membership"),
+            ([row, row], "repeated subject and receipt"),
+            ([row, dict(subject_reference=duplicate, subject_bytes=raw_a,
+                        receipt=_positive_receipt(duplicate, "copy", profile))], "byte-identical members"),
+            ([dict(row, subject_bytes=raw_b)], "changed subject bytes"),
+            ([dict(row, subject_bytes=bytearray(raw_a))], "mutable subject bytes"),
+            ([{key:value for key,value in row.items() if key != "receipt"}], "missing parent proof"),
+            ([dict(row, ambient="unselected")], "ambient input"),
+            ([dict(row, receipt=rows[0]["receipt"])], "non-positive or detached parent"),
+            ([dict(row, receipt=_positive_receipt(row["subject_reference"], "unresolved", profile,
+                                                outcome="UNRESOLVED"))], "valid unresolved parent"),
+            ([dict(row, receipt=parents.parent_receipt("parent-b"))], "positive proof for another subject")):
+        rejects(lambda: RECEIPT.SuppliedParents(profile, members), label)
+    rejects(lambda: RECEIPT.SuppliedParents("fusion-category-validity@v1", [row]),
+            "another parent proposition")
+    rejects(lambda: RECEIPT.loads_supplied_parent_manifest(raw + b"\n"), "noncanonical manifest")
+    for mutation, label in (
+            (lambda body: body.__setitem__("solution_family_exhaustion_authority", True), "C8 authority"),
+            (lambda body: body["members"].reverse(), "noncanonical membership"),
+            (lambda body: body["members"].append(body["members"][0]), "duplicated membership"),
+            (lambda body: body["members"][0].__setitem__("parent_receipt_id",
+                         body["members"][1]["parent_receipt_id"]), "wrong receipt binding")):
+        changed = copy.deepcopy(document)
+        mutation(changed["body"])
+        changed["manifest_id"] = RECEIPT._family_id(changed["body"])
+        rejects(lambda: RECEIPT.loads_supplied_parent_manifest(CI.canonical_bytes(changed)), label)
+    print("supplied_parent_controls: exact one-pass positive parents, complete finite membership, "
+          "immutable reads and no C8/equivalence/identity authority passed", flush=True)
 
 
 def _remint_pair(pair, mutation):
@@ -731,10 +789,7 @@ def _actual_pair(parents):
     members = [dict(subject_reference=p.receipt["body"]["subject"],
         subject_bytes=p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
         receipt=p.receipt) for p in parents]
-    family = DOMAIN.build_frozen_parent_family("fusion-category-validity@v1", members)
-    resolved = DOMAIN.resolve_frozen_parent_family(family,
-        subject_bytes_by_id={m["subject_reference"]["artifact_id"]:m["subject_bytes"] for m in members},
-        receipt_bytes_by_id={m["receipt"]["receipt_id"]:CI.canonical_bytes(m["receipt"]) for m in members})
+    resolved = RECEIPT.SuppliedParents("fusion-category-validity@v1", members)
     execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *resolved.member_ids, "fusion_category")
     artifacts = {}
     for parent in parents:
@@ -796,12 +851,12 @@ def recorded_matrix_controls(record, artifacts):
         pair = copy.deepcopy(original["pair"])
         family_ref = pair["body"]["frozen_parent_family"]
         family = CI.loads_canonical_document(artifacts[family_ref["artifact_id"]])
-        family = DOMAIN.build_frozen_parent_family("fusion-category-validity@v1", [dict(
+        family = RECEIPT.SuppliedParents("fusion-category-validity@v1", [dict(
             subject_reference=m["subject"], subject_bytes=artifacts[m["subject"]["artifact_id"]],
             receipt=CI.loads_canonical_document(artifacts[m["parent_receipt"]["artifact_id"]]))
-            for m in family["body"]["members"][:1]])
+            for m in family["body"]["members"][:1]]).manifest_document()
         family_raw = CI.canonical_bytes(family)
-        new_family_ref = REFERENCE.build(family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw)
+        new_family_ref = REFERENCE.build(family["manifest_id"], RECEIPT.FAMILY_SCHEMA, family_raw)
         pair["body"]["frozen_parent_family"] = new_family_ref
         pair["pair_id"] = EXECUTOR._pair_id(pair["body"])
         pair_raw = CI.canonical_bytes(pair)
@@ -888,6 +943,7 @@ def selected_partition_controls():
 
 
 def main():
+    supplied_parent_controls()
     scalar_controls()
     matrix_controls()
 

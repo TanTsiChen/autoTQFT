@@ -8,7 +8,6 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 
 
@@ -190,20 +189,12 @@ def main():
             "category_identity_computed", "writer_invoked")},
     }
 
-    family = DOMAIN.build_frozen_parent_family(
+    resolved_family = RECEIPT.SuppliedParents(
         "braided-fusion-category-validity@v1", [{
             "subject_reference": braided_reference,
             "subject_bytes": braided_raw,
             "receipt": receipt,
         }])
-    resolved_family = DOMAIN.resolve_frozen_parent_family(
-        family,
-        subject_bytes_by_id={
-            braided_reference["artifact_id"]: braided_raw},
-        receipt_bytes_by_id={
-            receipt["receipt_id"]:
-                execution.artifact_bytes(receipt["receipt_id"]),
-        })
     assert resolved_family.parent_receipt(
         braided_reference["artifact_id"])["receipt_id"] == (
             receipt["receipt_id"])

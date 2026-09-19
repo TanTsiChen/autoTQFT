@@ -17,7 +17,6 @@ from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from solver_verifier_contract_test import changed_kernel_evidence, _remint
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 from autotqft.completion import scalar as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
@@ -266,19 +265,12 @@ def main():
     _empty_contract_controls(request, bundle, parent_execution, candidate,
                              {logical_name: witness_raw})
 
-    parent_receipt_raw = parent_execution.artifact_bytes(
-        parent_receipt["receipt_id"])
-    fusion_family = DOMAIN.build_frozen_parent_family(
+    resolved_fusion_family = RECEIPT.SuppliedParents(
         "fusion-category-validity@v1", [{
             "subject_reference": parent_reference,
             "subject_bytes": parent_raw,
             "receipt": parent_receipt,
         }])
-    resolved_fusion_family = DOMAIN.resolve_frozen_parent_family(
-        fusion_family,
-        subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
-        receipt_bytes_by_id={
-            parent_receipt["receipt_id"]: parent_receipt_raw})
     # Both query forms retain their original bundle and exact parent join;
     # neither needs another proof or runtime observation for set accounting.
     legacy_partition = QUOTIENT.terminal_braiding_partition(
@@ -451,21 +443,12 @@ def main():
         causal_parent_reference = causal_parent.receipt["body"]["subject"]
         causal_parent_raw = causal_parent.execution.artifact_bytes(
             causal_parent_reference["artifact_id"])
-        causal_parent_receipt_raw = causal_parent.execution.artifact_bytes(
-            causal_parent.receipt["receipt_id"])
-        causal_family = DOMAIN.build_frozen_parent_family(
+        resolved_causal_family = RECEIPT.SuppliedParents(
             "fusion-category-validity@v1", [{
                 "subject_reference": causal_parent_reference,
                 "subject_bytes": causal_parent_raw,
                 "receipt": causal_parent.receipt,
             }])
-        resolved_causal_family = DOMAIN.resolve_frozen_parent_family(
-            causal_family,
-            subject_bytes_by_id={
-                causal_parent_reference["artifact_id"]: causal_parent_raw},
-            receipt_bytes_by_id={
-                causal_parent.receipt["receipt_id"]:
-                    causal_parent_receipt_raw})
         causal_partition = QUOTIENT.terminal_braiding_partition(
             resolved_causal_family, [], [causal_empty_execution])
         assert causal_partition["terminal_domains"][0]["terminal_kind"] == "empty_locus"

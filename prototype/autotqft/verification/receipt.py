@@ -162,6 +162,137 @@ class ReceiptEvidence:
             raise ReceiptRejected("artifact is outside this receipt evidence") from exc
 
 
+FAMILY_SCHEMA = "scientific-frozen-parent-family@v1-candidate"
+_FAMILY_AUTHORITY = "frozen_supplied_parent_receipts_no_set_verdict_no_identity_no_writer"
+
+
+def _family_id(body):
+    return "frozen-parent-family-sha256-" + hashlib.sha256(CI.canonical_bytes([
+        "autotqft-scientific-frozen-parent-family@v1", FAMILY_SCHEMA, body])).hexdigest()
+
+
+@functools.lru_cache(maxsize=1)
+def _family_validator():
+    path = _PROTOTYPE / "schemas/scientific_frozen_parent_family_v1_candidate.schema.json"
+    return jsonschema.Draft202012Validator(CI.loads_exact_json(path.read_text(encoding="utf-8")))
+
+
+def loads_supplied_parent_manifest(raw):
+    """Read the original finite-member declaration; it proves no set claim.
+
+    Persisted consumers must still resolve the members' actual positive proofs.
+    This reader does not recreate an in-process parent set from a locator graph.
+    """
+    document = CI.loads_canonical_document(raw, "supplied positive parents")
+    try:
+        _family_validator().validate(document)
+    except jsonschema.ValidationError as exc:
+        raise ReceiptRejected("supplied parent manifest violates its finite-member contract") from exc
+    body = document["body"]
+    members = body["members"]
+    if (document["manifest_id"] != _family_id(body) or
+            members != sorted(members, key=lambda row: (
+                row["subject"]["artifact_id"], row["parent_receipt_id"])) or
+            len({row["subject"]["artifact_id"] for row in members}) != len(members) or
+            len({row["parent_receipt_id"] for row in members}) != len(members)):
+        raise ReceiptRejected("supplied parent manifest changed its exact membership")
+    for row in members:
+        reference = row["parent_receipt"]
+        if (reference["artifact_id"] != row["parent_receipt_id"] or
+                reference["artifact_schema"] != SCHEMA or
+                reference["media_type"] != "application/json"):
+            raise ReceiptRejected("supplied parent reference differs from its receipt identity")
+    return document
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False)
+class SuppliedParents:
+    """Check exact supplied positive parents once, without build/resolve staging.
+
+    A positive closed-object receipt is a dependency, not proof that these
+    objects exhaust any solution domain. C7 and C8 consumers retain their own
+    mathematical checks. The manifest preserves the existing finite-member
+    evidence format; it is not a second execution or a category identity.
+    """
+
+    _manifest_raw: bytes
+    _members: Mapping[str, tuple[bytes, bytes]]
+    member_proposition_profile: str
+
+    def __init__(self, member_proposition_profile, members):
+        if not isinstance(members, (list, tuple)) or not members:
+            raise ReceiptRejected("supplied positive parents require a nonempty exact list")
+        rows, checked, subjects, receipt_ids = [], {}, set(), set()
+        for member in members:
+            if type(member) is not dict or set(member) != {
+                    "subject_reference", "subject_bytes", "receipt"}:
+                raise ReceiptRejected("invalid supplied positive parent")
+            subject, raw = member["subject_reference"], member["subject_bytes"]
+            REFERENCE.validate(subject)
+            if not isinstance(raw, bytes) or subject != REFERENCE.build(
+                    subject["artifact_id"], subject["artifact_schema"], raw,
+                    media_type=subject["media_type"]):
+                raise ReceiptRejected("supplied subject differs from its exact bytes")
+            receipt = member["receipt"]
+            validate_scoped(receipt)
+            body = receipt["body"]
+            if (body["verification_scope"] != "one_closed_presentation" or
+                    body["verifier_role"] not in {
+                        "primary_exact", "dependent_exact", "independent_exact_replay"} or
+                    body["outcome"] != "PROVED" or
+                    body["proposition_profile"] != member_proposition_profile or
+                    body["subject"] != subject):
+                raise ReceiptRejected("supplied member lacks its exact positive closed-object proof")
+            key, receipt_id = subject["artifact_id"], receipt["receipt_id"]
+            if key in checked or receipt_id in receipt_ids or raw in subjects:
+                raise ReceiptRejected("supplied parents repeat an identity, receipt or exact subject")
+            receipt_raw = CI.canonical_bytes(receipt)
+            checked[key] = (raw, receipt_raw)
+            receipt_ids.add(receipt_id)
+            subjects.add(raw)
+            rows.append(dict(subject=subject, parent_receipt_id=receipt_id,
+                parent_receipt=REFERENCE.build(receipt_id, SCHEMA, receipt_raw)))
+        rows.sort(key=lambda row: (row["subject"]["artifact_id"], row["parent_receipt_id"]))
+        body = {
+            "authority": _FAMILY_AUTHORITY,
+            "member_proposition_profile": member_proposition_profile,
+            "members": rows,
+            "member_set_semantics": "exactly_the_supplied_frozen_members_no_solution_domain_claim",
+            "receipt_selection_semantics": "one_proved_closed_object_receipt_per_member",
+            "scientific_verdict": "NONE",
+            "solution_family_exhaustion_authority": False,
+            "exact_equivalence_authority": False,
+            "global_quotient_authority": False,
+            "category_identity_authority": False,
+            "admission_authority": False,
+            "writer_authority": False,
+            "product_authority": False,
+        }
+        document = dict(schema=FAMILY_SCHEMA, canonicalizer=_CANONICALIZER,
+                        digest_algorithm=_DIGEST_ALGORITHM,
+                        manifest_id=_family_id(body), body=body)
+        object.__setattr__(self, "_manifest_raw", CI.canonical_bytes(document))
+        object.__setattr__(self, "_members", MappingProxyType(dict(sorted(checked.items()))))
+        object.__setattr__(self, "member_proposition_profile", member_proposition_profile)
+
+    @property
+    def member_ids(self):
+        return tuple(self._members)
+
+    def manifest_document(self):
+        return json.loads(self._manifest_raw)
+
+    def manifest_reference(self):
+        return REFERENCE.build(self.manifest_document()["manifest_id"],
+                               FAMILY_SCHEMA, self._manifest_raw)
+
+    def subject_bytes(self, artifact_id):
+        return self._members[artifact_id][0]
+
+    def parent_receipt(self, artifact_id):
+        return json.loads(self._members[artifact_id][1])
+
+
 @functools.lru_cache(maxsize=1)
 def _validator():
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))

@@ -7,7 +7,6 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 import solver_verifier_equivalence_executor as EQUIVALENCE
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 
 
@@ -44,7 +43,7 @@ def main():
     assert receipt_a["body"]["outcome"] == "PROVED"
     assert receipt_b["body"]["outcome"] == "PROVED"
 
-    family = DOMAIN.build_frozen_parent_family(
+    resolved = RECEIPT.SuppliedParents(
         "braided-fusion-category-validity@v1", [
             {
                 "subject_reference": subject_b,
@@ -57,18 +56,6 @@ def main():
                 "receipt": receipt_a,
             },
         ])
-    resolved = DOMAIN.resolve_frozen_parent_family(
-        family,
-        subject_bytes_by_id={
-            subject_a["artifact_id"]: raw_a,
-            subject_b["artifact_id"]: raw_b,
-        },
-        receipt_bytes_by_id={
-            receipt_a["receipt_id"]:
-                object_a.artifact_bytes(receipt_a["receipt_id"]),
-            receipt_b["receipt_id"]:
-                object_b.artifact_bytes(receipt_b["receipt_id"]),
-        })
     pair_execution = EQUIVALENCE.execute_exact_presentation_pair(
         resolved, subject_b["artifact_id"], subject_a["artifact_id"],
         "braided_fusion_category")

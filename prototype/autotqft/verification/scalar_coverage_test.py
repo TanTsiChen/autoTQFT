@@ -9,7 +9,6 @@ import tempfile
 from unittest.mock import patch
 
 from solver_verifier_contract_test import changed_kernel_evidence, _remint as remint_document
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import contract as COMPLETION
 from autotqft.evidence import exact_json as CI, reference as REFERENCE, files as FILES
 from autotqft.identity import scalar_quotient as QUOTIENT
@@ -35,11 +34,8 @@ def _remint(coverage, candidate, **changes):
 
 
 def _family(profile, reference, raw, receipt):
-    manifest = DOMAIN.build_frozen_parent_family(profile, [{
+    return RECEIPT.SuppliedParents(profile, [{
         "subject_reference": reference, "subject_bytes": raw, "receipt": receipt}])
-    return DOMAIN.resolve_frozen_parent_family(manifest,
-        subject_bytes_by_id={reference["artifact_id"]: raw},
-        receipt_bytes_by_id={receipt["receipt_id"]: CI.canonical_bytes(receipt)})
 
 
 def _inputs(request, coverage, candidate, subjects, receipts, raw_by_id,

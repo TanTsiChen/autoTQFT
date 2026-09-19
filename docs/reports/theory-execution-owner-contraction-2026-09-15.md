@@ -6072,3 +6072,63 @@ C7 owner, both dual-replay drivers and both independent F/R mathematical
 modules are byte-identical to `6dd8168b`. This supports reusing those original
 inputs and expectations; it is not a new full-cost measurement or permission
 to skip qualification of changed scientific consumers.
+
+## Complete coordinates directly into independent C6/C7 — 2026-09-19
+
+Implementation `157bfb4d` removes the physical/logical/validity envelope
+protocol from the complete coordinate consumer. `verification.coordinates`
+owns decoding and full N/F/R domains; `verification.independent_based_ring`
+and `identity.independent_scalar` own the existing independent mathematics.
+The shared complete-category contract moves to `evidence.category_contract`,
+with all 23 imports and current source references migrated. No forwarding
+module or parallel validator remains. Moving these active owners into the
+scientific structure is not counted as contraction or a broader qualification.
+
+The independent N executable AST and all 36 shared-contract definitions are
+identical. Twenty coordinate-mathematics definitions and 17 C7 definitions
+are unchanged; five C7 changes only replace coordinate intake/wire. Both
+ordinary/independent F/R drivers, both independent mathematical modules and
+the independent C7 native driver are byte-identical. Complete dense/compact
+accounting, explicit duals and unit contradictions, arbitrary labels and large
+integers, all scalar minimizers, saturated character lattices, and genuine
+multiplicity/non-diagonal matrix controls remain. The N predicates are retained:
+the native F driver alone does not establish the declared dual map. The R
+driver already checks its complete F parent, so separately repeating F is
+removed, with a new corrupted-F control proving both R kernels still reject it.
+
+All **124 full decodings** (98 F /26 R) and two original refusals agree after
+peeling only the retired identity envelopes. The **1,887,359-byte** comparison
+retains every coordinate and metadata field. **3,203** current boundary and
+semantic negatives pass in **14.84 s**, RSS **114,786,304 bytes**, zero swaps;
+the removed assertions concern only the retired hash/proposition graph.
+Full rank-two N and coordinate-universe controls, 212 contract refusals and
+46 quotient negatives also pass.
+
+Frozen `24c7109a` and `157bfb4d` run both entire independent-C7 and matrix
+coordinate suites with the same environment and thread policy. All **nine C7
+returns** (six real cases and three observation-failure controls) and the full
+input/output/return-code records of **25 distinct old native cases** agree.
+The candidate has one extra distinct case: its corrupted F parent is
+DISPROVED by both R kernels. Duplicate calls decrease from **51 to 36**, including
+that additional negative. The full captured records are **315,983 /273,675
+bytes**. Complete-path time is **714.83 /520.12 s** (about 27% lower), peak RSS
+**1,735,475,200 /1,759,150,080 bytes**, zero swaps. This measured verification
+reuse is not a mathematical-algorithm speedup or a requirement to execute
+independent qualification for every ordinary category. Full **G0/G1 passes in
+316.03 s**, RSS **2,795,077,632 bytes**, zero swaps, on the same frozen candidate.
+
+Both clean expanded sources are removed after terminal/process/open-file
+checks, recovering approximately **217 MiB**; their producing revisions remain
+reachable in Git. The actual tmux worker and its sole watcher are closed.
+`WORK/theory-coordinate-consumer.bQ42Lc7r` retains **3.5 MiB** of complete
+comparisons, scripts, logs and the synthetic next-issue reproduction. Shared
+environments, original corpus inputs and completed DBs are unchanged.
+
+Self-review: net **443 executable lines /zero files** removed; the qualified
+census is **526 /237,447** (181 live /73,548; 344 claim-scoped /163,782;
+one historical /117), still far above 300 /120,000. Actual receiving owner
+`cd240642` remains unchanged in source, with its own uncommitted coordination
+updates; the five theory receiving records remain pending. Next address the
+reproduced P1-A wrong-subject-negative feedback classification and original
+negative evidence, then review a whole source-native reference consumer.
+No new model allocation, closed-R4 restart or whole-goal completion follows.

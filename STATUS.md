@@ -36,22 +36,29 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **526 executable files /237,890 lines**:
-174 live-core /70,001, 351 claim-scoped /167,772 and one historical /117.
-The pair-scope cut at `fc805205` binds C7 only to its two exact positive parents;
-adding an unrelated supplied member changes neither the pair nor its evidence.
-Selected partitions and global quotients still check their complete finite
-member denominators. Six complete scalar/matrix executions preserve all
-scientific fields and witnesses; the three-parent partition preserves both
-classes and terminal pair proofs, with 30 semantic negatives. Extended native
-controls pass, and G0/G1 passes in **329.59 s**, with zero swaps. Both temporary
-source expansions and the computation/watcher are closed; Git sources and
-1.4 MiB of complete comparisons, drivers and logs remain. The cut removes **23 executable lines,
-zero files**, not a material whole-repository size result or mathematical
-speedup. Earlier supplied-parent intake is qualified at `d09c14c8`, with two
-files /432 net lines removed and full G0/G1 passing in 318.57 s. Detailed costs,
-adverse controls and producing-revision reading remain in the
+Qualified source `157bfb4d` has **526 executable files /237,447 lines**:
+181 live-core /73,548, 344 claim-scoped /163,782 and one historical /117.
+Independent C6/C7 now consumes complete coordinates directly, without the
+physical/logical/validity envelope protocol. All 124 complete F/R decodings,
+two original refusals, nine full C7 returns and all 25 distinct native
+input/output cases agree; the additional wrong-F parent control is rejected
+by both R kernels. Complete domains, explicit dual/unit checks and native
+independent mathematics remain. Matched full controls take **714.83 /520.12 s**,
+with native calls reduced from 51 to 36, including the new negative control.
+This is removal of duplicate verification, not faster algebra or an ordinary
+duplicate-verification requirement. Full G0/G1 passes in **316.03 s**, zero
+swaps. The cut removes **443 executable lines /zero files**; moving active
+mathematical owners and the shared contract is not counted as contraction.
+Both expanded checkouts and the sole watcher are closed; Git sources and
+3.5 MiB of complete comparisons, drivers and logs remain. Earlier pair-scope
+and supplied-parent cuts retain their full qualification in the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+A P1-A synthetic control reproduces a separate feedback defect: an exact
+negative receipt for another subject is refused, but its exception prose is
+misclassified as the current candidate's mathematical counterexample. No
+actual category acceptance or historical-run misclassification is established.
+The next repair binds feedback to the original matching verifier result and
+retains negative execution evidence without another diagnostic verification.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete

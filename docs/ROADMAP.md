@@ -115,13 +115,11 @@ The active sequence is:
    The pair-scope cut at `fc805205` separates the two exact positive C7 premises
    from the selected/global consumer's full member denominator. Complete
    pair/persisted/selected scientific comparisons, native controls and G0/G1
-   qualification close this unit. Next contract the
-   whole independent C6/C7 coordinate consumer's duplicated transport,
-   separately from its essential complete coordinates, label-safe mapping,
-   explicit-unit contradiction checks, strict-unit formulas, dense/multiplicity
-   domains and independent mathematics.
-   Direct-input cuts require full-domain and full-cost evidence, not deletion
-   of those checks.
+   qualification close this unit. The independent C6/C7 coordinate cut at
+   `157bfb4d` also closes with full-domain/full-cost comparison and G0/G1.
+   Its direct inputs retain complete coordinates, label-safe mapping, explicit
+   dual/unit checks, strict-unit formulas, dense/multiplicity domains and
+   independent mathematics. Do not reopen its retired envelope protocol.
    Source-native reference consumers remain a separate later candidate. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
@@ -139,6 +137,14 @@ The active sequence is:
    summary failures, and the omission of non-completed runs from allocation,
    are corrected; do not repeat them as experiments or reopen qualified
    constructor and indicator-receiving questions.
+   **Next fix negative-result feedback before another contraction.** Only a
+   qualified verifier result bound to the current subject/profile may become
+   a mathematical counterexample. Wrong bindings, malformed evidence and
+   operational nonresults cannot obtain that authority from exception prose.
+   Retain the actual original negative execution and read its first failure,
+   rather than recomputing it for feedback. Qualify the complete positive,
+   negative, wrong-binding, failure and original-read consumers; no model
+   allocation is needed for this repair.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

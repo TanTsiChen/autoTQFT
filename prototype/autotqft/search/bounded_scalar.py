@@ -32,7 +32,7 @@ from autotqft.backends import exact_runtime as RUNTIME
 import category_l0_release as L0_CANON
 import db_schema as DBS
 from autotqft.search import scalar_attempt as ATTEMPT
-import solver_verifier_causal_survivor_identity as SURVIVOR
+from autotqft.identity import complete_scalar as IDENTITY
 
 REPO = os.fspath(Path(__file__).resolve().parents[3])
 _HERE = os.path.join(REPO, "prototype")
@@ -638,7 +638,7 @@ class BoundedCohort:
         with current producing source is performed by this recorded reader.
         """
         presentations = {}
-        def checked_rows(summary, role, ordinal, inputs):
+        def checked_rows(summary, role, ordinal, inputs, parent_binding=None):
             if not full_archive_reopen:
                 return ATTEMPT.validate_verification_summary(summary, role)
             state, raws = ATTEMPT.reopen_recorded_verifications(
@@ -655,6 +655,8 @@ class BoundedCohort:
                     body["operational_controls"] != COMPLETION.default_operational_controls() or
                     body["input_artifacts"] != inputs):
                 raise ValueError("reopened attempt changed its complete cohort request")
+            if parent_binding is not None and record["body"]["parent"]["binding"] != parent_binding:
+                raise ValueError("R return substituted another original F attempt")
             # The archive owner checked the entire summary in this read.
             return summary["verification_rows"]
 
@@ -687,7 +689,12 @@ class BoundedCohort:
                 child_rows = checked_rows(row["attempt"], "braiding", ordinal, [
                     parent["proposal_reference"], REFERENCE.build(
                         parent_receipt["receipt_id"], RECEIPT.SCHEMA,
-                        _canonical_bytes(parent_receipt))])
+                        _canonical_bytes(parent_receipt))], parent_binding={
+                            "parent_attempt_id": run["fusion_attempt"]["attempt_id"],
+                            "parent_attempt_record": run["fusion_attempt"]["attempt_record_reference"],
+                            "parent_proposal_bundle": run["fusion_attempt"]["proposal_bundle"],
+                            "parent_presentation": parent["proposal_reference"],
+                            "positive_parent_receipt": RECEIPT.document_reference(parent_receipt)})
                 if (parent_receipt["body"]["outcome"] != "PROVED" or
                         row["parent_proposal_reference"] != parent["proposal_reference"] or
                         row["parent_receipt_id"] != parent_receipt["receipt_id"] or
@@ -699,97 +706,55 @@ class BoundedCohort:
         except (KeyError, TypeError, ValueError) as exc:
             raise BoundedCohortRejected("ring F/R summaries or archive joins are invalid") from exc
 
-    def _validate_identity_document(self, document, fusion_raw, braided_raw):
-        """Replay the complete Python exact identity validator, but not Julia SP2."""
-        try:
-            return SURVIVOR.validate_recorded_identity(document, fusion_raw, braided_raw)
-        except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
-            raise BoundedCohortUnavailable(
-                "stored survivor identity implementation is unavailable") from exc
-        except SURVIVOR.CausalSurvivorIdentityDisagreement as exc:
-            raise BoundedCohortDisagreement(
-                "stored survivor identity components disagree") from exc
-        except (
-                SURVIVOR.CausalSurvivorIdentityRejected,
-                KeyError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(
-                "stored survivor identity evidence is invalid") from exc
-
-    def _identity_archive_join(self, document, locator, cohort, ring_runs):
+    def _identity_archive_join(self, identity, locator, ring_runs):
         run = ring_runs[locator["cohort_ordinal"] - 1]
         fusion_summary = run["fusion_attempt"]
         parent_row = fusion_summary["verification_rows"][
             locator["parent_verification_ordinal"] - 1]
-        braiding_row = run["braiding_attempts"][
-            locator["braiding_attempt_ordinal"] - 1]
-        braided_summary = braiding_row["attempt"]
+        braided_summary = run["braiding_attempts"][
+            locator["braiding_attempt_ordinal"] - 1]["attempt"]
         child_row = braided_summary["verification_rows"][
             locator["child_verification_ordinal"] - 1]
-        identity_body = document["body"]
-        if (
+        if (type(identity) is not dict or set(identity) != {
+                "fusion_archive_binding", "braided_archive_binding", "kernel"} or
                 run["ring_id"] != locator["ring_id"] or
-                parent_row["receipt"]["receipt_id"] !=
-                    locator["parent_receipt_id"] or
-                child_row["receipt"]["receipt_id"] !=
-                    locator["child_receipt_id"] or
-                identity_body["fusion_archive_binding"] !=
-                    _expected_archive_binding(
-                        fusion_summary, parent_row) or
-                identity_body["braided_archive_binding"] !=
-                    _expected_archive_binding(
-                        braided_summary, child_row) or
-                identity_body["equivalence_ruleset"] !=
-                    "equivalence@v1-joint-fr-gauge@2"):
-            raise BoundedCohortRejected(
-                "survivor identity crossed its frozen archive occurrence")
+                parent_row["receipt"]["receipt_id"] != locator["parent_receipt_id"] or
+                child_row["receipt"]["receipt_id"] != locator["child_receipt_id"] or
+                identity["fusion_archive_binding"] != _expected_archive_binding(fusion_summary, parent_row) or
+                identity["braided_archive_binding"] != _expected_archive_binding(braided_summary, child_row)):
+            raise BoundedCohortRejected("identity crossed its frozen archive occurrence")
 
-    def _identity_phase(
-            self, frozen_validity, live_survivors, *, environment):
-        """Evaluate all frozen occurrences in one atomic exact SP2 batch."""
-        try:
-            locators = frozen_validity["body"]["survivor_locators"]
-        except (KeyError, TypeError) as exc:
-            raise BoundedCohortRejected(
-                "frozen survivor locators are malformed") from exc
+    def _identity_phase(self, frozen_validity, live_survivors, *, environment):
+        """One exact kernel per positive occurrence, without a second N/F/R copy."""
+        locators = frozen_validity["body"]["survivor_locators"]
         if [row[0] for row in live_survivors] != locators:
-            raise BoundedCohortRejected(
-                "live survivor capabilities differ from the frozen occurrences")
+            raise BoundedCohortRejected("live survivors differ from the frozen occurrences")
         occurrence_ids = identity_occurrence_ids(
             locators, occurrence_id_prefix=f"bounded-rank{self.rank}-survivor-")
-        occurrences = [
-            {
-                "occurrence_id": occurrence_id,
-                "fusion_verification": fusion,
-                "braided_verification": braided,
-            }
-            for occurrence_id, (_locator, fusion, braided) in zip(
-                occurrence_ids, live_survivors)
-        ]
+        occurrences = [{"occurrence_id": name, "fusion_verification": fusion,
+                        "braided_verification": braided}
+                       for name, (_locator, fusion, braided) in zip(occurrence_ids, live_survivors)]
         try:
-            rows = SURVIVOR.resolve_braided_survivor_identity_batch(occurrences, environment=environment)
-        except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
-            raise BoundedCohortUnavailable(
-                "SP2 identity batch runtime is unavailable") from exc
-        except (
-                SURVIVOR.CausalSurvivorIdentityDisagreement,
-                CI.IdentityCollisionError) as exc:
-            raise BoundedCohortDisagreement(
-                "exact SP2 batch components disagree") from exc
-        except SURVIVOR.CausalSurvivorIdentityRejected as exc:
-            raise BoundedCohortRejected(
-                "survivors cannot enter the SP2 batch") from exc
-
-        if (type(rows) is not list or len(rows) != len(occurrence_ids) or
-                any(type(row) is not dict or set(row) != {"occurrence_id", "result"}
-                    or row["occurrence_id"] != occurrence_id
-                    for row, occurrence_id in zip(rows, occurrence_ids))):
-            raise BoundedCohortRejected("SP2 batch lost complete occurrence order or multiplicity")
-        identities = [row["result"] for row in rows]
-
-        for locator, identity in zip(locators, identities):
-            self._identity_archive_join(
-                identity, locator, frozen_validity["body"]["cohort"],
-                frozen_validity["body"]["ring_runs"])
+            prepared = ATTEMPT.reopen_braided_occurrences(occurrences)
+            kernels = IDENTITY.compute_complete_scalar_braided_identity_batch(
+                [row["braided_raw"] for row in prepared], environment,
+                progress=lambda i, phase, state: _identity_progress(
+                    occurrence_ids[i], i + 1, len(prepared), phase, state))
+        except (OSError, IDENTITY.CompleteScalarIdentityUnavailable) as exc:
+            raise BoundedCohortUnavailable("complete identity inputs or runtime are unavailable") from exc
+        except IDENTITY.CompleteScalarIdentityDisagreement as exc:
+            raise BoundedCohortDisagreement("exact identity components disagree") from exc
+        except (TypeError, ValueError) as exc:
+            raise BoundedCohortRejected("survivors cannot enter the exact identity batch") from exc
+        if (type(kernels) is not list or len(kernels) != len(occurrence_ids) or
+                [row["occurrence_id"] for row in prepared] != occurrence_ids):
+            raise BoundedCohortRejected("identity batch lost complete occurrence order or multiplicity")
+        identities = []
+        for locator, row, kernel in zip(locators, prepared, kernels):
+            identity = {"fusion_archive_binding": row["fusion_archive_binding"],
+                        "braided_archive_binding": row["braided_archive_binding"], "kernel": kernel}
+            self._identity_archive_join(identity, locator, frozen_validity["body"]["ring_runs"])
+            identities.append(identity)
         return identities
 
     def _close_sessions(self, verifier, proposer):
@@ -869,13 +834,14 @@ class BoundedCohort:
                              raws[child["proposal_reference"]["artifact_id"]]))
         return rows
 
-    def _result_document(self, plan, completes, locators, identities):
+    def _result_document(self, plan, completes, locators, identities, implementation):
         if len(locators) != len(identities):
             raise BoundedCohortRejected("identity batch changed the complete survivor denominator")
         return {
             "schema": RESULT_SCHEMA,
             "plan": _reference(plan),
             "ring_completions": [_reference(row) for row in completes],
+            "identity_implementation": implementation,
             "identity_occurrences": [{"survivor_locator": locator,
                 "survivor_identity_result": identity} for locator, identity in zip(locators, identities)],
             "verification_invocations": verification_invocation_profile([r["run"] for r in completes]),
@@ -906,13 +872,23 @@ class BoundedCohort:
             survivors.extend(self._recorded_survivors(
                 ring, complete, children, raws, len(survivors) + 1))
         identities = [row["survivor_identity_result"] for row in document["identity_occurrences"]]
-        expected = self._result_document(plan, completes, [r[0] for r in survivors], identities)
+        implementation = document["identity_implementation"]
+        if identities:
+            _validate_identity_implementation(implementation)
+        elif implementation is not None:
+            raise BoundedCohortRejected("empty identity result acquired a producing implementation")
+        expected = self._result_document(plan, completes, [r[0] for r in survivors], identities, implementation)
         if (_canonical_bytes(document) != _canonical_bytes(expected) or
                 _read_document(root / RESULT_FILE) != document):
             raise BoundedCohortRejected("completed result changed full accounting or authority")
-        for (locator, fusion_raw, braided_raw), identity in zip(survivors, identities):
-            self._identity_archive_join(identity, locator, plan["cohort"], [r["run"] for r in completes])
-            self._validate_identity_document(identity, fusion_raw, braided_raw)
+        for (locator, _fusion_raw, braided_raw), identity in zip(survivors, identities):
+            self._identity_archive_join(identity, locator, [r["run"] for r in completes])
+            # Original archive joins bind the complete input; this structural
+            # SP2/lattice read does not independently reevaluate invariants.
+            try:
+                IDENTITY.validate_complete_scalar_braided_identity_kernel(braided_raw, identity["kernel"])
+            except (KeyError, TypeError, ValueError, IDENTITY.CompleteScalarIdentityDisagreement) as exc:
+                raise BoundedCohortRejected("stored complete identity kernel is invalid") from exc
         return document
 
     def run(self, *, output_dir, prior_dir=None, repo=REPO, environment=None):
@@ -976,9 +952,61 @@ class BoundedCohort:
         frozen = {"body": {"cohort": plan["cohort"], "ring_runs": [r["run"] for r in completes],
                            "survivor_locators": [r[0] for r in live]}}
         identities = self._identity_phase(frozen, live, environment=clean)
-        result = self._result_document(plan, completes, [r[0] for r in live], identities)
+        result = self._result_document(plan, completes, [r[0] for r in live], identities,
+                                       _identity_implementation() if identities else None)
         _publish_document(output / RESULT_FILE, result)
         return result
+
+
+def _identity_implementation():
+    """Record selected producing components once, not as a current-reader lock."""
+    relatives = (_MODULE_RELATIVE, "prototype/autotqft/search/scalar_attempt.py",
+        "prototype/autotqft/identity/complete_scalar.py", "prototype/autotqft/identity/lattice.py",
+        "prototype/autotqft/identity/spine.py", "prototype/autotqft/backends/exact_algebraic.py",
+        "prototype/autotqft/evidence/exact_json.py", "prototype/autotqft/verification/scalar_spec.py",
+        "prototype/autotqft/verification/environment.py", "prototype/jl/scalar_identity_driver.jl",
+        "prototype/jl/src/ScalarIdentity.jl", "prototype/jl/src/SpecIO.jl",
+        "prototype/jl/src/CanonicalGaugeLattice.jl")
+    rows = []
+    for relative in relatives:
+        raw = Path(REPO, relative).read_bytes()
+        rows.append({"file": relative, "byte_length": len(raw), "sha256": _sha256(raw)})
+    return {"profile": "complete-scalar-sp2", "files": rows,
+            "complete_transitive_component_closure_claimed": False}
+
+
+def _validate_identity_implementation(binding):
+    # Shape-check original provenance only. No current files are opened.
+    if (type(binding) is not dict or set(binding) != {
+            "profile", "files", "complete_transitive_component_closure_claimed"} or
+            binding["profile"] != "complete-scalar-sp2" or
+            binding["complete_transitive_component_closure_claimed"] is not False or
+            type(binding["files"]) is not list or not binding["files"]):
+        raise BoundedCohortRejected("recorded identity implementation is malformed")
+    seen = set()
+    for row in binding["files"]:
+        if (type(row) is not dict or set(row) != {"file", "byte_length", "sha256"} or
+                type(row["file"]) is not str or row["file"] in seen or "\\" in row["file"] or
+                any(part in ("", ".", "..") for part in row["file"].split("/")) or
+                type(row["byte_length"]) is not int or row["byte_length"] < 0 or
+                type(row["sha256"]) is not str or len(row["sha256"]) != 64 or
+                any(char not in "0123456789abcdef" for char in row["sha256"])):
+            raise BoundedCohortRejected("recorded identity component is malformed")
+        seen.add(row["file"])
+
+
+def _identity_progress(occurrence_id, ordinal, total, phase, state):
+    try:
+        event = dict(schema="scientific-operational-progress-event@v1-candidate",
+            lane="sp2_identity_batch", context="COMPLETE_KERNEL",
+            phase=phase, state=state, unit_kind="SP2_OCCURRENCE",
+            unit_id=occurrence_id, unit_ordinal=ordinal, unit_count=total,
+            scientific_authority=False, execution_authority=False,
+            resume_authority=False, standalone_authority=False)
+        sys.stderr.write("AUTOTQFT_PROGRESS " + CI.canonical_json(event) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        pass
 
 
 def _reference(document):

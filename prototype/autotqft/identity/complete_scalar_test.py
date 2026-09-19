@@ -1,4 +1,4 @@
-"""Complete F-only scientific controls for the shared scalar identity owner."""
+"""Complete scalar identity, mathematical backends and ordered batch controls."""
 
 import copy
 from fractions import Fraction
@@ -21,10 +21,10 @@ from autotqft.identity import spine as SPINE
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 
 
-def rejects(action):
+def rejects(action, expected=(ValueError, RuntimeError)):
     try:
         action()
-    except (ValueError, RuntimeError):
+    except expected:
         return
     raise AssertionError("invalid complete F-only identity accepted")
 
@@ -193,6 +193,7 @@ def main():
     check_twentyfourth_backend()
     check_ninth_field_backend()
     check_original_gauge_consumers()
+    check_braided_batch_transport()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
 
@@ -615,6 +616,121 @@ def _check_complete_kernel_projection(spec_raw, kernel):
             changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
             _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
                 spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
+
+
+def check_braided_batch_transport():
+    from autotqft.completion import quantum_group as A1
+    import types
+    root = Path(__file__).resolve().parents[3] / "symmetry/a1_s1_category_crosspath_level_1_release_v1/evidence/category/R2_001"
+    raws = [(root/name).read_bytes() for name in ("solved_R2_001_1_R1.json", "solved_R2_001_1_R2.json")]
+    for i, raw in enumerate(raws):
+        reference = REFERENCE.build("identity-batch-%d"%i, "spec@v3", raw)
+        assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
+    selected = [raws[0], raws[1], raws[0]]
+    with patch.object(IDENTITY, "_python_kernel", wraps=IDENTITY._python_kernel) as kernels, \
+         patch.object(IDENTITY, "validate_braided_kernel", wraps=IDENTITY.validate_braided_kernel) as validations, \
+         patch("subprocess.Popen", side_effect=AssertionError("selected batch invoked native")):
+        actual = IDENTITY.compute_complete_scalar_braided_identity_batch(selected)
+    assert kernels.call_count == validations.call_count == 3
+    assert actual[0] == actual[2] and actual[0] != actual[1]
+    events = []
+    native_run = IDENTITY._run_native
+    requests = []
+    def observed_native(arguments, environment, *, budget):
+        requests.append(CI.loads_exact_json(Path(arguments[1]).read_text()))
+        return native_run(arguments, environment, budget=budget)
+    with patch.object(IDENTITY, "_python_kernel", return_value=None), \
+         patch.object(IDENTITY, "_run_native", side_effect=observed_native):
+        native = IDENTITY.compute_complete_scalar_braided_identity_batch(
+            selected, progress=lambda i, phase, state: events.append((i, phase, state)))
+    assert native == actual and len(requests) == 1
+    assert len(requests[0]["n_groups"]) == 1
+    assert len(requests[0]["n_groups"][0]["items"]) == 3
+    assert [event for event in events if event[1] == "IDENTITY_KERNEL"] == [
+        (i, "IDENTITY_KERNEL", state) for state in ("STARTED", "RETURNED") for i in range(3)]
+    assert all((i, "BRAIDED_SPINE_IDENTITY", "RETURNED") in events for i in range(3))
+
+    # The same unlabelled ring with changed source coordinates is a separate
+    # native group. Row ordering/explicit zero rows alone do not change N.
+    spec = CI.loads_exact_json(raws[0].decode())
+    reordered = dict(spec, N=list(reversed(spec["N"])))
+    assert IDENTITY._labelled_n(spec) == IDENTITY._labelled_n(reordered)
+    names = {label:"renamed-"+label for label in spec["labels"]}
+    renamed = dict(spec, labels=[names[x] for x in reversed(spec["labels"])],
+                   unit=names[spec["unit"]], N=[[names[a],names[b],names[c],n] for a,b,c,n in spec["N"]])
+    for level in ("F", "R"):
+        renamed[level] = {"|".join(names[x] for x in key.split("|")):value for key,value in spec[level].items()}
+    assert IDENTITY._labelled_n(spec) != IDENTITY._labelled_n(renamed)
+    requests.clear()
+    with patch.object(IDENTITY, "_python_kernel", return_value=None), \
+         patch.object(IDENTITY, "_run_native", side_effect=observed_native):
+        relabelled = IDENTITY.compute_complete_scalar_braided_identity_batch([raws[0], CI.canonical_bytes(renamed)])
+    assert relabelled == [actual[0], actual[0]]
+    assert len(requests) == 1 and len(requests[0]["n_groups"]) == 2
+
+    # A genuine unselected coefficient field shares one process; selected
+    # inputs keep their Python route, and every repeated occurrence is returned.
+    outside = CI.canonical_bytes(A1.generate_primary(3)["spec"])
+    reference = REFERENCE.build("identity-batch-a1-level-three", "spec@v3", outside)
+    assert OBJECT.execute_closed_presentation(reference, outside, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
+    assert IDENTITY._python_kernel(CI.loads_exact_json(outside.decode())) is None
+    expected = IDENTITY.compute_complete_scalar_braided_identity_kernel(outside)
+    requests.clear()
+    with patch.object(IDENTITY, "_run_native", side_effect=observed_native):
+        mixed = IDENTITY.compute_complete_scalar_braided_identity_batch([raws[0], outside, outside, raws[1]])
+    assert mixed == [actual[0], expected, expected, actual[1]]
+    assert len(requests) == 1 and requests[0]["occurrence_ids"] == ["1", "2"]
+    assert len(requests[0]["n_groups"]) == 1
+
+    # Empty and malformed complete inputs never launch. Missing F rows cannot
+    # pass through as a shorter system.
+    with patch("subprocess.Popen", side_effect=AssertionError("empty/malformed batch launched")):
+        assert IDENTITY.compute_complete_scalar_braided_identity_batch([]) == []
+        for bad in ((), ["text"], [b"{}"], [raws[0], b"{}"]):
+            rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(bad))
+        incomplete = copy.deepcopy(spec)
+        incomplete["F"].pop(next(iter(incomplete["F"])))
+        rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch([CI.canonical_bytes(incomplete)]))
+
+    envelope = dict(schema="causal-survivor-scalar-identity-batch-kernel@v1-candidate",
+        occurrence_ids=["0","1","2"], occurrence_count=3, result_count=3,
+        results=[dict(occurrence_id=str(i), kernel=kernel) for i,kernel in enumerate(actual)],
+        diagnostics=dict(n_domain_count=1, orbit_context_construction_count=1,
+            braided_identity_evaluation_count=3, one_process_for_complete_batch=True,
+            n_context_reused_within_group=True, local_category_algebra_recomputed=False,
+            pairwise_comparison_computed=False, catalogue_loaded=False))
+    with patch.object(IDENTITY, "_python_kernel", return_value=None):
+        for change in ("order", "omitted", "diagnostics", "bool-count", "late-kernel", "foreign-schema"):
+            damaged = copy.deepcopy(envelope)
+            if change == "order": damaged["results"].reverse()
+            elif change == "omitted": damaged["results"].pop()
+            elif change == "diagnostics": damaged["diagnostics"]["braided_identity_evaluation_count"] = 2
+            elif change == "bool-count": damaged["diagnostics"]["n_domain_count"] = True
+            elif change == "foreign-schema": damaged["results"][-1]["kernel"]["schema"] = "foreign-kernel"
+            else: damaged["results"][-1]["kernel"]["joint_character_lattice_rank"] += 1
+            with patch.object(IDENTITY, "_run_native", return_value=damaged):
+                rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
+                        (IDENTITY.CompleteScalarIdentityDisagreement,))
+        with patch("subprocess.run", return_value=types.SimpleNamespace(
+                returncode=7, stdout=CI.canonical_json(envelope), stderr=None)):
+            rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
+                    (IDENTITY.CompleteScalarIdentityUnavailable,))
+        with patch("subprocess.run", return_value=types.SimpleNamespace(returncode=0, stdout="not json")):
+            rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
+                    (IDENTITY.CompleteScalarIdentityDisagreement,))
+    for value in ("0", "-1", "NaN", "inf", "bad"):
+        with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS":value}), \
+             patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("bad budget computed")), \
+             patch("subprocess.Popen", side_effect=AssertionError("bad budget launched")):
+            rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
+                    (IDENTITY.CompleteScalarIdentityUnavailable,))
+    with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS":"0.01"}), \
+         patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline computed in-process")), \
+         patch("subprocess.run", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
+        rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
+                (IDENTITY.CompleteScalarIdentityUnavailable,))
+        assert launches.call_count == 1 and launches.call_args.kwargs["timeout"] == .01
+    print("COMPLETE_BATCH_TRANSPORT_PASS selected=3 native=3 mixed=4 relabelled=2 no_dedup=true", flush=True)
 
 
 if __name__ == "__main__":

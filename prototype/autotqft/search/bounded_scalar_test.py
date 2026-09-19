@@ -4,7 +4,9 @@ Synthetic orchestration cases are not category validity evidence. Native
 complete low-rank before/after and interrupted recovery are separately run.
 """
 from __future__ import annotations
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stderr
+from dataclasses import replace
+import io
 import copy
 import hashlib
 import inspect
@@ -313,6 +315,15 @@ class _SyntheticExecution:
             "request": {"body": {"input_artifacts": inputs,
                 "source_mode": "source_blind_discovery",
                 "operational_controls": CORE.COMPLETION.default_operational_controls()}}}}
+        if attempt.role == "braiding":
+            parent = next(a for a in self.attempts.values()
+                          if a.role == "fusion" and inputs[0]["artifact_id"] in a.proposal_ids)
+            parent_summary = _summary(parent, parent.verifications, "fusion")[1]
+            record["body"]["parent"] = {"binding": {
+                "parent_attempt_id": parent_summary["attempt_id"],
+                "parent_attempt_record": parent_summary["attempt_record_reference"],
+                "parent_proposal_bundle": parent_summary["proposal_bundle"],
+                "parent_presentation": inputs[0], "positive_parent_receipt": inputs[1]}}
         path = Path(keywords["base_directory"], "attempt-" + CORE._sha256(attempt.attempt_id.encode()))
         path.mkdir(parents=True)
         CORE.EVIDENCE_FILES.write_bytes_new(path / "fixture.json",
@@ -356,7 +367,7 @@ class _SyntheticExecution:
         self.reopen(summary, base, attempt.role)
         return _Attempt(attempt_id, attempt.role, attempt.verifications, _Verifier.instances[-1])
 
-    def identity_batch(self, occurrences, **_keywords):
+    def identity_inputs(self, occurrences):
         self.identities.append(occurrences)
         rows = []
         for row in occurrences:
@@ -367,10 +378,8 @@ class _SyntheticExecution:
                 summary = _summary(attempt, attempt.verifications, attempt.role)[1]
                 selected = summary["verification_rows"][attempt.verifications.index(verification)]
                 body[key + "_archive_binding"] = CORE._expected_archive_binding(summary, selected)
-            body.update(equivalence_ruleset="equivalence@v1-joint-fr-gauge@2",
-                        semantic_subject={"synthetic": row["occurrence_id"]})
-            rows.append({"occurrence_id": row["occurrence_id"],
-                         "result": {"schema": "synthetic-identity@v1", "body": body}})
+            rows.append(dict(body, occurrence_id=row["occurrence_id"],
+                             braided_raw=row["occurrence_id"].encode()))
         return rows
 
     def __enter__(self):
@@ -385,8 +394,10 @@ class _SyntheticExecution:
             (CORE.ATTEMPT, "summarize_verified_attempt", _summary),
             (CORE.ATTEMPT, "reopen_recorded_verifications", self.reopen),
             (CORE.ATTEMPT, "load_completed_attempt", self.load),
-            (CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", self.identity_batch),
-            (CORE.SURVIVOR, "validate_recorded_identity", lambda doc, *_: doc),
+            (CORE.ATTEMPT, "reopen_braided_occurrences", self.identity_inputs),
+            (CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+                lambda raws, *_args, **_kwargs: [{"synthetic": raw.decode()} for raw in raws]),
+            (CORE.IDENTITY, "validate_complete_scalar_braided_identity_kernel", lambda _raw, kernel: kernel),
         ):
             self.stack.enter_context(mock.patch.object(target, name, replacement))
         return self
@@ -447,6 +458,7 @@ class BoundedScalarTests(unittest.TestCase):
                 self.assertGreater(result["verification_invocations"]["primary_empty_verification_invocation_count"], 0)
                 self.assertGreater(result["verification_invocations"]["braided_child_empty_verification_invocation_count"], 0)
                 with mock.patch.object(CORE, "_resume_bindings", side_effect=AssertionError("current code")), \
+                     mock.patch.object(CORE, "_identity_implementation", side_effect=AssertionError("current identity code")), \
                      mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=AssertionError("solver")), \
                      mock.patch.object(CORE.ATTEMPT, "load_completed_attempt", side_effect=AssertionError("verifier")):
                     self.assertEqual(runner.validate_result(result, result_root=output), result)
@@ -545,7 +557,7 @@ class BoundedScalarTests(unittest.TestCase):
             self.assertEqual(engine.produced, list(runner.cohort_ids))
             self.assertTrue(result["identity_occurrences"])
             final_failure = Path(Path(work).resolve(), "identity-failure")
-            with mock.patch.object(CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", return_value=[]):
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch", return_value=[]):
                 with self.assertRaises(ValueError):
                     runner.run(output_dir=final_failure, environment={})
             self.assertFalse((final_failure / CORE.RESULT_FILE).exists())
@@ -557,6 +569,148 @@ class BoundedScalarTests(unittest.TestCase):
             self.assertEqual(engine.produced, [])
             self.assertEqual(len(_Proposer.instances), proposer_count)
             self.assertEqual(len(final["identity_occurrences"]), 4)
+
+
+
+def check_native_identity_occurrences():
+    """Actual F/R occurrences, complete archive intake, SP2 and read boundaries."""
+    import causal_discovery_positive_test as FIXTURE
+    from autotqft.verification import closed_object as OBJECT
+
+    def rejects(action, expected=(ValueError, RuntimeError)):
+        try:
+            action()
+        except expected:
+            return
+        raise AssertionError("invalid complete identity occurrence accepted")
+
+    runner = CORE.BoundedCohort(2)
+    n_raw = CI.canonical_bytes(FIXTURE._vec_z2())
+    n_reference = REFERENCE.build("identity-vec-z2", "complete-exact-n-presentation@v1", n_raw)
+    with tempfile.TemporaryDirectory(prefix="autotqft-identity-occurrences-") as root:
+        with CORE.PROPOSAL_ADAPTER.CausalProposalCampaignSession(session_nonce="identity-occurrences") as proposer:
+            attempt = CORE.ATTEMPT.supervise_scalar_fusion(n_reference, n_raw, base_directory=root,
+                attempt_nonce="identity-fusion", invocation_ordinal=1,
+                proposal_session=proposer, source_mode="synthetic_regression")
+            with CORE.LOCAL_CAMPAIGN.LocalVerificationCampaignSession() as verifier:
+                parents = tuple(attempt.verify_many(verifier_session=verifier))
+                parent_index, fusion = next((i, p) for i, p in enumerate(parents, 1)
+                                           if p.receipt["body"]["outcome"] == "PROVED")
+                child_attempt = CORE.ATTEMPT.supervise_scalar_braiding(fusion, base_directory=root,
+                    attempt_nonce="identity-braiding", invocation_ordinal=2,
+                    proposal_session=proposer, source_mode="synthetic_regression")
+                children = tuple(child_attempt.verify_many(parent_verification=fusion, verifier_session=verifier))
+                selected = [(i, child) for i, child in enumerate(children, 1)
+                            if child.receipt["body"]["outcome"] == "PROVED"]
+                assert len(selected) >= 2
+                # Reproduce the SAME complete F bytes and exact verifier receipt
+                # in another attempt. They are not the R occurrence's parent.
+                duplicate_attempt = CORE.ATTEMPT.supervise_scalar_fusion(n_reference, n_raw,
+                    base_directory=root, attempt_nonce="other-fusion", invocation_ordinal=3,
+                    proposal_session=proposer, source_mode="synthetic_regression")
+                duplicate = next(p for p in duplicate_attempt.verify_many(verifier_session=verifier)
+                                 if p.proposal_id == fusion.proposal_id)
+                assert duplicate.receipt == fusion.receipt
+            _, f_summary = CORE.ATTEMPT.summarize_verified_attempt(attempt, parents, "fusion")
+            _, r_summary = CORE.ATTEMPT.summarize_verified_attempt(child_attempt, children, "braiding")
+            ring = {"ring_id": "R2_001", "cohort_ordinal": 1}
+            live = []
+            for ordinal, (child_index, child) in enumerate((selected[0], selected[1], selected[0]), 1):
+                locator = runner._survivor_locator(ring, parent_index, 1, child_index,
+                    f_summary["verification_rows"][parent_index - 1],
+                    r_summary["verification_rows"][child_index - 1], ordinal)
+                live.append((locator, fusion, child))
+            runs = [dict(ring, fusion_attempt=f_summary, braiding_attempts=[{"attempt": r_summary}])]
+            frozen = {"body": {"survivor_locators": [r[0] for r in live], "ring_runs": runs}}
+            def compute(rows=live):
+                return runner._identity_phase(frozen, rows, environment=None)
+            visible = io.StringIO()
+            with mock.patch.object(CORE.IDENTITY, "validate_braided_kernel",
+                                   wraps=CORE.IDENTITY.validate_braided_kernel) as checks, \
+                 mock.patch.object(CORE.ATTEMPT, "_open_completed_attempt_state",
+                                   wraps=CORE.ATTEMPT._open_completed_attempt_state) as archives, \
+                 mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("SP2 reran C4")), \
+                 mock.patch.object(CORE.LOCAL_CAMPAIGN, "execute_braided_child_presentation",
+                                   side_effect=AssertionError("SP2 reran C5")), \
+                 mock.patch("subprocess.Popen", side_effect=AssertionError("selected batch launched native")), \
+                 redirect_stderr(visible):
+                identities = compute()
+            assert checks.call_count == 3 and archives.call_count == 2
+            kernels = [row["kernel"] for row in identities]
+            assert kernels[0] == kernels[2] != kernels[1]
+            events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+                      for line in visible.getvalue().splitlines()]
+            assert all(not any(e[k] for k in ("scientific_authority", "execution_authority",
+                        "resume_authority", "standalone_authority")) for e in events)
+            assert all(any(e["unit_ordinal"] == i and e["phase"] == "BRAIDED_SPINE_IDENTITY" and
+                           e["state"] == "RETURNED" for e in events) for i in range(1, 4))
+            class BrokenSink:
+                def write(self, _text): raise OSError("broken observer")
+                def flush(self): raise OSError("broken observer")
+            with redirect_stderr(BrokenSink()):
+                assert compute() == identities
+
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+                                   side_effect=AssertionError("bad occurrence reached SP2")):
+                rejects(lambda: compute([*live[:-1], (live[-1][0], duplicate, live[-1][2])]))
+                rejects(lambda: compute([*live[:-1], (live[-1][0], live[-1][2], fusion)]))
+                for change in ({"_record_raw": b"{}"}, {"_selection_raw": b"{}"},
+                               {"_route": "unsupported"}, {"proposal_id": selected[1][1].proposal_id},
+                               {"execution": selected[1][1].execution}):
+                    rejects(lambda: compute([*live[:-1], (live[-1][0], fusion,
+                        replace(live[-1][2], **change))]))
+            with mock.patch.object(CORE.ATTEMPT, "reopen_archive_qualified_verifications", side_effect=OSError):
+                rejects(compute, (CORE.BoundedCohortUnavailable,))
+            with mock.patch.object(CORE.ATTEMPT, "_open_completed_attempt_state", side_effect=MemoryError):
+                rejects(compute, (MemoryError,))
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch", return_value=[{}]):
+                rejects(compute)
+
+            state = CORE.ATTEMPT._open_completed_attempt_state(root, attempt.attempt_id, attempt.batch_manifest_id)
+            sibling = next(p for p in attempt.proposal_ids if p != fusion.proposal_id)
+            sibling_raw = state["batch_state"]["batch"].artifact_bytes(sibling)
+            original_attempt = Path(CORE.ATTEMPT._attempt_directory(root, attempt.attempt_id))
+            paths = [p for p in original_attempt.rglob("*")
+                     if p.is_file() and p.read_bytes() == sibling_raw]
+            assert len(paths) == 1
+            path = paths[0]
+            path.write_bytes(sibling_raw + b"\n")
+            try:
+                with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+                                       side_effect=AssertionError("unselected corruption reached SP2")):
+                    rejects(compute)
+            finally:
+                path.write_bytes(sibling_raw)
+            with redirect_stderr(io.StringIO()):
+                assert compute() == identities
+
+            with mock.patch.object(CORE, "_identity_implementation", side_effect=AssertionError("current source")), \
+                 mock.patch("subprocess.Popen", side_effect=AssertionError("recorded read ran native")):
+                for (locator, _parent, child), identity in zip(live, identities):
+                    runner._identity_archive_join(identity, locator, runs)
+                    raw = child.execution.artifact_bytes(child.proposal_id)
+                    assert CORE.IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, identity["kernel"]) == identity["kernel"]
+                    for change in ("extra-authority", "subject", "late-kernel", "foreign-occurrence"):
+                        bad = copy.deepcopy(identity)
+                        if change == "extra-authority": bad["novelty_authority"] = True
+                        elif change == "subject": bad["kernel"]["semantic_subject"] = bad["kernel"]["fusion_semantic_parent"]
+                        elif change == "late-kernel": bad["kernel"]["joint_character_lattice_rank"] += 1
+                        else: bad = copy.deepcopy(identities[1] if identity != identities[1] else identities[0])
+                        def validate():
+                            runner._identity_archive_join(bad, locator, runs)
+                            CORE.IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, bad["kernel"])
+                        rejects(validate)
+            binding = CORE._identity_implementation()
+            for key, value in (("file", "../outside.py"), ("file", "/outside.py"),
+                               ("byte_length", True), ("byte_length", -1), ("sha256", "x" * 64)):
+                bad = copy.deepcopy(binding)
+                bad["files"][0][key] = value
+                rejects(lambda: CORE._validate_identity_implementation(bad))
+    with mock.patch.object(CORE.ATTEMPT, "_open_completed_attempt_state", side_effect=AssertionError("bad shape opened")):
+        assert CORE.ATTEMPT.reopen_braided_occurrences([]) == []
+        for bad in ((), [{}], [dict(occurrence_id="x", fusion_verification=1, braided_verification=2)] * 2):
+            rejects(lambda: CORE.ATTEMPT.reopen_braided_occurrences(bad))
+    print("COMPLETE_ARCHIVE_IDENTITY_PASS occurrences=3 distinct_archives=2 original_parent=true", flush=True)
 
 
 if __name__ == "__main__":

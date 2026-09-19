@@ -843,6 +843,15 @@ replace the separate cohort-v1 and rank-four-resume-v2 envelope graphs.
 Conservative resume checks selected producer/control bytes and runtime, not a
 clean detached Git commit or unrelated tests/documentation. Completed-result
 reads are not resume operations and never check equality with current source.
+Occurrence identity uses `search.scalar_attempt.reopen_braided_occurrences`
+to reopen each original F/R archive once, check the complete recorded batch
+and bind the exact original parent and positive C4/C5 receipts. The existing
+`identity.complete_scalar` owner then computes one complete kernel per returned
+occurrence, including repeats. Python and native batches return the same kernel
+shape. There is no second survivor-specific identity producer or copied N/F/R
+envelope. Recorded results retain original archive references and one selected
+implementation provenance record; reading validates that recorded provenance,
+not equality with current source, and runs no category algebra.
 Obsolete protocols use qualified producing revisions; completed DBs stay intact.
 The attempt reader checks every recorded receipt's structure, role, route and
 subject once per read, then joins all selections to the reopened complete

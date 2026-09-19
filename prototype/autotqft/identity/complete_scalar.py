@@ -66,6 +66,9 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
+# Exact scalar orbit classification includes simultaneous F/R gauge action.
+# scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+# scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
 def _python_kernel(spec, *, fusion_only=False, single_input=False):
     """Full SP2 with exact phase or support-stratified field coordinates.
 
@@ -350,14 +353,10 @@ def _run_native_batch(prepared, environment, *, budget):
         if (type(row) is not dict or set(row) != {"occurrence_id", "kernel"}
                 or row["occurrence_id"] != expected
                 or type(row["kernel"]) is not dict
-                or set(row["kernel"]) != KERNEL_FIELDS | {"upstream_validity_receipts_consumed_by_python"}
-                or row["kernel"]["schema"] != "causal-survivor-scalar-identity-kernel@v1-candidate"
-                or row["kernel"]["upstream_validity_receipts_consumed_by_python"] is not True):
+                or set(row["kernel"]) != KERNEL_FIELDS
+                or row["kernel"]["schema"] != KERNEL_SCHEMA):
             raise CompleteScalarIdentityDisagreement("native batch result binding changed")
-        kernel = dict(row["kernel"])
-        del kernel["upstream_validity_receipts_consumed_by_python"]
-        kernel["schema"] = KERNEL_SCHEMA
-        kernels.append(kernel)
+        kernels.append(row["kernel"])
     return kernels
 
 

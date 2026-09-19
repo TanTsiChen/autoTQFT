@@ -549,6 +549,118 @@ def reopen_archive_qualified_verifications(verifications):
     return result
 
 
+def _positive_identity_receipt(receipt, level):
+    # The archive reopen already checked the complete receipt envelope.
+    body = receipt["body"]
+    expected = {
+        "F": {
+            "role": "primary_exact",
+            "proposition": "fusion-category-validity@v1",
+            "routes": {
+                "shared-process-local-batch-exact-scalar-closed-object@v1",
+                "exact-scalar-closed-object@v1"},
+            "subject_schema": "complete-exact-nf-presentation@v1",
+            "parents": 0,
+            "plan": [
+                ("contract", "C0_contract_bytes"),
+                ("fusion_coherence", "C4_global_coherence"),
+            ],
+        },
+        "R": {
+            "role": "dependent_exact",
+            "proposition": "braided-fusion-category-validity@v1",
+            "routes": {
+                "shared-process-local-batch-parent-dependent-scalar-or-"
+                "matrix-hexagon@v1",
+                "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1"},
+            "subject_schema": "complete-exact-nfr-presentation@v1",
+            "parents": 1,
+            "plan": [
+                ("parent_receipt_contract", "C0_contract_bytes"),
+                ("parent_nf_binding", "C0_contract_bytes"),
+                ("braided_coherence", "C5_child_profile"),
+            ],
+        },
+    }[level]
+    actual_plan = [
+        (row["predicate_id"], row["cost_class"])
+        for row in body["predicate_plan"]]
+    if (
+            body["outcome"] != "PROVED" or
+            body["verification_scope"] != "one_closed_presentation" or
+            body["verifier_role"] != expected["role"] or
+            body["proposition_profile"] != expected["proposition"] or
+            body["verification_route_profile"] not in expected["routes"] or
+            body["subject"]["artifact_schema"] != expected["subject_schema"] or
+            len(body["parent_receipt_ids"]) != expected["parents"] or
+            actual_plan != expected["plan"] or
+            body["unknown_coordinates_selected"] is not False or
+            body["solver_invoked"] is not False or
+            body["heuristic_pruning_used"] is not False or
+            any(body[field] is not False for field in (
+                "search_authority", "admission_authority",
+                "writer_authority", "product_authority"))):
+        raise ScalarAttemptRejected(
+            "survivor identity receipt crossed its proved local-validity scope")
+    return receipt
+
+
+def _artifact_binding(reopened):
+    state = reopened["state"]
+    return {
+        "attempt_id": state["attempt_id"],
+        "attempt_record": CI.copy_exact(record_reference(state["record"])),
+        "proposal_bundle": CI.copy_exact(state["batch_state"]["root_reference"]),
+        "presentation": CI.copy_exact(reopened["proposal_reference"]),
+        "receipt": CI.copy_exact(reopened["receipt_reference"]),
+    }
+
+
+def reopen_braided_occurrences(occurrences):
+    """Open each complete F/R archive once and bind every positive occurrence.
+
+    This search boundary owns original attempt/parent and C4/C5 receipt joins.
+    It returns complete raw inputs to the method-neutral identity owner; no
+    algebra, identity, family coverage or persistent verification cache.
+    """
+    if type(occurrences) is not list:
+        raise ScalarAttemptRejected("identity intake requires an ordered occurrence list")
+    seen = set()
+    for row in occurrences:
+        if (type(row) is not dict or set(row) != {
+                "occurrence_id", "fusion_verification", "braided_verification"} or
+                type(row["occurrence_id"]) is not str or not row["occurrence_id"] or
+                row["occurrence_id"] in seen):
+            raise ScalarAttemptRejected("identity occurrence is malformed or repeated")
+        seen.add(row["occurrence_id"])
+    checked = reopen_archive_qualified_verifications([
+        row[key] for row in occurrences
+        for key in ("fusion_verification", "braided_verification")])
+    prepared = []
+    for row, fusion, braided in zip(occurrences, checked[::2], checked[1::2]):
+        if (_mode(fusion["state"]["request"]) not in {"fusion", "fusion_atlas"} or
+                _mode(braided["state"]["request"]) != "braiding"):
+            raise ScalarAttemptRejected("identity intake requires an F/dependent-R pair")
+        _positive_identity_receipt(fusion["receipt"], "F")
+        _positive_identity_receipt(braided["receipt"], "R")
+        parent = braided["state"]["record"]["body"]["parent"]
+        # Equal presentation/receipt bytes from another attempt do not make
+        # that attempt the original producer parent of this R occurrence.
+        if (parent["record"] != fusion["state"]["record"] or
+                parent["bundle"] != fusion["state"]["batch_state"]["batch"].bundle or
+                parent["receipt"] != fusion["receipt"] or
+                braided["receipt"]["body"]["parent_receipt_ids"] != [
+                    fusion["receipt"]["receipt_id"]]):
+            raise ScalarAttemptRejected("braided occurrence changed its original F attempt or receipt")
+        LOCAL_BATCH.validate_fusion_parent(fusion["execution"],
+            request_inputs=braided["state"]["request"]["body"]["input_artifacts"])
+        prepared.append({"occurrence_id": row["occurrence_id"],
+            "fusion_archive_binding": _artifact_binding(fusion),
+            "braided_archive_binding": _artifact_binding(braided),
+            "braided_raw": braided["proposal_raw"]})
+    return prepared
+
+
 def _verification_from_state(verification, state):
     if state["record_raw"] != verification._record_raw:
         raise ScalarAttemptRejected(

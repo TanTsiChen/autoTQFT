@@ -275,8 +275,9 @@ Roughly thirty minutes is an escalation reference, not a timeout.
 
 Run known-long work from a clean immutable worktree or equivalent snapshot with
 a fresh output root outside the checkout. Keep the primary `main` worktree for
-development. Prefer one checkout per task. The sole snapshot for a known-long
-task must live under persistent local work storage; system temporary
+development. Reuse a suitable immutable source and qualified environment before
+creating another copy; each run still has an independent output root. The sole
+snapshot for a known-long task must live under persistent local work storage; system temporary
 directories are only for bounded disposable gates and probes. A machine reboot
 must not erase the exact source snapshot needed to interpret or restart a run.
 
@@ -285,6 +286,10 @@ expected terminal artifact, progress source, watcher, resume boundary, and
 resource/concurrency budget. The checkout remains read-only while any worker,
 verifier, replay, or terminal assembly consumes it. Inspect processes, working
 directories, and terminal panes before cleanup.
+
+Follow the [work-unit storage lifecycle](docs/INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy):
+creators own temporary material and receiver dependencies; retain scientific
+evidence and recoverable actual source, not every expanded checkout or transfer.
 
 ### Visible durability and monitoring
 

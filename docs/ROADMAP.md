@@ -116,12 +116,16 @@ The active sequence is:
    attempt intent/terminal graphs are also retired: one durable request and
    one complete original batch serve ordinary F/R, full-atlas, empty-R,
    coverage, occurrence identity and recovery consumers. Do not redesign that
-   completed boundary. The next structural review is the remaining scalar
-   occurrence-identity/evidence protocol: distinguish its necessary parent,
-   exact-coordinate and kernel checks from the historical survivor-specific
-   envelope and native wire conversion. Qualify and cut a whole responsibility
-   through the existing identity owner, not another adapter or cache. Preserve
-   exact parent receipts, every returned origin and coverage premises. Do not
+   completed boundary. Scalar occurrence identity now uses the existing exact
+   identity owner and original F/R archives without a survivor-specific envelope
+   or native inner-wire conversion; its complete scientific and combined
+   receiving checks pass. The next whole dependency review is matrix
+   pair/selected-partition production and recorded evidence: separate necessary
+   exact comparison/partition mathematics and supported consumers from legacy
+   category-v2 registry/archive protocol. Review dynamic and recorded consumers,
+   preserve independent C7 and complete selected denominators, and retire a whole
+   superseded responsibility rather than moving wrappers into a new namespace.
+   Preserve exact parent receipts, every returned origin and coverage premises. Do not
    delete generic enumeration merely because original R4 is closed, or
    substitute more reference/cache tuning for material contraction.
    See the [protocol-cut evidence](reports/theory-execution-owner-contraction-2026-09-15.md#one-original-scalar-batch-without-the-v2-protocol--2026-09-18).

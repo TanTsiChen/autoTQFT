@@ -2437,7 +2437,10 @@ the same heavy stage new or cheap.
 
 Run a known-long task from one clean, immutable checkout or equivalent frozen
 snapshot. Keep its output outside the checkout and keep the primary `main`
-worktree available for development. One checkout per heavy task is preferred.
+worktree available for development. Reuse a suitable immutable source and
+qualified environment across compatible runs before creating another copy;
+give each run its own writable output root. A different source or environment
+needs its own explicit qualification, not a default copy of every runtime.
 Store the sole frozen snapshot under persistent local work storage, for example
 `$AUTOTQFT_WORK/checkouts/<task>-<commit>`. Do not use a system temporary
 directory for the only copy of a known-long task's checkout; temporary
@@ -2467,6 +2470,30 @@ superseded self-owned experiments under the
 Do not remove the checkout until all worker, verifier, replay, and terminal
 assembly consumers have finished. Check process commands, working directories,
 and `tmux` panes before cleanup.
+
+### Close completed work without retaining every working copy
+
+The creator owns the lifetime of source copies, input staging and temporary
+test material. Ordinary tests and preparation clean their temporary material
+on both successful and exceptional exits; retain a needed unresolved failure
+reproducer deliberately. Fix a demonstrated lifetime leak in its existing
+harness instead of adding a global retention controller.
+
+Preserve original proofs, numerical states, precision/coverage, negative results
+and the actual producing source and environment in readable or demonstrated
+recoverable form. Git history can replace an expanded checkout only when the
+needed source is reachable and its required data/runtime remain available.
+Intermediate transfer copies and old checkouts are not permanent evidence by
+default. Completed DBs and original scientific evidence are not rewritten by
+this cleanup.
+
+At work-unit completion, handoff or PR preparation, record five short items in
+the existing note: retained evidence location; source/environment; validation
+and failures; remaining consumers; temporary-material disposition. A receiver
+names paths it still needs and informs the creator when that dependency ends.
+Before removing a copy, check actual processes and supported readers, not only
+directory age, a screening label or a successful transfer. These rules do not
+claim that every historical harness already enforces cleanup automatically.
 
 ### Memory budget and host safety
 

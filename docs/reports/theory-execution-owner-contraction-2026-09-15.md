@@ -5340,3 +5340,89 @@ receiving remain open; no repeated exposed model question is scheduled.
 Read-only full-chain observation remains `9da60b48`, with the same five
 pending receiving increments. All owned qualification sessions have exited.
 No subagent, other-owner edit, completed-data write or remote mutation occurred.
+
+## One complete occurrence-identity owner — 2026-09-19
+
+The completed cut over `0dabb065` removes the survivor-specific Python owner
+and its exclusive test. `search.scalar_attempt` now reopens each complete
+original F/R archive once and checks the exact original parent and positive
+C4/C5 receipts. `identity.complete_scalar` receives the complete raw objects
+and returns one kernel per occurrence, including repeats. The native driver
+returns that same kernel shape without converting it to an older inner wire.
+The bounded result retains original archive references instead of another
+N/F/R copy. Producing-component provenance is recorded once; completed readers
+never compare it with current source. This is not a general proof cache or a
+new archive framework.
+
+Static comparison preserves 22 mathematical functions/classes by AST and
+13 retained mathematics/input-parent-control files byte-for-byte. The native
+change is confined to its returned inner wire. Independent mathematics and
+the native fallback remain separate and unchanged.
+
+The original bounded comparison at `WORK/theory-identity-record.p4lEmVyj`
+preserves **66,179 scientific bytes**, including complete N/F/R, every
+verification predicate/outcome, origin and ordered SP2 occurrence. There are
+nine positive N/F/R occurrences, not a new discovery claim. Operational schema
+labels and the removed validity-transport marker are normalized only for this
+comparison; mathematical kernel contents are not weakened. Retained files stay
+at 102 while their total size falls from **965,495 to 822,754 bytes**. Fresh
+runs take **40.254/47.658 s** and three recorded reads **1.510/1.424 s** in total.
+The candidate is slower in this single fresh-run pair; no whole-path speedup
+is claimed. Complete-ring recovery from a deliberately unfinished image takes
+**49.545 s**, reuses only the complete first ring, recomputes both unfinished
+rings and preserves all original data. This is not a claim that a live solver
+was killed during the experiment.
+
+Combined receiving with published main `a101ae999` uses frozen sources
+`17c2bf33` and corrected `78ee0361`, reusing one qualified environment and one
+expanded receiving checkout. Evidence is at `WORK/theory-p1-receiving.7uFFaB`.
+Focused controls cover complete Python/native/mixed batches, relabelings,
+duplicate occurrences, exact original-attempt parent binding, corrupt
+unselected siblings, failed progress and no repeated C4/C5. The complete-batch
+control passes in **60.760 s**; the three-occurrence/two-archive control passes
+in **29.188 s**. Actual one-shot F/R and ordered complete existence search pass
+in **65.480 s**. The six synthetic bounded accounting/recovery tests pass in
+**25.811 s**; these tests are not category validity evidence.
+
+Three initial qualification failures remain explicit: an obsolete test alias
+raised `NameError`; a safe-copy configuration resolved the external depot
+relative to the new checkout; and the corruption test could select a different
+attempt's identical artifact. The first and third corrections target the
+actual identity owner and original attempt, respectively; the second reuses
+the existing external environment. No production mathematics, negative
+expectation or confinement rule is weakened. Completed current reads reopen
+both earlier candidate/recovered results with processes and current-code
+queries forbidden: **102/100 files remain unchanged**, with nine identity
+occurrences each, in **0.500/0.463 s**. No completed DB is migrated.
+
+The combined method-execution controls pass **12 tests in 5.444 s**; the old
+process-observation blocker is no longer reproduced there. Shared category
+input and handoff pass **43/15 tests**. Combined G0/G1 passes in **329.554 s**,
+including native C4 child observation. No test is disabled or operational
+failure relabelled as a scientific verdict. This unit remains separate from whole P1-A/P1-R
+completion, receiving-owner acceptance of other pending interfaces and remote
+publication.
+
+The cut removes **two executable files /487 lines** relative to the combined
+baseline. Current census is **531 /245,211** (173 live /69,654; 357 claim-scoped
+/175,440; one historical /117). Incoming PR #52 adds 1,533 executable lines,
+so the combined repository grows by 1,046 lines relative to the preceding
+theory baseline; this is not whole-repository contraction closure.
+
+The two original comparison source expansions have exact recoverable Git
+trees `ecc4441891f3e5d742b9b7e5c4b741e831fd82e9` (before) and
+`e816910bbaad112899ffe8efeb36d720ca32dfe6` (candidate), retained under the
+existing local source-ref convention. Full archive streams reproduce selected
+source bytes, executable modes and symlink targets. Both expanded copies are
+removed after process/path-dependency checks. Original comparison and recovery
+data/logs remain; shared Python/Julia environments are reused, not copied.
+The clean receiving checkout is also removed after all checks finish; its
+actual source remains reachable at `78ee0361`. No run still depends on those
+three expanded source directories, and the completed tmux session is closed.
+
+Self-review selects matrix pair/selected-partition production and recorded
+evidence as the next complete dependency review, preserving independent C7,
+necessary mathematics and current consumers. P1-A continues against supported
+scientific questions and actual receiving needs, not another exposed model
+allocation. The original ten-ring R4 result, bounded enumeration, complete-data
+boundary and unresolved broader scientific obligations remain unchanged.

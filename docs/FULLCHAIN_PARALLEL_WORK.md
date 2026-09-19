@@ -141,6 +141,16 @@ their own task status at handoff closure. Subsequent work uses the accepted
 baseline, not an accumulating old delivery copy. Publication remains a
 separately authorized action.
 
+## Storage responsibility at handoff
+
+Apply the [work-unit storage lifecycle](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+Each creator owns its temporary source, staging and transfer copies. Receivers
+declare remaining path/runtime dependencies and release them explicitly when
+finished. Reuse suitable source/environments, keep independent run outputs and
+retain necessary science plus recoverable actual source. Record disposition in
+the existing handoff; do not assume a copied checkout must remain indefinitely
+or delete original scientific evidence merely because receiving passed.
+
 ## PR scope boundary
 
 Category/theory iterations, including scientific-mainline advances and

@@ -320,3 +320,37 @@ deliveries are not accepted by this integration. No new category, generic R4
 coverage, model advantage, publication or product activation is claimed.
 Original completed DBs and other-owner worktrees remain unchanged; no remote
 write occurred.
+
+## PR #52 baseline and identity-cut qualification — 2026-09-19
+
+Local merge `ed1964a0` receives published main `a101ae999` over theory
+`0dabb065`, preserving original commits and authors. The incoming numerical
+source/method-attribution, optional MPS diagnostics, MPO compilation and retained
+entropy work remains in its original scope. All fourteen incoming numerical
+source/test files match published main; no numerical solver or physical contract
+is changed by this receiving. Eighteen new task events are replayed through the
+canonical writer, preserving the complete 2,811-event local prefix. The combined
+ledger has 239 tasks, 32 open.
+
+The final combined qualification includes the separately reviewed unfinished
+scalar-identity cut, frozen at `78ee0361`. Complete batch, original-parent
+occurrence and real F/R controls pass; shared category input/handoff run 58 tests
+and confined method execution runs 12 tests, all passing. Full G0/G1 passes in
+329.554 s, including the formerly permission-limited native C4 observation.
+The [identity-cut report](theory-execution-owner-contraction-2026-09-15.md#one-complete-occurrence-identity-owner--2026-09-19)
+records complete output/recovery comparisons, recorded-read preservation,
+the three initial qualification failures and the corrected source scopes.
+Evidence: `WORK/theory-p1-receiving.7uFFaB`.
+
+The expanded receiving checkout and two completed comparison-source copies
+are removed after qualification and dependency checks. Their exact sources
+remain reachable in Git; original result/failure evidence and reused external
+environments remain. No extra persistent worker or watcher is retained.
+
+This is combined-source compatibility and theory implementation qualification,
+not fresh model-driven E2E, new category yield, numerical-method requalification
+over every input, or whole P1-A/P1-R completion. Actual completed Ising inputs
+have separate local full-chain acceptance at `0d262ff5`; that does not accept
+the five other pending theory interface increments. Category/theory and
+numerical/full-chain publication scopes remain separate. No other-owner checkout,
+completed DB or remote ref is changed.

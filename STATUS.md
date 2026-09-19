@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-18. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-19. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,14 +18,17 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Local main is receiving published main `a101ae999` (PR #52) over theory
-`0dabb065`, preserving both histories and the unfinished scalar-identity cut.
+Local main receives published main `a101ae999` (PR #52) over theory
+`0dabb065` through merge `ed1964a0`, preserving both histories.
 The incoming numerical delivery includes optional MPS diagnostics, general
 MPO compilation, retained entropy comparison, and source/method attribution
 repairs. Its original [full-chain qualification](docs/reports/numerical-mps-fullchain-receiving-2026-09-17.md)
 and [isolated repair receiving](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
-do not qualify this combined theory tree; affected receiving and G0/G1 remain
-pending. Incoming task events are replayed through the existing writer.
+are separate from this theory receiving. Frozen combined source `78ee0361`
+passes the affected identity/F/R and category consumers, method execution and
+full G0/G1 in **329.554 s**, including native C4 child observation. All fourteen
+incoming numerical source/test files match published main. The existing writer
+replays eighteen incoming task events without changing the local prefix.
 Earlier combined-source qualifications and optional-operator receiving remain
 in the [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md).
 Neither upstream numerical integration nor the separate storage cleanup closes
@@ -33,12 +36,13 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The merged baseline has **533 executable files /245,698 lines** before the
-unfinished identity cut: 173 live-core /69,656, 359 claim-scoped /175,925
-and one historical /117.
-The latest retirement and diagnostic repair pass focused checks; a full G0/G1
-rerun is not passed under current process-observation permissions, as detailed
-below. The previous qualified whole-gate baseline remains recorded separately.
+The current source has **531 executable files /245,211 lines**:
+173 live-core /69,654, 357 claim-scoped /175,440 and one historical /117.
+The occurrence-identity cut removes two files /487 executable lines from the
+merged baseline. Incoming numerical capabilities add 1,533 executable lines;
+the combined size is therefore larger than the preceding theory baseline,
+not a whole-repository size reduction. Current focused and G0/G1 checks pass;
+the prior process-observation blocker is no longer reproduced.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 32 open ledger tasks remain visible. The
@@ -69,6 +73,13 @@ The cut removes **1,103 executable lines /zero files**, plus two exclusive
 schemas. Old attempt experiments use the qualified `ad96207a` reader, without
 rewriting their completed data. This does not meet whole P1-R.
 [Attempt-chain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-prelaunch-request-and-one-complete-attempt-batch--2026-09-18).
+The separate survivor-identity owner and native inner-wire conversion are
+retired. Original F/R attempts now feed the existing complete identity owner,
+retaining all occurrences and exact parent receipts without another N/F/R
+copy. Complete low-rank science and interrupted-image recovery agree; original
+candidate/recovered outputs reopen without native execution or current-code
+checks. Retained bytes decrease, but the single paired fresh run is slower:
+**40.254/47.658 s**, not a speedup. [Identity qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-occurrence-identity-owner--2026-09-19).
 Current qualified ownership includes:
 
 - One independent C6 F/R kernel for standalone and parent-bound batch replay,
@@ -110,10 +121,9 @@ all current mathematical kernels remain. Complete native positive/empty,
 rank-one coverage/quotient and completion differential controls pass. Original
 fixture bytes are unchanged and the retired protocol uses its producing Git
 revision. This removes two files /966 executable lines, without a speedup claim.
-G0/G1 remains unqualified in the current environment: method execution and C4
-child observation require process operations currently denied. Their failing
-sources are unchanged from the pre-retirement baseline; no unsafe fallback or
-test bypass is introduced. [Evidence and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-native-ring-result-replay-protocol--2026-09-18).
+The earlier permission-limited qualification remains in the historical report;
+current method execution and native C4 now pass without a fallback or disabled
+test. [Original evidence and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-native-ring-result-replay-protocol--2026-09-18).
 
 The obsolete A1 direct-return archive protocol is also retired, including its
 exclusive projection tests and dispatch. Current public A1/SO(5)₂ construction,
@@ -347,8 +357,9 @@ discovery/usefulness claim is made by this receiving. Method cost reports
 include parent and child CPU; absent or invalid measurements remain unknown.
 Backend failure reasons now reach retained experiment records and public
 feedback alongside stderr, with bounded/redacted diagnostics. Typed nonresults
-still produce no candidates. This repairs failure diagnosis, not the currently
-unavailable process-observation permission or a mathematical capability.
+still produce no candidates. Current confined-execution controls pass after
+the process-observation permission issue cleared. Operational qualification
+and improved failure diagnosis do not establish a new mathematical capability.
 
 A separate [nonpointed method-synthesis episode](docs/reports/bounded-structural-selection-2026-09-13.md#nonpointed-method-synthesis--2026-09-17)
 now closes all eight specified Ising-ring unit-channel braiding phases. The
@@ -360,6 +371,11 @@ lattice input reads; a zero-braiding control is rejected. This demonstrates
 bounded nonpointed method synthesis, not additional yield over that floor,
 classification, novelty or faster search. The now-exposed question is closed;
 its retained categories can be consumed without another model invocation.
+Full-chain receiving `0d262ff5` accepts all sixteen completed presentations
+through public export, physical interpretation and actual lattice-worker reads
+in 7.407 s, preserving 208 original files. This is local data-consumer acceptance,
+not publication in the PR #52 baseline, acceptance of every concurrent theory
+implementation or a microscopic realization result.
 
 Eleven finite-family choices are registered, including bounded dihedral
 representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted

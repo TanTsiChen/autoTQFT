@@ -18,34 +18,30 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Local main receives published main `ea5ced44` (PR #50, #44 and #51)
-over theory `fea9aaf0`, preserving both histories. The incoming changes add
-the isolated optional web operator and scoped theory issue corrections;
-frozen combined source `ffad9876` passes affected theory, actual retained-data,
-role/host and G0/G1 controls. The [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#isolated-operator-and-scoped-theory-receiving--2026-09-17)
-records the two optional-test skips. These changes do not restart R4,
-reinstate the retired S1 task path or accept the pending theory outputs.
-The nine incoming task events are preserved through the canonical writer.
-The previous reception of `bb1a2582` (PR #43, #46, #48 and #49), frozen at
-`f2ef3ab4` passes complete public consumers, original method-result reads,
-native MPS/interfaces, keyless DSH and G0/G1;
-the [receiving review](docs/reports/theory-pr40-receiving-2026-09-15.md#method-loop-and-two-repairs--2026-09-17)
-records exact scopes and the optional-test outcome.
-The incoming finite ED/MPS and autonomous-research scope is described below;
-it does not establish theory P1-A/P1-R completion. The dashboard's existing
-coverage audit remains RED, not complete coverage. Prior qualification and
-individual theory deliveries are recorded in the
-[receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md)
-and [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+Local main is receiving published main `a101ae999` (PR #52) over theory
+`0dabb065`, preserving both histories and the unfinished scalar-identity cut.
+The incoming numerical delivery includes optional MPS diagnostics, general
+MPO compilation, retained entropy comparison, and source/method attribution
+repairs. Its original [full-chain qualification](docs/reports/numerical-mps-fullchain-receiving-2026-09-17.md)
+and [isolated repair receiving](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
+do not qualify this combined theory tree; affected receiving and G0/G1 remain
+pending. Incoming task events are replayed through the existing writer.
+Earlier combined-source qualifications and optional-operator receiving remain
+in the [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md).
+Neither upstream numerical integration nor the separate storage cleanup closes
+P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
+coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
+publication heads remain separate.
 
-The current source has **533 executable files /244,165 lines**:
-173 live-core /68,940, 359 claim-scoped /175,108 and one historical /117.
+The merged baseline has **533 executable files /245,698 lines** before the
+unfinished identity cut: 173 live-core /69,656, 359 claim-scoped /175,925
+and one historical /117.
 The latest retirement and diagnostic repair pass focused checks; a full G0/G1
 rerun is not passed under current process-observation permissions, as detailed
 below. The previous qualified whole-gate baseline remains recorded separately.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
-P1-R. All 33 open ledger tasks remain visible. The
+P1-R. All 32 open ledger tasks remain visible. The
 [architecture](docs/ARCHITECTURE.md#2-live-owners) owns current modules; the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 owns their qualification chronology, failures and exact source deltas.
@@ -1045,6 +1041,89 @@ six original role reads and combined G0/G1 pass. Implementation bytes are
 unchanged between the qualified and integrated cuts. PR #43 publishes this
 scoped numerical delivery; broader physical conclusions remain separate.
 
+The [DMRG observable increment](docs/reports/numerical-dmrg-observable-2026-09-17.md)
+adds optional centered native energy variance, signed roundoff diagnostics
+and cost feedback. Seven-space/charge controls and a near-degenerate
+counterexample preserve the distinction between small variance and observable
+accuracy. A cold Hu finite-MPS role without matching ED input chooses rank
+limits, independent starts and warm refinements; hidden reference receiving
+confirms that it rejects inaccurate short runs and reaches its selected
+energy/correlation/entropy goals while retaining ground-state uncertainty.
+All original evidence remains unchanged and final G0/G1 passes. This is
+scoped decision qualification, not causal learning or universal convergence.
+
+The [MPO compilation repair](docs/reports/numerical-mpo-compilation-2026-09-17.md)
+addresses the actual full-chain 18-factor, six-state input through general exact
+operator reuse, native multi-coupling construction and corrected block costs.
+Both original boundary requests now pass their 8 GiB preflight; the unchanged
+periodic pilot completes through C and reopens with its convergence uncertainty.
+Independent full-column checks, 192 native/public controls and original-refusal
+receiving pass. The original evidence remains unchanged. Compact compilation
+does not establish a phase or a minimum MPO bond. Shared receiving is recorded
+below.
+
+The [combined numerical delivery](docs/reports/numerical-mps-combined-delivery-2026-09-17.md)
+joins these two increments to accepted main `cd85b398`, including PR #49's
+retained-operator load accounting. All 266 affected controls pass. Two actual
+Hu retained states reproduce independent energy/variance measurements, and
+the original larger compiler/C pilot reopens without a new solve. All 103
+original files remain unchanged. The compact MPO lowers this matched native
+variance estimate from 3.787 GB to 0.484 GB, with signed roundoff and scientific
+quality limits preserved. Combined ordinary G0/G1 passes with the coherent
+native environment; shared receiving is recorded below and remote publication
+remains separate.
+
+The [retained entropy increment](docs/reports/numerical-entropy-series-2026-09-17.md)
+adds ED/MPS measurement comparisons for numerical refinement, region changes
+and distinct geometry families. It preserves failed observations, original
+state/sector evidence and the distinction between empirical agreement and
+thermodynamic TEE. All 215 affected tests pass. An actual Hu fermion role
+recovers retained work after provider interruption, selects fifteen measurements
+and six comparisons with zero new solves, and distinguishes region and pure-state
+dependence from numerical accuracy. Sixty independent occupation-coordinate
+entropy checks agree within 1.12e-15 nats. The complete episode still costs
+about twenty minutes despite four seconds of tool time; causal learning and
+lower feedback latency are unproven. Final ordinary G0/G1 passes on the sender
+source; shared receiving is recorded below and remote publication remains
+separate.
+
+The [full-chain receiving](docs/reports/numerical-mps-fullchain-receiving-2026-09-17.md)
+integrates numerical `ad1f3657` through merge `ffec5148`, preserving original
+history. It repairs the report's entropy selections and a false refinement
+refusal for equivalent partial-sector domains in `e492053a` and `049b4e96`.
+Original Hu results, the actual entropy role and the earlier PR #51 E2E reopen
+through the shared readers with their scientific limits intact. All 304 affected
+Python tests, build/46 host tests, original-data receiving and ordinary G0/G1
+pass on the initial executable source. Draft PR #52 carries this receiving from
+`8fc4bbb4`; its fetched-head actual nine-role E2E completes ED/MPS, entropy
+comparison and lattice proposer feedback while retaining insufficient bulk
+evidence and an allocation pause. The numerical owner's follow-up `76a70808`
+is received unchanged to fix same-state region comparisons across different
+prefix metadata. Both regressions fail on the old code and pass with the
+correction; 143 affected public numerical and handoff tests pass. This patch's
+publication checks remain distinct from the earlier actual-model episode.
+
+The [source and DMRG simplification repair](docs/reports/numerical-source-repair-2026-09-18.md)
+closes the later PR #52 union-anchor identity/precision and optional-cache
+findings locally. Measurements select one actual source; state precision and
+union coverage remain separate. MES overlaps reuse saved coefficient/Gram
+matrices, fresh MPS prefix/region entropy shares parity semantics, and C
+connection no longer performs an unselected ED preflight. The later numerical
+correlation consumer is also adapted on its own delivery branch. All 338
+combined controls, 14 actual Hu-model C jobs, original evidence receiving and
+final combined G0/G1 pass. Completed results remain unchanged; there is no new
+scientific-agent or phase-identification claim. The subsequent receiving review
+found a mixed-source method label still attached to the first member. The
+[method attribution correction](docs/reports/numerical-source-method-attribution-2026-09-18.md)
+now keeps methods in the existing contributing-source/frame records, while
+completed older analyses retain their recorded views. Isolated `2295a765` and
+combined `54924e6c` pass 225 and 238 affected controls, original-file receiving
+and their frozen G0/G1 gates. Full-chain now independently receives isolated
+`1d92892e`: 225 affected controls, the prior mixed-method reproducer and original
+Hu/review readers pass with original bytes unchanged. The [receiving report](docs/reports/numerical-source-correlation-receiving-2026-09-18.md)
+keeps the later correlation/cost increment, combined-head E2E and remote
+publication separate.
+
 [Public numerical tools](docs/reports/numerical-mps-public-tools-2026-09-16.md)
 share planning, durable C execution, binary history and completed-state
 refinement between ED and DMRG. [ED/MPS span comparisons](docs/reports/numerical-mps-ed-overlap-2026-09-16.md)
@@ -1126,10 +1205,10 @@ is the baseline for this broader numerical delivery. Full-chain
 [receiving of `5d2532e8`](docs/reports/fullchain-ed-dmrg-receiving-2026-09-16.md)
 is accepted at `e63da693`. Original completed and interrupted episodes retain
 their outcomes. The actual automatic continuation and its research pause are
-recorded in [current code state](#current-code-state). Non-mixer MPS trials exceed
-their method memory estimates while remaining within their grants; native
-contraction/allocator-cost calibration remains an explicit numerical-owner
-followthrough item.
+recorded in [current code state](#current-code-state). The original non-mixer
+MPS trials exceeded their method estimates while remaining within their grants.
+The subsequent [native/job cost repair](docs/reports/numerical-native-job-cost-2026-09-17.md)
+qualifies the corrected estimate; the historical underestimates remain recorded.
 
 The lattice construction research continues independently. Its 3x3 four-state
 trial would need 1 TiB for one complete complex state. The numerical agent's

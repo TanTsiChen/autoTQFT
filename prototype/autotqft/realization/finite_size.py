@@ -293,18 +293,20 @@ def physical_cycles(vectors, shape, periodic):
     return result
 
 
-def geometry_comparison(document, schedule, computed_shapes):
+def geometry_comparison(document, schedule, computed_shapes, *, observation="spectrum"):
     """Describe oriented shape families without assuming a Hamiltonian symmetry.
 
     Cell-domain spans use L_i a_i; on an open axis they are not the diameter
     of the finite site set. Periodic entries are lengths of the declared
     generating cycles, not a shortest winding cycle or correlation length.
     """
+    if observation not in {"spectrum", "measurement"}:
+        raise ValueError("Name the retained observation represented by the geometry points.")
     vectors = [[constant(x) for x in v] for v in document["lattice"]["vectors"]]
     lengths = [sp.sqrt(sum(x*x for x in v)) for v in vectors]
     points, families, strips, cell_counts = [], {}, {}, {}
     for row in schedule:
-        if row["size_role"] != "spectrum":
+        if row["size_role"] != observation:
             continue
         shape = tuple(row["instance"]["shape"])
         scale = math.gcd(*shape)
@@ -324,7 +326,7 @@ def geometry_comparison(document, schedule, computed_shapes):
                        "uniform_cell_scale": scale, "parity": list(parity),
                        "cell_domain_axis_spans": spans,
                        **metric,
-                       "computed_spectrum": shape in computed_shapes,
+                       "computed_" + observation: shape in computed_shapes,
                        "preflight_availability": row["availability"]})
         family = families.setdefault(ratio, {"cell_shape_ratio": list(ratio),
             "requested_shapes": [], "computed_shapes": [], "computed_scales": [],

@@ -49,6 +49,31 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_retained_complex_nonorthogonal_mes_metric_matches_full_vectors(self):
+        from tenpy.networks.mps import MPS
+        columns = np.zeros((16, 2), np.complex128)
+        columns[[0, 15], 0] = [1/math.sqrt(2), 1j/math.sqrt(2)]
+        columns[:, 1] = .3*columns[:, 0]
+        columns[[0, 15], 1] += math.sqrt(.91)*np.array([1, -1j])/math.sqrt(2)
+        results = from_columns(document('spin_half'), columns)
+        records = [measured.mes(results, region=region, starts=8, seed=8237+i, memory_bytes=MEMORY)
+                   for i, region in enumerate([[0, 2], [0, 1]])]
+        bases = [obs.matrix_from_record(r['bases'][0]['coefficients']) for r in records]
+        gram = obs.matrix_from_record(records[0]['candidate_gram_matrix'])
+        np.testing.assert_allclose(gram, columns.conj().T @ columns, atol=2e-14)
+        cycles = [[1, 0], [0, 1]]
+        reference = topo.modular_s_two_bases([columns @ c for c in bases], cycles)
+        native = measured.modular_s(results, bases, cycles, memory_bytes=MEMORY)
+        with patch.object(MPS, 'overlap', side_effect=AssertionError('No repeated native contractions')):
+            retained = measured.modular_s_from_gram(gram, bases, cycles)
+        for result in (native, retained):
+            np.testing.assert_allclose(obs.matrix_from_record(result['raw_overlap']),
+                                       obs.matrix_from_record(reference['raw_overlap']), atol=2e-13)
+            self.assertEqual(result['status'], reference['status'])
+        for broken in (np.array([[1., 1.], [1., 1.]]), np.array([[1., .3j], [.3j, 1.]]), 2*gram):
+            with self.assertRaises((ValueError, ReferenceUnavailable)):
+                measured.modular_s_from_gram(broken, bases, cycles)
+
     def test_candidate_operator_matrices_match_ed_for_all_local_spaces(self):
         for family in FAMILIES:
             with self.subTest(family=family):
@@ -466,22 +491,26 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             other = call('plan', method='dmrg', mps_options=OPTIONS, seed=2)
             self.assertEqual(call('run', plan=other['plan'])['status'], 'computed')
             candidates = [selected['plan'], other['plan']]
-            base = {'plan': selected['plan'], 'memory_bytes': MEMORY, 'reason': 'Qualify a finite physical MPS measurement.'}
+            base = {'memory_bytes': MEMORY, 'reason': 'Qualify a finite physical MPS measurement.'}
             transitions = call('measure', **base, kind='products', candidate_plans=candidates,
                 products=[{'operators': [{'factor_index': 0, 'operator': z}, {'factor_index': 2, 'operator': z}],
                            'connected_split': 1}])
             self.assertEqual(transitions['status'], 'computed')
             for kind, args in [('entanglement', {'regions': [[0, 2]]}),
                                ('tee', {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'})]:
-                self.assertEqual(call('measure', **base, kind=kind, **args)['status'], 'computed')
+                self.assertEqual(call('measure', plan=selected['plan'], **base, kind=kind, **args)['status'], 'computed')
             mes = call('measure', **base, kind='mes', candidate_plans=candidates, regions=[[0, 2]],
                        boundary_cycle=[1, 0], mes_options={'starts': 8, 'seed': 3})
             self.assertEqual(mes['status'], 'computed')
             second = call('measure', **base, kind='mes', candidate_plans=candidates, regions=[[0, 1]],
                           boundary_cycle=[0, 1], mes_options={'starts': 8, 'seed': 4})
             selections = [{'measurement': row['resource'], 'basis_index': 0, 'column_order': [0, 1]} for row in (mes, second)]
-            self.assertEqual(call('measure', **base, kind='modular_s', candidate_plans=candidates, mes_bases=selections)['status'], 'computed')
-            action = call('measure', **base, kind='mapping_class', candidate_plans=candidates,
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Retained metric needs no MPS load')), \
+                 patch('tenpy.networks.mps.MPS.overlap', side_effect=AssertionError('No repeated Gram contractions')):
+                overlap = call('measure', **base, kind='modular_s', mes_bases=selections)
+            self.assertEqual(overlap['status'], 'computed')
+            self.assertEqual(overlap['resource_estimate']['retained_state_load_bytes'], 0)
+            action = call('measure', **base, kind='mapping_class',
                 mes_bases=selections[:1],
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]],
                 framing='identity with no phase')
@@ -490,16 +519,28 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             worker.checkpoint()
             reopened = reopen_numerical(worker.run_root, worker.numerical_session.document)
             history = blind_history(reopened, worker.numerical_session.document)
+            numerical.prepare_task(source, root/'text-input', {**policy, 'max_runs': 0}, history=history)
+            text_only = Worker(root/'text-run', 'numerical-study', numerical_task=root/'text-input')
+            with patch.object(mps, 'load_result', side_effect=AssertionError('No tensors in text-only history')), \
+                 patch('tenpy.networks.mps.MPS.overlap', side_effect=AssertionError('No new Gram contractions')):
+                reused = text_only.dispatch('numerical-study.measure', dict(base, kind='modular_s',
+                    mes_bases=[{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in selections]))
+                original = json.loads(worker.numerical_session.resources[overlap['resource']])['result']
+                actual = json.loads(text_only.numerical_session.resources[reused['resource']])['result']
+                self.assertEqual(actual, original)
+                text_only.dispatch('numerical-study.analyze', {'observations': 'Original MES matrices reused.',
+                    'limitations': 'No state tensors supplied.', 'next_questions': 'None for this control.'})
+                text_only.checkpoint()
+                reopen_numerical(text_only.run_root, text_only.numerical_session.document)
             numerical.prepare_task(source, root/'next-input', {**policy, 'max_runs': 0}, history=history, history_run=worker.run_root)
             restored = Worker(root/'next', 'numerical-study', numerical_task=root/'next-input')
-            args = dict(base, plan='history/s0001/'+selected['plan'], kind='mapping_class',
-                candidate_plans=['history/s0001/'+p for p in candidates],
+            args = dict(base, kind='mapping_class',
                 mes_bases=[{'measurement': 'history/s0001/'+mes['resource'], 'basis_index': 0, 'column_order': [0, 1]}],
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]], framing='same identity')
             with patch.object(mps, 'solve', side_effect=AssertionError('Completed measurements do not rerun DMRG')):
                 self.assertEqual(restored.dispatch('numerical-study.measure', args)['status'], 'computed')
                 historical = restored.dispatch('numerical-study.measure', dict(
-                    base, plan=args['plan'], kind='products', candidate_plans=args['candidate_plans'],
+                    base, kind='products', candidate_plans=['history/s0001/'+p for p in candidates],
                     products=[{'operators': [{'factor_index': 0, 'operator': z}]}]))
                 self.assertEqual(historical['status'], 'computed')
             restored.dispatch('numerical-study.analyze', {'observations': 'Original candidates and MES reused.', 'limitations': 'No new states.', 'next_questions': 'None for this control.'})

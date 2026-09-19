@@ -248,9 +248,18 @@ The report groups by program, route, model, ruleset, and effort and counts
 runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
 runs, and complete validation CPU per terminal positive.
-Parent directories are scanned recursively up to each manifest's run boundary;
+Parent directories are scanned recursively up to each manifest/launch boundary;
 overlapping or aliased roots do not multiply counts. An actual nested run must
-be selected explicitly. Runs without a manifest remain outside this report.
+be selected explicitly. Web-mode launches are not accounted one-shot runs.
+The JSON/text reports disclose missing or invalid terminal manifests rather
+than silently omitting them: `selected_run_count` includes those boundaries,
+`manifest_intake_complete` records whether every selected terminal was readable,
+and `unaccounted_runs` identifies the gaps. Missing accounting means unknown
+attempts and cost, not zero or proof of interruption; the run may still be live.
+Such a launch prevents allocation changes unless it names a different program.
+No terminal is reconstructed from launch/worker data. Starts without either
+record and unavailable provider/research costs remain outside this accounting.
+Non-directory input roots are rejected; copied run trees are not deduplicated.
 
 `candidates` counts emitted artifacts. `proposal_occurrences` additionally
 counts failed parameter/composition/read attempts recorded in the existing

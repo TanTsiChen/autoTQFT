@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Yield report over `autotqft-dsh-run@v1` manifests, grouped by program and method label.
 
-Counts what the manifests and worker ledgers say: runs, proposed candidates,
+Discloses selected launches without terminal accounting and counts what the
+manifests and worker ledgers say: runs, proposed candidates,
 all recorded proposal occurrences,
 validation requests, terminal positive verifier outcomes, distinct braided
 identities, and validation CPU per terminal positive.  A second table attributes
@@ -38,9 +39,11 @@ OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections"
 
 
 def find_manifests(roots):
-    """Find each physical run once, without clipping the parent-directory tree.
+    """Select each run's terminal-manifest path, including not-yet-written ones.
 
-    A manifest marks a run boundary: its artifacts are not additional runs.
+    A manifest or launch marks a boundary: its artifacts are not other runs.
+    Explicit web launches are not accounted one-shot runs. A missing manifest
+    says nothing about whether a launched run is still running or interrupted.
     Explicit roots may select nested runs; overlapping or aliased roots must
     not multiply recorded attempts, failures or costs.
     """
@@ -48,14 +51,25 @@ def find_manifests(roots):
     for root in roots:
         root = Path(root).resolve()
         if not root.is_dir():
-            continue
+            raise ValueError("selected run root is not a directory: " + str(root))
         for directory, subdirectories, files in os.walk(root):
             subdirectories.sort()
-            if MANIFEST in files:
+            if MANIFEST in files or "launch.json" in files:
                 subdirectories[:] = []
+                if MANIFEST not in files and launch_record(Path(directory)).get("mode") == "web":
+                    continue
                 path = (Path(directory) / MANIFEST).resolve()
                 seen.add(path)
     yield from sorted(seen)
+
+
+def launch_record(run_dir):
+    """Read existing operational metadata, never synthesize a terminal record."""
+    try:
+        launch = json.loads((run_dir / "launch.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return launch if isinstance(launch, dict) else {}
 
 
 def load(path):
@@ -159,10 +173,14 @@ def group_key(body):
 
 
 def report(paths):
-    groups = {}
+    groups, unaccounted = {}, []
+    selected = 0
     for path in paths:
+        selected += 1
         document = load(path)
         if document is None:
+            unaccounted.append({"manifest": str(path), "reason":
+                                "not a run manifest" if Path(path).exists() else "missing terminal run manifest"})
             continue
         body = document["body"]
         ledger = worker_ledger(Path(path).parent)
@@ -230,7 +248,8 @@ def report(paths):
             "validation_cpu_per_terminal_positive": round(validation_cpu / positives, 3)
                 if validation_cpu is not None and positives else None,
         })
-    return rows
+    return {"groups": rows, "selected_run_count": selected,
+            "manifest_intake_complete": not unaccounted, "unaccounted_runs": unaccounted}
 
 
 def method_report(paths):
@@ -329,16 +348,19 @@ def render_methods(rows):
     return "\n".join(lines)
 
 
-def render(rows):
+def render(summary):
     columns = ["program", "route", "model", "reasoning_effort", "feedback_round_count", "runs", "completed_runs", "candidates",
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
                "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
                "validation_cpu_seconds", "validation_cpu_per_terminal_positive"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
-    for row in rows:
+    for row in summary["groups"]:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
+    lines.append("Selected runs: %d; unaccounted: %d." % (summary["selected_run_count"], len(summary["unaccounted_runs"])))
+    for row in summary["unaccounted_runs"]:
+        lines.append("Unaccounted run: %s (%s). Attempts and cost are unknown, not zero." % (row["manifest"], row["reason"]))
     lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     lines.append("Candidates have emitted artifacts; proposal occurrences also include recorded parameter/read failures. Missing or contradictory worker accounting is unknown, not zero; absent historical method labels remain unattributed.")
     lines.append("Validation CPU includes worker and child processes for every allowed request, including retries and nonresults. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
@@ -350,13 +372,16 @@ def main(argv=None):
     parser.add_argument("roots", nargs="+", help="run roots or parent directories (recursive, stopping at each run boundary)")
     parser.add_argument("--json", action="store_true", help="print JSON rows instead of a table")
     arguments = parser.parse_args(argv)
-    paths = list(find_manifests(arguments.roots))
-    rows = report(paths)
+    try:
+        paths = list(find_manifests(arguments.roots))
+    except ValueError as error:
+        parser.error(str(error))
+    summary = report(paths)
     methods = method_report(paths)
     if arguments.json:
-        print(json.dumps({"authority": "untrusted_proposal_only_no_verdict_no_writer", "groups": rows, "methods": methods}, indent=1, sort_keys=True))
+        print(json.dumps({"authority": "untrusted_proposal_only_no_verdict_no_writer", **summary, "methods": methods}, indent=1, sort_keys=True))
     else:
-        print(render(rows))
+        print(render(summary))
         if methods:
             print("")
             print(render_methods(methods))

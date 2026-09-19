@@ -2,7 +2,9 @@
 """Controls for the dsh yield report: grouping, counting, distinct identities, and denials."""
 
 import copy
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -52,6 +54,35 @@ def _candidate(ordinal, outcome, reference=None):
 
 
 class DshYieldReportTest(unittest.TestCase):
+    def test_cli_discloses_preterminal_and_invalid_manifests_without_zero_cost(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("complete", "preterminal", "invalid", "web"):
+                (root / name).mkdir()
+            (root / "complete" / module.MANIFEST).write_text(json.dumps(_manifest("finite-symmetry", "test", "max", [], [], 0.0)))
+            (root / "preterminal/launch.json").write_text(json.dumps({"mode": "run", "program": "finite-symmetry"}))
+            (root / "invalid" / module.MANIFEST).write_text("{")
+            (root / "web/launch.json").write_text(json.dumps({"mode": "web", "program": "finite-symmetry"}))
+            original = {p: p.read_bytes() for p in root.rglob("*.json")}
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(module.main([str(root), "--json"]), 0)
+            report = json.loads(output.getvalue())
+            self.assertEqual(report.get("selected_run_count"), 3)
+            self.assertFalse(report["manifest_intake_complete"])
+            self.assertEqual(sum(row["runs"] for row in report["groups"]), 1)
+            self.assertEqual({row["reason"] for row in report["unaccounted_runs"]},
+                             {"missing terminal run manifest", "not a run manifest"})
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(module.main([str(root)]), 0)
+            self.assertIn("missing terminal run manifest", output.getvalue())
+            self.assertIn("not a run manifest", output.getvalue())
+            self.assertIn("unknown, not zero", output.getvalue())
+            self.assertTrue(all(p.read_bytes() == data for p, data in original.items()))
+            self.assertFalse((root / "preterminal" / module.MANIFEST).exists())
+
     def test_groups_by_program_and_method_label_and_counts(self):
         module = _load_module()
         with tempfile.TemporaryDirectory() as root:
@@ -72,7 +103,8 @@ class DshYieldReportTest(unittest.TestCase):
                 (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             (runs / "not-a-run").mkdir()
             (runs / "not-a-run" / module.MANIFEST).write_text("{not json", encoding="utf-8")
-            rows = module.report(list(module.find_manifests([root])))
+            summary = module.report(list(module.find_manifests([root])))
+            rows = summary["groups"]
         by_key = {(r["program"], r["model"]): r for r in rows}
         self.assertEqual(set(by_key), {("finite-symmetry", "gpt-x"), ("stacking", "gpt-x"), ("finite-symmetry", "other")})
         fs = by_key[("finite-symmetry", "gpt-x")]
@@ -93,7 +125,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertIsNone(other["verifier_cpu_per_terminal_positive"])
         self.assertIsNone(other["validation_cpu_per_terminal_positive"])
         self.assertEqual(other["reasoning_effort"], "-")
-        table = module.render(rows)
+        table = module.render(summary)
         self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 1 | 3 |", table)
         self.assertEqual(fs["feedback_round_count"], 1)
         self.assertIn("authority: none", table)
@@ -228,7 +260,7 @@ class DshYieldReportTest(unittest.TestCase):
 
     def test_example_manifest_is_a_valid_input(self):
         module = _load_module()
-        rows = module.report([EXAMPLE])
+        rows = module.report([EXAMPLE])["groups"]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["runs"], 1)
 
@@ -247,7 +279,7 @@ class DshYieldReportTest(unittest.TestCase):
             manifest.write_text(json.dumps(_manifest("finite-symmetry", "gpt-x", "high", [], candidates, 0.0)), encoding="utf-8")
             (run / "worker/ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             original = (run / "worker/ledger.json").read_bytes()
-            row = module.report([manifest])[0]
+            row = module.report([manifest])["groups"][0]
             self.assertTrue(row["proposal_accounting_complete"])
             self.assertEqual((row["candidates"], row["proposal_occurrences"], row["proposal_failures"]), (2, 4, 2))
             self.assertEqual((row["deterministic_occurrences"], row["model_occurrences"], row["unattributed_occurrences"]), (1, 2, 1))
@@ -267,13 +299,13 @@ class DshYieldReportTest(unittest.TestCase):
             document = _manifest("finite-symmetry", "gpt-x", "high", requests,
                                  [_candidate(1, module.TERMINAL_POSITIVE)], 20.0)
             manifest.write_text(json.dumps(document))
-            row = module.report([manifest])[0]
+            row = module.report([manifest])["groups"][0]
             self.assertEqual((row["validation_requests"], row["validation_denials"], row["terminal_positive"]), (2, 1, 1))
             self.assertEqual(row["validation_cpu_seconds"], 22.0)
             del document["body"]["validation_requests"][0]["cpu_seconds"]
             manifest.write_text(json.dumps(document))
             original = manifest.read_bytes()
-            self.assertIsNone(module.report([manifest])[0]["validation_cpu_seconds"])
+            self.assertIsNone(module.report([manifest])["groups"][0]["validation_cpu_seconds"])
             self.assertEqual(manifest.read_bytes(), original)
 
     def test_original_python_and_mixed_request_costs_do_not_add_terminal_cpu_again(self):
@@ -294,7 +326,7 @@ class DshYieldReportTest(unittest.TestCase):
                     document["body"]["terminal"]["validation_cpu_seconds"] = 18.0
                 path.write_text(json.dumps(document))
                 original = path.read_bytes()
-                row = module.report([path])[0]
+                row = module.report([path])["groups"][0]
                 self.assertEqual(row["validation_cpu_seconds"], 18.0)
                 self.assertEqual(row["validation_cpu_per_terminal_positive"], 18.0)
                 self.assertEqual(row["verifier_cpu_seconds"], 4.0)

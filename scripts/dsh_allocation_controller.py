@@ -6,7 +6,9 @@ of one program using all recorded proposal occurrences and verified terminal yie
 slots toward the method with the better complete-verified distinct-identity
 yield. It retains available accounting from terminal runs, but a non-completed
 or invalid selected record makes the comparison ineligible for reallocation.
-It never reads external answer rows, running jobs, or novelty results. A
+A prelaunch record without its terminal manifest also keeps calibration;
+it does not establish whether the run is still active or interrupted.
+The controller never queries live processes, external answers or novelty. A
 deterministic exploration floor is always retained.  The document it writes
 (`autotqft-dsh-allocation@v1`) is consumed by the dsh policy plugin as a
 per-method proposal-slot cap; it decides no validity and has no authority.
@@ -25,7 +27,7 @@ import json
 from pathlib import Path
 import sys
 
-from dsh_yield_report import find_manifests, group_key, load, worker_ledger, proposal_occurrences, sum_cpu_seconds
+from dsh_yield_report import find_manifests, group_key, launch_record, load, worker_ledger, proposal_occurrences, sum_cpu_seconds
 
 CONTROLLER = "dsh-allocation-controller@v1"
 SCHEMA = "autotqft-dsh-allocation@v1"
@@ -51,8 +53,13 @@ def observe(paths, program):
     for path in paths:
         document = load(path)
         if document is None:
+            missing = not Path(path).exists()
+            launch = launch_record(Path(path).parent) if missing else {}
+            if (launch.get("mode") == "run" and isinstance(launch.get("program"), str)
+                    and launch["program"] and launch["program"] != program):
+                continue  # A known different program is not this comparison arm.
             eligible = False
-            skipped.append((str(path), "not a run manifest"))
+            skipped.append((str(path), "missing terminal run manifest" if missing else "not a run manifest"))
             continue
         body = document["body"]
         if body["program"]["name"] != program:
@@ -210,7 +217,11 @@ def main(argv=None):
     parser.add_argument("--min-terminal", type=int, default=4, help="terminal outcomes required per method before any change")
     parser.add_argument("--out", default=None, help="write the allocation document here (fresh path) instead of stdout")
     arguments = parser.parse_args(argv)
-    document = build(list(find_manifests(arguments.roots)), arguments.program, arguments.slots, arguments.floor, arguments.min_terminal)
+    try:
+        paths = list(find_manifests(arguments.roots))
+    except ValueError as error:
+        parser.error(str(error))
+    document = build(paths, arguments.program, arguments.slots, arguments.floor, arguments.min_terminal)
     raw = json.dumps(document, indent=1, sort_keys=True) + "\n"
     document_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     if arguments.out:

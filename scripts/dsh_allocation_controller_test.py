@@ -62,7 +62,7 @@ class DshAllocationControllerTest(unittest.TestCase):
         from dsh_yield_report import report
         module = _load_module()
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             deterministic = _write_run(root, "near/run", "finite-symmetry",
                 [(DET, POS, "SP2-d", 3.0)] * 4)
             model = _write_run(root, "a/b/c/d/run", "finite-symmetry",
@@ -99,6 +99,45 @@ class DshAllocationControllerTest(unittest.TestCase):
             self.assertEqual(list(module.find_manifests([directory])), [outer_manifest])
             self.assertEqual(list(module.find_manifests([directory, nested])),
                              sorted([outer_manifest, nested_manifest]))
+
+    def test_preterminal_launch_cannot_disappear_from_allocation(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            _write_run(root, "d", "finite-symmetry", [(DET, POS, "D", 1.0)] * 4)
+            _write_run(root, "m", "finite-symmetry", [(MOD, POS, "M%d" % i, 1.0) for i in range(4)])
+            self.assertTrue(module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)["changed"])
+            unfinished = _write_run(root, "unfinished", "finite-symmetry", [(MOD, "unresolved", None, 100.0)])
+            manifest = unfinished / module.MANIFEST
+            manifest.unlink()
+            launch = unfinished / "launch.json"
+            for raw, selected in ((json.dumps({"mode": "run", "program": "finite-symmetry"}), True),
+                                  ("{", True), ("null", True),
+                                  (json.dumps({"mode": "run", "program": "stacking"}), False),
+                                  (json.dumps({"mode": "web", "program": "finite-symmetry"}), False)):
+                with self.subTest(raw=raw):
+                    launch.write_text(raw)
+                    original = {p: p.read_bytes() for p in root.rglob("*.json")}
+                    result = module.build(list(module.find_manifests([root])), "finite-symmetry", 4, 1, 4)
+                    self.assertEqual(result["changed"], not selected)
+                    if selected:
+                        self.assertEqual(result["allocation"], {"deterministic_slots": 2, "model_slots": 2})
+                        self.assertFalse(result["evidence"]["methods"]["model"]["comparison_eligible"])
+                        self.assertIn((str(manifest), "missing terminal run manifest"), result["evidence"]["skipped"])
+                    self.assertTrue(all(p.read_bytes() == data for p, data in original.items()))
+                    self.assertFalse(manifest.exists())
+
+    def test_launch_boundary_does_not_scan_staging_as_runs(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "launch.json").write_text(json.dumps({"mode": "run", "program": "finite-symmetry"}))
+            nested = _write_run(root, "artifacts/run", "finite-symmetry", [])
+            self.assertEqual(list(module.find_manifests([root])), [root / module.MANIFEST])
+            self.assertEqual(list(module.find_manifests([root, nested])),
+                             sorted([root / module.MANIFEST, nested / module.MANIFEST]))
+            with self.assertRaises(ValueError):
+                list(module.find_manifests([root, root / "absent-selected-root"]))
 
     def test_calibration_split_is_kept_until_both_methods_have_terminal_evidence(self):
         module = _load_module()

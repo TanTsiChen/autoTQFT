@@ -1041,10 +1041,17 @@ PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_allocation_controller.py --p
 
 The report and allocation controller recursively scan the supplied parent
 directories without a fixed depth cutoff. Overlapping roots and filesystem
-aliases select each manifest path once. A manifest is a run boundary, so its
-artifacts are not searched as additional runs; select an actual nested run's
-root explicitly when needed. This discovers existing manifests, not launches
-that crashed before writing one, and does not deduplicate copied run trees.
+aliases select each manifest path once. A manifest or existing `launch.json`
+is a run boundary, so artifacts/staging are not searched as additional runs;
+select an actual nested run's root explicitly when needed. Explicit web-mode
+launches are outside one-shot accounting. The report lists missing/invalid
+terminal manifests under `unaccounted_runs`, with `selected_run_count` and
+`manifest_intake_complete`; unknown attempts/cost are not zero and missing
+accounting does not imply that a run has stopped. Such a selected run prevents
+automatic allocation changes unless its launch explicitly names a different
+program. A nonexistent/non-directory input root is rejected. This does not
+discover starts with no launch/manifest record, deduplicate copied run trees,
+or measure unavailable provider/research cost; it never synthesizes a terminal.
 Keep each run's existing `worker/ledger.json` with its manifest. Candidate
 counts cover emitted artifacts; `proposal_occurrences` also counts recorded
 parameter/read failures. Missing or contradictory accounting is reported as

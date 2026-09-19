@@ -1365,8 +1365,8 @@ Provider and optional-tool failures remain recorded. The receiving record
 `3b55ceca` is published on its separate branch. Publication alignment `9301f278`
 joins merged main `a101ae999` with an identical tree, preserving the original
 authors and tested source. The correlation/cost increment is proposed in
-PR53; the numerical P0 corrections below await receiving. These results
-establish neither a new phase nor general learning.
+PR53; the numerical P0 corrections below now have separate full-chain receiving.
+These results establish neither a new phase nor general learning.
 Category-side iterations remain separate.
 
 The numerical owner's [actual Hu MPS topology qualification](docs/reports/numerical-hu-mps-topology-2026-09-18.md)
@@ -1393,8 +1393,19 @@ normalization and follows physical factors through region permutations.
 At `583630a4`, all 309 focused tests, nine actual retained Hu MPS comparisons,
 the 20,000-momentum public cost probe and ordinary G0/G1 pass. Original
 records remain unchanged and retain their original validation scope.
-Numerical-owner repairs are complete; full-chain receiving and the PR53
-update remain separate. No new phase or universal reliability claim follows.
+Full-chain now [receives the complete delivery at `215a7297`](docs/reports/fullchain-numerical-p0-receiving-2026-09-19.md).
+417 affected Python controls complete (415 pass, two optional PDF skips),
+68 DSH host controls pass (one optional PDF skip), independent finite references
+and original-result readers pass, and ordinary G0/G1 passes. A fresh nine-role
+E2E completes in 6,111.501 seconds: four ED jobs, eleven measurements and nine
+analyses retain finite target support with insufficient identification data.
+The lattice proposer develops a transport protocol, receives an independent
+check that leaves intrinsic self-exchange unsupported, narrows the principle
+and explicitly completes the bounded episode with the Hamiltonian unchanged.
+Guarded reopening preserves 2,105 original files and report bytes without new
+solves or native-state loads. PR53 carries this receiving update and its
+separate remote-head review; no concurrent theory or storage-maintenance work
+is imported. No new phase or universal reliability claim follows.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

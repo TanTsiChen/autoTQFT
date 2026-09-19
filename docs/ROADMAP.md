@@ -534,13 +534,13 @@ and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: publish the accepted capability increment | PR #52 is merged. Publish the separately received correlation/cost increment on that main; reconcile current status, checkpoint and exact validation scope. | Preserve both author histories and the original ledger prefix; the proposed source matches the qualified E2E implementation. Category work uses a separate head and PR. |
+| P0-1: qualified PR #53 update | PR #52 is merged. Correlation/cost and subsequent P0 measurement repairs through `215a7297` pass [full-chain receiving](reports/fullchain-numerical-p0-receiving-2026-09-19.md), including a fresh nine-role E2E and original-result readers. Publish this receiving record and review the actual remote head in PR #53. | Preserve original authors and the ledger prefix; publication metadata must retain the tested executable and contract bytes. Category work and storage maintenance remain separate. The finite support and completed episode do not establish a bulk phase or general learning. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. Numerical methods owns actual sizes, solve methods and studies. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, measurements, general MPO compilation and source corrections are published through PR #52. The [correlation/cost receiving](reports/numerical-source-correlation-receiving-2026-09-18.md) is qualified separately and awaits publication. | Full-chain owns shared joins and consequential feedback; numerical methods owns algorithms, coverage, convergence, measurement kernels and cost. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
+| Parallel P1: numerical receiving complete at the supported finite scope | ED/MPS research, measurements, general MPO compilation and source corrections are published through PR #52. The [correlation/cost and P0 receiving](reports/fullchain-numerical-p0-receiving-2026-09-19.md) is qualified for the PR #53 update, with original author history and actual E2E evidence. | Full-chain owns shared joins and consequential feedback; numerical methods owns algorithms, coverage, convergence, measurement kernels and cost. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
@@ -902,14 +902,14 @@ a universal autonomy guarantee or a causal-learning result.
 
 The next actions are:
 
-1. Deliver the qualified [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
-   and the completed Hu topology qualification to full-chain for
-   affected-consumer receiving and the PR53 update. Preserve the reviewed
-   `e5383be0` baseline, original numerical author history and immutable results.
-   The reproduced parity/entropy, origin/rescaling, output-memory and report-link
-   defects are repaired on the numerical owner branch. Full-chain still owns
-   shared integration and publication; this delivery does not establish the
-   physical prerequisites of TEE/MES/S/T in every model.
+1. Full-chain receiving of the [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
+   and Hu topology qualification is complete at `215a7297`; the
+   [receiving report](reports/fullchain-numerical-p0-receiving-2026-09-19.md)
+   records affected consumers, independent references, original readers,
+   ordinary gates and the nine-role E2E. Track publication and exact remote-head
+   review in PR53. Original numerical author history and immutable results are
+   preserved. Full-chain owns this publication; the finite delivery does not
+   establish TEE/MES/S/T prerequisites in every model.
 2. Maintain the qualified ED/MPS and state/measurement-source routes. A
    reproduced correctness defect takes precedence. Reuse existing independent
    references and actual role controls; a previously uncomputed geometry does

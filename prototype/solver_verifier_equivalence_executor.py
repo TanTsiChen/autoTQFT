@@ -81,7 +81,7 @@ _JULIA_SNAPSHOT_FILES = (
     'prototype/jl/src/GaugeClasses.jl',
 )
 _KERNEL_COMPONENT_FILES = (
-    'prototype/db_schema.py',
+    'prototype/autotqft/evidence/category_contract.py',
     'prototype/schemas/spec_v3.schema.json',
     "prototype/autotqft/verification/environment.py",
     'prototype/theory_boundary_registry.json',

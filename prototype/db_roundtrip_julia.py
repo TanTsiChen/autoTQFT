@@ -53,7 +53,7 @@ from collections import Counter, OrderedDict
 from fractions import Fraction
 
 import db_anyonwiki as AW
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 import classification_semantics as CS
 
 TOL = 1e-4                                                   # < min gap between distinct p/q twists (q<=60)

@@ -20,7 +20,7 @@ import sys
 from collections import Counter
 
 import db_anyonwiki as AW
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 import classification_semantics as CS
 import export_spec
 

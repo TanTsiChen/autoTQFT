@@ -8,7 +8,7 @@ consumers; old N-only fixtures and completed database bytes stay unchanged.
 """
 import json
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 from autotqft.completion import representations as REP
 
 

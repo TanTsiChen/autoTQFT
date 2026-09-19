@@ -32,7 +32,7 @@ import subprocess
 import sys
 import time
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 

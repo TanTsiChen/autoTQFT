@@ -37,9 +37,6 @@ prototype/anyonwiki_fp_dimensions_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_integration_test.py,claim-scoped
 prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
-prototype/atlas_fr_independent_c7.py,claim-scoped
-prototype/atlas_fr_independent_c7_test.py,claim-scoped
-prototype/atlas_n_based_ring_independent.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/algebraic_products.py,live-core
@@ -66,6 +63,7 @@ prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/agent_run.py,claim-scoped
+prototype/autotqft/evidence/category_contract.py,live-core
 prototype/autotqft/evidence/cyclic_near_group.py,live-core
 prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
@@ -73,8 +71,6 @@ prototype/autotqft/evidence/exact_json_test.py,claim-scoped
 prototype/autotqft/evidence/files.py,live-core
 prototype/autotqft/evidence/finite_symmetry.py,live-core
 prototype/autotqft/evidence/finite_symmetry_test.py,claim-scoped
-prototype/autotqft/evidence/matrix_artifact.py,claim-scoped
-prototype/autotqft/evidence/matrix_artifact_test.py,claim-scoped
 prototype/autotqft/evidence/reference.py,live-core
 prototype/autotqft/evidence/scalar_batch.py,claim-scoped
 prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
@@ -83,6 +79,8 @@ prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
 prototype/autotqft/identity/cyclic_near_group.py,live-core
 prototype/autotqft/identity/domains.py,live-core
+prototype/autotqft/identity/independent_scalar.py,live-core
+prototype/autotqft/identity/independent_scalar_test.py,claim-scoped
 prototype/autotqft/identity/lattice.py,live-core
 prototype/autotqft/identity/scalar_quotient.py,claim-scoped
 prototype/autotqft/identity/selected_partition.py,live-core
@@ -240,9 +238,12 @@ prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
+prototype/autotqft/verification/coordinates.py,live-core
+prototype/autotqft/verification/coordinates_test.py,claim-scoped
 prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/finite_symmetry.py,live-core
+prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/local_batch.py,claim-scoped
 prototype/autotqft/verification/local_batch_test.py,claim-scoped
@@ -274,7 +275,6 @@ prototype/db_crosscheck.py,claim-scoped
 prototype/db_gannonhoehn.py,claim-scoped
 prototype/db_numeric_categories.py,claim-scoped
 prototype/db_roundtrip_julia.py,claim-scoped
-prototype/db_schema.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
 prototype/db_verify_julia.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
@@ -310,10 +310,10 @@ prototype/jl/anyonwiki_fp_dimensions_independent.jl,claim-scoped
 prototype/jl/anyonwiki_fp_dimensions_independent_test.jl,claim-scoped
 prototype/jl/anyonwiki_sl2_exact_source_parse_independent.jl,claim-scoped
 prototype/jl/atlas_f_fixture_v3_driver.jl,claim-scoped
-prototype/jl/atlas_f_primary_artifact_driver.jl,claim-scoped
+prototype/jl/atlas_f_primary_artifact_driver.jl,live-core
 prototype/jl/atlas_independent_progress_test.jl,claim-scoped
 prototype/jl/atlas_r_gauged_fixture_v3_driver.jl,claim-scoped
-prototype/jl/atlas_r_primary_artifact_driver.jl,claim-scoped
+prototype/jl/atlas_r_primary_artifact_driver.jl,live-core
 prototype/jl/based_ring_canonical_integration_test.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_test.jl,claim-scoped
@@ -365,7 +365,7 @@ prototype/jl/scalar_identity_driver.jl,live-core
 prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
-prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl,claim-scoped
+prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl,live-core
 prototype/jl/scientific_exact_verifier_progress.jl,live-core
 prototype/jl/scientific_local_verification_driver.jl,live-core
 prototype/jl/scientific_scalar_braiding_count_candidate_driver.jl,claim-scoped

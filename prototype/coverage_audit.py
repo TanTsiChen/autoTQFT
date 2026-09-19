@@ -20,7 +20,7 @@ import json
 import os
 import sys
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 import kb_validity
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

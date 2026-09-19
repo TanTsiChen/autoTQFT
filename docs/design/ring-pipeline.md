@@ -251,7 +251,7 @@ test use the preserved pre-retirement revision `eed34033`. They are not current
 entrypoints. The original four-file rank-one fixture remains unchanged; current
 completion rejects supplied F/F/R in N-only queries, and current scalar coverage
 tests independently exercise complete rank-one F/R validity, coverage, both
-quotients and their refusal controls. The structural `db_schema` reader remains
+quotients and their refusal controls. The structural `evidence.category_contract` reader remains
 for the existing coverage audit; it is not a replacement mathematical replay.
 
 ## Release boundary

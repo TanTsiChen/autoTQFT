@@ -14,7 +14,7 @@ import re
 
 import jsonschema
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

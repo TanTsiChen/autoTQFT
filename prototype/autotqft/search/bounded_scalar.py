@@ -30,7 +30,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as 
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 from autotqft.backends import exact_runtime as RUNTIME
 import category_l0_release as L0_CANON
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.identity import complete_scalar as IDENTITY
 

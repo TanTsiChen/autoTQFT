@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import jsonschema
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL
 from autotqft.completion import scalar as ADAPTERS

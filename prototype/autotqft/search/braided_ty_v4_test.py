@@ -17,7 +17,7 @@ from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.backends import exact_algebraic as ALGEBRAIC

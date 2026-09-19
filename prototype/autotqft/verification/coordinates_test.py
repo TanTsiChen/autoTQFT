@@ -13,10 +13,10 @@ from unittest.mock import patch
 
 import jsonschema
 
-from autotqft.evidence.matrix_artifact import N, F, R
-import atlas_n_based_ring_independent as N_INDEPENDENT
+from autotqft.verification.coordinates import N, F, R
+from autotqft.verification import independent_based_ring as N_INDEPENDENT
 from autotqft.evidence import exact_json as CI
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(
@@ -126,25 +126,16 @@ def _dense_s3_group_ring():
     }
 
 
-def assert_decoding_boundary(owner, raw, decoding):
-    """Shared N/F/R controls: exact types and the whole logical envelope."""
-    rejects(lambda: owner.validate_logical_presentation_identity(decoding["physical_blob"]),
-            "physical blob substituted for logical coordinates")
-    rejects(lambda: owner.validate_blob_identity(decoding["logical_presentation"]),
-            "logical coordinates substituted for physical blob")
-    for field in ("profile_validity_established", "semantic_subject_minted",
-                  "released_authority", "product_authority"):
-        for value in (0, 0.0, True):
-            changed = copy.deepcopy(decoding)
-            changed[field] = value
-            rejects(lambda: owner.validate_decoding(raw, changed), field)
-    identity = decoding["logical_presentation"]
-    payload = identity["payload"]
+def assert_decoding_boundary(owner, raw, payload):
+    """Decoded data retains exact types, every coordinate and every convention."""
+    assert CI.canonical_bytes(owner.decode(raw)) == CI.canonical_bytes(payload)
+    owner.validate(payload)
+    rejects(lambda: owner.validate(CI.loads_exact_json(raw.decode())),
+            "encoded input substituted for complete ordered coordinates")
     for field in payload:
         changed = copy.deepcopy(payload)
         del changed[field]
-        reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
-        rejects(lambda: owner.validate_logical_presentation_identity(reminted), field)
+        rejects(lambda: owner.validate(changed), field)
     if "coordinates" in payload:
         changes = [copy.deepcopy(payload) for _ in range(4)]
         changes[0]["coordinates"][0]["undeclared"] = 1
@@ -152,109 +143,73 @@ def assert_decoding_boundary(owner, raw, decoding):
         changes[2]["independent_nonunit_coordinate_count"] = True
         changes[3]["coordinates"].reverse()
         for changed in changes:
-            reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
-            rejects(lambda: owner.validate_logical_presentation_identity(reminted),
+            rejects(lambda: owner.validate(changed),
                     "complete ordered matrix-coordinate contract")
 
 
 def check_n():
     dense_raw = _raw(_dense_fibonacci())
     sparse_raw = _raw(_sparse_fibonacci())
-    dense = N.decode_blob(dense_raw)
-    sparse = N.decode_blob(sparse_raw)
-    N.validate_decoding(dense_raw, dense)
-    N.validate_decoding(sparse_raw, sparse)
+    dense = N.decode(dense_raw)
+    sparse = N.decode(sparse_raw)
     assert_decoding_boundary(N, dense_raw, dense)
-    assert dense["physical_blob"]["id"] != sparse["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        dense["logical_presentation"], sparse["logical_presentation"])
-    assert dense["profile_validity_established"] is False
-    assert dense["semantic_subject_minted"] is False
-    assert dense["released_authority"] is False
-    assert dense["product_authority"] is False
+    assert (CI.canonical_bytes(dense) == CI.canonical_bytes(sparse))
 
     reordered_sparse = _sparse_fibonacci()
     reordered_sparse["fusion_coefficients"].reverse()
-    reordered = N.decode_blob(_raw(reordered_sparse))
-    assert reordered["physical_blob"]["id"] != sparse["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        reordered["logical_presentation"], sparse["logical_presentation"])
+    reordered = N.decode(_raw(reordered_sparse))
+    assert (CI.canonical_bytes(reordered) == CI.canonical_bytes(sparse))
 
-    dense_proposition = N.build_validity_proposition(
-        dense["logical_presentation"])
-    sparse_proposition = N.build_validity_proposition(
-        sparse["logical_presentation"])
-    N.validate_validity_proposition(dense_proposition)
-    assert CI.compare_identity_for_write(
-        dense_proposition, sparse_proposition)
-    assert dense_proposition["payload"]["outcome"] == "PROVED_VALID"
-    assert dense_proposition["payload"]["ordinary_replay"]["outcome"] == (
+    dense_verification = N.verify(
+        dense)
+    sparse_verification = N.verify(
+        sparse)
+    assert (CI.canonical_bytes(dense_verification) == CI.canonical_bytes(sparse_verification))
+    assert dense_verification["outcome"] == "PROVED"
+    assert dense_verification["ordinary"]["outcome"] == (
         "PROVED")
-    assert dense_proposition["payload"]["independent_replay"]["outcome"] == (
+    assert dense_verification["independent"]["outcome"] == (
         "PROVED")
-    subject = N.semantic_subject_from_proposition(dense_proposition)
-
-    parser = N.decode_blob
-    primary_validator = N.validate_decoding
-    proposition_validator = N.validate_validity_proposition
-    subject_validator = N.semantic_subject_from_proposition
-    component_decoding = parser(dense_raw)
-    primary_validator(dense_raw, component_decoding)
-    proposition_validator(dense_proposition)
-    assert CI.compare_identity_for_write(
-        subject_validator(dense_proposition), subject)
-    relabelled = N.decode_blob(_raw(_relabelled_fibonacci()))
-    assert relabelled["logical_presentation"]["id"] != (
-        dense["logical_presentation"]["id"])
-    relabelled_proposition = N.build_validity_proposition(
-        relabelled["logical_presentation"])
-    relabelled_subject = N.semantic_subject_from_proposition(
-        relabelled_proposition)
-    assert CI.compare_identity_for_write(subject, relabelled_subject)
+    relabelled = N.decode(_raw(_relabelled_fibonacci()))
+    assert relabelled != dense
+    assert N.verify(
+        relabelled)["outcome"] == "PROVED"
 
     # Complete but inconsistent data is a proved-invalid presentation, not an
-    # input error and never a semantic based-ring subject.
+    # input error. No identity is minted by the checker.
     wrong_dual = _dense_fibonacci()
     wrong_dual["dual_labels"] = ["x", "1"]
-    wrong_decoding = N.decode_blob(_raw(wrong_dual))
-    wrong_proposition = N.build_validity_proposition(
-        wrong_decoding["logical_presentation"])
-    assert wrong_proposition["payload"]["outcome"] == "PROVED_INVALID"
-    assert wrong_proposition["payload"]["semantic_subject"] is None
-    assert wrong_proposition["payload"]["ordinary_replay"]["outcome"] == (
+    wrong_decoding = N.decode(_raw(wrong_dual))
+    wrong_verification = N.verify(
+        wrong_decoding)
+    assert wrong_verification["outcome"] == "DISPROVED"
+    assert wrong_verification["ordinary"]["outcome"] == (
         "DISPROVED")
-    assert wrong_proposition["payload"]["independent_replay"]["outcome"] == (
+    assert wrong_verification["independent"]["outcome"] == (
         "DISPROVED")
-    rejects(
-        lambda: N.semantic_subject_from_proposition(wrong_proposition),
-        "invalid presentation minted a semantic based-ring subject")
-
     # Arbitrary-size nonnegative integers are admitted by the coordinate
     # language.  The rank-two family x^2 = 1 + m x is a valid based ring for
     # every nonnegative integer m, so a huge m is preserved and proved rather
     # than being clipped by a historical enumeration window.
     large = _dense_fibonacci()
     large["coefficients"][-1] = 2 ** 100
-    large_decoding = N.decode_blob(_raw(large))
-    assert large_decoding["logical_presentation"]["payload"][
+    large_decoding = N.decode(_raw(large))
+    assert large_decoding[
         "coefficients"][-1] == 2 ** 100
-    large_proposition = N.build_validity_proposition(
-        large_decoding["logical_presentation"])
-    assert large_proposition["payload"]["outcome"] == "PROVED_VALID"
-    assert N.semantic_subject_from_proposition(large_proposition) is not None
+    large_verification = N.verify(
+        large_decoding)
+    assert large_verification["outcome"] == "PROVED"
 
     # A based ring is not assumed commutative.  Both exact paths accept the
-    # nonabelian S3 group ring and mint its semantic subject only afterwards.
-    noncommutative = N.decode_blob(_raw(_dense_s3_group_ring()))
-    noncommutative_proposition = N.build_validity_proposition(
-        noncommutative["logical_presentation"])
-    assert noncommutative_proposition["payload"]["outcome"] == "PROVED_VALID"
-    assert N.semantic_subject_from_proposition(
-        noncommutative_proposition) is not None
+    # nonabelian S3 group ring.
+    noncommutative = N.decode(_raw(_dense_s3_group_ring()))
+    noncommutative_verification = N.verify(
+        noncommutative)
+    assert noncommutative_verification["outcome"] == "PROVED"
 
     # Exhaust the small rank-two differential fixture domain.  This is test
     # coverage only, not a scientific coefficient window or runtime route.
-    rank_two_base = dense["logical_presentation"]["payload"]
+    rank_two_base = dense
     for coefficients in itertools.product(range(3), repeat=8):
         rank_two_payload = copy.deepcopy(rank_two_base)
         rank_two_payload["coefficients"] = list(coefficients)
@@ -275,64 +230,51 @@ def check_n():
         "value_language": N.VALUE_LANGUAGE,
         "coefficients": [1],
     }
-    rank_one_decoding = N.decode_blob(_raw(rank_one))
-    assert N.build_validity_proposition(
-        rank_one_decoding["logical_presentation"])["payload"]["outcome"] == (
-            "PROVED_VALID")
+    rank_one_decoding = N.decode(_raw(rank_one))
+    assert N.verify(
+        rank_one_decoding)["outcome"] == (
+            "PROVED")
 
     incomplete = _dense_fibonacci()
     incomplete["coefficients"].pop()
     rejects(
-        lambda: N.decode_blob(_raw(incomplete)),
+        lambda: N.decode(_raw(incomplete)),
         "dense tensor omitted one coordinate")
     boolean_value = _dense_fibonacci()
     boolean_value["coefficients"][0] = True
     rejects(
-        lambda: N.decode_blob(_raw(boolean_value)),
+        lambda: N.decode(_raw(boolean_value)),
         "Boolean was accepted as an integer coefficient")
     duplicate = _sparse_fibonacci()
     duplicate["fusion_coefficients"].append(copy.deepcopy(
         duplicate["fusion_coefficients"][0]))
     rejects(
-        lambda: N.decode_blob(_raw(duplicate)),
+        lambda: N.decode(_raw(duplicate)),
         "sparse encoding repeated one coordinate")
     outside = _sparse_fibonacci()
     outside["fusion_coefficients"][0]["a"] = "outside"
     rejects(
-        lambda: N.decode_blob(_raw(outside)),
+        lambda: N.decode(_raw(outside)),
         "sparse encoding used an out-of-domain label")
     zero_sparse = _sparse_fibonacci()
     zero_sparse["fusion_coefficients"][0]["n"] = 0
     rejects(
-        lambda: N.decode_blob(_raw(zero_sparse)),
+        lambda: N.decode(_raw(zero_sparse)),
         "sparse encoding stored a nonpositive row")
     hidden_sparse_semantics = _sparse_fibonacci()
     del hidden_sparse_semantics["omitted_coordinate_semantics"]
     rejects(
-        lambda: N.decode_blob(_raw(hidden_sparse_semantics)),
+        lambda: N.decode(_raw(hidden_sparse_semantics)),
         "sparse omission-to-zero semantics were implicit")
     rejects(
-        lambda: N.decode_blob(b"{\n  \"schema\": \"x\"\n}"),
+        lambda: N.decode(b"{\n  \"schema\": \"x\"\n}"),
         "noncanonical physical JSON bytes were accepted")
     rejects(
-        lambda: N.decode_blob(
+        lambda: N.decode(
             b'{"schema":"atlas-n-coordinate-blob@v1-candidate",'
             b'"schema":"atlas-n-coordinate-blob@v1-candidate"}'),
         "duplicate JSON key was accepted")
 
-    tampered_logical = copy.deepcopy(dense["logical_presentation"])
-    tampered_logical["payload"]["coefficients"][-1] = 7
-    rejects(
-        lambda: N.validate_logical_presentation_identity(tampered_logical),
-        "logical identity payload changed without remint")
-    tampered_proposition_payload = copy.deepcopy(dense_proposition["payload"])
-    tampered_proposition_payload["outcome"] = "PROVED_INVALID"
-    reminted_tamper = CI.mint_identity(
-        dense_proposition["domain"], dense_proposition["namespace"],
-        tampered_proposition_payload)
-    rejects(
-        lambda: N.validate_validity_proposition(reminted_tamper),
-        "self-consistent hash bypassed proposition replay")
     original_replay = N_INDEPENDENT.replay
     try:
         N_INDEPENDENT.replay = lambda payload: {
@@ -343,16 +285,16 @@ def check_n():
             "witness": {},
         }
         rejects(
-            lambda: N.build_validity_proposition(
-                dense["logical_presentation"]),
+            lambda: N.verify(
+                dense),
             "ordinary/independent replay disagreement was ignored")
     finally:
         N_INDEPENDENT.replay = original_replay
 
     print(
-        "matrix_artifact N controls: blob/presentation separation, "
+        "coordinates N controls: complete byte decoding, "
         "complete dense/sparse decoding, two exact validity replays, "
-        "post-validity subject minting, noncommutative and exhaustive "
+        "explicit dual checks, noncommutative and exhaustive "
         "rank-two differential controls, and adversarial controls pass")
 
 
@@ -385,11 +327,11 @@ def _pointed_n(order, *, source_order=None, names=None):
         "value_language": N.VALUE_LANGUAGE,
         "coefficients": coefficients,
     }
-    decoding = N.decode_blob(_raw(document))
-    proposition = N.build_validity_proposition(
-        decoding["logical_presentation"])
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
-    return decoding["logical_presentation"], proposition
+    decoding = N.decode(_raw(document))
+    verification = N.verify(
+        decoding)
+    assert verification["outcome"] == "PROVED"
+    return decoding, verification
 
 
 def _rat(value):
@@ -450,7 +392,7 @@ def _compact_blob(parent, entries):
 
 
 def _dense_blob(compact):
-    logical = F.decode_blob(_raw(compact))["logical_presentation"]["payload"]
+    logical = F.decode(_raw(compact))
     dense = copy.deepcopy(compact)
     dense["encoding_profile"] = F.DENSE_ENCODING
     dense["omitted_coordinate_semantics"] = F.DENSE_OMISSION
@@ -624,18 +566,18 @@ def _n_from_spec(spec):
         "value_language": N.VALUE_LANGUAGE,
         "coefficients": coefficients,
     }
-    decoding = N.decode_blob(_raw(document))
-    proposition = N.build_validity_proposition(
-        decoding["logical_presentation"])
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
-    return decoding["logical_presentation"], proposition
+    decoding = N.decode(_raw(document))
+    verification = N.verify(
+        decoding)
+    assert verification["outcome"] == "PROVED"
+    return decoding, verification
 
 
 def _scalar_spec(logical):
     """Transport a complete F test fixture; this is not a runtime adapter."""
-    F.validate_logical_presentation_identity(logical)
-    payload = logical["payload"]
-    parent = payload["n_logical_presentation"]["payload"]
+    F.validate(logical)
+    payload = logical
+    parent = payload["n_logical_presentation"]
     assert all(value <= 1 for value in parent["coefficients"])
     labels, unit = payload["basis_labels"], payload["unit_label"]
     tokens = {label: "o%d" % index for index, label in enumerate(labels)}
@@ -669,9 +611,9 @@ def _matrix_logical_presentation():
     with open(os.path.join(HERE, "fixtures", "a4_neargroup_classification_certificate.json"),
               encoding="utf-8") as handle:
         spec = json.load(handle)["classes"][0]["representative_spec"]
-    parent, _proposition = _n_from_spec(spec)
+    parent, _verification = _n_from_spec(spec)
     document = F.blob_document_from_spec_v3(spec, parent)
-    return F.decode_blob(CI.canonical_bytes(document))["logical_presentation"]
+    return F.decode(CI.canonical_bytes(document))
 
 
 def assert_coordinate_universe():
@@ -697,66 +639,46 @@ def assert_coordinate_universe():
 
 def check_f():
     assert_coordinate_universe()
-    z2_parent, z2_parent_proposition = _pointed_n(2)
+    z2_parent, z2_parent_verification = _pointed_n(2)
     compact_document = _compact_blob(
         z2_parent, _pointed_entries(2, lambda _a, _b, _c: _rat(1)))
     dense_document = _dense_blob(compact_document)
     compact_raw = _raw(compact_document)
     dense_raw = _raw(dense_document)
-    compact = F.decode_blob(compact_raw)
-    dense = F.decode_blob(dense_raw)
-    F.validate_decoding(compact_raw, compact)
-    F.validate_decoding(dense_raw, dense)
+    compact = F.decode(compact_raw)
+    dense = F.decode(dense_raw)
     assert_decoding_boundary(F, compact_raw, compact)
-    assert compact["physical_blob"]["id"] != dense["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        compact["logical_presentation"], dense["logical_presentation"])
-    assert compact["profile_validity_established"] is False
-    assert compact["semantic_subject_minted"] is False
-    assert compact["released_authority"] is False
-    assert compact["product_authority"] is False
+    assert (CI.canonical_bytes(compact) == CI.canonical_bytes(dense))
 
     reordered_document = copy.deepcopy(dense_document)
     reordered_document["entries"].reverse()
-    reordered = F.decode_blob(_raw(reordered_document))
-    assert reordered["physical_blob"]["id"] != compact["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        reordered["logical_presentation"], compact["logical_presentation"])
+    reordered = F.decode(_raw(reordered_document))
+    assert (CI.canonical_bytes(reordered) == CI.canonical_bytes(compact))
 
-    compact_proposition = F.build_validity_proposition(
-        compact["logical_presentation"], z2_parent_proposition)
-    dense_proposition = F.build_validity_proposition(
-        dense["logical_presentation"], z2_parent_proposition)
-    assert CI.compare_identity_for_write(
-        compact_proposition, dense_proposition)
-    assert compact_proposition["payload"]["outcome"] == "PROVED_VALID"
-    replay = compact_proposition["payload"][
-        "ordinary_and_independent_replay"]
+    compact_verification = F.verify(compact)
+    dense_verification = F.verify(dense)
+    assert (CI.canonical_bytes(compact_verification) == CI.canonical_bytes(dense_verification))
+    assert compact_verification["outcome"] == "PROVED"
+    replay = compact_verification[
+        "matrices"]
     assert replay["ordinary"]["outcome"] == "PROVED"
     assert replay["independent"]["outcome"] == "PROVED"
     assert replay["semantic_equivalence_computed"] is False
-    assert compact_proposition["payload"]["semantic_subject"] is None
-    assert compact_proposition["payload"][
-        "semantic_identity_resolution"]["status"] == (
-            "PENDING_CONTENT_BOUND_SCALAR_EQUIVALENCE_COMPONENT")
-    rejects(
-        lambda: F.semantic_subject_from_proposition(compact_proposition),
-        "local validity minted a semantic F subject without equivalence")
-
+    assert set(compact_verification) == {"outcome", "based_ring", "matrices"}
     # Transport may remove a redundant strict-unit coordinate only after it
     # proves exact agreement with the registered reconstruction rule.
     redundant_unit = next(
         entry for entry in dense_document["entries"]
-        if z2_parent["payload"]["unit_label"] in (
+        if z2_parent["unit_label"] in (
             entry["a"], entry["b"], entry["c"]))
     adapter_spec = {
         "schema": "spec@v3",
         "indexing": "multiplicity@v2",
         "ring": "z2-adapter-control",
         "cat": "strict-unit-transport-control",
-        "labels": list(z2_parent["payload"]["basis_labels"]),
-        "unit": z2_parent["payload"]["unit_label"],
-        "N": F._parent_sparse_rows(z2_parent["payload"]),
+        "labels": list(z2_parent["basis_labels"]),
+        "unit": z2_parent["unit_label"],
+        "N": N._sparse_rows(z2_parent),
         "F": {
             _matrix_key(entry): copy.deepcopy(entry["value"])
             for entry in compact_document["entries"]
@@ -769,9 +691,8 @@ def check_f():
         redundant_unit["value"])
     adapted_document = F.blob_document_from_spec_v3(
         adapter_spec, z2_parent)
-    adapted = F.decode_blob(_raw(adapted_document))
-    assert CI.compare_identity_for_write(
-        adapted["logical_presentation"], compact["logical_presentation"])
+    adapted = F.decode(_raw(adapted_document))
+    assert (CI.canonical_bytes(adapted) == CI.canonical_bytes(compact))
     contradictory_unit_spec = copy.deepcopy(adapter_spec)
     contradictory_unit_spec["F"][_matrix_key(redundant_unit)] = _rat(0)
     rejects(
@@ -783,30 +704,27 @@ def check_f():
     # complete interpreted logical function still records its reconstructed
     # strict-unit identity entry, so absence cannot be confused with missing
     # data.
-    rank_one_parent, rank_one_parent_proposition = _pointed_n(1)
+    rank_one_parent, rank_one_parent_verification = _pointed_n(1)
     rank_one_document = _compact_blob(rank_one_parent, [])
-    rank_one = F.decode_blob(_raw(rank_one_document))
-    rank_one_payload = rank_one["logical_presentation"]["payload"]
+    rank_one = F.decode(_raw(rank_one_document))
+    rank_one_payload = rank_one
     assert rank_one_payload["independent_nonunit_coordinate_count"] == 0
     assert len(rank_one_payload["coordinates"]) == 1
     assert rank_one_payload["coordinates"][0]["value"] == _rat(1)
-    assert F.build_validity_proposition(
-        rank_one["logical_presentation"],
-        rank_one_parent_proposition)["payload"]["outcome"] == "PROVED_VALID"
+    assert F.verify(rank_one)["outcome"] == "PROVED"
 
     # A non-rational exact root is selected solely by its irreducible
     # polynomial and exact root index.  This normalized Z3 cocycle is checked
     # by both exact implementations without a decimal selector.
-    z3_parent, z3_parent_proposition = _pointed_n(3)
+    z3_parent, z3_parent_verification = _pointed_n(3)
     z3_cocycle = _compact_blob(
         z3_parent,
         _pointed_entries(
             3,
             lambda a, b, c: _zeta3(a * ((b + c) // 3))))
-    z3 = F.decode_blob(_raw(z3_cocycle))
-    z3_proposition = F.build_validity_proposition(
-        z3["logical_presentation"], z3_parent_proposition)
-    assert z3_proposition["payload"]["outcome"] == "PROVED_VALID"
+    z3 = F.decode(_raw(z3_cocycle))
+    z3_verification = F.verify(z3)
+    assert z3_verification["outcome"] == "PROVED"
 
     # A nontrivial normalized vertex-basis change produces a distinct logical
     # presentation.  Both presentations remain locally valid; this slice
@@ -817,44 +735,37 @@ def check_f():
         z3_parent,
         _pointed_entries(
             3, lambda a, b, c: _coboundary_value(3, a, b, c)))
-    trivial_decoding = F.decode_blob(_raw(z3_trivial))
-    gauged_decoding = F.decode_blob(_raw(z3_gauged))
-    assert trivial_decoding["logical_presentation"]["id"] != (
-        gauged_decoding["logical_presentation"]["id"])
-    assert F.build_validity_proposition(
-        trivial_decoding["logical_presentation"],
-        z3_parent_proposition)["payload"]["outcome"] == "PROVED_VALID"
-    assert F.build_validity_proposition(
-        gauged_decoding["logical_presentation"],
-        z3_parent_proposition)["payload"]["outcome"] == "PROVED_VALID"
+    trivial_decoding = F.decode(_raw(z3_trivial))
+    gauged_decoding = F.decode(_raw(z3_gauged))
+    assert trivial_decoding != (
+        gauged_decoding)
+    assert F.verify(trivial_decoding)["outcome"] == "PROVED"
+    assert F.verify(gauged_decoding)["outcome"] == "PROVED"
 
     # Complete but inconsistent F data is a proved-invalid presentation, not
     # a missing artifact and never a semantic category subject.
     invalid_document = copy.deepcopy(z3_trivial)
     invalid_document["entries"][0]["value"] = _rat(2)
-    invalid = F.decode_blob(_raw(invalid_document))
-    invalid_proposition = F.build_validity_proposition(
-        invalid["logical_presentation"], z3_parent_proposition)
-    assert invalid_proposition["payload"]["outcome"] == "PROVED_INVALID"
-    assert invalid_proposition["payload"][
-        "ordinary_and_independent_replay"]["ordinary"]["outcome"] == (
+    invalid = F.decode(_raw(invalid_document))
+    invalid_verification = F.verify(invalid)
+    assert invalid_verification["outcome"] == "DISPROVED"
+    assert invalid_verification[
+        "matrices"]["ordinary"]["outcome"] == (
             "DISPROVED")
-    assert invalid_proposition["payload"][
-        "ordinary_and_independent_replay"]["independent"]["outcome"] == (
+    assert invalid_verification[
+        "matrices"]["independent"]["outcome"] == (
             "DISPROVED")
-    assert invalid_proposition["payload"]["semantic_subject"] is None
 
     singular_document = copy.deepcopy(compact_document)
     singular_document["entries"][0]["value"] = _rat(0)
-    singular = F.decode_blob(_raw(singular_document))
-    singular_proposition = F.build_validity_proposition(
-        singular["logical_presentation"], z2_parent_proposition)
-    assert singular_proposition["payload"]["outcome"] == "PROVED_INVALID"
-    assert singular_proposition["payload"][
-        "ordinary_and_independent_replay"]["ordinary"]["outcome"] == (
+    singular = F.decode(_raw(singular_document))
+    singular_verification = F.verify(singular)
+    assert singular_verification["outcome"] == "DISPROVED"
+    assert singular_verification[
+        "matrices"]["ordinary"]["outcome"] == (
             "DISPROVED")
-    assert singular_proposition["payload"][
-        "ordinary_and_independent_replay"]["independent"]["outcome"] == (
+    assert singular_verification[
+        "matrices"]["independent"]["outcome"] == (
             "DISPROVED")
 
     # The independently constructed Rep(A4) parent exercises a genuine
@@ -867,21 +778,14 @@ def check_f():
     assert all(
         "re" not in value and "im" not in value
         for value in a4_spec["F"].values())
-    a4_parent, a4_parent_proposition = _n_from_spec(a4_spec)
+    a4_parent, a4_parent_verification = _n_from_spec(a4_spec)
     a4_document = F.blob_document_from_spec_v3(
         a4_spec, a4_parent)
-    a4 = F.decode_blob(_raw(a4_document))
-    assert a4["logical_presentation"]["payload"][
+    a4 = F.decode(_raw(a4_document))
+    assert a4[
         "independent_nonunit_coordinate_count"] == 123
-    a4_proposition = F.build_validity_proposition(
-        a4["logical_presentation"], a4_parent_proposition)
-    assert a4_proposition["payload"]["outcome"] == "PROVED_VALID"
-    resolution = a4_proposition["payload"]["semantic_identity_resolution"]
-    assert resolution["genuine_multiplicity"] is True
-    assert resolution["computed"] is False
-    assert resolution["status"] == (
-        "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2")
-
+    a4_verification = F.verify(a4)
+    assert a4_verification["outcome"] == "PROVED"
     # The Rep(A4) block with a=1 and N^{3,3}_3=2 has an implicit 2x2
     # strict-unit identity.  Its beta=1, gamma=2 entry is therefore exactly
     # zero.  A contradictory explicit one must be rejected from the frozen
@@ -907,17 +811,17 @@ def check_f():
     incomplete = copy.deepcopy(compact_document)
     incomplete["entries"].pop()
     rejects(
-        lambda: F.decode_blob(_raw(incomplete)),
+        lambda: F.decode(_raw(incomplete)),
         "nonunit coordinate was omitted")
     duplicate = copy.deepcopy(compact_document)
     duplicate["entries"].append(copy.deepcopy(duplicate["entries"][0]))
     rejects(
-        lambda: F.decode_blob(_raw(duplicate)),
+        lambda: F.decode(_raw(duplicate)),
         "logical matrix coordinate was repeated")
     outside = copy.deepcopy(compact_document)
     outside["entries"][0]["alpha"] = 2
     rejects(
-        lambda: F.decode_blob(_raw(outside)),
+        lambda: F.decode(_raw(outside)),
         "out-of-range multiplicity index was accepted")
     reducible_root = copy.deepcopy(compact_document)
     reducible_root["entries"][0]["value"] = {
@@ -926,7 +830,7 @@ def check_f():
         "root_index": 1,
     }
     rejects(
-        lambda: F.decode_blob(_raw(reducible_root)),
+        lambda: F.decode(_raw(reducible_root)),
         "reducible polynomial was accepted as an exact root identity")
     wrong_unit = copy.deepcopy(dense_document)
     unit_entry = next(
@@ -935,40 +839,21 @@ def check_f():
         entry["value"] == _rat(1))
     unit_entry["value"] = _rat(0)
     rejects(
-        lambda: F.decode_blob(_raw(wrong_unit)),
+        lambda: F.decode(_raw(wrong_unit)),
         "explicit entry contradicted strict-unit reconstruction")
     hidden_semantics = copy.deepcopy(compact_document)
     hidden_semantics["omitted_coordinate_semantics"] = F.DENSE_OMISSION
     rejects(
-        lambda: F.decode_blob(_raw(hidden_semantics)),
+        lambda: F.decode(_raw(hidden_semantics)),
         "compact omission semantics were changed")
     rejects(
-        lambda: F.decode_blob(b"{\n  \"schema\": \"x\"\n}"),
+        lambda: F.decode(b"{\n  \"schema\": \"x\"\n}"),
         "noncanonical physical JSON bytes were accepted")
     rejects(
-        lambda: F.decode_blob(
+        lambda: F.decode(
             b'{"schema":"atlas-f-coordinate-blob@v1-candidate",'
             b'"schema":"atlas-f-coordinate-blob@v1-candidate"}'),
         "duplicate JSON key was accepted")
-
-    wrong_parent_proposition = F.build_validity_proposition
-    rejects(
-        lambda: wrong_parent_proposition(
-            compact["logical_presentation"], z3_parent_proposition),
-        "F validity used a different N proposition")
-    tampered_logical = copy.deepcopy(compact["logical_presentation"])
-    tampered_logical["payload"]["coordinates"][-1]["value"] = _rat(-1)
-    rejects(
-        lambda: F.validate_logical_presentation_identity(tampered_logical),
-        "logical identity payload changed without remint")
-    tampered_proposition_payload = copy.deepcopy(compact_proposition["payload"])
-    tampered_proposition_payload["outcome"] = "PROVED_INVALID"
-    reminted_tamper = CI.mint_identity(
-        compact_proposition["domain"], compact_proposition["namespace"],
-        tampered_proposition_payload)
-    rejects(
-        lambda: F.validate_validity_proposition(reminted_tamper),
-        "self-consistent hash bypassed exact proposition replay")
 
     original_replay = F._run_replays
     try:
@@ -987,14 +872,13 @@ def check_f():
             "product_authority": False,
         }
         rejects(
-            lambda: F.build_validity_proposition(
-                compact["logical_presentation"], z2_parent_proposition),
+            lambda: F.verify(compact),
             "ordinary/independent F disagreement was ignored")
     finally:
         F._run_replays = original_replay
 
     print(
-        "matrix_artifact_test F: dense/strict-unit physical "
+        "coordinates_test F: dense/strict-unit physical "
         "separation, complete scalar and genuine-multiplicity logical "
         "universes, two exact validity replays, exact-root, gauge, "
         "rank-one, Rep(A4), and adversarial controls pass")
@@ -1035,7 +919,7 @@ def _r_compact_blob(parent, entries):
     }
 
 def _r_dense_blob(compact):
-    logical = R.decode_blob(_raw(compact))["logical_presentation"]["payload"]
+    logical = R.decode(_raw(compact))
     dense = copy.deepcopy(compact)
     dense["encoding_profile"] = R.DENSE_ENCODING
     dense["omitted_coordinate_semantics"] = R.DENSE_OMISSION
@@ -1057,14 +941,13 @@ def _pointed_r_entries(order, value):
     ]
 
 def _pointed_f(order, f_value):
-    n_parent, n_proposition = _pointed_n(order)
+    n_parent, n_verification = _pointed_n(order)
     document = _compact_blob(
         n_parent, _pointed_entries(order, f_value))
-    decoding = F.decode_blob(_raw(document))
-    proposition = F.build_validity_proposition(
-        decoding["logical_presentation"], n_proposition)
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
-    return decoding["logical_presentation"], proposition
+    decoding = F.decode(_raw(document))
+    verification = F.verify(decoding)
+    assert verification["outcome"] == "PROVED"
+    return decoding, verification
 
 def _a4_gauged_exact_spec():
     julia = os.environ.get("JULIA_BIN", "").strip()
@@ -1092,8 +975,8 @@ def _a4_gauged_exact_spec():
 def check_r():
     # The semion supplies a non-rational exact R root.  Dense and strict-unit
     # encodings are physically distinct but decode to the same complete
-    # logical function and therefore the same local proposition.
-    semion_f, semion_f_proposition = _pointed_f(
+    # logical function and therefore the same local verification.
+    semion_f, semion_f_verification = _pointed_f(
         2, lambda _a, _b, _c: _r_rat(-1))
     positive_i = {
         "coeffs": [1, 0, 1],
@@ -1106,77 +989,53 @@ def check_r():
     dense_document = _r_dense_blob(compact_document)
     compact_raw = _raw(compact_document)
     dense_raw = _raw(dense_document)
-    compact = R.decode_blob(compact_raw)
-    dense = R.decode_blob(dense_raw)
-    R.validate_decoding(compact_raw, compact)
-    R.validate_decoding(dense_raw, dense)
+    compact = R.decode(compact_raw)
+    dense = R.decode(dense_raw)
     assert_decoding_boundary(R, compact_raw, compact)
-    assert compact["physical_blob"]["id"] != dense["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        compact["logical_presentation"], dense["logical_presentation"])
-    assert compact["profile_validity_established"] is False
-    assert compact["semantic_subject_minted"] is False
-    assert compact["released_authority"] is False
-    assert compact["product_authority"] is False
+    assert (CI.canonical_bytes(compact) == CI.canonical_bytes(dense))
 
     reordered_document = copy.deepcopy(dense_document)
     reordered_document["entries"].reverse()
-    reordered = R.decode_blob(_raw(reordered_document))
-    assert reordered["physical_blob"]["id"] != compact["physical_blob"]["id"]
-    assert CI.compare_identity_for_write(
-        reordered["logical_presentation"], compact["logical_presentation"])
+    reordered = R.decode(_raw(reordered_document))
+    assert (CI.canonical_bytes(reordered) == CI.canonical_bytes(compact))
 
-    semion_proposition = R.build_validity_proposition(
-        compact["logical_presentation"], semion_f_proposition)
-    assert semion_proposition["payload"]["outcome"] == "PROVED_VALID"
-    replay = semion_proposition["payload"]["ordinary_and_independent_replay"]
+    semion_verification = R.verify(compact)
+    assert semion_verification["outcome"] == "PROVED"
+    replay = semion_verification["matrices"]
     assert replay["ordinary"]["outcome"] == "PROVED"
     assert replay["independent"]["outcome"] == "PROVED"
     assert replay["semantic_equivalence_computed"] is False
-    assert semion_proposition["payload"]["semantic_subject"] is None
-    assert semion_proposition["payload"]["modularity_computed"] is False
-    assert semion_proposition["payload"]["ribbon_refinement_computed"] is False
-    assert semion_proposition["payload"][
-        "semantic_identity_resolution"]["status"] == (
-            "PENDING_CONTENT_BOUND_JOINT_FR_EQUIVALENCE_COMPONENT")
-    _r_rejects(
-        lambda: R.semantic_subject_from_proposition(semion_proposition),
-        "local validity minted a braided semantic subject without equivalence")
-
+    assert set(semion_verification) == {"outcome", "based_ring", "matrices"}
     # Rank one has no independent nonunit R coordinate, but its complete
     # logical function contains the reconstructed unit identity coordinate.
-    rank_one_f, rank_one_f_proposition = _pointed_f(
+    rank_one_f, rank_one_f_verification = _pointed_f(
         1, lambda _a, _b, _c: _r_rat(1))
-    rank_one = R.decode_blob(_raw(_r_compact_blob(rank_one_f, [])))
-    rank_one_payload = rank_one["logical_presentation"]["payload"]
+    rank_one = R.decode(_raw(_r_compact_blob(rank_one_f, [])))
+    rank_one_payload = rank_one
     assert rank_one_payload["independent_nonunit_coordinate_count"] == 0
     assert len(rank_one_payload["coordinates"]) == 1
     assert rank_one_payload["coordinates"][0]["value"] == _r_rat(1)
-    assert R.build_validity_proposition(
-        rank_one["logical_presentation"],
-        rank_one_f_proposition)["payload"]["outcome"] == "PROVED_VALID"
+    assert R.verify(rank_one)["outcome"] == "PROVED"
 
     # Complete singular and invertible-but-hexagon-inconsistent tables are
     # mathematical counterexamples, not missing inputs or operational errors.
     singular_document = _r_compact_blob(
         semion_f, _pointed_r_entries(2, lambda _a, _b: _r_rat(0)))
-    singular = R.decode_blob(_raw(singular_document))
-    singular_proposition = R.build_validity_proposition(
-        singular["logical_presentation"], semion_f_proposition)
-    assert singular_proposition["payload"]["outcome"] == "PROVED_INVALID"
-    assert singular_proposition["payload"][
-        "ordinary_and_independent_replay"]["ordinary"]["outcome"] == (
+    singular = R.decode(_raw(singular_document))
+    singular_verification = R.verify(singular)
+    assert singular_verification["outcome"] == "DISPROVED"
+    assert singular_verification[
+        "matrices"]["ordinary"]["outcome"] == (
             "DISPROVED")
-    assert singular_proposition["payload"][
-        "ordinary_and_independent_replay"]["independent"]["outcome"] == (
+    assert singular_verification[
+        "matrices"]["independent"]["outcome"] == (
             "DISPROVED")
 
     wrong_hexagon_document = _r_compact_blob(
         semion_f, _pointed_r_entries(2, lambda _a, _b: _r_rat(2)))
-    wrong_hexagon = R.decode_blob(_raw(wrong_hexagon_document))
-    wrong_hexagon_proposition = R.build_validity_proposition(
-        wrong_hexagon["logical_presentation"], semion_f_proposition)
-    assert wrong_hexagon_proposition["payload"]["outcome"] == "PROVED_INVALID"
+    wrong_hexagon = R.decode(_raw(wrong_hexagon_document))
+    wrong_hexagon_verification = R.verify(wrong_hexagon)
+    assert wrong_hexagon_verification["outcome"] == "DISPROVED"
 
     # A normalized asymmetric vertex-basis change simultaneously changes F
     # and R.  Both exact implementations accept the resulting nontrivial
@@ -1194,63 +1053,69 @@ def check_r():
     def gauged_r(a, b):
         return _r_rat(cochain(a, b) / cochain(b, a))
 
-    z3_source_f, z3_source_f_proposition = _pointed_f(
+    z3_source_f, z3_source_f_verification = _pointed_f(
         3, lambda _a, _b, _c: _r_rat(1))
-    z3_gauged_f, z3_gauged_f_proposition = _pointed_f(3, gauged_f)
-    z3_source = R.decode_blob(_raw(_r_compact_blob(
+    z3_gauged_f, z3_gauged_f_verification = _pointed_f(3, gauged_f)
+    z3_source = R.decode(_raw(_r_compact_blob(
         z3_source_f,
         _pointed_r_entries(3, lambda _a, _b: _r_rat(1)))))
-    z3_gauged = R.decode_blob(_raw(_r_compact_blob(
+    z3_gauged = R.decode(_raw(_r_compact_blob(
         z3_gauged_f, _pointed_r_entries(3, gauged_r))))
-    assert z3_source["logical_presentation"]["id"] != (
-        z3_gauged["logical_presentation"]["id"])
-    assert R.build_validity_proposition(
-        z3_source["logical_presentation"],
-        z3_source_f_proposition)["payload"]["outcome"] == "PROVED_VALID"
-    assert R.build_validity_proposition(
-        z3_gauged["logical_presentation"],
-        z3_gauged_f_proposition)["payload"]["outcome"] == "PROVED_VALID"
+    assert z3_source != (
+        z3_gauged)
+    assert R.verify(z3_source)["outcome"] == "PROVED"
+    assert R.verify(z3_gauged)["outcome"] == "PROVED"
+
+    # No positive parent-proof wrapper is required, so R itself must still
+    # reject a complete but invalid F parent before claiming braiding validity.
+    invalid_f = copy.deepcopy(z3_source)
+    row = next(entry for entry in invalid_f["f_logical_presentation"]["coordinates"]
+               if "g0" not in (entry["a"], entry["b"], entry["c"]))
+    row["value"] = _r_rat(2)
+    with patch.object(F, "verify", side_effect=AssertionError("separate F replay")):
+        invalid_parent = R.verify(invalid_f)
+    assert invalid_parent["outcome"] == "DISPROVED"
+    assert invalid_parent["matrices"]["ordinary"]["outcome"] == "DISPROVED"
+    assert invalid_parent["matrices"]["independent"]["outcome"] == "DISPROVED"
 
     # Vec(S3) has a complete valid trivial associator, but its noncommutative
     # fusion tensor forbids any braiding.  Rectangular source/target block
     # dimensions remain explicit even when their coordinate product is empty;
     # both replays must prove non-braidedness rather than report missing input.
-    s3_n = N.decode_blob(_raw(_dense_s3_group_ring()))
-    s3_n_proposition = N.build_validity_proposition(
-        s3_n["logical_presentation"])
-    assert s3_n_proposition["payload"]["outcome"] == "PROVED_VALID"
-    s3_f_universe = F._coordinate_universe(F._parent_data(s3_n["logical_presentation"]))
-    s3_unit = s3_n["logical_presentation"]["payload"]["unit_label"]
+    s3_n = N.decode(_raw(_dense_s3_group_ring()))
+    s3_n_verification = N.verify(
+        s3_n)
+    assert s3_n_verification["outcome"] == "PROVED"
+    s3_f_universe = F._coordinate_universe(F._parent_data(s3_n))
+    s3_unit = s3_n["unit_label"]
     s3_f_document = _compact_blob(
-        s3_n["logical_presentation"], [
+        s3_n, [
             F._entry_from_key(key, _r_rat(1))
             for key in s3_f_universe
             if s3_unit not in key[:3]
         ])
-    s3_f = F.decode_blob(_raw(s3_f_document))
-    s3_f_proposition = F.build_validity_proposition(
-        s3_f["logical_presentation"], s3_n_proposition)
-    assert s3_f_proposition["payload"]["outcome"] == "PROVED_VALID"
-    s3_r_universe = R._coordinate_universe(R._parent_data(s3_f["logical_presentation"]))
+    s3_f = F.decode(_raw(s3_f_document))
+    s3_f_verification = F.verify(s3_f)
+    assert s3_f_verification["outcome"] == "PROVED"
+    s3_r_universe = R._coordinate_universe(R._parent_data(s3_f))
     s3_r_document = _r_compact_blob(
-        s3_f["logical_presentation"], [
+        s3_f, [
             R._entry_from_key(key, _r_rat(1))
             for key in s3_r_universe
             if key[0] != s3_unit and key[1] != s3_unit
         ])
-    s3_r = R.decode_blob(_raw(s3_r_document))
+    s3_r = R.decode(_raw(s3_r_document))
     assert any(
         block["source_dimension"] != block["target_dimension"]
-        for block in s3_r["logical_presentation"]["payload"][
+        for block in s3_r[
             "braiding_blocks"])
-    s3_r_proposition = R.build_validity_proposition(
-        s3_r["logical_presentation"], s3_f_proposition)
-    assert s3_r_proposition["payload"]["outcome"] == "PROVED_INVALID"
-    assert s3_r_proposition["payload"][
-        "ordinary_and_independent_replay"]["ordinary"]["outcome"] == (
+    s3_r_verification = R.verify(s3_r)
+    assert s3_r_verification["outcome"] == "DISPROVED"
+    assert s3_r_verification[
+        "matrices"]["ordinary"]["outcome"] == (
             "DISPROVED")
-    assert s3_r_proposition["payload"][
-        "ordinary_and_independent_replay"]["independent"]["outcome"] == (
+    assert s3_r_verification[
+        "matrices"]["independent"]["outcome"] == (
             "DISPROVED")
 
     # A non-diagonal GL(2) gauge of the independently constructed Rep(A4)
@@ -1259,44 +1124,36 @@ def check_r():
     # path, while making no semantic equivalence claim.
     a4_spec = _a4_gauged_exact_spec()
     assert any(row[3] == 2 for row in a4_spec["N"])
-    a4_parent, a4_parent_proposition = _n_from_spec(a4_spec)
+    a4_parent, a4_parent_verification = _n_from_spec(a4_spec)
     a4_f_document = F.blob_document_from_spec_v3(a4_spec, a4_parent)
-    a4_f = F.decode_blob(_raw(a4_f_document))
-    a4_f_proposition = F.build_validity_proposition(
-        a4_f["logical_presentation"], a4_parent_proposition)
-    assert a4_f_proposition["payload"]["outcome"] == "PROVED_VALID"
+    a4_f = F.decode(_raw(a4_f_document))
+    a4_f_verification = F.verify(a4_f)
+    assert a4_f_verification["outcome"] == "PROVED"
     a4_r_document = R.blob_document_from_spec_v3(
-        a4_spec, a4_f["logical_presentation"])
-    a4_r = R.decode_blob(_raw(a4_r_document))
+        a4_spec, a4_f)
+    a4_r = R.decode(_raw(a4_r_document))
     r333 = {
         (entry["source_row"], entry["target_column"]): entry["value"]
-        for entry in a4_r["logical_presentation"]["payload"]["coordinates"]
+        for entry in a4_r["coordinates"]
         if (entry["a"], entry["b"], entry["c"]) == ("3", "3", "3")
     }
     assert r333[(1, 2)] != r333[(2, 1)]
-    a4_proposition = R.build_validity_proposition(
-        a4_r["logical_presentation"], a4_f_proposition)
-    assert a4_proposition["payload"]["outcome"] == "PROVED_VALID"
-    resolution = a4_proposition["payload"]["semantic_identity_resolution"]
-    assert resolution["genuine_multiplicity"] is True
-    assert resolution["computed"] is False
-    assert resolution["status"] == (
-        "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2")
-
+    a4_verification = R.verify(a4_r)
+    assert a4_verification["outcome"] == "PROVED"
     incomplete = copy.deepcopy(compact_document)
     incomplete["entries"].pop()
     _r_rejects(
-        lambda: R.decode_blob(_raw(incomplete)),
+        lambda: R.decode(_raw(incomplete)),
         "nonunit R coordinate was omitted")
     duplicate = copy.deepcopy(compact_document)
     duplicate["entries"].append(copy.deepcopy(duplicate["entries"][0]))
     _r_rejects(
-        lambda: R.decode_blob(_raw(duplicate)),
+        lambda: R.decode(_raw(duplicate)),
         "logical R matrix coordinate was repeated")
     outside = copy.deepcopy(compact_document)
     outside["entries"][0]["source_row"] = 2
     _r_rejects(
-        lambda: R.decode_blob(_raw(outside)),
+        lambda: R.decode(_raw(outside)),
         "out-of-range R multiplicity index was accepted")
     wrong_unit = copy.deepcopy(dense_document)
     unit_entry = next(
@@ -1304,18 +1161,18 @@ def check_r():
         if "g0" in (entry["a"], entry["b"]))
     unit_entry["value"] = _r_rat(0)
     _r_rejects(
-        lambda: R.decode_blob(_raw(wrong_unit)),
+        lambda: R.decode(_raw(wrong_unit)),
         "explicit R entry contradicted strict-unit reconstruction")
     hidden_semantics = copy.deepcopy(compact_document)
     hidden_semantics["omitted_coordinate_semantics"] = R.DENSE_OMISSION
     _r_rejects(
-        lambda: R.decode_blob(_raw(hidden_semantics)),
+        lambda: R.decode(_raw(hidden_semantics)),
         "compact R omission semantics were changed")
     _r_rejects(
-        lambda: R.decode_blob(b"{\n  \"schema\": \"x\"\n}"),
+        lambda: R.decode(b"{\n  \"schema\": \"x\"\n}"),
         "noncanonical physical JSON bytes were accepted")
     _r_rejects(
-        lambda: R.decode_blob(
+        lambda: R.decode(
             b'{"schema":"atlas-r-coordinate-blob@v1-candidate",'
             b'"schema":"atlas-r-coordinate-blob@v1-candidate"}'),
         "duplicate JSON key was accepted")
@@ -1327,26 +1184,8 @@ def check_r():
     mismatched_spec["F"][first_f_key] = _r_rat(0)
     _r_rejects(
         lambda: R.blob_document_from_spec_v3(
-            mismatched_spec, a4_f["logical_presentation"]),
+            mismatched_spec, a4_f),
         "R transport accepted a different exact F parent")
-
-    _r_rejects(
-        lambda: R.build_validity_proposition(
-            compact["logical_presentation"], z3_source_f_proposition),
-        "R validity used a different F proposition")
-    tampered_logical = copy.deepcopy(compact["logical_presentation"])
-    tampered_logical["payload"]["coordinates"][-1]["value"] = _r_rat(-1)
-    _r_rejects(
-        lambda: R.validate_logical_presentation_identity(tampered_logical),
-        "R logical identity payload changed without remint")
-    tampered_proposition_payload = copy.deepcopy(semion_proposition["payload"])
-    tampered_proposition_payload["outcome"] = "PROVED_INVALID"
-    reminted_tamper = CI.mint_identity(
-        semion_proposition["domain"], semion_proposition["namespace"],
-        tampered_proposition_payload)
-    _r_rejects(
-        lambda: R.validate_validity_proposition(reminted_tamper),
-        "self-consistent hash bypassed exact R proposition replay")
 
     original_replay = R._run_replays
     try:
@@ -1365,21 +1204,37 @@ def check_r():
             "product_authority": False,
         }
         _r_rejects(
-            lambda: R.build_validity_proposition(
-                compact["logical_presentation"], semion_f_proposition),
+            lambda: R.verify(compact),
             "ordinary/independent R disagreement was ignored")
     finally:
         R._run_replays = original_replay
 
     print(
-        "matrix_artifact_test R: dense/strict-unit physical "
+        "coordinates_test R: dense/strict-unit physical "
         "separation, complete scalar and genuine-multiplicity logical "
         "universes, two exact local-braiding replays, exact-root, relative "
         "gauge, rank-one, noncommutative Vec(S3), non-diagonal Rep(A4), and "
         "adversarial controls pass")
 
 
+def check_parent_premises():
+    """A decoded parent is not a proved ring, including its stated dual map."""
+    n, _ = _pointed_n(2)
+    n["dual_labels"] = list(reversed(n["dual_labels"]))
+    f = F.decode(_raw(_compact_blob(n, _pointed_entries(2, lambda *_: _rat(1)))))
+    r = R.decode(_raw(_r_compact_blob(f, _pointed_r_entries(2, lambda *_: _rat(1)))))
+    for owner, data in ((F, f), (R, r)):
+        original = _raw(data)
+        with patch.object(owner, "_run_replays", side_effect=AssertionError("invalid N reached F/R")):
+            result = owner.verify(data)
+        assert result["outcome"] == "DISPROVED" and result["matrices"] is None
+        assert result["based_ring"]["ordinary"]["outcome"] == "DISPROVED"
+        assert result["based_ring"]["independent"]["outcome"] == "DISPROVED"
+        assert _raw(data) == original
+
+
 def main():
+    check_parent_premises()
     check_replay_progress()
     check_n()
     check_f()

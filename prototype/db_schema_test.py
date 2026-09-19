@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import jsonschema
 
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 
 
 def _spec():

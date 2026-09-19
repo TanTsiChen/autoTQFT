@@ -9,8 +9,8 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
-from autotqft.evidence.matrix_artifact import F as F
-from autotqft.evidence import matrix_artifact_test as FIX
+from autotqft.verification.coordinates import F as F
+from autotqft.verification import coordinates_test as FIX
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import exact_json as CI
@@ -32,8 +32,8 @@ def rejects(action, expected=(ValueError, RuntimeError)):
 def pointed_spec(order, value, *, names=None, source_order=None):
     parent, _proposition = FIX._pointed_n(order, names=names, source_order=source_order)
     compact = FIX._compact_blob(parent, FIX._pointed_entries(order, value, names=names))
-    logical = F.decode_blob(CI.canonical_bytes(compact))["logical_presentation"]
-    dense = F.decode_blob(CI.canonical_bytes(FIX._dense_blob(compact)))["logical_presentation"]
+    logical = F.decode(CI.canonical_bytes(compact))
+    dense = F.decode(CI.canonical_bytes(FIX._dense_blob(compact)))
     assert logical == dense
     assert FIX._scalar_spec(logical) == FIX._scalar_spec(dense)
     return FIX._scalar_spec(logical)

@@ -12,7 +12,7 @@ from pathlib import Path
 import tempfile
 from unittest import mock
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 from autotqft.completion import scalar as PROPOSAL
 
 from autotqft.evidence import exact_json as CI

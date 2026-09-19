@@ -16,9 +16,9 @@ import sys
 import tempfile
 from time import perf_counter
 
-from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
+from autotqft.verification.coordinates import F as F_ARTIFACT
 from autotqft.backends.exact_algebraic import validate_literal
-from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
+from autotqft.verification.coordinates import R as R_ARTIFACT
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as EXECUTION_RUNTIME
@@ -34,7 +34,8 @@ LATTICE_CANONICALIZATION = "autotqft-saturated-row-hnf@v1"
 F_EQUIVALENCE_RULESET = "equivalence@v1"
 R_EQUIVALENCE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
 _REPO = os.path.dirname(_HERE)
 JULIA_DRIVER = os.path.join(
     _HERE, "jl", "scientific_cr1_independent_c7_invariant_driver.jl")
@@ -101,8 +102,8 @@ def _same_identity(left, right):
         return False
 
 
-def _n_data(n_logical_identity):
-    payload = n_logical_identity["payload"]
+def _n_data(n_coordinates):
+    payload = n_coordinates
     labels = payload["basis_labels"]
     unit = payload["unit_label"]
     rank = len(labels)
@@ -309,7 +310,7 @@ def _is_exact_zero(value):
 
 
 def _source_f_table(logical_f, labels, unit, tensor):
-    payload = logical_f["payload"]
+    payload = logical_f
     table = {}
     for entry in payload["coordinates"]:
         if unit in (entry["a"], entry["b"], entry["c"]):
@@ -333,7 +334,7 @@ def _source_f_table(logical_f, labels, unit, tensor):
 
 
 def _source_r_table(logical_r, labels, unit, tensor):
-    payload = logical_r["payload"]
+    payload = logical_r
     table = {}
     for entry in payload["coordinates"]:
         if entry["a"] == unit or entry["b"] == unit:
@@ -533,7 +534,7 @@ def _complete_signatures(metadata, evaluator_output):
 
 
 def replay_category_identity(
-        logical_identity, expected_subject, *, level,
+        coordinates, expected_subject, *, level,
         julia_bin=None, julia_project=None):
     """Freshly reconstruct and compare the complete scalar F or R SP2."""
     def observe(phase, state, *, unit_kind="REPLAY_PHASE", unit_id=None,
@@ -550,16 +551,15 @@ def replay_category_identity(
     if level not in {"F", "R"}:
         raise IndependentC7Rejected("independent C7 level must be F or R")
     if level == "F":
-        F_ARTIFACT.validate_logical_presentation_identity(logical_identity)
-        logical_f = logical_identity
+        F_ARTIFACT.validate(coordinates)
+        logical_f = coordinates
         logical_r = None
-        n_logical = logical_f["payload"]["n_logical_presentation"]
+        n_logical = logical_f["n_logical_presentation"]
     else:
-        R_ARTIFACT.validate_logical_presentation_identity(logical_identity)
-        logical_r = logical_identity
-        logical_f = logical_r["payload"]["f_logical_presentation"]
-        F_ARTIFACT.validate_logical_presentation_identity(logical_f)
-        n_logical = logical_f["payload"]["n_logical_presentation"]
+        R_ARTIFACT.validate(coordinates)
+        logical_r = coordinates
+        logical_f = logical_r["f_logical_presentation"]
+        n_logical = logical_f["n_logical_presentation"]
     try:
         SPINE.validate_spine_identity(expected_subject, expected_level=level)
     except (KeyError, TypeError, ValueError) as exc:
@@ -718,7 +718,7 @@ def replay_category_identity(
         "equivalence_ruleset": (
             F_EQUIVALENCE_RULESET if level == "F" else
             R_EQUIVALENCE_RULESET),
-        "logical_presentation": CI.copy_exact(logical_identity),
+        "logical_presentation": CI.copy_exact(coordinates),
         "primary_semantic_subject": CI.copy_exact(expected_subject),
         "independent_semantic_subject": CI.copy_exact(independent_subject),
         "independent_fusion_parent": CI.copy_exact(fusion_subject),
@@ -760,7 +760,7 @@ def replay_category_identity(
 
 
 def validate_replay(
-        document, logical_identity, expected_subject, *, level,
+        document, coordinates, expected_subject, *, level,
         julia_bin=None, julia_project=None):
     try:
         recorded_runtime = document["body"]["exact_runtime_attestation"]
@@ -770,7 +770,7 @@ def validate_replay(
         raise IndependentC7Disagreement(
             "independent C7 replay lacks a valid recorded runtime") from exc
     expected = replay_category_identity(
-        logical_identity, expected_subject, level=level,
+        coordinates, expected_subject, level=level,
         julia_bin=julia_bin, julia_project=julia_project)
     expected["body"]["exact_runtime_attestation"] = CI.copy_exact(
         recorded_runtime)

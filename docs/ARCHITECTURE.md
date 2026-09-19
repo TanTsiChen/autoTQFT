@@ -90,18 +90,24 @@ value language, sorted keys, tuple-to-list conversion and child isolation;
 they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
-The retained Python/Julia data-contract owner `db_schema` reuses one checked
+The shared Python/Julia data-contract owner `evidence.category_contract` reuses one checked
 validator for each already process-local schema definition. Every document
 still receives complete shape and semantic validation, with the library's
 draft and error selection preserved. Neither input validity nor mathematical
 proofs are cached; recorded artifacts and contracts are unchanged.
 
-The claim-scoped `evidence.matrix_artifact` owner shares N/F/R canonical-byte
-and identity decoding through one base owner, without repeated F/R overrides.
-N retains complete dense/sparse fusion tensors and two
-based-ring checks; F/R retain their full matrix coordinates, exact parents
-and separate ordinary/independent replays. The old standalone N owner is
-removed. This is byte-boundary reuse, not shared verifier mathematics.
+`verification.coordinates` owns complete N/F/R byte decoding and selected
+independent qualification. It returns complete coordinate data, not a graph
+of physical/logical/validity identities. N retains dense/sparse fusion tensors,
+explicit dual data and two based-ring checks. F/R retain every matrix entry,
+strict-unit rule and parent coordinate; the R driver checks F and R together,
+without separately rerunning a serialized positive F proposition.
+`verification.independent_based_ring` and `identity.independent_scalar` own
+the independent N and full scalar C7 mathematics. These are qualification
+capabilities, not mandatory duplicate execution of every ordinary candidate.
+Native independent F/R and exact monomial kernels remain distinct from the
+primary implementation. Moving the shared contract and mathematical owners
+does not by itself count as source contraction.
 
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
@@ -984,13 +990,14 @@ stage observations cannot affect results; the existing Python controller owns
 partitioning, watchdog/nonresult accounting and the source-occurrence join.
 No serialized proof cache or new execution framework is involved.
 
-`evidence.matrix_artifact` shares exact F/R decoding,
-complete coordinate checks and replay transport. N retains its Atlas owner.
-These codecs enforce their actual coordinate schemas and registered identity
-domains directly; the obsolete proposal-only subject/artifact registry has no
-runtime consumer. Physical bytes, logical coordinates, validity and category
-identity remain distinct. Decoding complete matrices does not prove their
-pentagons or hexagons; ordinary and independent mathematics remain separate.
+`verification.coordinates` shares exact matrix decoding and native replay
+transport. Its complete coordinate schemas do not require identity envelopes.
+The independent scalar C7 consumer receives the same complete coordinates;
+its all-minimizer, saturated-lattice and exact invariant calculations remain
+independent. Physical bytes, logical coordinates, validity and category
+identity are still different claims. Decoding is not a pentagon or hexagon
+proof. Historical envelope experiments remain recoverable at their producing
+revision; current main does not keep their temporary proposition protocol.
 
 The Python matrix-fusion-scheme artifact owner and native
 `MatrixFusionScheme.jl` independently reconstruct the full polynomial problem.

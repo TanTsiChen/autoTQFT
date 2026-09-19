@@ -27,7 +27,8 @@ from fractions import Fraction
 import jsonschema
 from autotqft.backends import exact_algebraic as EXACT
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
 SPEC_V1 = "spec@v1"
 SPEC_V2 = "spec@v2"
 SPEC_V3 = "spec@v3"

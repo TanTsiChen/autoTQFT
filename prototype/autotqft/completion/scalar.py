@@ -26,7 +26,7 @@ import time
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
 from autotqft.backends import singular_progress as SINGULAR_TELEMETRY

@@ -16,7 +16,7 @@ import subprocess
 import json
 
 import sympy as S
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from autotqft.completion import representations as REP
 import solver_verifier_causal_product_modular_projection_independent as INDEPENDENT

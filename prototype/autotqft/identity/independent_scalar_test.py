@@ -6,10 +6,10 @@ import io
 import os
 from unittest.mock import patch
 
-from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
-from autotqft.evidence import matrix_artifact_test as ARTIFACT_TEST
-import atlas_fr_independent_c7 as INDEPENDENT
-from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
+from autotqft.verification.coordinates import F as F_ARTIFACT
+from autotqft.verification import coordinates_test as ARTIFACT_TEST
+from autotqft.identity import independent_scalar as INDEPENDENT
+from autotqft.verification.coordinates import R as R_ARTIFACT
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
 from autotqft.identity import spine as SPINE
@@ -25,7 +25,7 @@ def rejects(action, label):
 
 def _rank_one_f():
     logical, proposition = ARTIFACT_TEST._pointed_f(1, lambda *_args: ARTIFACT_TEST._rat(1))
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
+    assert proposition["outcome"] == "PROVED"
     subject = LIVE_IDENTITY.compute_complete_scalar_fusion_identity(
         CI.canonical_bytes(ARTIFACT_TEST._scalar_spec(logical)))
     return logical, subject
@@ -33,14 +33,14 @@ def _rank_one_f():
 
 def _r_logical(f_logical, entries):
     document = ARTIFACT_TEST._r_compact_blob(f_logical, entries)
-    decoding = R_ARTIFACT.decode_blob(CI.canonical_bytes(document))
-    return decoding["logical_presentation"]
+    decoding = R_ARTIFACT.decode(CI.canonical_bytes(document))
+    return decoding
 
 
 def _scalar_spec(logical):
     """Transport this test's complete logical R fixture to the live owner."""
-    R_ARTIFACT.validate_logical_presentation_identity(logical)
-    payload = logical["payload"]
+    R_ARTIFACT.validate(logical)
+    payload = logical
     spec = ARTIFACT_TEST._scalar_spec(payload["f_logical_presentation"])
     tokens = dict(zip(payload["basis_labels"], spec["labels"]))
     spec["R"] = {
@@ -64,9 +64,8 @@ def _semion(root_index=2):
         f_logical,
         ARTIFACT_TEST._pointed_r_entries(
             2, lambda _a, _b: positive_i))
-    proposition = R_ARTIFACT.build_validity_proposition(
-        logical, f_proposition)
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
+    proposition = R_ARTIFACT.verify(logical)
+    assert proposition["outcome"] == "PROVED"
     subject = LIVE_IDENTITY.compute_complete_scalar_braided_identity(
         _scalar_spec(logical))
     return logical, subject
@@ -79,9 +78,8 @@ def _z3_source():
         f_logical,
         ARTIFACT_TEST._pointed_r_entries(
             3, lambda _a, _b: ARTIFACT_TEST._r_rat(1)))
-    proposition = R_ARTIFACT.build_validity_proposition(
-        logical, f_proposition)
-    assert proposition["payload"]["outcome"] == "PROVED_VALID"
+    proposition = R_ARTIFACT.verify(logical)
+    assert proposition["outcome"] == "PROVED"
     subject = LIVE_IDENTITY.compute_complete_scalar_braided_identity(
         _scalar_spec(logical))
     return logical, subject
@@ -113,8 +111,8 @@ def _z3_relabeled():
     f_entries = ARTIFACT_TEST._pointed_entries(
         3, lambda _a, _b, _c: ARTIFACT_TEST._rat(1), names=names)
     f_document = ARTIFACT_TEST._compact_blob(n_logical, f_entries)
-    f_logical = F_ARTIFACT.decode_blob(
-        CI.canonical_bytes(f_document))["logical_presentation"]
+    f_logical = F_ARTIFACT.decode(
+        CI.canonical_bytes(f_document))
     entries = ARTIFACT_TEST._pointed_r_entries(3, lambda _a, _b: ARTIFACT_TEST._r_rat(1))
     renamed = {"g%d" % index: name for index, name in names.items()}
     for entry in entries:
@@ -148,7 +146,7 @@ def check_progress():
     main keeps the real evaluator, primary-core poison and exact comparison.
     """
     logical = _z3_relabeled()
-    n_logical = logical["payload"]["f_logical_presentation"]["payload"]["n_logical_presentation"]
+    n_logical = logical["f_logical_presentation"]["n_logical_presentation"]
     payload, _ = INDEPENDENT._canonical_ring_and_minimizers(*INDEPENDENT._n_data(n_logical))
     subject = {"payload": {"based_ring_identity": {"payload": payload}}}
     original = CI.canonical_bytes(logical)
@@ -378,7 +376,7 @@ def main():
         assert body["product_authority"] is False
 
     print(
-        "atlas_fr_independent_c7_test: full minimizer-fibre C7 replay, "
+        "independent_scalar_test: full minimizer-fibre C7 replay, "
         "rank-one, exact semion, asymmetric gauge, relabel, partial-Aut(N), "
         "saturation, multiplicity, collision, primary-core poison, and "
         "live-owner differential, and authority controls pass")

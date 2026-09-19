@@ -958,7 +958,7 @@
       "summary": "Legacy spec@v1/v2 identifies a polynomial root through a finite-decimal selector. Accepted spec@v3 uses a primitive irreducible polynomial and exact real/imaginary-order root index, both language boundaries reject repeated JSON members before object materialization, and Darwin arm64 is the initial replay-qualified platform; legacy migration and identity-artifact remint remain open.",
       "current_scope": "ADR 0020 is accepted prospectively: new strict exact evidence uses spec@v3 and duplicate-rejecting Python and Julia file readers; explicit byte/value-contract violations are typed INPUT_INVALID, while native-addressability, missing-file, and unknown parser/backend failures remain UNRESOLVED. Cancellation and process-level memory exhaustion propagate to the operational supervisor and cannot become verifier rows. v1/v2 remain compatibility-only, while the current KB and historical identities are not reminted",
       "locations": [
-        "prototype/db_schema.py",
+        "prototype/autotqft/evidence/category_contract.py",
         "prototype/jl/src/Exact.jl",
         "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/Verify.jl",
@@ -978,7 +978,7 @@
           "token": "\"schema\" => \"spec@v3\""
         },
         {
-          "path": "prototype/db_schema.py",
+          "path": "prototype/autotqft/evidence/category_contract.py",
           "token": "def load_spec_document(path)"
         },
         {
@@ -1357,7 +1357,7 @@
       "current_scope": "Original ring results retain their explicit completeness requests and are read without current environment equality. Current completion uses typed query_kind requests; C8 coverage and global quotients are separate exact consumers. Rank one uses its exact empty-coordinate theorem.",
       "locations": [
         "prototype/autotqft/completion/scalar.py",
-        "prototype/db_schema.py",
+        "prototype/autotqft/evidence/category_contract.py",
         "prototype/db_schema_test.py",
         "prototype/autotqft/completion/scalar_test.py",
         "prototype/autotqft/verification/scalar_coverage_test.py",
@@ -1373,7 +1373,7 @@
           "token": "kernel[\"global_quotient_replayed\"] is True"
         },
         {
-          "path": "prototype/db_schema.py",
+          "path": "prototype/autotqft/evidence/category_contract.py",
           "token": "OK under the global F-completeness mode requires a certified quotient"
         },
         {

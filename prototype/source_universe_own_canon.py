@@ -23,7 +23,7 @@ import tempfile
 
 import jsonschema
 
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 import kb_validity as VALIDITY
 import source_universe as SOURCE
 from autotqft.evidence import exact_json as CI

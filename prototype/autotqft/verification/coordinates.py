@@ -1,9 +1,8 @@
-"""Complete N and parent-bound F/R artifacts under the existing Atlas contracts.
+"""Complete N/F/R coordinate decoding and claim-selected independent checks.
 
-N, F and R share canonical byte/identity decoding; F/R also share
-complete-entry accounting and replay transport. Their fusion paths, strict-unit
-formulas, parent propositions and ordinary/independent mathematics stay distinct. This claim-scoped
-owner does not compute an equivalence quotient or authorize publication.
+Decoding preserves all coordinates and conventions but establishes no validity.
+Verification checks the explicit N/dual data and ordinary/independent F or F/R
+predicates. It creates no identity, equivalence, modularity or release claim.
 """
 
 import functools
@@ -14,33 +13,22 @@ import tempfile
 
 import jsonschema
 
-import atlas_n_based_ring_independent as N_INDEPENDENT
-from autotqft.identity import spine as SPINE
+from autotqft.verification import independent_based_ring as N_INDEPENDENT
 from autotqft.verification import based_ring as ORDINARY
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as EXACT
-import db_schema as DBS
-from autotqft.identity import domains as IDENTITIES
+from autotqft.evidence import category_contract as DBS
 
 
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 _REPO = os.path.dirname(_HERE)
-_IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
-
-
-def _same_identity(left, right):
-    return (
-        left["id"] == right["id"] and
-        CI.compare_identity_for_write(left, right))
-
-
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-class _CoordinateArtifact:
-    """Common exact byte/identity boundary; N, F and R keep distinct semantics."""
+class _Coordinates:
+    """Complete byte decoding; N, F and R keep distinct semantics."""
 
     @functools.lru_cache(maxsize=3)
     def _blob_validator(self):
@@ -49,7 +37,7 @@ class _CoordinateArtifact:
         jsonschema.Draft202012Validator.check_schema(schema)
         return jsonschema.Draft202012Validator(schema)
 
-    def decode_blob(self, raw):
+    def decode(self, raw):
         """Decode canonical exact JSON without issuing a category verdict."""
         if not isinstance(raw, bytes):
             raise ValueError(f"{self.LEVEL} physical blob must be exact bytes")
@@ -61,65 +49,15 @@ class _CoordinateArtifact:
             raise ValueError(
                 f"{self.LEVEL} physical blob is not canonical exact JSON bytes")
         decoded = self._decode_document(document)
-        return {
-            "schema": self.DECODING_SCHEMA,
-            "artifact_profile": self.ARTIFACT_PROFILE,
-            "encoding_profile": document["encoding_profile"],
-            "physical_blob": _IDENTITY_REGISTRY.mint_identity(
-                self._BLOB_PROFILE, document),
-            "logical_presentation": _IDENTITY_REGISTRY.mint_identity(
-                self._LOGICAL_PROFILE,
-                self._logical_payload(document, *decoded)),
-            "profile_validity_established": False,
-            "semantic_subject_minted": False,
-            "released_authority": False,
-            "product_authority": False,
-        }
-
-    def validate_blob_identity(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._BLOB_PROFILE, identity)
-        self._decode_document(identity["payload"])
-        CI.canonical_bytes(identity["payload"])
-        return identity
-
-    def validate_logical_presentation_identity(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._LOGICAL_PROFILE, identity)
-        self._validate_logical_payload(identity["payload"])
-        return identity
-
-    def validate_decoding(self, raw, decoding):
-        expected = self.decode_blob(raw)
-        if CI.canonical_bytes(decoding) != CI.canonical_bytes(expected):
-            raise ValueError(
-                f"{self.LEVEL} blob-to-logical decoding receipt changed")
-        return decoding
-
-    def validate_validity_proposition(self, identity):
-        _IDENTITY_REGISTRY.validate_identity(self._PROPOSITION_PROFILE, identity)
-        payload = identity["payload"]
-        if (
-                not isinstance(payload, dict) or
-                payload.get("schema") != self.PROPOSITION_SCHEMA or
-                "logical_presentation" not in payload or
-                (self.PARENT_PROOF is not None and self.PARENT_PROOF not in payload)):
-            raise ValueError(f"invalid {self.LEVEL} validity proposition body")
-        parents = () if self.PARENT_PROOF is None else (payload[self.PARENT_PROOF],)
-        expected = self.build_validity_proposition(payload["logical_presentation"], *parents)
-        if not _same_identity(identity, expected):
-            raise ValueError(
-                f"{self.LEVEL} validity proposition does not replay exactly")
-        return identity
+        return self._logical_payload(document, *decoded)
 
 
-class _NArtifact(_CoordinateArtifact):
+class _NCoordinates(_Coordinates):
     LEVEL = "N"
-    PARENT_PROOF = None
 
     ARTIFACT_PROFILE = "n_coordinates"
     BLOB_SCHEMA = "atlas-n-coordinate-blob@v1-candidate"
     LOGICAL_SCHEMA = "atlas-n-logical-coordinate-presentation@v2"
-    DECODING_SCHEMA = "atlas-n-artifact-decoding@v1-candidate"
-    PROPOSITION_SCHEMA = "atlas-n-based-ring-validity-proposition@v1-candidate"
     DENSE_ENCODING = "dense-ordered-n-tensor@v1"
     SPARSE_ENCODING = "sparse-positive-n-tensor@v1"
     COORDINATE_ORDER = "basis-label-order-a-major-b-middle-c-minor@v1"
@@ -130,27 +68,6 @@ class _NArtifact(_CoordinateArtifact):
 
     BLOB_SCHEMA_PATH = os.path.join(
         _HERE, "schemas", "atlas_n_coordinate_blob_v1_candidate.schema.json")
-
-    _BLOB_PROFILE = {
-        "object_kind": "atlas_physical_artifact_blob",
-        "identity_profile": "n-coordinate-physical-blob-body@v1",
-        "equivalence_ruleset":
-            "exact-canonical-blob-bytes-and-encoding-equality@v1",
-    }
-
-    _LOGICAL_PROFILE = {
-        "object_kind": "atlas_logical_coordinate_presentation",
-        "identity_profile": "complete-n-logical-coordinate-presentation@v2",
-        "equivalence_ruleset":
-            "exact-ordered-coordinate-presentation-equality@v2",
-    }
-
-    _PROPOSITION_PROFILE = {
-        "object_kind": "atlas_profile_validity_proposition",
-        "identity_profile": "n-based-ring-validity-proposition-body@v1",
-        "equivalence_ruleset":
-            "exact-n-presentation-validity-proof-body-equality@v1",
-    }
 
     def _decode_document(self, document):
         self._blob_validator().validate(document)
@@ -202,7 +119,7 @@ class _NArtifact(_CoordinateArtifact):
             "coefficients": list(coefficients),
         }
 
-    def _validate_logical_payload(self, payload):
+    def validate(self, payload):
         fields = ("basis_labels", "unit_label", "dual_labels", "coordinate_order",
                   "fusion_convention", "value_language", "coefficients")
         if not isinstance(payload, dict) or not set(fields) <= payload.keys():
@@ -258,56 +175,24 @@ class _NArtifact(_CoordinateArtifact):
                 "complete N presentation produced a non-scientific checker state")
         return result
 
-    def _proposition_payload(self, logical_identity):
-        self.validate_logical_presentation_identity(logical_identity)
-        payload = logical_identity["payload"]
+    def verify(self, payload):
+        """Check complete N and its explicitly stated dual, without minting an ID."""
+        self.validate(payload)
+        return self._run_replays(payload)
+
+    def _run_replays(self, payload):
         ordinary = self._ordinary_replay(payload)
         independent = N_INDEPENDENT.replay(payload)
-        ordinary_valid = ordinary["outcome"] == ORDINARY.PROVED
-        independent_valid = independent["outcome"] == "PROVED"
-        if ordinary_valid != independent_valid:
+        if ordinary["outcome"] != independent["outcome"]:
             raise RuntimeError("independent based-ring replays disagree")
-        semantic_subject = None
-        outcome = "PROVED_INVALID"
-        if ordinary_valid:
-            semantic_subject = SPINE.mint_based_ring_identity(
-                payload["basis_labels"], payload["unit_label"],
-                self._sparse_rows(payload))
-            SPINE.validate_based_ring_identity(semantic_subject)
-            outcome = "PROVED_VALID"
-        return {
-            "schema": self.PROPOSITION_SCHEMA,
-            "profile": "BasedRingProfile@v1",
-            "logical_presentation": CI.copy_exact(logical_identity),
-            "ordinary_replay": ordinary,
-            "independent_replay": independent,
-            "outcome": outcome,
-            "semantic_subject": semantic_subject,
-            "released_authority": False,
-            "product_authority": False,
-        }
-
-    def build_validity_proposition(self, logical_identity):
-        """Replay exact validity and mint a content-bound proposition identity."""
-        return _IDENTITY_REGISTRY.mint_identity(
-            self._PROPOSITION_PROFILE, self._proposition_payload(logical_identity))
-
-    def semantic_subject_from_proposition(self, proposition_identity):
-        """Return a based-ring identity only after exact positive replay."""
-        self.validate_validity_proposition(proposition_identity)
-        payload = proposition_identity["payload"]
-        if (
-                payload["outcome"] != "PROVED_VALID" or
-                payload["semantic_subject"] is None):
-            raise ValueError("invalid N presentation has no semantic subject")
-        SPINE.validate_based_ring_identity(payload["semantic_subject"])
-        return CI.copy_exact(payload["semantic_subject"])
+        return {"outcome": ordinary["outcome"],
+                "ordinary": ordinary, "independent": independent}
 
 
-N = _NArtifact()
+N = _NCoordinates()
 
 
-class _MatrixArtifact(_CoordinateArtifact):
+class _MatrixCoordinates(_Coordinates):
     """Shared mechanics for the two fixed F/R coordinate contracts."""
 
     def _fusion_space_bases(self, parent_data):
@@ -374,7 +259,7 @@ class _MatrixArtifact(_CoordinateArtifact):
             values[key] = canonical
         return parent_data, universe, values
 
-    def _validate_logical_payload(self, payload):
+    def validate(self, payload):
         if not isinstance(payload, dict) or not {
                 self.PARENT_FIELD, "coordinates"} <= payload.keys():
             raise ValueError(f"invalid {self.LEVEL} logical presentation")
@@ -388,8 +273,25 @@ class _MatrixArtifact(_CoordinateArtifact):
                 f"{self.LEVEL} logical presentation differs from its complete decoding")
         return payload
 
-    def _run_replays(self, logical_identity):
-        document = DBS.validate_spec_v3(self._transport_spec(logical_identity))
+    def verify(self, payload):
+        """Replay complete local validity; no supplied parent-proof protocol."""
+        self.validate(payload)
+        parent = payload[self.PARENT_FIELD]
+        n = parent if self.LEVEL == "F" else parent["n_logical_presentation"]
+        based_ring = N._run_replays(n)
+        if based_ring["outcome"] != "PROVED":
+            return {"outcome": "DISPROVED", "based_ring": based_ring,
+                    "matrices": None}
+        replay = self._run_replays(payload)
+        ordinary = replay["ordinary"]["outcome"]
+        if ordinary != replay["independent"]["outcome"]:
+            raise RuntimeError(
+                f"ordinary and independent exact {self.LEVEL} replays disagree")
+        outcome = ordinary if ordinary in {"PROVED", "DISPROVED"} else "UNRESOLVED"
+        return {"outcome": outcome, "based_ring": based_ring, "matrices": replay}
+
+    def _run_replays(self, payload):
+        document = DBS.validate_spec_v3(self._transport_spec(payload))
         julia = os.environ.get("JULIA_BIN", "").strip()
         project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
         if not julia or not project:
@@ -434,18 +336,14 @@ class _MatrixArtifact(_CoordinateArtifact):
                     f"exact {self.LEVEL} replay emitted an invalid checker row")
         return replay
 
-class _FArtifact(_MatrixArtifact):
+class _FCoordinates(_MatrixCoordinates):
     LEVEL = "F"
     PARENT_FIELD = "n_logical_presentation"
-    PARENT_PROOF = "n_validity_proposition"
     UNIT_ARITY = 3
 
     ARTIFACT_PROFILE = "f_coordinates"
     BLOB_SCHEMA = "atlas-f-coordinate-blob@v1-candidate"
     LOGICAL_SCHEMA = "atlas-f-logical-coordinate-presentation@v1"
-    DECODING_SCHEMA = "atlas-f-artifact-decoding@v1-candidate"
-    PROPOSITION_SCHEMA = (
-        "atlas-f-fusion-category-validity-proposition@v1-candidate")
     REPLAY_SCHEMA = "atlas-f-exact-dual-replay@v1-candidate"
 
     DENSE_ENCODING = "dense-all-admissible-associator-entries@v1"
@@ -475,28 +373,8 @@ class _FArtifact(_MatrixArtifact):
     JULIA_DRIVER = os.path.join(
         _HERE, "jl", "atlas_f_primary_artifact_driver.jl")
 
-    _BLOB_PROFILE = {
-        "object_kind": "atlas_physical_artifact_blob",
-        "identity_profile": "f-coordinate-physical-blob-body@v1",
-        "equivalence_ruleset":
-            "exact-canonical-blob-bytes-and-encoding-equality@v1",
-    }
-    _LOGICAL_PROFILE = {
-        "object_kind": "atlas_logical_coordinate_presentation",
-        "identity_profile": "complete-f-logical-coordinate-presentation@v1",
-        "equivalence_ruleset":
-            "exact-parent-bound-ordered-associator-presentation-equality@v1",
-    }
-    _PROPOSITION_PROFILE = {
-        "object_kind": "atlas_profile_validity_proposition",
-        "identity_profile": "f-fusion-category-validity-proposition-body@v1",
-        "equivalence_ruleset":
-            "exact-parent-bound-f-presentation-validity-proof-body-equality@v1",
-    }
-
-    def _parent_data(self, identity):
-        N.validate_logical_presentation_identity(identity)
-        payload = identity["payload"]
+    def _parent_data(self, payload):
+        N.validate(payload)
         labels = payload["basis_labels"]
         rank = len(labels)
         multiplicities = {}
@@ -598,20 +476,8 @@ class _FArtifact(_MatrixArtifact):
             ],
         }
 
-    def _parent_sparse_rows(self, parent_payload):
-        labels = parent_payload["basis_labels"]
-        rank = len(labels)
-        return [
-            [labels[a], labels[b], labels[c], value]
-            for a in range(rank) for b in range(rank) for c in range(rank)
-            if (value := parent_payload["coefficients"][
-                (a * rank + b) * rank + c]) > 0
-        ]
-
-    def _transport_spec(self, logical_identity):
-        self.validate_logical_presentation_identity(logical_identity)
-        payload = logical_identity["payload"]
-        parent = payload["n_logical_presentation"]["payload"]
+    def _transport_spec(self, payload):
+        parent = payload["n_logical_presentation"]
         source_labels = payload["basis_labels"]
         tokens = ["o%d" % index for index in range(len(source_labels))]
         token = dict(zip(source_labels, tokens))
@@ -630,7 +496,7 @@ class _FArtifact(_MatrixArtifact):
             table[key] = CI.copy_exact(entry["value"])
         rows = [
             [token[a], token[b], token[c], value]
-            for a, b, c, value in self._parent_sparse_rows(parent)
+            for a, b, c, value in N._sparse_rows(parent)
         ]
         return {
             "schema": "spec@v3",
@@ -645,69 +511,6 @@ class _FArtifact(_MatrixArtifact):
             "unrecognised": [],
             "multiplicity_free": all(row[3] <= 1 for row in rows),
         }
-
-    def _proposition_payload(self, logical_identity, n_validity_proposition):
-        self.validate_logical_presentation_identity(logical_identity)
-        N.validate_validity_proposition(n_validity_proposition)
-        n_payload = n_validity_proposition["payload"]
-        parent = logical_identity["payload"]["n_logical_presentation"]
-        if not _same_identity(n_payload["logical_presentation"], parent):
-            raise ValueError("F validity proposition binds a different N presentation")
-        if (
-                n_payload["outcome"] != "PROVED_VALID" or
-                n_payload["semantic_subject"] is None):
-            raise ValueError("F validity requires a proved-valid exact N parent")
-
-        replay = self._run_replays(logical_identity)
-        ordinary = replay["ordinary"]["outcome"]
-        independent = replay["independent"]["outcome"]
-        if ordinary != independent:
-            raise RuntimeError("ordinary and independent exact F replays disagree")
-        if ordinary == "PROVED":
-            outcome = "PROVED_VALID"
-        elif ordinary == "DISPROVED":
-            outcome = "PROVED_INVALID"
-        else:
-            outcome = "UNRESOLVED"
-
-        parent_payload = parent["payload"]
-        genuine_multiplicity = any(
-            value > 1 for value in parent_payload["coefficients"])
-        equivalence_status = (
-            "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2"
-            if genuine_multiplicity else
-            "PENDING_CONTENT_BOUND_SCALAR_EQUIVALENCE_COMPONENT")
-        return {
-            "schema": self.PROPOSITION_SCHEMA,
-            "profile": "FusionCategoryProfile@v1",
-            "logical_presentation": CI.copy_exact(logical_identity),
-            "n_validity_proposition": CI.copy_exact(n_validity_proposition),
-            "based_ring_semantic_parent": CI.copy_exact(
-                n_payload["semantic_subject"]),
-            "ordinary_and_independent_replay": replay,
-            "outcome": outcome,
-            "semantic_identity_resolution": {
-                "required": True,
-                "computed": False,
-                "genuine_multiplicity": genuine_multiplicity,
-                "status": equivalence_status,
-            },
-            "semantic_subject": None,
-            "released_authority": False,
-            "product_authority": False,
-        }
-
-    def build_validity_proposition(self,
-            logical_identity, n_validity_proposition):
-        """Replay local F validity without pretending to solve equivalence."""
-        return _IDENTITY_REGISTRY.mint_identity(
-            self._PROPOSITION_PROFILE,
-            self._proposition_payload(logical_identity, n_validity_proposition))
-
-    def semantic_subject_from_proposition(self, _proposition_identity):
-        raise ValueError(
-            "local F validity does not mint a semantic category subject; "
-            "the applicable content-bound exact equivalence component is required")
 
     def _blob_document(self, parent, entries, encoding):
         return {
@@ -750,7 +553,7 @@ class _FArtifact(_MatrixArtifact):
         }
         parent_n = {
             tuple(row[:3]): row[3]
-            for row in self._parent_sparse_rows(parent_payload)
+            for row in N._sparse_rows(parent_payload)
         }
         if stated_n != parent_n:
             raise ValueError("spec@v3 F table binds a different fusion tensor")
@@ -805,21 +608,17 @@ class _FArtifact(_MatrixArtifact):
         return document
 
 
-F = _FArtifact()
+F = _FCoordinates()
 
 
-class _RArtifact(_MatrixArtifact):
+class _RCoordinates(_MatrixCoordinates):
     LEVEL = "R"
     PARENT_FIELD = "f_logical_presentation"
-    PARENT_PROOF = "f_validity_proposition"
     UNIT_ARITY = 2
 
     ARTIFACT_PROFILE = "r_coordinates"
     BLOB_SCHEMA = "atlas-r-coordinate-blob@v1-candidate"
     LOGICAL_SCHEMA = "atlas-r-logical-coordinate-presentation@v1"
-    DECODING_SCHEMA = "atlas-r-artifact-decoding@v1-candidate"
-    PROPOSITION_SCHEMA = (
-        "atlas-r-braided-fusion-category-validity-proposition@v1-candidate")
     REPLAY_SCHEMA = "atlas-r-exact-dual-replay@v1-candidate"
 
     DENSE_ENCODING = "dense-all-admissible-braiding-entries@v1"
@@ -845,41 +644,9 @@ class _RArtifact(_MatrixArtifact):
     JULIA_DRIVER = os.path.join(
         _HERE, "jl", "atlas_r_primary_artifact_driver.jl")
 
-    _BLOB_PROFILE = {
-        "object_kind": "atlas_physical_artifact_blob",
-        "identity_profile": "r-coordinate-physical-blob-body@v1",
-        "equivalence_ruleset":
-            "exact-canonical-blob-bytes-and-encoding-equality@v1",
-    }
-    _LOGICAL_PROFILE = {
-        "object_kind": "atlas_logical_coordinate_presentation",
-        "identity_profile": "complete-r-logical-coordinate-presentation@v1",
-        "equivalence_ruleset":
-            "exact-f-parent-bound-ordered-braiding-presentation-equality@v1",
-    }
-    _PROPOSITION_PROFILE = {
-        "object_kind": "atlas_profile_validity_proposition",
-        "identity_profile":
-            "r-braided-fusion-category-validity-proposition-body@v1",
-        "equivalence_ruleset": (
-            "exact-f-parent-bound-r-presentation-validity-proof-body-"
-            "equality@v1"),
-    }
-
-    def _parent_data(self, f_identity):
-        F.validate_logical_presentation_identity(f_identity)
-        f_payload = f_identity["payload"]
-        n_identity = f_payload["n_logical_presentation"]
-        n_payload = n_identity["payload"]
-        labels = n_payload["basis_labels"]
-        rank = len(labels)
-        multiplicities = {}
-        for a, label_a in enumerate(labels):
-            for b, label_b in enumerate(labels):
-                for c, label_c in enumerate(labels):
-                    multiplicities[(label_a, label_b, label_c)] = (
-                        n_payload["coefficients"][(a * rank + b) * rank + c])
-        return n_payload, multiplicities
+    def _parent_data(self, payload):
+        F.validate(payload)
+        return F._parent_data(payload["n_logical_presentation"])
 
     def _nv(self, multiplicities, a, b, c):
         return multiplicities.get((a, b, c), 0)
@@ -962,9 +729,7 @@ class _RArtifact(_MatrixArtifact):
             ],
         }
 
-    def _transport_spec(self, logical_identity):
-        self.validate_logical_presentation_identity(logical_identity)
-        payload = logical_identity["payload"]
+    def _transport_spec(self, payload):
         f_parent = payload["f_logical_presentation"]
         document = F._transport_spec(f_parent)
         labels = payload["basis_labels"]
@@ -981,68 +746,6 @@ class _RArtifact(_MatrixArtifact):
             if entry["a"] != unit and entry["b"] != unit
         }
         return document
-
-    def _proposition_payload(self, logical_identity, f_validity_proposition):
-        self.validate_logical_presentation_identity(logical_identity)
-        F.validate_validity_proposition(f_validity_proposition)
-        f_payload = f_validity_proposition["payload"]
-        parent = logical_identity["payload"]["f_logical_presentation"]
-        if not _same_identity(f_payload["logical_presentation"], parent):
-            raise ValueError("R validity proposition binds a different F presentation")
-        if f_payload["outcome"] != "PROVED_VALID":
-            raise ValueError("R validity requires a proved-valid exact F parent")
-
-        replay = self._run_replays(logical_identity)
-        ordinary = replay["ordinary"]["outcome"]
-        independent = replay["independent"]["outcome"]
-        if ordinary != independent:
-            raise RuntimeError("ordinary and independent exact R replays disagree")
-        if ordinary == "PROVED":
-            outcome = "PROVED_VALID"
-        elif ordinary == "DISPROVED":
-            outcome = "PROVED_INVALID"
-        else:
-            outcome = "UNRESOLVED"
-
-        n_payload = parent["payload"]["n_logical_presentation"]["payload"]
-        genuine_multiplicity = any(
-            value > 1 for value in n_payload["coefficients"])
-        equivalence_status = (
-            "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2"
-            if genuine_multiplicity else
-            "PENDING_CONTENT_BOUND_JOINT_FR_EQUIVALENCE_COMPONENT")
-        return {
-            "schema": self.PROPOSITION_SCHEMA,
-            "profile": "BraidedFusionCategoryProfile@v1",
-            "logical_presentation": CI.copy_exact(logical_identity),
-            "f_validity_proposition": CI.copy_exact(f_validity_proposition),
-            "fusion_category_parent": CI.copy_exact(parent),
-            "ordinary_and_independent_replay": replay,
-            "outcome": outcome,
-            "semantic_identity_resolution": {
-                "required": True,
-                "computed": False,
-                "genuine_multiplicity": genuine_multiplicity,
-                "status": equivalence_status,
-            },
-            "semantic_subject": None,
-            "modularity_computed": False,
-            "ribbon_refinement_computed": False,
-            "released_authority": False,
-            "product_authority": False,
-        }
-
-    def build_validity_proposition(self, logical_identity, f_validity_proposition):
-        """Replay local R validity without pretending to solve equivalence."""
-        return _IDENTITY_REGISTRY.mint_identity(
-            self._PROPOSITION_PROFILE,
-            self._proposition_payload(logical_identity, f_validity_proposition))
-
-    def semantic_subject_from_proposition(self, _proposition_identity):
-        raise ValueError(
-            "local R validity does not mint a semantic braided category subject; "
-            "the applicable content-bound exact joint F/R equivalence component "
-            "is required")
 
     def _blob_document(self, parent, entries, encoding):
         return {
@@ -1073,12 +776,12 @@ class _RArtifact(_MatrixArtifact):
         """
         DBS.validate_spec_v3(spec)
         parent_data = self._parent_data(f_logical_presentation)
-        n_parent = f_logical_presentation["payload"]["n_logical_presentation"]
+        n_parent = f_logical_presentation["n_logical_presentation"]
         derived_f_document = F.blob_document_from_spec_v3(
             spec, n_parent)
-        derived_f = F.decode_blob(
-            CI.canonical_bytes(derived_f_document))["logical_presentation"]
-        if not _same_identity(derived_f, f_logical_presentation):
+        derived_f = F.decode(
+            CI.canonical_bytes(derived_f_document))
+        if CI.canonical_bytes(derived_f) != CI.canonical_bytes(f_logical_presentation):
             raise ValueError("spec@v3 R table binds a different exact F parent")
 
         n_payload, _multiplicities = parent_data
@@ -1128,4 +831,4 @@ class _RArtifact(_MatrixArtifact):
         return document
 
 
-R = _RArtifact()
+R = _RCoordinates()

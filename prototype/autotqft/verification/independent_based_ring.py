@@ -1,4 +1,4 @@
-"""Independent dense replay of the based-ring proposition for ADR 0034 N data.
+"""Independent dense replay of the based-ring proposition for complete N coordinates.
 
 This module deliberately does not import the ordinary ``verify_based_ring``
 checker or the N artifact decoder.  It checks the same exact mathematical

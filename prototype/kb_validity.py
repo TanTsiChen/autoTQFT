@@ -16,7 +16,7 @@ import os
 import re
 import subprocess
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
 import fusion_realization
 
 SCHEMA = "kb-evidence-validity-event@v1"

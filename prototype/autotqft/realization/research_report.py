@@ -24,7 +24,7 @@ def text(value):
 
 
 def link(path, label, base):
-    return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), base), safe='/.-_')+')'
+    return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), Path(base).resolve()), safe='/.-_')+')'
 
 
 def table(headers, rows):
@@ -88,9 +88,14 @@ def numerical_report(run, *, base):
                     ', outcome '+text(value['result']['status'])+'.\n')
                 continue
             if field == 'size_analyses' and 'measurement' in request:
+                measurement_path = run/'numerical'/request['measurement']
+                if not measurement_path.is_file() and request['measurement'].startswith('history/'):
+                    # Text-only history exposes virtual resources backed by
+                    # this retained container, not standalone state files.
+                    measurement_path = data/'inputs/history.json'
                 result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
                     ': retained correlation analysis, measurement '+
-                    link(run/'numerical'/request['measurement'], request['measurement'], base)+
+                    link(measurement_path, request['measurement'], base)+
                     ', state '+text(request['state'])+', onsite operators '+text(request['operators'])+
                     ', reciprocal fractions '+text(request['momenta'])+
                     (', conditional second moments '+text(request['second_moment']) if 'second_moment' in request else '')+

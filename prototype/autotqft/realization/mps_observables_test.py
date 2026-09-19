@@ -49,6 +49,64 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_parity_amplitudes_and_physical_entropy_match_ed_near_pure_sectors(self):
+        from tenpy.networks.mps import MPS
+        rng = np.random.default_rng(21913)
+        tolerance = 1e-8
+        native_theta = MPS.get_theta
+        def bounded(state, i, n=2, **kwargs):
+            self.assertLessEqual(n, 2, 'No full physical ket')
+            return native_theta(state, i, n=n, **kwargs)
+        for family in ('spinless_fermion', 'spinful_fermion'):
+            doc = document(family)
+            model = interpret(doc)
+            signs = np.ones(1)
+            for name in model.assignment:
+                signs = np.kron(signs, model.spaces[name].parities)
+            sector_columns = []
+            for sign in (1, -1):
+                column = rng.normal(size=model.dimension)+1j*rng.normal(size=model.dimension)
+                column[signs != sign] = 0
+                sector_columns.append(column/linalg.norm(column))
+            for majority in (0, 1):
+                for amplitude in (0., 2e-12, 5e-9, 2e-8, 5e-5, 1/math.sqrt(2)):
+                    with self.subTest(family=family, majority=majority, amplitude=amplitude):
+                        column = (math.sqrt(1-amplitude**2)*sector_columns[majority] +
+                                  amplitude*sector_columns[1-majority])
+                        result, = from_columns(doc, column[:, None])
+                        original = [result.state.get_B(i).to_ndarray().copy() for i in range(result.state.L)]
+                        frame = ed_frame(doc, column[:, None])
+                        frame.quality['tolerance'] = tolerance
+                        expected = obs.ordinary_entanglement(frame, [1], regions=[[0], [0, 2]])
+                        with patch.object(MPS, 'get_theta', bounded):
+                            actual = measured.entanglement(result, regions=[[0], [0, 2]],
+                                memory_bytes=MEMORY, tolerance=tolerance)
+                        parity = actual['parity']
+                        self.assertEqual(parity['status'], 'resolved' if amplitude <= tolerance else 'mixed')
+                        self.assertAlmostEqual(parity['minority_amplitude'], amplitude, delta=3e-15)
+                        for found, reference in zip(actual['regions'], expected['regions']):
+                            reference = reference['states'][0]
+                            self.assertEqual(found['status'], reference['status'])
+                            if amplitude > tolerance:
+                                self.assertIsNone(found['entropy_nats'])
+                                self.assertIsNone(found['schmidt_probabilities'])
+                                found, reference = found['schmidt_diagnostic'], reference['schmidt_diagnostic']
+                            self.assertAlmostEqual(found['entropy_nats'], reference['entropy_nats'], places=12)
+                        for i, tensor in enumerate(original):
+                            np.testing.assert_array_equal(result.state.get_B(i).to_ndarray(), tensor)
+
+    def test_small_minority_parity_blocks_tee_and_mes_without_changing_the_state(self):
+        columns = np.zeros((16, 2), np.complex128)
+        columns[[0, 3], [0, 1]] = math.sqrt(1-(5e-5)**2)
+        columns[[7, 14], [0, 1]] = 5e-5j
+        results = from_columns(document('spinless_fermion'), columns)
+        answer = measured.tee(results[0], regions=[[0], [1], [2]],
+            construction='kitaev_preskill', memory_bytes=MEMORY, tolerance=1e-8)
+        self.assertEqual(answer['states'][0]['status'], 'parity_unresolved')
+        self.assertIsNone(answer['states'][0]['gamma_estimate_nats'])
+        with self.assertRaisesRegex(ReferenceUnavailable, 'resolved common physical total parity'):
+            measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY, tolerance=1e-8)
+
     def test_connected_words_reuse_fixed_candidate_norms_and_ordered_actions(self):
         from tenpy.networks.mps import MPS
         doc = document('spinless_fermion', n=8)
@@ -360,7 +418,8 @@ class MPSObservableControls(unittest.TestCase):
         planned = measured.estimate([trial], orders=[[0, 2, 1, 3]])
         actual = measured.entanglement(trial, regions=[[0, 2]], memory_bytes=MEMORY)
         self.assertEqual(actual['regions'][0]['rearrangement']['maximum_bond'], 2)
-        self.assertAlmostEqual(actual['regions'][0]['entropy_nats'], math.log(2), places=12)
+        self.assertIsNone(actual['regions'][0]['entropy_nats'])
+        self.assertAlmostEqual(actual['regions'][0]['schmidt_diagnostic']['entropy_nats'], math.log(2), places=12)
         self.assertGreater(planned['prepared_state_bytes_upper'], 16*4*2)
         # Even an ungraded product can acquire extra stored bonds from SVD
         # roundoff when no nonzero singular value may be discarded. Do not
@@ -495,6 +554,46 @@ class MPSObservableControls(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSMeasurementPublicControls(unittest.TestCase):
+    def test_public_mps_entropy_keeps_mixed_parity_diagnostic_through_history(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        from autotqft.realization.mps_test import OPTIONS
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'model.json'
+            source.write_bytes(numerical.encoded(document('spinless_fermion')))
+            policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
+                      'memory_bytes': MEMORY, 'quality_tolerance': 1e-8}
+            numerical.prepare_task(source, root/'input', policy)
+            worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
+            call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
+            plan = call('plan', method='dmrg', mps_options=OPTIONS, seed=0)['plan']
+            self.assertEqual(call('run', plan=plan)['status'], 'computed')
+            # Inject an inaccurate native state at the load boundary. The
+            # numerical contractions, public persistence and readers are real;
+            # this is not a claim that DMRG produced the injected state.
+            column = np.zeros((16, 1), np.complex128)
+            column[0, 0], column[7, 0] = math.sqrt(1-(5e-5)**2), 5e-5j
+            trial, = from_columns(worker.numerical_session.document, column)
+            with patch.object(mps, 'load_result', return_value=trial):
+                ref = call('measure', plan=plan, kind='entanglement', regions=[[0], [0, 2]],
+                    memory_bytes=MEMORY, reason='Physical versus diagnostic parity scope.')
+            session = worker.numerical_session
+            strict_data = json.loads(session.resources[ref['resource']])
+            self.assertEqual(strict_data['result']['parity']['status'], 'mixed')
+            self.assertIsNone(strict_data['result']['regions'][0]['entropy_nats'])
+            call('analyze', observations='Injected mixed-parity measurement is diagnostic only.',
+                limitations='No solver accuracy claim from this consumer control.', next_questions='None for this control.')
+            worker.checkpoint()
+            reopened = reopen_numerical(worker.run_root, session.document)
+            self.assertEqual(reopened['files'][ref['resource']], session.resources[ref['resource']])
+            history = blind_history(reopened, session.document)
+            numerical.prepare_task(source, root/'later-input', {**policy, 'max_runs': 0}, history=history)
+            later = Worker(root/'later', 'numerical-study', numerical_task=root/'later-input')
+            selected = json.loads(later.numerical_session.resources['history/s0001/'+ref['resource']])
+            self.assertEqual(selected['result'], strict_data['result'])
+
     def test_public_regions_tee_mes_action_and_retained_history(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical

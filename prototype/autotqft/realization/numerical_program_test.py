@@ -731,6 +731,47 @@ class NumericalProgramTest(unittest.TestCase):
                 'limitations': 'No independent repeat.', 'next_questions': 'Keep ground-state and geometric obligations.'})
             worker.checkpoint()
             self.assertEqual(len(reopen_numerical(worker.run_root, s.document)['size_analyses']), 1)
+            from autotqft.realization.research_report import numerical_report
+            from urllib.parse import unquote
+            import re
+            report = numerical_report(worker.run_root, base=worker.run_root)
+            self.assertIn('inputs/history.json', report)
+            self.assertIn('history/s0001/', report)
+            for target in re.findall(r'\]\(([^)]+)\)', report):
+                self.assertTrue((worker.run_root/unquote(target)).is_file(), target)
+            self.assertFalse((worker.run_root/'numerical/history/s0001'/m['resource']).exists())
+
+    def test_correlation_output_allocation_accounts_for_momentum_grid_and_serialization(self):
+        from autotqft.lattice.model import interpret
+        from autotqft.realization import observables
+        p = self.call('plan', shape=[1, 1], reason='Small complete reference for output allocation.')['plan']
+        self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+        model = interpret(self.worker.numerical_session.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k), np.complex128), np.diag([0., 1.])))
+        operators = [{'factor_index': 0, 'operator': name}]
+        source = self.call('measure', plan=p, kind='products', correlation_operators=operators, qs=[1],
+            memory_bytes=2**28, reason='One-site retained moments.')
+        session = self.worker.numerical_session
+        options = dict(measurement=source['resource'], operators=operators, state={'state_index': 1},
+            momenta=[[0., 0.]], memory_bytes=2**21, reason='Count output storage before computing a grid.')
+        small = self.call('analyze_correlations', **options)
+        self.assertEqual(small['status'], 'computed')
+        small_record = json.loads(session.resources[small['resource']])
+        with patch.object(observables, 'correlation_analysis', side_effect=AssertionError('Admission precedes Fourier outputs')):
+            wide = self.call('analyze_correlations', **{**options, 'momenta': [[i/20000, 0.] for i in range(20000)]})
+        self.assertEqual(wide['status'], 'unavailable')
+        wide_record = json.loads(session.resources[wide['resource']])
+        self.assertGreater(wide_record['resource_estimate']['estimated_peak_bytes'], options['memory_bytes'])
+        self.assertGreater(wide_record['resource_estimate']['output_storage_bytes_upper'],
+                           10000*small_record['resource_estimate']['output_storage_bytes_upper'])
+        accepted = self.call('analyze_correlations', **{**options, 'memory_bytes': 2**26,
+            'momenta': [[i/1024, 0.] for i in range(1024)]})
+        self.assertEqual(accepted['status'], 'computed')
+        data = session.resources[accepted['resource']]
+        record = json.loads(data)
+        self.assertEqual(len(record['result']['structure_factors']), 1024)
+        self.assertGreater(record['resource_estimate']['estimated_peak_bytes'], len(data))
 
     def test_correlation_methods_follow_frames_and_preserve_completed_views(self):
         self.native_control('_correlation_method_control')

@@ -727,12 +727,14 @@ def correlation_analysis(model, measured, *, operators, state, momenta, second_m
     selected_products(model, required)
     from autotqft.lattice.operators import matrix_equal
     import sympy as sp
+    operator_scales = []
     for op in operators:
         space = model.spaces[model.assignment[op['factor_index']]]
         matrix = space.matrix(op['operator'])
         parity = sp.diag(*space.parities)
         if not matrix_equal(matrix, matrix.H) or not matrix_equal(parity*matrix, matrix*parity):
             raise ValueError('Correlation channels must be Hermitian and parity even; use literal products for other channels.')
+        operator_scales.append(float(np.linalg.norm(np.asarray(matrix, np.complex128))))
     if (set(state) not in ({'state_index'}, {'q'}) or
             any(type(v) is not int or v < 1 for v in state.values())):
         raise ValueError('Select one pure state_index or one normalized prefix/span projector q.')
@@ -810,17 +812,28 @@ def correlation_analysis(model, measured, *, operators, state, momenta, second_m
     if not np.all(np.isfinite(joint)) or not np.all(np.isfinite(means)):
         raise ValueError('Retained moments must be finite double-precision values.')
     connected = joint - np.outer(means, means)
-    positions = np.asarray([model.geometry.position(*model.geometry.factors[o['factor_index']])
-                            for o in operators], dtype=np.float64)
+    exact_positions = [model.geometry.position(*model.geometry.factors[o['factor_index']]) for o in operators]
+    # Cancel the arbitrary origin in exact geometry arithmetic. Converting
+    # absolute positions first irreversibly loses small offsets at large origins.
+    positions = np.asarray([[x-origin for x, origin in zip(position, exact_positions[0])]
+                            for position in exact_positions], dtype=np.float64)
     vectors = np.asarray(model.geometry.vectors, np.float64)
-    allowance = float(64*np.finfo(np.float64).eps*(np.sum(np.abs(joint))+np.sum(np.abs(means))**2)/n)
-    defect = float(max(np.max(np.abs(means.imag)), np.max(np.abs(joint.imag)),
-                       np.max(np.abs(joint-joint.T))))
+    roundoff = 64*np.finfo(np.float64).eps
+    first_allowance = roundoff*np.asarray(operator_scales, np.float64)
+    second_allowance = roundoff*np.outer(operator_scales, operator_scales)
+    allowance = float((second_allowance.sum()+roundoff*np.sum(np.abs(means))**2)/n)
+    first_defect = float(np.max(np.abs(means.imag)))
+    second_defect = float(max(np.max(np.abs(joint.imag)), np.max(np.abs(joint-joint.T))))
     output.update(means=matrix_record(means), joint=matrix_record(joint), connected=matrix_record(connected),
         positions=positions.tolist(), arithmetic_allowance=allowance,
-        moment_reality_symmetry_defect=defect,
+        position_reference_factor=operators[0]['factor_index'],
+        position_convention='relative to the first selected factor; exact subtraction before float64 conversion',
+        first_moment_allowances=first_allowance.tolist(), second_moment_allowances=second_allowance.tolist(),
+        first_moment_reality_defect=first_defect, second_moment_reality_symmetry_defect=second_defect,
+        moment_reality_symmetry_defect=max(first_defect, second_defect),
         arithmetic_scope='roundoff scale for this finite sum only; no state, truncation or measurement error bound')
-    if defect > allowance:
+    if (np.any(np.abs(means.imag) > first_allowance) or np.any(np.abs(joint.imag) > second_allowance) or
+            np.any(np.abs(joint-joint.T) > 2*second_allowance)):
         return {**output, 'reason': 'inconsistent_even_hermitian_moments'}
 
     def fourier(fractions):

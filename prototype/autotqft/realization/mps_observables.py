@@ -171,20 +171,46 @@ def _prepare(result, order, *, observer=None, state=None):
 
 
 def parity(result, *, tolerance=1e-8):
-    """Physical total parity; native Site objects intentionally add no JW signs."""
-    from tenpy.linalg import np_conserved as npc
+    """Direct sector amplitudes, without subtracting nearly equal expectations.
 
-    word = []
-    for i, (site, name) in enumerate(zip(result.state.sites, result.model.assignment)):
-        p = result.model.spaces[name].parities
-        if -1 in p:
-            word.append((npc.Array.from_ndarray(np.diag(np.asarray(p, np.float64)),
-                [site.leg, site.leg.conj()], labels=['p', 'p*']), i))
-    value = complex(result.state.expectation_value_term(word, autoJW=False)) if word else 1.+0j
-    resolved = min(abs(value-1), abs(value+1)) <= tolerance
+    A QR factor retains the norm of each prefix-parity component while its
+    row count never exceeds the current bond. Only one native site tensor is
+    expanded; no physical ket, density matrix or projected source is formed.
+    Standard double-precision QR avoids squaring the condition number in a
+    density-environment contraction. Workspace is covered by ``estimate``'s
+    dense bond/tensor allowance.
+    """
+    _validate([result], tolerance)
+    parities = [result.model.spaces[name].parities for name in result.model.assignment]
+    amplitudes = [1., 0.]
+    if any(-1 in p for p in parities):
+        factors = [np.ones((1, 1), dtype=result.state.dtype),
+                   np.empty((0, 1), dtype=result.state.dtype)]
+        for i, signs in enumerate(parities):
+            tensor = result.state.get_B(i, form='B').transpose(['vL', 'p', 'vR']).to_ndarray()
+            require_double_dtype(tensor.dtype, 'MPS parity tensor')
+            local = np.asarray(signs) == -1
+            next_factors = []
+            for target in (0, 1):
+                blocks = [np.einsum('al,lsr->asr', factor, tensor[:, local == (target ^ previous), :],
+                                   optimize=True).reshape(-1, tensor.shape[-1])
+                          for previous, factor in enumerate(factors)
+                          if factor.shape[0] and np.any(local == (target ^ previous))]
+                next_factors.append(np.linalg.qr(np.concatenate(blocks, axis=0), mode='r')
+                                    if blocks else np.empty((0, tensor.shape[-1]), dtype=tensor.dtype))
+            factors = next_factors
+        amplitudes = [float(linalg.norm(factor.ravel())) for factor in factors]
+    norm = math.hypot(*amplitudes)
+    if not math.isfinite(norm) or norm <= 0:
+        raise FloatingPointError('MPS parity state normalization failed.')
+    even, odd = (amplitude/norm for amplitude in amplitudes)
+    minority = min(even, odd)
+    resolved = minority <= tolerance
     return {'status': 'resolved' if resolved else 'mixed',
-            'value': (1 if value.real >= 0 else -1) if resolved else None,
-            'expectation_real': value.real, 'expectation_imaginary': value.imag}
+            'value': (1 if even >= odd else -1) if resolved else None,
+            'expectation_real': even**2-odd**2, 'expectation_imaginary': 0.,
+            'even_weight': even**2, 'odd_weight': odd**2,
+            'minority_amplitude': minority, 'amplitude_tolerance': tolerance}
 
 
 def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
@@ -193,6 +219,8 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
     cost = _allocation([result], orders, memory_bytes)
     identity = list(range(result.state.L))
     defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
+    physical_parity = parity(result, tolerance=tolerance)
+    applicable = physical_parity['status'] != 'mixed'
     rows = []
     for region, order in zip(regions, orders):
         # An already canonical chain prefix needs only its saved Schmidt
@@ -208,10 +236,16 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
         probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
         data = obs.schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
-        rows.append({'factor_indices': list(region), **data, 'rearrangement': movement,
+        normalization = data.pop('normalization_correction')
+        rows.append({'factor_indices': list(region),
+                     'status': 'computed' if applicable else 'diagnostic_only_parity_mixed',
+                     **(data if applicable else {key: None for key in data}),
+                     **({} if applicable else {'schmidt_diagnostic': data}),
+                     'normalization_correction': normalization, 'rearrangement': movement,
                      'spectrum_scope': 'native Schmidt values; omitted ambient eigenvalues are zero'})
     return {'status': 'computed', 'regions': rows, 'resource_estimate': cost,
-            'parity': parity(result, tolerance=tolerance),
+            'parity': physical_parity,
+            'parity_criterion': 'minority-sector amplitude <= state tolerance; no source projection',
             'scope': 'Physical-region Schmidt spectra in graded chain coordinates; no TEE or phase inference.'}
 
 
@@ -219,7 +253,8 @@ def tee(result, *, regions, construction, memory_bytes, state_error=None, tolera
     supports = topo.subtraction_regions(result.model, regions, construction)
     measured = entanglement(result, regions=[r for r, _ in supports], memory_bytes=memory_bytes,
                             tolerance=tolerance, observer=observer)
-    entropies = {tuple(row['factor_indices']): row['entropy_nats'] for row in measured['regions']}
+    entropies = {tuple(row['factor_indices']): row.get('schmidt_diagnostic', row)['entropy_nats']
+                for row in measured['regions']}
     answer = topo.entropy_subtraction(result.model, [measured['parity']],
         lambda region: [entropies[tuple(region)]], regions=regions, construction=construction, state_error=state_error)
     answer.update(region_measurements=measured['regions'], resource_estimate=measured['resource_estimate'],

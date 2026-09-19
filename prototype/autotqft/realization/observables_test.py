@@ -27,6 +27,68 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_structure_factors_are_invariant_under_large_exact_origin_shifts(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        document = _document(1, [])
+        document['instance']['shape'] = [3]
+        state = np.zeros((8, 1), np.float64)
+        state[[0, 7], 0] = 1/math.sqrt(2)
+        operators = [{'factor_index': i, 'operator': 'Z'} for i in range(3)]
+        products = obs.correlation_products(operators)
+        answers = []
+        for origin in (0, 10**16, -10**20):
+            document['lattice']['origin'] = [origin]
+            model = interpret(document)
+            measurement = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+                'result': obs.product_diagnostics(SimpleNamespace(model=model, states=state), [1],
+                                                  products=products, memory_bytes=2**28)}
+            answer = obs.correlation_analysis(model, measurement, operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [1/3], [.173]])
+            self.assertEqual(answer['status'], 'computed')
+            answers.append(answer['structure_factors'])
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(answers[0], answers[2])
+        self.assertAlmostEqual(answers[0][0]['raw'], 3., places=14)
+        self.assertAlmostEqual(answers[0][1]['raw'], 0., places=14)
+
+    def test_complex_hermitian_moments_scale_with_their_own_operator_degree(self):
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        document = _document(1, [])
+        document['instance']['shape'] = [3]
+        rng = np.random.default_rng(2891)
+        column = rng.normal(size=(8, 1))+1j*rng.normal(size=(8, 1))
+        column /= np.linalg.norm(column)
+        operators = [{'factor_index': i, 'operator': 'scaled_y'} for i in range(3)]
+        products = obs.correlation_products(operators)
+        baseline = None
+        for numerator, denominator in ((1, 1), (1, 10**6), (-10**6, 1)):
+            scale = numerator/denominator
+            document['local_spaces']['Q']['operators']['scaled_y'] = {'matrix': [
+                [0, {'complex': [0, {'rational': [-numerator, denominator]}]}],
+                [{'complex': [0, {'rational': [numerator, denominator]}]}, 0]]}
+            model = interpret(document)
+            measurement = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+                'result': obs.product_diagnostics(SimpleNamespace(model=model, states=column), [1],
+                                                  products=products, memory_bytes=2**28)}
+            answer = obs.correlation_analysis(model, measurement, operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [.173]])
+            self.assertEqual(answer['status'], 'computed')
+            self.assertTrue(all(row['status'] == 'computed' for row in answer['structure_factors']))
+            if baseline is None:
+                baseline = answer
+            np.testing.assert_allclose(np.asarray(answer['means']['real'])/scale,
+                                       baseline['means']['real'], atol=3e-15)
+            for found, reference in zip(answer['structure_factors'], baseline['structure_factors']):
+                for field in ('raw', 'connected', 'mean_field'):
+                    self.assertAlmostEqual(found[field]/scale**2, reference[field], places=13)
+            broken = deepcopy(measurement)
+            broken['result']['products'][0]['prefixes'][0]['column_expectations']['imaginary'][0] += 1e-5*abs(scale)
+            self.assertEqual(obs.correlation_analysis(model, broken, operators=operators,
+                state={'state_index': 1}, momenta=[[0.]])['reason'], 'inconsistent_even_hermitian_moments')
+
     def test_ordered_product_reuse_preserves_budget_and_full_matrix_elements(self):
         from types import SimpleNamespace
         from autotqft.realization import matrix_free

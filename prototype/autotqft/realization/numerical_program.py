@@ -2323,7 +2323,17 @@ def analyze_correlations(params, session):
     if budget > session.policy.get('memory_bytes', budget):
         raise ValueError('The correlation analysis exceeds the research allocation.')
     n = len(params['operators'])
-    estimate = 2**20 + 2048*n*n + sum(len(raw) for raw in session.resources.values())
+    dimension = len(document['lattice']['vectors'])
+    second = params.get('second_moment', {})
+    axes = len(second.get('axes', []))
+    # Retained Python records and JSON text/bytes grow with the requested
+    # momentum grid, even for a one-site moment matrix. Include the request
+    # copies, repeated peak/shift records and serialization before admission.
+    request_storage = 8*len(encoded(params))
+    output_storage = ((len(params['momenta'])+3*axes)*(2048+1024*dimension) +
+                      axes*(2048+4*len(second.get('assumptions', '').encode('utf-8'))))
+    estimate = (5*(2**20 + 2048*n*n + sum(len(raw) for raw in session.resources.values()) +
+                   request_storage + output_storage)+3)//4
     if estimate > budget:
         result = {'status': 'unavailable', 'reason': 'correlation_analysis_memory_estimate_exceeds_allocation'}
     else:
@@ -2342,7 +2352,8 @@ def analyze_correlations(params, session):
             result = observables.correlation_analysis(model, measured, **{k: params[k]
                 for k in ('operators', 'state', 'momenta', 'second_moment') if k in params})
     output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,
-              'result': result, 'resource_estimate': {'estimated_peak_bytes': estimate, 'allocated_bytes': budget},
+              'result': result, 'resource_estimate': {'estimated_peak_bytes': estimate, 'allocated_bytes': budget,
+                  'request_storage_bytes_upper': request_storage, 'output_storage_bytes_upper': output_storage},
               'input_bindings': deepcopy(session.ledger['input_bindings'])}
     ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
     session.ledger.setdefault('size_analyses', []).append(ref)

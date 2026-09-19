@@ -372,6 +372,22 @@ and exercises the current complete query and invalid-source controls. It
 creates only disposable mapping artifacts, not a new selection envelope or
 category verdict. External captures are not required by ordinary G0/G1.
 
+The pre-genesis own-reference catalog is historical. Its four exclusive
+producer/replay/release/test modules and two protocol schemas use qualified Git
+revision `d7de406f`, not current main. Reuse that frozen source and the existing
+environment when an original catalog replay is actually needed. The release
+reader is `prototype/source_universe_own_canon_release.py --artifact-root`
+pointing to the original data root named by
+`sources/own_canon_universe_release_v1.json`; the primary and independent replay
+also require the original declared KB/evidence snapshot. Do not rewrite the
+catalog, its declarations or old assertions to match new source.
+
+Current proposer inventory uses `stacking.list_retained` and
+`AUTOTQFT_RETAINED_ROOTS`. Only complete retained result markers cross the
+public proof/identity reader; historical assertions or their rank/N mappings
+are not accepted as verified categories. Unreadable results remain operational
+nonresults, not category nonexistence or proof of novelty.
+
 The AnyonWiki native source-record check uses the same pinned source plus the
 recorded Git history objects needed for its table-semantics transitions:
 

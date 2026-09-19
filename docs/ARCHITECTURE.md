@@ -1024,6 +1024,16 @@ not repeatedly behind wrappers. Source occurrence, exact parse, datum validity,
 category equivalence, reproduction, external error and union/novelty are
 different claims. Full external reproduction does not gate trial search.
 
+The pre-genesis own-reference catalog is a fixed historical reference, not the
+current complete-category DB or a current positive inventory. Its producer,
+independent replay, release wrapper and exclusive controls use qualified source
+`d7de406f`; their schemas are not current submission protocols. The original
+catalog, source definitions, KB assertions and counterexample evidence remain
+unchanged. Current source-blind retained selection belongs to
+`search.programs.retained` through `evidence.finite_symmetry`: it freshly checks
+complete proof/identity joins, not the old catalog's classifications. Neither
+inventory nor scoped identity equality establishes novelty or global coverage.
+
 The AnyonWiki source-record consumer carries original source/semantic bytes,
 all scoped raw fields and typed assertions/non-assertions directly. Source-local
 keys replace per-field/item binding digests, IDs and a second declaration

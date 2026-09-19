@@ -1364,8 +1364,9 @@ original files and the report bytes without new solves or native-state loads.
 Provider and optional-tool failures remain recorded. The receiving record
 `3b55ceca` is published on its separate branch. Publication alignment `9301f278`
 joins merged main `a101ae999` with an identical tree, preserving the original
-authors and tested source. The correlation/cost increment still awaits its
-own PR; these results establish neither a new phase nor general learning.
+authors and tested source. The correlation/cost increment is proposed in
+PR53; the numerical P0 corrections below await receiving. These results
+establish neither a new phase nor general learning.
 Category-side iterations remain separate.
 
 The numerical owner's [actual Hu MPS topology qualification](docs/reports/numerical-hu-mps-topology-2026-09-18.md)
@@ -1383,15 +1384,17 @@ ordinary G0/G1 pass. This closes the declared numerical-owner qualification;
 new full-chain receiving/publication, general autonomous reliability and bulk
 phase identification are separate claims.
 
-The subsequent [topological-data method audit](docs/reports/numerical-topological-data-method-audit-2026-09-18.md)
-checks the implemented formulas and interpretation boundaries with independent
-seven-space contractions, complex modular/gauge controls and conditional-gap
-interval checks; 41 existing topology/MPS tests also pass. It reproduces two
-open physical-semantics defects: MPS parity admission uses expectation error
-where ED uses minority amplitude, and raw MPS entropy fields remain physical
-for parity-mixed pure states. PR53's four previously reported correlation,
-memory and historical-link findings also remain open at `e5383be0`. The audit
-changes no production algorithm and grants no new release or phase claim.
+The [P0 measurement corrections](docs/reports/numerical-p0-corrections-2026-09-19.md)
+repair PR53's origin/rescaling, output-memory and historical-link findings,
+plus the ED/MPS parity and physical-entropy inconsistencies exposed by the
+[method audit](docs/reports/numerical-topological-data-method-audit-2026-09-18.md).
+Native parity admission also checks amplified errors after candidate
+normalization and follows physical factors through region permutations.
+At `583630a4`, all 309 focused tests, nine actual retained Hu MPS comparisons,
+the 20,000-momentum public cost probe and ordinary G0/G1 pass. Original
+records remain unchanged and retain their original validation scope.
+Numerical-owner repairs are complete; full-chain receiving and the PR53
+update remain separate. No new phase or universal reliability claim follows.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

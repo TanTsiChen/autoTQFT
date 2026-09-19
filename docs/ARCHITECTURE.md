@@ -900,8 +900,10 @@ historical readers independently reconstruct their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
 Normal-return reading reconstructs one complete materialized batch from
 the original producer bytes, including counts, certificates and every origin.
-The existing publisher stores all original artifacts as explicit roots; exact
-reconstruction checks the complete inventory without a second root schema.
+The scalar-batch publisher stores every original artifact before a root-last
+canonical list of their references. The original completion-bundle identity
+locates that list; there is no second batch identity, graph or profile registry.
+Exact reconstruction checks the complete inventory without a second root schema.
 Parent-bound R request records retain the original F request record, complete
 bundle, selected F reference and positive receipt. The record is durably written
 before dispatch; the existing complete-batch archive is the sole return root.
@@ -924,15 +926,18 @@ selection, proposal, receipt and F-to-R joins are not omitted. There is no
 persistent cache, and a later call rereads every selected archive, including
 unselected sibling bytes.
 
-`closed_artifact_closure` validates and publishes one whole evidence graph
-root-last. First publication and idempotent retry share one flow and final
-physical read; missing or changed members beneath an existing root cannot be
-repaired by that operation. Later reads use recorded bytes, not a current-source lock.
-Each fresh read validates its manifest and physical payloads once, then
-interprets every profile and dependency through the shared resolver. Its
-read-only configuration and byte snapshots are ordinary data, not uncopyable
-authority tokens; copying one does not replace fresh public reads or raw-input
-publication. Recorded manifest and registry formats remain unchanged.
+`evidence.scalar_batch` owns this one scalar-return transaction, using the
+shared evidence filesystem primitives. First publication and exact retry each
+reconstruct the complete return once, then observe all physical bytes before
+and after publishing its reference list. Unequal addresses preserve both
+inputs in quarantine; missing or changed members beneath an existing root
+cannot be repaired by this operation. Later public reads freshly reconstruct
+all original bytes without a current-source lock or cached validation.
+The generic closed-artifact graph, profile registry, archive-result envelope
+and exclusive schemas/tests are retired. This scalar layout does not replace
+historical CR-1 graph semantics or acquire scientific authority. Prior graph
+archives remain unchanged and use their producing/qualified Git reader;
+current main does not migrate or permanently interpret every old experiment.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are

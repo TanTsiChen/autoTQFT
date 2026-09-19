@@ -36,16 +36,17 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **531 executable files /243,042 lines**:
-174 live-core /69,860, 356 claim-scoped /173,065 and one historical /117.
-The matrix selected-partition cut at `68be7ba0` removes **2,208 executable
-lines /zero files** from `4c798992`, plus its exclusive 379-line archive schema.
-The subsequent runtime-family correction adds 39 lines including controls. The
-necessary graph mathematics and complete pair/source-parent checks remain;
-the obsolete category-v2 registry/archive protocol uses its qualified Git
-reader. Incoming numerical capabilities remain intact. Complete matrix and
-cyclic theorem controls pass; G0/G1 passes in **316.631 s**, and final parent
-read/domain controls pass in **101.954 s** with identical full outputs.
+The current source has **529 executable files /241,127 lines**:
+174 live-core /69,859, 354 claim-scoped /171,151 and one historical /117.
+The scalar archive cut removes **two executable files /1,915 lines** and
+four exclusive schemas. The existing batch owner retains original bytes
+root-last without a generic graph/registry/result protocol. Complete
+reconstruction, corruption/collision checks, conservative whole-ring recovery
+and producing-revision original reads pass; no completed DB is migrated.
+Frozen source `6b1500e8` passes full low-rank output equality, native F/R,
+coverage/quotient, causal attempts and G0/G1 (**318.00 s**, zero swaps).
+The earlier selected-partition cut and runtime-family repair remain qualified;
+their complete mathematics and incoming numerical capabilities remain intact.
 The prior process-observation blocker is no longer reproduced.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
@@ -58,9 +59,15 @@ Complete scalar execution, attempt/cohort reading, verification, coverage,
 quotients and L0 publication use shared stage owners. Full returned families,
 exact F-parent causality and independent mathematics remain; completed results
 do not acquire current-code locks. Scalar retention uses one original completion
-batch: the v2 projection, replay receipt, bridge and selection-qualification
-layers are removed. Old experimental bridge archives use qualified pre-cut
-source `e687a31e`, without rewriting their data. Separate whole-cohort and
+batch and original bundle identity: the v2 projection, replay receipt, bridge,
+selection-qualification and generic archive graph layers are removed. Old
+bridge archives use qualified `e687a31e`; prior generic scalar archives use
+`97e30403`, without rewriting their data. The latest complete low-rank
+comparison preserves **66,179 scientific bytes**, five N/F and nine N/F/R
+occurrences; retained output falls from **102 files /822,686 bytes to
+94 /772,104 bytes**. Fresh **36.627/36.206 s** runs do not establish a solver
+speedup. [Retention qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-scalar-bytes-without-a-generic-archive-graph--2026-09-19).
+Separate whole-cohort and
 rank-four recovery protocols share
 `search.bounded_scalar`: one input plan, one complete marker per ring and one
 final result. It retains shared proposer/verifier processes, all normal returns,
@@ -132,8 +139,8 @@ test. [Original evidence and limits](docs/reports/theory-execution-owner-contrac
 The obsolete A1 direct-return archive protocol is also retired, including its
 exclusive projection tests and dispatch. Current public A1/SO(5)₂ construction,
 complete verification, identity and actual lattice reads pass on all five
-selected inputs; original result bytes are unchanged. Full scalar F/R archives
-retain identical output, including their recorded registry identity. This
+selected inputs; original result bytes are unchanged. At that earlier cut,
+scalar F/R archives also retained their then-current registry identity. This
 removes another 257 executable lines, not whole P1-R debt. Historical A1
 direct-return archives use preserved source `71f03746`, not current main.
 [Qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-obsolete-a1-direct-return-archive-protocol--2026-09-18).

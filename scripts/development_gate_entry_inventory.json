@@ -301,18 +301,8 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"autotqft/evidence/scalar_batch_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "One complete scalar F/R batch retains the original request, return, proposals, duplicate origins and typed evidence without a v2 bridge. Complete reconstruction rejects omission, substitution, corruption and authority escalation; native ordinary/full-domain solving remains claim-selected.",
+      "exact_proposition": "One complete scalar F/R batch retains the original request, return, proposals, duplicate origins and typed evidence. Complete reconstruction rejects omission, substitution and authority escalation. Root-last physical publication, independent fresh reads, exact interrupted-write retry, collision quarantine and refusal to repair a corrupt published result preserve all original bytes without a second graph/registry protocol; native ordinary/full-domain solving remains claim-selected.",
       "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-closed-artifact-closure",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"closed_artifact_closure_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The CR-1 candidate boundary closes every declared artifact role and typed occurrence without conflating role completeness, instance uniqueness, or scientific admission.",
-      "owner": "qualification",
       "composite_components": []
     },
     {

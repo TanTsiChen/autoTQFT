@@ -7,16 +7,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autotqft.completion import contract as COMPLETION, scalar as SCALAR
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.evidence import scalar_batch as ARCHIVE
 from autotqft.verification import local_batch as VERIFY
 from solver_verifier_contract_test import mint_document_body
 
 
-def reject(action):
+def reject(action, expected=(ValueError, TypeError, KeyError, RuntimeError)):
     try:
         action()
-    except (ValueError, TypeError, KeyError, RuntimeError):
+    except expected:
         return
     raise AssertionError("invalid retained scalar return was accepted")
 
@@ -87,6 +87,221 @@ def retained(batch):
                 handle.write(raw)
         same_batch(batch, ARCHIVE.load_archive_state(directory, state["manifest_id"])["batch"])
         return reopened["batch"]
+
+
+def physical_controls():
+    batch = build_batch()
+    original = assignments(batch)
+    locator = batch.bundle["bundle_id"]
+    root_raw = CI.canonical_bytes([ref for ref, _ in original])
+
+    def contents(directory):
+        return {path.relative_to(directory): path.read_bytes()
+                for path in directory.rglob("*") if path.is_file()}
+
+    def publish(directory):
+        return ARCHIVE.archive_batch(batch, directory, directory.parent / "quarantine")
+
+    def object_path(directory, index=0):
+        return ARCHIVE._path(directory / "objects", original[index][0]["artifact_id"], ".bin")
+
+    def root_path(directory):
+        return ARCHIVE._path(directory / "roots", locator, ".json")
+
+    def quarantine_bytes(directory):
+        manifests = list((directory.parent / "quarantine").glob("*/manifest.json"))
+        assert len(manifests) == 1
+        manifest = CI.loads_canonical_document(manifests[0].read_bytes(), "collision")
+        assert manifest["schema"] == "canonical-identity-collision@v1"
+        return [(manifests[0].parent / row["file"]).read_bytes() for row in manifest["inputs"]]
+
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary) / "archive"
+        events = []
+        real_publish = ARCHIVE._publish
+
+        def trace(path, raw, quarantine):
+            assert not root_path(directory).exists()
+            if path.parent.name == "roots":
+                assert len(events) == len(original)
+                assert all(object_path(directory, i).read_bytes() == data
+                           for i, (_, data) in enumerate(original))
+            result = real_publish(path, raw, quarantine)
+            events.append(path.parent.name)
+            return result
+
+        with patch.object(ARCHIVE, "_publish", side_effect=trace), \
+                patch.object(ARCHIVE, "reconstruct", wraps=ARCHIVE.reconstruct) as rebuild:
+            state = publish(directory)
+            assert rebuild.call_count == 1
+        assert state["manifest_id"] == locator and root_path(directory).read_bytes() == root_raw
+        assert events == ["objects"] * len(original) + ["roots"]
+        before = contents(directory)
+        with patch.object(ARCHIVE, "reconstruct", wraps=ARCHIVE.reconstruct) as rebuild:
+            for count, action in enumerate((lambda: publish(directory),
+                    lambda: ARCHIVE.load_archive_state(directory, locator)), 1):
+                same_batch(action()["batch"], batch)
+                assert rebuild.call_count == count
+        assert contents(directory) == before
+        assert not list(directory.rglob(".scalar-stage-*"))
+        assert not (directory.parent / "quarantine").exists()
+
+    # Bad handles and failed reconstruction leave no layout. Exhaustion is an
+    # operational exception, not a negative scientific result.
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary) / "archive"
+        reject(lambda: ARCHIVE.archive_batch(object(), directory))
+        for failure in (ARCHIVE.ScalarBatchRejected, MemoryError):
+            with patch.object(ARCHIVE, "reconstruct", side_effect=failure("no return")):
+                reject(lambda: publish(directory), expected=failure)
+            assert not directory.exists()
+        reject(lambda: ARCHIVE.load_archive_state(directory, locator))
+        assert not directory.exists()
+
+    # Stop at each coarse transaction boundary. An exact retry uses complete
+    # original bytes; there is no partial algebra or verification resume.
+    for phase in ("first_object", "before_root", "root_fsync"):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "archive"
+            real_publish, real_sync = ARCHIVE._publish, FILES.fsync_directory
+            seen = []
+
+            def stop_publish(path, raw, quarantine):
+                if phase == "before_root" and path.parent.name == "roots":
+                    raise InterruptedError("before root")
+                real_publish(path, raw, quarantine)
+                seen.append(path)
+                if phase == "first_object" and len(seen) == 1:
+                    raise InterruptedError("first object")
+
+            def stop_sync(path):
+                if phase == "root_fsync" and path == directory / "roots":
+                    raise InterruptedError("before root-directory fsync")
+                return real_sync(path)
+
+            with patch.object(ARCHIVE, "_publish", side_effect=stop_publish), \
+                    patch.object(FILES, "fsync_directory", side_effect=stop_sync):
+                reject(lambda: publish(directory), expected=InterruptedError)
+            assert root_path(directory).exists() == (phase == "root_fsync")
+            assert not list(directory.rglob(".scalar-stage-*"))
+            same_batch(publish(directory)["batch"], batch)
+            same_batch(ARCHIVE.load_archive_state(directory, locator)["batch"], batch)
+
+    # A write's apparent success is not proof of its bytes. Check before the
+    # root and after it. A published but corrupt result is never repaired.
+    for phase in ("objects", "roots"):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "archive"
+            real_publish = ARCHIVE._publish
+
+            def corrupt(path, raw, quarantine):
+                real_publish(path, raw, quarantine)
+                if path.parent.name == phase:
+                    object_path(directory).write_bytes(b"changed-after-publication")
+
+            with patch.object(ARCHIVE, "_publish", side_effect=corrupt):
+                reject(lambda: publish(directory))
+            assert root_path(directory).exists() == (phase == "roots")
+            before = contents(directory)
+            reject(lambda: publish(directory), expected=CI.IdentityCollisionError)
+            assert contents(directory) == before
+            assert quarantine_bytes(directory) == [b"changed-after-publication", original[0][1]]
+
+    # Inspect all existing addresses before any new payload is linked. Both
+    # conflicting inputs survive, including when the conflict is the root.
+    for kind in ("object", "root"):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "archive"
+            target = object_path(directory, -1) if kind == "object" else root_path(directory)
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"unequal-existing-bytes")
+            before = contents(directory)
+            with patch.object(FILES, "fsync_directory", wraps=FILES.fsync_directory) as sync:
+                reject(lambda: publish(directory), expected=CI.IdentityCollisionError)
+                assert sync.call_count == 2  # preserved bytes and collision manifest are durable
+            assert contents(directory) == before
+            assert quarantine_bytes(directory) == [b"unequal-existing-bytes",
+                                                    original[-1][1] if kind == "object" else root_raw]
+
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary) / "archive"
+        publish(directory)
+        object_path(directory).unlink()
+        before = contents(directory)
+        reject(lambda: publish(directory), expected=CI.IdentityCollisionError)
+        assert contents(directory) == before and not object_path(directory).exists()
+        assert quarantine_bytes(directory) == [root_raw, original[0][1]]
+        reject(lambda: ARCHIVE.load_archive_state(directory, locator), expected=FileNotFoundError)
+
+    # Exercise the actual no-overwrite link race, not only the preflight path.
+    for kind in ("objects", "roots"):
+        for equal in (False, True):
+            with tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary) / "archive"
+                real_link, raced = os.link, []
+
+                def race(source, destination):
+                    if destination.parent.name == kind and not raced:
+                        raw = Path(source).read_bytes()
+                        FILES.write_bytes_new(destination, raw if equal else b"concurrent-unequal")
+                        raced.append((destination, raw))
+                    return real_link(source, destination)
+
+                with patch.object(os, "link", side_effect=race):
+                    if equal:
+                        same_batch(publish(directory)["batch"], batch)
+                    else:
+                        reject(lambda: publish(directory), expected=CI.IdentityCollisionError)
+                assert len(raced) == 1 and not list(directory.rglob(".scalar-stage-*"))
+                if equal:
+                    same_batch(ARCHIVE.load_archive_state(directory, locator)["batch"], batch)
+                else:
+                    assert quarantine_bytes(directory) == [b"concurrent-unequal", raced[0][1]]
+                    assert raced[0][0].read_bytes() == b"concurrent-unequal"
+
+    # The index is only a physical locator, not a new trusted manifest. All
+    # scientific roles, counts, order and bytes still come from reconstruction.
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary) / "archive"
+        publish(directory)
+        refs = [ref for ref, _ in original]
+        variants = [None, {}, refs[:-1], refs + refs[:1], list(reversed(refs))]
+        for field, value in (("artifact_id", "alias"), ("artifact_schema", "wrong"),
+                             ("media_type", "text/plain"), ("byte_count", -1)):
+            changed = copy.deepcopy(refs)
+            changed[0][field] = value
+            variants.append(changed)
+        for raw in [CI.canonical_bytes(value) for value in variants] + [root_raw + b" "]:
+            root_path(directory).write_bytes(raw)
+            reject(lambda: ARCHIVE.load_archive_state(directory, locator),
+                   expected=(ValueError, TypeError, KeyError, FileNotFoundError))
+        root_path(directory).write_bytes(root_raw)
+        same_batch(ARCHIVE.load_archive_state(directory, locator)["batch"], batch)
+        # Correct bytes under another locator still cannot change bundle identity.
+        alias = ARCHIVE._path(directory / "roots", "another-bundle", ".json")
+        alias.write_bytes(root_raw)
+        reject(lambda: ARCHIVE.load_archive_state(directory, "another-bundle"))
+
+    for kind in ("archive", "objects", "roots", "object", "root"):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "archive"
+            target = Path(temporary) / "target"
+            if kind in ("object", "root"):
+                publish(directory)
+                link = object_path(directory) if kind == "object" else root_path(directory)
+                target.write_bytes(link.read_bytes())
+                link.unlink()
+            else:
+                target.mkdir()
+                link = directory if kind == "archive" else directory / kind
+                link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(target, target_is_directory=target.is_dir())
+            before = contents(Path(temporary))
+            reject(lambda: publish(directory))
+            reject(lambda: ARCHIVE.load_archive_state(directory, locator),
+                   expected=(ValueError, FileNotFoundError))
+            assert link.is_symlink() and contents(Path(temporary)) == before
+    print("scalar_batch_test: PASS root-last bytes, independent reads, crashes, collisions and no repair")
 
 
 def controls():
@@ -178,5 +393,6 @@ def native_controls():
 if __name__ == "__main__":
     import sys
     controls()
+    physical_controls()
     if "--native" in sys.argv:
         native_controls()

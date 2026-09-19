@@ -8,13 +8,11 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
-import closed_artifact_closure as CLOSURE
-from closed_artifact_closure_test import archive_quotient_fixture
 from autotqft.completion import scalar as ADAPTER
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import contract as COMPLETION
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.evidence import exact_json as CI, reference as REFERENCE, files as FILES
 from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.verification import closed_object as OBJECT, local_batch as CHILD
 from autotqft.verification import receipt as RECEIPT, scalar_coverage as COVERAGE
@@ -80,20 +78,25 @@ def _kernel(execution, prefix):
 
 def _archive_quotient(proposed, kind):
     with tempfile.TemporaryDirectory(prefix="autotqft-scalar-quotient-") as temporary:
-        registry, manifest_id, reference = archive_quotient_fixture(proposed, temporary, kind=kind)
-        loaded = CLOSURE.load_archive(temporary, manifest_id, registry)
-        assert set(loaded.root_ids) == {reference["artifact_id"]}
-        candidate = QUOTIENT.loads_candidate(kind, loaded.artifact_bytes(reference["artifact_id"]))
+        raw = CI.canonical_bytes(proposed)
+        reference = REFERENCE.build(proposed["candidate_id"], proposed["schema"], raw)
+        path = Path(temporary, "candidate.json")
+        FILES.write_bytes_new(path, raw)
+
+        def read():
+            recorded = FILES.read_regular(path)
+            COMPLETION.validate_artifact_bytes(reference, recorded, "retained quotient candidate")
+            return QUOTIENT.loads_candidate(kind, recorded)
+
+        candidate = read()
         assert candidate["body"]["exact_equivalence_authority"] is False
-        directory = Path(temporary, "objects")
-        path = sorted(p for p in directory.iterdir() if not p.name.startswith("."))[0]
         with path.open("r+b") as handle:
             first = handle.read(1)
             handle.seek(0)
             handle.write(b"X" if first != b"X" else b"Y")
             handle.flush()
             os.fsync(handle.fileno())
-        rejects(lambda: CLOSURE.load_archive(temporary, manifest_id, registry),
+        rejects(read,
                 "a corrupt joint-quotient candidate archive" if kind == "braiding" else
                 "a corrupt fusion-quotient candidate archive")
     assert candidate == proposed

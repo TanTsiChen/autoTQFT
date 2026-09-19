@@ -124,14 +124,17 @@ The active sequence is:
    source-parent premises from the retired category-v2 registry/archive protocol.
    Complete selected denominators, independent C7 and producing-revision reads
    remain and complete qualification passes. The intervening P1-A runtime-family
-   mismatch is also corrected. Next review the remaining generic
-   `closed_artifact_closure` dependency: its only production consumer now stores
-   an all-root scalar batch, while the generic graph/registry protocol survives.
-   Determine the smallest existing-owner retention boundary that preserves
-   complete reconstruction, original reads, corruption/collision controls and
-   actual coverage consumers; qualify a complete workload before removing the
-   superseded protocol/tests. Do not redesign attempt/recovery mathematics,
-   tune the just-contracted graph or build another generic archive framework.
+   mismatch is also corrected. The remaining generic archive graph is retired
+   with its exclusive tests/schemas: the original scalar batch owner retains
+   all objects before one original-bundle reference list. Complete low-rank
+   science, recovery, native F/R, coverage/quotient and original reads pass.
+   Next audit the solution-domain/frozen-family declarations and their actual
+   C8/quotient consumers together: separate indispensable set/parent/disposition
+   premises from duplicated construction/resolve envelopes. Establish complete
+   positive, empty, nonterminal and original-read obligations before selecting
+   a cut; few production imports alone do not make an independent kernel or a
+   qualified public reference CLI dead code. Do not redesign attempt/recovery
+   mathematics, tune the just-contracted graph or build another generic archive.
    Preserve exact parent receipts, every returned origin and coverage premises. Do not
    delete generic enumeration merely because original R4 is closed, or
    substitute more reference/cache tuning for material contraction.
@@ -163,8 +166,11 @@ The active sequence is:
    Actual worker proposal/refusal and category-input/handoff controls pass,
    without changing constructors, identity or complete retained evidence.
    Broader supported-profile and actual receiving obligations remain; this
-   bounded correction does not close all P1-A. No new model allocation is
-   required to validate this interface fix.
+   bounded correction does not close all P1-A. A further reproduced gap lets
+   validation without a candidate ID overwrite an off-stratum proposal's
+   failure classification; correct the shared input boundary and preserve the
+   complete failure ledger before more model allocation. Review the remaining
+   supported-profile, cost/launch and actual receiving obligations afterward.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
    establishes the sufficient normalized self-dual unitary domain and
    positive ribbon conventions. Full-chain has accepted the implementation
@@ -253,7 +259,8 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
-The reviewed shared baseline is main `cc8cf0a6`, following PRs #41 and #42.
+The current shared baseline and later receiving are recorded in
+[status](../STATUS.md); PRs #41 and #42 remain earlier published milestones.
 Start new work from the accepted receiving baseline under
 the [working agreement](FULLCHAIN_PARALLEL_WORK.md), selecting a separate
 development branch only for an independently owned task. Earlier publication

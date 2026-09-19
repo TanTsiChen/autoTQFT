@@ -266,8 +266,6 @@ prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped
 prototype/classification_semantics_test.py,claim-scoped
-prototype/closed_artifact_closure.py,claim-scoped
-prototype/closed_artifact_closure_test.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/coverage_audit.py,claim-scoped
 prototype/dashboard_semantics_test.py,claim-scoped

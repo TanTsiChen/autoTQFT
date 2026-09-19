@@ -5518,3 +5518,89 @@ repeat the exposed Ising/model questions or expand supported science merely
 to allocate another run. Other-session receiving still lacks explicit
 acceptance for the same five pending increments. No subagent, other-owner
 edit, completed-data write or remote mutation is part of this unit.
+
+## Original scalar bytes without a generic archive graph — 2026-09-19
+
+After the selected-partition retirement, the only production consumer of
+`closed_artifact_closure` is the scalar batch. It declares every original
+artifact as a root and uses no dependency edges. Its registry only repeats
+canonical JSON checks; the complete scalar assembler already reconstructs
+the original request, producer return, every proposal/origin, certificate and
+witness. Dynamic/source-reference review finds no other executable consumer.
+Historical recorded graph references are not rewritten or deleted.
+
+The existing `evidence.scalar_batch` now publishes those original objects
+before one canonical reference list, addressed by the original completion
+bundle ID. It adds no second scientific identity, graph, registry, result
+envelope, solver state or generic archive API. Full `reconstruct`, snapshot
+reading, selection validation and selection retain identical ASTs. Completion,
+verifier, identity, native mathematics and independent C6/C7 are unchanged.
+The conservative attempt-resume source list replaces the retired owner with
+the shared filesystem primitive; this does not lock completed reads to source.
+
+Publication reconstructs once, observes every physical payload before and
+after the final root, and never overwrites an unequal address. Exact interrupted
+publication may retry, but a published root with missing/changed members is
+corruption, not a repair opportunity. Shared collision quarantine preserves
+both byte inputs and now flushes them and its directories. Each later public
+read independently reconstructs the complete original batch. Direct controls
+cover three stop points, pre/post-root corruption, equal/unequal link races,
+omitted/reordered/aliased/duplicated references, symlinks, resource failure,
+freshness and staging cleanup. These replace the generic protocol controls;
+the old graph-cycle/profile-registry tests are not category mathematics.
+
+The entire generic owner (1,228 lines), exclusive test (966 lines), four
+exclusive schemas (282 lines) and redundant gate entry are removed. Coverage
+and quotient tests retain their original full positive/negative mathematics;
+their untrusted candidate fixture now uses ordinary exact-file retention,
+not a test-only graph. This is a Python control/evidence cut, not a Julia
+mathematics migration or reduction of equations, strata or denominators.
+
+Qualification reuses one clean source checkout and the existing qualified
+environment at `WORK/theory-scalar-retention.MMbghODc`. Baseline `97e30403`
+and candidate `6b1500e8` execute all three rank-one/two rings, five complete
+N/F and nine complete N/F/R occurrences. Their **66,179-byte full scientific
+projections agree**, including exact presentations, predicate results, parent
+ordinals, duplicate origins and occurrence identities. Fresh runs take
+**36.627/36.206 s**; three complete recorded reads take **1.201/1.189 s**.
+These single comparisons establish no general solver speedup. Retained
+output shrinks from **102 files /822,686 bytes to 94 /772,104 bytes**.
+
+The same candidate passes complete-ring recovery from a deliberately
+unfinished image in **36.827 s**, reusing only the complete first ring and
+recomputing both remaining rings. This is not an actual killed worker or
+partial-algebra recovery. All original input/result bytes remain unchanged.
+Ordinary and full-domain native F/R controls pass in **49.31 s**, complete
+F/R coverage plus separate quotient/refusal controls in **50.00 s**, and
+causal complete-attempt controls in **61.56 s**. The combined fresh/recovery
+block peaks at **2,204,483,584 bytes RSS**, without swaps.
+Full G0/G1 passes in **318.00 s**, including native C4, at peak RSS
+**2,757,394,432 bytes**, also without swaps. No selector is disabled; the
+retired generic protocol selector is replaced by the scalar owner's actual
+physical-consumer controls. The native/full-domain scope remains claim-selected.
+
+The pre-cut reader at `97e30403` also reopens the preceding identity unit's
+original candidate/recovered results with subprocess and current-source
+resume checks forbidden: all **102/100 files** and nine occurrences remain
+unchanged. Historical graph archives use their qualified producing Git
+reader, not an adapter or data migration on current main. The scalar list
+does not replace arbitrary CR-1 graph semantics or confer a scientific verdict.
+
+All workers are terminal. The clean 113-MiB expanded checkout, 424-KiB
+deliberately interrupted input copy and completed tmux session are removed.
+Original/baseline/candidate/recovered results, full comparisons, costs and
+logs remain. The candidate source is recoverable through the local
+`refs/autotqft/qualification/scalar-retention-20260919` Git ref; the baseline
+is in main history. The already existing qualification driver at
+`WORK/theory-identity-record.p4lEmVyj/qualify.py` was reused, not copied, and
+remains an explicit retained dependency. The shared environment is unchanged.
+
+The qualified cut has **529 executable files /241,127 lines**: 174 live
+/69,859, 354 claim-scoped /171,151, one historical /117. Net contraction is
+**two executable files /1,915 lines**, plus the schema removal. Whole P1-R
+remains far above 300 /120,000; this unit does not complete P1-A or P1-R.
+The next P1-A audit has reproduced a missing-ID validation request changing
+an off-stratum proposal into an unresolved validation; its shared entrypoint
+needs a focused correction, not another model allocation. Further contraction
+must address complete scientific consumers, not relabel core mathematics or
+delete independent verification because it has few production imports.

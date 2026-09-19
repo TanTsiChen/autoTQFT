@@ -1153,7 +1153,7 @@ def _resume_bindings(repo, environment):
         "prototype/autotqft/search/scalar_attempt.py",
         "prototype/autotqft/completion/contract.py",
         "prototype/autotqft/evidence/scalar_batch.py",
-        "prototype/closed_artifact_closure.py")
+        "prototype/autotqft/evidence/files.py")
     controls = []
     for relative in relatives:
         raw = Path(repo, relative).read_bytes()

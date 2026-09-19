@@ -90,13 +90,13 @@ def raise_identity_collision(quarantine_directory, address, reason, byte_inputs)
         if not isinstance(raw, bytes):
             raise ValueError("collision quarantine input must be exact bytes")
         filename = "input-%d.bin" % index
-        with open(os.path.join(collision_directory, filename), "wb") as handle:
-            handle.write(raw)
+        write_bytes_new(os.path.join(collision_directory, filename), raw)
         inputs.append({"role": role, "file": filename,
                        "sha256": hashlib.sha256(raw).hexdigest(), "size_bytes": len(raw)})
     manifest = {"schema": "canonical-identity-collision@v1", "address": address,
                 "reason": reason, "inputs": inputs}
-    with open(os.path.join(collision_directory, "manifest.json"), "wb") as handle:
-        handle.write(CI.canonical_bytes(manifest))
+    write_bytes_new(os.path.join(collision_directory, "manifest.json"), CI.canonical_bytes(manifest))
+    fsync_directory(collision_directory)
+    fsync_directory(quarantine_directory)
     raise CI.IdentityCollisionError(
         "%s; preserved as %s" % (reason, os.path.basename(collision_directory)))

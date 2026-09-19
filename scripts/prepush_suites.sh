@@ -96,7 +96,6 @@ for t in fusion_rings_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
          autotqft/evidence/scalar_batch_test.py \
-         closed_artifact_closure_test.py \
          theory_boundary_registry_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \

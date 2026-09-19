@@ -1396,12 +1396,19 @@ records remain unchanged and retain their original validation scope.
 Those repairs are received and published on PR53's `cd240642` head. A later
 independent review reproduces two further consumer issues: omitted decoded
 correlation-source storage and a lost nested parity diagnostic in entropy
-comparison. The numerical owner has reproduced both and implemented the
-focused corrections; broader affected-consumer qualification is in progress.
+comparison. The numerical owner repairs these in `c3f19340` and clarifies
+native MPS summary entropy in `0ecea99c`. The
+[general symmetry/consumer audit](docs/reports/numerical-symmetry-consumer-audit-2026-09-19.md)
+distinguishes numerical errors, missing evidence and interpretation risks.
+All 341 affected tests pass; the final summary clarification passes 220
+MPS/public/history consumer tests and ordinary G0/G1. No implicit sector
+mixing or changed GSD/gap was reproduced in the qualified controls; native
+MPS cross-sector limitations remain explicit.
 Memory requirements are estimates for arranging concurrent work, not budgets
 or scientific/execution thresholds. The correlation consumer now preserves
 that distinction. Other legacy estimate-based refusals remain an explicit
-implementation-audit item. Shared receiving of this follow-up remains separate;
+implementation-audit item, tracked as `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`.
+Shared receiving of this follow-up remains separate;
 no new phase or universal reliability claim follows.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)

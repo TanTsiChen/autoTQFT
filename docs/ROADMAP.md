@@ -902,14 +902,19 @@ a universal autonomy guarantee or a causal-learning result.
 
 The next actions are:
 
-1. Qualify and deliver the follow-up to PR53's received `cd240642` head: include
+1. Receive the qualified follow-up to PR53's `cd240642` head: include
    decoded source records in correlation memory estimates and preserve nested
-   pure-state parity diagnostics in entropy comparisons. The preceding
+   pure-state parity diagnostics in entropy comparisons, and identify native
+   summary entropy as a Schmidt diagnostic. The
+   [general ED/MPS symmetry audit](reports/numerical-symmetry-consumer-audit-2026-09-19.md)
+   records actual numerical and interpretation impact: 341 affected tests,
+   final 220 consumer tests and ordinary G0/G1 pass. The preceding
    [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
    and Hu qualification are already received. Keep original records and authors.
    Memory estimates serve concurrent execution with reasonable spare capacity;
    they are not budgets, scientific selection rules or execution thresholds.
-   Review remaining legacy estimate-based refusals against that purpose and
+   Repair remaining legacy estimate-based refusals under
+   `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`, against that purpose and
    actual physical capacity, without building a management system. Full-chain
    owns shared receiving and publication. None of these corrections establishes
    the physical prerequisites of TEE/MES/S/T in every model.

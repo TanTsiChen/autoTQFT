@@ -187,6 +187,10 @@ periodic momentum grid. Zero/constrained modes, nonpositive ratios, masked
 supports or open axes leave the length unresolved. A computed conditional
 length does not establish exponential decay, transverse/bond convergence,
 absence of competing order or the scale hierarchy required for TEE.
+Prioritize cross-size gap, internal-splitting and candidate-manifold analysis
+over correlation-length estimation. Use the latter only for a specific useful
+diagnostic question; it is not a default measurement or a prerequisite for
+spectral scaling or TEE region/size assessment.
 
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.

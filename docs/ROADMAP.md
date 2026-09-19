@@ -902,16 +902,23 @@ a universal autonomy guarantee or a causal-learning result.
 
 The next actions are:
 
-1. Deliver the scoped numerical increment to full-chain for affected-consumer
+1. Correct the reproduced numerical defects in the
+   [topological-data method audit](reports/numerical-topological-data-method-audit-2026-09-18.md):
+   inconsistent ED/MPS physical parity admission and raw mixed-parity MPS
+   entropy semantics, alongside PR53's origin/rescaling, output-memory and
+   historical-link findings. Preserve original results and validate the
+   corrected public consumers. Passing contraction controls do not close
+   these defects or establish the physical prerequisites of TEE/MES/S/T.
+2. Deliver the scoped numerical increment to full-chain for affected-consumer
    receiving and publication. Preserve the reviewed `e5383be0` baseline,
    original numerical author history and immutable results. Full-chain still
    owns shared consumers and publication; the previously accepted correlation
    delivery is separate from this qualification increment.
-2. Maintain the qualified ED/MPS and state/measurement-source routes. A
+3. Maintain the qualified ED/MPS and state/measurement-source routes. A
    reproduced correctness defect takes precedence. Reuse existing independent
    references and actual role controls; a previously uncomputed geometry does
    not require another complete benchmark campaign.
-3. Admit a P2 capability extension only for an actual unresolved consumer
+4. Admit a P2 capability extension only for an actual unresolved consumer
    question: for example a justified physical transport path, a contraction
    whose controlled approximation is necessary, or an observed planning or
    interpretation failure. Qualify the scientific decision and relevant

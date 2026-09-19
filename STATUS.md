@@ -1383,6 +1383,16 @@ ordinary G0/G1 pass. This closes the declared numerical-owner qualification;
 new full-chain receiving/publication, general autonomous reliability and bulk
 phase identification are separate claims.
 
+The subsequent [topological-data method audit](docs/reports/numerical-topological-data-method-audit-2026-09-18.md)
+checks the implemented formulas and interpretation boundaries with independent
+seven-space contractions, complex modular/gauge controls and conditional-gap
+interval checks; 41 existing topology/MPS tests also pass. It reproduces two
+open physical-semantics defects: MPS parity admission uses expectation error
+where ED uses minority amplitude, and raw MPS entropy fields remain physical
+for parity-mixed pure states. PR53's four previously reported correlation,
+memory and historical-link findings also remain open at `e5383be0`. The audit
+changes no production algorithm and grants no new release or phase claim.
+
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and
 contraction peaks, each physical word is prepared once across refinement trials,

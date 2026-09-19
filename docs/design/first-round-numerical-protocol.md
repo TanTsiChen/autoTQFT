@@ -399,6 +399,14 @@ every observable at every size. A proposed TQFT comparison states which measured
 predictions support it, which alternatives remain and which measurements are
 unavailable or inapplicable.
 
+Cross-size analysis of the exterior gap, internal splitting and candidate
+ground manifold takes priority over correlation-length estimation. A selected
+channel's correlation length is an optional diagnostic for a specific unresolved
+question, not a default measurement, a substitute for spectral scaling or a
+prerequisite for proceeding with it. TEE still needs justified physical length
+scales and region/size evidence; the current second-moment estimator is neither
+required for that assessment nor sufficient to establish its scale hierarchy.
+
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
 | Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. A supplied multiplicity can motivate a conditional request; it cannot establish completeness or justify dropping competing prefixes. |

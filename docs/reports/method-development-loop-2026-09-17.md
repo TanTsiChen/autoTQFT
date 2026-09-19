@@ -378,3 +378,68 @@ whole P1-A completion. Actual receiver `cd240642` is not modified or declared
 to have accepted this repair; its five existing public-category receiving
 scopes remain pending. Next review the complete source-native reference input
 consumer, preserving source semantics and all record/rank/N denominators.
+
+## 10. One typed outcome rule for method reporting — 2026-09-19
+
+Implementation `1072871c` closes a downstream omission from section 9. The
+yield report still parsed `DISPROVED` from human rejection prose: changing a
+real negative's wording lost its counterexample classification, while typed
+invalidity or missing original receipt/root references could be counted as
+counterexamples. The actual worker's scripted positive, qualification, later
+pentagon failure, revocation and feedback episode reproduces four such
+disagreements. Its host manifest is a labelled test fixture, not a real model
+observation or a TypeScript-host E2E. No historical-run misclassification is
+claimed.
+
+One public `method_development.candidate_outcome` now serves feedback, method
+qualification/reuse and reporting. It preserves the worker's rule across all
+validations; an exact rejection is not displaced by a retry or positive
+identity. Reporting only maps the existing classes to column names. The prose
+regex and second classifier are removed, without a compatibility wrapper,
+new schema, source lock or repeated verifier. Recorded outcomes remain
+operational accounting, not a fresh mathematical verdict. The report also
+distinguishes current original-evidence diagnostic reads from historical
+re-verification CPU. Documented commands use the existing project environment.
+
+New regression controls fail eleven assertions before the correction, then
+pass while preserving experiments, failures, method versions, identities and
+cost. All **65** affected report/allocation/worker/method tests pass in
+**8.428 s** (8.72 s whole process), RSS **133,693,440 bytes**, zero swaps. The
+first combined test invocation omitted `scripts` from its module search path;
+the resulting thirteen import errors disappear with the correct launch
+environment. No production behavior or assertion was weakened to fix that
+test invocation.
+
+The matched full episode on `a463f278` and `1072871c` preserves **10,075
+scientific bytes**, including full inputs, positive/negative verifier kernels,
+positive identity and failure details. All six report cases agree with the
+worker after the repair, and every case preserves its two experiments and
+one positive identity. Reporting changes none of the **45** original proof
+files or the selected ledger bytes and succeeds with verifier/process creation
+forbidden. Both runs make exactly **two verifier calls**. Whole-process costs
+are **0.89 /0.83 s**, RSS **98,500,608 /98,582,528 bytes**, zero swaps; these
+short measurements establish no general speedup. Confinement is actually
+available. All completion, verification, identity, backend/native and fixture
+source outside the classification owner remains byte-identical.
+
+Frozen `1072871c` passes full **G0/G1 in 311.72 s**, RSS **2,819,768,320 bytes**,
+zero swaps. The source was reused from the preceding refinement unit; after
+terminal, clean-tree and open-file checks its **109 MiB** checkout and empty
+staging are removed. Both source revisions remain Git-reachable. Compute and
+the sole watcher are closed; shared environment and original DBs are unchanged.
+`WORK/theory-method-yield.8O0XeJAA` retains **668 KiB** of complete comparisons,
+drivers, metrics, red/failing-launch evidence and full logs; the preceding
+refinement unit retains **436 KiB** after releasing the shared source. Neither
+unit has an outstanding receiver dependency on a temporary path.
+
+Self-review: production shrinks **15 lines**, tests add **26**, so this repair
+adds **11 executable lines /zero files** overall. Census is **520 /234,797**
+(181 live /73,576; 338 claim-scoped /161,104; one historical /117), still far
+above **300 /120,000**. Matrix polynomial reconstruction and canonical-SAT
+proof replay remain genuine independent capabilities, not deletion targets
+inferred from size or call counts. Next review the complete generic scalar
+producer/witness/verification responsibility for obsolete strategy plumbing
+and justified language boundaries, preserving all equations, strata and
+certificate premises. This does not restart closed R4 or model experiments.
+Receiving owner `cd240642` and the five pending public deliveries are unchanged;
+method qualification, actual receiving and publication remain separate.

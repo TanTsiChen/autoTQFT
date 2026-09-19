@@ -1162,6 +1162,9 @@ first failure without invoking a verifier again; the diagnostic summary is not
 an independent proof. Wrong bindings and failed evidence retention remain
 nonresults, and a supplied presentation's rejection never proves family
 nonexistence. Positive complete-category and identity boundaries are unchanged.
+The method program's public `candidate_outcome` function supplies one rule to
+feedback, qualification/reuse and the yield report. Reporting maps its typed
+classes to columns without parsing prose, re-verifying or granting a verdict.
 
 The public program bindings share mathematical owners:
 

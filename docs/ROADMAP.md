@@ -135,8 +135,14 @@ The active sequence is:
    while the unused structural mirror retires. Do not repeat this closed
    comparison as a new profile experiment. Keep declared broader-profile
    obligations visible without making them a first scalar-release gate.
-   Return first to the P1-A attribution defect below, then select the next
-   whole scientific consumer by actual dependency and maintenance cost. Few
+   **Next review the whole generic scalar completion/witness/verification
+   path**, especially remaining experimental C4 strategies versus the current
+   exact producer and certificate replay. Separate necessary mathematical
+   alternatives and independence from superseded strategy plumbing. Select a
+   contraction or Python/native cutover only after full dependency and cost
+   review, and qualify the complete positive/empty/unresolved outputs, strata,
+   certificates and original reads. Do not restart the closed R4 join or
+   substitute isolated helper timings for full-path cost. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
@@ -160,12 +166,10 @@ The active sequence is:
    call. Positive/negative, wrong-input, retention-failure and immutable-read
    controls close that defect, not general model usefulness or receiver
    acceptance. Do not rerun this controlled question as a model experiment.
-   **Next close its downstream method-report inconsistency.** The actual
-   worker's scripted positive/qualification/negative/revocation episode exposes
-   four cases where the report still treats human prose as the verdict. Reuse
-   the worker's typed classification, preserve every attempt and cost, and
-   compare the complete episode and original evidence without recomputation.
-   This is a scientific-accounting correction, not another model allocation.
+   Its downstream method report now shares the worker's typed classification
+   at `1072871c`. The complete scripted episode, proof immutability, attribution,
+   failed-attempt/cost controls and ordinary gate qualify the correction. Keep
+   reporting operational: it does not replay or mint scientific verdicts.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

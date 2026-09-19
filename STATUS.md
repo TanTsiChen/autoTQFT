@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source has **520 executable files /234,786 lines**:
-181 live-core /73,591, 338 claim-scoped /161,078 and one historical /117.
+Current source has **520 executable files /234,797 lines**:
+181 live-core /73,576, 338 claim-scoped /161,104 and one historical /117.
 The complete scalar refinement boundary at `a463f278` keeps Smith-complete child
 sets, Drinfeld lineage, stabilizer quotients and canonical child identities in
 the existing native owner. Its unused Python structural mirror and exclusive
@@ -48,13 +48,19 @@ and a strict V4 stabilizer inclusion. All 21 original semantic negatives, file
 form controls and **1,334 native assertions** pass. Whole **32.12 /33.38 s**
 shows no speedup; G0/G1 passes in **312.19 s**, zero swaps. Net two executable
 files /1,068 lines retire. Temporary comparison copies are removed; the sole
-frozen source is reused by the immediately following method-report qualification.
+frozen source was reused by the method-report qualification and is now removed.
 [Complete refinement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-refinement-boundary--2026-09-19).
-The next P1-A defect is reproduced in the actual worker's controlled method
-episode: its yield report still parses rejection prose, disagreeing with the
-worker's bound typed outcome. Four attribution controls fail, including changed
-human wording and missing evidence references. This is not evidence of a real
-historical model-run misclassification; qualification and repair follow next.
+P1-A method-yield attribution is corrected at `1072871c`: report, feedback,
+qualification and reuse share the worker's typed outcome classifier. Human
+wording and missing proof references cannot supply a counterexample. The actual
+scripted method episode preserves all **10,075 scientific bytes** and 45 proof
+files; six reporting controls agree, without new verification or subprocesses.
+All **65** affected tests and G0/G1 (**311.72 s**, zero swaps) pass. This adds
+**11 executable lines** overall (15 fewer production, 26 more test), no files;
+it is a correctness repair, not whole P1-R contraction or a model result.
+Both work units' compute/watchers and the reused **109 MiB** checkout are closed;
+necessary comparisons, drivers and logs remain small and source is Git-reachable.
+[Method-report qualification](docs/reports/method-development-loop-2026-09-17.md#10-one-typed-outcome-rule-for-method-reporting--2026-09-19).
 The prior fixed pre-genesis catalog retirement at `85fb0497` remains qualified.
 Its original 5,542-record snapshot and counterexample witnesses remain unchanged
 and replay on `d7de406f`; the old assertions are not a current positive DB.
@@ -82,18 +88,10 @@ Both expanded checkouts and the sole watcher are closed; Git sources and
 3.5 MiB of complete comparisons, drivers and logs remain. Earlier pair-scope
 and supplied-parent cuts retain their full qualification in the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
-P1-A negative feedback is corrected at `0c1d11bd`: only a matching qualified
-exact verdict, reopened from this attempt's original evidence, can become a
-mathematical counterexample. Wrong bindings and missing/failed retention remain
-nonresults; human exception prose has no verdict authority. Feedback reads the
-original failure without recomputation. The complete scripted method loop
-preserves 10,075 scientific bytes, with verifier calls reduced from three to
-two. Whole times 0.84 /0.90 s show no speedup. All 104 affected worker/category
-controls and G0/G1 (**329.21 s**, zero swaps) pass. This repair adds **117
-executable lines**, including 74 test lines, not P1-R contraction. Its sole
-expanded source and watcher are removed; 696 KiB of comparisons/drivers/logs
-remain. No real historical-run misclassification or new model result is
-claimed. [Bound negative feedback qualification](docs/reports/method-development-loop-2026-09-17.md#9-bound-original-negative-feedback--2026-09-19).
+The earlier `0c1d11bd` repair supplies the original bound negative evidence
+that method reporting now counts. Wrong bindings and failed retention remain
+nonresults; feedback reads the original failure without recomputation.
+[Bound negative feedback qualification](docs/reports/method-development-loop-2026-09-17.md#9-bound-original-negative-feedback--2026-09-19).
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete

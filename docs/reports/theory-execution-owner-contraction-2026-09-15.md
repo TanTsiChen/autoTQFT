@@ -5997,3 +5997,78 @@ exclusion route. The later coordinate-transport review must retain the genuine
 matrix ordinary/independent C6 route (`AtlasFIndependent`/`AtlasRIndependent`),
 not replace it with the narrower scalar C6 wrapper. No scientific kernel is
 retired merely because its caller count is small.
+
+## Two-parent C7 without ambient-family coupling — 2026-09-19
+
+Implementation `fc805205` contracts the complete scalar/matrix pair producer,
+native input/evidence boundaries, receipt assembly, persisted matrix proof
+reader and selected-partition consumer. The pair selects exactly two checked
+positive parents without reading or retaining the ambient family manifest.
+The selected/global consumers still own their full finite denominators; the
+qualified matrix selection still requires its original complete fusion proofs.
+Adding a third supplied parent leaves the pair and all its evidence identical.
+There is no new compatibility adapter, identity rule, scientific domain or DB
+write. Earlier family-bound experimental envelopes use qualified `e657bcb8`.
+
+Static native AST comparison preserves both entire scalar/matrix implementations
+except their four explicitly reviewed input/evidence functions. All other
+mathematical owners are unchanged. Complete before/after controls preserve six
+executions, including scalar gauge, genuine matrix positive and exhaustive
+unit-ideal proofs, the alternate coefficient-field route and real selected
+parents. The retained comparison has **360,312 after bytes**. Only the retired
+family wire and its derived pair bindings may differ; every other pair/kernel
+field, exact subject, witness, result and finite partition is compared. This
+is six execution occurrences, not six new categories or an exhaustive domain.
+Both original proofs remain necessary. The selected view retains three parents,
+two classes and two terminal pairs; its 30 semantic negatives include altered
+endpoints/profile, missing parent proof and out-of-selection pairs. Original
+record readers forbid subprocesses and current-source inspection.
+
+Frozen `e657bcb8` versus `fc805205` complete pair controls take **98.569 /87.651 s**;
+the complete selected consumer takes **123.081 /101.829 s**. These single paired
+observations do not establish a mathematical or general solver speedup. The
+first after run also passes all scientific tests and full kernel comparisons,
+but the disposable final view assertion compares JSON lists to in-memory
+tuples. Its log is retained. Comparing complete canonical JSON bytes fixes that
+harness error; the rerun saves the full output before comparison. Neither the
+production source nor any scientific assertion is relaxed.
+
+The matched complete comparison takes **222.32 /189.73 s**, peak RSS
+**2,071,429,120 /2,072,674,304 bytes**, zero swaps. Actual complete object-to-C7
+passes in **27.29 s**; standalone C7, including all six dispositions, malformed
+inputs/runtime failures and real internal observation, passes in **77.33 s**.
+The direct native battery passes all **93 assertions in 62.21 s**, including
+both positive and exhaustive negative proofs after poisoning the repeated
+endpoint-verification entrypoints and the complete coefficient descriptor
+roundtrip. Full **G0/G1 passes in 329.59 s**, peak RSS **2,778,529,792 bytes**, zero
+swaps, from the same frozen source. Structural inventories, privacy self-test
+(20 cases) and the incremental scan also pass.
+
+Evidence is under `WORK/theory-pair-scope.zEvUCjGx`. The compute task exits zero
+and its sole passive watcher is closed. Both clean expanded checkouts
+(109 /113 MiB, approximately **222 MiB reclaimed**) are removed after terminal,
+process and open-file checks. Actual sources remain reachable in Git, and the
+work root retains **1.4 MiB** of complete comparison inputs/results, drivers and
+passing/failing logs. The shared environment and completed DBs are unchanged;
+no own computation remains running. Other-owner terminals are untouched.
+
+Self-review: **23 executable lines /zero files** removed, plus one schema line;
+census **526 /237,890** (174 live /70,001; 351 claim-scoped /167,772; historical
+1 /117). This corrects scope coupling, not the 300 /120,000 whole-P1-R goal.
+Next contract the entire independent C6/C7 coordinate consumer, not another
+small protocol helper. Preserve label-safe transport, dense/strict-unit complete
+coordinates and explicit-unit contradiction rejection, genuine matrix F/R
+ordinary and independent verification, and the separate scalar C7 full-minimizer
+and character-lattice mathematics. Actual owner `cd240642` and the five pending
+public-category receiving records are unchanged. Closed model questions and
+the bounded original R4 join remain closed; the overall goal remains active.
+
+The next comparison can reuse the retained 51 native matrix call inputs/results
+and nine real/synthetic independent-C7 returns in
+`WORK/theory-progress-test-owners-2gqVHGqM`, plus 124 complete coordinate decodings,
+two rejected inputs and 4,675 negative controls in
+`WORK/theory-coordinate-byte-owner-6APCiIqh`. The coordinate owner, independent
+C7 owner, both dual-replay drivers and both independent F/R mathematical
+modules are byte-identical to `6dd8168b`. This supports reusing those original
+inputs and expectations; it is not a new full-cost measurement or permission
+to skip qualification of changed scientific consumers.

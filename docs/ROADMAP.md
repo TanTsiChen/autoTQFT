@@ -112,13 +112,14 @@ The active sequence is:
    exact positive input once in `verification.receipt.SuppliedParents`; its
    former build/two-map-resolve protocol is retired. Complete C7, quotient,
    terminal and retained-read qualification closes this unit at `d09c14c8`.
-   Next review the remaining pair-to-ambient-family coupling across the whole
-   pair/persisted/selected consumer: a C7 decision mathematically concerns its
-   two exact positive parents, whereas the selected/global view owns its full
-   member denominator. Any cut must preserve both obligations and all original
-   pair witnesses. Then audit the independent C6/C7 coordinate consumer's
-   duplicated transport separately from its essential complete coordinates,
-   strict-unit formulas, dense/multiplicity domains and independent mathematics.
+   The pair-scope cut at `fc805205` separates the two exact positive C7 premises
+   from the selected/global consumer's full member denominator. Complete
+   pair/persisted/selected scientific comparisons, native controls and G0/G1
+   qualification close this unit. Next contract the
+   whole independent C6/C7 coordinate consumer's duplicated transport,
+   separately from its essential complete coordinates, label-safe mapping,
+   explicit-unit contradiction checks, strict-unit formulas, dense/multiplicity
+   domains and independent mathematics.
    Direct-input cuts require full-domain and full-cost evidence, not deletion
    of those checks.
    Source-native reference consumers remain a separate later candidate. Few

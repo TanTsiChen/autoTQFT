@@ -36,19 +36,22 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **526 executable files /237,913 lines**:
-174 live-core /70,001, 351 claim-scoped /167,795 and one historical /117.
-The supplied-parent input cut at `0b20096d` removes two executable files and
-440 executable lines across all C7/quotient consumers. A stale arithmetic-domain
-regression is corrected with eight added test lines, for 432 net removed lines.
-One checked positive parent set replaces build/serialize/two-map resolution;
-the finite-member
-evidence format, scientific premises and native mathematics remain. Complete
-pair/kernel byte comparison, actual positive/empty/quotient consumers, selected
-matrix certificate replay and standalone controls pass. Final `d09c14c8` passes
-G0/G1 in **318.57 s**, with zero swaps. This completes the input-protocol unit,
-not whole P1-A/P1-R. Its two temporary source expansions are removed; source
-remains Git-recoverable and small comparison evidence is retained.
+The current source has **526 executable files /237,890 lines**:
+174 live-core /70,001, 351 claim-scoped /167,772 and one historical /117.
+The pair-scope cut at `fc805205` binds C7 only to its two exact positive parents;
+adding an unrelated supplied member changes neither the pair nor its evidence.
+Selected partitions and global quotients still check their complete finite
+member denominators. Six complete scalar/matrix executions preserve all
+scientific fields and witnesses; the three-parent partition preserves both
+classes and terminal pair proofs, with 30 semantic negatives. Extended native
+controls pass, and G0/G1 passes in **329.59 s**, with zero swaps. Both temporary
+source expansions and the computation/watcher are closed; Git sources and
+1.4 MiB of complete comparisons, drivers and logs remain. The cut removes **23 executable lines,
+zero files**, not a material whole-repository size result or mathematical
+speedup. Earlier supplied-parent intake is qualified at `d09c14c8`, with two
+files /432 net lines removed and full G0/G1 passing in 318.57 s. Detailed costs,
+adverse controls and producing-revision reading remain in the
+[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete

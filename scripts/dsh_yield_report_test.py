@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Controls for the dsh yield report: grouping, counting, distinct identities, and denials."""
 
+import copy
 import importlib.util
 import json
 import os
@@ -114,7 +115,9 @@ class DshYieldReportTest(unittest.TestCase):
                                {"candidate_record_id": cid(4), "ruleset": "dsh-reused-generated-method@v1:m@v2"}],
                 "validations": [
                     {"candidate_record_id": cid(1), "outcome": "verifier_rejection", "stage": "verification",
-                     "reason": "FiniteSymmetryVerificationRejected: not exactly proved (receipt outcome DISPROVED)", "cpu_seconds": 0.75, "verifier_cpu_seconds": 0.5},
+                     "verification_outcome": "DISPROVED", "verification_receipt_id": "original-receipt",
+                     "complete_verification_root": "verification/0001",
+                     "reason": "the exact pentagon equation fails", "cpu_seconds": 0.75, "verifier_cpu_seconds": 0.5},
                     {"candidate_record_id": cid(2), "outcome": "verifier_rejection", "stage": "completion",
                      "reason": "FiniteSymmetryCompletionRejected: parameter bytes changed", "cpu_seconds": 1.25, "verifier_cpu_seconds": 0.0},
                     {"candidate_record_id": cid(3), "outcome": positive, "identity": {"id": "SP2-a"}, "cpu_seconds": 3.0, "verifier_cpu_seconds": 0.0},
@@ -139,6 +142,29 @@ class DshYieldReportTest(unittest.TestCase):
             }
             (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             rows = module.method_report(list(module.find_manifests([root])))
+            original = copy.deepcopy(ledger["validations"][0])
+            prose = "rejected (receipt outcome DISPROVED)"
+            controls = [(dict(original, reason=reason), 1, 1, 0)
+                        for reason in ("", None, prose, "different human wording")]
+            controls += [(dict(original, reason=prose, **{field: value}), 0, 2, 0)
+                         for field in ("verification_outcome", "verification_receipt_id", "complete_verification_root")
+                         for value in (None, "")]
+            controls += [(dict(original, reason=prose, verification_outcome="INPUT_INVALID"), 0, 2, 0),
+                         (dict(original, reason=prose, stage="completion"), 0, 2, 0),
+                         (dict(original, reason=prose, outcome="unresolved"), 0, 1, 1)]
+            for record, counterexamples, rejections, unresolved in controls:
+                with self.subTest(record=record):
+                    ledger["validations"][0] = record
+                    raw = json.dumps(ledger).encode()
+                    (run / "worker" / "ledger.json").write_bytes(raw)
+                    checked = module.method_report([run / module.MANIFEST])
+                    row = next(r for r in checked if r["ruleset"] == "dsh-generated-method@v1:m@v1")
+                    self.assertEqual((row["counterexamples"], row["contract_rejections"], row["unresolved"]),
+                                     (counterexamples, rejections, unresolved))
+                    self.assertEqual((row["experiments"], row["candidates"], row["failed_executions"]), (3, 2, 1))
+                    self.assertEqual((row["validation_cpu_seconds"], row["verifier_cpu_seconds"]), (2.5, 0.5))
+                    self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
+            ledger["validations"][0] = original
             # A missing or invalid parent/child/diagnostic measurement must
             # not give a method an apparently free validation or diagnosis.
             for field in ("cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds"):
@@ -161,7 +187,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
                                            ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
         by_ruleset = {key[0]: row for key, row in by_ruleset.items() if key[1] != "e" * 8}
-        self.assertEqual(module._candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}]), "contract_rejections")
+        self.assertEqual(module.candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}])[0], "contract_rejection")
         v1 = by_ruleset["dsh-generated-method@v1:m@v1"]
         self.assertEqual((v1["experiments"], v1["failed_executions"], v1["candidates"]), (3, 1, 2))
         self.assertEqual((v1["counterexamples"], v1["contract_rejections"], v1["terminal_positive"]), (1, 1, 0))

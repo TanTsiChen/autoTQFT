@@ -241,7 +241,7 @@ a qualified input is refused); every reused output is validated again.
 Read the manifest with any JSON tool, or summarize many runs:
 
 ```sh
-python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
 ```
 
 The report groups by program, route, model, ruleset, and effort and counts

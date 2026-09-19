@@ -13,7 +13,7 @@ by the evidence owner, not novelty; a distinct identity is distinct among the
 runs scanned, not against any census.
 
 Usage:
-    python3 scripts/dsh_yield_report.py <run-root-or-parent> [...] [--json]
+    PYTHONPATH=prototype python3 scripts/dsh_yield_report.py <run-root-or-parent> [...] [--json]
 """
 
 from __future__ import annotations
@@ -24,17 +24,16 @@ import json
 import math
 import os
 from pathlib import Path
-import re
 import sys
+
+from autotqft.search.programs.method_development import candidate_outcome
 
 MANIFEST = "autotqft-dsh-run.json"
 TERMINAL_POSITIVE = "verifier_positive_identity_terminal"
 METHOD_RULESETS = ("dsh-generated-method@v1", "dsh-reused-generated-method@v1")
-# Mirror of the method-development worker's outcome classes: a counterexample
-# is a verifier receipt that says DISPROVED, surfaced by the shared validate
-# verb inside the owner's rejection message; every other exact rejection is a
-# contract rejection (a nonresult).
-DISPROVED = re.compile(r"receipt outcome DISPROVED\b")
+# Column names are report vocabulary, not a second outcome classifier.
+OUTCOME_COLUMN = {"terminal_complete_verified_identity": "terminal_positive",
+                  "mathematical_counterexample": "counterexamples", "contract_rejection": "contract_rejections"}
 OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections", "unsupported", "unresolved", "not_validated")
 
 
@@ -231,19 +230,6 @@ def report(paths):
     return rows
 
 
-def _candidate_outcome(validations):
-    if not validations:
-        return "not_validated"
-    if any(v.get("outcome") == "verifier_rejection" and v.get("stage") == "verification" and DISPROVED.search(v.get("reason") or "")
-           for v in validations):
-        return "counterexamples"
-    if any(v.get("outcome") == "verifier_rejection" for v in validations):
-        return "contract_rejections"
-    if any(v.get("outcome") == TERMINAL_POSITIVE for v in validations):
-        return "terminal_positive"
-    return "unsupported" if validations[-1].get("outcome") == "unsupported" else "unresolved"
-
-
 def method_report(paths):
     """One row per generated-method version label across the scanned runs, joined from each run's worker ledger."""
     groups = {}
@@ -291,7 +277,8 @@ def method_report(paths):
                 continue
             group["candidates"] += 1
             rows = validations.get(experiment.get("candidate_record_id"), [])
-            group[_candidate_outcome(rows)] += 1
+            outcome, _ = candidate_outcome(rows)
+            group[OUTCOME_COLUMN.get(outcome, outcome)] += 1
             for row in rows:
                 group["verifier_cpu_seconds"] = sum_cpu_seconds((
                     group["verifier_cpu_seconds"], row.get("verifier_cpu_seconds")))
@@ -335,7 +322,7 @@ def render_methods(rows):
         row = {**row, "version_sha8": row["version_id"][-64:][:8] if row.get("version_id") not in (None, "-") else "-"}
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; failed executions are typed experiment classes other than candidate_written; counterexamples are verifier receipts that say DISPROVED; validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU is the feedback verb's diagnostic-only verifier re-runs. Qualified and revoked runs count the worker's operational availability records per run, not validity.")
+    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; failed executions are typed experiment classes other than candidate_written; counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
     return "\n".join(lines)
 
 

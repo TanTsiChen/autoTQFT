@@ -1035,8 +1035,8 @@ node integrations/dsh/packages/bundle/lib/launch.js --mode run --program finite-
 node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3080 --program stacking \
   --route relay-openai --model <model> --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%s)"   # browser surface
 python integrations/dsh/e2e/dsh_e2e.py --model <model> --route relay-openai --effort high   # interactive end-to-end test
-python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"                   # yield by method label
-python3 scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"   # yield by method label
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
 Keep each run's existing `worker/ledger.json` with its manifest. Candidate
@@ -1066,6 +1066,11 @@ Method feedback's optional `diagnose` reads its original first failure; it
 does not rerun verification. Human-readable rejection text cannot substitute
 for bound negative evidence. Older experiments lacking that evidence remain
 readable on their producing revision, without invented attachments or a new run.
+The method-yield report uses the same typed outcome classifier as feedback and
+qualification; it reports recorded outcomes without replaying or granting a
+verdict. Missing typed evidence does not become a counterexample from prose.
+Diagnostic CPU measures recorded feedback work, including historical verifier
+re-runs where applicable; current feedback reads the original evidence.
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
 typed nonresult `unresolved`, never as a verdict. `--slots` is the run's

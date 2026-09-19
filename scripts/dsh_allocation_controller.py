@@ -12,7 +12,7 @@ deterministic exploration floor is always retained.  The document it writes
 per-method proposal-slot cap; it decides no validity and has no authority.
 
 Usage:
-    python3 scripts/dsh_allocation_controller.py --program finite-symmetry \\
+    PYTHONPATH=prototype python3 scripts/dsh_allocation_controller.py --program finite-symmetry \\
         [--slots 4] [--floor 1] [--min-terminal 4] [--out allocation.json] <run-roots...>
 """
 

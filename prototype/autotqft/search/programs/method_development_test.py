@@ -335,27 +335,27 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                    "verification_outcome": "INPUT_INVALID",
                    "reason": "FiniteSymmetryVerificationRejected: (receipt outcome INPUT_INVALID)"}
         terminal = {"outcome": "verifier_positive_identity_terminal", "stage": "retention"}
-        self.assertEqual(VERBS._outcome([])[0], "not_validated")
-        self.assertEqual(VERBS._outcome([disproved])[0], "mathematical_counterexample")
+        self.assertEqual(VERBS.candidate_outcome([])[0], "not_validated")
+        self.assertEqual(VERBS.candidate_outcome([disproved])[0], "mathematical_counterexample")
         for field in ("verification_outcome", "verification_receipt_id", "complete_verification_root"):
             prose_only = dict(disproved)
             prose_only.pop(field)
-            self.assertNotEqual(VERBS._outcome([prose_only])[0], "mathematical_counterexample")
-        self.assertEqual(VERBS._outcome([dict(disproved, reason="human wording changed")])[0],
+            self.assertNotEqual(VERBS.candidate_outcome([prose_only])[0], "mathematical_counterexample")
+        self.assertEqual(VERBS.candidate_outcome([dict(disproved, reason="human wording changed")])[0],
                          "mathematical_counterexample")
-        self.assertEqual(VERBS._outcome([integrity])[0], "contract_rejection")
-        self.assertEqual(VERBS._outcome([invalid])[0], "contract_rejection")
-        self.assertEqual(VERBS._outcome([disproved, {"outcome": "unresolved", "stage": "verification"}])[0], "mathematical_counterexample")
-        self.assertEqual(VERBS._outcome([{"outcome": "unresolved"}, terminal])[0], "terminal_complete_verified_identity")
-        self.assertEqual(VERBS._outcome([terminal, integrity])[0], "contract_rejection")
-        self.assertEqual(VERBS._outcome([integrity, terminal])[0], "contract_rejection")
+        self.assertEqual(VERBS.candidate_outcome([integrity])[0], "contract_rejection")
+        self.assertEqual(VERBS.candidate_outcome([invalid])[0], "contract_rejection")
+        self.assertEqual(VERBS.candidate_outcome([disproved, {"outcome": "unresolved", "stage": "verification"}])[0], "mathematical_counterexample")
+        self.assertEqual(VERBS.candidate_outcome([{"outcome": "unresolved"}, terminal])[0], "terminal_complete_verified_identity")
+        self.assertEqual(VERBS.candidate_outcome([terminal, integrity])[0], "contract_rejection")
+        self.assertEqual(VERBS.candidate_outcome([integrity, terminal])[0], "contract_rejection")
         nested = b"[" * 100000 + b"]" * 100000
         self.assertEqual(VERBS._decode_output(nested)[1][0], "invalid_output")
         self.assertIn("deeply", VERBS._decode_output(nested)[1][1])
         self.assertEqual(VERBS._decode_output(b"null")[1][1][:24], "the method returned null")
         self.assertEqual(VERBS._decode_output(b'{"a": 1, "a": 2}')[1][0], "invalid_output")
-        self.assertEqual(VERBS._outcome([{"outcome": "unsupported"}])[0], "unsupported")
-        self.assertEqual(VERBS._outcome([{"outcome": "unresolved"}])[0], "unresolved")
+        self.assertEqual(VERBS.candidate_outcome([{"outcome": "unsupported"}])[0], "unsupported")
+        self.assertEqual(VERBS.candidate_outcome([{"outcome": "unresolved"}])[0], "unresolved")
         rule = VERBS._rule([{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
                            {"c": [integrity]}, {}, lambda *a: None)
         self.assertTrue(any("contract rejection" in b for b in rule[2]))

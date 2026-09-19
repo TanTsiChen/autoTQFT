@@ -43,6 +43,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search import presented_scalar as PRESENTED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import validate as VALIDATE
+from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import scalar_spec as SPEC
 
@@ -859,35 +860,6 @@ def _validations_by_candidate(validations):
     return grouped
 
 
-def _is_counterexample(validation):
-    return (validation.get("outcome") == "verifier_rejection" and validation.get("stage") == "verification" and
-            validation.get("verification_outcome") == "DISPROVED" and
-            bool(validation.get("verification_receipt_id")) and
-            bool(validation.get("complete_verification_root")))
-
-
-def _outcome(validations):
-    """(outcome class, the validation that decides it) over every validation of one candidate.
-
-    A counterexample or contract rejection is never displaced by a retry or by
-    a terminal identity for the same bytes; a terminal identity decides only
-    when no exact rejection exists.
-    """
-    if not validations:
-        return "not_validated", None
-    for row in validations:
-        if _is_counterexample(row):
-            return "mathematical_counterexample", row
-    for row in validations:
-        if row.get("outcome") == "verifier_rejection":
-            return "contract_rejection", row
-    for row in validations:
-        if row.get("outcome") == "verifier_positive_identity_terminal":
-            return "terminal_complete_verified_identity", row
-    last = validations[-1]
-    return ("unsupported" if last.get("outcome") == "unsupported" else "unresolved"), last
-
-
 def _reopen_bound(root_dir, expected_method, expected_input, expected_result_id):
     """Reopen one retained root through the evidence owner and check that it binds this exact method version and input."""
     reopened = BRIDGE.reopen(root_dir)
@@ -919,7 +891,7 @@ def _rule(experiments, validations_by_candidate, expected_method, reopen):
         elif cls in _BLOCKING_EXPERIMENTS:
             blockers.append("%s ended as %s on an in-domain input" % (record["reference"], cls))
         elif cls == "candidate_written":
-            outcome, validation = _outcome(validations_by_candidate.get(record.get("candidate_record_id"), []))
+            outcome, validation = candidate_outcome(validations_by_candidate.get(record.get("candidate_record_id"), []))
             if outcome == "terminal_complete_verified_identity":
                 retained_root = validation.get("retained_root")
                 try:
@@ -1099,7 +1071,7 @@ def feedback(params, worker, program):
             continue
         row = _public_experiment(record)
         if record["classification"] == "candidate_written":
-            outcome, validation = _outcome(grouped.get(record["candidate_record_id"], []))
+            outcome, validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
             row["outcome_class"] = outcome
             if validation is not None:
                 row["validation"] = {key: validation.get(key) for key in (
@@ -1353,7 +1325,7 @@ def _reuse_blocked(worker, reuse_of):
         if record["classification"] in _BLOCKING_EXPERIMENTS:
             return "%s ended as %s in this session" % (record["reference"], record["classification"])
         if record["classification"] == "candidate_written":
-            outcome, _validation = _outcome(grouped.get(record["candidate_record_id"], []))
+            outcome, _validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
             if outcome in _BLOCKING_OUTCOMES:
                 return "%s is a %s in this session" % (record["reference"], outcome.replace("_", " "))
     return None

@@ -41,7 +41,7 @@ non-claims:
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
 The orchestration-facing route consumes two already positive, exact parent
-receipts from one resolved frozen parent family. It validates the frozen pair,
+receipts selected from checked inputs. It validates the frozen pair,
 profile and exact byte bindings, reconstructs the complete matrix
 presentations, and then executes C7 only. In particular, it does not replay
 either endpoint's C1--C5 based-ring, coordinate-completeness, pentagon or
@@ -52,6 +52,15 @@ terminal branch still requires an exactly replayed gauge witness or the
 required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
+
+The pair binds exactly these two original positive parents, not the ambient
+supplied-family manifest. Adding or removing an unrelated supplied parent
+cannot change the pair proposition or its evidence. The selected partition
+and global quotient separately own their complete finite member denominators;
+they still check every selected parent and reject out-of-scope pairs. Current
+experimental pair envelopes use this direct two-parent contract. Earlier
+family-bound envelopes remain readable at qualified source `e657bcb8`; no
+completed evidence is rewritten and no permanent compatibility branch is added.
 
 The pair executor retains exact proved-presentation pair/result/replay evidence
 directly. Its selected-scope entry checks complete positive parents and every
@@ -257,8 +266,8 @@ argument for each verdict, is
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
-- `prototype/solver_verifier_equivalence_executor.py` — validates the
-  resolved frozen-family/positive-receipt dependency, freezes the exact
+- `prototype/solver_verifier_equivalence_executor.py` — selects the two checked
+  positive-receipt dependencies, freezes the exact
   presentation pair, invokes the receipt-bound Julia process, and emits a
   C0-binding-then-C7 verification receipt. Its implementation record states
   that the standalone full-verification oracle is retained and that no
@@ -285,8 +294,8 @@ argument for each verdict, is
 - `replay_proved_pair` in the existing matrix executor — takes exact pair,
   subject, result and positive-parent bytes, checks their common proposition,
   launches the unchanged persisted checker in a private input directory, and
-  validates its full returned certificate contract. The existing category-v2
-  handoff then assembles the pair and selected partition. There is no separate
+  validates its full returned certificate contract. The same owner retains
+  original pair evidence and checks the full selected partition. There is no separate
   Python adapter, mutable caller-file observation or serialized-verdict-to-
   terminal path. Recorded receipt readers remain with this executor; standalone
   native replay retains its complete-parent checks and differential controls.

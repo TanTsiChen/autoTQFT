@@ -804,10 +804,11 @@ atlas and Aut(N)/gauge mathematics; Python owns intake and retained reading.
 `verification.receipt.SuppliedParents` checks supplied positive parents once
 for C7 and terminal accounting. It replaces the separate family builder plus
 two-map resolver: exact subject bytes, positive closed-object receipts, profile
-strength and duplicate rejection remain mandatory. The existing finite-member
-manifest is still the persisted subject of these scoped claims; its read-only
-parser does not infer proof validity or rebuild an execution. Such a supplied
-family is not an exhaustive-domain proof.
+strength and duplicate rejection remain mandatory. A C7 pair binds only its two
+selected positive parents; the finite-member manifest remains for claims that
+actually consume the whole set. Its read-only parser does not infer proof
+validity or rebuild an execution. Such a supplied family is not an
+exhaustive-domain proof.
 Empty R still consumes the original zero-return bundle, complete F-parent
 execution and untrusted candidate directly; absence of returned R values is
 not itself a proof. Terminal accounting reopens every positive or empty premise
@@ -817,11 +818,12 @@ qualified `6dfc22b6`, and older empty envelopes use `8b73bce6`. Completed
 evidence is not rewritten and current-source equality is not a reading premise.
 The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
-The matrix pair owner consumes complete original parent evidence, validates the
-frozen family and invokes the existing persisted C7 replayer. It returns the
+The matrix pair owner consumes both complete original positive parents and
+invokes the existing persisted C7 replayer. It returns the
 original pair/result/replay references and bytes, without a second identity or
 pair-disposition envelope. Recorded reads check their exact subject, positive
-parent, family and terminal-result joins, never current source or new algebra.
+parent, profile and terminal-result joins, never current source or new algebra.
+An unrelated supplied parent changes neither the pair nor its retained evidence.
 `plan_matrix_partition` checks the entire selected scope and all supplied pair
 proofs before calling `identity.selected_partition`. That small owner contains
 only finite equivalence-component and separation mathematics; it does not

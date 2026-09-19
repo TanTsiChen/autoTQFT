@@ -257,8 +257,21 @@ def scalar_controls():
         row["subject"]["artifact_id"]
         for row in pair["body"]["members"]
     ] == ["z3-presentation-a", "z3-presentation-b"]
-    assert pair["body"]["frozen_parent_family"] == (
-        resolved.manifest_reference())
+    assert "frozen_parent_family" not in pair["body"]
+    third = copy.deepcopy(original)
+    third["cat"] = "pointed-z3-unrelated-parent-control"
+    third_raw = CI.canonical_bytes(third)
+    third_ref = _reference("z3-presentation-c", third_raw)
+    third_receipt = _positive_receipt(third_ref, "z3-c", resolved.member_proposition_profile)
+    ambient = RECEIPT.SuppliedParents(resolved.member_proposition_profile,
+        [dict(subject_reference=p["body"]["subject"], receipt=p,
+              subject_bytes=resolved.subject_bytes(p["body"]["subject"]["artifact_id"]))
+         for p in parents] + [dict(subject_reference=third_ref, subject_bytes=third_raw,
+                                  receipt=third_receipt)])
+    with mock.patch.object(RECEIPT.SuppliedParents, "manifest_document",
+            side_effect=AssertionError("C7 read an ambient member denominator")):
+        assert EXECUTOR.build_exact_presentation_pair(ambient, "z3-presentation-a",
+            "z3-presentation-b", "braided_fusion_category") == pair
     assert pair["body"]["scientific_verdict"] == "NONE"
     for field in (
             "solution_family_exhaustion_authority",
@@ -305,6 +318,10 @@ def scalar_controls():
             resolved, "z3-presentation-b", "z3-presentation-a",
             "braided_fusion_category")
         exercise_evidence_assembly(execution, resolved)
+        exercise_evidence_assembly(execution, ambient)
+        assert third_ref["artifact_id"] not in execution.artifact_ids
+        assert third_receipt["receipt_id"] not in execution.artifact_ids
+        assert resolved.manifest_reference()["artifact_id"] not in execution.artifact_ids
         receipt = execution.receipt
         RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
@@ -785,12 +802,21 @@ def matrix_controls():
 
 
 
-def _actual_pair(parents):
+def _actual_pair(parents, indexes):
     members = [dict(subject_reference=p.receipt["body"]["subject"],
         subject_bytes=p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
         receipt=p.receipt) for p in parents]
     resolved = RECEIPT.SuppliedParents("fusion-category-validity@v1", members)
-    execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *resolved.member_ids, "fusion_category")
+    selected = RECEIPT.SuppliedParents("fusion-category-validity@v1", [members[i] for i in indexes])
+    keys = selected.member_ids
+    assert EXECUTOR.build_exact_presentation_pair(resolved, *keys, "fusion_category") == (
+        EXECUTOR.build_exact_presentation_pair(selected, *keys, "fusion_category"))
+    execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *keys, "fusion_category")
+    exercise_evidence_assembly(execution, selected)
+    for member in members:
+        if member["subject_reference"]["artifact_id"] not in keys:
+            assert member["subject_reference"]["artifact_id"] not in execution.artifact_ids
+            assert member["receipt"]["receipt_id"] not in execution.artifact_ids
     artifacts = {}
     for parent in parents:
         for key in parent.artifact_ids:
@@ -847,23 +873,16 @@ def recorded_matrix_controls(record, artifacts):
             changed_artifacts = {**artifacts, ref["artifact_id"]:raw}
             rejects(lambda: EXECUTOR.read_matrix_pair_evidence(changed, changed_artifacts), "changed exact pair/replay proposition")
         rejects(lambda: EXECUTOR.read_matrix_pair_evidence({k:v for k,v in record.items() if k != "result"}, artifacts), "missing pair result")
-        # A fully byte-bound pair may still name the wrong frozen family.
-        pair = copy.deepcopy(original["pair"])
-        family_ref = pair["body"]["frozen_parent_family"]
-        family = CI.loads_canonical_document(artifacts[family_ref["artifact_id"]])
-        family = RECEIPT.SuppliedParents("fusion-category-validity@v1", [dict(
-            subject_reference=m["subject"], subject_bytes=artifacts[m["subject"]["artifact_id"]],
-            receipt=CI.loads_canonical_document(artifacts[m["parent_receipt"]["artifact_id"]]))
-            for m in family["body"]["members"][:1]]).manifest_document()
-        family_raw = CI.canonical_bytes(family)
-        new_family_ref = REFERENCE.build(family["manifest_id"], RECEIPT.FAMILY_SCHEMA, family_raw)
-        pair["body"]["frozen_parent_family"] = new_family_ref
-        pair["pair_id"] = EXECUTOR._pair_id(pair["body"])
-        pair_raw = CI.canonical_bytes(pair)
-        pair_ref = REFERENCE.build(pair["pair_id"], EXECUTOR.PAIR_SCHEMA, pair_raw)
-        changed_artifacts = {**artifacts, family["manifest_id"]:family_raw, pair["pair_id"]:pair_raw}
-        rejects(lambda: EXECUTOR.read_matrix_pair_evidence({**record, "pair":pair_ref}, changed_artifacts), "wrong full family")
-    return len(cases)+2
+        # Pair claims still bind their actual endpoints and positive profile.
+        for mutation in (
+                lambda body: body["members"][0].__setitem__("subject", body["members"][1]["subject"]),
+                lambda body: body.__setitem__("member_proposition_profile", "braided-fusion-category-validity@v1")):
+            pair = _remint_pair(original["pair"], mutation)
+            pair_raw = CI.canonical_bytes(pair)
+            pair_ref = REFERENCE.build(pair["pair_id"], EXECUTOR.PAIR_SCHEMA, pair_raw)
+            changed_artifacts = {**artifacts, pair["pair_id"]:pair_raw}
+            rejects(lambda: EXECUTOR.read_matrix_pair_evidence({**record, "pair":pair_ref}, changed_artifacts), "changed pair premise")
+    return len(cases)+3
 
 
 def selected_partition_controls():
@@ -889,7 +908,7 @@ def selected_partition_controls():
             parents.append(OBJECT.reopen_closed_execution(root))
         records, artifacts, original_results = [], {}, []
         for indexes in ((0,1),(0,2)):
-            execution, raw = _actual_pair([parents[i] for i in indexes])
+            execution, raw = _actual_pair(parents, indexes)
             with mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("C7 repeated C4")):
                 record, complete = EXECUTOR.replay_matrix_pair_execution(execution, raw,
                     julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
@@ -897,7 +916,7 @@ def selected_partition_controls():
             assert opened["result"]["outcome"] == ("EQUIVALENT" if indexes == (0,1) else "DISTINCT")
             assert opened["result"]["proof_kind"] == ("EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
                 if indexes == (0,1) else "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
-            assert recorded_matrix_controls(record, complete) == 14
+            assert recorded_matrix_controls(record, complete) == 15
             records.append(record)
             original_results.append(opened["result"])
             for key, value in complete.items():
@@ -938,7 +957,7 @@ def selected_partition_controls():
         packed = CI.canonical_bytes(dict(records=records, view=view))
         saved = CI.loads_canonical_document(packed)
         assert CI.canonical_bytes(EXECUTOR.plan_matrix_partition(scope, saved["records"], artifacts)) == CI.canonical_bytes(saved["view"])
-    print("COMPLETE_MATRIX_SELECTED_PARTITION_PASS parents=3 classes=2 terminal_pairs=2 semantic_negatives=28", flush=True)
+    print("COMPLETE_MATRIX_SELECTED_PARTITION_PASS parents=3 classes=2 terminal_pairs=2 semantic_negatives=30", flush=True)
     return dict(presentations=[left,right,third], pair_results=original_results, view=view)
 
 

@@ -124,7 +124,7 @@ function _validate_parent_pair(path, candidate_path, reference_path, profile)
     body = pair["body"]
     body isa AbstractDict || error("proved-parent pair body is absent")
     Set(keys(body)) == Set([
-        "authority", "frozen_parent_family", "categorical_profile",
+        "authority", "categorical_profile",
         "member_proposition_profile", "members", "pair_semantics",
         "scientific_verdict", "solution_family_exhaustion_authority",
         "exact_equivalence_authority", "global_quotient_authority",
@@ -144,7 +144,7 @@ function _validate_parent_pair(path, candidate_path, reference_path, profile)
     body["member_proposition_profile"] in accepted_parent_profiles ||
         error("proved-parent proposition is too weak for this pair")
     body["pair_semantics"] ==
-        "one_unordered_pair_from_one_supplied_frozen_parent_family" ||
+        "one_unordered_pair_of_proved_presentations" ||
         error("proved-parent pair semantics changed")
     body["scientific_verdict"] == "NONE" ||
         error("proved-parent input acquired a scientific verdict")
@@ -156,12 +156,6 @@ function _validate_parent_pair(path, candidate_path, reference_path, profile)
         body[key] === false ||
             error("proved-parent input acquired forbidden authority at $key")
     end
-    family = body["frozen_parent_family"]
-    _artifact_reference_fields(family)
-    family["artifact_schema"] ==
-        "scientific-frozen-parent-family@v1-candidate" ||
-        error("proved-parent pair family schema changed")
-
     members = body["members"]
     members isa AbstractVector && length(members) == 2 ||
         error("proved-parent pair requires exactly two members")
@@ -204,8 +198,6 @@ function _attach_parent_pair_evidence!(result, pair, pair_raw)
     evidence["proved_parent_receipt_mode"] = true
     evidence["frozen_pair_id"] = pair["pair_id"]
     evidence["frozen_pair_sha256"] = bytes2hex(sha256(pair_raw))
-    evidence["frozen_parent_family_id"] =
-        body["frozen_parent_family"]["artifact_id"]
     evidence["parent_receipt_ids"] = sort([
         row["parent_receipt_id"] for row in body["members"]])
     evidence["closed_object_proposition_consumed_from_parent_receipts"] =

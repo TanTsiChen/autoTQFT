@@ -1,6 +1,6 @@
 """One parent-receipt C7 owner for scalar and matrix pair propositions.
 
-The executor accepts only two members of one resolved frozen parent family.
+The executor accepts two exact positive parents selected from checked inputs.
 Their positive one-object receipts are consumed as exact dependencies rather
 than replaying C1--C5 for every comparison.  The Julia kernel still parses and
 rebuilds both frozen presentations and performs the complete C7 relabel/gauge
@@ -107,7 +107,6 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
@@ -163,17 +162,12 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair authority changed")
     try:
-        REFERENCE.validate(body["frozen_parent_family"])
         for row in body["members"]:
             REFERENCE.validate(row["subject"])
             REFERENCE.validate(row["parent_receipt"])
     except (TypeError, ValueError, KeyError) as exc:
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
-    family_reference = body["frozen_parent_family"]
-    if family_reference["artifact_schema"] != RECEIPT.FAMILY_SCHEMA:
-        raise PairEquivalenceRejected(
-            "exact presentation pair does not bind a frozen parent family")
     members = body["members"]
     expected = sorted(
         members,
@@ -215,39 +209,34 @@ def loads_exact_presentation_pair(raw_bytes):
 def build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile):
-    """Select one canonical unordered pair from one resolved family."""
+    """Select two proved parents; unrelated supplied inputs are not premises."""
     if not isinstance(resolved_family, RECEIPT.SuppliedParents):
         raise PairEquivalenceRejected(
-            "pair selection requires a resolved frozen parent family")
+            "pair selection requires checked positive parents")
     if categorical_profile not in _ACCEPTED_PARENT_PROFILES:
         raise PairEquivalenceRejected("unsupported categorical pair profile")
-    if (left_artifact_id == right_artifact_id or
-            not {left_artifact_id, right_artifact_id}.issubset(resolved_family.member_ids)):
+    if left_artifact_id == right_artifact_id:
         raise PairEquivalenceRejected("pair selection requires two different supplied parents")
-    family = resolved_family.manifest_document()
-    member_profile = family["body"]["member_proposition_profile"]
+    member_profile = resolved_family.member_proposition_profile
     if member_profile not in _ACCEPTED_PARENT_PROFILES[
             categorical_profile]:
         raise PairEquivalenceRejected(
             "frozen parents do not prove the requested categorical profile")
-    selected_ids = {left_artifact_id, right_artifact_id}
-    rows = [
-        CI.copy_exact(row) for row in family["body"]["members"]
-        if row["subject"]["artifact_id"] in selected_ids
-    ]
-    if len(rows) != 2:
-        raise PairEquivalenceRejected(
-            "requested pair differs from the frozen family membership")
-    rows.sort(key=lambda row: (
-        row["subject"]["artifact_id"], row["parent_receipt_id"]))
+    rows = []
+    try:
+        for key in sorted((left_artifact_id, right_artifact_id)):
+            receipt = resolved_family.parent_receipt(key)
+            rows.append(dict(subject=receipt["body"]["subject"],
+                parent_receipt=RECEIPT.document_reference(receipt),
+                parent_receipt_id=receipt["receipt_id"]))
+    except KeyError as exc:
+        raise PairEquivalenceRejected("pair endpoint is not a supplied positive parent") from exc
     body = {
         "authority": PAIR_AUTHORITY,
-        "frozen_parent_family": resolved_family.manifest_reference(),
         "categorical_profile": categorical_profile,
         "member_proposition_profile": member_profile,
         "members": rows,
-        "pair_semantics": (
-            "one_unordered_pair_from_one_supplied_frozen_parent_family"),
+        "pair_semantics": "one_unordered_pair_of_proved_presentations",
         "scientific_verdict": "NONE",
         "solution_family_exhaustion_authority": False,
         "exact_equivalence_authority": False,
@@ -476,8 +465,6 @@ def _expected_parent_evidence(pair):
         "proved_parent_receipt_mode": True,
         "frozen_pair_id": pair["pair_id"],
         "frozen_pair_sha256": _sha256(CI.canonical_bytes(pair)),
-        "frozen_parent_family_id": body[
-            "frozen_parent_family"]["artifact_id"],
         "parent_receipt_ids": sorted(
             row["parent_receipt_id"] for row in body["members"]),
         "closed_object_proposition_consumed_from_parent_receipts":
@@ -597,7 +584,6 @@ def assemble_pair_evidence(
     runtime_reference, runtime_raw = runtime
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = implementation
-    family_reference = resolved_family.manifest_reference()
     parent_references = [
         row["parent_receipt"] for row in pair["body"]["members"]]
     pair_reference = REFERENCE.build(
@@ -605,7 +591,6 @@ def assemble_pair_evidence(
     binding_evidence = sorted(
         [
             pair_reference,
-            family_reference,
             *parent_references,
         ],
         key=lambda reference: reference["artifact_id"])
@@ -654,7 +639,6 @@ def assemble_pair_evidence(
 
     bindings = [
         (pair_reference, pair_raw),
-        (family_reference, CI.canonical_bytes(resolved_family.manifest_document())),
         (runtime_reference, runtime_raw),
         (implementation_reference, implementation_raw),
         (kernel_reference, kernel_raw),
@@ -716,7 +700,6 @@ _MATRIX_ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
@@ -1333,17 +1316,11 @@ def _resolve_matrix_parent(member, artifacts):
 
 
 def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
-    """Resolve the frozen family and both full original positive proofs."""
+    """Resolve both full original proofs, independent of an ambient member set."""
     body = pair["body"]
-    if body["categorical_profile"] != "fusion_category":
+    if (body["categorical_profile"] != "fusion_category" or
+            body["member_proposition_profile"] != "fusion-category-validity@v1"):
         raise MatrixPairEquivalenceRejected("selected matrix evidence requires the qualified fusion-pair route")
-    family_ref = body["frozen_parent_family"]
-    family = RECEIPT.loads_supplied_parent_manifest(_read_pair_artifact(family_ref, artifacts))
-    if (family_ref["artifact_id"] != family["manifest_id"] or
-            family_ref["artifact_schema"] != RECEIPT.FAMILY_SCHEMA or
-            family["body"]["member_proposition_profile"] != body["member_proposition_profile"] or
-            any(member not in family["body"]["members"] for member in body["members"])):
-        raise MatrixPairEquivalenceRejected("matrix pair differs from its frozen family membership")
     parents = []
     for member in body["members"]:
         if checked is None:

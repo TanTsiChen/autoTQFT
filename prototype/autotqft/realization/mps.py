@@ -761,12 +761,15 @@ class MPSResult:
         """Schmidt probabilities and entropy for every ordered chain prefix.
 
         Natural logarithms. These are ordinary bipartite entropies, not TEE,
-        MES or arbitrary disconnected physical-region reductions.
+        MES or arbitrary disconnected physical-region reductions. This solver
+        diagnostic does not qualify physical fermion parity; the entanglement
+        measurement owns that check, without changing the saved pure state.
         """
         probabilities = [np.sort(double_array(self.state.get_SR(i), 'Schmidt values', real=True)**2)[::-1]
                          for i in range(self.state.L-1)]
         return {'prefix_lengths': list(range(1, self.state.L)),
                 'probability_order': 'descending',
+                'scope': 'Pure-MPS chain-prefix Schmidt diagnostics; no physical fermion-parity check. Use the entanglement measurement for physical entropy qualification; no TEE or MES.',
                 'probabilities': probabilities,
                 'entropy': double_array(self.state.entanglement_entropy(), 'Entropy', real=True)}
 

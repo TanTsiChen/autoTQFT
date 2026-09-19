@@ -2056,6 +2056,11 @@ single-state TEE measurement require no such superposition; an explicitly
 selected MES basis search is a different operation, subject to the physical
 superselection requirements. Consumer negative controls may inject a
 parity-unresolved pure state without claiming that DMRG produced it.
+Native solver summaries also expose chain-prefix Schmidt diagnostics. Their
+scope explicitly records that no physical fermion-parity check occurs there;
+the physical entanglement measurement owns that qualification. These useful
+iteration diagnostics remain available and are not silently relabeled as
+qualified physical entropy.
 Entropy comparisons keep physical `value_nats` null and read the mathematical
 value from `schmidt_diagnostic`, recording that diagnostic source. Completed
 comparisons made by the older consumer retain their original null diagnostic;

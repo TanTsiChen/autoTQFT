@@ -70,12 +70,20 @@ class MPSObservableControls(unittest.TestCase):
                 native, = from_columns(doc, selected.states)
                 native_result = measured.entanglement(native, regions=[[0], [0, 1]], memory_bytes=MEMORY)
                 exact_result = obs.ordinary_entanglement(selected, [1], regions=[[0], [0, 1]])
+                compressed = SimpleNamespace(**vars(selected))
+                compressed.physical_indices = np.array([0, excited], np.int64)
+                compressed.states = selected.states[compressed.physical_indices]
+                sparse_result = obs.ordinary_entanglement(compressed, [1],
+                    regions=[[0], [0, 1]], memory_bytes=MEMORY)
                 self.assertNotEqual(native_result['parity']['status'], 'mixed')
-                for row, exact, value in zip(native_result['regions'], exact_result['regions'], (expected, 0.)):
+                for row, exact, sparse, value in zip(native_result['regions'], exact_result['regions'],
+                                                   sparse_result['regions'], (expected, 0.)):
                     self.assertEqual(row['status'], 'computed')
                     self.assertEqual(exact['states'][0]['status'], 'computed')
+                    self.assertEqual(sparse['states'][0]['status'], 'computed')
                     self.assertAlmostEqual(row['entropy_nats'], value, places=12)
                     self.assertAlmostEqual(exact['states'][0]['entropy_nats'], value, places=12)
+                    self.assertAlmostEqual(sparse['states'][0]['entropy_nats'], value, places=12)
                 # Tracing only the empty exterior leaves a pure state. An
                 # implicit dephasing/sector average would instead give S=h(.64).
                 self.assertGreater(expected, .65)
@@ -663,6 +671,13 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             column = np.zeros((16, 1), np.complex128)
             column[0, 0], column[14, 0] = .8, .6j
             trial, = from_columns(worker.numerical_session.document, column)
+            expected = -.64*math.log(.64)-.36*math.log(.36)
+            diagnostic = trial.bond_entanglement()
+            self.assertAlmostEqual(diagnostic['entropy'][0], expected)
+            self.assertIn('no physical fermion-parity check', diagnostic['scope'])
+            summary = worker.numerical_session.runs[plan]['summary']
+            visible = call('read', resource=summary['resource'], json_path=['bond_entanglement', 'scope'])
+            self.assertEqual(json.loads(visible['text']), diagnostic['scope'])
             with patch.object(mps, 'load_result', return_value=trial):
                 ref = call('measure', plan=plan, kind='entanglement', regions=[[0], [0, 2]],
                     memory_bytes=MEMORY, reason='Physical versus diagnostic parity scope.')
@@ -674,7 +689,6 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             options = dict(quantity='entropy_nats', comparison='region',
                 correspondence='Two regions of the same parity-unresolved pure state.',
                 reason='Preserve mathematical Schmidt diagnostics without physical entropy claims.')
-            expected = -.64*math.log(.64)-.36*math.log(.36)
             with patch.object(mps, 'load_result', side_effect=AssertionError('Comparison reads scalars only')):
                 comparison = call('compare_measurements', samples=samples, **options)
             data = json.loads(session.resources[comparison['resource']])

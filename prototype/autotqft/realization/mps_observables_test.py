@@ -138,6 +138,31 @@ class MPSObservableControls(unittest.TestCase):
         weights = np.linalg.svd(state.reshape(4, 4), compute_uv=False)**2
         self.assertAlmostEqual(objective.direct(vector), float(weights @ weights), places=9)
 
+    def test_mes_parity_check_follows_permuted_heterogeneous_factors(self):
+        from autotqft.lattice.operators import standard_local_space
+        doc = document('spinless_fermion', n=2)
+        doc['local_spaces']['B'] = standard_local_space('hardcore_boson')
+        doc['lattice']['basis'].append({'id': 'b', 'position': [0]})
+        doc['assignment']['b'] = 'B'
+        doc['reference_order']['basis'].append('b')
+        columns = np.zeros((16, 2), np.complex128)
+        columns[0, 0], columns[2, 0] = math.sqrt(1-(5e-9)**2), 5e-9
+        columns[:, 1] = math.sqrt(1-.01**2)*columns[:, 0]
+        columns[1, 1] += .01  # A boson changes, so total parity stays even.
+        results = from_columns(doc, columns)
+        objective = measured.PurityFunctional(results, [1, 3], memory_bytes=MEMORY)
+        vector = np.array([1., 1j], np.complex128)/math.sqrt(2)
+        state = columns @ objective.coefficients @ vector
+        matrix = state.reshape(2, 2, 2, 2).transpose(1, 3, 0, 2).reshape(4, 4)
+        weights = np.linalg.svd(matrix, compute_uv=False)**2
+        self.assertAlmostEqual(objective.direct(vector), float(weights @ weights), places=9)
+
+        columns[:, 0] = 0
+        columns[0, 0] = 1
+        results = from_columns(doc, columns)
+        with self.assertRaisesRegex(ReferenceUnavailable, 'after candidate orthonormalization'):
+            measured.PurityFunctional(results, [1, 3], memory_bytes=MEMORY)
+
     def test_connected_words_reuse_fixed_candidate_norms_and_ordered_actions(self):
         from tenpy.networks.mps import MPS
         doc = document('spinless_fermion', n=8)

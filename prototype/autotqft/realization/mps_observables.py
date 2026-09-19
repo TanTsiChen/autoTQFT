@@ -170,7 +170,7 @@ def _prepare(result, order, *, observer=None, state=None):
                    'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
 
 
-def parity(result, *, tolerance=1e-8):
+def parity(result, *, tolerance=1e-8, factor_order=None):
     """Direct sector amplitudes, without subtracting nearly equal expectations.
 
     A QR factor retains the norm of each prefix-parity component while its
@@ -178,10 +178,14 @@ def parity(result, *, tolerance=1e-8):
     expanded; no physical ket, density matrix or projected source is formed.
     Standard double-precision QR avoids squaring the condition number in a
     density-environment contraction. Workspace is covered by ``estimate``'s
-    dense bond/tensor allowance.
+    dense bond/tensor allowance. ``factor_order`` follows an already rearranged
+    native state; local parity definitions stay bound to physical factors.
     """
     _validate([result], tolerance)
-    parities = [result.model.spaces[name].parities for name in result.model.assignment]
+    order = list(range(len(result.model.assignment))) if factor_order is None else list(factor_order)
+    if any(type(i) is not int for i in order) or sorted(order) != list(range(len(result.model.assignment))):
+        raise ValueError('MPS parity requires a complete physical factor permutation.')
+    parities = [result.model.spaces[result.model.assignment[i]].parities for i in order]
     amplitudes = [1., 0.]
     if any(-1 in p for p in parities):
         factors = [np.ones((1, 1), dtype=result.state.dtype),
@@ -418,7 +422,7 @@ class PurityFunctional(topo.PurityFunctional):
             for column in np.flatnonzero(minority_bounds > tolerance):
                 state = _combination(self.states, self.coefficients[:, column])
                 result = SimpleNamespace(model=model, state=state, diagnostics=results[0].diagnostics)
-                checked = parity(result, tolerance=tolerance)
+                checked = parity(result, tolerance=tolerance, factor_order=order)
                 if checked['status'] == 'mixed' or checked['value'] != parities[0]['value']:
                     raise ReferenceUnavailable('MPS MES requires resolved common physical total parity after candidate orthonormalization.')
             for i, j in itertools.product(range(q), repeat=2):

@@ -248,6 +248,9 @@ The report groups by program, route, model, ruleset, and effort and counts
 runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
 runs, and complete validation CPU per terminal positive.
+Parent directories are scanned recursively up to each manifest's run boundary;
+overlapping or aliased roots do not multiply counts. An actual nested run must
+be selected explicitly. Runs without a manifest remain outside this report.
 
 `candidates` counts emitted artifacts. `proposal_occurrences` additionally
 counts failed parameter/composition/read attempts recorded in the existing

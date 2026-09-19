@@ -58,6 +58,48 @@ DET, MOD = "deterministic_enumerator", "untrusted_worker"
 
 
 class DshAllocationControllerTest(unittest.TestCase):
+    def test_input_roots_find_deep_runs_once_for_reporting_and_allocation(self):
+        from dsh_yield_report import report
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            deterministic = _write_run(root, "near/run", "finite-symmetry",
+                [(DET, POS, "SP2-d", 3.0)] * 4)
+            model = _write_run(root, "a/b/c/d/run", "finite-symmetry",
+                [(MOD, POS, "SP2-m%d" % i, 4.0) for i in range(4)])
+            alias = root / "same-deterministic-run"
+            alias.symlink_to(deterministic, target_is_directory=True)
+            expected_paths = sorted([deterministic / "autotqft-dsh-run.json",
+                                     model / "autotqft-dsh-run.json"])
+            original = {path: path.read_bytes() for path in root.rglob("*.json")}
+            expected = module.build(expected_paths, "finite-symmetry", 4, 1, 4)
+            expected_report = report(expected_paths)
+            self.assertTrue(expected["changed"])
+            for roots in ([root], [root, deterministic, model],
+                          [deterministic, deterministic, model],
+                          [alias, model, deterministic], [model, root, alias]):
+                with self.subTest(roots=[str(path.relative_to(root)) for path in roots]):
+                    paths = list(module.find_manifests(roots))
+                    self.assertEqual(len(paths), 2)
+                    actual = module.build(paths, "finite-symmetry", 4, 1, 4)
+                    self.assertEqual(actual["evidence"]["methods"], expected["evidence"]["methods"])
+                    self.assertEqual(actual["evidence"]["skipped"], [])
+                    self.assertEqual(actual["allocation"], expected["allocation"])
+                    self.assertEqual(actual["changed"], expected["changed"])
+                    self.assertEqual(report(paths), expected_report)
+            self.assertTrue(all(path.read_bytes() == raw for path, raw in original.items()))
+
+    def test_discovery_stops_at_run_artifacts_unless_nested_root_is_selected(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            outer = _write_run(directory, "outer", "finite-symmetry", [])
+            nested = _write_run(outer, "artifacts/recorded-run", "finite-symmetry", [])
+            outer_manifest = (outer / "autotqft-dsh-run.json").resolve()
+            nested_manifest = (nested / "autotqft-dsh-run.json").resolve()
+            self.assertEqual(list(module.find_manifests([directory])), [outer_manifest])
+            self.assertEqual(list(module.find_manifests([directory, nested])),
+                             sorted([outer_manifest, nested_manifest]))
+
     def test_calibration_split_is_kept_until_both_methods_have_terminal_evidence(self):
         module = _load_module()
         with tempfile.TemporaryDirectory() as root:

@@ -1039,6 +1039,12 @@ PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_W
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
+The report and allocation controller recursively scan the supplied parent
+directories without a fixed depth cutoff. Overlapping roots and filesystem
+aliases select each manifest path once. A manifest is a run boundary, so its
+artifacts are not searched as additional runs; select an actual nested run's
+root explicitly when needed. This discovers existing manifests, not launches
+that crashed before writing one, and does not deduplicate copied run trees.
 Keep each run's existing `worker/ledger.json` with its manifest. Candidate
 counts cover emitted artifacts; `proposal_occurrences` also counts recorded
 parameter/read failures. Missing or contradictory accounting is reported as

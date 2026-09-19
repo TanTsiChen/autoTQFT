@@ -37,22 +37,25 @@ OUTCOME_COLUMN = {"terminal_complete_verified_identity": "terminal_positive",
 OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections", "unsupported", "unresolved", "not_validated")
 
 
-def find_manifests(roots, max_depth=3):
+def find_manifests(roots):
+    """Find each physical run once, without clipping the parent-directory tree.
+
+    A manifest marks a run boundary: its artifacts are not additional runs.
+    Explicit roots may select nested runs; overlapping or aliased roots must
+    not multiply recorded attempts, failures or costs.
+    """
+    seen = set()
     for root in roots:
-        root = Path(root)
-        if (root / MANIFEST).is_file():
-            yield root / MANIFEST
-            continue
+        root = Path(root).resolve()
         if not root.is_dir():
             continue
-        base_depth = len(root.parts)
         for directory, subdirectories, files in os.walk(root):
-            depth = len(Path(directory).parts) - base_depth
-            if depth >= max_depth:
-                subdirectories[:] = []
+            subdirectories.sort()
             if MANIFEST in files:
-                yield Path(directory) / MANIFEST
                 subdirectories[:] = []
+                path = (Path(directory) / MANIFEST).resolve()
+                seen.add(path)
+    yield from sorted(seen)
 
 
 def load(path):
@@ -344,7 +347,7 @@ def render(rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("roots", nargs="+", help="run roots or directories holding run roots (scanned three levels deep)")
+    parser.add_argument("roots", nargs="+", help="run roots or parent directories (recursive, stopping at each run boundary)")
     parser.add_argument("--json", action="store_true", help="print JSON rows instead of a table")
     arguments = parser.parse_args(argv)
     paths = list(find_manifests(arguments.roots))

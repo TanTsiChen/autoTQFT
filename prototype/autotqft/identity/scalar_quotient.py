@@ -73,7 +73,6 @@ _COMMON_COMPONENT_FILES = (
     "prototype/autotqft/identity/scalar_quotient.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_solution_domain.py",
-    "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/autotqft/completion/contract.py",
     "prototype/autotqft/verification/receipt.py",
@@ -142,14 +141,6 @@ def candidate_id(kind, body):
         CI.canonical_bytes(["autotqft-scientific-scalar-" + kind + "-quotient-candidate@v1", schema, body]))
 
 
-def _input_reference(resolved_input):
-    document = resolved_input.document
-    DOMAIN.validate_solution_domain_family_input(document)
-    raw = CI.canonical_bytes(document)
-    return REFERENCE.build(
-        document["input_id"], DOMAIN.SCHEMA, raw), raw
-
-
 def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise ScalarQuotientRejected(label + " bytes are not frozen")
@@ -165,164 +156,27 @@ def _artifact_bytes_match(reference, raw, label):
             label + " bytes differ from their artifact reference")
 
 
-def _receipt_references(receipt):
-    body = receipt["body"]
-    references = [
-        body["subject"], body["runtime_contract"], body["implementation"],
-        *body["component_closure"],
-    ]
-    for row in body["execution_trace"]:
-        references.extend(row["evidence_artifacts"])
-    unique = {}
-    for reference in references:
-        artifact_id = reference["artifact_id"]
-        prior = unique.get(artifact_id)
-        if prior is not None and prior != reference:
-            raise ScalarQuotientRejected(
-                "coverage receipt has an unequal artifact identity collision")
-        unique[artifact_id] = reference
-    return tuple(unique.values())
-
-
-def validate_fusion_coverage_dependency(resolved_input, coverage_execution):
-    if not isinstance(
-            coverage_execution, ReceiptEvidence):
-        raise ScalarQuotientRejected(
-            "global quotient requires a scalar-F C8 execution capability")
-    receipt = coverage_execution.receipt
-    try:
-        RECEIPT.validate_scoped(receipt)
-    except (TypeError, ValueError) as exc:
-        raise ScalarQuotientRejected(
-            "global quotient coverage receipt is invalid") from exc
-    input_reference, _input_raw = _input_reference(resolved_input)
-    body = receipt["body"]
-    expected_parents = sorted(
-        row["object_receipt_id"]
-        for row in resolved_input.document["body"]["proposal_dispositions"])
-    if (
-            body["verification_scope"] != "declared_solution_family" or
-            body["proposition_profile"] != F_COVERAGE.PROPOSITION_PROFILE or
-            body["subject"] != input_reference or
-            body["outcome"] != "PROVED" or
-            body["parent_receipt_ids"] != expected_parents):
-        raise ScalarQuotientRejected(
-            "global quotient requires the exact positive C8 parent receipt")
-    receipt_raw = CI.canonical_bytes(receipt)
-    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
-    _artifact_bytes_match(
-        receipt_reference,
-        coverage_execution.artifact_bytes(receipt_reference["artifact_id"]),
-        "coverage receipt")
-    for reference in _receipt_references(receipt):
-        try:
-            raw = coverage_execution.artifact_bytes(reference["artifact_id"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise ScalarQuotientRejected(
-                "coverage execution omits receipt evidence") from exc
-        _artifact_bytes_match(reference, raw, "coverage receipt evidence")
-    candidate_ref = resolved_input.document["body"]["coverage_certificate_candidate"]
-    candidate = F_COVERAGE.loads_candidate(
-        resolved_input.artifact_bytes(candidate_ref["artifact_id"]))
-    F_COVERAGE.validate_kernel(
-        RECEIPT.recorded_kernel(receipt, coverage_execution.artifact_bytes,
-            schema=F_COVERAGE.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
-    return receipt, receipt_reference, receipt_raw
-
-
-def _validate_braiding_coverage_group(group, group_index):
-    if not isinstance(group, dict) or set(group) != {
-            "resolved_input", "coverage_execution"}:
-        raise ScalarQuotientRejected(
-            "joint quotient coverage group has the wrong capability fields")
-    resolved_input = group["resolved_input"]
-    execution = group["coverage_execution"]
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-        raise ScalarQuotientRejected(
-            "joint quotient group lacks a resolved R-family input")
-    if not isinstance(execution, ReceiptEvidence):
-        raise ScalarQuotientRejected(
-            "joint quotient group lacks a scalar-braiding C8 capability")
-    receipt = execution.receipt
-    try:
-        RECEIPT.validate_scoped(receipt)
-    except (TypeError, ValueError) as exc:
-        raise ScalarQuotientRejected(
-            "joint quotient coverage receipt is invalid") from exc
-    input_reference, _input_raw = _input_reference(resolved_input)
-    receipt_body = receipt["body"]
-    if (
-            receipt_body["verification_scope"] !=
-            "declared_solution_family" or
-            receipt_body["proposition_profile"] !=
-            R_COVERAGE.PROPOSITION_PROFILE or
-            receipt_body["subject"] != input_reference or
-            receipt_body["outcome"] != "PROVED"):
-        raise ScalarQuotientRejected(
-            "joint quotient requires the exact positive per-F R-family C8 receipt")
-    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
-    receipt_raw = execution.artifact_bytes(receipt["receipt_id"])
-    _artifact_bytes_match(
-        receipt_reference, receipt_raw, "R-family coverage receipt")
-    for reference in _receipt_references(receipt):
-        try:
-            raw = execution.artifact_bytes(reference["artifact_id"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise ScalarQuotientRejected(
-                "coverage execution omits receipt evidence") from exc
-        _artifact_bytes_match(
-            reference, raw, "R-family coverage receipt evidence")
-
-    input_body = resolved_input.document["body"]
-    candidate_ref = input_body["coverage_certificate_candidate"]
-    candidate_raw = resolved_input.artifact_bytes(candidate_ref["artifact_id"])
-    coverage_candidate = (
-        R_COVERAGE.loads_candidate(candidate_raw))
-    candidate_body = coverage_candidate["body"]
-    R_COVERAGE.validate_kernel(
-        RECEIPT.recorded_kernel(receipt, execution.artifact_bytes,
-            schema=R_COVERAGE.KERNEL_SCHEMA), candidate_body["coverage_route"])
-    parent_subject = candidate_body["fusion_parent_subject"]
-    parent_receipt = candidate_body["fusion_parent_receipt"]
-    dispositions = {
-        row["proposal_artifact"]["artifact_id"]: row
-        for row in input_body["proposal_dispositions"]}
-    pairs = []
-    member_ids = []
-    for local_index, row in enumerate(
-            candidate_body["proposal_bindings"], 1):
-        proposal = row["proposal_artifact"]
-        disposition = dispositions.get(proposal["artifact_id"])
-        if (
-                disposition is None or
-                disposition["proposal_artifact"] != proposal or
-                disposition["outcome"] != "PROVED"):
-            raise ScalarQuotientRejected(
-                "R-family coverage group differs from its child dispositions")
-        pairs.append({
-            "group_index": group_index,
-            "local_solver_index": local_index,
-            "fusion_parent_subject": CI.copy_exact(parent_subject),
-            "proposal_artifact": CI.copy_exact(proposal),
-            "child_receipt": CI.copy_exact(disposition["object_receipt"]),
-        })
-        member_ids.append(proposal["artifact_id"])
-    expected_parents = sorted({
-        parent_receipt["artifact_id"],
-        *[row["child_receipt"]["artifact_id"] for row in pairs],
-    })
-    if receipt_body["parent_receipt_ids"] != expected_parents:
-        raise ScalarQuotientRejected(
-            "R-family coverage receipt dependency closure changed")
+def _validate_braiding_coverage_group(execution, group_index):
+    request, bundle, candidate, receipts = R_COVERAGE.read_covered_family(execution)
+    body = candidate["body"]
+    parent_subject, parent_receipt = body["fusion_parent_subject"], body["fusion_parent_receipt"]
+    pairs = [{
+        "group_index": group_index,
+        "local_solver_index": local_index,
+        "fusion_parent_subject": CI.copy_exact(parent_subject),
+        "proposal_artifact": CI.copy_exact(row["proposal_artifact"]),
+        "child_receipt": RECEIPT.document_reference(
+            receipts[row["proposal_artifact"]["artifact_id"]], primary_only=False),
+    } for local_index, row in enumerate(body["proposal_bindings"], 1)]
     portable = {
         "group_index": group_index,
         "fusion_parent_subject": CI.copy_exact(parent_subject),
         "fusion_parent_receipt": CI.copy_exact(parent_receipt),
-        "solution_domain_input": input_reference,
-        "coverage_receipt": receipt_reference,
-        "member_subject_ids": member_ids,
+        "solver_proposal_bundle": COMPLETION.bundle_reference(bundle, request),
+        "coverage_receipt": RECEIPT.document_reference(execution.receipt, primary_only=False),
+        "member_subject_ids": [pair["proposal_artifact"]["artifact_id"] for pair in pairs],
     }
-    return portable, pairs, resolved_input, execution
+    return portable, pairs, request, execution
 
 
 def validate_braiding_coverage_groups(coverage_groups):
@@ -335,7 +189,7 @@ def validate_braiding_coverage_groups(coverage_groups):
     parent_ids = set()
     member_ids = set()
     for index, group in enumerate(coverage_groups, 1):
-        portable, local_pairs, resolved_input, execution = (
+        portable, local_pairs, request, execution = (
             _validate_braiding_coverage_group(group, index))
         parent_id = portable["fusion_parent_subject"]["artifact_id"]
         if parent_id in parent_ids:
@@ -349,7 +203,7 @@ def validate_braiding_coverage_groups(coverage_groups):
         member_ids.update(portable["member_subject_ids"])
         portable_groups.append(portable)
         pairs.extend(local_pairs)
-        resolved.append((resolved_input, execution))
+        resolved.append((request, execution))
     for pair_index, pair in enumerate(pairs, 1):
         pair["pair_index"] = pair_index
     return portable_groups, pairs, resolved
@@ -368,7 +222,7 @@ def _validate_partition(rows, proposal_count, label):
 
 def _validate_fusion_bindings(body):
     try:
-        REFERENCE.validate(body["solution_domain_input"])
+        REFERENCE.validate(body["solver_proposal_bundle"])
         REFERENCE.validate(body["coverage_receipt"])
         for row in body["proposal_bindings"]:
             REFERENCE.validate(row["proposal_artifact"])
@@ -376,7 +230,7 @@ def _validate_fusion_bindings(body):
         raise ScalarQuotientRejected(
             "scalar fusion quotient candidate artifact reference is invalid") from exc
     if (
-            body["solution_domain_input"]["artifact_schema"] != DOMAIN.SCHEMA or
+            body["solver_proposal_bundle"]["artifact_schema"] != COMPLETION.BUNDLE_SCHEMA or
             body["coverage_receipt"]["artifact_schema"] !=
             RECEIPT.SCHEMA or
             body["quotient_ruleset"] != QUOTIENT_RULESETS["fusion"]):
@@ -405,7 +259,7 @@ def _validate_braiding_bindings(body):
         for group in body["coverage_groups"]:
             for field in (
                     "fusion_parent_subject", "fusion_parent_receipt",
-                    "solution_domain_input", "coverage_receipt"):
+                    "solver_proposal_bundle", "coverage_receipt"):
                 REFERENCE.validate(group[field])
         for pair in body["pair_bindings"]:
             for field in (
@@ -540,40 +394,9 @@ def _candidate_reference(candidate):
     return REFERENCE.build(candidate["candidate_id"], candidate["schema"], raw)
 
 
-def build_scalar_fusion_quotient_candidate(
-        resolved_input, coverage_execution, quotient_claim):
-    """Freeze one no-verdict quotient proposal over an exact positive C8 parent."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-        raise ScalarQuotientRejected(
-            "quotient candidate requires a resolved solution-domain input")
-    if resolved_input.c8_replay_readiness != DOMAIN.READY:
-        raise ScalarQuotientRejected(
-            "quotient candidate cannot use nonterminal proposal dispositions")
-    _coverage_receipt, coverage_reference, _coverage_raw = (
-        validate_fusion_coverage_dependency(resolved_input, coverage_execution))
-    input_reference, _input_raw = _input_reference(resolved_input)
-    input_body = resolved_input.document["body"]
-    request_raw = resolved_input.artifact_bytes(
-        input_body["solver_request"]["artifact_id"])
-    try:
-        request = COMPLETION.loads_exact_document(request_raw)
-    except (TypeError, ValueError) as exc:
-        raise ScalarQuotientRejected(
-            "quotient candidate solver request is invalid") from exc
-    if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
-        raise ScalarQuotientRejected(
-            "quotient candidate requires the scalar fusion equivalence profile")
-    coverage_raw = resolved_input.artifact_bytes(
-        input_body["coverage_certificate_candidate"]["artifact_id"])
-    coverage_candidate = (
-        F_COVERAGE.loads_candidate(coverage_raw))
-    proposal_bindings = CI.copy_exact(
-        coverage_candidate["body"]["proposal_bindings"])
-    if any(
-            row["outcome"] != "PROVED"
-            for row in input_body["proposal_dispositions"]):
-        raise ScalarQuotientRejected(
-            "scalar fusion quotient requires every covered proposal positive")
+def _fusion_quotient_candidate(request, bundle, coverage_candidate, coverage_reference, quotient_claim):
+    """Bind the proposer result to the C8 premises already checked on entry."""
+    proposal_bindings = CI.copy_exact(coverage_candidate["body"]["proposal_bindings"])
     if not isinstance(quotient_claim, dict) or (
             quotient_claim.get("certified") is not True or
             quotient_claim.get("equivalence") != QUOTIENT_RULESETS["fusion"]):
@@ -590,11 +413,10 @@ def build_scalar_fusion_quotient_candidate(
         key: CI.copy_exact(quotient_claim[key]) for key in sorted(required)}
     body = {
         "authority": CANDIDATE_AUTHORITIES["fusion"],
-        "solution_domain_input": input_reference,
+        "solver_proposal_bundle": COMPLETION.bundle_reference(bundle, request),
         "coverage_receipt": coverage_reference,
         "presentation_profile": request["body"]["presentation_profile"],
-        "member_proposition_profile": input_body[
-            "member_proposition_profile"],
+        "member_proposition_profile": request["body"]["target_profile"],
         "equivalence_profile": request["body"]["equivalence_profile"],
         "quotient_ruleset": QUOTIENT_RULESETS["fusion"],
         "proposal_bindings": proposal_bindings,
@@ -618,8 +440,8 @@ def build_scalar_fusion_quotient_candidate(
     return validate_candidate("fusion", document)
 
 
-def build_scalar_braiding_quotient_candidate(
-        resolved_braided_family, coverage_groups, quotient_claim):
+def _braiding_quotient_candidate(
+        resolved_braided_family, portable_groups, pair_bindings, quotient_claim):
     """Freeze one untrusted joint quotient over complete per-F R covers."""
     if not isinstance(
             resolved_braided_family, DOMAIN.ResolvedFrozenParentFamily):
@@ -629,8 +451,6 @@ def build_scalar_braiding_quotient_candidate(
             R_COVERAGE.MEMBER_PROPOSITION_PROFILE):
         raise ScalarQuotientRejected(
             "joint quotient family has another object proposition")
-    portable_groups, pair_bindings, _resolved = validate_braiding_coverage_groups(
-        coverage_groups)
     family_ids = set(resolved_braided_family.member_ids)
     pair_ids = {
         row["proposal_artifact"]["artifact_id"] for row in pair_bindings}
@@ -908,96 +728,37 @@ def _execute_quotient(kind, candidate, presentation_raws, *, subject, bindings,
 
 
 def execute_scalar_fusion_global_quotient(
-        resolved_input, coverage_execution, quotient_candidate, *,
-        environment=None):
-    """Replay C7 globally and consume, rather than recompute, positive C8."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-        raise ScalarQuotientRejected(
-            "global quotient requires a resolved solution-domain input")
-    if resolved_input.c8_replay_readiness != DOMAIN.READY:
-        raise ScalarQuotientRejected(
-            "global quotient cannot use nonterminal proposal dispositions")
-    input_document = resolved_input.document
-    input_body = input_document["body"]
-    if any(
-            row["outcome"] != "PROVED"
-            for row in input_body["proposal_dispositions"]):
-        raise ScalarQuotientRejected(
-            "scalar fusion global quotient requires every proposal positive")
-    coverage_receipt, coverage_reference, coverage_raw = (
-        validate_fusion_coverage_dependency(resolved_input, coverage_execution))
+        coverage_execution, quotient_candidate, *, environment=None):
+    """Replay C7 globally, consuming original C8 evidence without recomputing it."""
+    request, bundle, coverage, receipts = F_COVERAGE.read_covered_family(coverage_execution)
+    coverage_receipt = coverage_execution.receipt
+    coverage_reference = RECEIPT.document_reference(coverage_receipt, primary_only=False)
     candidate = validate_candidate("fusion", quotient_candidate)
     candidate_ref = _candidate_reference(candidate)
-    input_reference, input_raw = _input_reference(resolved_input)
-    candidate_body = candidate["body"]
-    if (
-            candidate_body["solution_domain_input"] != input_reference or
-            candidate_body["coverage_receipt"] != coverage_reference or
-            candidate_body["member_proposition_profile"] !=
-            input_body["member_proposition_profile"]):
-        raise ScalarQuotientRejected(
-            "global quotient candidate differs from its exact C8 parent chain")
-
-    request_raw = resolved_input.artifact_bytes(
-        input_body["solver_request"]["artifact_id"])
-    try:
-        request = COMPLETION.loads_exact_document(request_raw)
-    except (TypeError, ValueError) as exc:
-        raise ScalarQuotientRejected(
-            "global quotient request bytes are invalid") from exc
-    request_body = request["body"]
-    if (
-            request_body["presentation_profile"] !=
-            candidate_body["presentation_profile"] or
-            request_body["equivalence_profile"] !=
-            candidate_body["equivalence_profile"]):
-        raise ScalarQuotientRejected(
-            "global quotient candidate changed the solver profiles")
-    coverage_candidate_raw = resolved_input.artifact_bytes(
-        input_body["coverage_certificate_candidate"]["artifact_id"])
-    coverage_candidate = (
-        F_COVERAGE.loads_candidate(
-            coverage_candidate_raw))
-    if candidate_body["proposal_bindings"] != coverage_candidate[
-            "body"]["proposal_bindings"]:
-        raise ScalarQuotientRejected(
-            "global quotient family order differs from the C8 family")
-
-    domain_reference = request_body["exact_coordinate_domain"]
-    domain_raw = resolved_input.artifact_bytes(domain_reference["artifact_id"])
-    proposal_raw_in_order = [
-        resolved_input.artifact_bytes(
-            row["proposal_artifact"]["artifact_id"])
-        for row in candidate_body["proposal_bindings"]]
-    c0_evidence = [
-        candidate_ref,
-        input_reference,
-        coverage_reference,
-        input_body["solver_request"],
-        input_body["solver_proposal_bundle"],
-        input_body["frozen_positive_family"],
-        domain_reference,
-        *[row["proposal_artifact"]
-          for row in input_body["proposal_dispositions"]],
-        *[row["object_receipt"]
-          for row in input_body["proposal_dispositions"]],
-    ]
-    parent_receipt_ids = {
-        coverage_receipt["receipt_id"],
-        *[
-            row["object_receipt_id"]
-            for row in input_body["proposal_dispositions"]
-        ],
-    }
+    body, request_body = candidate["body"], request["body"]
+    if (body["solver_proposal_bundle"] != COMPLETION.bundle_reference(bundle, request) or
+            body["coverage_receipt"] != coverage_reference or
+            body["member_proposition_profile"] != request_body["target_profile"] or
+            body["presentation_profile"] != request_body["presentation_profile"] or
+            body["equivalence_profile"] != request_body["equivalence_profile"] or
+            body["proposal_bindings"] != coverage["body"]["proposal_bindings"]):
+        raise ScalarQuotientRejected("global quotient differs from its exact ordered C8 family")
+    domain_ref = request_body["exact_coordinate_domain"]
+    read = coverage_execution.artifact_bytes
+    bindings = [
+        candidate_ref, coverage_reference, COMPLETION.document_reference(request),
+        COMPLETION.bundle_reference(bundle, request), domain_ref,
+        *[row["proposal_artifact"] for row in body["proposal_bindings"]],
+        *[RECEIPT.document_reference(parent, primary_only=False) for parent in receipts.values()]]
     return _execute_quotient(
-        "fusion", candidate, proposal_raw_in_order, domain_raw=domain_raw,
-        subject=candidate_ref, bindings=c0_evidence, coverage_references=[coverage_reference],
-        parent_receipt_ids=parent_receipt_ids, environment=environment,
-        artifacts=(
-            ((key, source.artifact_bytes(key))
-             for source in (resolved_input, coverage_execution) for key in source.artifact_ids),
-            [(input_reference["artifact_id"], input_raw),
-             (coverage_reference["artifact_id"], coverage_raw)]))
+        "fusion", candidate,
+        [read(row["proposal_artifact"]["artifact_id"]) for row in body["proposal_bindings"]],
+        domain_raw=read(domain_ref["artifact_id"]), subject=candidate_ref,
+        bindings=bindings, coverage_references=[coverage_reference],
+        parent_receipt_ids={coverage_receipt["receipt_id"],
+                            *[parent["receipt_id"] for parent in receipts.values()]},
+        environment=environment,
+        artifacts=(((key, read(key)) for key in coverage_execution.artifact_ids),))
 
 
 def _validated_execution_receipt(execution, expected_type, label):
@@ -1017,7 +778,7 @@ def _validated_execution_receipt(execution, expected_type, label):
         raise ScalarQuotientRejected(
             label + " execution omits its receipt bytes") from exc
     _artifact_bytes_match(receipt_reference, receipt_raw, label + " receipt")
-    for reference in _receipt_references(receipt):
+    for reference in RECEIPT.artifact_references(receipt).values():
         try:
             raw = execution.artifact_bytes(reference["artifact_id"])
         except (TypeError, ValueError, KeyError) as exc:
@@ -1042,7 +803,7 @@ def _empty_terminal(execution):
         RECEIPT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=R_COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
     bundle_reference = receipt_body["subject"]
-    bound = _receipt_references(receipt)
+    bound = RECEIPT.artifact_references(receipt).values()
     candidates = [reference for reference in bound
                   if reference["artifact_schema"] == R_COVERAGE.CANDIDATE_SCHEMA]
     if len(candidates) != 1:
@@ -1293,8 +1054,8 @@ def execute_scalar_braiding_global_quotient(
     candidate_ref = _candidate_reference(candidate)
     pair_raw_in_order = []
     for row in pair_bindings:
-        group_input, _execution = resolved_groups[row["group_index"] - 1]
-        raw = group_input.artifact_bytes(
+        _request, execution = resolved_groups[row["group_index"] - 1]
+        raw = execution.artifact_bytes(
             row["proposal_artifact"]["artifact_id"])
         _artifact_bytes_match(
             row["proposal_artifact"], raw, "joint quotient F/R pair")
@@ -1305,7 +1066,7 @@ def execute_scalar_braiding_global_quotient(
         family_reference, candidate_ref,
         *[group["fusion_parent_subject"] for group in portable_groups],
         *[group["fusion_parent_receipt"] for group in portable_groups],
-        *[group["solution_domain_input"] for group in portable_groups],
+        *[group["solver_proposal_bundle"] for group in portable_groups],
         *[group["coverage_receipt"] for group in portable_groups],
         *[pair["proposal_artifact"] for pair in pair_bindings],
         *[pair["child_receipt"] for pair in pair_bindings],
@@ -1409,41 +1170,22 @@ def _run_quotient(kind, presentation_raws, environment, *, domain_raw=None):
     return output["quotient_claim"]
 
 
-def propose_scalar_fusion_quotient_candidate(
-        resolved_input, coverage_execution, *, environment=None):
-    """Propose, but do not prove, the quotient of one frozen covered F family."""
-    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-        raise ScalarQuotientRejected(
-            "fusion quotient proposer requires a resolved domain input")
-    # This validates the exact positive C8 parent and all receipt evidence
-    # before any proposer process is launched.
-    validate_fusion_coverage_dependency(
-        resolved_input, coverage_execution)
-    input_body = resolved_input.document["body"]
-    request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
-        input_body["solver_request"]["artifact_id"]))
+def propose_scalar_fusion_quotient_candidate(coverage_execution, *, environment=None):
+    """Propose a quotient only after reopening the exact positive C8 premises."""
+    request, bundle, coverage, _receipts = F_COVERAGE.read_covered_family(coverage_execution)
     if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
-        raise ScalarQuotientRejected(
-            "fusion quotient was not predeclared by the enumeration request")
-    coverage = F_COVERAGE.loads_candidate(
-        resolved_input.artifact_bytes(
-            input_body["coverage_certificate_candidate"]["artifact_id"]))
-    rows = coverage["body"]["proposal_bindings"]
-    domain_reference = request["body"]["exact_coordinate_domain"]
-    domain_raw = resolved_input.artifact_bytes(domain_reference["artifact_id"])
-    presentations = []
-    for row in rows:
-        reference = row["proposal_artifact"]
-        raw = resolved_input.artifact_bytes(reference["artifact_id"])
-        _artifact_bytes_match(reference, raw, "frozen F proposal")
-        presentations.append(raw)
-    claim = _run_quotient("fusion", presentations, environment, domain_raw=domain_raw)
+        raise ScalarQuotientRejected("fusion quotient was not predeclared by the enumeration request")
+    read = coverage_execution.artifact_bytes
+    presentations = [read(row["proposal_artifact"]["artifact_id"])
+                     for row in coverage["body"]["proposal_bindings"]]
+    claim = _run_quotient("fusion", presentations, environment,
+                         domain_raw=read(request["body"]["exact_coordinate_domain"]["artifact_id"]))
     try:
-        return build_scalar_fusion_quotient_candidate(
-            resolved_input, coverage_execution, claim)
+        return _fusion_quotient_candidate(
+            request, bundle, coverage,
+            RECEIPT.document_reference(coverage_execution.receipt, primary_only=False), claim)
     except (KeyError, TypeError, ValueError) as exc:
-        raise ScalarQuotientRejected(
-            "fusion quotient proposal did not satisfy its exact contract") from exc
+        raise ScalarQuotientRejected("fusion quotient proposal failed its exact contract") from exc
 
 
 def propose_scalar_braiding_quotient_candidate(
@@ -1455,30 +1197,26 @@ def propose_scalar_braiding_quotient_candidate(
             "joint quotient proposer requires a resolved braided family")
     portable, pairs, resolved_groups = validate_braiding_coverage_groups(
         coverage_groups)
-    del portable
     if set(resolved_braided_family.member_ids) != {
             row["proposal_artifact"]["artifact_id"] for row in pairs}:
         raise ScalarQuotientRejected(
             "joint quotient family differs from the covered F/R pair union")
-    for resolved_input, _execution in resolved_groups:
-        input_body = resolved_input.document["body"]
-        request = COMPLETION.loads_exact_document(resolved_input.artifact_bytes(
-            input_body["solver_request"]["artifact_id"]))
+    for request, _execution in resolved_groups:
         if request["body"]["equivalence_profile"] != (
                 EQUIVALENCE_PROFILE):
             raise ScalarQuotientRejected(
                 "joint quotient was not predeclared by one R-family request")
     presentations = []
     for row in pairs:
-        resolved_input, _execution = resolved_groups[row["group_index"] - 1]
+        _request, execution = resolved_groups[row["group_index"] - 1]
         reference = row["proposal_artifact"]
-        raw = resolved_input.artifact_bytes(reference["artifact_id"])
+        raw = execution.artifact_bytes(reference["artifact_id"])
         _artifact_bytes_match(reference, raw, "frozen F/R pair")
         presentations.append(raw)
     claim = _run_quotient("braiding", presentations, environment)
     try:
-        return build_scalar_braiding_quotient_candidate(
-            resolved_braided_family, coverage_groups, claim)
+        return _braiding_quotient_candidate(
+            resolved_braided_family, portable, pairs, claim)
     except (KeyError, TypeError, ValueError) as exc:
         raise ScalarQuotientRejected(
             "joint quotient proposal did not satisfy its exact contract") from exc

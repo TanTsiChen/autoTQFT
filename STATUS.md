@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **529 executable files /240,797 lines**:
-174 live-core /69,861, 354 claim-scoped /170,819 and one historical /117.
+The current source has **529 executable files /240,021 lines**:
+174 live-core /69,861, 354 claim-scoped /170,043 and one historical /117.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete
@@ -59,6 +59,17 @@ pass in 51.54 s and full G0/G1 in 329.57 s, with zero swaps. This is protocol
 contraction, not a solver speedup or deletion of the supplied C7 family.
 The [empty-domain qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-empty-r-domains-without-a-second-declaration--2026-09-19)
 records scope, costs, failures and the completed checkout cleanup.
+The nonempty C8-to-quotient cut removes **776 executable lines** and its
+exclusive 143-line declaration schema. Complete original returns now feed C8
+directly; quotients read its original evidence without another resolved input.
+All **67,139 scientific comparison bytes** agree across positive F/R covers,
+full atlas and main-slice/zero-strata controls, exact quotients and false-member
+refusals. Original/current reads preserve all evidence. Full-path
+**234.65/236.74 s** shows no speedup; all native mathematics is unchanged.
+See the [covered-family qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-covered-families-without-a-second-declaration--2026-09-19)
+for original reads, refusal controls, empty-R/G0/G1 validation and completed
+work-unit cleanup. Final review also fixes the selection of actual member
+proofs when a request contains additional reference-proof inputs.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 32 open ledger tasks remain visible. The

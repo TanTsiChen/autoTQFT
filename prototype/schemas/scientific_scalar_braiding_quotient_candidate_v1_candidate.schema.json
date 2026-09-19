@@ -51,13 +51,13 @@
       "additionalProperties": false,
       "required": [
         "group_index", "fusion_parent_subject", "fusion_parent_receipt",
-        "solution_domain_input", "coverage_receipt", "member_subject_ids"
+        "solver_proposal_bundle", "coverage_receipt", "member_subject_ids"
       ],
       "properties": {
         "group_index": {"type": "integer", "minimum": 1},
         "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
         "fusion_parent_receipt": {"$ref": "#/$defs/artifactReference"},
-        "solution_domain_input": {"$ref": "#/$defs/artifactReference"},
+        "solver_proposal_bundle": {"$ref": "#/$defs/artifactReference"},
         "coverage_receipt": {"$ref": "#/$defs/artifactReference"},
         "member_subject_ids": {
           "type": "array", "minItems": 1, "uniqueItems": true,

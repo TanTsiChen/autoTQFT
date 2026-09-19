@@ -5684,3 +5684,102 @@ nonempty-family declarations require their own dependency review; do not
 remove generic enumeration, supplied C7 parents or independent mathematics
 to meet the physical target. P1-A continues on actual supported-runtime and
 receiving obligations, without reallocating a closed model experiment.
+
+## Original covered families without a second declaration — 2026-09-19
+
+The nonempty C8 declaration duplicated the original request, complete solver
+return, every scoped object receipt and coverage candidate. The complete
+consumer cut removes its builder/resolver, schema, runtime value and exclusive
+envelope tests. C8 now directly checks the exact original domain and every
+proposal/disposition. Nonterminal or negative members cannot fill a positive
+root count; byte-identical aliases, omitted/ambient artifacts, changed profiles,
+unfinished returns and detached F/R parents are refused before algebra.
+Embedded candidate provenance is checked against the original producer return;
+a candidate-free return may receive a later independent coverage candidate.
+No original producer bundle is rewritten.
+
+The coverage receipt binds the original bundle and every premise.
+`read_covered_family` checks those original bytes, positive object dependencies,
+complete recorded kernel and exact receipt bindings, without starting algebra
+or comparing the evidence to current source. F and joint F/R quotient consumers
+use that evidence directly. Duplicate declaration reconstruction and repeated
+whole-evidence validation inside one quotient-proposal operation are removed.
+Supplied positive families remain actual generic C7 and terminal-partition
+premises; they are not coverage proofs and are not deleted. Scalar versus
+matrix and canonical versus independent mathematics remain separate.
+
+Qualification compares baseline `6dfc22b6` with frozen final source `22d797a4`
+in one reused checkout/shared environment at
+`WORK/theory-covered-family.86K7UDyB`. Real native tests cover trivial F/R,
+Fibonacci main-slice count and every pivot-zero stratum, and Vec(Z2)'s full
+child-chart atlas, two complete F presentations, four dependent braided
+presentations, their per-parent R covers and full F/joint quotients.
+**All 67,139 scientific bytes agree**: complete input presentations, candidate
+mathematics and membership, every witness, full kernels and receipt
+predicates/outcomes. Only protocol/provenance addresses are excluded; their
+referenced mathematical inputs are compared in full. Five C8 executions and
+six quotient executions include two `UNRESOLVED` false-membership controls,
+not eleven positive theorems. The additional Fibonacci control replays its full
+C8 kernel without creating a receipt.
+
+All eleven original and current executions and both positive terminal
+partitions reopen with subprocess creation forbidden. Original 125 and
+combined 173 retained objects remain unchanged. Pre-cut envelopes use their
+qualified producing reader; no compatibility facade or completed-DB migration
+is added. Real original inputs also pass a separate no-process preflight.
+New tests exercise every recorded C8 premise removed in turn, actual altered
+proposal bytes, all negative/nonterminal object outcomes and complete Vec(Z2)
+terminal accounting.
+
+Complete process wall time is **234.65/236.74 s**, peak RSS
+**2,044,968,960/2,045,706,240 bytes**, and zero swaps. The candidate includes
+additional refusal/read controls. This does not establish a speedup.
+All native Julia and backend files are byte-identical: ideal equations,
+coefficient fields, zero strata, atlas leaves and Aut(N)/gauge mathematics are
+unchanged. Python owns the simplified intake/read control; this is no new
+algebraic optimization or language-kernel cutover.
+
+An initial baseline launch sourced a cwd-dependent local environment outside
+the repository and was refused before C8. The command now enters the proper
+worktree before loading the shared environment. The original-read helper
+initially omitted the expected quotient claim; supplying the actual retained
+claim corrects that check. Neither issue required relaxing a scientific guard
+or changing retained outputs.
+
+Review of the first candidate `2af9e22b` finds one over-restrictive read:
+an additional request-input receipt for the same object could be mistaken for
+a second member disposition. A failing actual-evidence binding control
+reproduces it. The reader now selects only receipts named by the C8 parent's
+exact dependency IDs; arbitrary reference inputs do not acquire membership
+authority. The before/after control passes without processes. The only
+production delta from the first candidate is that selection condition, with
+its regression. The final source reruns the entire positive/Fibonacci/atlas/
+quotient comparison and all original-read/refusal controls successfully.
+
+Empty-R and ordinary G0/G1 at `2af9e22b` pass in **77.60/314.33 s**;
+G0/G1 peak RSS is **2,779,725,824 bytes**, with zero swaps. The final
+reader-only delta is covered by the full fresh affected chain above; neither
+empty-domain execution nor ordinary-gate paths are changed by that delta.
+Privacy checks pass for the worktree, intended staged source and documents;
+the privacy self-test passes all 20 cases. This does not close the separate
+historical all-ref privacy findings or authorize remote publication.
+
+All owned computations are terminal. After clean-source and process checks,
+the **113-MiB** expanded checkout is removed. No environment was copied and
+no owned tmux worker remains. Baseline, intermediate and final complete
+comparison/read evidence, diagnostic failures, commands and logs remain in
+the same work root; 173 shared content objects occupy **3.3 MiB**.
+The baseline is reachable in main history, and candidate source is retained
+at `refs/autotqft/qualification/covered-family-final-20260919` (the
+intermediate qualification source also has its own reference). No completed
+DB is modified and no remote operation is performed.
+
+Net physical contraction is **776 executable lines /zero executable files**,
+plus the **143-line declaration schema**: **529 files /240,021 lines** remain
+(174 live /69,861; 354 claim-scoped /170,043; one historical /117).
+The complete cut is useful but is not whole P1-R/P1-A closure. Current-order
+documentation is shortened to active responsibilities rather than another
+chronology of already-qualified cuts. Next alternate to the advertised
+release-profile and actual-receiving P1-A audit; subsequent P1-R work must
+contract a whole scientific consumer, not revisit this declaration or tune
+another helper. Closed model questions and the ten-ring R4 join stay closed.

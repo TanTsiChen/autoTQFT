@@ -139,30 +139,12 @@ def main():
                 receipt["receipt_id"]: CI.canonical_bytes(receipt)
                 for receipt in object_receipts.values()
             })
-        c8_input = DOMAIN.build_solution_domain_family_input(
-            request, bundle, resolved_family,
-            coverage_candidate_bytes=candidate_raw,
-            disposition_receipts_by_proposal_id=object_receipts)
-        receipt_bytes = {
-            receipt["receipt_id"]: CI.canonical_bytes(receipt)
-            for receipt in object_receipts.values()
-        }
-        resolved_input = DOMAIN.resolve_solution_domain_family_input(
-            c8_input,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            resolved_positive_family=resolved_family,
-            coverage_candidate_bytes=candidate_raw,
+        execution = COVERAGE.execute_family_coverage(
+            request, bundle, candidate,
             proposal_bytes_by_id=proposal_raw_by_id,
-            receipt_bytes_by_id=receipt_bytes,
-            request_domain_bytes_by_id={
-                domain_reference["artifact_id"]: domain_raw,
-            })
-        execution = (
-            COVERAGE.execute_family_coverage(
-                resolved_input,
-                witness_bytes_by_logical_name=witness_bytes,
-                environment=environment))
+            disposition_receipts_by_proposal_id=object_receipts,
+            request_domain_bytes_by_id={domain_reference["artifact_id"]: domain_raw},
+            witness_bytes_by_logical_name=witness_bytes, environment=environment)
         receipt = execution.receipt
         RECEIPT.validate_scoped(receipt)
         kernel_ids = [
@@ -188,11 +170,11 @@ def main():
         assert kernel["global_quotient_computed"] is False
 
         quotient_candidate = QUOTIENT.propose_scalar_fusion_quotient_candidate(
-            resolved_input, execution, environment=environment)
+            execution, environment=environment)
         assert quotient_candidate["body"]["scientific_verdict"] == "NONE"
         assert quotient_candidate["body"]["global_quotient_authority"] is False
         quotient_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
-            resolved_input, execution, quotient_candidate,
+            execution, quotient_candidate,
             environment=environment)
         quotient_receipt = quotient_execution.receipt
         RECEIPT.validate_scoped(quotient_receipt)
@@ -243,7 +225,7 @@ def main():
             bad_quotient["body"])
         QUOTIENT.validate_candidate("fusion", bad_quotient)
         bad_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
-            resolved_input, execution, bad_quotient,
+            execution, bad_quotient,
             environment=environment)
         assert bad_execution.receipt["body"]["outcome"] == "UNRESOLVED"
 
@@ -271,7 +253,6 @@ def main():
                 ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
                     r_attempt, f_verified[parent_reference["artifact_id"]],
                     environment=environment))
-            r_candidate_raw = CI.canonical_bytes(r_candidate)
             # This candidate is produced after the immutable R archive;
             # never edit the original bundle to invent embedded provenance.
             assert r_bundle["body"]["certificate_candidates"] == []
@@ -282,7 +263,6 @@ def main():
             r_proposal_refs = []
             r_raw_by_id = {}
             r_receipts_by_id = {}
-            r_family_members = []
             for row in r_candidate["body"]["proposal_bindings"]:
                 reference = row["proposal_artifact"]
                 raw = r_batch.artifact_bytes(reference["artifact_id"])
@@ -310,47 +290,20 @@ def main():
                     "subject_bytes": raw,
                     "receipt": child_receipt,
                 }
-                r_family_members.append(member)
                 global_braided_members.append(member)
                 global_braided_raw_by_id[
                     reference["artifact_id"]] = raw
 
             assert len(r_proposal_refs) == len(r_batch.proposal_ids) == 2
-            r_family = DOMAIN.build_frozen_parent_family(
-                "braided-fusion-category-validity@v1", r_family_members)
-            r_family_receipt_bytes = {
-                receipt["receipt_id"]: global_braided_receipt_bytes[
-                    receipt["receipt_id"]]
-                for receipt in r_receipts_by_id.values()}
-            resolved_r_family = DOMAIN.resolve_frozen_parent_family(
-                r_family,
-                subject_bytes_by_id=r_raw_by_id,
-                receipt_bytes_by_id=r_family_receipt_bytes)
-            r_input = DOMAIN.build_solution_domain_family_input(
-                r_request, r_bundle, resolved_r_family,
-                coverage_candidate_bytes=r_candidate_raw,
-                disposition_receipts_by_proposal_id=r_receipts_by_id,
-                coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-                coverage_candidate_reference=R_COVERAGE.candidate_reference(r_candidate))
-            parent_receipt_raw = parent_execution.artifact_bytes(
-                parent_receipt["receipt_id"])
-            resolved_r_input = DOMAIN.resolve_solution_domain_family_input(
-                r_input,
-                request_bytes=CI.canonical_bytes(r_request),
-                bundle_bytes=CI.canonical_bytes(r_bundle),
-                resolved_positive_family=resolved_r_family,
-                coverage_candidate_bytes=r_candidate_raw,
+            r_coverage_execution = R_COVERAGE.execute_family_coverage(
+                r_request, r_bundle, r_candidate,
                 proposal_bytes_by_id=r_raw_by_id,
-                receipt_bytes_by_id=r_family_receipt_bytes,
+                disposition_receipts_by_proposal_id=r_receipts_by_id,
                 request_domain_bytes_by_id={
                     parent_reference["artifact_id"]: parent_raw,
-                    parent_receipt["receipt_id"]: parent_receipt_raw,
-                })
-            r_coverage_execution = (
-                R_COVERAGE.execute_family_coverage(
-                    resolved_r_input,
-                    witness_bytes_by_logical_name=r_witness_bytes,
-                    environment=environment))
+                    parent_receipt["receipt_id"]: parent_execution.artifact_bytes(parent_receipt["receipt_id"]),
+                },
+                witness_bytes_by_logical_name=r_witness_bytes, environment=environment)
             r_coverage_receipt = r_coverage_execution.receipt
             assert r_coverage_receipt["body"]["outcome"] == "PROVED"
             r_kernel_ids = [
@@ -368,10 +321,7 @@ def main():
                 "distinct_root_count_equals_supplied_r_points"] is True
             assert r_kernel["fusion_validity_recomputed"] is False
             assert r_kernel["braided_child_validity_recomputed"] is False
-            r_coverage_groups.append({
-                "resolved_input": resolved_r_input,
-                "coverage_execution": r_coverage_execution,
-            })
+            r_coverage_groups.append(r_coverage_execution)
 
         global_braided_family = DOMAIN.build_frozen_parent_family(
             "braided-fusion-category-validity@v1",
@@ -388,6 +338,10 @@ def main():
                 r_coverage_groups,
                 joint_candidate,
                 environment=environment))
+        with patch("subprocess.Popen", side_effect=AssertionError("partition read launched algebra")):
+            partition = QUOTIENT.terminal_braiding_partition(
+                resolved_family, r_coverage_groups, [], joint_execution)
+        assert len(partition["terminal_domains"]) == 2
         joint_receipt = joint_execution.receipt
         assert joint_receipt["body"]["outcome"] == "PROVED"
         assert [

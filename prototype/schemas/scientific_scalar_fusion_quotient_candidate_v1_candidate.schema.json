@@ -21,7 +21,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "authority", "solution_domain_input", "coverage_receipt",
+        "authority", "solver_proposal_bundle", "coverage_receipt",
         "presentation_profile", "member_proposition_profile",
         "equivalence_profile", "quotient_ruleset", "proposal_bindings",
         "quotient_claim", "scientific_verdict",
@@ -34,7 +34,7 @@
         "authority": {
           "const": "untrusted_scalar_fusion_global_quotient_candidate_no_verdict_no_identity_no_writer"
         },
-        "solution_domain_input": {"$ref": "#/$defs/artifactReference"},
+        "solver_proposal_bundle": {"$ref": "#/$defs/artifactReference"},
         "coverage_receipt": {"$ref": "#/$defs/artifactReference"},
         "presentation_profile": {"$ref": "#/$defs/profile"},
         "member_proposition_profile": {"$ref": "#/$defs/profile"},

@@ -792,17 +792,24 @@ coordinates, duplicate checks and progress events. Sharing transport does not
 reuse proposal state or replace any coverage or verification premise.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
-claims with different premises. `solver_verifier_solution_domain` reconstructs
-the nonempty-family declaration, checks positive parents and all proposal
-dispositions, and resolves actual bound artifacts. A supplied positive family
-is not itself proof of an exhaustive solution domain. Empty R instead consumes
-the original request, zero-return bundle, complete F-parent execution and
-untrusted candidate directly. One coverage-owned intake checks both embedded
-direct-query and separate post-enumeration candidate provenance. Its receipt
-binds the original bundle, exact parent and full witness; terminal accounting
-reopens those premises and the original kernel without starting algebra.
-The redundant empty-domain declaration/schema is retired; historical envelope
-results use qualified `8b73bce6`, without changing completed bytes.
+claims with different premises. Nonempty coverage directly binds the original
+request and complete proposal bundle, exact domain, every positive object
+receipt and an embedded or separate untrusted candidate. A negative or
+nonterminal object cannot fill the exact positive root count; missing members,
+byte-identical aliases and changed parent/profile bindings are refused before
+algebra. The quotient consumer reopens these original C8 premises and the
+recorded kernel, without rebuilding a second declaration, rechecking object
+validity or repeating coverage. Julia retains the complete ideal, zero-stratum,
+atlas and Aut(N)/gauge mathematics; Python owns intake and retained reading.
+`solver_verifier_solution_domain` now only owns supplied positive families for
+C7 and terminal accounting. Such a family is not an exhaustive-domain proof.
+Empty R still consumes the original zero-return bundle, complete F-parent
+execution and untrusted candidate directly; absence of returned R values is
+not itself a proof. Terminal accounting reopens every positive or empty premise
+and partitions all supplied F parents without starting algebra. The redundant
+domain declarations/schemas are retired; original nonempty envelopes use
+qualified `6dfc22b6`, and older empty envelopes use `8b73bce6`. Completed
+evidence is not rewritten and current-source equality is not a reading premise.
 The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
 The matrix pair owner consumes complete original parent evidence, validates the

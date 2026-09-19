@@ -89,102 +89,51 @@ The active sequence is:
    retirements are recorded in the [execution report](reports/theory-execution-owner-contraction-2026-09-15.md),
    not new experiments to rerun after every change. Completed data has no
    new current-code lock. Generic local/API proposal transport remains.
-2. **Contract complete P1-R consumers.** Review completion, attempt, campaign,
-   coverage, quotient and source/evidence responsibilities together. Replace
-   duplicate ownership and remove its superseded implementation/tests in the
-   same qualified unit. Preserve direct emptiness queries, every proposal and
-   origin, parent/child causality, full denominators and supported recorded reads.
-   Distinguish useful mathematics, necessary recorded-result interpretation
-   and obsolete operational protocols; an old test is not by itself a reason
-   to retain an obsolete protocol. Conversely, do not merge independent
-   mathematics or unique progress controls to lower the count. The current
-   public-read, C8 input and complete direct-return/receipt/reference units are
-   qualified. The legacy contract facade is removed; historical experimental
-   readers may remain at qualified producing revisions. C8 shares the complete generation/read declaration, preserving every
-   parent and disposition join. Whole P1-R still requires the
-   300-file /120,000-line ceiling, not only M0 extraction or passed gates.
-   The internal normal-return v1-to-v2 bridge and its replay/envelope/selection
-   layers are retired together. One original materialized batch now feeds
-   attempt, parent-bound verification, C8/quotient and whole-ring recovery;
-   the physical publisher and original evidence remain. This is a complete
-   consumer cut, not a replacement archive framework or whole P1-R closure.
-   The whole-cohort and rank-four ring-resume protocols now share one bounded
-   workflow, with unchanged input selections, all eligible verifier calls,
-   persistent native workers and conservative complete-ring recovery. Their
-   exclusive readers/tests and four result schemas are retired; original
-   outputs remain readable at qualified producing revisions. The separate
-   attempt intent/terminal graphs are also retired: one durable request and
-   one complete original batch serve ordinary F/R, full-atlas, empty-R,
-   coverage, occurrence identity and recovery consumers. Do not redesign that
-   completed boundary. Scalar occurrence identity now uses the existing exact
-   identity owner and original F/R archives without a survivor-specific envelope
-   or native inner-wire conversion; its complete scientific and combined
-   receiving checks pass. Matrix pair/selected-partition production now separates
-   finite graph mathematics, original C7 result/replay and complete cyclic
-   source-parent premises from the retired category-v2 registry/archive protocol.
-   Complete selected denominators, independent C7 and producing-revision reads
-   remain and complete qualification passes. The intervening P1-A runtime-family
-   mismatch is also corrected. The remaining generic archive graph is retired
-   with its exclusive tests/schemas: the original scalar batch owner retains
-   all objects before one original-bundle reference list. Complete low-rank
-   science, recovery, native F/R, coverage/quotient and original reads pass.
-   The empty-R declaration is now removed from the whole C8-to-terminal
-   consumer: both query forms bind original zero-return bundles directly,
-   preserving full F-parent evidence, independent empty-ideal replay and exact
-   terminal denominators. Retain the supplied positive family: it is a real
-   C7 premise, not an obsolete experiment. Next audit the remaining nonempty
-   solution-domain/frozen-family declarations and actual C8/quotient consumers
-   together: separate indispensable set/parent/disposition premises from
-   duplicated construction/resolve envelopes. Establish complete
-   positive, empty, nonterminal and original-read obligations before selecting
-   a cut; few production imports alone do not make an independent kernel or a
-   qualified public reference CLI dead code. Do not redesign attempt/recovery
-   mathematics, tune the just-contracted graph or build another generic archive.
-   Preserve exact parent receipts, every returned origin and coverage premises. Do not
-   delete generic enumeration merely because original R4 is closed, or
-   substitute more reference/cache tuning for material contraction.
-   See the [protocol-cut evidence](reports/theory-execution-owner-contraction-2026-09-15.md#one-original-scalar-batch-without-the-v2-protocol--2026-09-18).
-   The [bounded-chain qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-bounded-cohort-and-complete-ring-workflow--2026-09-18)
-   distinguishes actual complete low-rank execution, recovery and original reads.
-   The [attempt-chain qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-prelaunch-request-and-one-complete-attempt-batch--2026-09-18)
-   records full before/after science, storage, failures and producing-revision reads.
-3. **Alternate with a useful P1-A dependency.** Improve the actual
-   category-proposer/search/verify/retain/consume loop, and select a genuinely
-   new supported scientific question before allocating another model run.
-   Predeclare permitted information, a strong deterministic floor and complete
-   output/failure/duplicate/cost accounting. No LLM advantage or novelty is
-   presumed; neutral and unfavorable results close experiments too. Do not
-   repeat exposed questions or expand profiles merely to keep workers busy.
-   The supplied-metric probe is closed; new profile work needs an actual
-   consumer and a fully bound witness. The current named `symmetry` entry
-   connects existing A1/SO(5)₂ capabilities through the shared verb/verification
-   path; five supported inputs remain five inputs, not new identities or
-   evidence of improved model usefulness.
-   Direct tensor-closed products now use this same complete public path.
-   Their qualified grading-graph consumer is a supported search capability,
-   not a new model-usefulness result; receiving-owner acceptance remains
-   distinct from sender-side actual lattice reads. The next P1-A unit audits
-   advertised family/profile choices against actual worker routes and complete
-   output/receiving obligations. Its identified family mismatch is corrected:
-   `symmetry`, `extension` and finite `parameter_orbits` now advertise their
-   actual two/one/five-family domains through the existing shared worker.
-   Actual worker proposal/refusal and category-input/handoff controls pass,
-   without changing constructors, identity or complete retained evidence.
-   Broader supported-profile and actual receiving obligations remain; this
-   bounded correction does not close all P1-A. The further missing-ID validation
-   defect is also corrected: malformed requests no longer overwrite an
-   off-stratum proposal's failure classification or create a scientific attempt.
-   Actual-worker and complete category-input/handoff controls pass. Next review
-   remaining supported-profile, cost/launch and actual receiving obligations;
-   a new model allocation still needs a new scientific dependency.
-   The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
-   establishes the sufficient normalized self-dual unitary domain and
-   positive ribbon conventions. Full-chain has accepted the implementation
-   at `c45d0e41`, published in PR #43 and included in the combined source.
-   Keep that closed receiving question separate from combined-source qualification.
-   Do not
-   confuse that concrete dependency with broader model usefulness, a general
-   metric/profile expansion or permission to alter a running research input.
+2. **Contract complete P1-R consumers.** Review real scientific dependencies,
+   remove duplicate operational ownership with its superseded implementation
+   and exclusive tests, and qualify the complete affected path in the same
+   unit. Keep direct emptiness queries, every proposal/origin, exact parent
+   causality, full denominators, independent mathematics and required original
+   reads. The original scalar batch/attempt/cohort/identity/retention cuts are
+   closed; do not redesign their graphs, resume, wrappers or caches.
+   C8 now consumes original finite or zero-return bundles directly. Global
+   quotients reopen actual positive C8 evidence, not another caller-maintained
+   declaration. Supplied positive families remain genuine generic C7 and
+   terminal-accounting premises; they are not exhaustive-domain claims.
+   Historical experimental envelopes use their qualified producing revisions,
+   without rewriting completed evidence or permanently adapting every old run.
+   Next review remaining whole generic C7/supplied-family and source-native
+   reference consumers for unnecessary operational duplication and clear
+   scientific ownership. Few callers alone do not make a public scientific
+   entry or independent kernel dead code. Preserve scalar versus matrix
+   hypotheses and the full useful generic enumeration route. Do not delete
+   mathematics to meet a file count, merge independent checks, or count source
+   moves, classification and test weakening as contraction.
+   Full P1-R still requires the 300-file /120,000-line ceiling and coordinated
+   other-owner delivery, not only extraction or passed gates. Detailed closed
+   cuts and their full comparisons belong in the
+   [execution report](reports/theory-execution-owner-contraction-2026-09-15.md).
+3. **Alternate with a useful P1-A dependency.** Review the complete advertised
+   category-proposer/search/verify/retain/consume path: supported profiles,
+   exact output completeness, identity scope, cost/launch behavior and actual
+   consumer needs. The family-advertisement and missing-candidate-ID failures
+   are corrected; do not repeat them as experiments or reopen qualified
+   constructor and indicator-receiving questions.
+   Select a genuinely new supported scientific question before another model
+   allocation. State permitted inputs, a strong deterministic floor and the
+   complete output/failure/duplicate/cost denominator. Neutral and unfavorable
+   comparisons close experiments too; neither novelty nor LLM superiority is
+   a release requirement. Do not rerun an exposed question or add a constructor
+   merely to keep workers busy. Broader metric/profile work needs an actual
+   consumer and a complete witness.
+   Distinguish producer qualification, actual full-chain receiving and
+   publication. Existing Ising receiving and the other owner's nine-role E2E
+   do not accept concurrent theory changes. Identify which pending public
+   deliveries are required for the declared release, then obtain their exact
+   receiving-owner acceptance. Sender-side lattice reads are useful checks,
+   not receiving-owner approval. Preserve all still-open deliveries in the
+   checkpoint; optional new data must not silently become a universal release
+   gate or a physical-symmetry assertion.
 4. **Review mathematics, performance and Python–Julia ownership in the same
    unit.** Prefer exact selection rules, integral elimination, coefficient-field
    reduction and reused in-operation algebra. Preserve all equations, strata

@@ -107,6 +107,37 @@ class MPSObservableControls(unittest.TestCase):
         with self.assertRaisesRegex(ReferenceUnavailable, 'resolved common physical total parity'):
             measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY, tolerance=1e-8)
 
+    def test_mes_checks_parity_after_normalizing_nearly_parallel_candidates(self):
+        doc = document('spinless_fermion')
+        minority, separation = 5e-9, .01
+        columns = np.zeros((16, 2), np.complex128)
+        columns[0, 0] = 1
+        columns[0, 1] = math.sqrt(1-separation**2-minority**2)
+        columns[3, 1], columns[1, 1] = separation, minority
+        results = from_columns(doc, columns)
+        self.assertTrue(all(measured.parity(r)['status'] == 'resolved' for r in results))
+        frame = np.linalg.qr(columns)[0]
+        self.assertGreater(np.linalg.norm(frame[1]), 40*1e-8)
+        with self.assertRaisesRegex(ReferenceUnavailable, 'after candidate orthonormalization'):
+            measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY)
+
+        # Here the same conservative triangle bound is inconclusive, but the
+        # common small admixture cancels in the difference. Check actual states.
+        columns[:, 0] = 0
+        columns[0, 0], columns[1, 0] = math.sqrt(1-minority**2), minority
+        columns[:, 1] = math.sqrt(1-separation**2)*columns[:, 0]
+        columns[3, 1] += separation
+        results = from_columns(doc, columns)
+        with patch.object(measured, '_combination', wraps=measured._combination) as combine:
+            objective = measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY)
+        self.assertGreater(combine.call_count, 0)
+        original_frame = columns @ objective.coefficients
+        self.assertLess(np.linalg.norm(original_frame[1]), 1e-8)
+        vector = np.array([1., 1j], np.complex128)/math.sqrt(2)
+        state = original_frame @ vector
+        weights = np.linalg.svd(state.reshape(4, 4), compute_uv=False)**2
+        self.assertAlmostEqual(objective.direct(vector), float(weights @ weights), places=9)
+
     def test_connected_words_reuse_fixed_candidate_norms_and_ordered_actions(self):
         from tenpy.networks.mps import MPS
         doc = document('spinless_fermion', n=8)

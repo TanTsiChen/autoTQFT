@@ -518,7 +518,10 @@ Retained onsite moments support a separate finite correlation analysis.
 and either one pure state or a normalized measured projector. For selected
 site count n and M(k)=sum_i exp(i k.r_i) O_i, it reports <M†M>/n and
 (<M†M>-|<M>|²)/n separately. Physical positions, including intracell offsets,
-come from the original geometry. Reciprocal fractions specify k in the dual
+come from the original geometry. Subtract the first selected position in exact
+geometry arithmetic before conversion to float64; report this relative-position
+convention and its reference factor. A common origin shift must not change the
+finite Fourier result. Reciprocal fractions specify k in the dual
 of the reference vectors. All selected pairs and onsite squares are required;
 missing products remain unavailable, and a selected subset is not silently
 promoted to a whole-lattice sum. The compact `correlation_operators` selector
@@ -530,6 +533,13 @@ An ED union or MPS candidate span has no singular anchor source. These frame
 diagnostics do not constitute a combined error bound for a selected state.
 Completed older analyses retain their recorded single-source or frame-wide
 method attribution; fresh analysis records methods in `source_frames`.
+Reality checks scale first-moment roundoff linearly with each local operator
+norm and second-moment roundoff with the corresponding pair of norms. The
+Fourier allowance has quadratic units; it cannot qualify a first moment.
+Admission counts the requested momentum records, copied requests and JSON
+serialization as well as the moment matrices. A text-only historical
+measurement links to its existing history container with its original resource
+identity, without materializing a state or repeating a solve.
 
 An optional second-moment estimate uses S(Q) and the mean of S(Q±2*pi*b_i/L_i):
 xi_i = sqrt(S(Q)/S_neighbor-1)/(2 sin(pi/L_i) |b_i|), with dual vectors b_i
@@ -2009,6 +2019,13 @@ both normalized weights, the minority-sector amplitude, the retained state
 tolerance and the parity assessment. A minority amplitude at or below that
 tolerance is numerically resolved; this is not an exact superselection proof
 or a separate bound on entropy error. Ungraded spaces have no such restriction.
+Native MPS measurements use double-precision QR factors of the two prefix
+parity components to obtain their norms directly, expanding one site tensor
+at a time. They use the same minority-amplitude criterion as ED. Nearly
+parallel MPS candidates may amplify a minority component when orthonormalized
+for MES: an inconclusive amplitude bound triggers a check of the actual native
+combination before it enters the objective. The bound alone does not refuse
+a valid combination, and no parity projection changes the supplied state.
 
 A parity-mixed column retains its original mathematical Schmidt calculation
 under `schmidt_diagnostic`, with `status=diagnostic_only_parity_mixed`; its

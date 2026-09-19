@@ -410,6 +410,17 @@ class PurityFunctional(topo.PurityFunctional):
         try:
             self.gram = _gram(self.states)
             self.coefficients, self.gram_eigenvalues = _whitening(self.gram, tolerance)
+            # Nearly parallel candidates can amplify a small minority sector
+            # when normalized. A triangle bound avoids unnecessary native sums;
+            # when inconclusive, check the actual orthonormal column, not the
+            # bound alone. The existing superposition estimate covers this work.
+            minority_bounds = np.asarray([p['minority_amplitude'] for p in parities]) @ np.abs(self.coefficients)
+            for column in np.flatnonzero(minority_bounds > tolerance):
+                state = _combination(self.states, self.coefficients[:, column])
+                result = SimpleNamespace(model=model, state=state, diagnostics=results[0].diagnostics)
+                checked = parity(result, tolerance=tolerance)
+                if checked['status'] == 'mixed' or checked['value'] != parities[0]['value']:
+                    raise ReferenceUnavailable('MPS MES requires resolved common physical total parity after candidate orthonormalization.')
             for i, j in itertools.product(range(q), repeat=2):
                 env = MPSEnvironment(self.states[j], self.states[i])
                 left[j, i] = env.get_LP(self.cut, store=False).transpose(['vR*', 'vR']).to_ndarray()

@@ -36,9 +36,9 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Qualified source `157bfb4d` has **526 executable files /237,447 lines**:
-181 live-core /73,548, 344 claim-scoped /163,782 and one historical /117.
-Independent C6/C7 now consumes complete coordinates directly, without the
+Current source `0c1d11bd` has **526 executable files /237,564 lines**:
+181 live-core /73,591, 344 claim-scoped /163,856 and one historical /117.
+The qualified independent C6/C7 cut at `157bfb4d` consumes complete coordinates directly, without the
 physical/logical/validity envelope protocol. All 124 complete F/R decodings,
 two original refusals, nine full C7 returns and all 25 distinct native
 input/output cases agree; the additional wrong-F parent control is rejected
@@ -53,12 +53,18 @@ Both expanded checkouts and the sole watcher are closed; Git sources and
 3.5 MiB of complete comparisons, drivers and logs remain. Earlier pair-scope
 and supplied-parent cuts retain their full qualification in the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
-A P1-A synthetic control reproduces a separate feedback defect: an exact
-negative receipt for another subject is refused, but its exception prose is
-misclassified as the current candidate's mathematical counterexample. No
-actual category acceptance or historical-run misclassification is established.
-The next repair binds feedback to the original matching verifier result and
-retains negative execution evidence without another diagnostic verification.
+P1-A negative feedback is corrected at `0c1d11bd`: only a matching qualified
+exact verdict, reopened from this attempt's original evidence, can become a
+mathematical counterexample. Wrong bindings and missing/failed retention remain
+nonresults; human exception prose has no verdict authority. Feedback reads the
+original failure without recomputation. The complete scripted method loop
+preserves 10,075 scientific bytes, with verifier calls reduced from three to
+two. Whole times 0.84 /0.90 s show no speedup. All 104 affected worker/category
+controls and G0/G1 (**329.21 s**, zero swaps) pass. This repair adds **117
+executable lines**, including 74 test lines, not P1-R contraction. Its sole
+expanded source and watcher are removed; 696 KiB of comparisons/drivers/logs
+remain. No real historical-run misclassification or new model result is
+claimed. [Bound negative feedback qualification](docs/reports/method-development-loop-2026-09-17.md#9-bound-original-negative-feedback--2026-09-19).
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete

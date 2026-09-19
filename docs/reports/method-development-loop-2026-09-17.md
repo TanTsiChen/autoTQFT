@@ -308,3 +308,73 @@ family coverage, novelty, general correctness or efficiency claim follows
 from the retained identities; a counterexample refutes the method on one
 input only; unresolved, unsupported, contract-rejection, ingestion and
 resource outcomes are not mathematical statements.
+
+## 9. Bound original negative feedback — 2026-09-19
+
+The synthetic control retained with the independent-coordinate review exposes
+a scope error in feedback, not category acceptance. A structurally valid
+DISPROVED receipt for another subject is correctly refused by the finite-
+symmetry verifier wrapper, but the worker and method feedback parse its human
+error text as a mathematical counterexample to the current input. No actual
+historical research run is shown to have encountered this injected condition.
+
+Implementation `0c1d11bd` separates receipt integrity, role, scope, subject,
+proposition and route from a matching exact outcome. Only the latter can carry
+the original execution through the failure path. The existing closed-object
+writer preserves that execution before rejection; no new schema, duplicate
+verification, cache or current-code lock is added. The worker reports the
+typed outcome and receipt only after reopening this attempt's evidence and
+checking it against the rejected execution. Failed, missing or substituted
+negative evidence remains unresolved. DISPROVED, INPUT_INVALID and operational
+nonresults retain different meanings. Positive category/identity behavior and
+all mathematical implementations remain unchanged.
+
+Method feedback reads the original kernel's first failure, using the existing
+completion presentation-reference function and selected validation ordinal.
+It does not recompute the category. The diagnostic summary remains non-proof
+material and identifies the original verification root. The initial new read
+controls expose the old diagnostic's hand-built presentation ID: it happened
+to work for a new verifier call but did not name the completion's original
+subject. Reusing the public reference function fixes the binding; no comparison
+is relaxed. Historical experiments without the new negative evidence use
+their producing revision, without invented attachments or DB rewriting.
+
+All **104 worker, method, category-input and handoff tests pass in 15.68 s**,
+RSS **160,612,352 bytes**, zero swaps. Added controls distinguish valid bound
+negatives from wrong subject/profile/route, malformed role/scope/nonclaims,
+message-only errors and operational outcomes. Real complete negative evidence
+survives read-only feedback with verifier/subprocess entrypoints poisoned.
+A rank-two negative cannot refute the rank-three candidate; failed and no-op
+evidence writers cannot supply mathematical feedback. Original files remain
+unchanged, a true later pentagon failure revokes the method qualification, and
+the corrected method still qualifies on the complete positive output.
+
+A separate matched full loop uses actual confinement and a scripted proposer:
+positive category, qualification, later pentagon failure, revocation and
+feedback. Frozen `e531c8dd` and `0c1d11bd` preserve all **10,075 scientific
+comparison bytes**, including complete positive/negative inputs and kernels,
+positive identity output, dispositions and exact failure details. Verifier
+calls decrease **3 to 2**. Whole-process times are **0.84 /0.90 s**, peak RSS
+**95,862,784 /97,140,736 bytes**, zero swaps; feedback itself takes about
+**0.009835 /0.009178 s**. This pair does not establish a full-path speedup:
+retaining original negative evidence is an additional scientific obligation.
+It is not a model-usefulness experiment or an independent-verifier claim.
+
+Full **G0/G1 passes in 329.21 s**, RSS **2,733,408,256 bytes**, zero swaps,
+on the same frozen candidate. Its single expanded checkout was reused
+sequentially and is now removed after terminal/process/open-file checks,
+recovering approximately **109 MiB**. The worker and sole watcher are closed;
+both source revisions remain reachable in Git. The shared environment and
+completed DBs are unchanged. `WORK/theory-negative-feedback.65Cax7J8` retains
+**696 KiB** of complete comparisons, drivers, logs and a lightweight baseline
+for the next source-reference review. Disposable episode directories clean up
+on exit. The next baseline checks all 3,848 policy assignments in 0.32 s; it
+does not independently authenticate external sources or prove categories.
+
+Self-review: this correctness repair adds **117 executable lines**, including
+**74 test lines**, and no files. Census is **526 /237,564** (181 live /73,591;
+344 claim-scoped /163,856; one historical /117). It is not P1-R contraction or
+whole P1-A completion. Actual receiver `cd240642` is not modified or declared
+to have accepted this repair; its five existing public-category receiving
+scopes remain pending. Next review the complete source-native reference input
+consumer, preserving source semantics and all record/rank/N denominators.

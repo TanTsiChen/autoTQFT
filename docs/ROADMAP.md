@@ -120,7 +120,11 @@ The active sequence is:
    Its direct inputs retain complete coordinates, label-safe mapping, explicit
    dual/unit checks, strict-unit formulas, dense/multiplicity domains and
    independent mathematics. Do not reopen its retired envelope protocol.
-   Source-native reference consumers remain a separate later candidate. Few
+   **Next review the whole source-native reference intake.** Preserve the
+   complete three-source occurrence set, source-role distinctions, exact
+   mapping obligations, all rank/N action buckets and independent source
+   reconstruction while retiring only demonstrably superseded protocol.
+   Its declared policy and actual public query are not dead code. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
@@ -137,14 +141,13 @@ The active sequence is:
    summary failures, and the omission of non-completed runs from allocation,
    are corrected; do not repeat them as experiments or reopen qualified
    constructor and indicator-receiving questions.
-   **Next fix negative-result feedback before another contraction.** Only a
-   qualified verifier result bound to the current subject/profile may become
-   a mathematical counterexample. Wrong bindings, malformed evidence and
-   operational nonresults cannot obtain that authority from exception prose.
-   Retain the actual original negative execution and read its first failure,
-   rather than recomputing it for feedback. Qualify the complete positive,
-   negative, wrong-binding, failure and original-read consumers; no model
-   allocation is needed for this repair.
+   The original-negative feedback repair is qualified at `0c1d11bd` with full
+   loop comparison and G0/G1. Matching exact outcomes are retained and reopened;
+   exception prose, wrong bindings and failed evidence cannot authorize a
+   counterexample. Feedback reads the original kernel without another verifier
+   call. Positive/negative, wrong-input, retention-failure and immutable-read
+   controls close that defect, not general model usefulness or receiver
+   acceptance. Do not rerun this controlled question as a model experiment.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

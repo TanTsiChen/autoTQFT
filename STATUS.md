@@ -36,10 +36,11 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **531 executable files /243,003 lines**:
-174 live-core /69,852, 356 claim-scoped /173,034 and one historical /117.
-The matrix selected-partition cut removes **2,208 executable lines /zero
-files** from `4c798992`, plus its exclusive 379-line archive schema. The
+The current source has **531 executable files /243,042 lines**:
+174 live-core /69,860, 356 claim-scoped /173,065 and one historical /117.
+The matrix selected-partition cut at `68be7ba0` removes **2,208 executable
+lines /zero files** from `4c798992`, plus its exclusive 379-line archive schema.
+The subsequent runtime-family correction adds 39 lines including controls. The
 necessary graph mathematics and complete pair/source-parent checks remain;
 the obsolete category-v2 registry/archive protocol uses its qualified Git
 reader. Incoming numerical capabilities remain intact. Complete matrix and
@@ -385,6 +386,14 @@ implementation or a microscopic realization result.
 Eleven finite-family choices are registered, including bounded dihedral
 representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted
 S3 Drinfeld double, plus the two specified S4-ring tensor constructions.
+Model-facing family choices now match each actual program and verb: eleven
+for ordinary finite-family proposal, two for `symmetry`, one for `extension`,
+and five for finite `parameter_orbits`. The old shared advertisement exposed
+unsupported choices. The corrected actual worker passes all 32 controls and
+all nine registered theory program schemas; 58 category input/handoff controls also
+pass. This is an executable proposal-interface correction, not expanded
+science, measured model improvement or receiving-owner acceptance.
+[Qualification](docs/reports/bounded-structural-selection-2026-09-13.md#runtime-family-advertisement-and-accepted-domain--2026-09-19).
 Further exact representation constructions remain
 ordinary API capabilities, not automatically registered category proposers or
 physical interpretations:

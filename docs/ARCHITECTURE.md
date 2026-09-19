@@ -1104,6 +1104,11 @@ not a second constructor or solver. Its public worker and actual DSH-host
 scripted composition are qualified. General root-data/global-form sketches and
 arbitrary metaplectic inputs are not silently translated into this window.
 Scripted-host qualification does not demonstrate real-model usefulness.
+Shared finite-family verbs derive their advertised family enum from the
+selected program and actual verb capability. Thus `symmetry` advertises two
+families, `extension` one, and finite `parameter_orbits` five. The registry
+evaluates that parameter schema at advertisement time; it does not add
+constructors or relax the execution-side domain checks.
 
 The method-development verbs freeze a proposed method and use the existing
 `realization.lattice_research` confined execution backend. The

@@ -136,6 +136,37 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
 
+    def test_advertised_family_choices_match_each_program_and_verb(self):
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        orbit_families = {"pointed-quadratic-v4", "pointed-quadratic-z2-z4",
+                          "pointed-quadratic-z3-z3", "braided-ty-v4", "braided-ty-e3"}
+        expected = {"finite-symmetry": set(FINITE.FAMILIES),
+                    "symmetry": {"a1-wzw", "odd-metaplectic-so5"},
+                    "extension": {"pointed-quadratic-z2-z4"}}
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            programs = {p["name"]:p for p in worker.hello({})["programs"]}
+            for name, families in expected.items():
+                for verb in programs[name]["verbs"]:
+                    field = verb["parameters"].get("properties", {}).get("family")
+                    if field is None:
+                        continue
+                    allowed = families & orbit_families if verb["name"] == "parameter_orbits" else families
+                    self.assertEqual(set(field["enum"]), allowed, (name, verb["name"]))
+                    if verb["name"] in ("describe", "parameter_orbits"):
+                        for family in FINITE.FAMILIES:
+                            with self.subTest(program=name, verb=verb["name"], family=family):
+                                if family in allowed:
+                                    worker.dispatch(name+"."+verb["name"], {"family":family})
+                                else:
+                                    with self.assertRaises(WORKER.WorkerRefused) as failure:
+                                        worker.dispatch(name+"."+verb["name"], {"family":family})
+                                    self.assertEqual(failure.exception.cls, "unsupported")
+            # One caller cannot mutate a shared schema and poison another program.
+            programs["symmetry"]["verbs"][0]["parameters"]["properties"]["family"]["enum"].append("foreign")
+            again = worker.registry["symmetry"].advertise()["verbs"][0]
+            self.assertEqual(set(again["parameters"]["properties"]["family"]["enum"]), expected["symmetry"])
+
     def test_extension_program_proposes_exact_z2_z4_parameters(self):
         from autotqft.search import candidate as CANDIDATE, pointed_quadratic
         with tempfile.TemporaryDirectory() as root:

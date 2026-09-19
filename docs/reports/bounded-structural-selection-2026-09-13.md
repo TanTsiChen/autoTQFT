@@ -704,3 +704,47 @@ clean detached persistent source copy at the recorded commit. This metadata
 limitation is reported, not silently corrected in completed evidence, and
 does not change the exercised scientific bytes. Whole P1-R, broader profile
 coverage, category novelty, product activation and publication remain open.
+
+## Runtime family advertisement and accepted domain — 2026-09-19
+
+The supported-release audit finds a concrete proposal-interface mismatch,
+not a missing constructor. Shared finite-family verb schemas advertise all
+eleven families even for the two-family `symmetry` program and one-family
+`extension` program. The finite `parameter_orbits` verb also advertises six
+families it cannot serve. A new actual-worker regression fails on the old
+code at that mismatch. The runtime safely refused these calls, but the
+model-facing contract invited avoidable invalid choices.
+
+The existing registry now accepts a program-local parameter-schema function
+as well as a static schema. Shared finite-family verbs derive their family
+enum from the same program restriction used by execution; orbit availability
+uses the same predicate as the actual verb. Wire shape, manifests, constructor
+inputs, proposal labels and mathematical output domains are unchanged. There
+is no parallel program wrapper, new manifest schema or model allocation.
+
+All nine registered theory advertisements remain valid JSON schemas. All **32
+worker controls pass in 2.687 s** (2.879 s including registry/schema review),
+including real hello/free-exploration, accepted and refused families,
+parameter-orbit calls, all five A1/SO(5)2 proposal inputs and exact parameter
+bytes, plus per-call schema isolation. The **58 category input/handoff
+controls pass in 7.155 s**, exercising affected complete public inputs and
+failure boundaries. These are producer-side checks, not another session's
+accepting commit. No TypeScript rebuild or fresh inference run was performed;
+the unchanged host projection preserves `enum` directly by inspection.
+The unavailable local JavaScript workspace was not recreated for this
+Python-side contract correction.
+
+This P1-A repair adds **39 executable lines**, including its regression test.
+Current whole-repository census is **531 files /243,042 lines**: 174 live
+/69,860, 356 claim-scoped /173,065, one historical /117. The preceding
+`68be7ba0` partition-protocol cut removed 2,208 executable lines; these are
+separate scientific/usability and contraction results. No expanded science,
+measured LLM benefit, first-release completion or whole P1-R closure follows.
+Ordinary test inputs are temporary and cleaned by their existing contexts.
+
+Self-review next targets the remaining generic closure protocol's actual
+all-root scalar-batch consumer, with whole reconstruction and original-read
+qualification before retirement. The broader supported-profile/receiving
+audit remains open; the five pending interface deliveries still need their
+own receiving-owner evidence. Do not restart an exposed model question or
+an already closed R4 calculation to fill the queue.

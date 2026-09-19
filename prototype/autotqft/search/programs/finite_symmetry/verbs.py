@@ -70,11 +70,24 @@ def _candidate_root(worker):
     return root
 
 
-_FAMILY_INPUT = {"type": "string", "enum": list(FAMILIES),
-                 "description": "Select a constructor-backed finite parameter family; omission preserves the program's default."}
+def _supports_parameter_orbits(constructor):
+    return isinstance(constructor, QUADRATIC.PointedQuadraticConstructor) or constructor in (TY.V4, TY.E3)
 
 
-@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT}})
+def _parameter_schema(program, properties=None, *, required=(), orbits=False):
+    names = _PROGRAM_FAMILIES.get(program.manifest["name"], FAMILIES)
+    if orbits:
+        names = [name for name in names if _supports_parameter_orbits(FAMILIES[name])]
+    schema = {"type": "object", "properties": {"family": {
+        "type": "string", "enum": list(names),
+        "description": "Select a constructor-backed family supported by this program and verb."},
+        **(properties or {})}}
+    if required:
+        schema["required"] = list(required)
+    return schema
+
+
+@parameters(_parameter_schema)
 def describe(params, worker, program):
     """Describe a supported family and its exact parameter denominator, not a category census."""
     del worker
@@ -101,11 +114,10 @@ def describe(params, worker, program):
     return result
 
 
-@parameters({"type": "object", "properties": {
-    "family": _FAMILY_INPUT,
+@parameters(lambda program: _parameter_schema(program, {
     "start": {"type": "integer", "minimum": 1, "description": "First source ordinal, inclusive; default 1."},
     "limit": {"type": "integer", "minimum": 1, "maximum": 32, "description": "Maximum rows to return; default 16. This limits the view, never the mathematical domain."},
-}})
+}))
 def stratum(params, worker, program):
     """Return a bounded view of the unchanged full source stratum, not a complete stratum document or a category census."""
     del worker
@@ -127,8 +139,7 @@ def stratum(params, worker, program):
     }}
 
 
-@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT},
-             "required": ["family"]})
+@parameters(lambda program: _parameter_schema(program, required=("family",), orbits=True))
 def parameter_orbits(params, worker, program):
     """Read all exact parameter orbits for a supported pointed or TY family.
 
@@ -138,26 +149,20 @@ def parameter_orbits(params, worker, program):
     """
     del worker
     name, constructor = _family(params, program)
-    if (not isinstance(constructor, QUADRATIC.PointedQuadraticConstructor) and
-            constructor not in (TY.V4, TY.E3)):
+    if not _supports_parameter_orbits(constructor):
         _refuse("unsupported", "parameter orbits require a pointed-quadratic or braided-TY family")
     return {"authority": AUTHORITY, "family_key": name,
             "parameter_orbits": constructor.parameter_orbits()}
 
 
-@parameters({
-    "type": "object",
-    "properties": {
-        "family": _FAMILY_INPUT,
+@parameters(lambda program: _parameter_schema(program, {
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many proposal slots to fill."},
         "matrix_codes": {"type": "array", "items": {"type": "string"}, "description": "Matrix codes m00m01m10m11 chosen from the stratum; omit for deterministic enumeration in stratum order."},
         "parameter_codes": {"type": "array", "items": {"type": "string"}, "description": "Quadratic-form codes from the selected stratum."},
         "point_ordinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "One exact stratum ordinal per slot, including repeats. Do not combine selection fields."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Dihedral: {rotation_order: n}, integer 3 through 12, group order 2n; symmetric braided output, not modular. Untwisted S3 Drinfeld double: {}, one fixed non-pointed braided construction; no alternative group or cocycle. S4-ring: {construction: 'representation'} or {construction: 'three-fermion-equivariantization'}, changing the full tensor construction, not just R. A1/WZW: {level: k}, integer 1 through 4. Fixed SO(5)2: {}. These are public search windows, not physical symmetry actions. Existing exact constructors validate the domain."},
         "extension_group": {"type": "string", "description": "For the extension program only: Z2 x Z4."},
-    },
-    "required": ["slots"],
-})
+    }, required=("slots",)))
 def propose(params, worker, program):
     """Propose selected finite-family parameters through one common, method-labelled candidate writer."""
     family, constructor = _family(params, program)

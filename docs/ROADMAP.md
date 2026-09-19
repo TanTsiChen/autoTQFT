@@ -123,9 +123,15 @@ The active sequence is:
    finite graph mathematics, original C7 result/replay and complete cyclic
    source-parent premises from the retired category-v2 registry/archive protocol.
    Complete selected denominators, independent C7 and producing-revision reads
-   remain and complete qualification passes. Return to the supported P1-A runtime
-   boundary before selecting another whole obsolete experiment/protocol owner;
-   do not tune the just-contracted graph or build a replacement archive.
+   remain and complete qualification passes. The intervening P1-A runtime-family
+   mismatch is also corrected. Next review the remaining generic
+   `closed_artifact_closure` dependency: its only production consumer now stores
+   an all-root scalar batch, while the generic graph/registry protocol survives.
+   Determine the smallest existing-owner retention boundary that preserves
+   complete reconstruction, original reads, corruption/collision controls and
+   actual coverage consumers; qualify a complete workload before removing the
+   superseded protocol/tests. Do not redesign attempt/recovery mathematics,
+   tune the just-contracted graph or build another generic archive framework.
    Preserve exact parent receipts, every returned origin and coverage premises. Do not
    delete generic enumeration merely because original R4 is closed, or
    substitute more reference/cache tuning for material contraction.
@@ -151,12 +157,14 @@ The active sequence is:
    not a new model-usefulness result; receiving-owner acceptance remains
    distinct from sender-side actual lattice reads. The next P1-A unit audits
    advertised family/profile choices against actual worker routes and complete
-   output/receiving obligations. The current audit finds that `symmetry` and
-   `extension` advertise eleven family choices although they accept two and
-   one; finite `parameter_orbits` also advertises six unsupported families.
-   Correct the shared tool description at its existing owner, exercise actual
-   proposal/refusal and complete retained consumers, and retain the existing
-   scientific domains. No new model allocation is required to fix this mismatch.
+   output/receiving obligations. Its identified family mismatch is corrected:
+   `symmetry`, `extension` and finite `parameter_orbits` now advertise their
+   actual two/one/five-family domains through the existing shared worker.
+   Actual worker proposal/refusal and category-input/handoff controls pass,
+   without changing constructors, identity or complete retained evidence.
+   Broader supported-profile and actual receiving obligations remain; this
+   bounded correction does not close all P1-A. No new model allocation is
+   required to validate this interface fix.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
    establishes the sufficient normalized self-dual unitary domain and
    positive ribbon conventions. Full-chain has accepted the implementation

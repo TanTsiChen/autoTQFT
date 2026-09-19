@@ -135,14 +135,20 @@ The active sequence is:
    while the unused structural mirror retires. Do not repeat this closed
    comparison as a new profile experiment. Keep declared broader-profile
    obligations visible without making them a first scalar-release gate.
-   **Next review the whole generic scalar completion/witness/verification
-   path**, especially remaining experimental C4 strategies versus the current
-   exact producer and certificate replay. Separate necessary mathematical
-   alternatives and independence from superseded strategy plumbing. Select a
-   contraction or Python/native cutover only after full dependency and cost
-   review, and qualify the complete positive/empty/unresolved outputs, strata,
-   certificates and original reads. Do not restart the closed R4 join or
-   substitute isolated helper timings for full-path cost. Few
+   The named historical C4 strategy portfolio retires at `ff60b2e3`, with
+   complete positive/empty solving, witness replay, F/R, coverage/quotient and
+   ordinary-gate qualification. Direct, incremental and localized routes and
+   all original polynomial controls remain. Do not reopen the five old
+   selectors or claim that this small cut closes the generic owner.
+   **Next review the whole generic scalar witness responsibility**: bounded
+   discovery, exact lifting, independent replay and its complete consumers.
+   Separate necessary mathematical alternatives and independent proof
+   arithmetic from superseded operational protocols. Sparse and Laurent
+   representations serve distinct domains; their size is not duplication
+   evidence. Select a material contraction or Python/native cutover only after
+   full dependency and cost review, preserving positive/empty/unresolved
+   outputs, all equations, strata, certificates and original reads. Do not
+   restart the closed R4 join or substitute helper timings for full-path cost. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
@@ -170,6 +176,13 @@ The active sequence is:
    at `1072871c`. The complete scripted episode, proof immutability, attribution,
    failed-attempt/cost controls and ordinary gate qualify the correction. Keep
    reporting operational: it does not replay or mint scientific verdicts.
+   Selected manifest discovery at `74f51c34` now removes the parent-depth
+   omission and overlapping/aliased-root double count for both report and
+   allocation. Next review complete launch-to-accounting intake using the
+   existing prelaunch `launch.json` and terminal manifest boundaries. Runs
+   without a terminal manifest and unavailable provider/research costs remain
+   explicit gaps; missing evidence must not manufacture a favorable comparison.
+   Do not add a supervisor, source lock or another run-record framework.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

@@ -6338,3 +6338,86 @@ prose. The real scripted worker loop exposes four disagreements with its
 correct typed classifier. Its repair must preserve complete scientific output,
 original positive/negative evidence, attempts and cost. Actual receiving owner
 `cd240642` remains unchanged and five public receiving scopes remain pending.
+
+## Retire the historical C4 strategy portfolio — 2026-09-19
+
+Implementation `ff60b2e3`, compared with `bdb752cd`, retires five named
+experimental selectors: coverage-first and term-coverage ordering, batch-eight
+`std`, and batch-eight/batch-four `mstd`. Static/dynamic entrypoint, manifest,
+registry and historical-result review finds their maintained selection only
+in `Solve`, its controls and the boundary registry. Historical long probes do
+not establish a useful complete endpoint for these named variants; this does
+not prove those algorithms universally inferior. Their actual implementation
+remains recoverable from `bdb752cd` for the old experiments.
+
+The current producer keeps direct `std`/`slimgb`, term-count incremental
+`std`, full-M1 localized incremental `std`, and subset-unit discovery with
+full-`std` fallback. The incremental implementation still checks every pending
+original generator and eventually includes every nonzero remainder. Direct
+certificate discovery, all zero strata, original coefficient fields and parent
+premises remain. `Witness`, `Presolve`, `Toric`, `Verify`, `SparsePolys`, exact
+field mathematics and independent C6/C7 are unchanged. Retired selectors are
+refused, not silently mapped to another strategy. There is no Python port or
+parallel implementation: symbolic ideals and exact native mathematics remain
+in their justified native owner; Python keeps the existing control boundary.
+
+All original polynomial inputs from the retired controls remain tested through
+the current incremental implementation, including batch sizes 16/8/4, exact
+ideal inclusions in both directions, finite partitions, late constants and
+indispensable late generators. The old `mstd`-specific carrier-shape assertions
+retire with that protocol. Five retired-selector refusal controls are added.
+An initial focused comparison checks 32 complete ideal/batch combinations.
+The full native C4 suite subsequently passes on both revisions, preserving
+normalization, wrong-trace/cofactor/stratum, failed-observation and real-timeout
+controls and the original R6_013/R7_038 positive counterexamples.
+
+A separate complete production comparison solves Fibonacci N-to-F through both
+direct and localized routes. Each produces two complete exact N/F inputs,
+positive exact verification, a completeness certificate and successful
+independent witness replay. Both routes also produce a global R4_010 emptiness
+certificate, including its slice and strata evidence. Eight complete ideals
+run through all five retained basis routes; reduced bases, dimensions and
+all-original-generator reductions agree, including positive-dimensional and
+late-generator cases. The full canonical comparison is byte-identical:
+**33,871 bytes**. Actual one-shot/persistent F/R consumers and complete
+fusion/braided coverage and quotient controls also pass before and after.
+
+| Complete stage | Before seconds | After seconds | Before peak RSS bytes | After peak RSS bytes |
+|---|---:|---:|---:|---:|
+| Native C4 suite | 70.17 | 71.82 | 1,855,111,168 | 1,857,896,448 |
+| Solving and proof comparison | 35.67 | 36.21 | 1,957,609,472 | 1,891,876,864 |
+| F/R consumer | 115.89 | 115.64 | 2,196,389,888 | 2,178,859,008 |
+| Coverage and quotient | 50.32 | 50.48 | 1,372,258,304 | 1,383,612,416 |
+
+Every stage has zero swaps; summed elapsed time is **272.05 /274.15 s**.
+These measurements establish no speedup or arbitrary-ring performance result.
+The first baseline's C4 assertions passed, but a disposable post-test exporter
+looked up a variable local to the test's `try` scope and failed. After that
+worker terminated, the driver was corrected to invoke the complete production
+solver independently, and the entire baseline reran successfully. Its failure
+log and timing remain; no live source or scientific assertion was patched.
+
+The implementation removes **122 executable lines /zero files**: 109 production
+and 13 test lines, plus obsolete non-executable registry entries. Combined with
+the separately qualified manifest-intake repair at `74f51c34`, the full ordinary
+**G0/G1 gate passes in 315.16 s**, RSS **2,732,883,968 bytes**, zero swaps. The
+test-inclusive census is **520 /234,720** (181 live /73,579; 338 claim-scoped
+/161,024; one historical /117). Both units together remove only **77 lines**;
+this is not material completion of the **300 /120,000** whole-repository goal.
+
+After terminal, clean-tree and process/open-file checks, the reused **113 MiB**
+expanded source and four empty staging directories are removed. Compute and
+its single passive watcher are closed. Actual Git revisions, shared environment
+and original DBs remain available and unchanged. Necessary drivers, complete
+comparisons, metrics and success/failure logs occupy approximately **1.0 MiB**
+at `WORK/theory-c4-strategies.E7PSifO5`; no receiver depends on removed paths.
+
+Self-review: this closes the named strategy-retirement question, not the entire
+generic completion/witness owner. The next review must cover a complete
+scientific responsibility, its real consumers and full cost rather than keep
+cutting small strategy helpers. Bounded witness discovery, exact lifting and
+independent replay have different duties; core sparse/Laurent representations
+and replay mathematics cannot be deleted or merged by size alone. Continue the
+P1-A complete-launch/accounting review without a new model or R4 run. Actual
+receiving owner `cd240642` and five pending public deliveries are unchanged;
+producer qualification still does not constitute receiving acceptance.

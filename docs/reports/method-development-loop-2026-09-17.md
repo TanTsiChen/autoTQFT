@@ -443,3 +443,50 @@ and justified language boundaries, preserving all equations, strata and
 certificate premises. This does not restart closed R4 or model experiments.
 Receiving owner `cd240642` and the five pending public deliveries are unchanged;
 method qualification, actual receiving and publication remain separate.
+
+## 11. Complete selected manifest intake — 2026-09-19
+
+Implementation `74f51c34` corrects the shared run discovery used by yield
+reporting and allocation. The old parent-depth limit silently omitted deeper
+selected runs; overlapping/repeated roots and symbolic aliases could count one
+physical run more than once. A controlled two-run comparison reproduces five
+failing cases before the repair. This is a demonstrated selection/accounting
+defect, not a claim that a historical model experiment was misreported.
+
+The existing finder now traverses the selected tree without a depth cutoff,
+resolves manifest paths, and returns their sorted set. A manifest still marks
+a run boundary: its artifact subdirectories are not additional runs. An
+explicit nested run root may select that run separately. Distinct copied
+directories are not deduplicated by content or record identity. No manifest,
+ledger, verifier, worker, constructor, scientific output or original evidence
+is rewritten; no identity/hash lock or new launch framework is introduced.
+
+The regression compares complete reports, allocation metrics/decisions and
+skipped records for parent-only, overlapping, repeated, aliased and reordered
+roots. One run is five directories below the selected parent. The deterministic
+arm has four occurrences of one identity; the model arm has four different
+identities, so omission or duplication can change the allocation. Boundary
+pruning and explicit nested selection have their own control. Every original
+JSON byte remains unchanged. An intermediate implementation found all runs
+but changed report record order; canonical path ordering fixes that mismatch
+without excluding output fields from comparison.
+
+All **67** affected report/allocation/actual-worker/method tests pass in
+**9.108 s** (9.41 s whole process), RSS **138,985,472 bytes**, zero swaps.
+These include actual confined method execution, not a new model experiment or
+a TypeScript-host E2E. Combined with the C4 contraction, frozen `74f51c34`
+passes full **G0/G1 in 315.16 s**, RSS **2,732,883,968 bytes**, zero swaps.
+This repair adds **45 executable lines /zero files**, including 42 test lines.
+The combined census and completed source/staging cleanup are recorded in the
+[C4 qualification](theory-execution-owner-contraction-2026-09-15.md#retire-the-historical-c4-strategy-portfolio--2026-09-19).
+The retained `WORK/theory-c4-strategies.E7PSifO5` includes the initial failing
+controls and focused-test metrics; it has no outstanding temporary dependency.
+
+Scope remains manifest-based. A launch interrupted before its terminal
+manifest, a malformed/unreadable record, distinct copied run directories and
+whole provider/research cost are not resolved by deeper traversal. The existing
+host writes `launch.json` before the accounted task and its run manifest last;
+the next intake review should use those actual boundaries and keep missing
+accounting explicit, not invent zero cost or start a new supervisor. No new
+scientific verdict, model advantage, family coverage or receiver acceptance
+follows from this repair.

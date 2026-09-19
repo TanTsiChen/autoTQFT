@@ -36,31 +36,32 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source has **520 executable files /234,797 lines**:
-181 live-core /73,576, 338 claim-scoped /161,104 and one historical /117.
-The complete scalar refinement boundary at `a463f278` keeps Smith-complete child
-sets, Drinfeld lineage, stabilizer quotients and canonical child identities in
-the existing native owner. Its unused Python structural mirror and exclusive
-test/schema retire; the writer no longer repeats its own complete construction.
-Fresh reads still replay the full mathematics. Six complete write/read cases
-preserve all **866,498 bytes**, including changed gauge/labels, reversal, Vec
-and a strict V4 stabilizer inclusion. All 21 original semantic negatives, file
-form controls and **1,334 native assertions** pass. Whole **32.12 /33.38 s**
-shows no speedup; G0/G1 passes in **312.19 s**, zero swaps. Net two executable
-files /1,068 lines retire. Temporary comparison copies are removed; the sole
-frozen source was reused by the method-report qualification and is now removed.
-[Complete refinement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-refinement-boundary--2026-09-19).
-P1-A method-yield attribution is corrected at `1072871c`: report, feedback,
-qualification and reuse share the worker's typed outcome classifier. Human
-wording and missing proof references cannot supply a counterexample. The actual
-scripted method episode preserves all **10,075 scientific bytes** and 45 proof
-files; six reporting controls agree, without new verification or subprocesses.
-All **65** affected tests and G0/G1 (**311.72 s**, zero swaps) pass. This adds
-**11 executable lines** overall (15 fewer production, 26 more test), no files;
-it is a correctness repair, not whole P1-R contraction or a model result.
-Both work units' compute/watchers and the reused **109 MiB** checkout are closed;
-necessary comparisons, drivers and logs remain small and source is Git-reachable.
-[Method-report qualification](docs/reports/method-development-loop-2026-09-17.md#10-one-typed-outcome-rule-for-method-reporting--2026-09-19).
+Current source has **520 executable files /234,720 lines**:
+181 live-core /73,579, 338 claim-scoped /161,024 and one historical /117.
+The C4 strategy cut at `ff60b2e3` removes five old experimental selectors and
+**122 executable lines**, while retaining all complete direct/incremental/
+localized routes, original polynomial controls, exact certificates and
+independent replay. Full positive/empty solving, F/R, coverage and quotient
+comparisons pass; all **33,871 scientific comparison bytes** agree. Complete
+**272.05 /274.15 s** establishes no speedup.
+[C4 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-historical-c4-strategy-portfolio--2026-09-19).
+P1-A selected manifest intake at `74f51c34` now finds deeper runs and counts
+overlapping/repeated/aliased roots once, consistently for report and allocation.
+All **67** affected controls pass; no original accounting is rewritten. This
+adds **45 executable lines** and does not yet account for launches without a
+terminal manifest or whole provider/research cost.
+[Intake qualification](docs/reports/method-development-loop-2026-09-17.md#11-complete-selected-manifest-intake--2026-09-19).
+Combined source `74f51c34` passes **G0/G1 in 315.16 s**, zero swaps. Both units
+together remove **77 executable lines /zero files**, not whole P1-R completion.
+The sole worker/watcher, **113 MiB** expanded source and empty staging are
+closed; approximately **1.0 MiB** of necessary comparison/driver/log evidence
+remains, with source in Git and no receiver dependency on removed paths.
+Earlier complete scalar-refinement contraction and typed method-outcome
+reporting remain qualified; their full mathematics, refusal controls, original
+reads and costs are recorded in the
+[refinement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-refinement-boundary--2026-09-19)
+and [method-report](docs/reports/method-development-loop-2026-09-17.md#10-one-typed-outcome-rule-for-method-reporting--2026-09-19)
+qualifications. Their closed experiments are not work to restart.
 The prior fixed pre-genesis catalog retirement at `85fb0497` remains qualified.
 Its original 5,542-record snapshot and counterexample witnesses remain unchanged
 and replay on `d7de406f`; the old assertions are not a current positive DB.

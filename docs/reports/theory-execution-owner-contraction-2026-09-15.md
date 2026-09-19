@@ -6275,3 +6275,66 @@ boundary controls are real scientific obligations, not dead code inferred from
 a small caller count. Review and compare the whole responsibility before any
 contraction or language migration; keep broader-profile work distinct from the
 first scalar release and continue the P1-A advertised/actual-consumer review.
+
+## One complete scalar refinement boundary — 2026-09-19
+
+Implementation `a463f278`, compared with `82494170`, removes the unused Python
+structural reader/test and its exclusive schema. Static imports, dynamic
+entrypoints, schema references and public consumers were reviewed. That reader
+never supplied independent category mathematics; the existing native
+`RefinementArtifacts` producer, replayer and file entry remain. Original full
+parent validity, Smith completeness/counts, the Drinfeld-induced set, exact
+parent stabilizers, all-minimizer child identities and complete lineage/action
+graphs remain unchanged. This is not removal of a scientific refinement ability
+merely because runtime category proposals do not request it.
+
+Native loading now enforces the original canonical file form, then freshly
+reconstructs and compares the entire artifact. Strict parent SpecIO validation
+still rejects unknown fields, malformed exact values and incomplete N/F/R.
+The writer constructs once instead of calling the same constructor again in
+its own replay. A subsequent write-and-read therefore builds twice rather than
+three times, as established by direct call-graph review, not an instrumented
+runtime count. No cache, weakened equation set or new authority is introduced.
+All mathematical dependencies and original fixtures are unchanged.
+
+The full existing suite passes **1,334 assertions**, including 25 new controls
+migrated from the structural boundary. All **21** original semantic negative
+inputs, captured before deletion, are rejected by complete native replay.
+Duplicate keys and noncanonical file bytes are also refused. The original Z3
+fixture reopens without modification. Six complete writer/read comparisons
+cover original, nonunit-gauged, relabelled/reordered and reversed Z3, Vec and V4
+with strict fusion/braided stabilizer inclusion. Every output byte agrees:
+**866,498 bytes**. The V4 stabilizers have sizes **6 /2**, with **2 pivotal /3
+balanced orbits**; this distinction is not collapsed by the refactor. Empty
+refinement and rank-one cases remain in the full native suite.
+
+Matched complete controls take **32.12 /33.38 s**, peak RSS
+**1,734,574,080 /1,708,326,912 bytes**, zero swaps: no whole-path speedup is
+established. The six write/read-only intervals sum to **1.767 /1.528 s**, but
+one reverse-Z3 interval becomes slower; these short timings are not a general
+performance result. The first baseline run passed its scientific comparisons
+but failed to serialize floating timing metadata through the exact JSON
+encoder. The disposable driver encoded those measurements as strings and the
+entire baseline reran successfully; no production condition was weakened.
+Focused changed-source tests pass in **30.59 s**. Frozen `a463f278` then passes
+the full **G0/G1 gate in 312.19 s**, RSS **2,748,153,856 bytes**, zero swaps.
+
+The cut removes **two executable files /1,068 lines**, plus a **578-line
+schema**. Census: **520 /234,786** (181 live /73,591; 338 claim-scoped /161,078;
+one historical /117), still far from the **300 /120,000** goal. Producing Git
+source `82494170` remains available for the retired structural-only reader;
+no historical record is rewritten. Completed comparison/mutation buffers
+(about **4.8 MiB**) and empty staging are removed after terminal/open-file
+checks; drivers, original control index, full logs and metrics remain in
+`WORK/theory-refinement-consumer.t4l84dXm`. The compute session and its sole
+watcher are closed. The clean **109 MiB** frozen source is explicitly reused
+for the immediately following `WORK/theory-method-yield.8O0XeJAA` qualification;
+that theory-owned unit is its only remaining dependency and owns its cleanup.
+Original DBs, committed evidence and the shared environment remain unchanged.
+
+Self-review selects a real P1-A downstream gap, not another refinement/model
+pilot: method-yield reporting still infers counterexamples from exception
+prose. The real scripted worker loop exposes four disagreements with its
+correct typed classifier. Its repair must preserve complete scientific output,
+original positive/negative evidence, attempts and cost. Actual receiving owner
+`cd240642` remains unchanged and five public receiving scopes remain pending.

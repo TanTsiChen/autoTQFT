@@ -130,14 +130,13 @@ The active sequence is:
    independent replay on recoverable `d7de406f`, and full current retained-result
    comparison. Original data and positive counterexample witnesses remain;
    its old assertion count is neither a current positive DB nor novelty proof.
-   **Next review the complete scalar refinement producer, identity and recorded
-   result boundary.** Separate its complete Smith/Drinfeld/stabilizer mathematics
-   and canonical child identities from historical bundle plumbing. Qualify full
-   child sets, original reads, negative controls and whole cost before any cut;
-   do not discard active mathematical ability merely because runtime category
-   proposals do not yet request refinements. Keep declared broader-profile
+   The whole scalar refinement boundary is now qualified at `a463f278`: its
+   complete native mathematics, original reads and child identities remain,
+   while the unused structural mirror retires. Do not repeat this closed
+   comparison as a new profile experiment. Keep declared broader-profile
    obligations visible without making them a first scalar-release gate.
-   Coordinate this with the P1-A supported-release review below. Few
+   Return first to the P1-A attribution defect below, then select the next
+   whole scientific consumer by actual dependency and maintenance cost. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
@@ -161,6 +160,12 @@ The active sequence is:
    call. Positive/negative, wrong-input, retention-failure and immutable-read
    controls close that defect, not general model usefulness or receiver
    acceptance. Do not rerun this controlled question as a model experiment.
+   **Next close its downstream method-report inconsistency.** The actual
+   worker's scripted positive/qualification/negative/revocation episode exposes
+   four cases where the report still treats human prose as the verdict. Reuse
+   the worker's typed classification, preserve every attempt and cost, and
+   compare the complete episode and original evidence without recomputation.
+   This is a scientific-accounting correction, not another model allocation.
    Select a genuinely new supported scientific question before another model
    allocation. State permitted inputs, a strong deterministic floor and the
    complete output/failure/duplicate/cost denominator. Neutral and unfavorable

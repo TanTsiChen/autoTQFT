@@ -36,25 +36,29 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source has **522 executable files /235,854 lines**:
-181 live-core /73,591, 340 claim-scoped /162,146 and one historical /117.
-The fixed pre-genesis own-reference catalog protocol retires at `85fb0497`:
-four executable files /1,561 lines and two exclusive schemas. Its original
-5,542-record snapshot and scientific witnesses remain unchanged. Qualified Git
-source `d7de406f` reconstructs all **41,486,914 original bytes** and independently
-replays every record; current main need not preserve that closed experiment's
-producer/release protocol. The 5,524 category assertions are not a current
-positive category DB; twelve nonterminal assertions and six positive witnesses
-against historical negative assertions retain their distinct meanings.
-Current retained-result consumers reopen six complete categories and preserve
-all **322,584 comparison bytes**, including full specifications, proof/identity
-scope and optional representation data. All 78 original files remain unchanged.
-No constructor, subprocess or retired catalog module is used. Full current-read
-times **7.67 /7.57 s**, zero swaps, do not establish a speedup. All 92 affected
-worker/category-input/handoff tests and full G0/G1 (**313.55 s**, zero swaps)
-pass. The sole expanded source and watcher are closed; original data, Git source
-and the small qualification record remain. This is theory-side qualification,
-not acceptance of the five pending deliveries by their receiving owner.
+Current source has **520 executable files /234,786 lines**:
+181 live-core /73,591, 338 claim-scoped /161,078 and one historical /117.
+The complete scalar refinement boundary at `a463f278` keeps Smith-complete child
+sets, Drinfeld lineage, stabilizer quotients and canonical child identities in
+the existing native owner. Its unused Python structural mirror and exclusive
+test/schema retire; the writer no longer repeats its own complete construction.
+Fresh reads still replay the full mathematics. Six complete write/read cases
+preserve all **866,498 bytes**, including changed gauge/labels, reversal, Vec
+and a strict V4 stabilizer inclusion. All 21 original semantic negatives, file
+form controls and **1,334 native assertions** pass. Whole **32.12 /33.38 s**
+shows no speedup; G0/G1 passes in **312.19 s**, zero swaps. Net two executable
+files /1,068 lines retire. Temporary comparison copies are removed; the sole
+frozen source is reused by the immediately following method-report qualification.
+[Complete refinement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-complete-scalar-refinement-boundary--2026-09-19).
+The next P1-A defect is reproduced in the actual worker's controlled method
+episode: its yield report still parses rejection prose, disagreeing with the
+worker's bound typed outcome. Four attribution controls fail, including changed
+human wording and missing evidence references. This is not evidence of a real
+historical model-run misclassification; qualification and repair follow next.
+The prior fixed pre-genesis catalog retirement at `85fb0497` remains qualified.
+Its original 5,542-record snapshot and counterexample witnesses remain unchanged
+and replay on `d7de406f`; the old assertions are not a current positive DB.
+Current complete retained-result reads and ordinary gates pass as recorded in the
 [Catalog retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-the-fixed-pre-genesis-reference-catalog--2026-09-19).
 The preceding complete source-reference intake at `129eed4e` preserves all
 41,284,874 comparison bytes across three source reconstructions, independent

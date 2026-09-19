@@ -6132,3 +6132,70 @@ updates; the five theory receiving records remain pending. Next address the
 reproduced P1-A wrong-subject-negative feedback classification and original
 negative evidence, then review a whole source-native reference consumer.
 No new model allocation, closed-R4 restart or whole-goal completion follows.
+
+## Complete source-reference intake — 2026-09-19
+
+Implementation `129eed4e` contracts both public consumers of the complete
+source universes, not an isolated helper. The fixed repository declaration
+retains every source-native role and expected comparison capability. Its
+unconsumed second policy-submission API, self-comparison and exclusive candidate
+schema are retired; the original declaration bytes and data identity remain.
+Historical candidate-protocol experiments use `36c1ec79`. FC-positive based
+rings cannot be inferred from generic record kinds or available N, and Kac's
+unresolved role is not promoted by its data depth.
+
+The shared source boundary now returns the checked document and decoded
+artifacts by mapping ID. Reference preparation and rank-window queries consume
+those operation-local values, not a second file read, new cache, persisted
+evidence or weaker validation. Every new operation still checks actual inputs.
+All existing envelope validation predicates are identical. Nine primary,
+independent and own-reference adapters (180 definitions) change only tuple
+unpacking; 14 shared artifact/invariant definitions and nine role/rank rules
+have identical ASTs. Source declarations, all native code and backends are
+byte-identical. Independent parsers remain independent.
+
+Frozen `36c1ec79` and `129eed4e` use the same environment and original captures.
+All **41,284,874 comparison bytes** agree: complete generated universes and
+mapping documents, all three independent returns, all **3,848** reference
+occurrences with requested-rank buckets 1–9, and full rank windows 1 and 9.
+Reversed-source input agrees. Missing/duplicate/foreign sources, coherently
+reminted membership/definition changes, ambiguous or missing capabilities,
+corrupt bound bytes and annex admission remain rejected; absent and unresolved
+fields remain in the denominator. Queries run with subprocess creation denied.
+This is source accounting/reconstruction, not complete-category equivalence,
+external truth, three-database reproduction or a novelty verdict.
+
+Complete comparison costs **80.64 /81.48 s**, RSS **508,854,272 /526,286,848
+bytes**, zero swaps: **no measured whole-path speedup**. Each successful full
+query reads **7,652 /3,826** mapping files; the full integration including
+negative inputs makes **69,182 /50,052** artifact reads. The first baseline
+driver rejected its own integer rank keys while serializing comparison output;
+only that comparison representation was corrected before the complete rerun.
+Production and scientific assertions were unchanged.
+
+Six final source suites pass (policy 0.28 s, shared universe 0.27 s, own-reference
+0.24 s, AnyonWiki 0.44 s, GHY 0.24 s, Kac 0.21 s). A subsequent test-only cleanup
+uses scoped directories for four rejected AnyonWiki constructions, preserving
+their assertions and passing in **0.64 s**. Full **G0/G1 passes in 322.07 s**,
+RSS **2,784,968,704 bytes**, zero swaps, on the same frozen implementation.
+The final four-line test cleanup is not a production/kernel change.
+
+The affected original own-reference release also opens in **7.80 s**, RSS
+**231,981,056 bytes**, zero swaps: **5,542 records /5,569 items**, all **5,543
+files /41,486,914 bytes** retain their original tree identity. This protects
+historical reads; its source assertions are not promoted to verified current
+categories. The actual tmux computation and sole watcher are closed. After
+terminal and open-file checks, the clean **109 MiB** expanded source, **39 MiB**
+duplicate comparison buffer and **16 KiB** staging are removed. Actual source
+remains reachable in Git; original captures/DBs and the shared environment are
+unchanged. `WORK/theory-reference-intake.xDeTsTMm` retains **432 KiB** of
+comparison/validation drivers, full logs and metrics. There are no outstanding
+receiver dependencies on this unit's removed temporary paths.
+
+Net **149 executable lines /zero files** plus one **504-line schema** retire;
+the census is **526 /237,415**, far above **300 /120,000**. This is not whole
+P1-R closure, mathematical acceleration or a reason for another model/R4 run.
+Actual receiver `cd240642` remains untouched and five public receiving scopes
+remain pending. Next alternate a P1-A supported-release/actual-consumer review
+with the whole pre-genesis own-reference catalog audit. That historical
+catalog's assertion count cannot substitute for a verified current category DB.

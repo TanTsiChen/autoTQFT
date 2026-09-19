@@ -215,8 +215,9 @@ def main():
         changed_registry = copy.deepcopy(registry)
         changed_registry["sources"]["anyonwiki"][
             "public_membership_snapshot"]["sha256"] = "f" * 64
-        _must_fail(lambda: ANYONWIKI.generate(
-            root, tempfile.mkdtemp(), changed_registry))
+        with tempfile.TemporaryDirectory() as rejected:
+            _must_fail(lambda: ANYONWIKI.generate(
+                root, rejected, changed_registry))
 
     # An expanded NumericCategories duplicate is a source-integrity residual,
     # not a fusion coefficient of multiplicity two.  Exercise both complete
@@ -228,8 +229,9 @@ def main():
             "FR_1_1_0_1_structconst.txt")
         _write(struct_path, duplicate_support)
         duplicate_registry = _registry(root)
-        _must_fail_integrity(lambda: ANYONWIKI.generate(
-            root, tempfile.mkdtemp(), duplicate_registry))
+        with tempfile.TemporaryDirectory() as rejected:
+            _must_fail_integrity(lambda: ANYONWIKI.generate(
+                root, rejected, duplicate_registry))
         _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
 
     # The separately preserved aggregate occurrence channel has the same
@@ -238,8 +240,9 @@ def main():
         _fixture(root)
         _replace_aggregate_struct_with_duplicate(root)
         duplicate_registry = _registry(root)
-        _must_fail_integrity(lambda: ANYONWIKI.generate(
-            root, tempfile.mkdtemp(), duplicate_registry))
+        with tempfile.TemporaryDirectory() as rejected:
+            _must_fail_integrity(lambda: ANYONWIKI.generate(
+                root, rejected, duplicate_registry))
         _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
 
     # A complete record-page tree is not a bag of optional rendering files:
@@ -249,8 +252,9 @@ def main():
         _write(os.path.join(
             root, "pages", "FRPages", "FR_2_1_0_1.md"), b"# orphan\n")
         orphan_registry = _registry(root)
-        _must_fail(lambda: ANYONWIKI.generate(
-            root, tempfile.mkdtemp(), orphan_registry))
+        with tempfile.TemporaryDirectory() as rejected:
+            _must_fail(lambda: ANYONWIKI.generate(
+                root, rejected, orphan_registry))
         _must_fail(lambda: INDEPENDENT._expected_records(root))
 
     print(

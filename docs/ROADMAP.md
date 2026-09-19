@@ -120,11 +120,18 @@ The active sequence is:
    Its direct inputs retain complete coordinates, label-safe mapping, explicit
    dual/unit checks, strict-unit formulas, dense/multiplicity domains and
    independent mathematics. Do not reopen its retired envelope protocol.
-   **Next review the whole source-native reference intake.** Preserve the
-   complete three-source occurrence set, source-role distinctions, exact
-   mapping obligations, all rank/N action buckets and independent source
-   reconstruction while retiring only demonstrably superseded protocol.
-   Its declared policy and actual public query are not dead code. Few
+   The whole source-native reference intake at `129eed4e` preserves all
+   3,848 occurrences, native roles, expected capabilities, rank/N action
+   buckets and independent source reconstruction. Its public query and fixed
+   declaration remain; only the second candidate-policy API/schema and
+   duplicate artifact reads retire. Do not reopen this completed question as
+   another helper optimization. **Next audit the entire pre-genesis own-reference
+   catalog against the current complete-category runtime and retained identity
+   consumers.** Its closed fixed snapshot is neither a current positive DB nor
+   a proof of novelty. Review public/data-bound consumers and qualify original
+   reads before retiring an unused producer/replay/release cluster; preserve
+   actual scientific obligations, original data and recoverable producing source.
+   Coordinate this with the P1-A supported-release review below. Few
    callers alone do not make a public scientific entry or independent kernel
    dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete

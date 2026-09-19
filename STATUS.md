@@ -36,8 +36,8 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **529 executable files /241,127 lines**:
-174 live-core /69,859, 354 claim-scoped /171,151 and one historical /117.
+The current source has **529 executable files /241,152 lines**:
+174 live-core /69,861, 354 claim-scoped /171,174 and one historical /117.
 The scalar archive cut removes **two executable files /1,915 lines** and
 four exclusive schemas. The existing batch owner retains original bytes
 root-last without a generic graph/registry/result protocol. Complete
@@ -47,6 +47,8 @@ Frozen source `6b1500e8` passes full low-rank output equality, native F/R,
 coverage/quotient, causal attempts and G0/G1 (**318.00 s**, zero swaps).
 The earlier selected-partition cut and runtime-family repair remain qualified;
 their complete mathematics and incoming numerical capabilities remain intact.
+The subsequent missing-candidate-ID accounting fix adds 25 lines, including
+its actual-worker regression; 33 worker and 58 category-consumer tests pass.
 The prior process-observation blocker is no longer reproduced.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
@@ -231,13 +233,13 @@ Current responsibilities, rather than the chronology of individual cuts:
   and profile-guessing identity facades are retired; full refinement and
   historical mathematics remain.
 - Completed readers use their recorded bytes, not today's source or
-  constructor. Each fresh archive read checks the whole manifest and physical
-  payloads before interpreting every profile and edge. Publication does not
+  constructor. Each fresh scalar archive read reconstructs its original
+  completion bundle and all referenced physical payloads. Publication does not
   repair corrupted completed data. In-operation parent/kernel reuse requires
   exact inputs and keeps every child, support stratum and coordinate check;
   it is not cross-call proof caching or partial-solver resume.
-  Intent, batch and terminal roots also bind their internal document IDs;
-  generic graph validity alone does not establish that semantic identity.
+  Original request, batch and parent references retain their exact semantic
+  joins without separate intent/terminal graphs or a generic closure registry.
 - Exact JSON, scalar return and F/joint-character owners remove duplicated
   parsing/assembly/algebra without merging scientific propositions.
   Complete built-in exact JSON trees now use one standard-library encoding
@@ -396,11 +398,18 @@ S3 Drinfeld double, plus the two specified S4-ring tensor constructions.
 Model-facing family choices now match each actual program and verb: eleven
 for ordinary finite-family proposal, two for `symmetry`, one for `extension`,
 and five for finite `parameter_orbits`. The old shared advertisement exposed
-unsupported choices. The corrected actual worker passes all 32 controls and
+unsupported choices. The family correction passes its 32 worker controls and
 all nine registered theory program schemas; 58 category input/handoff controls also
 pass. This is an executable proposal-interface correction, not expanded
 science, measured model improvement or receiving-owner acceptance.
 [Qualification](docs/reports/bounded-structural-selection-2026-09-13.md#runtime-family-advertisement-and-accepted-domain--2026-09-19).
+The shared validation entry also refuses a missing, empty or non-string
+candidate ID before allocating a validation. Off-stratum no-ID proposals keep
+their original failure classification; a malformed request cannot turn them
+into unresolved scientific attempts. All **33 worker tests /3.063 s** and
+**58 category input/handoff tests /7.279 s** pass. This repairs accounting,
+not constructor mathematics or model yield.
+[Qualification](docs/reports/bounded-structural-selection-2026-09-13.md#validation-requests-preserve-failed-proposal-accounting--2026-09-19).
 Further exact representation constructions remain
 ordinary API capabilities, not automatically registered category proposers or
 physical interpretations:

@@ -909,6 +909,29 @@ class DshWorkerTest(unittest.TestCase):
             replies = {f["id"]: f for f in (json.loads(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
             self.assertEqual(replies[2]["error"]["data"]["class"], "unsupported")
 
+    def test_invalid_validation_id_does_not_reclassify_failed_proposals(self):
+        from autotqft.search.programs import validate as VALIDATE
+        for program in ("finite-symmetry", "symmetry", "extension"):
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, program)
+                failed = worker.dispatch(program + ".propose", {
+                    "slots": 1, "point_ordinals": [999999]})["candidates"][0]
+                self.assertEqual(failed["outcome"], "malformed_or_off_stratum")
+                self.assertNotIn("candidate_record_id", failed)
+                before = json.dumps(worker.ledger, sort_keys=True)
+                for params in ({}, *({"candidate_record_id": value}
+                                    for value in (None, False, 0, [], {}, "", "unknown"))):
+                    with patch.object(VALIDATE.BRIDGE, "run_real") as science, \
+                            patch.object(worker, "checkpoint") as checkpoint:
+                        with self.assertRaises(WORKER.WorkerRefused) as failure:
+                            worker.dispatch(program + ".validate", params)
+                        self.assertEqual(failure.exception.cls, "invalid_request")
+                        science.assert_not_called()
+                        checkpoint.assert_not_called()
+                    self.assertEqual(json.dumps(worker.ledger, sort_keys=True), before)
+                    self.assertFalse((Path(root) / "validations").exists())
+                    self.assertFalse((Path(root) / "verification").exists())
+
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.evidence import finite_symmetry as BRIDGE

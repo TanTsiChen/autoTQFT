@@ -1114,6 +1114,9 @@ selected program and actual verb capability. Thus `symmetry` advertises two
 families, `extension` one, and finite `parameter_orbits` five. The registry
 evaluates that parameter schema at advertisement time; it does not add
 constructors or relax the execution-side domain checks.
+The shared validation verb requires a nonempty candidate ID before ledger
+lookup or any output allocation. Off-stratum proposal rows intentionally
+have no ID and remain failed proposals, never implicit validation targets.
 
 The method-development verbs freeze a proposed method and use the existing
 `realization.lattice_research` confined execution backend. The

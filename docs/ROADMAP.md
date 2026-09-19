@@ -166,11 +166,12 @@ The active sequence is:
    Actual worker proposal/refusal and category-input/handoff controls pass,
    without changing constructors, identity or complete retained evidence.
    Broader supported-profile and actual receiving obligations remain; this
-   bounded correction does not close all P1-A. A further reproduced gap lets
-   validation without a candidate ID overwrite an off-stratum proposal's
-   failure classification; correct the shared input boundary and preserve the
-   complete failure ledger before more model allocation. Review the remaining
-   supported-profile, cost/launch and actual receiving obligations afterward.
+   bounded correction does not close all P1-A. The further missing-ID validation
+   defect is also corrected: malformed requests no longer overwrite an
+   off-stratum proposal's failure classification or create a scientific attempt.
+   Actual-worker and complete category-input/handoff controls pass. Next review
+   remaining supported-profile, cost/launch and actual receiving obligations;
+   a new model allocation still needs a new scientific dependency.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
    establishes the sufficient normalized self-dual unitary domain and
    positive ribbon conventions. Full-chain has accepted the implementation

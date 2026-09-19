@@ -748,3 +748,40 @@ qualification before retirement. The broader supported-profile/receiving
 audit remains open; the five pending interface deliveries still need their
 own receiving-owner evidence. Do not restart an exposed model question or
 an already closed R4 calculation to fill the queue.
+
+## Validation requests preserve failed-proposal accounting — 2026-09-19
+
+The post-contraction P1-A review reproduces a real failure-accounting defect.
+An off-stratum proposal correctly has no `candidate_record_id`, but validation
+with a missing/null ID compared that absence to the missing request value.
+It selected the failed proposal, appended an apparent validation and changed
+`malformed_or_off_stratum` to `unresolved` after failing to find its artifact.
+This was not a mathematical result and obscured the original failed slot.
+
+The shared validation entry now checks for a nonempty string ID before lookup,
+ledger mutation or output allocation. No new receipt, schema, identity rule,
+current-code lock or dispatch framework is introduced. Valid-ID processing,
+exact completion, verification, identity, retention and program ownership
+checks are unchanged. A protocol refusal is not a scientific validation.
+
+The new regression first fails against the pre-fix source for all three actual
+programs: `finite-symmetry`, `symmetry` and `extension`. Corrected source
+rejects eight invalid/unknown request forms per program, preserves the complete
+proposal/validation ledger and creates no validation or verification directory.
+It also asserts no science call or pre-validation checkpoint. All **33 worker
+controls pass in 3.063 s** and **58 category input/handoff controls in 7.279 s**,
+including existing positive and typed-failure paths. Ordinary test contexts
+clean their input/output material. No provider/model run is needed or claimed.
+
+This small scientific-accounting repair adds **25 executable lines**, including
+its test. On the preceding `c16d7f08` whole-owner cut, the current census becomes
+**529 files /241,152 lines** (174 live /69,861, 354 claim-scoped /171,174,
+one historical /117). The cut itself removed two files /1,915 lines. Neither
+result closes whole P1-A/P1-R or demonstrates increased model usefulness.
+
+The work-unit self-review keeps the next P1-R audit on the complete
+solution-domain/frozen-family/C8/quotient dependency, with scientific premises
+and original-read obligations established before retirement. P1-A continues
+supported-profile, cost/launch and actual receiving review. Read-only review
+of the receiving worktree at `215a7297` finds no new explicit acceptance for
+the five pending interface increments; its ongoing edits are untouched.

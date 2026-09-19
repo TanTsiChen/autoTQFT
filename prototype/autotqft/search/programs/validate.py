@@ -128,6 +128,8 @@ def validate_candidate(params, worker, program):
     """Run completion, qualified exact verification, identity, and retention for one candidate and report only the typed outcome."""
     from autotqft.dshworker import WorkerRefused
     record_id = params.get("candidate_record_id")
+    if not isinstance(record_id, str) or not record_id:
+        raise WorkerRefused("invalid_request", "candidate_record_id must be a nonempty string")
     record = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == record_id), None)
     if record is None:
         raise WorkerRefused("invalid_request", "unknown candidate record id in this run")

@@ -363,14 +363,19 @@ Actual receiving is recorded below, not inferred from sender tests.
 | S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Their separate receiving records remain pending |
 | Ordered retained-member reads, qualified at `fbc10199` | Sender-side public input/task checks pass; explicit full-chain acceptance remains pending |
 
-Read-only review of actual receiving source `cd240642` exposes a concrete
-gap: both original public S4 outputs and the rank-eight selected product
-fail its recorded-input contracts, while the Semion control reads. Current
-theory reads all four complete originals; all 52 files remain unchanged and
-no constructor or subprocess is allowed. This is a receiving-version gap,
-not a category refutation. The [current receiving review](docs/reports/bounded-structural-selection-2026-09-13.md#attempt-local-terminals-and-comparison-intake--2026-09-19)
-separates these needed new-domain reads, optional S4 metadata and the two
-shared-reader performance changes; no accepting commit is inferred.
+Actual receiving source `cd240642` still rejects both original public S4
+outputs and the rank-eight selected product, while a Semion control reads.
+An isolated theory-owned receiving candidate fixes those input gaps at
+`71a79f48`; `2a5b537c` and `b0a2e2d9` receive the two existing reading
+optimizations while preserving the receiver's total-selection page budget.
+Six original categories, optional S4 modules and historical absence pass
+actual task/worker reads: complete exports, all resources and 13,552 pages
+agree, with 78 original files unchanged and reconstruction/processes forbidden.
+The [scoped receiving candidate](docs/reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19)
+records the exact delivery series, complete cost qualification and cleanup.
+This does not overwrite the other owner's worktree or accept all producer
+changes. All five receiving scopes still need explicit owner acceptance;
+candidate commits are not accepting commits or remote publication.
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

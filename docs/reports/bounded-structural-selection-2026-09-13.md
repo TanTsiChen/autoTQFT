@@ -863,3 +863,110 @@ supplied families and independent scalar/matrix mathematics have actual
 consumers and must survive; source-native reference responsibilities need
 the same semantic dependency review. P1-A continues the explicit receiving
 gaps, while whole P1-A/P1-R and the physical ceilings remain open.
+
+## Scoped original-category receiving candidate — 2026-09-19
+
+The actual full-chain source remains `cd240642`. Its worktree is unchanged.
+One theory-owned isolated source on that baseline qualifies the following
+local candidate series; **these are not receiving-owner acceptance commits**:
+
+| Candidate | Receiving scope |
+| --- | --- |
+| `71a79f48` | Read the two complete S4 constructions and the selected tensor-closed product through the existing parameter/family contracts. Preserve the whole-product and historical rational parameter domains. |
+| `2a5b537c` | Apply the previously delivered ordered retained-member read to the existing public category and lattice-task consumers. Every occurrence and its bytes remain checked; no proof or file cache. |
+| `b0a2e2d9` | Receive the existing one-immutable-byte-view pagination optimization while preserving the receiver's optional total-selection budget and unused-space redistribution. |
+
+This is a receiving slice, not a wholesale merge of theory main, all original
+producer commits or the other owner's work. In particular it does not receive
+all newer proposer/accounting changes, rerun the S4 constructor, change the
+native mathematics, or independently certify a construction group as physical
+symmetry. The optional S4 group/module records need no additional reader or
+new native API: the existing recorded-construction consumer preserves their
+exact data once the S4 parameter family is readable. Producer-side metadata
+generation remains its separately qualified delivery.
+
+The original-input qualification uses both earlier public S4 records, the two
+later S4 records, Semion and the selected rank-eight product. Each complete
+presentation equals its original SPEC. The ordinary S4 record exposes all
+24 group elements and five exact modules with the original scope; older and
+coherent records keep those optional data absent. No S4 projection is
+relabeled as a fusion injection or metric. Identity, verification references,
+exact values, original gauge and the unassessed physical-interpretation status
+remain intact.
+
+The experiment actually prepares lattice tasks and reads every supplied
+resource through the lattice worker, including complete paginated retained
+evidence. Across six cases, all **251,459,923 comparison bytes /13,552 pages**
+are equal before/after the two reading changes: complete exports, task
+manifests, original resource bytes and every page, not just a digest or
+summary. The reads forbid constructors, completion and subprocess creation.
+All **78 original files /75,645,949 bytes** remain unchanged. Input/task
+staging is managed by temporary contexts and removed after each case.
+
+Core reception passes **60 controls in 25.036 s**, including selected-product
+closure, whole/legacy-stratum refusal and actual category/handoff regressions.
+Ordered reads pass **42 category-input controls in 21.625 s** and the full
+finite-symmetry result suite, including malformed references, duplicate/order
+preservation and refusal after a valid prefix. Pagination passes **29 controls
+in 4.457 s**, including actual numerical-worker multi-selection, continuation,
+Unicode, changed/mutable bytes, missing values and shared-budget redistribution.
+The initial test command used a nonexistent handoff module name; the corrected
+complete command passes. No production check was relaxed. Applying the entire
+current theory pagination file would have removed the receiver's budget API;
+the candidate deliberately retains that independently developed behavior.
+
+Final candidate `b0a2e2d9` passes the **ordinary G0/G1 in 310.77 s**, peak RSS
+2,788,098,048 bytes and zero swaps, including the native development kernel.
+All native/backend files and representation mathematics are unchanged from
+the receiving baseline. The local candidate changes thirteen existing files
+(202 insertions /52 deletions); it adds no executable file or new reader owner.
+Those are receiving deltas for functionality already on theory main, not a
+new mainline contraction. Main remains **528 executable files /238,345 lines**;
+the whole P1-R ceilings and actual owner acceptance remain open.
+
+The full output collector takes 141.21/17.76 s with peak RSS
+1,631,879,168/2,304,589,824 bytes and zero swaps. Its compression/write versus
+load/compare modes are asymmetric, so these process totals are **not** the
+matched performance result. A second run uses the **same measure-and-compare
+mode** on both sources, including the same original inputs, export, task
+preparation, every resource/page, full-byte comparison and temporary cleanup:
+
+| Complete fixed consumer | `71a79f48` | `b0a2e2d9` |
+| --- | ---: | ---: |
+| Whole process wall time | 143.98 s | 18.30 s |
+| Sum of export/task/read stages | 143.214 s | 17.505 s |
+| Peak RSS | 1,852,948,480 bytes | 2,343,895,040 bytes |
+| Swaps | 0 | 0 |
+
+Both reproduce all 251,459,923 comparison bytes exactly. The approximately
+87% lower elapsed time is an observed combined **complete-read** improvement,
+not a solver speedup, asymptotic result, individual optimization attribution
+or model-yield gain. The higher measured RSS remains well within the current
+time-first, approximately 32 GB resource budget; no memory saving is claimed.
+The selected rank-eight read alone takes 137.131/14.021 s. No algebra,
+category construction or model is rerun in these original-read comparisons.
+
+Evidence and reusable commands are in `WORK/theory-public-receiving.Nj9IrnUf`.
+The candidate series is reachable at
+`refs/autotqft/receiving/public-categories-20260919`. Actual integration still
+requires the receiving owner to review its selected delta, record its accepting
+branch/commit and synchronize the five pending delivery scopes. This sender
+qualification supplies no such approval and makes no model, novelty, broader
+category coverage or whole P1-R claim.
+
+All workers are terminal. The same expanded source served sequential
+qualifications; its clean **120 MiB checkout** and **3.2 MiB of temporary
+comparison buffers** are removed after dependency checks. The sole tmux
+observer is closed. **688 KiB** of commands, tests and logs remain; actual
+source is Git-reachable and the existing environment is reused. Original
+category/verification data and the other owner's worktree remain unchanged.
+
+The work-unit self-review returns next to the **whole C7/supplied-positive-family
+consumer**, not isolated helper or log changes. The supplied-family owner still
+feeds scalar quotient and scalar/matrix pair consumers; its positive parent
+receipts and explicit membership are real premises, not dead experimental code
+or exhaustive-domain proofs. Any contraction must preserve those predicates,
+scalar versus matrix hypotheses, full kernel outcomes, independent witnesses,
+and actual original-result reads. Closed C8, selected-partition and native
+source-record cuts remain closed. Another model allocation needs a new useful
+scientific question, not another run of an exposed case.

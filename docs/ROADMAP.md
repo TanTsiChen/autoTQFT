@@ -105,11 +105,14 @@ The active sequence is:
    The AnyonWiki source-record consumer now retains its four scoped source
    channels and independent reconstruction without the generic declaration/ID
    graph. Do not reopen that transport cut or merge its independent parser.
-   Next alternate to the required actual P1-A consumer delivery, then review
-   remaining whole generic C7/supplied-family and source-native reference
-   consumers for unnecessary operational duplication and clear scientific
-   ownership. Few callers alone do not make a public scientific
-   entry or independent kernel dead code. Preserve scalar versus matrix
+   The isolated public-S4/selected-product receiving candidate now supplies
+   the required consumer delta and original-read evidence; owning-session
+   acceptance remains pending. Next review the whole generic C7/supplied-family
+   consumer for unnecessary operational duplication and clear scientific
+   ownership: positive parent receipts, exact pair membership and actual
+   scalar/matrix kernel evidence must remain. Source-native reference
+   consumers remain a separate later candidate. Few callers alone do not make
+   a public scientific entry or independent kernel dead code. Preserve scalar versus matrix
    hypotheses and the full useful generic enumeration route. Do not delete
    mathematics to meet a file count, merge independent checks, or count source
    moves, classification and test weakening as contraction.
@@ -135,8 +138,11 @@ The active sequence is:
    publication. Existing Ising receiving and the other owner's nine-role E2E
    do not accept concurrent theory changes. Identify which pending public
    deliveries are required for the declared release, then obtain their exact
-   receiving-owner acceptance. Sender-side lattice reads are useful checks,
-   not receiving-owner approval. Preserve all still-open deliveries in the
+   receiving-owner acceptance. The scoped series over actual `cd240642`
+   preserves the receiver's independently developed pagination budgets; use
+   the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
+   not a wholesale replacement of shared files. Sender-side lattice reads are
+   useful checks, not receiving-owner approval. Preserve all still-open deliveries in the
    checkpoint; optional new data must not silently become a universal release
    gate or a physical-symmetry assertion.
 4. **Review mathematics, performance and Python–Julia ownership in the same

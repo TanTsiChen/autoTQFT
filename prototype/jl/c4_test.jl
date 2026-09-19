@@ -1151,14 +1151,22 @@ modular_target_replay = Solve.Witness._replay(
 # An unbounded exact proposer core is recomputed only on that core, then its
 # cofactors are mapped back to the complete generator list and replayed.
 unbounded_core_path = tempname()
+unbounded_core_progress = Any[]
 Solve.Witness.emit_empty(
     unbounded_core_path, Rprobe, probe_gens;
     bub = one(Rprobe), exact_core = [3, 4], exact_power = 0,
-    system = "unbounded_exact_core_regression")
+    system = "unbounded_exact_core_regression",
+    core_progress = (event, degree_bound, selected, power, seconds) ->
+        push!(unbounded_core_progress, (; event, degree_bound, selected, power, seconds)))
 unbounded_core_doc = JSON.parsefile(unbounded_core_path)
 @assert unbounded_core_doc["context"]["generator_core"]["strategy"] ==
         "exact_candidate_core"
 @assert unbounded_core_doc["context"]["generator_core"]["selected"] == 2
+@assert unbounded_core_doc["context"]["generator_core"]["discovery_gb"] == "none"
+@assert [row.event for row in unbounded_core_progress] ==
+        ["witness_lift_start", "witness_lift_returned"]
+@assert all(row.degree_bound === nothing && row.selected == 2 &&
+            row.power == 0 && row.seconds >= 0 for row in unbounded_core_progress)
 probe_conv, probe_type = Solve.Witness._convT(nothing)
 probe_sparse_gens = [
     Solve.Witness.sing2sp(g, 2, probe_conv, probe_type)
@@ -1168,6 +1176,40 @@ unbounded_core_replay = Solve.Witness._replay(
     expected_bub = Solve.Witness.sing2sp(
         one(Rprobe), 2, probe_conv, probe_type))
 @assert unbounded_core_replay["replayed"] === true
+
+# Unknown nontrivial powers still use exact discovery. A supplied false power
+# never becomes a certificate; neither does an incomplete selected core.
+mktempdir() do root
+    generators = [xprobe + yprobe, xprobe - yprobe]
+    sparse = [Solve.Witness.sing2sp(g, 2, probe_conv, probe_type) for g in generators]
+    bubble = Solve.Witness.sing2sp(xprobe, 2, probe_conv, probe_type)
+    for power in (nothing, 1, 2)
+        file = joinpath(root, "power-$(power).json")
+        Solve.Witness.emit_empty(file, Rprobe, generators;
+            bub = xprobe, exact_power = power, system = "unbounded_power_control")
+        doc = JSON.parsefile(file)
+        @assert doc["context"]["generator_core"]["discovery_gb"] ==
+                (power === nothing ? "std" : "none")
+        @assert Solve.Witness._replay(doc, sparse, nothing; expected_bub = bubble)["replayed"]
+        broken = joinpath(root, "broken-observer.json")
+        Solve.Witness.emit_empty(broken, Rprobe, generators;
+            bub = xprobe, exact_power = power, system = "unbounded_power_control",
+            core_progress = (_args...) -> error("broken witness observer"))
+        @assert read(file) == read(broken)
+    end
+    for (power, core) in ((0, nothing), (1, [1]))
+        file = joinpath(root, "false-$(power).json")
+        refused = false
+        try
+            Solve.Witness.emit_empty(file, Rprobe, generators;
+                bub = xprobe, exact_power = power, exact_core = core,
+                system = "unbounded_false_power_control")
+        catch
+            refused = true
+        end
+        @assert refused && !isfile(file)
+    end
+end
 
 # Generator-wise monomial content supported on proven unit variables may be
 # divided before a tracked lift, but the durable row must map back to the

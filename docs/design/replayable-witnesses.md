@@ -260,7 +260,13 @@ search-tree exhaustion is a different proof obligation.
   Bounded exponent search is proposal-only. If a full principal saturation proves the localized
   ideal empty, its exact stabilization exponent is retained and used directly for the cofactor
   lift even above the configured search `smax`; replay checks the resulting identity in the same
-  way. Likewise, a near-full geometric generator prefix is promoted to the full allowed set,
+  way. When an unbounded emitter already has a proposed target power, it lifts
+  that target directly without constructing a separate unused discovery basis.
+  For `bub=1`, all powers are the same target. Neither shortcut trusts membership:
+  a false target/core fails extraction or the full polynomial identity check,
+  and every emitted certificate still requires independent complete-list replay.
+  Unknown powers of a nontrivial bubble retain the exact discovery search.
+  Likewise, a near-full geometric generator prefix is promoted to the full allowed set,
   because omitted reductions can make a smaller ideal far harder without strengthening the
   theorem.
   Bounded provenance has two complete exact extraction routes plus one untrusted support

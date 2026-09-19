@@ -1774,13 +1774,25 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             active = exact_core === nothing ?
                 collect(eachindex(gens)) : declared_core
             full_I = Singular.Ideal(R, gens[active])
-            G = Solve._c4_observed_std(full_I, core_progress)
-            Tm = nothing
+            # A supplied power is a proposal, not a membership proof. Lift it
+            # directly, then check the full cofactor identity below. Computing
+            # a separate discovery basis cannot strengthen that identity and
+            # was unused when the target power was already known. For b=1,
+            # every power is the same target, so no exponent search is needed.
+            discover_power = exact_power === nothing && !isone(b)
+            s = if discover_power
+                G = Solve._c4_observed_std(full_I, core_progress)
+                _membership_power(
+                    R, b, G, smax; progress = core_progress,
+                    selected = length(active))
+            else
+                exact_power === nothing ? 0 : Int(exact_power)
+            end
             core_context = Dict{String,Any}(
                 "strategy" => exact_core === nothing ?
                     "full_unbounded" : "exact_candidate_core",
                 "threshold" => generator_core_threshold,
-                "discovery_gb" => "std",
+                "discovery_gb" => discover_power ? "std" : "none",
                 "lift_strategy" => "unbounded_exact_lift",
                 "priority" => length(core_priority),
                 "selected" => length(active),
@@ -1813,6 +1825,7 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 tracked_basis_route_threshold =
                     generator_core_threshold,
                 progress = core_progress)
+            s = bounded_lift.s
             core_context = Dict{String,Any}(
                 "strategy" => exact_core !== nothing ? "exact_candidate_core" :
                               length(gens) <= generator_core_threshold ?
@@ -1849,22 +1862,17 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                     normalization.localization_power
             end
         end
-        s = if degBound === nothing
-            exact_power === nothing ?
-                _membership_power(
-                    R, b, G, smax;
-                    progress = core_progress,
-                    degBound = degBound,
-                    selected = length(active)) :
-                Int(exact_power)
-        else
-            bounded_lift.s
-        end
         s === nothing &&
             error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
         p = b^s
         row = if degBound === nothing
-            lifted = _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
+            lift_started = time()
+            lift_progress = core_progress === nothing ? nothing :
+                (event, _args...; _details...) -> _emit_progress(
+                    core_progress, event, nothing, length(active), s,
+                    time() - lift_started)
+            lifted = _lift_rows(
+                full_I, Singular.Ideal(R, [p]); progress = lift_progress)[1]
             [(active[i], c) for (i, c) in enumerate(lifted) if !iszero(c)]
         else
             combined = bounded_lift.row

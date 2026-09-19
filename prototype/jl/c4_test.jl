@@ -402,13 +402,18 @@ one_shot_empty = Singular.std(Singular.Ideal(Rprobe, probe_gens))
 positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
 @assert Set(Solve.C4_EXACT_GB_STRATEGIES) == Set([
     "std", "slimgb", "incremental_std_v1",
-    "incremental_coverage_std_v2",
-    "incremental_term_coverage_std_v3",
-    "incremental_batch8_std_v4",
-    "incremental_batch8_mstd_v5",
-    "incremental_batch4_mstd_v6",
     "localized_m1_incremental_std_v7",
     "subset_unit_then_std_v1"])
+for retired in ("incremental_coverage_std_v2", "incremental_term_coverage_std_v3",
+                "incremental_batch8_std_v4", "incremental_batch8_mstd_v5",
+                "incremental_batch4_mstd_v6")
+    @assert try
+        Solve._c4_exact_standard_basis(Rprobe, positive_gens, [1,2,3]; strategy=retired)
+        false
+    catch err
+        err isa ErrorException && occursin("unsupported exact C4", sprint(showerror, err))
+    end
+end
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
     Rprobe, positive_gens;
@@ -430,24 +435,22 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert !isempty(incremental_progress)
 @assert incremental_progress[1].event == "scan_start"
 
-# All four finite partitions keep the complete ideal. Redundant pending rows
-# must reduce to zero; mstd carries its minimal generating set, never a partial
-# basis, into the next call. Keep the distinct original inputs and growth paths.
+# Keep every original ideal and finite partition from the historical batch
+# experiments. Only their strategy-specific carrier/normalization expectations
+# retire: the retained exact incremental algorithm must still preserve every
+# input row, including late indispensable generators.
 @assert Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH == 16
-@assert Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 == 8
-@assert Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 == 4
-for (strategy, gens, additions, engine) in (
-        ("incremental_std_v1", fill(xprobe, 17), [16], "std"),
-        ("incremental_batch8_std_v4", fill(xprobe, 9), [8], "std"),
-        ("incremental_batch8_mstd_v5",
-         vcat(fill(xprobe^2 - 1, 8), [yprobe - xprobe]), [8, 1], "mstd"),
-        ("incremental_batch4_mstd_v6",
+for (batch, gens, additions) in (
+        (16, fill(xprobe, 17), [16]),
+        (8, fill(xprobe, 9), [8]),
+        (8, vcat(fill(xprobe^2 - 1, 8), [yprobe - xprobe]), [8, 1]),
+        (4,
          [xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
           xprobe^3 * yprobe, xprobe * yprobe^3,
-          xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe], [4, 4, 1], "mstd"))
+          xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe], [4, 4, 1]))
     events = Any[]
-    result = Solve._c4_exact_standard_basis(
-        Rprobe, gens, collect(eachindex(gens)); strategy = strategy,
+    result = Solve._c4_incremental_std(
+        Rprobe, gens; initial_batch = batch, max_batch = batch,
         progress = (event, iteration, selected, basis_size, remaining; details...) ->
             push!(events, (;event, iteration, selected, basis_size, remaining,
                           details = Dict(details))))
@@ -455,23 +458,17 @@ for (strategy, gens, additions, engine) in (
     @assert [event.details[:added] for event in starts] == additions
     @assert [event.selected for event in starts] == cumsum(additions)
     @assert result.selected == sum(additions)
-    @assert all(event.details[:basis_engine] == engine for event in starts)
+    @assert all(event.details[:basis_engine] == "std" for event in starts)
     @assert all(event.details[:input_total] == length(gens) &&
         event.details[:resolved_count] + event.selected + event.remaining == length(gens)
         for event in events)
-    if engine == "std"
+    if length(additions) == 1
         first_start = only(starts)
         @assert first_start.details[:added_term_count] == only(additions)
         @assert first_start.details[:added_min_terms] == 1
         @assert first_start.details[:added_max_terms] == 1
         @assert first_start.details[:added_variable_count] == 1
         @assert first_start.details[:selected_variable_count] == 1
-    elseif strategy == "incremental_batch8_mstd_v5"
-        returns = filter(event -> event.event == "basis_returned", events)
-        normalized = filter(event -> event.event == "basis_normalize_returned", events)
-        @assert length(returns) == length(normalized) == 2
-        @assert returns[1].details[:carrier_size] == normalized[1].details[:carrier_size] == 1
-        @assert starts[2].details[:input_count] == 2
     end
     one_shot = Singular.std(Singular.Ideal(Rprobe, gens))
     @assert all(iszero(Singular.reduce(g, result.basis)) for g in gens)
@@ -480,66 +477,58 @@ for (strategy, gens, additions, engine) in (
     @assert all(iszero(Singular.reduce(one_shot[i], result.basis))
                 for i in 1:Singular.ngens(one_shot))
 end
-structured_mstd_stage = Solve._c4_exact_gb_progress_document(
+structured_basis_stage = Solve._c4_exact_gb_progress_document(
     "basis_start", 2, 16, 10727, 5487;
-    input_total = 5504, resolved_count = 1, basis_engine = "mstd")
-@assert structured_mstd_stage["schema"] ==
+    input_total = 5504, resolved_count = 1, basis_engine = "std")
+@assert structured_basis_stage["schema"] ==
         Solve.C4_EXACT_GB_PROGRESS_SCHEMA
-@assert structured_mstd_stage["details"]["input_total"] == 5504
-@assert structured_mstd_stage["scientific_authority"] === false
+@assert structured_basis_stage["details"]["input_total"] == 5504
+@assert structured_basis_stage["scientific_authority"] === false
 @assert startswith(
-    Solve.canonical_json(structured_mstd_stage), "{\"basis_size\":10727")
-mstd_message = Solve._c4_exact_gb_progress_message(
-    "basis_mstd_returned", 1, 8, 10727, 5496;
-    basis_engine = "mstd", carrier_size = 8,
+    Solve.canonical_json(structured_basis_stage), "{\"basis_size\":10727")
+basis_message = Solve._c4_exact_gb_progress_message(
+    "basis_returned", 1, 8, 10727, 5496;
+    basis_engine = "std", carrier_size = 10727,
     duration_nanoseconds = 45_500_000_000)
-@assert occursin("basis_mstd_returned", mstd_message)
-@assert occursin("basis_engine=mstd", mstd_message)
-@assert occursin("carrier=8", mstd_message)
-@assert occursin("t=45.5s", mstd_message)
+@assert occursin("basis_returned", basis_message)
+@assert occursin("basis_engine=std", basis_message)
+@assert occursin("carrier=10727", basis_message)
+@assert occursin("t=45.5s", basis_message)
 
-# Coverage-aware ordering is a deterministic operational optimization: a
-# nonzero constant wins immediately, otherwise each greedy choice maximizes
-# newly covered variables.  The batch partition remains complete and the
-# resulting incremental basis generates the same exact ideal as one-shot std.
+# The retained term-count partition is invariant under storage order and
+# complete for every batch size. Preserve the full three-variable ideal used
+# by the retired coverage-first experiment, not only its first batch.
 Rcoverage, coverage_vars = Singular.polynomial_ring(
     Singular.QQ, ["c$i" for i in 1:3]; ordering = :degrevlex)
 c1, c2, c3 = coverage_vars
 coverage_gens = [c1, c1^2, c1^3, c1^4, c2, c3]
 coverage_candidates = collect(enumerate(coverage_gens))
-coverage_partition = Solve._c4_select_candidate_batch(
-    coverage_candidates, collect(eachindex(coverage_gens)), 3;
-    ordering = :variable_coverage)
-@assert first.(coverage_partition.chosen) == [1, 5, 6]
-term_coverage_partition = Solve._c4_select_candidate_batch(
-    coverage_candidates, collect(eachindex(coverage_gens)), 3;
-    ordering = :term_count_coverage)
-@assert first.(term_coverage_partition.chosen) == [1, 5, 6]
-for ordering in (:term_count, :variable_coverage, :term_count_coverage)
+for take in 0:length(coverage_gens)
     forward_partition = Solve._c4_select_candidate_batch(
-        coverage_candidates, collect(eachindex(coverage_gens)), 3;
-        ordering = ordering)
+        coverage_candidates, collect(eachindex(coverage_gens)), take)
     reversed_partition = Solve._c4_select_candidate_batch(
-        reverse(coverage_candidates), collect(eachindex(coverage_gens)), 3;
-        ordering = ordering)
+        reverse(coverage_candidates), collect(eachindex(coverage_gens)), take)
     @assert first.(forward_partition.chosen) ==
             first.(reversed_partition.chosen)
     @assert first.(forward_partition.remaining) ==
             first.(reversed_partition.remaining)
+    @assert sort!(vcat(first.(forward_partition.chosen),
+                      first.(forward_partition.remaining))) ==
+            collect(eachindex(coverage_gens))
 end
-@assert sort!(vcat(
-    first.(coverage_partition.chosen),
-    first.(coverage_partition.remaining))) ==
-        collect(eachindex(coverage_gens))
+# Constants remain in the complete input even when the stable ordinal puts
+# them after other one-term rows; their unit-ideal conclusion is never lost.
 constant_partition = Solve._c4_select_candidate_batch(
     vcat(coverage_candidates, [(7, one(Rcoverage))]),
-    collect(1:7), 1; ordering = :variable_coverage)
-@assert first.(constant_partition.chosen) == [7]
+    collect(1:7), 1)
+@assert 7 in first.(constant_partition.remaining)
+@assert Singular.dimension(Solve._c4_incremental_std(
+    Rcoverage, vcat(coverage_gens, [one(Rcoverage)]);
+    initial_batch = 1, max_batch = 1).basis) == -1
 coverage_progress = Any[]
 coverage_incremental = Solve._c4_incremental_std(
     Rcoverage, coverage_gens;
     initial_batch = 3, max_batch = 3,
-    candidate_ordering = :variable_coverage,
     progress = (
         event, iteration, selected, basis_size, remaining; details...) ->
             push!(coverage_progress, (
@@ -551,13 +540,12 @@ coverage_incremental = Solve._c4_incremental_std(
                 details = Dict(details))))
 coverage_one_shot = Singular.std(Singular.Ideal(
     Rcoverage, coverage_gens))
-coverage_basis_start = only(filter(
+coverage_basis_starts = filter(
     event -> event.event == "basis_start",
-    coverage_progress))
-@assert coverage_basis_start.details[:candidate_ordering] ==
-        "variable_coverage"
-@assert coverage_basis_start.details[:added_variable_count] == 3
-@assert coverage_basis_start.details[:selected_variable_count] == 3
+    coverage_progress)
+@assert all(event.details[:candidate_ordering] == "term_count"
+            for event in coverage_basis_starts)
+@assert last(coverage_basis_starts).details[:selected_variable_count] == 3
 @assert all(iszero(Singular.reduce(g, coverage_incremental.basis))
             for g in coverage_gens)
 @assert all(iszero(Singular.reduce(
@@ -568,8 +556,7 @@ coverage_basis_start = only(filter(
             for i in 1:Singular.ngens(coverage_one_shot))
 coverage_late = Solve._c4_incremental_std(
     Rcoverage, [c1, c1 - 1];
-    initial_batch = 1, max_batch = 1,
-    candidate_ordering = :variable_coverage)
+    initial_batch = 1, max_batch = 1)
 @assert coverage_late.selected == 2
 @assert Singular.dimension(coverage_late.basis) == -1
 for scan_start_index in findall(

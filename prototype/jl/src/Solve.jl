@@ -1072,26 +1072,12 @@ const C4_INCREMENTAL_GB_MIN_INITIAL_BATCH = 64
 const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
-const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
-const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4
 const C4_LOCALIZED_M1_INCREMENTAL_STRATEGY =
     "localized_m1_incremental_std_v7"
 const C4_EXACT_GB_STRATEGIES = (
     "std", "slimgb", "incremental_std_v1",
-    "incremental_coverage_std_v2",
-    "incremental_term_coverage_std_v3",
-    "incremental_batch8_std_v4",
-    "incremental_batch8_mstd_v5",
-    "incremental_batch4_mstd_v6",
     C4_LOCALIZED_M1_INCREMENTAL_STRATEGY,
     "subset_unit_then_std_v1")
-const C4_INCREMENTAL_GB_OPTIONS = Dict(
-    "incremental_std_v1" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :term_count, :std),
-    "incremental_coverage_std_v2" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :variable_coverage, :std),
-    "incremental_term_coverage_std_v3" => (C4_INCREMENTAL_GB_PRODUCTION_BATCH, :term_count_coverage, :std),
-    "incremental_batch8_std_v4" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8, :term_count, :std),
-    "incremental_batch8_mstd_v5" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8, :term_count, :mstd),
-    "incremental_batch4_mstd_v6" => (C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4, :term_count, :mstd))
 
 _c4_localized_first_strategy(strategy::String) =
     strategy == C4_LOCALIZED_M1_INCREMENTAL_STRATEGY
@@ -1268,12 +1254,6 @@ function _c4_observed_slimgb(ideal, progress)
     Singular.with_prot(() -> Singular.slimgb(ideal), true)
 end
 
-function _c4_observed_mstd(ideal, progress)
-    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
-        return Singular.mstd(ideal)
-    Singular.with_prot(() -> Singular.mstd(ideal), true)
-end
-
 function _c4_observed_stdfglm(ideal, progress)
     (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
         return Singular.LibStandard.stdfglm(ideal)
@@ -1406,23 +1386,18 @@ function _c4_singular_presentation_shape(generators)
         total_monomial_degree = total_monomial_degree)
 end
 
-"""Choose one deterministic exact-GB batch with broad variable coverage.
+"""Choose one deterministic exact-GB batch by term count and input ordinal.
 
 The return value partitions `candidates`: every row occurs exactly once in
-either `chosen` or `remaining`.  A nonzero constant is selected first because
-it already generates the unit ideal.  Otherwise the greedy score maximizes
-new variable support, then prefers fewer terms and the stable original input
-ordinal.  This changes only the order in which the complete finite generator
-list enters the incremental exact calculation; it never drops a row.
+either `chosen` or `remaining`. This changes only the order in which the
+complete finite generator list enters the exact calculation; it never drops
+a row. Historical variable-coverage and mstd experiments use their producing
+revision, not a second current strategy portfolio.
 """
 function _c4_select_candidate_batch(
-        candidates, original_indices::Vector{Int}, take::Int;
-        ordering::Symbol = :term_count)
+        candidates, original_indices::Vector{Int}, take::Int)
     0 <= take <= length(candidates) ||
         error("invalid exact C4 candidate batch size")
-    ordering in (
-        :term_count, :variable_coverage, :term_count_coverage) ||
-        error("unsupported exact C4 candidate ordering")
     base_order = sort!(
         collect(eachindex(candidates));
         by = position -> begin
@@ -1431,45 +1406,9 @@ function _c4_select_candidate_batch(
                 length(Singular.coefficients(generator)),
                 original_indices[local_index])
         end)
-    if ordering == :term_count || take == 0
-        chosen_positions = base_order[1:take]
-        remaining_positions = base_order[take + 1:end]
-        return (
-            chosen = candidates[chosen_positions],
-            remaining = candidates[remaining_positions])
-    end
-
-    supports = [_c4_generator_support(row[2]) for row in candidates]
-    available = copy(base_order)
-    chosen_positions = Int[]
-    covered = BitSet()
-    while length(chosen_positions) < take
-        sort!(available; by = position -> begin
-            local_index, generator = candidates[position]
-            support = supports[position]
-            new_support = length(setdiff(support, covered))
-            term_count = length(Singular.coefficients(generator))
-            score = ordering == :variable_coverage ?
-                (-new_support, term_count) :
-                (term_count, -new_support)
-            (
-                isempty(support) ? 0 : 1,
-                score...,
-                original_indices[local_index])
-        end)
-        position = popfirst!(available)
-        push!(chosen_positions, position)
-        union!(covered, supports[position])
-    end
-    sort!(available; by = position -> begin
-        local_index, generator = candidates[position]
-        (
-            length(Singular.coefficients(generator)),
-            original_indices[local_index])
-    end)
     (
-        chosen = candidates[chosen_positions],
-        remaining = candidates[available])
+        chosen = candidates[base_order[1:take]],
+        remaining = candidates[base_order[take + 1:end]])
 end
 
 function _c4_adaptive_initial_count(generators, maximum::Int)
@@ -1498,12 +1437,6 @@ generators.  Every nonterminal iteration strictly enlarges that ideal and adds
 at least one member of the finite input list.  Termination therefore returns a
 Groebner basis of the complete input ideal, not a bounded approximation.
 
-With `basis_engine=:mstd`, Singular additionally returns a minimal generating
-set `M_k` for exactly the same ideal as `G_k`.  Pending rows are still reduced
-against the full Groebner basis; only the next presentation is formed from
-`M_k` plus the new exact remainders.  Thus this option changes representation
-size, never the ideal, the finite denominator, or the terminal criterion.
-
 `original_indices` binds compact scalar-class representatives back to the
 complete generator list.  If the unit ideal appears early, the returned
 `core_indices` are a sound candidate core for later exact cofactor extraction;
@@ -1514,8 +1447,6 @@ function _c4_incremental_std(
         original_indices::Vector{Int} = collect(eachindex(generators)),
         initial_batch::Int = 0,
         max_batch::Int = C4_INCREMENTAL_GB_MAX_BATCH,
-        candidate_ordering::Symbol = :term_count,
-        basis_engine::Symbol = :std,
         progress = nothing)
     length(original_indices) == length(generators) ||
         error("incremental Groebner generator-index map has the wrong length")
@@ -1523,11 +1454,6 @@ function _c4_incremental_std(
         error("incremental Groebner initial batch must be nonnegative")
     max_batch > 0 ||
         error("incremental Groebner maximum batch must be positive")
-    candidate_ordering in (
-        :term_count, :variable_coverage, :term_count_coverage) ||
-        error("unsupported incremental Groebner candidate ordering")
-    basis_engine in (:std, :mstd) ||
-        error("unsupported incremental Groebner basis engine")
     if progress !== nothing
         outer_progress = progress
         input_total = length(generators)
@@ -1560,7 +1486,6 @@ function _c4_incremental_std(
     selected = Int[]
     selected_variable_support = BitSet()
     basis = nothing
-    basis_carrier = nothing
     iteration = 0
     batch_size = effective_initial
 
@@ -1626,16 +1551,15 @@ function _c4_incremental_std(
             progress, "selection_start", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, candidate_count = length(candidates),
-            candidate_ordering = String(candidate_ordering))
+            candidate_ordering = "term_count")
         selection_started = time_ns()
         partition = _c4_select_candidate_batch(
-            candidates, original_indices, take;
-            ordering = candidate_ordering)
+            candidates, original_indices, take)
         _c4_emit_progress(
             progress, "selection_returned", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, candidate_count = length(candidates),
-            candidate_ordering = String(candidate_ordering),
+            candidate_ordering = "term_count",
             duration_nanoseconds = time_ns() - selection_started)
         chosen = partition.chosen
         chosen_local = first.(chosen)
@@ -1676,8 +1600,7 @@ function _c4_incremental_std(
         inputs = basis === nothing ?
             chosen_generators :
             vcat(
-                [basis_carrier[i]
-                 for i in 1:Singular.ngens(basis_carrier)],
+                [basis[i] for i in 1:Singular.ngens(basis)],
                 chosen_generators)
         _c4_emit_progress(
             progress, "ideal_start", iteration, length(selected),
@@ -1695,56 +1618,26 @@ function _c4_incremental_std(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
-                basis_engine = String(basis_engine),
-                candidate_ordering = String(candidate_ordering))
+                basis_engine = "std",
+                candidate_ordering = "term_count")
         else
             _c4_emit_progress(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
-                basis_engine = String(basis_engine),
-                candidate_ordering = String(candidate_ordering),
+                basis_engine = "std",
+                candidate_ordering = "term_count",
                 batch_shape...)
         end
         started = time_ns()
-        if basis_engine == :mstd
-            mstd_started = time_ns()
-            mstd_basis, basis_carrier =
-                _c4_observed_mstd(ideal, progress)
-            _c4_emit_progress(
-                progress, "basis_mstd_returned", iteration,
-                length(selected), Singular.ngens(mstd_basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier),
-                duration_nanoseconds = time_ns() - mstd_started)
-            _c4_emit_progress(
-                progress, "basis_normalize_start", iteration,
-                length(selected), Singular.ngens(mstd_basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier))
-            normalize_started = time_ns()
-            # Singular.mstd documents its first result as a Groebner basis,
-            # but Singular.jl does not mark the returned sideal as `isGB`.
-            # Re-entering the public std route normalizes that wrapper state;
-            # no private flag is forged and the represented ideal is unchanged.
-            basis = _c4_observed_std(mstd_basis, progress)
-            _c4_emit_progress(
-                progress, "basis_normalize_returned", iteration,
-                length(selected), Singular.ngens(basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier),
-                duration_nanoseconds = time_ns() - normalize_started)
-        else
-            basis = _c4_observed_std(ideal, progress)
-            basis_carrier = basis
-        end
+        basis = _c4_observed_std(ideal, progress)
         duration_nanoseconds = time_ns() - started
         _c4_emit_progress(
             progress, "basis_returned", iteration, length(selected),
             Singular.ngens(basis), length(pending);
             duration_nanoseconds = duration_nanoseconds,
-            basis_engine = String(basis_engine),
-            carrier_size = Singular.ngens(basis_carrier))
+            basis_engine = "std",
+            carrier_size = Singular.ngens(basis))
         _c4_emit_progress(
             progress, "dimension_start", iteration, length(selected),
             Singular.ngens(basis), length(pending))
@@ -1781,14 +1674,12 @@ function _c4_exact_standard_basis(
     strategy = _c4_basis_strategy(strategy)
     probe_budget_seconds >= 0 ||
         error("exact C4 proposer budget must be nonnegative")
-    options = get(C4_INCREMENTAL_GB_OPTIONS, strategy, nothing)
-    if options !== nothing
-        batch, ordering, engine = options
+    if strategy == "incremental_std_v1"
         return _c4_incremental_std(
             R, generators;
             original_indices = original_indices,
-            initial_batch = batch, max_batch = batch,
-            candidate_ordering = ordering, basis_engine = engine,
+            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
+            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             progress = progress)
     end
     if strategy == "subset_unit_then_std_v1" &&

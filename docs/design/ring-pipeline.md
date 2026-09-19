@@ -74,6 +74,17 @@ The downstream checker independently validates every complete presentation.
 An engine's “done”, empty list, quotient dimension, or process exit does not by
 itself prove that all exact points were extracted.
 
+The maintained exact-basis choices are direct `std`/`slimgb`, deterministic
+term-count incremental `std`, complete M1-localized incremental `std`, and the
+subset-unit probe with complete `std` fallback. The incremental algorithm keeps
+the entire pending-generator denominator; its internal batch parameters remain
+available for controlled mathematical comparisons. Historical v2–v6
+coverage-ordering and batch-8/4 `mstd` experiments use their producing revision
+(`bdb752cd` retains the full portfolio), not permanent current-main branches.
+Their old selectors are refused, never silently translated into another
+algorithm. This retirement changes neither certificate replay nor completed
+result reading, and does not establish a faster algorithm for arbitrary rings.
+
 ### Braiding
 
 For a braided profile, construct or solve the complete `R` domain and check

@@ -1564,8 +1564,8 @@
       "id": "incremental_groebner_batch_size",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "Incremental exact Groebner routes retain every pending generator for exact reduction. The production std batch is 16; v2/v3 alter complete row ordering, v4 uses std batches of 8, and v5/v6 use mstd batches of 8/4. Localized v7 first transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then uses the v1 batch engine. It does not assume arbitrary coordinates nonzero or drop other required strata. The generic helper retains explicit batch parameters and its adaptive minimum. Listing a selectable route is not a new performance or scientific qualification.",
-      "current_scope": "incremental_std_v1: std/16; incremental_coverage_std_v2: std/16, variable-coverage-first; incremental_term_coverage_std_v3: std/16, low-term then coverage; incremental_batch8_std_v4: std/8; incremental_batch8_mstd_v5: mstd/8; incremental_batch4_mstd_v6: mstd/4; localized_m1_incremental_std_v7: complete M1 localized presentation followed by std/16. Generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096. The retired Z5/Z14 seed-slot runner is not a surviving control surface; its original plan and budget-miss nonclaims remain historical evidence.",
+      "summary": "The exact incremental std route retains every pending generator for exact reduction, with deterministic term-count/input-ordinal ordering and production batches of 16. Localized v7 first transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then uses the same batch engine. It does not assume arbitrary coordinates nonzero or drop required strata. Historical v2-v6 ordering/mstd/batch experiments use their producing revision; their retired names are rejected, not silently remapped. The generic helper retains explicit batch parameters and its adaptive minimum.",
+      "current_scope": "incremental_std_v1: std/16; localized_m1_incremental_std_v7: complete M1 localized presentation followed by std/16. Generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096. The retired strategy portfolio and Z5/Z14 seed-slot runner are not current control surfaces; original experiments and budget-miss nonclaims remain historical evidence.",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
@@ -1576,7 +1576,7 @@
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_OPTIONS ="
+          "token": "const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1584,39 +1584,11 @@
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_coverage_std_v2"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_term_coverage_std_v3"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_batch8_std_v4"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
           "token": "incremental_std_v1"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_batch8_mstd_v5"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_batch4_mstd_v6"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
           "token": "localized_m1_incremental_std_v7"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8, :term_count, :mstd"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1629,7 +1601,8 @@
       "autonomous_db_action": "Do not set the batch size to infinity merely to remove a numerical constant. Preserve the termination proof and test batch-size invariance.",
       "required_tests": [
         "small and default batches generate the same ideal",
-        "coverage-aware and term-count ordering generate the same ideal",
+        "the partition is complete and stable under storage-order changes",
+        "retired strategy names cannot silently select another algorithm",
         "a late indispensable generator is never dropped",
         "complete-input witness replay"
       ]

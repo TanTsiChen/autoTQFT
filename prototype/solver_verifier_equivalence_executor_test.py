@@ -1,11 +1,14 @@
 """Adversarial and exact-kernel controls for the parent-receipt C7 path."""
 
 import copy
+import hashlib
 import json
 import os
+from pathlib import Path
 import pickle
 import subprocess
 import sys
+import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
@@ -14,6 +17,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
 import solver_verifier_solution_domain as DOMAIN
+from autotqft.verification import closed_object as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -723,6 +727,166 @@ def matrix_controls():
 
 
 
+def _actual_pair(parents):
+    members = [dict(subject_reference=p.receipt["body"]["subject"],
+        subject_bytes=p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
+        receipt=p.receipt) for p in parents]
+    family = DOMAIN.build_frozen_parent_family("fusion-category-validity@v1", members)
+    resolved = DOMAIN.resolve_frozen_parent_family(family,
+        subject_bytes_by_id={m["subject_reference"]["artifact_id"]:m["subject_bytes"] for m in members},
+        receipt_bytes_by_id={m["receipt"]["receipt_id"]:CI.canonical_bytes(m["receipt"]) for m in members})
+    execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *resolved.member_ids, "fusion_category")
+    artifacts = {}
+    for parent in parents:
+        for key in parent.artifact_ids:
+            raw = parent.artifact_bytes(key)
+            assert artifacts.setdefault(key, raw) == raw
+    return execution, artifacts
+
+
+def _contradictory_parent(execution):
+    receipt = execution.receipt
+    old = next(r for r in RECEIPT.artifact_references(receipt).values() if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
+    kernel = CI.loads_canonical_document(execution.artifact_bytes(old["artifact_id"]))
+    kernel["outcome"] = kernel["fusion"]["outcome"] = "DISPROVED"
+    ref, raw = OBJECT.kernel_reference(kernel)
+    for row in receipt["body"]["execution_trace"]:
+        row["evidence_artifacts"] = [ref if r == old else r for r in row["evidence_artifacts"]]
+    body = receipt["body"]
+    forged = RECEIPT.build_primary(**{k:body[k] for k in (
+        "subject", "proposition_profile", "verification_route_profile", "runtime_contract",
+        "implementation", "component_closure", "predicate_plan", "execution_trace", "outcome")})
+    artifacts = {key:execution.artifact_bytes(key) for key in execution.artifact_ids}
+    artifacts[ref["artifact_id"]] = raw
+    artifacts[forged["receipt_id"]] = CI.canonical_bytes(forged)
+    return dict(subject=forged["body"]["subject"], parent_receipt=RECEIPT.document_reference(forged)), artifacts
+
+
+def recorded_matrix_controls(record, artifacts):
+    """Hash-consistent but semantically false result/replay joins must fail."""
+    original = EXECUTOR.read_matrix_pair_evidence(record, artifacts)
+    cases = [
+        ("result", ("subjects", "candidate", "sha256"), "0"*64),
+        ("result", ("subjects", "reference", "sha256"), "0"*64),
+        ("replay", ("proposal_terminal_replay_valid",), False),
+        ("replay", ("proof_replay", "implementation_independent"), True),
+        ("replay", ("proof_replay", "repeated_object_verification_skipped"), 1),
+        ("replay", ("proof_replay", "unit_fixing_based_ring_isomorphism_count_recomputed"), True),
+        ("replay", ("proof_replay", "closed_object_proposition_consumed_from_parent_receipts"), "not-proved"),
+        ("replay", ("authority", "category_identity"), True),
+    ]
+    cases.extend(("replay", ("bindings", key, "sha256"), "0"*64)
+        for key in ("candidate", "reference", "serialized_result", "proved_parent_pair"))
+    with mock.patch.object(subprocess, "run", side_effect=AssertionError("recorded read ran algebra")), \
+            mock.patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
+        for kind, path, value in cases:
+            document = copy.deepcopy(original[kind])
+            target = document
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            raw = CI.canonical_bytes(document)
+            ref = REFERENCE.build("matrix-join-negative-"+hashlib.sha256(raw).hexdigest(),
+                record[kind]["artifact_schema"], raw)
+            changed = {**record, kind:ref}
+            changed_artifacts = {**artifacts, ref["artifact_id"]:raw}
+            rejects(lambda: EXECUTOR.read_matrix_pair_evidence(changed, changed_artifacts), "changed exact pair/replay proposition")
+        rejects(lambda: EXECUTOR.read_matrix_pair_evidence({k:v for k,v in record.items() if k != "result"}, artifacts), "missing pair result")
+        # A fully byte-bound pair may still name the wrong frozen family.
+        pair = copy.deepcopy(original["pair"])
+        family_ref = pair["body"]["frozen_parent_family"]
+        family = CI.loads_canonical_document(artifacts[family_ref["artifact_id"]])
+        family = DOMAIN.build_frozen_parent_family("fusion-category-validity@v1", [dict(
+            subject_reference=m["subject"], subject_bytes=artifacts[m["subject"]["artifact_id"]],
+            receipt=CI.loads_canonical_document(artifacts[m["parent_receipt"]["artifact_id"]]))
+            for m in family["body"]["members"][:1]])
+        family_raw = CI.canonical_bytes(family)
+        new_family_ref = REFERENCE.build(family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw)
+        pair["body"]["frozen_parent_family"] = new_family_ref
+        pair["pair_id"] = EXECUTOR._pair_id(pair["body"])
+        pair_raw = CI.canonical_bytes(pair)
+        pair_ref = REFERENCE.build(pair["pair_id"], EXECUTOR.PAIR_SCHEMA, pair_raw)
+        changed_artifacts = {**artifacts, family["manifest_id"]:family_raw, pair["pair_id"]:pair_raw}
+        rejects(lambda: EXECUTOR.read_matrix_pair_evidence({**record, "pair":pair_ref}, changed_artifacts), "wrong full family")
+    return len(cases)+2
+
+
+def selected_partition_controls():
+    """Real complete C4 parents -> C7 -> exact replay -> finite selected view."""
+    certificate = CI.loads_exact_json((Path(HERE)/"fixtures/a4_neargroup_classification_certificate.json").read_text())
+    base = certificate["classes"][0]["representative_spec"]
+    left, right = copy.deepcopy(base), copy.deepcopy(base)
+    left["cat"], right["cat"] = "a4-z5-survivor-pair-control-left", "a4-z5-survivor-pair-control-right"
+    third = dict(schema="spec@v3", indexing="multiplicity@v2", ring="Z2_MATRIX_RANK_DISTINCT_CONTROL",
+        cat="z2-matrix-rank-distinct-control", labels=["1", "s"], unit="1",
+        N=[["1","1","1",1],["1","s","s",1],["s","1","s",1],["s","s","1",1]],
+        F={"s|s|s|s|1|1|1|1|1|1":{"rat":[1,1]}}, R={}, unrecognised=[], multiplicity_free=True)
+    with tempfile.TemporaryDirectory(prefix="matrix-selected-partition-") as temporary:
+        parents = []
+        for index, spec in enumerate((left, right, third)):
+            raw = CI.canonical_bytes(spec)
+            ref = REFERENCE.build("cyclic-near-group-complete-nf-sha256-"+hashlib.sha256(raw).hexdigest(),
+                "complete-exact-nf-presentation@v1", raw)
+            execution = OBJECT.execute_closed_presentation(ref, raw, "fusion_category")
+            assert execution.receipt["body"]["outcome"] == "PROVED"
+            root = Path(temporary)/str(index)
+            OBJECT.persist_closed_execution(execution, root)
+            parents.append(OBJECT.reopen_closed_execution(root))
+        records, artifacts, original_results = [], {}, []
+        for indexes in ((0,1),(0,2)):
+            execution, raw = _actual_pair([parents[i] for i in indexes])
+            with mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("C7 repeated C4")):
+                record, complete = EXECUTOR.replay_matrix_pair_execution(execution, raw,
+                    julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+            opened = EXECUTOR.read_matrix_pair_evidence(record, complete)
+            assert opened["result"]["outcome"] == ("EQUIVALENT" if indexes == (0,1) else "DISTINCT")
+            assert opened["result"]["proof_kind"] == ("EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
+                if indexes == (0,1) else "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
+            assert recorded_matrix_controls(record, complete) == 14
+            records.append(record)
+            original_results.append(opened["result"])
+            for key, value in complete.items():
+                assert artifacts.setdefault(key,value) == value
+        scope = [dict(subject=p.receipt["body"]["subject"],
+            parent_receipt=RECEIPT.document_reference(p.receipt)) for p in parents]
+        with mock.patch.object(subprocess, "run", side_effect=AssertionError("partition read ran algebra")), \
+                mock.patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
+            with mock.patch.object(OBJECT, "resolve_recorded_execution", wraps=OBJECT.resolve_recorded_execution) as reopened:
+                view = EXECUTOR.plan_matrix_partition(scope, records, artifacts)
+            assert reopened.call_count == 3
+            assert view["plan"]["status"] == "COMPLETE" and view["selected_scope_only"] is True
+            assert sorted(map(len,view["plan"]["classes"])) == [1,2]
+            assert view["plan"]["selected_member_count"] == 3
+            assert view["plan"]["terminal_input_pair_count"] == len(view["plan"]["required_pairs"]) == 2
+            assert EXECUTOR.plan_matrix_partition(reversed(scope), reversed(records), artifacts) == view
+            assert EXECUTOR.plan_matrix_partition(scope, records[:1], artifacts)["plan"]["status"] == "PAIR_REQUIRED"
+            rejects(lambda: EXECUTOR.plan_matrix_partition(scope[:2], records, artifacts), "pair outside scope")
+            rejects(lambda: EXECUTOR.plan_matrix_partition(scope+scope[:1], records, artifacts), "duplicate parent")
+            rejects(lambda: EXECUTOR.plan_matrix_partition(scope, records+records[:1], artifacts), "duplicate pair")
+            unsupported = copy.deepcopy(scope[0])
+            unsupported["subject"]["artifact_schema"] = "spec@v2"
+            with mock.patch.object(OBJECT, "resolve_recorded_execution", side_effect=AssertionError("unqualified profile crossed intake")):
+                rejects(lambda: EXECUTOR.plan_matrix_partition([unsupported], [], artifacts), "unqualified selected subject domain")
+            malformed, wrong_artifacts = _contradictory_parent(parents[0])
+            rejects(lambda: EXECUTOR.plan_matrix_partition([malformed], [], wrong_artifacts), "positive receipt contradicts full parent proof")
+            missing = dict(artifacts)
+            kernel = next(r for r in RECEIPT.artifact_references(parents[2].receipt).values() if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
+            missing.pop(kernel["artifact_id"])
+            try:
+                EXECUTOR.plan_matrix_partition(scope, records[:1], missing)
+            except (ValueError, KeyError):
+                pass
+            else:
+                raise AssertionError("unselected pair endpoint escaped complete scope validation")
+        # The original scientific records, not an extra identity envelope,
+        # are sufficient to reproduce the exact finite view.
+        packed = CI.canonical_bytes(dict(records=records, view=view))
+        saved = CI.loads_canonical_document(packed)
+        assert CI.canonical_bytes(EXECUTOR.plan_matrix_partition(scope, saved["records"], artifacts)) == CI.canonical_bytes(saved["view"])
+    print("COMPLETE_MATRIX_SELECTED_PARTITION_PASS parents=3 classes=2 terminal_pairs=2 semantic_negatives=28", flush=True)
+    return dict(presentations=[left,right,third], pair_results=original_results, view=view)
+
+
 def main():
     scalar_controls()
     matrix_controls()
@@ -731,7 +895,9 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--standalone"]:
         exact_standalone_controls()
+    elif sys.argv[1:] == ["--selected-partition"]:
+        selected_partition_controls()
     elif sys.argv[1:]:
-        raise SystemExit("usage: solver_verifier_equivalence_executor_test.py [--standalone]")
+        raise SystemExit("usage: solver_verifier_equivalence_executor_test.py [--standalone|--selected-partition]")
     else:
         main()

@@ -119,12 +119,13 @@ The active sequence is:
    completed boundary. Scalar occurrence identity now uses the existing exact
    identity owner and original F/R archives without a survivor-specific envelope
    or native inner-wire conversion; its complete scientific and combined
-   receiving checks pass. The next whole dependency review is matrix
-   pair/selected-partition production and recorded evidence: separate necessary
-   exact comparison/partition mathematics and supported consumers from legacy
-   category-v2 registry/archive protocol. Review dynamic and recorded consumers,
-   preserve independent C7 and complete selected denominators, and retire a whole
-   superseded responsibility rather than moving wrappers into a new namespace.
+   receiving checks pass. Matrix pair/selected-partition production now separates
+   finite graph mathematics, original C7 result/replay and complete cyclic
+   source-parent premises from the retired category-v2 registry/archive protocol.
+   Complete selected denominators, independent C7 and producing-revision reads
+   remain and complete qualification passes. Return to the supported P1-A runtime
+   boundary before selecting another whole obsolete experiment/protocol owner;
+   do not tune the just-contracted graph or build a replacement archive.
    Preserve exact parent receipts, every returned origin and coverage premises. Do not
    delete generic enumeration merely because original R4 is closed, or
    substitute more reference/cache tuning for material contraction.
@@ -148,8 +149,14 @@ The active sequence is:
    Direct tensor-closed products now use this same complete public path.
    Their qualified grading-graph consumer is a supported search capability,
    not a new model-usefulness result; receiving-owner acceptance remains
-   distinct from sender-side actual lattice reads. The next unit returns to
-   whole execution/result-owner contraction, not another interface-only pilot.
+   distinct from sender-side actual lattice reads. The next P1-A unit audits
+   advertised family/profile choices against actual worker routes and complete
+   output/receiving obligations. The current audit finds that `symmetry` and
+   `extension` advertise eleven family choices although they accept two and
+   one; finite `parameter_orbits` also advertises six unsupported families.
+   Correct the shared tool description at its existing owner, exercise actual
+   proposal/refusal and complete retained consumers, and retain the existing
+   scientific domains. No new model allocation is required to fix this mismatch.
    The [negative-indicator A1 level 2 co-review](reports/theory-self-dual-indicator-coreview-2026-09-16.md)
    establishes the sufficient normalized self-dual unitary domain and
    positive ribbon conventions. Full-chain has accepted the implementation

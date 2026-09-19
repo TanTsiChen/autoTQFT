@@ -396,6 +396,49 @@ A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
     return result
 
 
+def selected_partition_controls(inputs, root, environment):
+    """Complete primary/conjugate parents, not a source-label-only partition."""
+    selected = [dict(subject=execution.receipt["body"]["subject"],
+        parent_receipt=EVIDENCE.RECEIPT.document_reference(execution.receipt))
+        for _, execution in inputs]
+    with patch.object(SOURCE_PARENT, "replay_source_parent",
+            side_effect=AssertionError("incomplete selection reached mathematics")):
+        for bad in (inputs[:1], inputs+inputs[:1], [(raw, {}) for raw,_ in inputs]):
+            must_fail(lambda: EVIDENCE.selected_cyclic_partition(selected, bad, environment=environment))
+        must_fail(lambda: EVIDENCE.selected_cyclic_partition(selected+selected[:1], inputs, environment=environment))
+        must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, None))
+    with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
+            side_effect=AssertionError("selected partition repeated C4")), \
+            patch.object(SOURCE_PARENT, "replay_source_parent", wraps=SOURCE_PARENT.replay_source_parent) as replay:
+        result = EVIDENCE.selected_cyclic_partition(selected, inputs, environment=environment)
+    assert replay.call_count == 2
+    assert result["plan"]["status"] == "COMPLETE"
+    assert result["plan"]["selected_member_count"] == 2
+    assert sorted(map(len,result["plan"]["classes"])) == [1,1]
+    assert len(result["pair_facts"]) == 1 and result["pair_facts"][0][2] == "DISTINCT"
+    assert result["mathematical_ruleset"] == "complex-linear-fusion-equivalence@v1"
+    assert result["selected_scope_only"] is True
+    path = root / "selected-partition.json"
+    FILES.write_bytes_new(path, CI.canonical_bytes(result))
+    recorded = CI.loads_canonical_document(path.read_bytes())
+    reports = recorded["source_parent_premises"]
+    with patch("subprocess.run", side_effect=AssertionError("recorded partition ran algebra")), \
+            patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current code")):
+        read = EVIDENCE.read_selected_cyclic_partition(selected, inputs, reports)
+        assert CI.canonical_bytes(read) == path.read_bytes()
+        assert EVIDENCE.read_selected_cyclic_partition(reversed(selected), reversed(inputs), reversed(reports)) == read
+        for bad in (reports[:1], reports+reports[:1]):
+            must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, bad))
+        for field, value in (("compatible_unitarity", False), ("F_count", 1),
+                ("complete_constructed_bytes_equal", False), ("category_pair_decided", True)):
+            bad = copy.deepcopy(reports)
+            bad[0]["check"][field] = value
+            must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, bad))
+        swapped = [(inputs[1][0], inputs[0][1]), (inputs[0][0], inputs[1][1])]
+        must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, swapped, reports))
+    print("COMPLETE_SELECTED_CYCLIC_PARTITION_PASS", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output")
@@ -416,6 +459,7 @@ def main():
         must_fail(lambda: canonical_source_orbit(source))
     assert orbits["primary"] == orbits["pulled"]
     assert orbits["primary"]["canonical_tuple"] != orbits["conjugate"]["canonical_tuple"]
+    partition_inputs = []
     for name in ("trivial", "primary", "conjugate"):
         result = EVIDENCE.run(root / (name + ".source.json"), root / name, environment=env)
         assert result["source_orbit"] == orbits[name]
@@ -495,7 +539,10 @@ def main():
                 must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
+        if name != "trivial":
+            partition_inputs.append((source_raw, execution))
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
+    selected_partition_controls(partition_inputs, root, env)
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
     for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
         changed = copy.deepcopy(coordinates)

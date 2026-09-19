@@ -5426,3 +5426,95 @@ necessary mathematics and current consumers. P1-A continues against supported
 scientific questions and actual receiving needs, not another exposed model
 allocation. The original ten-ring R4 result, bounded enumeration, complete-data
 boundary and unresolved broader scientific obligations remain unchanged.
+
+## One selected-partition mathematical owner — 2026-09-19
+
+The whole dependency review over `4c798992` separates the useful finite graph,
+C7 and cyclic theorem capabilities from the obsolete category-v2 registry,
+identity-envelope and selected-archive protocol. The latter's 1,729-line
+implementation, exclusive 1,170-line test and 379-line schema leave main.
+Static imports, dynamic entrypoints, current commands, gate selectors and
+source-bound historical artifacts were reviewed together; an exclusive test
+was not treated as sufficient justification to retain an old protocol.
+
+`identity.selected_partition` owns finite union/find and proof-edge planning.
+It consumes qualified pair facts, not arbitrary category claims, checks every
+supplied edge, uses full equivalence components and transports separation
+along their paths. The general C7 executor now exposes original
+pair/result/replay evidence and a finite selected view. Every selected parent
+has its entire positive proof resolved, including parents unused by supplied
+pairs. Within one plan each parent is resolved once; there is no cross-call
+cache. The selected route retains its qualified complete v3 fusion domain,
+not all profiles of the broader executor. Existing 38 executor functions and
+seven cyclic public-owner functions remain AST-identical; Julia mathematics,
+independent C7 and the separate scalar closure consumer are unchanged.
+
+The cyclic public owner checks each complete source/Cuntz/F/metric premise
+before applying its existing complex-linear classification theorem. It
+compares full canonical source tuples, not hashes alone. The recorded path
+checks original reports without algebra or current-code queries; missing
+reports cannot select fresh execution. The views retain original references
+and require their original evidence. They are neither portable proof archives
+by themselves nor general GL, braiding, census or novelty claims.
+
+Qualification reuses one source worktree and the existing Python/Julia
+environment under `WORK/theory-selected-owner.s0GPMOuM`. Baseline source
+`4c798992` passes its full existing selected-partition native controls,
+including actual C4/C7/replay and 22 semantic negatives. The baseline driver's
+subsequent metric serialization wrongly sent a floating-point duration to
+the exact-science JSON writer; no valid baseline duration was retained and no
+speedup comparison is claimed. Metrics now use ordinary JSON. Initial candidate
+`9c534369` also fails in a test-only fixture reader that demanded canonical
+serialization of an existing pretty-printed fixture. Reading that fixture as
+exact JSON fixes the test without changing production mathematics or the
+original fixture. Both failure logs remain.
+
+Corrected source `062433e4` preserves all 729 original four-subject graph
+outputs. An independent Floyd--Warshall oracle additionally checks 259
+contradictions, 250 completed graphs, order/orientation invariance, actual
+proof edges and lost-proof controls. Three original selected archives have
+equal complete scientific results: ten parents in classes of sizes 4/2/4
+with ten proof edges, and two three-parent single-class results with two
+edges each. All 176 original files remain unchanged; the retired archive
+reader is qualified at `4c798992`, with no completed-data migration.
+
+Fresh matrix controls pass in **102.800 s**: three full positive parents,
+one gauge-equivalent pair, one rank-excluded pair, persisted replay, two
+classes and 28 hash-consistent semantic negatives. Existing complete matrix
+controls pass in **77.457 s**, preserving the all-isomorphism unit-ideal
+exclusion and relative coefficient-home controls. All ten cyclic parents
+also return fresh full premises identical to their original reports and the
+same three classes. That theorem block, including the additional two-parent
+fresh/read/negative controls, takes **427.906 s**. Full G0/G1 passes in
+**316.631 s**. Final source `a8076148` separately qualifies the operation-local
+parent reuse and unchanged v3 domain in **101.954 s**, preserving every full
+presentation, pair result and selected view from the earlier candidate. The
+test confirms exactly three parent resolutions for three selected parents,
+rejects unsupported v2 before resolving a proof, and keeps all semantic
+negatives. Its recorded read also preserves all original selected evidence.
+These costs are qualification measurements, not solver speedup claims.
+
+The originals remain at `WORK/z5-theorem-partition-ShpF0YNh/actual/archive`
+and `WORK/theory-partition-graph-vSu2vV8G/complete-matrix-02/old-archive` and
+`new-archive`. After every worker and read dependency finishes, the clean
+expanded source and 8.2-MiB input extraction are removed and the completed
+tmux session is closed. Actual sources remain reachable through the local
+qualification refs; inputs can be re-extracted from the originals with the
+qualified baseline reader. Complete results, costs and both failure logs
+remain; the environment is shared, not copied or deleted.
+
+Current census is **531 executable files /243,003 lines** (174 live /69,852;
+356 claim-scoped /173,034; one historical /117): a net **2,208 executable
+lines /zero files** below the base, plus the exclusive schema removal.
+The remaining whole-repository goal is still at most 300 files /120,000
+lines. Neither this cut nor a graph test completes P1-R or broad P1-A.
+
+The work-unit self-review returns next to P1-A's actual advertised and
+accepted runtime domains. A read-only probe identifies eleven advertised
+family choices for the two-family `symmetry` and one-family `extension`
+programs, plus six unsupported choices in finite `parameter_orbits`.
+Repair that existing shared tool surface and qualify real consumers; do not
+repeat the exposed Ising/model questions or expand supported science merely
+to allocate another run. Other-session receiving still lacks explicit
+acceptance for the same five pending increments. No subagent, other-owner
+edit, completed-data write or remote mutation is part of this unit.

@@ -83,9 +83,11 @@ matrix verification now share execution and receipt reopening. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity
 or finish physical contraction of the legacy corpus. It replaces the old
-Z5-specific fresh verification producer. Fresh C7 pairs also use the general
-executor and existing partition/archive owner directly; completed Z5 archives
-retain their read-only historical consumers.
+Z5-specific fresh verification producer. Fresh C7 pairs retain their original
+pair/result/replay evidence through the general executor; finite partition
+planning uses the identity-stage graph owner. The obsolete category-v2 archive
+protocol remains readable at its qualified producing revision, not through a
+second current-main identity or archive implementation.
 
 ## Current position
 

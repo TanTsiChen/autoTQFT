@@ -797,18 +797,25 @@ one complete declaration, checks positive parents and all proposal dispositions,
 and resolves actual bound artifacts. A supplied positive family is not itself
 proof of an exhaustive solution domain. The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
-The matrix selected-partition reader binds the pair's full subjects and positive
-parents, frozen family, terminal result and persisted replay before accepting
-its declared classes. Native returns and completed reads share the pair-result
-join. Typed references alone do not establish the declared equivalence.
-An archive operation reuses its checked semantics after the common publisher
-confirms every physical byte; subsequent reads check the full joins afresh.
-The finite partition planner and checker share equivalence-component and
-separation accounting. A distinct proof between any members separates their
-components when the full equivalence paths are retained; the planner does not
-request a redundant anchor comparison or manufacture a new certificate.
-Obsolete classified-membership pair subjects use preserved source `f5e68d9d`;
-current complete-presentation archives and the separate SP2 identity owner stay.
+The matrix pair owner consumes complete original parent evidence, validates the
+frozen family and invokes the existing persisted C7 replayer. It returns the
+original pair/result/replay references and bytes, without a second identity or
+pair-disposition envelope. Recorded reads check their exact subject, positive
+parent, family and terminal-result joins, never current source or new algebra.
+`plan_matrix_partition` checks the entire selected scope and all supplied pair
+proofs before calling `identity.selected_partition`. That small owner contains
+only finite equivalence-component and separation mathematics; it does not
+authenticate category proofs. A distinct proof between any members separates
+their components with the full equivalence paths, without another anchor solve
+or an invented certificate. All supplied contradictions are checked.
+`evidence.cyclic_near_group` separately checks every selected complete
+source/Cuntz/F/metric premise before applying its finite complex-linear
+equivalence theorem. Its recorded reader consumes original premises, not a
+saved Boolean as a fresh proof. These scientific views retain their original
+proof dependencies; a view alone is not a portable evidence archive.
+The category-v2 registry, identity-envelope and selected-archive protocol is
+retired. Existing archives use qualified pre-cut source `4c798992`; completed
+data is unchanged. The ordinary SP2 owner and independent C7 remain separate.
 
 The claim-scoped generic completion boundary is `completion.scalar`: exact
 N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty

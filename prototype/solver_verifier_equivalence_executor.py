@@ -29,6 +29,8 @@ from autotqft.backends import julia_process as PROCESS
 from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import closed_object as OBJECT
+from autotqft.identity import selected_partition as PARTITION
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -1302,3 +1304,178 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
         PROVED_PARENT_REPLAY_SCHEMA, receipt_raw)
     return {"receipt": receipt, "replay_receipt_assignment": (receipt_reference, receipt_raw),
             "positive_parent_receipt_assignments": tuple(sorted(parents, key=lambda row: row[0]["artifact_id"]))}
+
+
+def _read_pair_artifact(reference, artifacts):
+    REFERENCE.validate(reference)
+    try:
+        raw = artifacts[reference["artifact_id"]]
+    except KeyError as exc:
+        raise MatrixPairEquivalenceRejected("matrix pair lacks a complete evidence dependency") from exc
+    if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"], raw,
+            media_type=reference["media_type"]) != reference:
+        raise MatrixPairEquivalenceRejected("matrix pair dependency changed its exact bytes")
+    return raw
+
+
+def _resolve_matrix_parent(member, artifacts):
+    if member["subject"]["artifact_schema"] not in {"complete-exact-nf-presentation@v1", "spec@v3"}:
+        raise MatrixPairEquivalenceRejected("matrix selection requires its qualified complete v3 subject domain")
+    parent = OBJECT.resolve_recorded_execution(
+        _read_pair_artifact(member["parent_receipt"], artifacts),
+        lambda ref: _read_pair_artifact(ref, artifacts))
+    receipt = parent.receipt
+    if (RECEIPT.document_reference(receipt) != member["parent_receipt"] or
+            receipt["body"]["subject"] != member["subject"] or
+            receipt["body"]["outcome"] != "PROVED" or
+            receipt["body"]["proposition_profile"] != "fusion-category-validity@v1" or
+            receipt["body"]["verification_route_profile"] != "exact-matrix-closed-object@v1"):
+        raise MatrixPairEquivalenceRejected("matrix parent proves another complete proposition")
+    loads_matrix_presentation_artifact(parent.artifact_bytes(member["subject"]["artifact_id"]), "spec@v3")
+    return parent
+
+
+def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
+    """Resolve the frozen family and both full original positive proofs."""
+    body = pair["body"]
+    if body["categorical_profile"] != "fusion_category":
+        raise MatrixPairEquivalenceRejected("selected matrix evidence requires the qualified fusion-pair route")
+    family_ref = body["frozen_parent_family"]
+    family = DOMAIN.loads_exact_frozen_parent_family(_read_pair_artifact(family_ref, artifacts))
+    if (family_ref["artifact_id"] != family["manifest_id"] or
+            family_ref["artifact_schema"] != DOMAIN.FAMILY_SCHEMA or
+            family["body"]["member_proposition_profile"] != body["member_proposition_profile"] or
+            any(member not in family["body"]["members"] for member in body["members"])):
+        raise MatrixPairEquivalenceRejected("matrix pair differs from its frozen family membership")
+    parents = []
+    for member in body["members"]:
+        if checked is None:
+            parent = _resolve_matrix_parent(member, artifacts)
+        else:
+            parent = checked.get(member["subject"]["artifact_id"])
+            if (parent is None or parent.receipt["body"]["subject"] != member["subject"] or
+                    RECEIPT.document_reference(parent.receipt) != member["parent_receipt"]):
+                raise MatrixPairEquivalenceRejected("matrix pair changed an already checked selected parent")
+        parents.append(parent)
+    return tuple(parents)
+
+
+def _read_matrix_pair_evidence(record, artifacts, checked=None):
+    if type(record) is not dict or set(record) != {"pair", "result", "replay"}:
+        raise MatrixPairEquivalenceRejected("matrix pair evidence needs its pair, result and replay")
+    pair = loads_exact_presentation_pair(_read_pair_artifact(record["pair"], artifacts))
+    _resolve_matrix_pair_parents(pair, artifacts, checked)
+    if record["replay"]["artifact_schema"] != PROVED_PARENT_REPLAY_SCHEMA:
+        raise MatrixPairEquivalenceRejected("matrix pair evidence changed its replay profile")
+    result = loads_pair_result_artifact(_read_pair_artifact(record["result"], artifacts))
+    replay = loads_proved_parent_replay_receipt_artifact(_read_pair_artifact(record["replay"], artifacts))
+    validate_recorded_replay_join(pair, result, replay,
+        pair_reference=record["pair"], result_reference=record["result"])
+    return dict(pair=pair, result=result, replay=replay)
+
+
+def read_matrix_pair_evidence(record, artifacts):
+    """Read a retained exact pair/result/replay against complete original parents.
+
+    ``record`` contains their three original artifact references. ``artifacts``
+    supplies original bytes, not current implementation files. This reader
+    checks recorded scientific joins; it neither authenticates arbitrary input
+    nor reruns category algebra. No second pair-disposition or category identity
+    envelope is needed.
+    """
+    return _read_matrix_pair_evidence(record, dict(artifacts))
+
+
+def replay_matrix_pair_execution(execution, parent_artifacts, *, julia_bin, julia_project):
+    """Retain one complete C7 proof through its existing persisted replayer.
+
+    Return the three original scientific references and required original bytes.
+    Callers may retain them through their evidence owner; no category-v2
+    registry, selected-partition archive or permanent identity is minted here.
+    """
+    if not isinstance(execution, ReceiptEvidence):
+        raise MatrixPairEquivalenceRejected("matrix pair needs its exact execution artifacts")
+    receipt = execution.receipt
+    RECEIPT.validate_scoped(receipt)
+    body = receipt["body"]
+    if (body["verification_scope"] != "exact_presentation_pair" or
+            body["verifier_role"] != "equivalence_certificate_exact_replay" or
+            body["proposition_profile"] != "exact-fusion-category-presentation-equivalence@v2-matrix-candidate" or
+            body["verification_route_profile"] != "exact-proved-parent-matrix-full-gauge-pair@v1"):
+        raise MatrixPairEquivalenceRejected("matrix execution left the qualified fusion-pair route")
+    artifacts = dict(parent_artifacts)
+    for key in execution.artifact_ids:
+        raw = execution.artifact_bytes(key)
+        if artifacts.setdefault(key, raw) != raw:
+            raise MatrixPairEquivalenceRejected("matrix pair and parent evidence disagree on an artifact")
+    pair_ref = body["subject"]
+    pair_raw = _read_pair_artifact(pair_ref, artifacts)
+    pair = loads_exact_presentation_pair(pair_raw)
+    if pair_ref != REFERENCE.build(pair["pair_id"], PAIR_SCHEMA, pair_raw):
+        raise MatrixPairEquivalenceRejected("matrix execution changed its exact pair reference")
+    parents = _resolve_matrix_pair_parents(pair, artifacts)
+    kernels = [ref for row in body["execution_trace"]
+        if row["predicate_id"] == "exact_matrix_pair_equivalence"
+        for ref in row["evidence_artifacts"] if ref["artifact_schema"] == MATRIX_KERNEL_SCHEMA]
+    if len(kernels) != 1:
+        raise MatrixPairEquivalenceRejected("matrix pair has no unique exact result")
+    kernel = CI.loads_canonical_document(_read_pair_artifact(kernels[0], artifacts))
+    subjects = tuple(parent.artifact_bytes(member["subject"]["artifact_id"])
+        for parent, member in zip(parents, pair["body"]["members"]))
+    validate_matrix_kernel(kernel, pair, *subjects)
+    if (kernel["outcome"] not in _MATRIX_TERMINAL_PROOFS or
+            body["outcome"] != matrix_receipt_outcome(kernel)):
+        raise MatrixPairEquivalenceRejected("matrix pair has no consistent terminal proof")
+    projected = CI.copy_exact(kernel)
+    for key in matrix_parent_evidence(pair):
+        projected["evidence"].pop(key)
+    result_raw = CI.canonical_bytes(projected)
+    result_ref = REFERENCE.build("matrix-pair-result-sha256-" + _sha256(result_raw),
+        MATRIX_KERNEL_SCHEMA, result_raw)
+    replay = replay_proved_pair(pair_raw, subjects, result_raw,
+        tuple(CI.canonical_bytes(parent.receipt) for parent in parents),
+        julia_bin=julia_bin, julia_project=julia_project)
+    replay_ref, replay_raw = replay["replay_receipt_assignment"]
+    if replay["receipt"]["replayed_pair_outcome"] != kernel["outcome"]:
+        raise MatrixPairEquivalenceRejected("matrix replay contradicts its source result")
+    for ref, raw in ((result_ref, result_raw), (replay_ref, replay_raw)):
+        if artifacts.setdefault(ref["artifact_id"], raw) != raw:
+            raise MatrixPairEquivalenceRejected("matrix replay changed retained artifact bytes")
+    return dict(pair=pair_ref, result=result_ref, replay=replay_ref), artifacts
+
+
+def plan_matrix_partition(selected_subjects, pair_records, artifacts):
+    """Plan a finite fusion partition from complete recorded parents and C7.
+
+    Each selected subject names its original ``subject`` and ``parent_receipt``
+    references. Every supplied terminal pair is read and joined to that entire
+    selection before graph planning, including redundant and contradictory
+    pairs. The return is a scientific view, not a new persistent category ID or
+    archive format. Original parent/result/replay artifacts remain the evidence.
+    """
+    artifacts = dict(artifacts)
+    members, checked = {}, {}
+    for member in selected_subjects:
+        if type(member) is not dict or set(member) != {"subject", "parent_receipt"}:
+            raise MatrixPairEquivalenceRejected("partition selection changed its subject/parent shape")
+        key = member["subject"]["artifact_id"]
+        if key in members:
+            raise MatrixPairEquivalenceRejected("partition selection repeats a presentation")
+        checked[key] = _resolve_matrix_parent(member, artifacts)
+        members[key] = CI.copy_exact(member)
+    edges, records = [], {}
+    for record in pair_records:
+        opened = _read_matrix_pair_evidence(record, artifacts, checked)
+        pair_members = opened["pair"]["body"]["members"]
+        keys = tuple(sorted(row["subject"]["artifact_id"] for row in pair_members))
+        for row in pair_members:
+            if members.get(row["subject"]["artifact_id"]) != {
+                    "subject": row["subject"], "parent_receipt": row["parent_receipt"]}:
+                raise MatrixPairEquivalenceRejected("partition pair differs from its selected complete subjects")
+        edges.append((*keys, opened["result"]["outcome"]))
+        records[keys] = CI.copy_exact(record)
+    planned = PARTITION.plan(members, edges)
+    return dict(selected_subjects=[members[key] for key in sorted(members)],
+        mathematical_ruleset="equivalence@v2", categorical_profile="fusion_category",
+        plan=planned, pair_evidence=[records[key] for key in sorted(records)],
+        selected_scope_only=True)

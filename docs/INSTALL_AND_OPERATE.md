@@ -501,62 +501,54 @@ is migrated or subjected to current-code resume rules. Use the public cyclic
 result command below for a new source, and the existing closed-object reader
 for ordinary retained complete parent proofs.
 
-Supply the full declared parent selection to
-`solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
-It returns one `next_pair` or a terminal selected `partition`; only qualified
-terminal pair dispositions are inputs. All supplied equivalence paths contribute,
-including paths through later-ordered members; connected members do not need
-another C7 comparison. Partial plans process whole components, so
-`processed_member_count` counts the returned class members, not a prefix of
-subject order. Full contradiction checks and exact separation between every
-pair of classes remain mandatory; a proved distinct pair between non-anchor
-members suffices together with the retained equivalence paths. Its actual
-proof is retained, without another anchor comparison. A caller-selected family is not proof
-of an external inventory or entire mathematical domain. The dedicated Z5
-planner remains retired, without an alias.
+For a fresh matrix pair, build its proved-parent family with the existing family
+owner, call `solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
+then call that owner's `replay_matrix_pair_execution(execution, parent_artifacts,
+julia_bin=..., julia_project=...)`. The parent artifact mapping contains complete
+original proof bytes, not only positive receipt metadata. The return is one
+`{pair, result, replay}` reference record and the required artifact-byte mapping.
+`read_matrix_pair_evidence(record, artifacts)` checks the full original joins
+without another native run or a current-code lock.
 
-Comparison subjects are complete locally verified presentations. The obsolete
-classified-membership subject protocol is available at pre-retirement
-`f5e68d9d`, not current main. This does not remove the ordinary SP2 identity
-owner or alter original proved-presentation partition archives.
+For a finite selected partition, call the same owner's
+`plan_matrix_partition(selected_subjects, pair_records, artifacts)`. Each selected
+member is `{subject: <original presentation reference>, parent_receipt: <original
+positive receipt reference>}`. Every member's complete proof is checked, even
+when no supplied pair uses it. Every pair is bound to that exact selection.
+The returned `plan` is `COMPLETE` or `PAIR_REQUIRED`, with one `next_pair`.
+Keep nonterminal pair attempts separately; they are not distinctness proofs.
+Retain original parents, results and replays with the view: the view alone is
+not a portable evidence archive or an authenticated claim.
 
-The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
-with the existing family owner, call
-`solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
-then pass its execution and the complete parent artifact bytes to
-`solver_verifier_category_v2_candidate.adapt_matrix_pair_execution`.
-That same owner's partition/archive functions consume the result. Its complete
-structural controls run with `solver_verifier_category_v2_candidate_test.py`;
-add `--native` for the real matrix-parent/partition/archive controls, with the
-configured exact runtime. An unavailable runtime fails this explicit native
-qualification instead of silently skipping it. The closed
-historical pair-envelope adapter remains available at its preserved source,
-not as another current producer or reader.
-The existing `build_terminal_partition_closure`,
-`archive_terminal_partition_closure` and `reopen_terminal_partition_archive`
-APIs take an explicit `subject_schemas` tuple. Omit it only for the unchanged
-historical `complete-exact-nf-presentation@v1` registry. For modern complete
-matrix parents, supply `subject_schemas=("spec@v3",)`. For an actual mixed pair,
-use `subject_schemas=("complete-exact-nf-presentation@v1", "spec@v3")` on both
-archive and reopen. Other profiles, mixed inputs under a single-profile
-registry and reopening with a different registry are rejected. These are
-selected fusion-category partitions, not braiding, general GL identity or
-family-coverage claims. The old registry and completed bytes are not rewritten.
+`autotqft.identity.selected_partition.plan(subject_keys, terminal_edges)` is the
+pure graph owner, not a proof reader. It uses all equivalence paths, including
+later-ordered members, and actual separating edges between any members of two
+components. `processed_member_count` counts whole components, not a subject
+prefix. Missing separation requests another pair; any contradictory supplied
+edge rejects. `check` additionally checks an entire claimed class partition.
+Neither function proves category validity, domain coverage or a census.
 
-For complete cyclic C*-normal forms, the same handoff owner provides
-`archive_cyclic_theorem_partition(selected_scope, source_parents, output_directory)`.
-Fix the entire scope with `build_selected_scope` before execution. Its members
-must use `CYCLIC_THEOREM_RULESET`, complete fusion presentations and their exact
-positive receipt references; do not reuse historical `equivalence@v2` subjects
-under a different name. Supply one `(source_bytes, ClosedObjectExecution)` per
-member, resolving completed parents through the shared closed-object reader.
-The fresh entrypoint checks every source/Cuntz/F/metric join once and constructs
-the complete theorem partition. Saved premise reports are not execution inputs.
-Reopen its result with `reopen_terminal_partition_archive(..., theorem_pairs=True)`
-and the same explicit `subject_schemas`. This is a recorded dependency and
-theorem-graph check, not new algebra or authentication. The
-[qualification report](reports/z5-theorem-partition-2026-09-10.md) defines the
-selected complex-linear fusion-equivalence scope and adverse controls.
+For complete cyclic C*-normal forms, call
+`autotqft.evidence.cyclic_near_group.selected_cyclic_partition(selected_subjects,
+source_parents)`, fixing the entire subject/parent selection before execution.
+Supply one `(source_bytes, ClosedObjectExecution)` per member. Every complete
+source/Cuntz/F/metric premise is checked once; saved reports cannot bypass that
+execution. Retain the returned `source_parent_premises` with their original
+sources and parent evidence. `read_selected_cyclic_partition(selected_subjects,
+source_parents, reports)` checks original premises and recomputes only finite
+orbit/graph data. Its complex-linear theorem scope is distinct from matrix C7,
+braiding and unrestricted equivalence. [Scientific premises](reports/z5-theorem-partition-2026-09-10.md).
+
+Graph controls run with `python -m autotqft.identity.selected_partition_test`.
+Real parent/C7/replay/selected-scope controls run with
+`python prototype/solver_verifier_equivalence_executor_test.py --selected-partition`
+in the configured exact environment. Use a frozen safe copy and tmux for the
+known-long native controls; an unavailable runtime is not a skipped pass.
+
+The category-v2 identity/registry/selected-archive protocol is retired, without
+an alias. Original archives remain readable at qualified source `4c798992`;
+their bytes are not migrated. No second generic archive or current-code
+compatibility lock replaces that experimental protocol.
 
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with

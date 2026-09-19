@@ -36,13 +36,16 @@ P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
 coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
 publication heads remain separate.
 
-The current source has **531 executable files /245,211 lines**:
-173 live-core /69,654, 357 claim-scoped /175,440 and one historical /117.
-The occurrence-identity cut removes two files /487 executable lines from the
-merged baseline. Incoming numerical capabilities add 1,533 executable lines;
-the combined size is therefore larger than the preceding theory baseline,
-not a whole-repository size reduction. Current focused and G0/G1 checks pass;
-the prior process-observation blocker is no longer reproduced.
+The current source has **531 executable files /243,003 lines**:
+174 live-core /69,852, 356 claim-scoped /173,034 and one historical /117.
+The matrix selected-partition cut removes **2,208 executable lines /zero
+files** from `4c798992`, plus its exclusive 379-line archive schema. The
+necessary graph mathematics and complete pair/source-parent checks remain;
+the obsolete category-v2 registry/archive protocol uses its qualified Git
+reader. Incoming numerical capabilities remain intact. Complete matrix and
+cyclic theorem controls pass; G0/G1 passes in **316.631 s**, and final parent
+read/domain controls pass in **101.954 s** with identical full outputs.
+The prior process-observation blocker is no longer reproduced.
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
 P1-R. All 32 open ledger tasks remain visible. The
@@ -247,14 +250,16 @@ Current responsibilities, rather than the chronology of individual cuts:
   it meets a proved full-kernel bound; exact fallback remains. Whole-consumer
   comparisons justify current Python/native routing, representation choices,
   parent reuse and resource paging. They do not imply a universal speedup.
-- Selected partitions reuse exact distinctness across retained equivalence
-  paths, without another anchor-pair solve. All 729 four-subject proof graphs
-  agree with an independent closure oracle; 250 now close without another
-  pair request versus 151 before. All 151 previous completed outputs and
-  three actual partition archives are unchanged. The unused classified-pair
-  protocol retires to Git, not the matrix/theorem capabilities. This removes
-  109 executable lines, not a whole-repository contraction milestone.
-  [Scope and controls](docs/reports/theory-execution-owner-contraction-2026-09-15.md#selected-partition-separations-and-classified-protocol-retirement--2026-09-18).
+- Selected partitions use the small identity-stage graph owner, including
+  transported distinctness and complete-component accounting. All 729
+  four-subject graphs preserve the prior results and agree with an independent
+  closure oracle. Current C7 production retains original pair/result/replay
+  evidence; cyclic theorem production checks every full source/Cuntz/F/metric
+  premise. Neither creates a second permanent category identity or generic
+  archive. Three historical selected results retain identical science and all
+  176 original files; their old archive protocol remains readable at
+  `4c798992`. General C7 and its independent mathematics are unchanged.
+  [Scope and controls](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-selected-partition-mathematical-owner--2026-09-19).
 - Current source-local and external comparison owners preserve every selected
   occurrence and convention review. Complete sparse N checking is shared,
   but the two mapping algorithms and independent exact evidence remain

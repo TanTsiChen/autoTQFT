@@ -53,12 +53,14 @@ required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
-The category-v2 record owner retains exact proved-presentation pairs, finite
-scopes and partitions. Historical evidence/membership formats and classified
-pair subjects use their preserved producing reader (the latter remain supported
-at pre-retirement `f5e68d9d`), not current-main compatibility branches. Current
-SP2 identity and proved-parent matrix pairs retain their separate owners.
-This contraction does not change C7 mathematics or grant released identities.
+The pair executor retains exact proved-presentation pair/result/replay evidence
+directly. Its selected-scope entry checks complete positive parents and every
+supplied pair before calling `autotqft.identity.selected_partition` for finite
+graph planning. The category-v2 identity/registry/archive protocol is retired;
+its completed archives use qualified pre-cut `4c798992`, without current-main
+compatibility branches or data migration. Scientific views do not replace the
+original evidence dependencies. Current SP2 and independent C7 remain separate;
+this contraction does not change C7 mathematics or grant released identities.
 
 Selected partition planning uses all supplied equivalence components. A proved
 distinct pair between any two components separates them: if their anchors were

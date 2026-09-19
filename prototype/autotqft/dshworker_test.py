@@ -1001,6 +1001,8 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.verification import finite_symmetry as VERIFICATION
         from autotqft.identity import complete_scalar as IDENTITY
         from autotqft.completion import finite_symmetry as COMPLETION
+        from autotqft.evidence import finite_symmetry_test as FIXTURE
+        from autotqft.verification import receipt as RECEIPT
 
         def chained(outer, inner):
             try:
@@ -1014,19 +1016,52 @@ class DshWorkerTest(unittest.TestCase):
         def rejected():
             return BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry candidate did not reach one verified result")
 
+        subject = FIXTURE._artifact("subject", "spec@v3", b"{}")
+        body = FIXTURE._proof(subject)["receipt"]["body"]
+
+        def receipt_failure(outcome, *, expected=subject, profile=body["proposition_profile"],
+                            route=body["verification_route_profile"], changed=None):
+            receipt = RECEIPT.build_primary(
+                subject=subject, proposition_profile=profile,
+                verification_route_profile=route,
+                runtime_contract=body["runtime_contract"], implementation=body["implementation"],
+                component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
+                execution_trace=[dict(body["execution_trace"][0], outcome=outcome)], outcome=outcome)
+            if changed:
+                receipt["body"].update(changed)
+            try:
+                VERIFICATION._require_receipt_proved(receipt, expected)
+            except VERIFICATION.FiniteSymmetryVerificationRejected as exc:
+                return chained(rejected(), exc)
+            self.fail("negative or unbound receipt was accepted")
+
         cases = [
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("completion has the wrong finite-symmetry verifier binding")), "unsupported"),
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome DISPROVED)")), "verifier_rejection"),
+            (receipt_failure("DISPROVED"), "verifier_rejection"),
             # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
             (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
             (chained(rejected(), COMPLETION.FiniteSymmetryCompletionRejected("finite-symmetry parameter is outside the frozen stratum")), "verifier_rejection"),
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome INPUT_INVALID)")), "verifier_rejection"),
+            (receipt_failure("INPUT_INVALID"), "verifier_rejection"),
             (chained(rejected(), KeyError("spec")), "unresolved"),
             (rejected(), "unresolved"),
             (chained(rejected(), MemoryError()), "unresolved"),
         ]
+        for outcome in ("DISPROVED", "INPUT_INVALID"):
+            cases.extend([
+                (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected(
+                    "finite-symmetry presentation was not exactly proved (receipt outcome %s)" % outcome)), "unresolved"),
+                (receipt_failure(outcome, expected=FIXTURE._artifact("other", "spec@v3", b"[]")), "unresolved"),
+                (receipt_failure(outcome, profile="fusion-category-validity@v1"), "unresolved"),
+                (receipt_failure(outcome, route="exact-matrix-closed-object@v1"), "unresolved"),
+            ])
+            for changed in ({"verifier_role": "independent_exact_replay"},
+                            {"verification_scope": "one_closed_presentation_assurance"},
+                            {"solver_invoked": True}, {"unknown_coordinates_selected": True}):
+                cases.append((receipt_failure(outcome, changed=changed), "unresolved"))
+        cases.extend((receipt_failure(outcome), "unresolved")
+                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE", "UNSUPPORTED"))
         for exc, expected in cases:
             outcome, reason = VALIDATE.classify(exc)
             self.assertEqual(outcome, expected, reason)

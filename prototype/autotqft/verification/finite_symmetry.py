@@ -25,14 +25,22 @@ SUPPORTED_CONSTRUCTOR_ROUTES = frozenset(
 
 
 class FiniteSymmetryVerificationRejected(ValueError):
-    """A completion is not bound to the finite-symmetry verifier route."""
+    """A completion did not reach a bound positive finite-symmetry result."""
+
+    receipt_outcome = None
+    execution = None
 
 
 def _require_proved(execution, reference):
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
         raise FiniteSymmetryVerificationRejected(
             "finite-symmetry verifier returned an untyped execution")
-    _require_receipt_proved(execution.receipt, reference)
+    try:
+        _require_receipt_proved(execution.receipt, reference)
+    except FiniteSymmetryVerificationRejected as exc:
+        if exc.receipt_outcome is not None:
+            exc.execution = execution
+        raise
     return execution
 
 
@@ -61,12 +69,17 @@ def _require_receipt_proved(receipt, reference):
                 body["subject"] != reference or
                 body["proposition_profile"] !=
                     "braided-fusion-category-validity@v1" or
-                body["outcome"] != "PROVED" or
+                body["verification_route_profile"] != "exact-scalar-closed-object@v1" or
                 body["unknown_coordinates_selected"] is not False or
                 body["solver_invoked"] is not False):
             raise FiniteSymmetryVerificationRejected(
+                "finite-symmetry receipt does not bind the expected subject and scope")
+        if body["outcome"] != "PROVED":
+            failure = FiniteSymmetryVerificationRejected(
                 "finite-symmetry presentation was not exactly proved "
-                "(receipt outcome %s)" % body.get("outcome"))
+                "(receipt outcome %s)" % body["outcome"])
+            failure.receipt_outcome = body["outcome"]
+            raise failure
     except FiniteSymmetryVerificationRejected:
         raise
     except (KeyError, TypeError, ValueError) as exc:

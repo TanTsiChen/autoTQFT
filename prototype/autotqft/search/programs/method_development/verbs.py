@@ -31,14 +31,13 @@ import json
 import os
 from pathlib import Path
 import re
-import resource
 import time
 
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
-from autotqft.evidence import reference as REFERENCE
+from autotqft.completion import contract as COMPLETION
 from autotqft.realization import lattice_research as CONFINED
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import presented_scalar as PRESENTED
@@ -70,10 +69,6 @@ STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _RETAINED_ROOT = re.compile(r"^validations/[0-9]{4}$")
-# The shared validate verb reports the qualified verifier's typed receipt
-# outcome inside the owner's rejection message; only DISPROVED is a
-# mathematical counterexample.
-_DISPROVED = re.compile(r"receipt outcome DISPROVED\b")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _KIT_SHA256 = hashlib.sha256(_KIT_SOURCE.encode("utf-8")).hexdigest()
 _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
@@ -866,7 +861,9 @@ def _validations_by_candidate(validations):
 
 def _is_counterexample(validation):
     return (validation.get("outcome") == "verifier_rejection" and validation.get("stage") == "verification" and
-            bool(_DISPROVED.search(validation.get("reason") or "")))
+            validation.get("verification_outcome") == "DISPROVED" and
+            bool(validation.get("verification_receipt_id")) and
+            bool(validation.get("complete_verification_root")))
 
 
 def _outcome(validations):
@@ -1010,42 +1007,45 @@ def validate(params, worker, program):
 
 # ---- feedback -------------------------------------------------------------
 
-def _children_cpu():
-    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return usage.ru_utime + usage.ru_stime
-
-
-def _diagnose(worker, record):
-    """Re-run the qualified closed-object verifier on one rejected presentation for its typed first failure; diagnostic only."""
+def _diagnose(worker, record, validation):
+    """Read this attempt's original exact failure; the summary is not a new proof."""
     state = _state(worker)
     for row in state["diagnoses"]:
-        if row["reference"] == record["reference"] and row["name"] == record["name"] and row.get("reuse_of") == record.get("reuse_of"):
+        if (row["reference"] == record["reference"] and row["name"] == record["name"] and
+                row.get("reuse_of") == record.get("reuse_of") and
+                row.get("validation_ordinal") == validation["ordinal"] and
+                row.get("verification_receipt_id") == validation["verification_receipt_id"]):
             return row
     spec_path = worker.run_root / record["path"] / "spec.json"
     row = {"name": record["name"], "reference": record["reference"], "reuse_of": record.get("reuse_of"),
+           "verification_receipt_id": validation["verification_receipt_id"],
+           "validation_ordinal": validation["ordinal"],
+           "complete_verification_root": validation["complete_verification_root"],
            "diagnostic_only": True, "evidence": False, "cpu_seconds": 0.0}
-    cpu0, children0 = time.process_time(), _children_cpu()
+    cpu0 = time.process_time()
     try:
         raw = CI.canonical_bytes(json.loads(spec_path.read_text(encoding="utf-8")))
-        reference = REFERENCE.build("solver-proposal-sha256-" + _sha256(raw), "complete-exact-nfr-presentation@v1", raw)
-        execution = CLOSED.execute_closed_presentation(
-            reference, raw, "braided_fusion_category", environment=os.environ.copy(), scalar_only=True)
-        kernel = None
-        for artifact_id in execution.artifact_ids:
-            try:
-                document = json.loads(execution.artifact_bytes(artifact_id))
-            except ValueError:
-                continue
-            if isinstance(document, dict) and document.get("schema") == CLOSED.KERNEL_SCHEMA:
-                kernel = document
-        if kernel is None:
-            raise ValueError("no kernel artifact")
+        reference = COMPLETION.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+        if row["complete_verification_root"] != "verification/%04d" % validation["ordinal"]:
+            raise ValueError("verification root differs from the selected attempt")
+        execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
+        receipt = execution.receipt
+        body = receipt["body"]
+        if (receipt["receipt_id"] != row["verification_receipt_id"] or body["subject"] != reference or
+                body["proposition_profile"] != "braided-fusion-category-validity@v1" or
+                body["outcome"] != "DISPROVED"):
+            raise ValueError("original negative evidence differs from this candidate")
+        kernel_ids = {item["artifact_id"] for trace in body["execution_trace"]
+                      for item in trace["evidence_artifacts"] if item["artifact_schema"] == CLOSED.KERNEL_SCHEMA}
+        if len(kernel_ids) != 1:
+            raise ValueError("original verification does not contain one exact kernel")
+        kernel = json.loads(execution.artifact_bytes(next(iter(kernel_ids))))
         row.update(status="diagnosed", outcome=kernel.get("outcome"),
                    contract=kernel.get("contract"), fusion=kernel.get("fusion"), braided=kernel.get("braided"),
                    first_failure=kernel.get("detail"))
     except Exception as exc:  # diagnostic unavailability is never a verdict
         row.update(status="unavailable", reason=type(exc).__name__)
-    row["cpu_seconds"] = round((time.process_time() - cpu0) + (_children_cpu() - children0), 3)
+    row["cpu_seconds"] = round(time.process_time() - cpu0, 3)
     state["diagnoses"].append(row)
     _write_json(worker.run_root / record["path"] / "diagnosis.json", {"authority": AUTHORITY, **row})
     return row
@@ -1065,7 +1065,7 @@ def _reuse_row(worker, root_name, name, version):
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
         "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
-        "diagnose": {"type": "boolean", "description": "Re-run the exact verifier on rejected presentations to report the first failing equation (default true; diagnostic only, never evidence)."},
+        "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
     },
     "required": ["name"],
 })
@@ -1103,10 +1103,11 @@ def feedback(params, worker, program):
             row["outcome_class"] = outcome
             if validation is not None:
                 row["validation"] = {key: validation.get(key) for key in (
-                    "ordinal", "outcome", "stage", "reason", "verification_proved", "identity",
+                    "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
+                    "verification_receipt_id", "complete_verification_root", "identity",
                     "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
                 if outcome == "mathematical_counterexample" and diagnose:
-                    row["diagnosis"] = _diagnose(worker, record)
+                    row["diagnosis"] = _diagnose(worker, record, validation)
         else:
             row["outcome_class"] = record["classification"]
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1

@@ -237,9 +237,12 @@ unchanged compact result. The API keyword is `verification_output_directory`;
 `autotqft.verification.closed_object.reopen_closed_execution(path)` reads that
 complete proof without a process. This option retains actual input, source,
 runtime and proof bytes through the existing writer, not a second verification
-or a new archive schema. A completed proof may remain if later identity fails:
-it proves validity, not successful search completion or automatic resume. It
-does not backfill missing attachments in historical compact results. Known-long
+or a new archive schema. A completed positive proof may remain if later identity
+fails; matching negative and operational verifier results are also preserved
+before rejection. Their outcomes retain their exact scope: a positive proof
+alone is not successful search, and an operational stop is not refutation.
+Neither is automatic resume. The writer does not backfill missing attachments
+in historical compact results. Known-long
 constructors/tests still require a frozen safe copy and monitored `tmux` task.
 
 For a reviewed development-local proposal, put one local Codex command per
@@ -1034,6 +1037,12 @@ admitted method experiment charges one proposal slot, including failures;
 every complete output still needs ordinary validation. The interactive e2e
 keys `method-development-natural`, `method-development-injected` (a labelled
 controlled failure) and `method-development-reuse` exercise this scoped loop.
+Validation reports `verification_outcome`, `verification_receipt_id` and
+`complete_verification_root` only from the fresh attempt's reopened execution.
+Method feedback's optional `diagnose` reads its original first failure; it
+does not rerun verification. Human-readable rejection text cannot substitute
+for bound negative evidence. Older experiments lacking that evidence remain
+readable on their producing revision, without invented attachments or a new run.
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
 wall budget for the exact identity subprocess; exhaustion is reported as the
 typed nonresult `unresolved`, never as a verdict. `--slots` is the run's

@@ -326,14 +326,23 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
     def test_candidate_outcome_classes_follow_every_validation(self):
         """A DISPROVED receipt is the only mathematical counterexample; it is never displaced by a later retry."""
         disproved = {"outcome": "verifier_rejection", "stage": "verification",
+                     "verification_outcome": "DISPROVED", "verification_receipt_id": "original-receipt",
+                     "complete_verification_root": "verification/0001",
                      "reason": "FiniteSymmetryVerificationRejected: not exactly proved (receipt outcome DISPROVED)"}
         integrity = {"outcome": "verifier_rejection", "stage": "completion",
                      "reason": "FiniteSymmetryCompletionRejected: parameter bytes changed during validation"}
         invalid = {"outcome": "verifier_rejection", "stage": "verification",
+                   "verification_outcome": "INPUT_INVALID",
                    "reason": "FiniteSymmetryVerificationRejected: (receipt outcome INPUT_INVALID)"}
         terminal = {"outcome": "verifier_positive_identity_terminal", "stage": "retention"}
         self.assertEqual(VERBS._outcome([])[0], "not_validated")
         self.assertEqual(VERBS._outcome([disproved])[0], "mathematical_counterexample")
+        for field in ("verification_outcome", "verification_receipt_id", "complete_verification_root"):
+            prose_only = dict(disproved)
+            prose_only.pop(field)
+            self.assertNotEqual(VERBS._outcome([prose_only])[0], "mathematical_counterexample")
+        self.assertEqual(VERBS._outcome([dict(disproved, reason="human wording changed")])[0],
+                         "mathematical_counterexample")
         self.assertEqual(VERBS._outcome([integrity])[0], "contract_rejection")
         self.assertEqual(VERBS._outcome([invalid])[0], "contract_rejection")
         self.assertEqual(VERBS._outcome([disproved, {"outcome": "unresolved", "stage": "verification"}])[0], "mathematical_counterexample")
@@ -580,7 +589,18 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
             self.assertEqual(validations[0]["outcome"], "verifier_rejection")
             self.assertEqual(validations[0]["stage_reached"], "verification")
-            feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+            self.assertEqual(validations[0]["verification_outcome"], "DISPROVED")
+            self.assertFalse(validations[0]["verification_proved"])
+            proof_root = worker.run_root / validations[0]["complete_verification_root"]
+            original = {p.name: p.read_bytes() for p in proof_root.iterdir()}
+            execution = VERBS.CLOSED.reopen_closed_execution(proof_root)
+            self.assertEqual(execution.receipt["receipt_id"], validations[0]["verification_receipt_id"])
+            self.assertEqual(execution.receipt["body"]["outcome"], "DISPROVED")
+            with patch.object(VERBS.CLOSED, "execute_closed_presentation",
+                              side_effect=AssertionError("feedback recomputed the category")), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("feedback started a process")):
+                feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+            self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir()}, original)
             row = feedback["experiments"][0]
             self.assertEqual(row["outcome_class"], "mathematical_counterexample")
             self.assertEqual(feedback["counts"], {"mathematical_counterexample": 1})
@@ -595,6 +615,25 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertGreaterEqual(diagnosis["cpu_seconds"], 0.0)
             _call(worker, "feedback", {"name": "cyclic-pointed"})
             self.assertEqual(len(worker.ledger["method_development"]["diagnoses"]), 1)
+            for failure in (OSError("controlled evidence write failure"), None):
+                with patch.object(VERBS.CLOSED, "persist_closed_execution", side_effect=failure):
+                    stopped = _call(worker, "validate", {
+                        "candidate_record_id": run["candidates"][0]["candidate_record_id"]})
+                self.assertEqual(stopped["outcome"], "unresolved")
+                self.assertIsNone(stopped["verification_outcome"])
+                self.assertIsNone(stopped["complete_verification_root"])
+            # A real retained negative for rank two cannot refute rank three.
+            other = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1,
+                                                 "parameters": [{"n": 3, "k": 1}]})
+            with patch.object(VERBS.CLOSED, "execute_closed_presentation", return_value=execution):
+                unbound = _call(worker, "validate", {
+                    "candidate_record_id": other["candidates"][0]["candidate_record_id"]})
+            self.assertEqual(unbound["outcome"], "unresolved")
+            self.assertIsNone(unbound["verification_outcome"])
+            self.assertIsNone(unbound["complete_verification_root"])
+            self.assertEqual(_call(worker, "feedback", {"name": "cyclic-pointed"})["counts"],
+                             {"mathematical_counterexample": 1, "unresolved": 1})
+            self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir()}, original)
             reason = _refused(self, worker, "qualify_method", {"name": "cyclic-pointed"}, "invalid_request")
             self.assertIn("counterexample", reason)
             _refused(self, worker, "revise_method", {"name": "cyclic-pointed", "python_source": SOURCE_OK, "rationale": "fix", "addresses": ["v0009/0001"]}, "invalid_request")

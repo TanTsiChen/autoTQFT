@@ -19,6 +19,7 @@ import time
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import finite_symmetry as VERIFICATION
 
 _STAGES = ("completion", "verification", "identity", "retention")
 _DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
@@ -46,7 +47,6 @@ def _chain(exc):
 
 
 _EXACT_REJECTIONS = ("FiniteSymmetryCompletionRejected",)
-_RECEIPT_REJECTION = re.compile(r"receipt outcome (DISPROVED|INPUT_INVALID)\b")
 
 
 def classify(exc):
@@ -55,7 +55,9 @@ def classify(exc):
     ``verifier_rejection`` is reserved for a typed exact rejection of the
     candidate: the exact constructor refused the parameter
     (``FiniteSymmetryCompletionRejected``) or the qualified verifier's receipt
-    says ``DISPROVED`` or ``INPUT_INVALID``.  Everything else is a nonresult:
+    is bound to this input and says ``DISPROVED`` or ``INPUT_INVALID``.
+    Human-readable exception text cannot authorize either verdict.
+    Everything else is a nonresult:
     ``unsupported`` for a domain the binding does not cover and
     ``unresolved`` for runtime unavailability, resource exhaustion, kernel
     disagreement, contract drift, and any failure the chain does not type.
@@ -69,7 +71,9 @@ def classify(exc):
     if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
             _NONRESULT_OUTCOMES.search(messages):
         return "unresolved", reason
-    if any(type(e).__name__ in _EXACT_REJECTIONS for e in chain) or _RECEIPT_REJECTION.search(messages):
+    if (any(type(e).__name__ in _EXACT_REJECTIONS for e in chain) or
+            any(isinstance(e, VERIFICATION.FiniteSymmetryVerificationRejected) and
+                e.receipt_outcome in {"DISPROVED", "INPUT_INVALID"} for e in chain)):
         return "verifier_rejection", reason
     return "unresolved", reason
 
@@ -153,7 +157,9 @@ def validate_candidate(params, worker, program):
     entry = {"ordinal": ordinal, "candidate_record_id": record_id, "requested_by": "model",
              "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
              "verifier_cpu_seconds": 0.0, "verification_proved": False,
+             "verification_outcome": None, "verification_receipt_id": None,
              "complete_verification_root": None}
+    rejected_execution = None
     budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
     try:
         entry["identity_wall_budget_seconds"] = float(budget) if budget else None
@@ -176,6 +182,9 @@ def validate_candidate(params, worker, program):
     except Exception as exc:  # the bridge's typed end; class and stage recovered from the chain
         entry["outcome"], entry["reason"] = classify(exc)
         entry["stage"] = stage_of(exc)
+        rejected_execution = next((error.execution for error in _chain(exc)
+            if isinstance(error, VERIFICATION.FiniteSymmetryVerificationRejected) and
+            error.execution is not None), None)
         record["outcome"] = entry["outcome"]
     else:
         entry["outcome"] = "verifier_positive_identity_terminal"
@@ -194,11 +203,18 @@ def validate_candidate(params, worker, program):
         if not proof_existed and (proof_output / "RECEIPT.json").is_file():
             try:
                 execution = CLOSED.reopen_closed_execution(proof_output)
+                if (rejected_execution is not None and
+                        execution.receipt != rejected_execution.receipt):
+                    raise ValueError("retained verification differs from this attempt's verdict")
             except (OSError, ValueError) as exc:
                 entry["complete_verification_read_error"] = type(exc).__name__
             else:
                 entry["verification_proved"] = execution.receipt["body"]["outcome"] == "PROVED"
+                entry["verification_outcome"] = execution.receipt["body"]["outcome"]
+                entry["verification_receipt_id"] = execution.receipt["receipt_id"]
                 entry["complete_verification_root"] = "verification/%04d" % ordinal
+        if rejected_execution is not None and entry["complete_verification_root"] is None:
+            entry["outcome"] = record["outcome"] = "unresolved"
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
         entry["verifier_cpu_seconds"] = round(_children_cpu_seconds() - children0, 3)
@@ -217,6 +233,8 @@ def validate_candidate(params, worker, program):
     }
     return {"authority": AUTHORITY, "candidate_record_id": record_id, "outcome": entry["outcome"],
             "stage_reached": entry["stage"], "verification_proved": entry["verification_proved"],
+            "verification_outcome": entry["verification_outcome"],
+            "verification_receipt_id": entry["verification_receipt_id"],
             "reason": entry.get("reason"),
             "retained_root_reference": entry.get("retained_root_reference"),
             "identity": ({"status": "computed", **entry["identity"]}

@@ -827,8 +827,9 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     The optional fresh, separate directory receives the same execution's
     source/runtime artifacts through the existing closed-object writer. No
     verification is repeated and the compact category result is unchanged.
-    A completed proof can remain if a later identity step fails; it proves
-    validity only, not successful search completion or an automatic resume.
+    A completed proof can remain if a later identity step fails. A matching
+    negative or operational verifier result is also retained before rejection;
+    neither it nor a positive proof alone establishes successful search.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
     if configured != dict(os.environ):
@@ -847,11 +848,21 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         dir=os.fspath(target.parent)))
     stage = "verification"
     try:
-        proof = _observed(
-            "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-            _production_verify, resolved["batch"],
-            resolved["proposal_id"], resolved["proposal_reference"],
-            configured)
+        try:
+            proof = _observed(
+                "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
+                _production_verify, resolved["batch"],
+                resolved["proposal_id"], resolved["proposal_reference"],
+                configured)
+        except VERIFICATION.FiniteSymmetryVerificationRejected as exc:
+            # Only a fully bound execution crosses this boundary. A malformed
+            # or wrong-subject receipt has no execution to preserve as a verdict.
+            if proof_target is not None and exc.execution is not None:
+                stage = "retention"
+                _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
+                          CLOSED.persist_closed_execution, exc.execution, proof_target)
+                stage = "verification"
+            raise
         execution = proof["execution"] if proof_target is not None else None
         proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], proof["receipt_raw"],

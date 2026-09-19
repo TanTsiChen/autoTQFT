@@ -1131,6 +1131,17 @@ diagnostic. Missing measurements cannot supply a CPU tie-break. The yield
 report separately counts all validation requests and their retained positives;
 these operational views neither invalidate nor rewrite earlier complete proofs.
 
+Negative feedback is bound to the original verification, not exception prose.
+`verification.finite_symmetry` distinguishes receipt-integrity/subject/profile
+failures from a matching exact outcome. The existing evidence writer retains
+that same complete negative or operational execution before returning the
+rejection. The worker reports a typed outcome and receipt only after reopening
+the fresh attempt's evidence. Method feedback reads the recorded kernel's
+first failure without invoking a verifier again; the diagnostic summary is not
+an independent proof. Wrong bindings and failed evidence retention remain
+nonresults, and a supplied presentation's rejection never proves family
+nonexistence. Positive complete-category and identity boundaries are unchanged.
+
 The public program bindings share mathematical owners:
 
 | Program | Current executable scope |

@@ -58,10 +58,10 @@ at the terminal boundary. One retained checkout and its evidence occupy
 approximately 135 MiB; the original Hu archives were read in place.
 
 The parity grid includes spinless and spinful fermions, both majority sectors,
-complex states and minority amplitudes from zero through an equal mixture.
+complex pure states and minority amplitudes from zero through equal parity amplitudes.
 ED/MPS entropy comparisons include contiguous and disconnected regions.
 Tests prohibit full-ket expansion in the production parity path and check
-unchanged source tensors. The public mixed-state test performs an actual tiny
+unchanged source tensors. The public parity-unresolved pure-state test performs an actual tiny
 DMRG run and then injects a controlled inaccurate state at the load boundary;
 it does not claim that the solver produced that injected state.
 

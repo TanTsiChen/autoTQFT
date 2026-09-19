@@ -902,14 +902,17 @@ a universal autonomy guarantee or a causal-learning result.
 
 The next actions are:
 
-1. Deliver the qualified [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
-   and the completed Hu topology qualification to full-chain for
-   affected-consumer receiving and the PR53 update. Preserve the reviewed
-   `e5383be0` baseline, original numerical author history and immutable results.
-   The reproduced parity/entropy, origin/rescaling, output-memory and report-link
-   defects are repaired on the numerical owner branch. Full-chain still owns
-   shared integration and publication; this delivery does not establish the
-   physical prerequisites of TEE/MES/S/T in every model.
+1. Qualify and deliver the follow-up to PR53's received `cd240642` head: include
+   decoded source records in correlation memory estimates and preserve nested
+   pure-state parity diagnostics in entropy comparisons. The preceding
+   [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
+   and Hu qualification are already received. Keep original records and authors.
+   Memory estimates serve concurrent execution with reasonable spare capacity;
+   they are not budgets, scientific selection rules or execution thresholds.
+   Review remaining legacy estimate-based refusals against that purpose and
+   actual physical capacity, without building a management system. Full-chain
+   owns shared receiving and publication. None of these corrections establishes
+   the physical prerequisites of TEE/MES/S/T in every model.
 2. Maintain the qualified ED/MPS and state/measurement-source routes. A
    reproduced correctness defect takes precedence. Reuse existing independent
    references and actual role controls; a previously uncomputed geometry does

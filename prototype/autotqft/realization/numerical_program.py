@@ -2296,6 +2296,21 @@ def _correlation_evidence(params, known, read, *, recorded=None):
     return document, measured, context, [ref, source, plan_ref]
 
 
+def _correlation_record_memory(session, reference):
+    """Estimate a source before decoding it; existing text needs no new load.
+
+    Include JSON text/copies, scalar objects, containers and conversion work.
+    Counting punctuation inside strings only adds spare capacity. These are
+    conservative representation allowances, not an exact peak prediction.
+    A bound source outside the text catalogue uses a larger per-byte allowance.
+    """
+    size = reference['byte_count']
+    raw = session.resources.get(reference['resource'])
+    if raw is None:
+        return 256 + 64*size
+    return 256 + 8*size + 128*sum(raw.count(mark) for mark in (b'{', b'[', b',', b':'))
+
+
 @verb({'measurement': TEXT,
        'operators': {'type': 'array', 'minItems': 1, 'items': PRODUCTS['items']['properties']['operators']['items']},
        'state': {'oneOf': [
@@ -2307,8 +2322,10 @@ def _correlation_evidence(params, known, read, *, recorded=None):
                'peak': {'type': 'array', 'minItems': 1, 'items': {'type': 'number'}},
                'axes': {**FACTORS, 'minItems': 1}, 'channel': {'type': 'string', 'enum': ['raw', 'connected']},
                'assumptions': TEXT}},
-       'memory_bytes': POSITIVE_INT, 'reason': TEXT},
-      ('measurement', 'operators', 'state', 'momenta', 'memory_bytes', 'reason'))
+       'memory_bytes': {**POSITIVE_INT,
+           'description': 'Optional prior memory estimate in bytes; not an execution limit. The analysis estimates its actual source and output requirements.'},
+       'reason': TEXT},
+      ('measurement', 'operators', 'state', 'momenta', 'reason'))
 def analyze_correlations(params, session):
     """Analyze saved finite correlations without loading states or fitting a phase."""
     from autotqft.lattice.geometry import Geometry
@@ -2318,46 +2335,51 @@ def analyze_correlations(params, session):
     session.mutable()
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
-    document, measured, context, sources = _correlation_evidence(params, known, lambda r: _read_evidence(session, r))
-    budget = params['memory_bytes']
-    if budget > session.policy.get('memory_bytes', budget):
-        raise ValueError('The correlation analysis exceeds the research allocation.')
     n = len(params['operators'])
-    dimension = len(document['lattice']['vectors'])
+    dimension = max(len(session.document['lattice']['vectors']), max(map(len, params['momenta'])))
     second = params.get('second_moment', {})
     axes = len(second.get('axes', []))
     # Retained Python records and JSON text/bytes grow with the requested
     # momentum grid, even for a one-site moment matrix. Include the request
-    # copies, repeated peak/shift records and serialization before admission.
+    # copies, repeated peak/shift records and serialization in the estimate.
     request_storage = 8*len(encoded(params))
     output_storage = ((len(params['momenta'])+3*axes)*(2048+1024*dimension) +
                       axes*(2048+4*len(second.get('assumptions', '').encode('utf-8'))))
-    estimate = (5*(2**20 + 2048*n*n + sum(len(raw) for raw in session.resources.values()) +
-                   request_storage + output_storage)+3)//4
-    if estimate > budget:
-        result = {'status': 'unavailable', 'reason': 'correlation_analysis_memory_estimate_exceeds_allocation'}
-    else:
-        # Local definitions and physical coordinates suffice; never compile H
-        # or deserialize a saved state just to Fourier-transform its moments.
-        geometry = Geometry(document['lattice'], document['instance'], document.get('reference_order'))
-        spaces = resolve_spaces(document)
-        assignment = assign_spaces(geometry, spaces, document['assignment'])
-        selected = {(assignment[o['factor_index']], o['operator']) for o in params['operators']
-                    if 0 <= o['factor_index'] < len(assignment)}
-        estimate += sum(512*spaces[s].dimension**2 for s, _ in selected)
-        if estimate > budget:
-            result = {'status': 'unavailable', 'reason': 'local_operator_analysis_memory_estimate_exceeds_allocation'}
-        else:
-            model = SimpleNamespace(document=document, geometry=geometry, spaces=spaces, assignment=assignment)
-            result = observables.correlation_analysis(model, measured, **{k: params[k]
-                for k in ('operators', 'state', 'momenta', 'second_moment') if k in params})
+    retained = sum(len(raw) for raw in session.resources.values())
+    source_storage, source_bytes = 0, 0
+
+    def read_source(reference):
+        nonlocal source_storage, source_bytes
+        # Account for each retained decoded object before the JSON reader.
+        # Repeated source reads may coexist in the original multi-frame context.
+        source_storage += _correlation_record_memory(session, reference)
+        source_bytes += reference['byte_count']
+        return _read_evidence(session, reference)
+
+    document, measured, context, sources = _correlation_evidence(params, known, read_source)
+    # Local definitions and physical coordinates suffice; never compile H
+    # or deserialize a saved state just to Fourier-transform its moments.
+    geometry = Geometry(document['lattice'], document['instance'], document.get('reference_order'))
+    spaces = resolve_spaces(document)
+    assignment = assign_spaces(geometry, spaces, document['assignment'])
+    selected = {(assignment[o['factor_index']], o['operator']) for o in params['operators']
+                if 0 <= o['factor_index'] < len(assignment)}
+    estimate = (5*(2**20 + 2048*n*n + retained + source_storage +
+        request_storage + output_storage + sum(512*spaces[s].dimension**2 for s, _ in selected))+3)//4
+    result = observables.correlation_analysis(SimpleNamespace(document=document, geometry=geometry,
+        spaces=spaces, assignment=assignment), measured, **{k: params[k]
+        for k in ('operators', 'state', 'momenta', 'second_moment') if k in params})
     output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,
-              'result': result, 'resource_estimate': {'estimated_peak_bytes': estimate, 'allocated_bytes': budget,
+              'result': result, 'resource_estimate': {'estimated_peak_bytes': estimate,
+                  'initial_estimate_bytes': params.get('memory_bytes'),
+                  'serialized_source_bytes': source_bytes, 'source_storage_bytes_upper': source_storage,
+                  'scope': 'memory requirements with spare capacity for concurrent execution; not an execution limit',
                   'request_storage_bytes_upper': request_storage, 'output_storage_bytes_upper': output_storage},
               'input_bindings': deepcopy(session.ledger['input_bindings'])}
     ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
     session.ledger.setdefault('size_analyses', []).append(ref)
     return {**ref, 'status': result['status'], 'reason': result.get('reason'),
+            'resource_estimate': output['resource_estimate'],
             'missing_product_count': result.get('missing_product_count', 0)}
 
 
@@ -2594,6 +2616,11 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
             sector = {'charges': sector['charges'], 'label': label} if label else None
         else:
             sector = {'selected_sector_union': union_ref}
+    diagnostic = row.get(quantity) if value is None else None
+    nested_diagnostic = (value is None and 'schmidt_diagnostic' in row and
+                         (recorded is None or 'diagnostic_source' in recorded))
+    if nested_diagnostic:
+        diagnostic = row['schmidt_diagnostic'].get(quantity)
     point = {'selection': deepcopy(sample), 'measurement': ref, 'plan': key,
         'source_run': source, 'source_plan': plan_ref, 'summary_reference': summary_ref,
         'instance': document['instance'], 'sector': sector,
@@ -2603,8 +2630,12 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         'status': status, 'value_nats': value, 'quality': summary.get('quality'),
         'energy': summary.get('energy', row.get('energy')), 'mps_options': plan.get('solver_options', {}).get('options') if mps else None,
         'initial_plan': qualify_run({'resource': plan['initial_state']['plan']})['resource'] if plan.get('initial_state') else None,
-        'diagnostic_value_nats': row.get(quantity) if value is None else None,
+        'diagnostic_value_nats': diagnostic,
         'state_error_allowance_nats': row.get('state_error_allowance_nats')}
+    if nested_diagnostic:
+        point['diagnostic_source'] = 'schmidt_diagnostic'
+    # Completed comparisons without this source marker retain their original
+    # top-level diagnostic, including a null value from the older consumer.
     # Identity is the selected column in its original bound frame, not the
     # coverage/precision diagnostics or the other columns measured alongside it.
     # Declared coefficients also distinguish unavailable transformed requests.

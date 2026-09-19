@@ -1393,8 +1393,16 @@ normalization and follows physical factors through region permutations.
 At `583630a4`, all 309 focused tests, nine actual retained Hu MPS comparisons,
 the 20,000-momentum public cost probe and ordinary G0/G1 pass. Original
 records remain unchanged and retain their original validation scope.
-Numerical-owner repairs are complete; full-chain receiving and the PR53
-update remain separate. No new phase or universal reliability claim follows.
+Those repairs are received and published on PR53's `cd240642` head. A later
+independent review reproduces two further consumer issues: omitted decoded
+correlation-source storage and a lost nested parity diagnostic in entropy
+comparison. The numerical owner has reproduced both and implemented the
+focused corrections; broader affected-consumer qualification is in progress.
+Memory requirements are estimates for arranging concurrent work, not budgets
+or scientific/execution thresholds. The correlation consumer now preserves
+that distinction. Other legacy estimate-based refusals remain an explicit
+implementation-audit item. Shared receiving of this follow-up remains separate;
+no new phase or universal reliability claim follows.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

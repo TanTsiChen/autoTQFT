@@ -90,9 +90,27 @@ Real symmetric Hamiltonians use real double eigensolves; complex Hermitian
 Hamiltonians use complex double eigensolves. Numerical precision is a numerical
 method invariant, not an optional field in the physical lattice contract.
 
-The numerical side owns resource-dependent study choices. The execution runtime
-supplies timestamped, sanitized observations; a numerical policy interprets
-them alongside user allocations and scientific requirements. The lattice
+Resource requirements are estimates for arranging concurrent work on a host.
+Their sole purpose is to anticipate memory use and CPU occupancy so independent
+tasks do not contend for the same resources. Call them **memory estimates** and
+**thread requirements**, not budgets, spending limits or a management policy.
+Scientific requirements determine the calculation. Its memory estimate must
+include the major simultaneous allocations and reasonable spare capacity;
+underestimation defeats this purpose. A close prediction of peak RSS is useful
+but is not required. Do not require a same-size calibration or an exact bound
+before carrying out a scientific calculation.
+
+An estimate is neither permission to use memory nor an execution limit. An
+estimate being exceeded does not justify refusing or terminating a calculation,
+reducing its state count, precision, bond dimension or measurements, or changing
+the scientific question. Correct the estimate and arrange concurrency around
+the required work. Actual physical capacity and explicit user restrictions are
+separate facts. A conservative estimate above capacity calls for examining the
+real requirements; it is not by itself evidence that the calculation cannot fit.
+
+The numerical agent owns scientific study choices. The execution runtime
+supplies timestamped, sanitized observations for arranging their execution
+alongside the memory estimates and thread requirements. The lattice
 proposer supplies the physical model and permitted continuation intent, not
 hardware settings, eigenpair counts or DMRG bond-dimension schedules. Hardware
 facts and local settings do not enter the physical lattice contract.
@@ -120,22 +138,26 @@ The intended control loop is:
    user-authorized study allocation. Explicit hard limits remain distinct from
    soft planning targets. The approximately 32 GB development scenario is not
    a portable production default or permission to consume all idle RAM.
-3. **Bound memory and estimate cost.** The numerical backend supplies a
+3. **Estimate resource requirements.** The numerical backend supplies a
    reasonably conservative memory upper estimate from the actual representation,
    dimensions, solver workspaces, simultaneous copies and parallel configuration,
-   with explicit headroom. It need not predict the exact RSS peak. Check both
-   underestimation and excessive conservatism on representative complete paths;
-   a fitted average or observed maximum alone is not an upper-bound argument.
+   with explicit headroom. Include decoded historical records, native site
+   operators, serialization and copies as well as numerical arrays. Prefer a
+   reasonably conservative upper estimate to a fitted average. Representative
+   checks find omitted allocations; matching the exact RSS peak is not an
+   acceptance condition, and tighter estimates are not an independent project.
    Estimate elapsed time separately for planning and review. Reuse an affordable
    full-spectrum pilot for spectral planning when suitable. Missing or stale
    resource information is not an invented capacity estimate.
-   ED previews use the complete configured adaptive window for CSR, matrix-free
+   ED estimates cover the complete configured adaptive window for CSR, matrix-free
    and selected-sector actions, including standard recovery, retained native
-   widths and auxiliary checks. An initial-block-only estimate cannot qualify
-   the larger declared request. Measurements have their own later allocations.
+   widths and auxiliary checks. Estimating only the initial block omits the
+   larger request's requirements. Include subsequent measurement requirements
+   when those calculations are selected.
 4. **Select and update numerical work.** The numerical policy chooses useful
-   shapes and solver settings within the authorized study budget, with explicit
-   expansion/stopping decisions based on scientific value and complete cost.
+   shapes and solver settings from the scientific question and actual physical
+   capacity. Scientific effort and elapsed time may inform whether another
+   experiment is useful; a memory estimate is not an effort allowance.
    Begin with affordable ED or compatible retained evidence; consider qualified
    DMRG for necessary larger scales when it can answer the selected question.
    A temporary admission wait alone does not select DMRG. Refresh observations
@@ -177,6 +199,15 @@ already exposes approximate RAM estimation, bond-dimension schedules and resume
 support. Its estimator is an input to this loop, not automatic host admission.
 
 ### Current implementation boundary
+
+Some existing solver and measurement consumers still use `memory_bytes` and
+an estimated peak as a refusal threshold. That is a remaining implementation
+gap against the resource-estimation purpose above, not a design requirement to
+preserve. Audit those call sites against actual capacity and their callers;
+do not rename an estimate as a physical limit or add estimator-refusal tests.
+The retained-correlation consumer computes its own source/output estimate and
+does not refuse an analysis because a supplied prior estimate was smaller.
+Its optional `memory_bytes` argument records that prior estimate only.
 
 At the 2026-09-08 source review, these mechanisms are available in separate
 places, but the adaptive loop above is not connected to the current worker:
@@ -414,7 +445,11 @@ returned vectors, workspace, preconditioners and simultaneous tasks. DMRG
 estimates must bind the local dimensions, maximum bond dimension, update method,
 MPO/MPS environments and workspace. Adaptive choices can stay within declared
 maxima; unexpected use calls for checking the estimate or backend configuration.
-These estimates do not define numerical acceptance or process kill thresholds.
+Their purpose is the concurrent-execution planning described above. These
+estimates do not define scientific scope, request-refusal thresholds, numerical
+acceptance or process kill thresholds. An underestimated request remains the
+same scientific task; correct its estimated requirements rather than requiring
+a scientifically identical resubmission merely to increase an estimate.
 
 `wall_seconds` is an optional elapsed-time estimate. Unknown cost may remain
 unknown. Comparable measured runs, with their dimensions, method, precision,

@@ -833,6 +833,21 @@ list only with fusion multiplicity, which the scalar verifier cannot take.
 It also exposed and led to the fix of a qualification-rule defect
 (`derived_obstruction` had no place in the rule).
 
+Session 24 resumed the census briefly and classified the two rank-17 and
+rank-20 slab rings as non-categorifiable (their Frobenius-Perron dimensions
+generate a field with a non-abelian Galois group of order 120, and fusion
+dimensions must be cyclotomic); it was stopped on a goal change. As of
+2026-09-20 the category search is closed: no category outside the classified
+families is reachable by the current multiplicity-free scalar verifier, and
+that capability gap is filed as GitHub issue #55 (matrix-valued F/R for
+fusion multiplicity N>1). The goal is now to develop methods and programs --
+new mathematical or physical ways -- to find, classify, and organize
+topological orders. Session 28 is the first under that goal, building
+classification and organization programs (modular data and its Galois action,
+Witt class, the condensation/gauging order, the ENO hierarchy, a rank-indexed
+atlas, and one organizing principle the proposer invents), reusing the two
+construction methods session 26 qualified.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

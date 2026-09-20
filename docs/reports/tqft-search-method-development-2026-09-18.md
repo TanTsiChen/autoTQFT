@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-four `method-development` sessions (twenty-three
-accounted, session 24 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-seven `method-development` sessions (twenty-five
+accounted, sessions 24 and 26 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -958,6 +958,41 @@ since nothing had been registered; the session is accounted as an
 infrastructure failure. Session 24 relaunched the same brief with one added
 rule, to register a compact source (under 24 KB) in small revisions rather
 than one long call. Its outcome is not yet recorded.
+
+## Sessions 25 and 27: the non-commutative census, and why it is empty at d_X <= 2
+
+On the user's instruction to try the non-abelian side, session 25 asked for
+the same one-generator census with commutativity dropped: a fusion category
+that is not braided has a non-commutative Grothendieck ring in general and
+still defines a Turaev-Viro TQFT, so an uncatalogued non-commutative ring is
+a target of this project with pentagons in place of pentagons and hexagons.
+The verification layer already validates a complete scalar fusion N/F
+presentation (`validate_complete_fusion`, and the verifier and identity
+kernels take a fusion-only mode), but the method-development candidate
+profile is braided-only, so such a ring would be recorded with its F
+solution rather than written as a candidate; wiring a fusion-only profile
+through the program is a separate change.
+
+Session 25 stopped itself after 249 s, correctly. The brief wrote the third
+term of Frobenius reciprocity as N_{c a*}^{b*}; the proposer showed in three
+lines that this forces every simple to be self-dual and the ring to be
+commutative, which contradicts the odd-rank C4 control the brief demanded,
+refused to change the contract silently, and asked. The standard cyclic
+form is N_ab^c = N_{b c*}^{a*} = N_{c* a}^{b*}. Session 27 relaunched the
+brief with that relation and closed the slice d_X <= 2 at every rank 17 to
+24 in 1,134 s with no hole: 56 graphs, 48 unit-root orbits, 40 commutative
+extensions reproducing the earlier census exactly (two rings below 2, three
+at 2, per rank), and zero non-commutative extensions. Commutativity was
+derived, not assumed: the fusion algebra of a based ring is semisimple with
+a positive trace, a non-commutative matrix block of size k contributes each
+eigenvalue of the generator's action with multiplicity at least k >= 2 in
+the regular representation, and the exact characteristic polynomials of
+every unit-eligible graph in the slice have simple spectrum or a single
+repeated eigenvalue 0 of multiplicity at most three, which a block of size
+at least two cannot supply. So at d_X <= 2 the one-generator rings are
+commutative for a spectral reason, and the non-abelian route has to start
+above spectral radius 2. A continuation method for the slab just above 2
+was registered and refused for lack of slots; it is unexecuted, not empty.
 
 ## Nonclaims
 

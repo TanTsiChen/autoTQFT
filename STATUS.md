@@ -812,7 +812,18 @@ to resume the eight chunks from their exact boundaries with the session-22
 method embedded verbatim, failed before registering a method (a 300 s model
 stream idle timeout during one long `propose_method` call); session 24
 relaunched the same brief with a compact-registration rule and is in
-progress.
+progress. On the user's instruction the census was extended to
+non-commutative rings (fusion categories with no braiding, Turaev-Viro
+TQFTs): session 25 stopped because the brief misstated Frobenius
+reciprocity, and session 27 closed d_X <= 2 at every rank with zero
+non-commutative extensions, deriving commutativity from the generator's
+spectrum (a non-commutative block needs a repeated eigenvalue of
+multiplicity at least two, and these graphs have none but a small
+multiplicity of 0). Session 26 is running a brief that asks the proposer to
+invent physical construction programs (gauging by abelian or non-abelian
+groups, SymTFT sandwiches, condensation, cosets, layers, and one principle
+of its own) and run them as exact programs; it has written candidates and
+is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

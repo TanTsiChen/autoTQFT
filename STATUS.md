@@ -18,13 +18,16 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-PR #54 receives qualified theory through `c08646a1` on its existing
-`c369fde5` publication head, preserving both histories. The new theory
-mathematics and consumers are qualified by their owner; combined-head
-receiving checks and the PR update are in progress. The original five
-category-to-lattice interface acceptances remain recorded in the
-[receiving report](docs/reports/theory-progress-receiving-2026-09-20.md).
-Numerical implementation increments remain outside this PR.
+PR #54 receives qualified theory through `c08646a1` at merge `9980fae2`,
+preserving its published `c369fde5` history. All code, scripts and DSH match
+the qualified theory cutoff. On the combined source, 109 shared Python
+controls, complete evidence/worker tests and 36 DSH controls pass. Twelve
+original categories and the original nine-role real-model E2E reopen without
+changing evidence or repeating scientific computation. The
+[receiving report](docs/reports/theory-progress-receiving-2026-09-20.md#incremental-receiving-through-c08646a1)
+records scope and costs; native G0/G1 and remote identity are recorded with
+publication in PR #54. The ten inherited numerical test expectations remain
+a separate numerical follow-up. This PR adds no numerical implementation.
 
 Local merge `f17bfcf7` receives published main `4dd16688` (PR #53) over
 theory `8ff2e1d6`, preserving both histories. On that frozen combined source,

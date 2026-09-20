@@ -1,5 +1,9 @@
 # Theory progress receiving — 2026-09-20
 
+Current PR #54 cutoff: theory `c08646a1`, received at `9980fae2`. The
+[incremental qualification](#incremental-receiving-through-c08646a1) follows
+the original delivery and its unchanged scientific limitations below.
+
 ## Scope and review boundary
 
 This is a theory progress delivery, based on published main `4dd16688`
@@ -120,3 +124,63 @@ isolated integration worktree, no copied scientific result tree, and temporary
 category-task staging is removed after each case. Local evidence is under
 `WORK/theory-progress-receiving-4zwqpxgu`; credentials and local configuration
 are excluded from the PR. Publication does not merge this PR or activate a DB.
+
+## Incremental receiving through c08646a1
+
+PR #54 additionally receives qualified theory `c08646a1` through merge
+`9980fae2`, preserving the original theory commits and the previously published
+`c369fde5` history. All code, scripts and DSH files match the qualified theory
+cutoff; merge resolution changes only current documentation and coordination.
+The active theory worktree and its later development remain outside this cutoff.
+
+The increment consolidates complete verification, scalar N/F and N/F/R
+identity, completion workers and covered-family quotient execution. The public
+main-slice F-domain route preserves complete point retention and separate
+coverage/quotient claims. Source-only external intake remains separate from
+numeric candidate interpretation. Complete-basis and direct-membership changes
+retain full ideals, exact witness extraction, qualified fallbacks and independent
+checks. The matrix changes discharge only checked strict-unit identities and
+replace dense hexagon channel maps with complete supported-channel contractions.
+They do not turn a failed execution into a mathematical negative, impose
+category enumeration on lattice research or supply physical TQFT interpretation.
+
+The theory-owner mathematical qualification covers ten complete hexagon
+presentations, 852 adverse comparisons and all 1,488 exact residuals, including
+1,142 nonzero residuals. The complete-path cost is effectively unchanged; this
+is implementation simplification, not a demonstrated general search speedup.
+See the [mathematical review](theory-execution-owner-contraction-2026-09-15.md#direct-matrix-hexagon-contractions--2026-09-20)
+for input scope, independent controls, costs and failure records.
+
+Receiving qualification runs on clean merge `9980fae2`, unchanged throughout:
+
+| Check | Result | Seconds |
+| --- | --- | ---: |
+| Original category receiving | 12 complete inputs; 156 original files /75,904,977 bytes unchanged; 13,732 complete pages; constructors and process creation forbidden. | 9.24 |
+| Shared Python consumers | All 109 category-input, lattice-program, category-handoff and selected-product controls pass. | 55.32 |
+| Complete evidence vertical | Two production complete-category paths; once-only completion, exact verification/identity, retention and reopen controls pass. | 3.81 |
+| Canonical verification worker | Complete one-shot and persistent scalar/matrix N/F/R, parent-bound R, original receipt reopening, adverse bindings and whole-operation failure controls pass. | 194.19 |
+| Original real-model E2E reopening | All 2,236 files /128,380,847 bytes unchanged; no new solve or native state load. | 1.55 |
+| TypeScript build | Pass. | 0.09 |
+| DSH runtime composition and authentication controls | All 36 controls pass, including 18 actual-runtime composition tests with a scripted model. | 63.67 |
+
+The historical E2E check reopens the original real-model episode. The runtime
+composition suite executes the actual DSH and worker interfaces with a scripted
+model. Neither is a new autonomous scientific study or evidence of new-category
+or new-phase discovery. The earlier ten numerical test-expectation failures
+remain the separate follow-up above; numerical production code is unchanged.
+
+The 2,933-event published PR ledger prefix is unchanged. The committed writer
+replays all 31 additional theory notes, preserving existing task identities and
+states. The receiving result is appended separately; no theory task or broader
+scientific goal is declared complete by this merge. The combined census is
+487 executable files /221,743 lines. Numerical/full-chain follow-ups stay visible
+in the checkpoint alongside the current theory backlog.
+
+This qualification reuses the existing receiving checkout and qualified
+Python/Julia/Node environments. Outputs are at
+`WORK/theory-progress-receiving-4zwqpxgu/increment-c08646a1`; the original-model
+reopening outputs use the `increment-c086-history` prefix in its parent work
+root. No credentials, local configuration or scientific run trees enter Git.
+The final publication commit changes documentation/coordination only relative
+to tested merge `9980fae2`; the native push hook checks G0/G1 at the actual
+publication head, with the remote identity and outcome recorded in PR #54.

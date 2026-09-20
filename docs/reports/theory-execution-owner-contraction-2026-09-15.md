@@ -7421,8 +7421,20 @@ Focused recognition, Kac, completeness, exact modular comparison, source-univers
 three-source reference and boundary-registry tests pass. The latter source
 controls retain all 3,848 occurrences. Lifecycle, gate-entry and applicability
 checks pass. Mathematical owners above are unchanged; no speedup is claimed.
-A fixed five-category native comparison and coherent frozen G0/G1 are the
-remaining qualification for this unit, not a new external census.
+Frozen implementation `1a4bccdb` subsequently classifies all five original
+A1 levels one through four and SO(5)2 inputs using the retained native entry.
+Every result field except elapsed time equals the recorded complete result:
+**4,004 bytes**, five `MTC_pseudounitary` outputs, all six source/reference
+files unchanged. Whole process **10.19 s**, peak RSS **929,021,952 bytes**;
+the comparison is not a new external census or speedup claim. G0/G1 passes
+in **323.39 s**, peak RSS **2,770,288,640 bytes**; both stages have zero swaps.
+Evidence is `WORK/theory-external-retirement.9umKf8` (464 KiB), ending
+`EXTERNAL_RETIREMENT_ALL_PASS`. The first passive tail exited before the log
+was created and was restarted after creation; no computation was interrupted.
+Compute and observer are now closed. The previous inactive clean checkout
+was reused rather than copied, then retained for the following P1-A study.
+Its old and new source commits remain Git-recoverable. No receiver depends
+on the empty staging directory, which is removed.
 
 Physical delta: **six executable files /1,116 lines removed**, leaving
 **502 /226,443** (181 live /73,249; 320 claim-scoped /153,077; historical /117).

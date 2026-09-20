@@ -44,8 +44,9 @@ exclusive compatibility tests: **six files /1,116 executable lines**, with no
 replacement framework. Source recognition, occurrence accounting, native exact
 classification and independent modular-datum comparison remain. Focused
 recognition, resource policy, completeness, exact comparison, source-universe
-and structural controls pass. The fixed complete native comparison and final
-G0/G1 qualification are pending; earlier gate passes are not relabelled.
+and structural controls pass. Frozen `1a4bccdb` preserves all five original
+A1/SO(5) classifier outputs over 4,004 bytes, excluding only elapsed time.
+Its G0/G1 passes in **323.39 s**, peak RSS **2,770,288,640 bytes**, zero swaps.
 See the [retirement scope](docs/reports/theory-execution-owner-contraction-2026-09-15.md#legacy-external-corpus-campaign-retirement--2026-09-20).
 
 The preceding generic-completion qualification at `c004cdd1` preserves all
@@ -65,6 +66,13 @@ instead of silently becoming deterministic proposals; all 35 worker tests
 and 213,443 valid-comparison bytes pass. This is not a model result or family
 census. Its qualification and storage closeout remain in the
 [proposer review](docs/reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
+
+The next P1-A study is predeclared on the rank-two fusion rule `x*x=1+x`
+and two fixed unit-channel braiding phases. Independent direct-literal and
+complete-formula model arms each have six total execution slots, compared
+with a fresh A1-level-three adjoint/opposite-braiding floor. All require full
+5-N/5-F/2-R verification and exact identity. The study is running, not a result;
+no missing-data solve, novelty or model superiority is assumed.
 
 The preceding three-source boundary cut remains qualified: original snapshot
 authentication no longer remints a registry or demands current producer

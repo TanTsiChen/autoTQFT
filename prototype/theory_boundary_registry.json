@@ -118,9 +118,7 @@
       "summary": "The first explicit category-coordinate based-ring manifest selects every categorical rank 1--7 at fusion_multiplicity_window_max=1. It claims all based rings only inside those coordinates after every rank campaign passes durable cover and fresh replay; it claims neither all categorifications nor any unlisted rank or larger multiplicity. The endpoint values are not capability or permanent scientific boundaries.",
       "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 was generated and freshly replayed from clean snapshot 703d0b8608b08839d2ce7e5361ae7e9d735d7d1f, with 1/2/4/10/16/39/43 accepted rings and a 115-ring REPLAYED_FINITE_WINDOW_EXHAUSTION release. The release-only single writer has promoted all seven rings@v2 files and published the exact category-l0-canon@v1 set manifest last. Maintained canon readers require the fully validated release-bound canon with no historical rings@v1 fallback. The fixed product-intake and sixteen-ring launch producers are retired; neither their removal nor this based-ring release activates a product or establishes category coverage.",
       "locations": [
-        "prototype/jl/src/L0Exhaustion.jl",
-        "prototype/jl/l0_exhaustion_campaign.jl",
-        "prototype/category_l0_release.py",
+        "prototype/autotqft/search/rings.py",
         "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
         "prototype/schemas/category_l0_release_v1.schema.json",
         "prototype/schemas/category_l0_canon_v1.schema.json",
@@ -136,23 +134,23 @@
           "token": "for n in range(lo, hi + 1)"
         },
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
-          "token": "\"rank\" => rank"
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "\"rank\": rank"
         },
         {
-          "path": "prototype/jl/l0_exhaustion_campaign.jl",
-          "token": "rank !== nothing && rank >= 1"
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "type(rank) is not int or rank < 1"
         },
         {
           "path": "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
           "token": "\"scope_role\": \"released_finite_based_ring_window_not_permanent_category_boundary\""
         },
         {
-          "path": "prototype/category_l0_release.py",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "RELEASE_GRADE = \"REPLAYED_FINITE_WINDOW_EXHAUSTION\""
         },
         {
-          "path": "prototype/category_l0_release.py",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "RANK_SCHEMA = \"rings@v2\""
         },
         {
@@ -788,12 +786,9 @@
       "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 only: durable plan/subtree/index/replay, exact interruption and prefix invariance, typed persisted empty prefixes, source firewall, cross-rank accounting, independent based-ring/identity replay, three agreeing complete release paths, and release-only rings@v2 promotion are complete",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
-        "prototype/jl/src/L0Exhaustion.jl",
-        "prototype/jl/l0_exhaustion_campaign.jl",
-        "prototype/jl/l0_exhaustion_test.jl",
-        "prototype/category_l0_release.py",
-        "prototype/category_l0_release_test.py",
-        "prototype/jl/category_l0_release_fixture.jl",
+        "prototype/jl/src/RingSearch.jl",
+        "prototype/autotqft/search/rings.py",
+        "prototype/autotqft/search/rings_test.py",
         "prototype/schemas/l0_exhaustion_v1.schema.json",
         "prototype/schemas/category_l0_release_v1.schema.json",
         "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
@@ -806,32 +801,32 @@
           "token": "const PREFIX_DEPTH = 8"
         },
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
-          "token": "result[\"scientific_exhaustion_claim\"] = true"
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "scientific_exhaustion_claim=True"
         },
         {
-          "path": "prototype/jl/l0_exhaustion_campaign.jl",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "--operational-max-new-subtrees"
         },
         {
-          "path": "prototype/jl/l0_exhaustion_test.jl",
-          "token": "durable partial state, lossless resume"
+          "path": "prototype/autotqft/search/rings_test.py",
+          "token": "L0_CAMPAIGN_CONTROLS_PASS"
         },
         {
           "path": "prototype/schemas/l0_exhaustion_v1.schema.json",
           "token": "\"REPLAYED_EXHAUSTION\""
         },
         {
-          "path": "prototype/category_l0_release.py",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "all_subtree_covers_freshly_replayed"
         },
         {
-          "path": "prototype/category_l0_release_test.py",
+          "path": "prototype/autotqft/search/rings_test.py",
           "token": "fresh exact subtree replay"
         },
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
-          "token": "_integer_vector("
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "type(v) is not int or v < 0"
         }
       ],
       "controls": [],
@@ -1043,8 +1038,8 @@
         "prototype/autotqft/identity/spine.py",
         "prototype/autotqft/identity/spine_canonical_layout_test.py",
         "prototype/autotqft/evidence/reference.py",
-        "prototype/category_l0_release.py",
-        "prototype/category_l0_release_test.py",
+        "prototype/autotqft/search/rings.py",
+        "prototype/autotqft/search/rings_test.py",
         "kb/README.md"
       ],
       "source_tokens": [
@@ -1109,7 +1104,7 @@
           "token": "def validate_identity_reference("
         },
         {
-          "path": "prototype/category_l0_release.py",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "def validate_l0_replay("
         },
         {
@@ -2031,8 +2026,9 @@
       "current_scope": "PREFIX_DEPTH=8",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
-        "prototype/jl/src/L0Exhaustion.jl",
-        "prototype/jl/l0_exhaustion_test.jl"
+        "prototype/jl/src/RingSearch.jl",
+        "prototype/autotqft/search/rings.py",
+        "prototype/autotqft/search/rings_test.py"
       ],
       "source_tokens": [
         {
@@ -2044,12 +2040,16 @@
           "token": "fixed partition rule (jobs-invariant)"
         },
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "\"requested_prefix_depth\""
         },
         {
-          "path": "prototype/jl/l0_exhaustion_test.jl",
-          "token": "prefix_depth = 0"
+          "path": "prototype/autotqft/search/rings_test.py",
+          "token": "((1, 0), (3, 0), (3, 8))"
+        },
+        {
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "--prefix-depth"
         }
       ],
       "controls": [],
@@ -2069,27 +2069,26 @@
       "summary": "The durable L0 campaign can intentionally finish only a finite number of not-yet-completed subtrees in one invocation. This is a resumability and testing stop only: zero disables it, a positive value emits PARTIAL_NONTERMINAL, and no exhaustion claim is available until every planned subtree is freshly replayed.",
       "current_scope": "operational_max_new_subtrees=0 means disabled; positive values cap new subtree artifacts in one invocation without changing the frozen plan",
       "locations": [
-        "prototype/jl/src/L0Exhaustion.jl",
-        "prototype/jl/l0_exhaustion_campaign.jl",
-        "prototype/jl/l0_exhaustion_test.jl",
+        "prototype/autotqft/search/rings.py",
+        "prototype/autotqft/search/rings_test.py",
         "prototype/schemas/l0_exhaustion_v1.schema.json"
       ],
       "source_tokens": [
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
-          "token": "selected = operational_max_new_subtrees == 0 ? missing :"
+          "path": "prototype/autotqft/search/rings.py",
+          "token": "selected = selected[:maximum]"
         },
         {
-          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "\"PARTIAL_NONTERMINAL\""
         },
         {
-          "path": "prototype/jl/l0_exhaustion_campaign.jl",
+          "path": "prototype/autotqft/search/rings.py",
           "token": "--operational-max-new-subtrees"
         },
         {
-          "path": "prototype/jl/l0_exhaustion_test.jl",
-          "token": "operational_max_new_subtrees = 1"
+          "path": "prototype/autotqft/search/rings_test.py",
+          "token": "_run_campaign(native, plan, root, 1)"
         },
         {
           "path": "prototype/schemas/l0_exhaustion_v1.schema.json",

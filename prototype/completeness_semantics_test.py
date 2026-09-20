@@ -303,7 +303,7 @@ def main():
     # including a reducible noncommutative group-ring operator. No assumption
     # of simple spectrum, irreducibility or braiding may enter this reduction.
     original_real_roots = OB.sympy.real_roots
-    from category_l0_release import based_ring_spec_from_l0_leaf
+    from autotqft.search.rings import based_ring_spec_from_l0_leaf
     ring_specs = []
     for rank in range(1, 8):
         with open(os.path.join(_HERE, "..", "rings", "rings_rank%d.json" % rank)) as handle:

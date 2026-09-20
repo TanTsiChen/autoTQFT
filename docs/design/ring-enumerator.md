@@ -18,11 +18,16 @@ multiplicity, unlisted ranks, nor an absolute census. Historical predecessor
 outputs do not inherit that claim. ADR 0016 fixes what an entry is; this design
 fixes where the ring list comes from.
 
-Current whole-rank execution uses `L0Exhaustion` and
-`l0_exhaustion_campaign.jl`. The obsolete `rings@v1` producer and its separate
-in-memory scheduler are retired; the reference subtree kernel, partial-canonical
-and incremental-associativity algorithms remain. This does not reinterpret
-historical v1 records or expand the released finite window.
+Current whole-rank execution uses `autotqft.search.rings` for plans, storage,
+attempt recovery, replay assembly and the existing finite-release boundary.
+The process-local `RingSearch` worker exposes the unchanged reference,
+partial-canonical and incremental-associativity mathematical kernels, with
+greedy native subtree threading and ordinary native ring checks. Python
+independently checks every complete leaf and canonical identity. The old
+Julia control owner and its campaign/fixture commands are retired; historical
+campaign replay uses its producing Git revision. The older `rings@v1` producer
+and in-memory scheduler remain retired. This does not reinterpret historical
+records, rewrite completed DBs or expand the released finite window.
 
 ## Object
 

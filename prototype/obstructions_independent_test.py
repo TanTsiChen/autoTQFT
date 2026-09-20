@@ -10,7 +10,7 @@ from itertools import product
 
 from autotqft.backends import julia_process as BACKEND
 import obstructions as PRIMARY
-import category_l0_release as L0
+from autotqft.search import rings as L0
 
 ROOT = Path(__file__).resolve().parent.parent
 DRIVER = ROOT / "prototype" / "jl" / "obstructions.jl"

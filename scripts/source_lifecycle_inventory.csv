@@ -231,6 +231,8 @@ prototype/autotqft/search/programs/validate.py,live-core
 prototype/autotqft/search/quantum_group.py,live-core
 prototype/autotqft/search/quantum_group_test.py,claim-scoped
 prototype/autotqft/search/representation.py,live-core
+prototype/autotqft/search/rings.py,claim-scoped
+prototype/autotqft/search/rings_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_persistent_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
@@ -263,8 +265,6 @@ prototype/based_ring_exact_structure_anyonwiki_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure_independent.py,claim-scoped
 prototype/based_ring_exact_structure_test.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
-prototype/category_l0_release.py,claim-scoped
-prototype/category_l0_release_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped
@@ -324,7 +324,6 @@ prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/candidate_equivalence_driver.jl,claim-scoped
 prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped
 prototype/jl/canonical_identity_test.jl,claim-scoped
-prototype/jl/category_l0_release_fixture.jl,claim-scoped
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_generate.jl,live-core
 prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
@@ -337,8 +336,6 @@ prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
 prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
-prototype/jl/l0_exhaustion_campaign.jl,claim-scoped
-prototype/jl/l0_exhaustion_test.jl,claim-scoped
 prototype/jl/l0_incremental_associativity_candidate_test.jl,claim-scoped
 prototype/jl/latest_sysimage.sh,claim-scoped
 prototype/jl/matrix_equivalence_driver.jl,claim-scoped
@@ -395,7 +392,6 @@ prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/GaugeClasses.jl,claim-scoped
-prototype/jl/src/L0Exhaustion.jl,claim-scoped
 prototype/jl/src/L0IncrementalAssociativityCandidate.jl,claim-scoped
 prototype/jl/src/L0PartialCanonicalPruningCandidate.jl,claim-scoped
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
@@ -407,6 +403,7 @@ prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
+prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core

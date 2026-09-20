@@ -2,8 +2,9 @@
 
 For basis {1 = x_1, ..., x_n}, an involution `*` fixing the unit and structure constants
 N in {0,1}, the complete duality/prefix partition contains exactly one representative per
-ring-isomorphism class, with Aut(N). L0Exhaustion owns full-campaign scheduling, persistence,
-whole-subtree recovery and fresh cover replay; this module performs no publication.
+ring-isomorphism class, with Aut(N). Python search.rings owns campaigns, persistence,
+whole-subtree recovery and fresh cover replay; RingSearch exposes only complete native
+subtree work. This module performs no publication.
 
 Method (isomorph-free by construction):
   1. DUALITY FIRST: the self-dual count s is an isomorphism invariant, so duality types are

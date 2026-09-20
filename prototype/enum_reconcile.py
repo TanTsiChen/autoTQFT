@@ -16,7 +16,7 @@ import json
 import os
 import sys
 
-import category_l0_release as CANON
+from autotqft.search import rings as CANON
 import db_anyonwiki as AW
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

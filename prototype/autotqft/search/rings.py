@@ -25,11 +25,15 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+from pathlib import Path
 
 import jsonschema
 
+from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence.files import read_regular, fsync_directory
 from autotqft.identity import spine as SPINE
 from autotqft.verification import based_ring as VBR
 
@@ -60,15 +64,14 @@ FORBIDDEN_BLIND_INPUT_ENVIRONMENT = {
     "KB_DIR",
 }
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+_HERE = os.fspath(Path(__file__).resolve().parents[2])
 _ROOT = os.path.dirname(_HERE)
 _SCHEMA_PATH = os.path.join(
     _HERE, "schemas", "category_l0_release_v1.schema.json")
 _L0_SCHEMA_PATH = os.path.join(
     _HERE, "schemas", "l0_exhaustion_v1.schema.json")
 _DEFAULT_PROJECT = os.path.join(_HERE, "jl")
-_CAMPAIGN_SCRIPT = os.path.join(
-    _HERE, "jl", "l0_exhaustion_campaign.jl")
+_KERNEL = os.path.join(_HERE, "jl", "src", "RingSearch.jl")
 _SAFE_PATH = re.compile(
     r"^(?!/)(?!.*//)(?!.*(?:^|/)\.{1,2}(?:/|$))"
     r"(?!.*\\)(?!.*\/$)[^\x00]+$")
@@ -441,57 +444,14 @@ def _julia_runtime():
     return os.path.realpath(executable), os.path.realpath(project)
 
 
-def _run(command, *, environment=None):
-    return subprocess.run(
-        command,
-        cwd=_ROOT,
-        env=_source_blind_environment(environment),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False)
-
-
-def _governed_replayer_and_runtime():
-    julia, project = _julia_runtime()
-    version = _run([julia, "--version"])
-    if version.returncode != 0:
-        raise ValueError("Julia version query failed")
-    try:
-        julia_version = version.stdout.decode("utf-8").strip()
-    except UnicodeDecodeError as exc:
-        raise ValueError("Julia version output is not UTF-8") from exc
-    if not julia_version:
-        raise ValueError("Julia version output is empty")
-
+def _governed_replayer(native):
     def replay(campaign_directory, persisted_bytes):
-        with tempfile.TemporaryDirectory(
-                prefix="autotqft-category-l0-replay-") as temporary:
-            output = os.path.join(temporary, "replay.json")
-            completed = _run([
-                julia,
-                "--project=" + project,
-                "--startup-file=no",
-                _CAMPAIGN_SCRIPT,
-                "replay",
-                campaign_directory,
-                output,
-            ])
-            if completed.returncode != 0:
-                detail = completed.stderr.decode(
-                    "utf-8", errors="replace").strip()
-                raise ValueError(
-                    "clean-snapshot L0 fresh replay failed" +
-                    (": " + detail if detail else ""))
-            try:
-                with open(output, "rb") as handle:
-                    reproduced = handle.read()
-            except OSError as exc:
-                raise ValueError("L0 fresh replay emitted no artifact") from exc
-            if reproduced != persisted_bytes:
-                raise ValueError("L0 fresh replay bytes differ")
-
-    return replay, {"julia_version": julia_version}
+        root = Path(campaign_directory)
+        plan = _document(root / "plan.json")
+        _clean_snapshot(plan["code_snapshot"])
+        if CI.canonical_bytes(_replay_campaign(native, plan, root)) != persisted_bytes:
+            raise ValueError("L0 fresh replay bytes differ")
+    return replay
 
 
 def _window_digest(members):
@@ -584,12 +544,11 @@ def _assemble_release(
 
 def build_release(manifest, evidence_root):
     """Build release evidence through the fixed clean-snapshot replay path."""
-    fresh_replayer, runtime = _governed_replayer_and_runtime()
-    return _assemble_release(
-        manifest,
-        evidence_root,
-        fresh_replayer=fresh_replayer,
-        producer_runtime=runtime)
+    with _NativeSearch() as native:
+        shape = native.partition(1, 0, REFERENCE)
+        return _assemble_release(
+            manifest, evidence_root, fresh_replayer=_governed_replayer(native),
+            producer_runtime={"julia_version": "julia version " + shape["runtime"]["julia"]["version"]})
 
 
 def _validate_release_with_replayer(
@@ -631,9 +590,9 @@ def validate_release_evidence(release, evidence_root):
 
 def validate_release(release, evidence_root):
     """Freshly validate a release; no caller-supplied command runner exists."""
-    fresh_replayer, _runtime = _governed_replayer_and_runtime()
-    return _validate_release_with_replayer(
-        release, evidence_root, fresh_replayer=fresh_replayer)
+    with _NativeSearch() as native:
+        return _validate_release_with_replayer(
+            release, evidence_root, fresh_replayer=_governed_replayer(native))
 
 
 def load_release(path, evidence_root):
@@ -1056,10 +1015,410 @@ def promote(evidence_root):
     return release, release_raw, manifest, documents
 
 
+REFERENCE = "REFERENCE_V1"
+PARTIAL = "PARTIAL_CANONICAL_REFERENCE_V2"
+INCREMENTAL = "PARTIAL_CANONICAL_INCREMENTAL_ASSOCIATIVITY_V3"
+_AUTHORITIES = {name + "_authority": False for name in (
+    "scientific", "exhaustion", "release", "writer", "product", "resume", "standalone")}
+_PROFILES = {
+    REFERENCE: (L0_PLAN_SCHEMA, "l0-subtree-exhaustion@v1", L0_INDEX_SCHEMA,
+                L0_REPLAY_SCHEMA, ENUMERATOR_RULESET, "L0"),
+    PARTIAL: ("l0-partial-canonical-exhaustion-plan@v2-candidate",
+              "l0-partial-canonical-subtree@v2-candidate",
+              "l0-partial-canonical-index@v2-candidate",
+              "l0-partial-canonical-replay@v2-candidate",
+              "enum-multfree@v2-candidate-partial-canonical-lex-pruning", "L0PC2"),
+    INCREMENTAL: ("l0-partial-canonical-exhaustion-plan@v3-incremental-associativity",
+                  "l0-partial-canonical-subtree@v3-incremental-associativity",
+                  "l0-partial-canonical-index@v3-incremental-associativity",
+                  "l0-partial-canonical-replay@v3-incremental-associativity",
+                  "enum-multfree@v3-partial-canonical-incremental-associativity", "L0PC3"),
+}
+
+
+class _NativeSearch:
+    """One operation-local native process; no service, cache or lifecycle daemon."""
+
+    def __enter__(self):
+        julia, project = _julia_runtime()
+        command = JuliaProcessRuntime(julia, project).command(
+            "-e", "include(ARGS[1]); RingSearch.serve()", _KERNEL)
+        self.process = subprocess.Popen(
+            command, cwd=_ROOT, env=_source_blind_environment(),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        return self
+
+    def __exit__(self, kind, value, trace):
+        try:
+            self.process.stdin.close()
+        except BrokenPipeError:
+            pass
+        if kind is not None and self.process.poll() is None:
+            self.process.terminate()
+        status = self.process.wait()
+        self.process.stdout.close()
+        if kind is None and status:
+            raise ValueError("L0 native kernel failed")
+
+    def _send(self, request):
+        self.process.stdin.write(CI.canonical_bytes(request) + b"\n")
+        self.process.stdin.flush()
+
+    def _read(self):
+        raw = self.process.stdout.readline()
+        if not raw:
+            raise ValueError("L0 native kernel ended before its complete result")
+        return CI.loads_exact_json(raw.decode("utf-8"))
+
+    def partition(self, rank, depth, profile):
+        self._send({"action": "partition", "rank": rank, "depth": depth, "profile": profile})
+        return self._read()
+
+    def subtrees(self, rows, total, context):
+        pending = {row["ordinal"] for row in rows}
+        self._send({"action": "subtrees", "rows": rows, "total": total, "context": context})
+        while True:
+            packet = self._read()
+            if set(packet) == {"complete"} and packet["complete"] is True:
+                if pending:
+                    raise ValueError("L0 native kernel omitted selected subtrees")
+                return
+            if (set(packet) != {"ordinal", "result"} or type(packet["ordinal"]) is not int or
+                    packet["ordinal"] not in pending):
+                raise ValueError("L0 native kernel repeated or invented a subtree")
+            pending.remove(packet["ordinal"])
+            yield packet["ordinal"], packet["result"]
+
+
+def _profile(plan):
+    for name, values in _PROFILES.items():
+        if plan.get("schema") == values[0] and plan.get("enumerator_ruleset") == values[4]:
+            return name
+    raise ValueError("unsupported L0 plan profile")
+
+
+def _activation_reference():
+    # This immutable review is historical evidence, not a lock on today's code
+    # or a new mathematical premise. It preserves the existing candidate scope.
+    name = "l0_incremental_associativity_activation_review_v1_candidate.json"
+    raw = Path(_HERE, name).read_bytes()
+    digest = "e2d921fb623b654a60757409299798580aa70af9fe320124b2fe9b8d0d38909b"
+    if _sha256(raw) != digest:
+        raise ValueError("incremental activation review bytes changed")
+    document = CI.loads_exact_json(raw.decode("utf-8"))
+    body = document["body"]
+    return {"schema": document["schema"], "review_id": document["review_id"],
+            "byte_count": len(raw), "sha256": digest,
+            "correctness_qualification_id": body["performance_qualification"]["correctness_qualification_id"],
+            "performance_qualification_id": body["performance_qualification"]["qualification_id"],
+            "rank_eight_scientific_projection_exact_equal": True,
+            "candidate_faster_observed": True,
+            "separate_versioned_activation_change_implemented": True}
+
+
+def _implementation_sources():
+    names = ["prototype/autotqft/search/rings.py",
+             "prototype/autotqft/backends/julia_process.py",
+             "prototype/autotqft/evidence/exact_json.py", "prototype/autotqft/evidence/files.py",
+             "prototype/autotqft/identity/spine.py", "prototype/autotqft/verification/based_ring.py",
+             *("prototype/jl/src/" + name + ".jl" for name in (
+                 "CanonicalIdentity", "Enumerate", "Verify", "RingSearch",
+                 "L0PartialCanonicalPruningCandidate", "L0IncrementalAssociativityCandidate")),
+             "prototype/jl/Project.toml", "prototype/jl/Manifest.toml"]
+    return [{"path": name, "sha256": _sha256(Path(_ROOT, name).read_bytes())} for name in names]
+
+
+def _plan(native, rank, depth, snapshot, profile):
+    if (type(rank) is not int or rank < 1 or type(depth) is not int or depth < 0 or
+            not isinstance(snapshot, str) or not _SNAPSHOT.fullmatch(snapshot) or profile not in _PROFILES):
+        raise ValueError("invalid L0 rank, prefix depth, snapshot or profile")
+    shape = native.partition(rank, depth, profile)
+    schema, _subtree, _index_schema, _replay_schema, rules, prefix_id = _PROFILES[profile]
+    layouts = []
+    for li, layout in enumerate(shape["layouts"], 1):
+        domain = {REFERENCE: "autotqft-l0-subtree@v1",
+                  PARTIAL: "autotqft-l0-partial-canonical-subtree@v2-candidate",
+                  INCREMENTAL: "autotqft-l0-partial-canonical-subtree@v3-incremental-associativity"}[profile]
+        prefixes = layout["prefixes"]
+        subtrees = [{"subtree_index": si,
+                     "subtree_id": prefix_id + "S-sha256-" + _sha256(CI.canonical_bytes(
+                         [domain, rules, rank, layout["dual"], prefix])),
+                     "prefix": prefix,
+                     "artifact": "subtrees/layout-%04d/subtree-%08d.json" % (li, si)}
+                    for si, prefix in enumerate(prefixes, 1)]
+        layouts.append({"layout_index": li, **{key: layout[key] for key in (
+            "dual", "n_orbit_cells", "stabilizer_order", "effective_prefix_depth")},
+            "prefix_set_sha256": _sha256(CI.canonical_bytes(prefixes)),
+            "subtree_count": len(subtrees), "subtrees": subtrees})
+    plan = {"schema": schema, "rank": rank, "fusion_multiplicity_window_max": 1,
+            "search_profile": SEARCH_PROFILE, "enumerator_ruleset": rules,
+            "code_snapshot": snapshot, "implementation_sources": _implementation_sources(),
+            "requested_prefix_depth": depth, "layouts": layouts}
+    if profile != REFERENCE:
+        plan.update(runtime_profile=shape["runtime"], authorities=copy.deepcopy(_AUTHORITIES))
+    if profile == INCREMENTAL:
+        plan.update(execution_profile=profile, incremental_associativity_activated=True,
+                    activation_evidence=_activation_reference())
+    digest = _sha256(CI.canonical_bytes(plan))
+    plan.update(plan_sha256=digest, plan_id=prefix_id + "P-sha256-" + digest)
+    return plan, shape
+
+
+def _rows(plan):
+    return [dict(layout_index=layout["layout_index"], **subtree, ordinal=ordinal)
+            for ordinal, (layout, subtree) in enumerate(
+                ((layout, subtree) for layout in plan["layouts"] for subtree in layout["subtrees"]), 1)]
+
+
+def _external(path, depots):
+    selected = Path(path).absolute()
+    if selected.is_symlink() or selected.parent.is_symlink():
+        raise ValueError("L0 output cannot be a symbolic link")
+    target = selected.resolve()
+    for guarded in [Path(_ROOT).resolve(), *(Path(depot).resolve() for depot in depots)]:
+        if target == guarded or target in guarded.parents or guarded in target.parents:
+            raise ValueError("L0 output must be disjoint from repository and depots")
+    return target
+
+
+def _directory(path):
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError("L0 output directory is a symbolic link")
+    if not path.exists():
+        _directory(path.parent)
+        path.mkdir()
+        fsync_directory(path.parent)
+    if not path.is_dir():
+        raise ValueError("L0 output is not a directory")
+    return path
+
+
+def _document(path):
+    path = Path(path)
+    if path.lstat().st_nlink != 1:
+        raise ValueError("L0 artifact has multiple hard links")
+    return CI.loads_canonical_document(read_regular(path, "L0 artifact"), "L0 artifact")
+
+
+def _publish(path, document, *, replace=False):
+    path = Path(path)
+    _directory(path.parent)
+    raw = CI.canonical_bytes(document)
+    if path.exists() or path.is_symlink():
+        current = _document(path)
+        if not replace:
+            if CI.canonical_bytes(current) != raw:
+                raise ValueError("immutable L0 artifact already exists with different bytes")
+            return False
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if replace:
+            os.replace(temporary, path)
+        else:
+            os.link(temporary, path)
+            os.unlink(temporary)
+        fsync_directory(path.parent)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    return True
+
+
+def _artifact(plan, row, result):
+    profile = _profile(plan)
+    layout = plan["layouts"][row["layout_index"] - 1]
+    leaves = result["accepted_leaves"]
+    artifact = {"schema": _PROFILES[profile][1], **{key: plan[key] for key in (
+        "plan_id", "plan_sha256", "code_snapshot", "enumerator_ruleset", "rank")},
+        "fusion_multiplicity_window_max": 1, **{key: row[key] for key in (
+            "layout_index", "subtree_index", "subtree_id", "prefix")},
+        **{key: layout[key] for key in ("dual", "n_orbit_cells", "effective_prefix_depth")},
+        "completed": True, "counters": result["counters"], "rung0_rejects": 0,
+        "accepted_leaf_encoding": L0_LEAF_ENCODING, "accepted_leaf_count": len(leaves),
+        "accepted_leaf_sha256": _leaf_list_digest(leaves), "accepted_leaves": leaves}
+    if profile != REFERENCE:
+        artifact["authorities"] = copy.deepcopy(_AUTHORITIES)
+    return artifact
+
+
+def _check_artifact(plan, row, artifact):
+    if not isinstance(artifact, dict) or not {"counters", "accepted_leaves"} <= set(artifact):
+        raise ValueError("L0 subtree artifact lacks its complete result")
+    profile = _profile(plan)
+    counters, leaves = artifact["counters"], artifact["accepted_leaves"]
+    fields = {"nodes", "leaves", "accepts", "prunes" if profile == REFERENCE else "associativity_prunes"}
+    if profile != REFERENCE:
+        fields.add("canonical_prunes")
+    if profile == INCREMENTAL:
+        fields.add("incremental_associativity_equation_checks")
+    if (set(counters) != fields or any(type(v) is not int or v < 0 for v in counters.values()) or
+            not isinstance(leaves, list) or counters["accepts"] != len(leaves) or
+            counters["leaves"] < counters["accepts"] or leaves != sorted(leaves, key=_leaf_sort_key)):
+        raise ValueError("L0 subtree counters or accepted leaves are inconsistent")
+    dual = plan["layouts"][row["layout_index"] - 1]["dual"]
+    identities = set()
+    for leaf in leaves:
+        identity = _leaf_based_ring_identity(leaf)["id"]
+        if leaf["rank"] != plan["rank"] or leaf["dual"] != dual or identity in identities:
+            raise ValueError("L0 accepted ring binding or disjointness differs")
+        identities.add(identity)
+    if CI.canonical_bytes(artifact) != CI.canonical_bytes(_artifact(plan, row, artifact)):
+        raise ValueError("L0 subtree artifact binding is inconsistent")
+    return artifact
+
+
+def _index(plan, items):
+    profile = _profile(plan)
+    total = len(items)
+    completed = sum(item["state"] == "COMPLETED_UNREPLAYED" for item in items)
+    result = {"schema": _PROFILES[profile][2], **{key: plan[key] for key in ("plan_id", "plan_sha256", "rank")},
+              "fusion_multiplicity_window_max": 1, "completed_subtrees": completed,
+              "pending_subtrees": total - completed, "total_subtrees": total,
+              "campaign_state": "COMPLETE_UNREPLAYED" if completed == total else "PARTIAL_NONTERMINAL",
+              "items": items}
+    if profile == REFERENCE:
+        result["scientific_exhaustion_claim"] = False
+    else:
+        result.update(candidate_replay_complete=False, authorities=copy.deepcopy(_AUTHORITIES))
+    return result
+
+
+def _status(plan, root):
+    if CI.canonical_bytes(_document(root / "plan.json")) != CI.canonical_bytes(plan):
+        raise ValueError("persisted L0 plan differs from the current exact attempt")
+    rows = _rows(plan)
+    expected = {row["artifact"] for row in rows}
+    actual = {os.fspath(path.relative_to(root)) for path in (root / "subtrees").rglob("*.json")}
+    if actual - expected:
+        raise ValueError("unexpected L0 subtree artifact is present")
+    items, artifacts = [], {}
+    for row in rows:
+        path = Path(_portable_path(root, row["artifact"]))
+        digest = None
+        if path.exists() or path.is_symlink():
+            artifact = _check_artifact(plan, row, _document(path))
+            artifacts[row["ordinal"]] = artifact
+            digest = _sha256(CI.canonical_bytes(artifact))
+        items.append({"subtree_id": row["subtree_id"], "artifact": row["artifact"],
+                      "state": "PENDING" if digest is None else "COMPLETED_UNREPLAYED",
+                      "artifact_sha256": digest})
+    if (root / "index.json").exists() or (root / "index.json").is_symlink():
+        previous = _document(root / "index.json")
+        prior_items = previous.get("items", [])
+        if len(prior_items) != len(items):
+            raise ValueError("persisted L0 index item set is incomplete")
+        rebuilt_items = []
+        for old, current in zip(prior_items, items):
+            state = old.get("state")
+            if state not in ("PENDING", "COMPLETED_UNREPLAYED"):
+                raise ValueError("persisted L0 index has an invalid item state")
+            # A crash can leave a whole artifact ahead of its derived index.
+            item = dict(current) if state == "COMPLETED_UNREPLAYED" else {
+                **current, "state": "PENDING", "artifact_sha256": None}
+            if state == "COMPLETED_UNREPLAYED" and current["state"] != state:
+                raise ValueError("completed L0 subtree is missing")
+            rebuilt_items.append(item)
+        if CI.canonical_bytes(previous) != CI.canonical_bytes(_index(plan, rebuilt_items)):
+            raise ValueError("persisted L0 index or completed subtree bytes differ")
+    return _index(plan, items), artifacts
+
+
+def _prepare_plan(native, plan, root):
+    rebuilt, shape = _plan(native, plan["rank"], plan["requested_prefix_depth"],
+                           plan["code_snapshot"], _profile(plan))
+    if CI.canonical_bytes(plan) != CI.canonical_bytes(rebuilt):
+        raise ValueError("L0 plan differs from the current exact partition and attempt")
+    return _external(root, shape["depots"])
+
+
+def _run_campaign(native, plan, root, maximum=0):
+    if type(maximum) is not int or maximum < 0:
+        raise ValueError("operational subtree stop must be nonnegative")
+    root = _prepare_plan(native, plan, root)
+    _directory(root)
+    _publish(root / "plan.json", plan)
+    current, _ = _status(plan, root)
+    rows = _rows(plan)
+    selected = [row for row, item in zip(rows, current["items"]) if item["state"] == "PENDING"]
+    if maximum:
+        selected = selected[:maximum]
+    for ordinal, result in native.subtrees(selected, len(rows), "RUN"):
+        row = rows[ordinal - 1]
+        artifact = _check_artifact(plan, row, _artifact(plan, row, result))
+        _publish(root / row["artifact"], artifact)
+    index, _ = _status(plan, root)
+    _publish(root / "index.json", index, replace=True)
+    return index
+
+
+def _replay_campaign(native, plan, root):
+    root = _prepare_plan(native, plan, root)
+    current, artifacts = _status(plan, root)
+    if current["pending_subtrees"]:
+        raise ValueError("L0 subtree cover is incomplete")
+    rows = _rows(plan)
+    for ordinal, result in native.subtrees(rows, len(rows), "REPLAY"):
+        if CI.canonical_bytes(_artifact(plan, rows[ordinal - 1], result)) != CI.canonical_bytes(artifacts[ordinal]):
+            raise ValueError("fresh L0 subtree replay differs from persisted evidence")
+    leaves = sorted([leaf for artifact in artifacts.values() for leaf in artifact["accepted_leaves"]], key=_leaf_sort_key)
+    if len({_leaf_sort_key(leaf) for leaf in leaves}) != len(leaves):
+        raise ValueError("L0 accepted ring appears in multiple subtrees")
+    profile = _profile(plan)
+    checks = {name: True for name in (
+        "deterministic_plan_rebuilt", "prefix_cover_exact", "all_subtrees_completed",
+        "all_subtrees_freshly_replayed", "all_counters_reproduced",
+        "all_accepted_leaf_digests_reproduced", "all_accepted_rings_rung0_proved",
+        "accepted_ring_union_disjoint")}
+    result = {"schema": _PROFILES[profile][3], **{key: plan[key] for key in (
+        "plan_id", "plan_sha256", "code_snapshot", "enumerator_ruleset", "rank")},
+        "fusion_multiplicity_window_max": 1, "replayed_subtrees": len(rows),
+        "accepted_ring_count": len(leaves), "accepted_ring_encoding": L0_LEAF_ENCODING,
+        "accepted_ring_list_sha256": _leaf_list_digest(leaves), "checks": checks, "rings": leaves}
+    if profile == REFERENCE:
+        result.update(scientific_exhaustion_claim=True, claim_grade=MEMBER_GRADE)
+    else:
+        checks["partial_canonical_rule_replayed"] = True
+        result.update(candidate_replay_complete=True, claim_grade="NONAUTHORITATIVE_CANDIDATE_REPLAY",
+                      authorities=copy.deepcopy(_AUTHORITIES))
+    if profile == INCREMENTAL:
+        checks.update(incremental_associativity_profile_replayed=True,
+                      full_associativity_rechecked_at_every_leaf=True, activation_evidence_reopened=True)
+        result.update(**{key: plan[key] for key in (
+            "execution_profile", "incremental_associativity_activated", "activation_evidence")})
+    return result
+
+
+def _clean_snapshot(snapshot):
+    if (_run_git(["rev-parse", "HEAD"]).decode().strip() != snapshot or
+            _run_git(["status", "--porcelain=v1", "--untracked-files=all"]).strip()):
+        raise ValueError("L0 execution requires its exact clean source snapshot")
+
+
 def main(arguments=None):
+    arguments = list(sys.argv[1:] if arguments is None else arguments)
+    for option in ("--code-snapshot", "--prefix-depth", "--operational-max-new-subtrees"):
+        if sum(token.split("=", 1)[0] == option for token in arguments) > 1:
+            raise ValueError("L0 campaign option is repeated: " + option)
     parser = argparse.ArgumentParser(
-        description="build, publish or read a finite category L0 window")
+        description="enumerate, replay, publish or read a finite based-ring window")
     commands = parser.add_subparsers(dest="action", required=True)
+    for action in ("run", "run-partial-v2", "run-incremental-v3"):
+        command = commands.add_parser(action)
+        command.add_argument("rank", type=int)
+        command.add_argument("root")
+        command.add_argument("--code-snapshot", required=True)
+        command.add_argument("--prefix-depth", type=int, default=8)
+        command.add_argument("--operational-max-new-subtrees", type=int, default=0)
+    replay = commands.add_parser("replay")
+    replay.add_argument("root")
+    replay.add_argument("output", nargs="?")
+    status = commands.add_parser("status")
+    status.add_argument("root")
     build = commands.add_parser("build")
     build.add_argument("manifest")
     build.add_argument("evidence_root")
@@ -1074,7 +1433,30 @@ def main(arguments=None):
     promote_parser.add_argument("evidence_root")
     commands.add_parser("canon-validate")
     args = parser.parse_args(arguments)
-    if args.action.startswith("canon-"):
+    if args.action in ("run", "run-partial-v2", "run-incremental-v3", "replay", "status"):
+        _require_source_blind_environment()
+        if args.action.startswith("run"):
+            _clean_snapshot(args.code_snapshot)
+            profile = {"run": REFERENCE, "run-partial-v2": PARTIAL, "run-incremental-v3": INCREMENTAL}[args.action]
+            with _NativeSearch() as native:
+                plan, _shape = _plan(native, args.rank, args.prefix_depth, args.code_snapshot, profile)
+                summary = _run_campaign(native, plan, args.root, args.operational_max_new_subtrees)
+        else:
+            plan = _document(Path(args.root) / "plan.json")
+            _clean_snapshot(plan["code_snapshot"])
+            with _NativeSearch() as native:
+                if args.action == "status":
+                    root = _prepare_plan(native, plan, args.root)
+                    summary, _artifacts = _status(plan, root)
+                else:
+                    result = _replay_campaign(native, plan, args.root)
+                    # The root was already checked against all actual native depots.
+                    output = Path(args.output) if args.output else Path(args.root) / "replay.json"
+                    shape = native.partition(1, 0, REFERENCE)
+                    _publish(_external(output, shape["depots"]), result)
+                    summary = {key: result[key] for key in (
+                        "schema", "rank", "accepted_ring_count", "accepted_ring_list_sha256", "claim_grade")}
+    elif args.action.startswith("canon-"):
         if args.action == "canon-build":
             _release, _raw, manifest, documents = write_staging(
                 args.evidence_root, args.output_directory)

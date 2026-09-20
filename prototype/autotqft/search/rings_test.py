@@ -6,19 +6,18 @@ import os
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import category_l0_release as RELEASE
+from autotqft.search import rings as RELEASE
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = RELEASE._HERE
 MANIFEST = os.path.join(
     HERE, "campaigns", "category_l0_multfree_ranks_1_7_release_v1.json")
-FIXTURE = os.path.join(HERE, "jl", "category_l0_release_fixture.jl")
-CAMPAIGN = os.path.join(HERE, "jl", "l0_exhaustion_campaign.jl")
 
 
 def _must_fail(action):
@@ -29,36 +28,23 @@ def _must_fail(action):
     raise AssertionError("invalid category L0 release state was accepted")
 
 
-def _julia_runtime():
-    executable = os.environ.get("JULIA_BIN", "").strip()
-    executable = executable or shutil.which("julia") or ""
-    project = os.environ.get(
-        "JULIA_VERIFY_PROJECT", os.path.join(HERE, "jl")).strip()
-    if not executable or not os.path.isdir(project):
-        raise AssertionError("category L0 release test requires Julia")
-    return executable, project
-
-
 def _run_fixture(arguments, *, environment=None):
-    julia, project = _julia_runtime()
     print("L0_FIXTURE_STARTED", arguments[0], flush=True)
-    completed = subprocess.run(
-        [
-            julia,
-            "--project=" + project,
-            "--startup-file=no",
-            FIXTURE,
-            *arguments,
-        ],
-        cwd=os.path.dirname(HERE),
-        env=environment,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False)
-    if completed.returncode != 0:
-        raise AssertionError(
-            completed.stderr.decode("utf-8", errors="replace"))
+    # Test-only calls use the same campaign owner with a visibly nonproduction
+    # snapshot, not a second Julia command implementation. Fresh public release
+    # still requires its exact clean committed source.
+    with patch.dict(os.environ, os.environ if environment is None else environment, clear=True):
+        with RELEASE._NativeSearch() as native:
+            if arguments[0] == "build":
+                for rank in range(1, int(arguments[2]) + 1):
+                    root = Path(arguments[1], "ranks", "rank-%04d" % rank)
+                    plan, _ = RELEASE._plan(native, rank, 8, "0"*40, RELEASE.REFERENCE)
+                    RELEASE._run_campaign(native, plan, root)
+                    RELEASE._publish(root / "replay.json", RELEASE._replay_campaign(native, plan, root))
+            else:
+                root = Path(arguments[1])
+                result = RELEASE._replay_campaign(native, RELEASE._document(root / "plan.json"), root)
+                RELEASE._publish(Path(arguments[2]), result)
     print("L0_FIXTURE_RETURNED", arguments[0], flush=True)
 
 
@@ -92,7 +78,6 @@ def _canonical_write(path, document):
 
 
 def _governed_source_firewall_test():
-    julia, project = _julia_runtime()
     snapshot = subprocess.run(
         ["git", "rev-parse", "HEAD"],
         cwd=os.path.dirname(HERE),
@@ -105,26 +90,9 @@ def _governed_source_firewall_test():
         poisoned = dict(os.environ)
         for name in RELEASE.FORBIDDEN_BLIND_INPUT_ENVIRONMENT:
             poisoned[name] = "forbidden-source-input"
-        completed = subprocess.run(
-            [
-                julia,
-                "--project=" + project,
-                "--startup-file=no",
-                CAMPAIGN,
-                "run",
-                "1",
-                evidence,
-                "--code-snapshot",
-                snapshot,
-            ],
-            cwd=os.path.dirname(HERE),
-            env=poisoned,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False)
-        assert completed.returncode != 0
-        assert b"forbidden blind input environment variable" in completed.stderr
+        with patch.dict(os.environ, poisoned, clear=True), patch.object(
+                RELEASE, "_NativeSearch", side_effect=AssertionError("poisoned invocation launched a worker")):
+            _must_fail(lambda: RELEASE.main(["run", "1", evidence, "--code-snapshot", snapshot]))
         assert os.listdir(evidence) == []
 
 
@@ -162,7 +130,7 @@ def _test_canon(release, states):
     _must_fail(lambda: RELEASE._validate_worktree_status(
         recoverable, allow_writer_targets=False))
     _must_fail(lambda: RELEASE._validate_worktree_status(
-        b" M prototype/category_l0_release.py\0",
+        b" M prototype/autotqft/search/rings.py\0",
         allow_writer_targets=True))
     _must_fail(lambda: RELEASE._validate_worktree_status(
         b"R  rings/rings_rank1.json\0rings/old.json\0",
@@ -297,7 +265,167 @@ def _test_canon(release, states):
         _must_fail(lambda: RELEASE.load_canon(repository))
 
 
+def _campaign_controls():
+    snapshot = "0" * 40
+    with tempfile.TemporaryDirectory(prefix="autotqft-l0-campaign-") as temporary, \
+            RELEASE._NativeSearch() as native:
+        roots = Path(temporary)
+        outputs = []
+        expected_counters = {}
+        for profile in (RELEASE.REFERENCE, RELEASE.PARTIAL, RELEASE.INCREMENTAL):
+            plan, _ = RELEASE._plan(native, 3, 2, snapshot, profile)
+            assert all(layout["subtree_count"] == len(layout["subtrees"]) for layout in plan["layouts"])
+            rows = RELEASE._rows(plan)
+            assert len({row["subtree_id"] for row in rows}) == len(rows)
+            root = roots / profile
+            partial = RELEASE._run_campaign(native, plan, root, 1)
+            assert partial["completed_subtrees"] == 1 and partial["pending_subtrees"] == len(rows) - 1
+            assert partial["campaign_state"] == "PARTIAL_NONTERMINAL"
+            _must_fail(lambda: RELEASE._replay_campaign(native, plan, root))
+            first_path = root / rows[0]["artifact"]
+            first_bytes = first_path.read_bytes()
+
+            # A complete artifact may precede the derived index at interruption.
+            RELEASE._prepare_plan(native, plan, root)
+            for ordinal, result in native.subtrees([rows[1]], len(rows), "RUN"):
+                RELEASE._publish(root / rows[ordinal-1]["artifact"], RELEASE._artifact(plan, rows[ordinal-1], result))
+            crash_path = root / rows[1]["artifact"]
+            crash_bytes = crash_path.read_bytes()
+            assert RELEASE._document(root / "index.json")["items"][1]["state"] == "PENDING"
+            resumed = RELEASE._run_campaign(native, plan, root, 1)
+            assert resumed["completed_subtrees"] == 3
+            assert crash_path.read_bytes() == crash_bytes and first_path.read_bytes() == first_bytes
+            index = RELEASE._run_campaign(native, plan, root)
+            assert index["pending_subtrees"] == 0 and index["completed_subtrees"] == len(rows)
+            inventory = {p: p.read_bytes() for p in root.rglob("*.json")}
+            assert RELEASE._run_campaign(native, plan, root) == index
+            assert inventory == {p: p.read_bytes() for p in root.rglob("*.json")}
+            replay = RELEASE._replay_campaign(native, plan, root)
+            assert replay["accepted_ring_count"] == 4
+            assert replay["replayed_subtrees"] == len(rows)
+            assert all(replay["checks"].values())
+            expected_counters[profile] = [RELEASE._document(root / row["artifact"])["counters"] for row in rows]
+            if profile == RELEASE.REFERENCE:
+                assert index["scientific_exhaustion_claim"] is False
+                assert replay["scientific_exhaustion_claim"] is True
+            else:
+                assert index["candidate_replay_complete"] is False
+                assert replay["candidate_replay_complete"] is True
+                assert replay["claim_grade"] == "NONAUTHORITATIVE_CANDIDATE_REPLAY"
+                assert replay["authorities"] == RELEASE._AUTHORITIES
+            outputs.append(replay["rings"])
+            replay_path = root / "replay.json"
+            assert RELEASE._publish(replay_path, replay)
+            assert not RELEASE._publish(replay_path, replay)
+            assert RELEASE._document(replay_path) == replay
+
+            for mutate in (
+                    lambda p: p["layouts"][0]["subtrees"][0]["prefix"].__setitem__(0, 2),
+                    lambda p: p.__setitem__("code_snapshot", "1" * 40),
+                    lambda p: p["implementation_sources"][0].__setitem__("sha256", "a" * 64)):
+                changed = copy.deepcopy(plan)
+                mutate(changed)
+                _must_fail(lambda: RELEASE._run_campaign(native, changed, root))
+            original_index = (root / "index.json").read_bytes()
+            for mutate in (
+                    lambda p: p.__setitem__("completed_subtrees", True),
+                    lambda p: p["items"].pop(),
+                    lambda p: p["items"][0].__setitem__("artifact_sha256", "1" * 64),
+                    lambda p: p.__setitem__("extra", 1)):
+                changed = copy.deepcopy(index)
+                mutate(changed)
+                _canonical_write(root / "index.json", changed)
+                _must_fail(lambda: RELEASE._status(plan, root))
+                (root / "index.json").write_bytes(original_index)
+
+            first_artifact = RELEASE._document(first_path)
+            for mutate in (
+                    lambda a: a["counters"].__setitem__("nodes", True),
+                    lambda a: a["counters"].__setitem__("nodes", a["counters"]["nodes"] + 1),
+                    lambda a: a.__setitem__("accepted_leaf_count", True),
+                    lambda a: a.__setitem__("prefix", []),
+                    lambda a: a.__setitem__("extra", 1)):
+                changed = copy.deepcopy(first_artifact)
+                mutate(changed)
+                _canonical_write(first_path, changed)
+                _must_fail(lambda: RELEASE._run_campaign(native, plan, root))
+                _must_fail(lambda: RELEASE._replay_campaign(native, plan, root))
+                first_path.write_bytes(first_bytes)
+            extra = root / "subtrees" / "extra.json"
+            extra.write_bytes(first_bytes)
+            _must_fail(lambda: RELEASE._status(plan, root))
+            extra.unlink()
+            first_path.unlink()
+            _must_fail(lambda: RELEASE._status(plan, root))
+            first_path.write_bytes(first_bytes)
+
+            if profile != RELEASE.REFERENCE:
+                changed = copy.deepcopy(plan)
+                changed["authorities"]["scientific_authority"] = True
+                _must_fail(lambda: RELEASE._prepare_plan(native, changed, root))
+            if profile == RELEASE.INCREMENTAL:
+                changed = copy.deepcopy(plan)
+                changed["activation_evidence"]["candidate_faster_observed"] = False
+                _must_fail(lambda: RELEASE._prepare_plan(native, changed, root))
+        assert outputs[0] == outputs[1] == outputs[2]
+        for rank, depth in ((1, 0), (3, 0), (3, 8)):
+            plan, _ = RELEASE._plan(native, rank, depth, snapshot, RELEASE.REFERENCE)
+            root = roots / ("reference-r%d-d%d" % (rank, depth))
+            RELEASE._run_campaign(native, plan, root)
+            persisted = RELEASE._document(root / "plan.json")
+            replay = RELEASE._replay_campaign(native, persisted, root)
+            assert replay["accepted_ring_count"] == (1 if rank == 1 else 4)
+            if rank == 3:
+                assert replay["rings"] == outputs[0]
+            else:
+                leaf = replay["rings"][0]
+                for mutate in (
+                        lambda a: a.__setitem__("rank", True),
+                        lambda a: a["dual"].__setitem__(0, True),
+                        lambda a: a.__setitem__("aut_order", True),
+                        lambda a: a.__setitem__("pair_count", False),
+                        lambda a: a["N"][0].__setitem__(3, True),
+                        lambda a: a["N"][0].__setitem__(3, 1.0)):
+                    changed = copy.deepcopy(leaf)
+                    mutate(changed)
+                    _must_fail(lambda: RELEASE._leaf_based_ring_identity(changed))
+        duplicate = roots / "duplicate.json"
+        duplicate.write_bytes(b'{"schema":"x","schema":"y"}')
+        _must_fail(lambda: RELEASE._document(duplicate))
+        real = roots / "real"
+        real.mkdir()
+        linked = roots / "linked"
+        linked.symlink_to(real)
+        _must_fail(lambda: RELEASE._run_campaign(native, plan, linked))
+        depots = [roots / "depot1", roots / "depot2" / "future"]
+        for target in (RELEASE._ROOT, roots, depots[0], depots[0] / "result", depots[1].parent):
+            _must_fail(lambda: RELEASE._external(target, depots))
+        assert RELEASE._external(roots / "other", depots) == (roots / "other").resolve()
+    print("L0_CAMPAIGN_CONTROLS_PASS three algorithms/full recovery/replay/negative controls", flush=True)
+
+    # Native thread count changes scheduling only. A closed progress consumer
+    # must not change any accepted ring, counter or complete replay obligation.
+    process_factory = RELEASE.subprocess.Popen
+    def closed_progress(*args, **kwargs):
+        kwargs["stderr"] = subprocess.PIPE
+        process = process_factory(*args, **kwargs)
+        process.stderr.close()
+        return process
+    with tempfile.TemporaryDirectory(prefix="autotqft-l0-threaded-") as temporary, \
+            patch.dict(os.environ, {"JULIA_NUM_THREADS": "2"}), \
+            patch.object(RELEASE.subprocess, "Popen", side_effect=closed_progress), \
+            RELEASE._NativeSearch() as native:
+        for profile in (RELEASE.REFERENCE, RELEASE.PARTIAL, RELEASE.INCREMENTAL):
+            plan, _ = RELEASE._plan(native, 3, 2, snapshot, profile)
+            root = Path(temporary, profile)
+            RELEASE._run_campaign(native, plan, root)
+            assert RELEASE._replay_campaign(native, plan, root)["rings"] == outputs[0]
+            assert [RELEASE._document(root / row["artifact"])["counters"] for row in RELEASE._rows(plan)] == expected_counters[profile]
+    print("L0_THREAD_AND_FAILED_OBSERVER_PASS", flush=True)
+
+
 def main():
+    _campaign_controls()
     released_manifest = RELEASE.load_manifest(MANIFEST)
     assert released_manifest["coordinate_system"] == {
         "categorical_rank_points": [1, 2, 3, 4, 5, 6, 7],
@@ -419,8 +547,8 @@ def main():
         try:
             RELEASE._validate_release_with_replayer(
                 release, evidence, fresh_replayer=_test_replayer)
-        except AssertionError as exc:
-            assert "fresh L0 subtree replay differs from persisted evidence" in str(exc)
+        except ValueError as exc:
+            assert "persisted L0 index or completed subtree bytes differ" in str(exc)
         else:
             raise AssertionError("changed native subtree was accepted")
         with open(subtree_path, "wb") as handle:

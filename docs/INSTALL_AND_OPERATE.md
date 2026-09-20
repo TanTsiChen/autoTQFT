@@ -997,8 +997,9 @@ the existing `verify_parallel.py` command with its `jobs` argument before
 the same comparison. Both forms require a fresh external work root and the
 same known-long admission rules; no new workflow or resume format is added.
 
-The multiplicity-free L0 algorithms use one command,
-`prototype/jl/l0_exhaustion_campaign.jl`. Its `run` action retains reference v1;
+The multiplicity-free L0 algorithms use one Python command,
+`python -m autotqft.search.rings` with `PYTHONPATH=prototype` and the configured
+exact Julia environment. Its `run` action retains reference v1;
 `run-partial-v2` and `run-incremental-v3` select the existing candidate profiles.
 Each takes a positive rank, fresh external root and `--code-snapshot`, with
 optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
@@ -1007,7 +1008,9 @@ profiles retain their one-to-four-thread/runtime requirements and no-release
 claim. `replay` uses the plan's profile and freshly executes every subtree;
 `status` checks saved units without computing new ones. Historical campaigns
 require their bound source, while completed canon reads do not require today's
-implementation hashes. Apply the heavy-run rules before a real large window.
+implementation hashes. The same command retains `build`, `validate` and the
+`canon-*` release/read actions; no forwarding Julia campaign or separate test
+fixture command remains. Apply the heavy-run rules before a real large window.
 
 The frozen category cohorts use one current command:
 

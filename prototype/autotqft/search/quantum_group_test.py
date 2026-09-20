@@ -45,7 +45,7 @@ def _write_source(root, parameter):
 
 def _a1_controls():
     """Preserve whole mathematics and original reads, not old S1 wrappers."""
-    import category_l0_release as RELEASE
+    from autotqft.search import rings as RELEASE
 
     repo = Path(__file__).resolve().parents[3]
     release = repo / "symmetry/a1_s1_levels_1_4_release_v1"

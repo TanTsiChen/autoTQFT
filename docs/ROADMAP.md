@@ -118,15 +118,24 @@ The active sequence is:
    is retired at `59da18c8`; its original data and historical source remain.
    Do not recreate those tools as a new status or admission framework.
 
-   **Next pair the supported-release P1-A review with the complete category
-   evidence-contract boundary.** Determine which advertised original public
-   inputs require the pending receiver changes and which enrichment is optional.
-   For P1-R, trace current scalar and structured consumers, historical
-   ring-result/KB validation, schema references and exact mathematical controls
-   before choosing an obsolete protocol to remove. Preserve any definitions
-   still used by current completion and all real counterexample/independent
-   obligations. This is a whole-consumer review, not permission to delete by
-   filename, move core mathematics, or substitute another small helper edit.
+   The category evidence-contract review retires the obsolete whole-ring/KB
+   structural protocol at `3db0a7be`. Current exact input/verdict and NOCAT
+   definitions, pivot/witness accounting and independent mathematics remain.
+   Complete consumer, native-category and coverage/quotient comparisons pass;
+   its ordinary gate and temporary-material lifecycle are closed. Do not
+   reschedule the retired protocol as another compatibility task.
+
+   **Next review the complete external candidate-to-verdict consumer**, paired
+   with the required P1-A receiving follow-through. Trace finite-decimal
+   candidate reconstruction, exact verification/classification, source
+   enumeration and round-trip reporting through their actual users. Separate
+   maintained scientific capabilities from obsolete experiment envelopes and
+   launch/report protocols before choosing a whole cut. Preserve exact source
+   assertions versus decimal compatibility, full selected denominators,
+   positive/negative/unresolved outcomes and required independent mathematics.
+   No entire external-DB campaign, new wrapper or default model run is implied.
+   This is not permission to delete by filename or count, or to replace one
+   obsolete protocol with a compatibility service.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -172,7 +181,12 @@ The active sequence is:
    publication. Existing Ising receiving and the other owner's nine-role E2E
    do not accept concurrent theory changes. Identify which pending public
    deliveries are required for the declared release, then obtain their exact
-   receiving-owner acceptance. The scoped series over actual `cd240642`
+   receiving-owner acceptance. For the current advertised input domain, the
+   S4 and selected-product reading gaps are required fixes; optional S4
+   group/modules are not a universal validity gate. Ordered reads and shared
+   pagination need actual consumer acceptance as operational improvements,
+   not another mathematical premise. Do not narrow the general input contract
+   to older pilot examples to bypass these gaps. The scoped series over actual `cd240642`
    preserves the receiver's independently developed pagination budgets; use
    the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
    not a wholesale replacement of shared files. Sender-side lattice reads are

@@ -885,6 +885,20 @@ new native API: the existing recorded-construction consumer preserves their
 exact data once the S4 parameter family is readable. Producer-side metadata
 generation remains its separately qualified delivery.
 
+The release-dependency review distinguishes the five receiving scopes. The
+public category-input contract accepts all complete scalar-braided records
+supported by its evidence reader, not an allowlist of old pilot categories.
+Consequently the two S4 families and selected tensor-closed product are
+required input fixes for that advertised domain. The ordinary S4 group/module
+data remain optional: their absence in an older or coherent record is not a
+category failure, and their presence is construction evidence, not a physical
+symmetry action. The ordered-read and pagination deliveries are full-consumer
+performance changes with exact-byte and receiver-budget obligations; they do
+not add a category-validity premise. The scoped candidate can be received as
+one coherent series, but only the receiving owner can close its acceptance.
+No experiment, constructor or model run is needed to settle that coordination
+question; a sender-side pass or the older M3 qualification cannot replace it.
+
 The original-input qualification uses both earlier public S4 records, the two
 later S4 records, Semion and the selected rank-eight product. Each complete
 presentation equals its original SPEC. The ordinary S4 record exposes all

@@ -6610,3 +6610,113 @@ and the whole category evidence-contract boundary. In particular, current
 global-empty completion still consumes NOCAT definitions from the historical
 ring-result schema. That real dependency must survive any later protocol cut;
 age or lack of a producer alone is not a license to delete shared mathematics.
+
+## Retire whole-ring structural contracts — 2026-09-19
+
+The complete evidence-contract review retires the obsolete Python
+`ring_result@v1/v2` envelope and compact KB-grade validators at **`3db0a7be`**.
+Their native producer/replay and debug coverage consumer were already retired;
+static imports, dynamic names, schema references and affected gates show no
+remaining current consumer for this whole protocol. Its exclusive fixtures,
+partition/quotient/atlas structural checks and tests retire together, rather
+than surviving as a compatibility service or moving to another module.
+Qualified pre-cut **`ad954dd7`** remains available through Git. Its complete
+old contract suite passes, including 212 off-contract mutations and 46
+quotient-envelope mutations, and it reads the unchanged original four-file
+rank-one fixture (4,744 bytes for the ring-result record).
+
+The current scalar/multiplicity v1/v2/v3 input, exact-root, verdict and
+constructive fusion-realization contracts stay in `evidence.category_contract`.
+All **22 retained function bodies are AST-identical**, excluding docstrings.
+Current empty-domain completion still uses the ring-result schema's NOCAT
+definitions, exact witness references and exhaustive/disjoint pivot accounting.
+Those shared definitions and mathematical premises remain; no schema is
+deleted. The production empty-domain consumer now exercises eleven damaged
+proof variants, including wrong counts, duplicate/overlapping strata, failed
+binding/replay and unsafe paths, in addition to missing or changed witness
+bytes. Authentic byte bindings cannot repair false premises. Shape checks
+and producer replay claims still grant no mathematical empty-locus authority.
+
+The new contract suite retains all 115 current off-contract cases, complete
+schema/error-selection parity and mutable-input rechecking. Removed test counts
+belong to the retired protocol, not silently omitted current obligations.
+The independent/full native coverage and quotient kernels are unchanged;
+removal of a duplicate automorphism check inside an obsolete reporting envelope
+does not retire actual automorphism, gauge, coverage or independent mathematics.
+The positive R6 counterexample and constructive fusion controls remain.
+
+The net executable change is **zero files /2,286 lines removed**: 950
+implementation lines and a net 1,336 test lines. The unchanged test-inclusive
+census becomes **512 /230,805** (180 live /72,206; 331 claim-scoped /158,482;
+one historical /117). This is a whole obsolete-contract cut, not a Julia-to-
+Python mathematical migration, a solver speedup or whole P1-R completion.
+Both physical ceilings remain far unmet.
+
+Both sources run the complete current retained-list worker/public consumer on
+six original records and the entire released L0 canon. All **497,115 comparison
+bytes** agree. The **78 category files /75,645,949 bytes** and **5,880 historical
+data files /54,217,548 bytes** are unchanged. Reads forbid recompletion,
+subprocesses and imports of retired debug/catalog owners. The old four-file
+ring-result fixture and original NOCAT dispositions are not rewritten or
+promoted by this cut.
+
+The affected native comparison executes complete Fibonacci solutions and
+global R4_010 empty-locus certificates through both direct and localized
+routes, exact positive verification and independent witness replay, then all
+eight original ideal controls through all five retained complete basis routes.
+All **33,871 bytes** agree. The complete current F/R coverage and separate
+quotient suite passes on both sources, including every refusal obligation.
+This is a bounded regression, not a restart of the old rank-four campaign or
+a new external-error/admission result.
+
+| Complete stage | Before seconds | After seconds |
+| --- | ---: | ---: |
+| Affected contract controls | 0.86 | 0.35 |
+| Original-data and current public reads | 8.02 | 8.26 |
+| Actual positive/global-empty completion contract | 77.64 | 81.70 |
+| Complete native solving/certification/basis comparison | 35.77 | 37.10 |
+| Complete F/R coverage and quotient | 50.48 | 50.81 |
+
+Peak RSS is **2,284,060,672 /2,283,094,016 bytes**, zero swaps. Contract
+controls intentionally lose tests exclusive to the retired protocol and gain
+current consumer mutations; the other complete workloads remain unchanged.
+These single-run totals establish no mathematical or full-path speedup.
+Python remains the input/evidence owner; native and independent mathematics
+are retained for their actual scientific consumers, not rewritten merely to
+change language.
+
+The paired P1-A review classifies S4 and selected-product public-input fixes
+as required for the advertised general scalar-braided receiver. Optional
+construction group/modules are not universal validity conditions; ordered
+reads and paging need actual operational receiving, not an extra mathematical
+premise. All five receiving scopes remain pending at the actual owner's
+`cd240642` head; the qualified candidate series is not owner acceptance.
+Neither the original data nor the other owner's source is changed here.
+
+At the work-unit self-review, the next external candidate-to-verdict audit
+finds real consumers in the documented shipped-F/R calibration and the
+recognition/resource suites. Exact candidate recognition, native classification
+and finite-decimal T corroboration cannot be discarded as dead files. The
+initial review corrects the old classifier sketch's quantifier: failure of
+one supplied F/R presentation is not nonexistence of all completions, and
+exact candidate verification does not establish external decimal-source
+identity. A later whole-consumer cut must preserve these distinct obligations,
+complete selected accounting and actual mathematical independence; no full
+external campaign or new model experiment is launched by this review.
+
+Frozen **`3db0a7be` passes complete G0/G1 in 319.13 s**, peak RSS
+**2,755,854,336 bytes**, zero swaps. Current worker, method-development,
+retained-category and native matrix/based-ring/C4 controls all pass. Focused
+lifecycle, exact gate inventory, policy and boundary-registry checks pass,
+as do privacy self-tests and staged/file reviews. Changed-document file-link
+review checks 269 local targets without a missing file. The old all-ref
+privacy findings are outside this unit; no remote publication is authorized.
+
+After terminal, clean-tree and open-file checks, the reused **111 MiB**
+expanded checkout and all three empty staging directories are removed. The
+actual compute session and sole passive observer are closed. Both revisions
+remain Git-reachable; original DBs and the reused qualified environment are
+unchanged. **824 KiB** remains under `WORK/theory-category-contract.qHCwr6Rv`
+for complete comparisons, metrics, drivers and logs. No receiver depends on
+removed paths. This closes the work unit, not whole P1-A/P1-R or downstream
+owner acceptance.

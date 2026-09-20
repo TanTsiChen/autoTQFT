@@ -37,18 +37,24 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `59da18c8` has **512 executable files /233,091 lines**:
-180 live-core /73,156, 331 claim-scoped /159,818 and one historical /117.
-The complete historical debug validity/index/fixed-coverage/dashboard group
-and its exclusive advisory/report controls are retired: **8 files /1,786
-executable lines removed**. The actual L0 and complete-category evidence
-readers remain. Full before/after reads preserve **497,115 comparison bytes**,
-78 original category files and 5,880 historical data files. Original NOCAT
-dispositions remain **18 UNDER_REVIEW /6 INVALIDATED**, not newly admitted
-claims. Whole F/R coverage/quotient and affected semantic controls pass;
-frozen **G0/G1 passes in 312.42 s**, peak RSS **2,744,025,088 bytes**, zero swaps.
-The sole worker/watcher and expanded source/staging are closed. See the
-[retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-historical-debug-reporting-as-one-consumer-group--2026-09-19).
+Current source `3db0a7be` has **512 executable files /230,805 lines**:
+180 live-core /72,206, 331 claim-scoped /158,482 and one historical /117.
+The obsolete whole-ring-result and compact KB-grade contract consumer is
+retired, removing **2,286 executable lines /zero files**. All 22 retained
+contract function bodies, the shared NOCAT definitions and mathematical
+kernels remain unchanged. Current input/verdict controls and eleven damaged
+empty-proof variants pass. Complete before/after consumers preserve
+**497,115 public/L0 bytes** and **33,871 native category/proof bytes**; full
+F/R coverage and separate quotient checks pass. All 78 original category
+files and 5,880 historical data files remain unchanged. Original NOCAT
+dispositions stay **18 UNDER_REVIEW /6 INVALIDATED**, not newly admitted claims.
+Frozen **G0/G1 passes in 319.13 s**, peak RSS **2,755,854,336 bytes**, zero
+swaps. The worker, passive observer and expanded source/staging are closed;
+824 KiB of comparison/driver/log evidence remains, with actual source in Git.
+See the
+[contract retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-whole-ring-structural-contracts--2026-09-19).
+The preceding debug reporting retirement remains qualified at `59da18c8`
+(eight files /1,786 lines); its source/staging cleanup is complete.
 
 P1-A intake now accounts for recorded one-shot launches before their terminal
 manifest. Missing or malformed terminal evidence remains an explicit unknown
@@ -173,8 +179,9 @@ The cut removes **one executable file /1,781 lines** and a 574-line schema.
 [Qualification and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#direct-native-source-records-without-a-declaration-graph--2026-09-19).
 
 The obsolete native ring-result replay command, its exclusive rank-one test
-and routing exporter are retired; the structural coverage-audit reader and
-all current mathematical kernels remain. Complete native positive/empty,
+and routing exporter are retired; the later whole structural reader now uses
+qualified historical source as well. All current mathematical kernels remain.
+Complete native positive/empty,
 rank-one coverage/quotient and completion differential controls pass. Original
 fixture bytes are unchanged and the retired protocol uses its producing Git
 revision. This removes two files /966 executable lines, without a speedup claim.
@@ -383,6 +390,16 @@ records the exact delivery series, complete cost qualification and cleanup.
 This does not overwrite the other owner's worktree or accept all producer
 changes. All five receiving scopes still need explicit owner acceptance;
 candidate commits are not accepting commits or remote publication.
+
+For the presently advertised general scalar-braided input domain, the S4
+and selected-product input gaps are release-critical: a reader limited to
+the older M3 examples does not meet that contract. Construction group/modules
+are optional enrichment, preserved and scoped when present, not a universal
+category-validity gate. Ordered member reading and shared pagination require
+consumer integration before their delivery is called complete, but are
+operational performance improvements, not new mathematical qualification
+requirements. These distinctions do not close any pending acceptance or
+silently narrow the supported input domain.
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

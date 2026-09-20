@@ -846,7 +846,14 @@ topological orders. Session 28 is the first under that goal, building
 classification and organization programs (modular data and its Galois action,
 Witt class, the condensation/gauging order, the ENO hierarchy, a rank-indexed
 atlas, and one organizing principle the proposer invents), reusing the two
-construction methods session 26 qualified.
+construction methods session 26 qualified. Session 28 completed: it built and
+qualified an `exact-organization-suite` with six analysis programs (modular
+data and Galois action, Witt class, the condensation graph, the ENO
+hierarchy, a rank atlas, and an invented isotropic-incidence deck), verified
+14 controls, and exposed a program gap that blocks the new goal -- a
+classification method cannot surface its exact output, because confined file
+writes are denied and stdout is bound into the candidate digest rather than
+returned (GitHub issue #56).
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-seven `method-development` sessions (twenty-six
-accounted, session 24 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-eight `method-development` sessions launched from
+2026-09-18. Sessions 1 to 27 pursued the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -1069,6 +1069,66 @@ under gauging, group-theoreticity of finite-gauge slabs, Witt preservation
 under condensation, A1 closure of A1 centralizers), and the one principle
 that leaves the list by exact invariants does so only with fusion
 multiplicity, which the scalar verifier cannot take. No new TQFT.
+
+## Session 28: the first classification-and-organization suite, and a report-export gap
+
+The goal changed on 2026-09-20. The category search was closed -- no
+category outside the classified families is reachable by the multiplicity-free
+scalar verifier (GitHub issue #55 requests the matrix-valued extension) --
+and the new goal is to use gpt-6-astra to build methods and programs, new
+mathematical or physical ways, to find, classify, and organize topological
+orders. Session 28 is the first under that goal, and it composes with session
+26: it reused session 26's two qualified construction methods through
+`apply_method` to generate corpus members, then built the structures that
+organize them.
+
+It ran 1,911 s, registered one method `exact-organization-suite` (revised to
+version 2, which the worker qualified), emitted 14 controls that all reached
+`verifier_positive_identity_terminal`, and implemented six analysis programs:
+
+- **Modular data and Galois action:** exact S, T and multiplicative central
+  charge from metric-group balancing and Kac-Peterson formulas, organized by
+  conjugate-data classes modulo simultaneous permutation, with the cyclotomic
+  Galois action and per-input stabilizers. It correctly states the limit: this
+  does not decide braided equivalence, and Galois conjugates need not be
+  positive unitary data.
+- **Witt class:** central charge mod 8 and a maximal-isotropic reduction that
+  partitions the pointed corpus into Witt classes, with Vec, the toric code,
+  double semion, toric-squared and Z(Vec_Z3) in the trivial (gapped-boundary)
+  class, and cyclic-5-one exhibited as central charge 0 but not Witt-trivial.
+- **Condensation graph:** the directed acyclic graph of pointed local-module
+  arrows H-perp/H with explicit isometries and the dimension law
+  FPdim(C_A^0) = |A|/|H|^2, a phase-diagram organization of the corpus.
+- **ENO hierarchy:** exact placement in pointed / group-theoretical / weakly
+  group-theoretical / solvable, correcting the brief's nesting (group-
+  theoretical and solvable are not nested) and confirming that three prime
+  divisors are necessary but not sufficient to leave solvability at integral
+  global dimension.
+- **Rank atlas:** finite abelian fusion rings indexed by element-order
+  histograms and refined by metric isometry and modular data, with the A1
+  truncated Clebsch-Gordan fusion tensor at every rank 2 to 24.
+- **Invented principle -- the isotropic-incidence deck:** organize phases by
+  their landscape of condensable algebras and boundary overlaps rather than by
+  bulk modular data alone. For isotropic subgroups H, K it forms the
+  intersection Gram matrix G_{HK} = |H cap K| = (M M^T)_{HK}, its integer
+  characteristic polynomial, and its restriction to Lagrangian subgroups (the
+  boundary annulus). Worked invariants: the toric code gives
+  det(xI - G) = (x-1)(x^2-4x+1); two toric layers give
+  x^6 (x-4)^4 (x-1)^4 (x^2-23x+31). The ingredients are standard; laying the
+  space of phases out by this incidence structure is the new organizing move.
+
+The session also exposed a program gap that blocks the new goal directly. A
+classification method's deliverable is the exact structure it computes -- a
+modular datum, a Galois orbit, a Witt partition, a condensation graph -- but
+the confined executor cannot surface it. Writing a report file is denied
+(`PermissionError: Operation not permitted: 'organization-report.json'`,
+which failed two Witt executions as `implementation_failure`), and the only
+channel that survives, stdout, is bound into the candidate digest rather than
+returned, so the harness exposes a validation receipt ("a control verified")
+but not the computed structure. The proposer was correct to record the run
+`unresolved` and to refuse to transcribe reports it could not export. The
+suite's controls verify; its organizing outputs are trapped. This is filed as
+its own capability request (GitHub issue #56).
 
 ## Nonclaims
 

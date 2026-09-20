@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-two `method-development` sessions (twenty-one
-accounted, session 22 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-two accounted `method-development` sessions
+launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -894,9 +894,54 @@ layered recursion built on it; the proposer generated odd-metaplectic rule
 tables in code, checked the axioms, and reported the inference contradicted
 before using it. The corrected reading of session 21 is only what its
 records say: no graph in the slab extends to a ring under either extraction
-route. Session 22 continues on the same checkout with the slab
-sqrt(2 + sqrt 5) <= d_X <= sqrt 6, chunked by rank, under the sound
-necessary conditions only; its outcome is not yet recorded.
+route.
+
+## Session 22: the slab up to d_X^2 = 6 holds two rings that cannot braid, and does not close
+
+Session 22 ran 7,768 s on the slab 2 + sqrt 5 <= d_X^2 <= 6, one chunk per
+rank, with the method `sound-layered-ring-prefix-census`: a depth-first
+recursion over the generator's fusion matrix from the unit, layer by layer,
+that keeps the non-cyclic branches, prunes only by exact
+positive-semidefiniteness of B I - A^2 (integer Rayleigh witnesses, row-sum
+certificates or fraction-free elimination, no floating point), by dimension
+bounds, and by fusion constraints derived from the polynomial identities
+that are already determined at each prefix, and then extends any complete
+generator matrix to a full multiplicity-free ring by Boolean coefficient
+solving under incremental associativity. Its premise audit is recorded in
+every chunk: the odd-metaplectic tables at N = 27 to 41 (ranks 17 to 24)
+have characteristic polynomial t^((N-1)/2) (t^2 - 1)(t^2 - N) for the
+spinor's fusion matrix and Krylov rank 5, so neither a cyclic unit nor
+simple spectrum is a necessary condition, and the brief's stronger recursion
+was correctly declined.
+
+No rank closed. Ranks 18, 19, 21, 22, 23 and 24 reached the 870 s soft
+deadline in the prefix phase after about 1.7 M prefix nodes each (1.2 M
+spectral prunes, 0.3 M polynomial-packet prunes) with no ring, and retain an
+exact resume boundary: the active generator prefix as row bitmasks, the
+layer of each vertex, and the depth-first cursor per row. Ranks 17 and 20
+each found one ring and stopped, by the method's own rule, to record and
+classify it, and stopped again at the classification gate because the
+comparisons against A2, B2, G2, even metaplectic, pointed, Tambara-Yamagami,
+near-group, Haagerup-Izumi and Deligne products were not implemented in
+this version; only A1 full, A1 adjoint and odd metaplectic were compared,
+and neither ring matches those. Both rings have a generator dimension with
+a degree-5 minimal polynomial (t^5 - t^4 - 7t^3 + 5t^2 + 10t - 2 at rank 17,
+t^5 - t^4 - 6t^3 + 5t^2 + 7t - 4 at rank 20), eight invertibles, a
+non-integral global dimension in a degree-5 field, and no tensor
+factorisation. At rank 17 the universal grading is trivial and at rank 20 it
+has order two, so in both |G| = 8 exceeds |U| and an invertible is
+transparent under any braiding; neither is a target whatever its
+classification turns out to be. Eight slots were left unused: the proposer
+judged no upward chunk eligible and did not resume the holes.
+
+So the census now reads, for one-generator commutative multiplicity-free
+rings at ranks 17 to 24: d_X < 2 is exactly A1; d_X = 2 is exactly dihedral
+and dicyclic character rings plus four rings with a transparent invertible;
+2 < d_X < sqrt(2 + sqrt 5) is empty; and 2 + sqrt 5 <= d_X^2 <= 6 is open at
+every rank with two rings found, both with a transparent invertible. The
+program half is the durable result: a census brief returns exhaustive
+statements chunk by chunk, records holes with exact resume boundaries, and
+refuses an unsound prune its own audit contradicts.
 
 ## Nonclaims
 

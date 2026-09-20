@@ -799,9 +799,15 @@ the slab 2 < d_X < sqrt(2 + sqrt 5) at every rank with no hole: 255 graphs,
 one-generator ring forces simple spectrum on the generator's fusion matrix,
 was wrong: fusion generation does not imply that the polynomials in X span
 the ring, and the odd metaplectic spinor is a counterexample the session-22
-proposer produced in code.) Session 22 is working the slab
-sqrt(2 + sqrt 5) <= d_X <= sqrt 6 rank by rank under sound necessary
-conditions and is in progress.
+proposer produced in code.) Session 22 worked the slab
+2 + sqrt 5 <= d_X^2 <= 6 rank by rank under sound necessary conditions and
+closed no rank: six ranks hit the soft deadline after about 1.7 M prefix
+nodes with no ring and an exact resume boundary, and ranks 17 and 20 each
+found one ring (eight invertibles, degree-5 generator dimension, no A1 or
+odd-metaplectic match, other comparisons not implemented) that has more
+invertibles than its universal grading has elements and so cannot carry a
+non-degenerate braiding. No candidate and no new TQFT in twenty-two
+sessions; the census program is the durable result.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

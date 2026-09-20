@@ -75,7 +75,7 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /222,889 lines**.
+The current census is **487 executable files /222,901 lines**.
 The complete presented-data intake replaces its scalar-only predecessor,
 shares coordinate validation and removes duplicate expected-key construction
 from successful worker intake. Complete primary N/F and N/F/R proofs reach
@@ -168,6 +168,13 @@ pages without computation; compute and its observer are closed. This unit adds
 physical P1-R cut. No new-category, model-advantage or formal receiving claim
 follows; the substantive LLM method comparison and whole-owner contraction
 remain required.
+
+The single-proposal main-slice route correction and its adverse control from
+`65f0455f` are received through current owners. The complete Fibonacci
+single/batch/C8/quotient path passes in 58.88 s; full scalar/matrix dependent
+worker controls pass in 112.48 s. Original matrix reads remain unchanged.
+The deleted braided-child test/executor is not restored. This focused receiving
+fix is separate from formal receiving of the newer matrix-method interfaces.
 
 `b5835b88` replaces dense matrix-hexagon channel maps with direct supported
 contractions and one formula for both braiding orientations. Complete N/F

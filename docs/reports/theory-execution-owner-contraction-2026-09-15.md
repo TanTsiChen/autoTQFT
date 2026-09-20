@@ -8911,3 +8911,29 @@ gate-entry, validation-policy and append-only ledger checks pass (2,971 events,
 20-case self-test; 298 relative document file links and `git diff --check`
 pass. Retained study material occupies about 3.2 MiB, without another source
 or database copy. No remote publication is performed.
+
+## Main-slice single-proposal receiving — 2026-09-20
+
+Over `9b23abbe`, receive the two-file scientific correction from `65f0455f`:
+`verify_one_proposal` admits the already supported main-slice F producer route,
+and the actual public chain checks a complete positive single receipt and
+refuses an inappropriate F-parent argument before verification. Batch, C8 and
+quotient behavior is unchanged. The retired braided-child test/executor is not
+resurrected: current local-batch controls already retain positive, changed-F,
+bad-R, exact parent joins, evidence reassembly, visible stderr and whole-worker
+poisoning, including genuine multiplicity-two children.
+
+The reused immutable source passes the complete Fibonacci single-proposal,
+batch, two-member C8 and two-class quotient chain in **58.88 s**, peak RSS
+2,227,372,032 bytes. The full current scalar/matrix primary/dependent worker
+controls pass in **112.48 s**, peak RSS 1,610,940,416 bytes. Original high-
+multiplicity reads preserve 59 files /1,579,864 bytes and 92 lattice pages in
+0.38 s, without computation. All stages report zero swaps. This is focused
+receiving qualification, not a rerun of all G0/G1 or formal downstream receiving
+of the newer complete matrix-method interfaces.
+
+`WORK/theory-main-slice-receiving.3AQQzJsi/run-01.log` retains results; the sole
+source/environment is reused and compute/observer are closed. The 12-line fix
+adds no file, leaving 487 /222,901. No remote/other-owner mutation or source/data
+copy is introduced. Return to material P1-R contraction and the substantive
+method question; do not keep reopening this route or the closed R4 campaign.

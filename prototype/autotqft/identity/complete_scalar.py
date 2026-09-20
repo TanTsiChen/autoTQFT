@@ -22,6 +22,7 @@ from autotqft.identity import spine as SPINE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as EXACT
+from autotqft.backends import julia_process as PROCESS
 
 
 KERNEL_SCHEMA = "causal-survivor-scalar-identity-kernel@v2-candidate"
@@ -272,15 +273,14 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
 
 def _run_native(arguments, environment, *, budget):
     """One native transport for single and complete batched identity work."""
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        command = PROCESS.configured_julia_command(environment, JULIA_DRIVER, *arguments, repo=_REPO)
+    except (TypeError, ValueError) as exc:
         raise CompleteScalarIdentityUnavailable(
-            "the pinned Julia identity runtime is unavailable")
+            "the pinned Julia identity runtime is unavailable") from exc
     try:
         completed = subprocess.run(
-            [julia, "--startup-file=no", "--history-file=no", "--project=" + project,
-             JULIA_DRIVER, *arguments], cwd=_REPO, env=environment, text=True,
+            command, cwd=_REPO, env=environment, text=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None,
             check=False, timeout=budget)
     except OSError as exc:

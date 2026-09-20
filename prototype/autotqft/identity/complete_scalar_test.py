@@ -140,6 +140,7 @@ def check_character_support():
 
 
 def main():
+    check_configured_native_transport()
     _check_shared_character_validation()
     check_character_support()
     cases = fusion_cases()
@@ -195,6 +196,18 @@ def main():
     check_original_gauge_consumers()
     check_braided_batch_transport()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
+
+
+def check_configured_native_transport():
+    environment = {"JULIA_BIN": "test-julia", "JULIA_VERIFY_PROJECT": "test-project"}
+    command = ["test-julia", "-J", "qualified-package-image", "identity-driver", "subject.json"]
+    returned = subprocess.CompletedProcess(command, 0, '{"transport":"only"}')
+    with patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=command) as select, \
+            patch.object(IDENTITY.subprocess, "run", return_value=returned) as execute:
+        assert IDENTITY._run_native(["subject.json"], environment, budget=7) == {"transport": "only"}
+        select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json", repo=IDENTITY._REPO)
+        execute.assert_called_once_with(command, cwd=IDENTITY._REPO, env=environment, text=True,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None, check=False, timeout=7)
 
 
 def check_original_gauge_consumers():

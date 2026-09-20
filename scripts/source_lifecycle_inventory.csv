@@ -246,7 +246,6 @@ prototype/autotqft/verification/coordinates.py,live-core
 prototype/autotqft/verification/coordinates_test.py,claim-scoped
 prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
-prototype/autotqft/verification/finite_symmetry.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/local_batch.py,claim-scoped

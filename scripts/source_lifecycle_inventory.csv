@@ -452,8 +452,6 @@ prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
-scripts/analyze_singular_progress.py,live-core
-scripts/analyze_singular_progress_test.py,claim-scoped
 scripts/check_environment.py,live-core
 scripts/check_environment_test.py,claim-scoped
 scripts/development_gate_entry_inventory.py,live-core

@@ -8937,3 +8937,117 @@ source/environment is reused and compute/observer are closed. The 12-line fix
 adds no file, leaving 487 /222,901. No remote/other-owner mutation or source/data
 copy is introduced. Return to material P1-R contraction and the substantive
 method question; do not keep reopening this route or the closed R4 campaign.
+
+## Operational observation owner contraction — 2026-09-20
+
+Over `83d02837`, the watcher takes ownership of its persisted multi-window
+analysis. The independent analyzer entry and its exclusive test file are
+retired; shared regular-file prefix reading, native-stage summaries and
+rendering remove duplicate responsibilities. Current code uses
+`watch_operational_progress.py --analyze NAME=PATH`; historical commands use
+their producing revision. No core scientific consumer imports either script.
+Native producers and the backend's independent telemetry controls are unchanged.
+
+The review also reproduces a real defect: same-path replacement by an equal or
+larger file did not reset the tail's offset or pending bytes. File identity now
+separates those histories, including returned-unit counts and finite/native
+trends. Observed truncation resets them too. Both online and offline readers
+read only the prefix sized at open; a legitimate later append no longer causes
+offline analysis to reject the observation. Regular-file/non-symlink checks,
+partial JSON deferral and bounded unterminated Singular-line snapshots remain.
+This is not an attempt-resume change, liveness inference or scientific writer.
+
+All previous parser, malformed/authority, discovery, native long-line,
+finite-denominator, multi-window, stale-data, heartbeat-only, runtime-calibration
+and dynamically paced follow assertions pass through the shared entry. Added
+controls cover partial-line rotation, equal/larger/smaller replacement,
+start-at-end rotation, truncation, history reset, a concurrent append and FIFO
+refusal. Initial qualification caught the deliberate terminal label change
+from `eta` to `eta_seconds`; its assertion was corrected without changing the
+unknown-ETA requirement. Focused watcher and native telemetry tests pass,
+along with lifecycle and existing gate-policy checks. No whole mathematical
+gate rerun is claimed for this observation-only change.
+
+The physical cut is two executable files /151 lines, leaving **485 /222,750**.
+This is a modest supporting contraction, not material whole-repository closure.
+Self-review stops further log work here and returns to scientific execution and
+larger whole-consumer replacements. No new source checkout, DB copy, supervisor,
+schema framework, background computation or remote action is introduced.
+
+## High-multiplicity generated-method question — 2026-09-20
+
+`WORK/theory-affine-method.6FOS17Nj` retains one input-informed,
+external-category-record-blind mathematical method study. It uses the reused
+immutable source/environment with executable bytes of `83d02837`. The question
+supplies the ordinary augmentation matrices and full fusion rule of
+`Rep(Aff1(F11))`, together with exact presentation conventions. It supplies no
+existing F/R table, splitting formula, constructor source, external DB record,
+previous model response or cost file. Prior mathematical knowledge remains
+available. This is a known representation category and a proposed-program
+capability question, not a novel-category or held-out population test. The
+retained prompt/plan is the actual exposure record; the worker's generic
+`source_blind` label means the external-record firewall, not ignorance of the
+supplied mathematical problem.
+
+The first local `gpt-6-astra` /max response takes **599.978 s**, with zero model
+tools. It derives Fourier translation weights, multiplicative-character and
+ratio summands, and computes each tree composition on a single weight using
+the explicitly stated intertwining/Schur premise. Its standalone Python uses
+four integer cyclotomic coordinates and exact primitive scaled polynomials;
+it does not import the repository constructor or solve a pentagon system.
+The returned program is unmodified, with no repair response. It is executed
+only by the existing confined Python method backend with the explicit
+300-second /8-GiB sampled-RSS /4-MiB-output case grant. Those are this finite
+experiment's grants, not global resource policy. No network, child process,
+credential copy, shared-source update or trusted installation occurs.
+
+The isolated execution completes in **0.099 s** (4,079,616-byte sampled RSS,
+not a guaranteed peak); public run-method intake takes 0.451 s. It emits all
+131 nonzero N entries, 12,520 F coordinates and 190 R coordinates, at rank 11
+and maximum multiplicity nine. Complete canonical N/F/R verification is
+**PROVED** in 16.855 s. Proposal ingestion, execution, verification, feedback
+and experimental qualification total **17.525 s** (17.59 s process wall,
+1,830,420,480-byte process peak RSS, zero swaps). Qualification is limited to
+the declared single input. The original ordinary matrix identity terminal is
+unsupported; feedback retains `complete_verified_identity_unresolved`, not a
+distinct-category search terminal.
+
+Original proof receiving then takes **0.102 s**, preserving 28 files /
+1,382,329 bytes. The real public exporter, task preparation and lattice worker
+read all 349 pages with subprocess execution forbidden. Temporary receiving
+copies are cleaned. This is actual local consumer qualification, not the
+receiving owner's formal acceptance.
+
+A separate supplied-gauge check compares the model output to the independently
+derived explicit charge/ratio reference in
+`WORK/theory-affine-charge.K3MIuR/orbit-01/p11-original.json`—that filename is
+the explicit reference, not the old dense-module constructor. The model's
+rho-rho-to-character projection is ten times the reference projection; every
+other gauge block is identity. Both complete braided parents are checked, then
+all **1,280 F blocks /110 R blocks** satisfy the exact dual-basis witness.
+A changed gauge is rejected. This costs **34.62 s**, peak RSS 2,105,671,680
+bytes, zero swaps. It proves this one braided equivalence pair and makes the
+case a known duplicate; it neither rewrites the original candidate terminal
+nor creates global identity/novelty authority.
+
+The strong predeclared deterministic floor is the explicit complete path at
+**17.770 s**, not the old dense-module 160.417 s. The shared live orbit path is
+20.041 s. These and the model's approximately 17.5-second execution path are
+single cold observations with slightly different control overhead, not a
+statistical speed ranking. Model generation plus method execution, receiving
+and exact pair qualification costs about **652.23 s**. The human baseline's
+derivation effort was not fully measured, so no total human/model productivity
+claim is available. The candidate shows useful executable mathematical
+reasoning and cheaper selected construction, not demonstrated end-to-end
+search superiority, discovery or a universal high-rank algorithm.
+
+Runs 01–03 all return normally. The sole compute and observer are closed;
+about 2.9 MiB retains the prompt, response, exact method, complete original
+proof, gauge check and costs. The existing source/environment remains reusable;
+no further source or DB copy is created. No repair failure is hidden and no
+larger campaign is launched. Self-review: this unit supplies a substantive
+high-multiplicity complete-program result, while broader P1-A, selected
+identity integration, formal receiving, all retained prerelease obligations
+and the whole physical P1-R target remain open. Next investigate a justified
+shared mathematical consumer improvement and larger whole-owner retirement,
+not another exposed model pilot or more observation wrappers.

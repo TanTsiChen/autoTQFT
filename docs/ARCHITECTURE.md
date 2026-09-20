@@ -976,6 +976,11 @@ the explicit request and independently checked proof fix scientific scope.
 the mixed flat proposal adapter and separate persistent campaign owner are
 retired, without compatibility facades. Native progress interpretation belongs
 to `backends.singular_progress`, also used by the passive display tools.
+One passive CLI, `scripts/watch_operational_progress.py`, owns both online
+observation and persisted multi-window analysis. They share regular-log prefix
+reading, native-stage analysis and display; no separate analyzer or compatibility
+launcher remains. File replacement starts a new observation history, never a
+scientific resume or a verdict.
 Persistent source snapshots use the current component inventory when produced;
 recorded snapshots are read by their own components, not today's source paths.
 One-object proposal verification belongs to `verification.local_batch`;

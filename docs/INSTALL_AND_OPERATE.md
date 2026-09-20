@@ -2814,6 +2814,23 @@ The read-only progress renderer is:
 
 Use its exact options recorded by the owning task. One watcher observes one
 worker; it does not launch, supervise, resume, stop, or validate that worker.
+The same command owns offline analysis; the separate analyzer is retired:
+
+```sh
+"$AUTOTQFT_PYTHON" scripts/watch_operational_progress.py --analyze \
+  selected=/path/to/producer-progress.jsonl --json
+```
+
+This reads the opened file's observed prefix, so an active append is not an
+error. Incomplete final JSON remains ignored, not accepted as an event. Online
+follow resets its pending line and per-source histories after file replacement
+or observed truncation; it must not join two runs merely because a path is
+reused. Keep an independent output root for each run. Native long-line snapshots,
+finite-loop denominators, optional configuration-matched runtime calibration
+and task-chosen report intervals remain observational; neither queue motion nor
+a recent log timestamp proves liveness, completion, a scientific verdict or a
+strategy winner. Historical commands remain replayable at their producing Git
+revision, without a compatibility launcher in current main.
 
 The generic exact C4 solver uses `AUTOTQFT_C4_EXACT_GB=std` by default.
 Its other current choices are `slimgb`, `localized_m1_std` and

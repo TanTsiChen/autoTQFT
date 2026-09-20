@@ -75,7 +75,34 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /222,901 lines**.
+The current census is **485 executable files /222,750 lines**.
+The read-only operational watcher now owns persisted multi-window analysis as
+well as online observation. Shared prefix reading, native-stage analysis and
+rendering replace the separate analyzer and its exclusive test entry; all
+scientific/adverse controls remain. Log replacement resets pending bytes and
+trajectory state even for equal/larger files; active appends do not invalidate
+an already observed prefix. The two-file /151-line cut is limited P1-R progress,
+not the whole-repository goal. No solver, completed DB or progress producer is
+changed; the focused CLI and native-telemetry controls pass.
+
+The first high-multiplicity generated-method question now has a complete
+result: from the supplied augmentation representation of `Aff1(F11)`, a
+zero-tool local model response derives a standalone sparse Fourier/ratio
+construction. Its unmodified confined program emits rank 11 /multiplicity 9
+complete N/F/R, and full verification is positive. The actual public/lattice
+reader preserves all 28 original proof files; a separate exact supplied-gauge
+check proves equivalence to the strong explicit reference through all 1,280 F
+and 110 R blocks. This is a known category, not discovery or global identity.
+The ordinary matrix identity terminal remains unsupported; its original
+qualification records that limitation rather than being rewritten by the case
+study. Model generation takes 599.978 s; complete method execution/verification
+17.525 s, local receiving 0.102 s, and full-parent/gauge checking 34.62 s. The
+strong deterministic complete-path reference is 17.770 s, so no end-to-end
+model advantage or statistical ranking is established. See the
+[method study](docs/reports/theory-execution-owner-contraction-2026-09-15.md#high-multiplicity-generated-method-question--2026-09-20)
+for information exposure, measured costs and nonclaims. This qualified case
+does not close broader P1-A or formal downstream receiving.
+
 The complete presented-data intake replaces its scalar-only predecessor,
 shares coordinate validation and removes duplicate expected-key construction
 from successful worker intake. Complete primary N/F and N/F/R proofs reach

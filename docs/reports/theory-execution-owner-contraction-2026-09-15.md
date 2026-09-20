@@ -7486,15 +7486,20 @@ speedup. Public category-input/handoff controls pass **58 tests in 6.467 s**
 (6.70 s process, RSS 145,588,224 bytes), including once-only verification,
 retention after identity failure, original reads and complete public export.
 Focused malformed-proof, bound-negative and launcher controls plus the source
-and gate inventories pass. Extended identity, TY and ordinary G0/G1 checks
-are in progress on immutable `dc8e779f`; they are not yet claimed passed.
+and gate inventories pass. On immutable `dc8e779f`, the extended identity
+suite passes in **940.25 s**, peak RSS **8,172,879,872 bytes**; the real TY
+positive/single-R-sign-negative controls pass in **0.27 s**, RSS **82,264,064
+bytes**. Ordinary G0/G1 passes in **342.07 s**, RSS **2,782,953,472 bytes**.
+All three have zero swaps. The complete qualification is terminal; the
+observer is closed. Its source remains in use by the next C7 baseline and
+must not be modified until that independent read-only worker terminates.
 
 Evidence and success/failure logs are at `WORK/theory-complete-verifier-cut.i4iSxz`.
 The existing frozen source/environment is reused, with one actual compute
 window and one passive observer; no new source clone or database rewrite.
 Physical delta is **one file /74 executable lines removed**, leaving
 **501 /227,991**. Self-review: this is a valid small owner retirement, not
-material whole-repository completion. After qualification, allocation moves
+material whole-repository completion. Allocation now moves
 to the complete scalar two-parent C7 execution responsibility and its relation
 to existing SP2, not another launcher/helper tuning cycle. Matrix C7 and
 independent mathematical checks remain separate. The receiving owner remains

@@ -64,8 +64,9 @@ The generic complete-verifier cut through `dc8e779f` removes one redundant
 family facade and uses the existing configured native identity launcher.
 Two complete retained outputs remain byte-identical, all 96 original input
 files are unchanged, and 58 public-consumer tests pass. Extended native identity
-and ordinary-gate qualification are still running; the initial timeout-control
-failure and its correction remain recorded. This **one-file /74-line** net cut
+passes in 940.25 s, TY positive/negative controls pass, and G0/G1 passes in
+342.07 s. The initial timeout-control failure and its correction remain
+recorded. This **one-file /74-line** net cut
 is not material whole-P1-R closure. See the
 [bounded comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#generic-complete-verification-and-native-identity-launch--2026-09-20).
 PR #53 had added 1,622 lines across existing numerical/shared files; whole P1-R

@@ -124,8 +124,8 @@ consumers, six original complete-category reads and G0/G1 pass. Continue the
 owned contraction on this baseline; receiving does not justify another exposed
 model calibration. The `1a4bccdb` scientific study retains its producing scope.
 The redundant finite-symmetry verification facade is now removed. Its complete
-path comparison and public reads pass; finish the affected identity/native and
-ordinary-gate qualification before closing this unit. This small retirement is
+path comparison, public reads, extended native identity, TY and ordinary-gate
+qualification pass. This small retirement is
 not material whole-repository closure and does not justify more launcher tuning.
 
 | Order | Complete work unit | Required result |

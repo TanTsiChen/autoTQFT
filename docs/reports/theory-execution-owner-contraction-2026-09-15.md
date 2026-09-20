@@ -7740,10 +7740,35 @@ An unused old cache test checks source fragments which no longer occur in the
 current contraction; it is retired, not rewritten as another textual lock.
 Current arithmetic/cache fallback tests and full independent mathematics remain.
 Net source reduction is **one file /78 lines**, leaving **493 /225,876**.
-Full frozen qualification is pending at this boundary. The baseline at
+Full frozen qualification passes at `06dff6a4`. The baseline at
 `4d9a8d50` checks eight complete matrix presentations twice, including both A4
 parents, ordinary/coherent S4, normalized D(S3), Semion and Vec. All return
 PROVED with complete phase denominators in **22.62 s**, RSS **2,111,291,392
 bytes**, zero swaps; six original files /259,604 bytes remain unchanged.
 Evidence is at `WORK/theory-matrix-unit-identities.9mVvZZ`. The same clean
 source slot is reused, and no completed category is reconstructed or reminted.
+
+The candidate repeats all sixteen complete verification calls in **21.97 s**,
+RSS **2,040,954,880 bytes**. Every full verdict and phase denominator equals
+the original. The scalar Semion and D(S3) inputs use a lossless
+all-indices-one matrix encoding; this does not solve or alter their original
+coordinates. Analytically discharged counts are 595 /1,846 for each A4
+presentation, 2,485 /14,491 for each S4 presentation, 11,127 /96,356 for
+D(S3), 15 /16 for Semion and 1 /1 for Vec. The workload measures complete
+matrix verification, not construction, proposal or a search campaign. The
+small whole-time difference is not evidence of a material general speedup.
+
+The complete progress/premise suite passes in **29.86 s**, RSS
+**1,988,591,616 bytes**; the actual public matrix-object consumer passes in
+**58.76 s**, RSS **1,603,403,776 bytes**. Ordinary G0/G1 passes in **303.75 s**,
+RSS **2,730,967,040 bytes**. All stages have zero swaps. The original six
+files remain unchanged; temporary input staging is cleaned by the driver.
+Compute is terminal and its passive observer is closed. The same inactive
+source slot remains available for reuse.
+
+Self-review: this is a justified finite mathematical reduction and one stale
+test retirement, not material whole-P1-R closure. Next inspect the old
+incremental exact-basis scheduling responsibility against the existing full
+standard-basis path, retaining complete ideals, unit reductions, independent
+certificate replay and native internal progress. Do not turn this successful
+small optimization into a recurring benchmark or restart closed R4/model work.

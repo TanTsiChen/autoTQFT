@@ -63,8 +63,12 @@ Theory and numerical/full-chain publication heads remain separate.
 The current census is **493 executable files /225,876 lines**.
 Matrix pentagons now discharge checked strict-unit identities analytically
 while retaining their complete equation traversal/count. Independent free-F
-polynomial controls and actual multiplicity-two unit-input controls pass;
-frozen full-object before/after qualification remains pending. The obsolete
+polynomial controls and actual multiplicity-two unit-input controls pass.
+Frozen `06dff6a4` preserves all sixteen full verdicts and phase denominators,
+with six original files unchanged. Whole comparison time is 22.62 /21.97 s;
+this small difference does not establish a material general speedup. Complete
+progress/premise controls, the public matrix-object consumer and G0/G1 pass,
+the latter in 303.75 s with zero swaps. Compute and observer are closed. The obsolete
 source-text prefix-cache test retires in this unit: net one file /78 lines.
 The Rep(A4)-ring structural declaration mirror and exclusive progress wrapper
 are removed: two files /509 lines. Its original certificate, independent native

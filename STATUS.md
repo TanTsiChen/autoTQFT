@@ -855,6 +855,17 @@ classification method cannot surface its exact output, because confined file
 writes are denied and stdout is bound into the candidate digest rather than
 returned (GitHub issue #56).
 
+Session 29 answered that gap in practice: it re-emitted the organizing
+structures through the `derived_obstruction` record channel (which the harness
+returns verbatim) and deepened them, delivering, over a 39-member corpus, an
+exact Witt partition with anisotropic representatives that resolve three
+equal-charge false positives (F/M5, SS/A4, A10/SI), a corpus-wide Galois-orbit
+partition of exact modular data, a condensation edge list, an ENO hierarchy
+for all 39, a rank atlas with metaplectic Verlinde fusion, and an extended
+isotropic-incidence deck. Its final-report message hit the 300 s stream idle
+timeout (as session 23 did), but the science was retained in the records; the
+brief fix is to keep the final message short and point to the records.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

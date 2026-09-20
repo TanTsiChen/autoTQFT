@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-eight `method-development` sessions launched from
+This report records twenty-nine `method-development` sessions launched from
 2026-09-18. Sessions 1 to 27 pursued the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -1129,6 +1129,57 @@ but not the computed structure. The proposer was correct to record the run
 `unresolved` and to refuse to transcribe reports it could not export. The
 suite's controls verify; its organizing outputs are trapped. This is filed as
 its own capability request (GitHub issue #56).
+
+## Session 29: the organization is returned and deepened, over the record channel
+
+Session 28's organizing outputs were trapped (issue #56): a confined method
+cannot write a file and its stdout is folded into the candidate digest.
+Session 29 applied the fix that works today -- emit every structure through
+the `derived_obstruction` record, whose `statement` and `equations` the
+harness relays verbatim (the pattern session 26 used) -- and deepened the
+suite on the points session 28 left open. It registered three methods
+(`record-modular-atlas`, `record-witt-order-eno`, `record-isotropic-graded-deck`),
+ran 14 organizing records and 2 controls over a 39-member corpus, and its
+structures came back exact despite the final-report message hitting the same
+300 s model-stream idle timeout that ended session 23 (state `failed`; the
+science is in the retained records, not the final message).
+
+What returned, exactly:
+
+- **Witt organization.** Central charge c mod 8 as exact rationals for all 39
+  members (e.g. A1_2 at 3/2, A1_3 at 9/5), the multiplicative central charge
+  xi = e(c/8), and a corpus partition into Witt classes with the obstruction
+  xi != 1 for every non-Lagrangian class. Crucially it resolves three
+  equal-charge false positives by exact anisotropic representatives, showing
+  central charge alone conflates distinct classes: F and M5 both have c = 4
+  but anisotropic ranks 4 vs 5; SS and A4 both c = 2 but ranks 4 vs 3; A10
+  and SI both c = 5/2 but ranks 3 vs 6. The Lagrangian (gapped-boundary)
+  class is {Vec, toric, double-semion, toric^2, ...}.
+- **Modular data and a corpus-wide Galois partition.** Exact S and T for
+  every member of rank at most six (pointed, A1, odd metaplectic) with
+  cyclotomic-coordinate dictionaries, merged into one corpus-wide
+  modular-data-equivalence and Galois-orbit partition with field and action
+  generators -- the merge session 28 had left per-input.
+- **Condensation order.** The complete non-identity isotropic-subgroup edge
+  list for the pointed corpus with exact algebras and the dimension law, plus
+  non-pointed bosonic, simple-current, exceptional and diagonal arrows and
+  the metaplectic inversion gauging.
+- **ENO hierarchy.** One exact row per member across 39 members, with the
+  integral global dimensions' prime factorizations and a named criterion per
+  row.
+- **Rank atlas.** All 39 ranks with the metaplectic Verlinde fusion tensors
+  session 28 had omitted, computed exactly from Verlinde with no stored table.
+- **Invented isotropic-incidence deck, extended.** The intersection Gram
+  matrix, its characteristic polynomial, the Lagrangian-annulus restriction,
+  and a new twist-graded invertible-centralizer column.
+
+Two program lessons. First, the record channel is the right home for a
+classification method's output until issue #56 is resolved; it returns exact
+structure reliably. Second, the long final-report message is now the second
+run (with session 23) to die on the 300 s stream idle timeout while
+reproducing large content; the fix is to instruct the proposer to keep the
+final message short and point to the records rather than re-emit them, since
+the records already carry the science.
 
 ## Nonclaims
 

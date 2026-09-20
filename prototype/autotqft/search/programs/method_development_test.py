@@ -40,7 +40,7 @@ from autotqft.completion import representations as REPRESENTATIONS
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.identity import presentation_pair as PAIR
-from autotqft.realization import lattice_research as CONFINED
+from autotqft.backends import confined as CONFINED
 from autotqft.realization import category_input, category_handoff, lattice_task, operator_program
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import validate as VALIDATE
@@ -170,7 +170,7 @@ def construct(parameters):
 '''
 
 
-def _unconfined_python_for_tests(code, inputs, outputs, *, seconds=30):
+def _unconfined_python_for_tests(code, inputs, outputs, *, seconds=30, **_grants):
     """Test double of the confined backend: the same driver contract, no confinement.
 
     Used only where macOS Seatbelt is unavailable so the loop logic is covered;
@@ -256,6 +256,38 @@ def _statement_with_schema(schema):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
+        grant = {'backends': ['python', 'julia'], 'seconds': 90,
+                 'memory_bytes': 3*1024**3, 'output_bytes': 6*1024**2}
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': json.dumps(grant)}):
+                worker = WORKER.Worker(root, PROGRAM)
+                response = _call(worker, 'describe', {})
+                self.assertEqual(response['execution_grant'], grant)
+                self.assertEqual(response['limits']['max_seconds_per_execution'], 90)
+            # Later environment edits are not a tool-level grant increase.
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': 'invalid later edit'}):
+                self.assertEqual(_call(worker, 'describe', {})['execution_grant'], grant)
+            self.assertEqual(CONFINED.execution_capability()['max_seconds'], 60)
+            self.assertEqual(CONFINED.execution_capability()['polled_resident_bytes'], 2*1024**3)
+            _propose(worker, SOURCE_OK)
+            _refused(self, worker, 'run_method', {'name':'cyclic-pointed', 'slots':1,
+                'parameters':[{'n':2}], 'seconds':91}, 'invalid_request')
+            _refused(self, worker, 'run_method', {'name':'cyclic-pointed', 'slots':1,
+                'parameters':[{'n':2}], 'memory_bytes': 16*1024**3}, 'invalid_request')
+            raw = b' '*(2*1024**2) + b'{}'
+            self.assertIsNotNone(VERBS._decode_output(raw)[1])
+            self.assertEqual(VERBS._decode_output(raw, grant['output_bytes']), ({}, None))
+        for grant in ({}, {'backends':['julia'], 'seconds':True, 'memory_bytes':1, 'output_bytes':1},
+                      {'backends':['shell'], 'seconds':1, 'memory_bytes':1, 'output_bytes':1}):
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': json.dumps(grant)}):
+                _refused(self, WORKER.Worker('', PROGRAM), 'describe', {}, 'invalid_request')
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {}, clear=True):
+            worker = WORKER.Worker(root, PROGRAM)
+            _refused(self, worker, 'propose_method', {'name':'native', 'statement':STATEMENT,
+                'julia_source':'construct(p) = p', 'rationale':'Not granted.'}, 'invalid_request')
+            self.assertEqual(worker.ledger['method_development']['methods'], [])
+
     def test_program_is_advertised_served_in_free_exploration_and_refuses_without_run_root(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, PROGRAM, [
@@ -1193,6 +1225,122 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")
 class MethodDevelopmentConfinementTest(unittest.TestCase):
     """The confinement itself: only the real backend can show these."""
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required.')
+    def test_native_source_has_no_host_write_read_network_or_child_authority(self):
+        source = '''using Sockets
+function construct(p)
+    @assert !haskey(ENV,"AUTOTQFT_FAKE_CREDENTIAL")
+    @assert !haskey(ENV,"AUTOTQFT_METHOD_EXECUTION")
+    @assert !haskey(ENV,"JULIA_VERIFY_PROJECT")
+    denied = String[]
+    for (name, action) in [("read", ()->read(p["outside"],String)),
+                            ("write", ()->write(p["outside"],"changed")),
+                            ("network", ()->connect(ip"127.0.0.1",1)),
+                            ("process", ()->run(`/usr/bin/true`))]
+        try
+            action()
+        catch
+            push!(denied,name)
+        end
+    end
+    @assert denied == ["read","write","network","process"]
+    @assert ccall(:kill,Cint,(Cint,Cint),ccall(:getppid,Cint,()),0) == -1
+    JSON.print(stdout,denied)
+    return Dict()
+end
+'''
+        grant = {'backends':['julia'],'seconds':30,'memory_bytes':2*1024**3,'output_bytes':1024**2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                'AUTOTQFT_METHOD_EXECUTION':json.dumps(grant),
+                'AUTOTQFT_FAKE_CREDENTIAL': 'NOT_A_SECRET',
+        }):
+            private = Path(tmp)/'private.txt'
+            private.write_text('unchanged canary')
+            worker = WORKER.Worker(Path(tmp)/'run', PROGRAM)
+            _call(worker, 'propose_method', {'name':'probe','statement':_statement_with_schema({'type':'object'}),
+                'julia_source':source,'rationale':'Native execution authority control, no science.'})
+            run = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{'outside':str(private)}]})
+            self.assertEqual(run['experiments'][0]['classification'], 'invalid_output', run)
+            self.assertEqual(run['experiments'][0]['execution_status'], 'completed', run)
+            self.assertEqual(json.loads((worker.run_root/run['experiments'][0]['path']/'stdout.txt').read_text()),
+                             ['read','write','network','process'])
+            self.assertEqual(private.read_text(), 'unchanged canary')
+            self.assertEqual(worker.ledger['validations'], [])
+            # Native absence is never a request to launch unrestricted code.
+            with patch.object(VERBS.JULIA.sys, 'platform', 'unsupported'), \
+                    patch.object(VERBS.JULIA.subprocess, 'Popen', side_effect=AssertionError('No fallback')):
+                unavailable = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{}]})
+            self.assertEqual(unavailable['experiments'][0]['classification'], 'execution_unavailable')
+            _call(worker, 'revise_method', {'name':'probe','julia_source':'while true; end',
+                'rationale':'Explicit resource stop control.'})
+            stopped = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{}],'seconds':1})
+            self.assertEqual(stopped['experiments'][0]['classification'], 'resource_stop', stopped)
+            self.assertEqual(stopped['candidates'], [])
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required; never substitute plain execution.')
+    def test_native_matrix_method_revision_qualification_and_fresh_reuse(self):
+        spec = REPRESENTATIONS.alternating_four()
+        spec['R'] = {}
+        statement = dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE,
+                         max_rank=len(spec['labels']), input_domain={
+            'description':'Known multiplicity-two complete NF transport control, not discovery.',
+            'parameter_schema': {'type':'object', 'properties':{'trial':{'type':'integer'}},
+                                 'required':['trial'], 'additionalProperties':False}})
+        # The selected exact package does real polynomial arithmetic. Complete
+        # A4 data is a disclosed qualification input, not an LLM research result.
+        source = ('using Nemo\nfunction construct(parameters)\n'
+            '  P,t = polynomial_ring(QQ,"t")\n'
+            '  @assert gcd(t^3-t,t^2-1) == t^2-1\n'
+            '  JSON.print(stderr, Dict("phase"=>"exact-reduction", "completed"=>1,"total"=>1)); println(stderr)\n'
+            '  return JSON.parse(raw"""' + json.dumps(spec) + '""")\nend\n')
+        grant = {'backends':['python','julia'], 'seconds':180,
+                 'memory_bytes':4*1024**3, 'output_bytes':4*1024**2}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION':json.dumps(grant)}):
+            root = Path(tmp)/'native'
+            worker = WORKER.Worker(root, PROGRAM)
+            _call(worker, 'propose_method', {'name':'exact-matrix', 'statement':statement,
+                'julia_source':'construct(p) = error("controlled failed method")',
+                'rationale':'Explicit failed execution control.'})
+            failed = _call(worker, 'run_method', {'name':'exact-matrix','slots':1,'parameters':[{'trial':0}], 'seconds':180})
+            self.assertEqual(failed['experiments'][0]['classification'], 'implementation_failure', failed)
+            self.assertEqual(failed['candidates'], [])
+            _call(worker, 'revise_method', {'name':'exact-matrix', 'julia_source':source,
+                'rationale':'Replace the controlled failure by the disclosed complete matrix input.',
+                'addresses':['v0001/0001']})
+            run = _call(worker, 'run_method', {'name':'exact-matrix', 'slots':1,
+                                              'parameters':[{'trial':1}], 'seconds':180})
+            self.assertEqual(run['experiments'][0]['classification'], 'candidate_written', run)
+            self.assertEqual(run['experiments'][0]['language'], 'julia')
+            self.assertEqual(run['experiments'][0]['execution']['memory_bytes'], grant['memory_bytes'])
+            experiment = root / run['experiments'][0]['path']
+            self.assertTrue((experiment/'Manifest.toml').is_file())
+            self.assertIn('exact-reduction', (experiment/'stderr.txt').read_text())
+            validation = _call(worker, 'validate', {'candidate_record_id':run['candidates'][0]['candidate_record_id']})
+            self.assertTrue(validation['verification_proved'], validation)
+            self.assertEqual(validation['verification_outcome'], 'PROVED')
+            qualification = _call(worker, 'qualify_method', {'name':'exact-matrix'})
+            self.assertEqual(qualification['language'], 'julia')
+            originals = {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root)}):
+                consumer = WORKER.Worker(Path(tmp)/'fresh', PROGRAM)
+                with patch.object(VERBS.JULIA, 'isolated_julia', side_effect=AssertionError('Read must not execute')):
+                    available = _call(consumer, 'list_methods', {})
+                self.assertTrue(available['qualified_methods'][0]['available'], available)
+                fresh = _call(consumer, 'apply_method', {'method_root':'native', 'name':'exact-matrix',
+                    'version':2,'slots':1,'parameters':[{'trial':2}],'seconds':180})
+                self.assertEqual(fresh['experiments'][0]['classification'], 'candidate_written', fresh)
+                proof = _call(consumer, 'validate', {'candidate_record_id':fresh['candidates'][0]['candidate_record_id']})
+                self.assertTrue(proof['verification_proved'], proof)
+                with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION':json.dumps({**grant,'backends':['python']})}):
+                    denied = WORKER.Worker(Path(tmp)/'ungranted', PROGRAM)
+                    with patch.object(VERBS.JULIA, 'isolated_julia', side_effect=AssertionError('No execution grant')):
+                        _refused(self, denied, 'apply_method', {'method_root':'native','name':'exact-matrix',
+                            'version':2,'slots':1,'parameters':[{'trial':3}]}, 'invalid_request')
+            self.assertEqual(originals, {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()})
 
     def test_generated_code_cannot_alter_trusted_validation_or_evidence(self):
         """Writes outside the declared output file are denied; the run root and checkout stay unchanged."""

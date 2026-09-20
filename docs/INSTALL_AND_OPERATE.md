@@ -1168,8 +1168,35 @@ The statement may select `complete-exact-nf-presentation@v1` or
 The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
 Emit matrix dicts directly; the bundled coordinate kit remains scalar.
-All execution remains confined Python with no child processes. Full matrix
-proofs are retained even when identity is unsupported. The separate
+Execution remains confined with no child processes. Python is the unchanged
+default. For an explicitly scoped method study, the launch owner may set
+`AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset
+of `['python', 'julia']`), `seconds`, `memory_bytes` and `output_bytes` (positive
+integers). For example, `{"backends":["python","julia"],"seconds":180,"memory_bytes":4294967296,"output_bytes":8388608}`
+grants three minutes, 4 GiB sampled RSS and 8 MiB per file; these are an example
+allocation, not scientific or machine-wide limits. Absence preserves the
+Python-only 60-second/2-GiB/1-MiB method profile. `describe` records the grant;
+`run_method` / `apply_method` may select a shorter `seconds`, not raise it.
+Select the actual question and complete workload before changing the grant,
+following the approximately 32-GB time-first policy and aggregate headroom.
+Known-long work still requires immutable source, actual tmux computation and
+qualified internal progress. Match the host request deadline to the planned
+call; a larger execution grant alone does not enlarge that transport deadline.
+
+The DSH worker forwards this grant only to category method-development and
+free-exploration. Julia additionally uses the selected `JULIA_BIN`,
+`JULIA_VERIFY_PROJECT` and explicit `JULIA_DEPOT_PATH`; these paths are not
+forwarded to generated code. The backend copies only the project/manifest,
+reads installed package/artifact trees, and disables package cache writes and
+precompile children. Supply `julia_source` instead of `python_source`, defining
+`construct(parameters)` and returning the complete JSON-compatible spec.
+Emit JSON lines on stderr for expensive internal phases. Every run retains
+the actual execution outcome, source/input and dependency description; an
+unavailable native backend never selects an unrestricted fallback. Original
+qualified methods remain readable, and reuse requires the new launch's own
+grant. Shared lattice diagnostic defaults are not changed by this setting.
+
+Full matrix proofs are retained even when identity is unsupported. The separate
 `qualify_method` operation can make that exact version experimentally available
 after reopening the complete proof and binding its candidate, input and declared
 output profile. Identity remains unresolved and does not count as a distinct

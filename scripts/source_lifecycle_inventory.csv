@@ -34,6 +34,7 @@ prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/algebraic_products.py,live-core
+prototype/autotqft/backends/confined.py,live-core
 prototype/autotqft/backends/exact_algebraic.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core
 prototype/autotqft/backends/julia_process.py,live-core

@@ -255,8 +255,13 @@ serves it alone, outside the category registry's free-exploration union.
 The optional frozen `research_policy` resource controls new literature access
 through the same task/program owners. Feedback preserves it; imported histories
 retain their original permission as context without overriding the destination.
-`lattice_research` supplies its public arXiv retrieval and short confined
-Python diagnostics. Original sources, copied inputs, generated code, outputs
+`lattice_research` supplies public arXiv retrieval, document/physical-action
+adapters and research retention. `backends.confined` owns Python execution and
+the shared Python/Julia process lifecycle; `backends.julia_process` retains
+Julia runtime/project selection and staging. The two former polling, capture,
+resource-stop and cleanup implementations are replaced, not retained as
+fallbacks. Existing lattice diagnostic defaults and public result meanings
+are unchanged. Original sources, copied inputs, generated code, outputs
 and nonresults remain research material; they have no independent-check or
 numerical-evidence authority. The first execution backend is macOS Seatbelt,
 with read/write grants, denied network/children and clean environment. Missing
@@ -1366,8 +1371,15 @@ The shared validation verb requires a nonempty candidate ID before ledger
 lookup or any output allocation. Off-stratum proposal rows intentionally
 have no ID and remain failed proposals, never implicit validation targets.
 
-The method-development verbs freeze a proposed method and use the existing
-`realization.lattice_research` confined execution backend. The
+The method-development verbs freeze a proposed Python or explicitly granted
+Julia method and use `backends.confined` / `backends.julia_process`. A launch-owned
+JSON grant selects backends, per-execution time, sampled RSS and per-file output
+bytes; tools cannot enlarge it, and later method reuse requires the destination's
+own grant. Absent a grant, the Python-only 60-second/2-GiB/1-MiB method defaults
+remain. Other research consumers keep their separate diagnostic defaults.
+Generated code has copied inputs, installed mathematical libraries and a named
+output, not shared-source, DB, credential, network or child-process authority.
+Source revisions are experimental versions, not trusted installation. The
 `search.presented` owner binds complete supplied scalar/matrix N/F or N/F/R
 and its method/input provenance without proving it. The generated-method worker
 selects the statement's explicit complete N/F or N/F/R profile; the existing
@@ -1387,8 +1399,11 @@ each new output crosses the complete verifier and identity owners again.
 Qualification is experimental availability, not a theorem about the method.
 A complete bound positive N/F or N/F/R proof suffices without resolved identity;
 the worker additionally checks the exact version, input and declared profile.
-Matrix public reads/local lattice consumers work; selected identity,
-native-backend research and formal downstream acceptance remain unfinished.
+Matrix public reads/local lattice consumers work. Selected matrix fusion C7
+pairs retain complete parent and certificate evidence separately from category
+terminals, braided/global identity and novelty. Native generated-method execution
+has passed focused complete-proof/reuse controls; formal downstream acceptance
+and substantive mathematical case-study usefulness remain separate obligations.
 The worker ledger alone owns mutable method status and conclusions. Frozen
 versions, rationales, experiments and qualification evidence remain distinct;
 the unused mutable method/index/conclusion mirrors are retired. Applying a
@@ -1398,10 +1413,12 @@ request freshly checks its selected evidence without a persistent cache.
 See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
 
 The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
-defines the next extension beyond generated complete matrix N/F(/R): isolated
-experimental patches and selected exact-backend execution through these same
-owners. Those execution extensions need implementation/qualification and are
-not current permissions.
+governs isolated experimental revisions and selected exact-backend execution
+through these same owners. Julia uses a copied project/manifest and read-only
+installed package trees with package caches disabled; no new package installation
+or arbitrary host execution is granted. Execution outcomes and internal JSON
+progress remain diagnostic. Broader source/literature exposure still needs its
+own declared study scope; backend access alone does not change the answer firewall.
 Research code may propose or test a verifier change but cannot replace trusted
 acceptance. Qualified candidate evidence and reviewed source adoption remain
 separate. Scalar specializations and genuinely independent mathematics stay;

@@ -55,8 +55,10 @@ proposer, including high-rank and multiplicity-bearing categories. Low-rank
 examples calibrate the tools, not the discovery objective. The target research
 loop accepts complete data, exact formulas/programs and structured ansatze,
 with candidate-specific mathematical improvements to completion and verification.
-General generated matrix intake and expanded case-study execution remain open
-implementation work; existing constructors do not imply those capabilities.
+Generated complete matrix intake, selected fusion comparison and explicitly
+granted Python/Julia method experiments now use the existing exact owners.
+Substantive high-multiplicity method research and formal consumer acceptance
+remain open; constructors and execution controls alone do not imply them.
 Only complete verifier-positive categories count as positive scientific
 outputs. Proposal/failure records and incomplete attempts remain separately
 labelled diagnostic evidence, never category results.

@@ -2997,7 +2997,8 @@
       "current_scope": "arXiv pages declare start/count and remaining metadata; source retrieval has byte/time caps. Short Python diagnostics use CPU/wall/output limits and a sampled RSS threshold. These are proposal tooling budgets, not production ED/DMRG allocations or scientific search coverage. macOS is the currently qualified execution backend.",
       "locations": [
         "prototype/autotqft/realization/lattice_research.py",
-        "prototype/autotqft/realization/lattice_program.py"
+        "prototype/autotqft/realization/lattice_program.py",
+        "prototype/autotqft/backends/confined.py"
       ],
       "source_tokens": [
         {
@@ -3005,11 +3006,11 @@
           "token": "MAX_SOURCE_BYTES"
         },
         {
-          "path": "prototype/autotqft/realization/lattice_research.py",
+          "path": "prototype/autotqft/backends/confined.py",
           "token": "polled_resident_bytes"
         },
         {
-          "path": "prototype/autotqft/realization/lattice_research.py",
+          "path": "prototype/autotqft/backends/confined.py",
           "token": "requested_seconds"
         }
       ],

@@ -8713,3 +8713,90 @@ executable files match the qualified frozen source. The ledger validates
 18 changed files, 341 changed-document relative file targets and
 `git diff --check` pass. No active theory worker remains from this unit;
 unrelated observers owned by other sessions were not changed.
+
+## Scoped native method research and shared confinement — 2026-09-20
+
+Over local `4e76fa35`, the existing method-development loop accepts an explicit
+launch-owned Python/Julia execution grant. The host selects backends, wall
+time, sampled memory and per-file output allowance; model tools cannot enlarge
+them. The default remains the small Python diagnostic profile, not a global
+scientific limit. A fresh reuse session needs its own grant. Every supplied or
+generated output still traverses complete presented-data intake and the full
+canonical verifier; execution, experimental method availability and trusted
+source adoption are distinct. No new model study or category discovery is
+claimed by these scripted controls.
+
+One `backends.confined` owner now implements process launch, clean environment,
+resource observation, stderr progress, named-output checks and cleanup. The
+Python and Julia adapters retain their actual runtime/staging responsibilities;
+the duplicate process loops and the old `lattice_research` execution exports
+are removed. Direct lattice, proposal-check, method and DSH consumers are
+updated without a compatibility facade. The selected Julia runtime reads only
+installed packages/artifacts and frozen input/project bytes, not the host
+checkout or credentials. Neither language permits network, child processes,
+host writes or an unrestricted fallback. Observer exceptions and malformed
+progress do not change scientific output.
+
+The actual method worker qualifies a disclosed known multiplicity-two N/F
+control using generated Julia and an exact Nemo polynomial calculation. A
+controlled failed first version remains in feedback; a corrected version
+produces complete matrix data, passes the full proof, qualifies experimentally
+and executes again in a fresh authorized session with another full proof.
+The original method directory remains byte-identical. This is a native-method
+qualification, not evidence that polynomial gcd constructs a new category or
+improves this known construction.
+
+| Complete focused scope | Result |
+| --- | --- |
+| Native revision, full matrix proof, original read and fresh reuse | PASS, 57.81 s outer elapsed; failed native execution 3.719 s, corrected execution 18.443 s; corrected sampled RSS 651,952,128 bytes; complete output 8,011 bytes |
+| Native denied host read/write, network, children, parent signal and inherited secrets/configuration; unavailable and explicit resource stop | PASS, 4.85 s; the one-second resource-stop control returns after 1.087 s, not a mathematical verdict |
+| Actual DSH CLI/bundle/worker composition including host-owned grant | 19 tests PASS, 64.87 s, peak RSS 1,185,267,712 bytes, zero swaps |
+| Shared Python confinement and direct lattice/proposal-check consumers | 75 tests PASS, 8.347 s, two optional PDF-extraction skips |
+| Eleven complete numerical Python/native outputs inside the existing 16-test scope | PASS before and after contraction; after: Python 0.073 s /native 43.878 s, native peak RSS 462,536,704 bytes; no speedup claim |
+
+Python still accepts the old diagnostic defaults; the method-specific output
+grant now reaches the process as well as output intake. An over-limit process
+output is an operational resource stop, not invalid category data. The
+launch-owned grant is retained in the existing ledger, not a new policy/result
+framework. Native program bytes, project/manifest and actual costs are retained
+with each attempt. Existing complete original-result readers do not require
+today's source hashes or recompute their proofs.
+
+The first combined gate stopped at a privacy scanner false positive over a
+new synthetic test canary; the test now uses the established nonsecret marker
+and still checks that the environment key is absent. The next run found a
+real migration omission: the boundary registry still looked for resource
+controls in `lattice_research`. Its source references now name `confined`;
+the existing registry test and all mathematical assertions are unchanged.
+Both failures remain in `run-23.log` and `run-24.log`, respectively; neither
+is a failed category proof. Earlier focused native/DSH/control results are in
+`run-20.log` through `run-22.log` under the reused
+`WORK/theory-presented-matrix.bUN6fXpc` source/environment.
+`run-25.log` caught an additional integration defect: a private process-owner
+name was incorrectly advertised as a public backend. The manifest retains
+the existing public backend contract; no schema expansion is needed. All nine
+programs /38 advertised operations load, and seven operator-routing controls
+pass after correction.
+
+Final `run-26.log` passes combined G0/G1 in **561.53 s**, peak RSS
+**2,719,612,928 bytes**, zero swaps, including all **18 method-loop controls**.
+The shared 75-control scope passes again in 9.13 s, with two optional PDF skips.
+Original method availability and seven category terminals reopen in 0.52 s:
+393 files /8,055,810 bytes remain unchanged. The original rank-seven,
+multiplicity-five N/F/R and rank-five, multiplicity-four N/F reach all 92
+lattice pages in 0.40 s, retaining 59 files /1,579,864 bytes. Neither read
+launches computation. All 487 executable sources match the qualified snapshot.
+Compute and its sole observer are closed; ordinary test and receiving roots
+are cleaned, and the one source/environment remains available for reuse.
+
+Self-review: this unit supplies a necessary high-multiplicity research boundary
+and removes duplicate execution ownership, but its net executable increment is
+**one file /273 lines**, leaving **487 files /222,823 lines**. It is not a
+physical whole P1-R contraction. All 33 prerelease tasks remain required. Next
+perform a named substantive mathematical-method study and material whole-owner
+contraction, while obtaining actual receiving for the new complete-proof,
+generated-method, selected-fusion and execution interfaces. Do not keep tuning
+execution wrappers or repeat exposed low-rank model controls. Shared-gate rule
+evolution still needs its separate explicit decision. No subagent, model run,
+new category database entry, other-owner mutation or remote action is part of
+this unit.

@@ -14,9 +14,10 @@ theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md
 An LLM is one replaceable proposal method. The historical standalone S1/S2
 controls use the local zero-tool response contract. The current DSH search
 surface is a separately labelled tools-on method, including confined generated
-scalar constructions. The target policy also permits scoped mathematical case
-studies, as defined below; implementing and qualifying their matrix intake and
-backend access remains required. All methods use the same completion,
+scalar/matrix constructions. The policy also permits scoped mathematical case
+studies, as defined below. Complete matrix intake and explicitly granted
+Python/Julia execution share the existing owners; their scientific usefulness
+and formal receiving remain separate obligations. All methods use the same completion,
 verification, identity and evidence owners. Local versus API
 transport is separate from this experimental distinction; API deployment is
 not a prerequisite for the bounded developer release. Neither runtime grants
@@ -140,7 +141,13 @@ framework.
 
 The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
 through explicit profiles, while retaining the existing scalar contract. It
-uses confined Python with no child processes. Complete matrix proofs survive
+uses confined Python by default, or Julia when the launch explicitly grants
+that backend. Source revisions, actual runtime outcomes and copied dependency
+descriptions stay within the existing method record; no child process, host
+checkout, DB or network access is added. The launch fixes backend/time/memory/
+output bounds; tools cannot increase them, and a later method-reuse session
+needs its own grant. The shared process owner preserves ordinary lattice
+diagnostic defaults. Complete matrix proofs survive
 unresolved identity and can support experimental method availability when the
 worker binds the exact candidate, version, input and declared output profile.
 They do not count as distinct categories or prove the method's domain. Authorized
@@ -152,9 +159,12 @@ fusion C7 comparison with certificate replay. It retains pair outcomes and
 costs separately from permanent identity or novelty, and does not implicitly
 forget braiding from N/F/R. The existing finite partition owner remains
 available for a declared selected domain; no global classification follows.
-Experimental patches using selected native backends, broader matrix identity,
-formal receiving and scientific usefulness remain unfinished. This
-policy alone changes no execution permissions, verifier or recorded result.
+Native source revision, failed execution, complete matrix proof and fresh
+reuse pass focused controls. Broader matrix identity, formal receiving and
+scientific usefulness remain unfinished. Access to further theory source or
+literature is not implied by a native grant; declare that study exposure
+separately. This policy alone changes no execution permissions, verifier or
+recorded result.
 
 ## Initial matched calibration
 

@@ -62,6 +62,21 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('carries a launch-owned execution grant into the category method worker', () => {
+    const grant = { backends: ['python', 'julia'], seconds: 120, memory_bytes: 4 * 1024 ** 3, output_bytes: 8 * 1024 ** 2 }
+    const run = launch('method-grant', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_EXECUTION: JSON.stringify(grant),
+    })
+    try {
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.method_development.execution_grant).toEqual(grant)
+      expect(worker.candidates).toEqual([])
+      expect(worker.validations).toEqual([])
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('measures frozen historical states in a fresh blind role with no new ED allocation', () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],

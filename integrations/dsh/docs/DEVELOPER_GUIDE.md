@@ -267,11 +267,17 @@ through the shared complete presented-data profiles: its `run_method` and
 `validate` wraps the shared verb and then reconciles (revokes) affected
 qualifications in the same request, and every artifact of a method lives under
 `<run root>/method-experiments/`. Generated code executes only through
-`autotqft.realization.lattice_research.isolated_python`; the program a
-version executes (a driver that compiles `programs/method_development/kit.py`
+`autotqft.backends.confined.isolated_python` or the explicitly granted
+`autotqft.backends.julia_process.isolated_julia`; both share one confined process
+lifecycle. `AUTOTQFT_METHOD_EXECUTION` is a launch-owned backend/time/memory/output
+grant, passed only to category research workers. It changes neither lattice
+diagnostic defaults nor a generated process's filesystem/child/network authority.
+The Python program a version executes (a driver that compiles `programs/method_development/kit.py`
 as the module `autotqft_method_kit` and the generated source as its own
 module) is frozen with the version as `program.py.txt` and digested into the
-version identifier. `run_method` and `apply_method` return `slots_charged`
+version identifier. Julia versions retain `method.jl.txt` and `program.jl.txt`,
+with no Python kit; generated parsing and top-level code run only in confinement.
+`run_method` and `apply_method` return `slots_charged`
 (every admitted experiment), which the policy charges instead of the
 candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
 excludes the run's own root, recomputes the qualification rule from the
@@ -287,7 +293,10 @@ The statement selects complete scalar/matrix N/F or N/F/R; successful intake
 does not construct a second expected-coordinate set. Missing-coordinate
 examples remain available for rejected bounded scalar outputs. Full matrix
 proofs and negative feedback use the existing exact owners. Identity and public
-receiving are not implied; proof-only outputs do not yet qualify for reuse.
+receiving are not implied. A complete positive bound proof can qualify an
+experimental method with unresolved identity; this is not distinct-category
+yield or a method theorem. Reuse requires the destination launch's own backend
+grant and full verification of every new output.
 
 ### 4.1 Adding a program
 

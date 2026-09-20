@@ -37,7 +37,7 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
               required_capabilities=(), repository=None):
     """Check local executable readiness without inference, credentials or jobs."""
     from autotqft.search.programs import Program
-    from autotqft.realization.lattice_research import execution_capability, isolated_python
+    from autotqft.backends.confined import execution_capability, isolated_python
     repo = Path(repository) if repository else Path(__file__).resolve().parents[3]
     integration = repo / "integrations/dsh"
     launcher = integration / "packages/bundle/lib/launch.js"

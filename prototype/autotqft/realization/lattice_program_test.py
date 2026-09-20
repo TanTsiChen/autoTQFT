@@ -215,7 +215,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.write("states.json", "[]")
         reopened = self.call("action", model="model.json", states=ref)
         self.assertEqual(self.action_result(reopened), self.action_result(saved))
-        with patch("autotqft.realization.lattice_research.isolated_python") as execute:
+        with patch("autotqft.backends.confined.isolated_python") as execute:
             for invalid in ("[]", "{}", "[", "[[true]]", "[[-1]]", "[[0.5]]", json.dumps([[0]]*17)):
                 self.write("states.json", invalid)
                 with self.subTest(invalid=invalid), self.assertRaises(WorkerRefused):
@@ -227,7 +227,7 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
         self.write("model.json", EXAMPLE.read_text())
-        with patch("autotqft.realization.lattice_research.isolated_python") as isolated:
+        with patch("autotqft.backends.confined.isolated_python") as isolated:
             for status in ("unavailable", "resource_limit", "implementation_failure"):
                 isolated.return_value = ({"status": status}, {"output-action.json": b'{"status":"computed"}'})
                 result = self.call("action", model="drafts/model.json", states=[[0]*6])

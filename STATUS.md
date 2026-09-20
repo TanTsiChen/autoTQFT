@@ -23,10 +23,11 @@ primary matrix proofs, retaining unresolved identity and explicit physical
 nonpredictions. Bound complete proofs now support experimental matrix-method
 qualification and authorized fresh-session reuse, with unresolved identity
 explicit and each new output fully verified. Formal full-chain receiving is
-separate. Native-backend case studies, broader identity/receiving and scientific
-usefulness still require implementation and qualification. Execution remains
-confined Python with no child processes; no new model study, category discovery
-or experimental trusted-source write authority follows from this intake.
+separate. Candidate-specific methods can now use explicitly granted confined
+Python or Julia execution, sharing one process owner; broader identity/receiving
+and substantive scientific usefulness remain open. Neither language can spawn
+children or change trusted acceptance, shared source or completed data. No new
+model study or category discovery follows from this execution qualification.
 External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
@@ -74,7 +75,7 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **486 executable files /222,550 lines**.
+The current census is **487 executable files /222,823 lines**.
 The complete presented-data intake replaces its scalar-only predecessor,
 shares coordinate validation and removes duplicate expected-key construction
 from successful worker intake. Complete primary N/F and N/F/R proofs reach
@@ -126,8 +127,26 @@ method and higher-multiplicity lattice reads preserve the same 452 files
 without new computation. Compute and its observer are closed. Pair outcomes
 and full comparison costs stay separate from braided identity/novelty and
 category-terminal yield. This required capability adds **331 executable lines**,
-not a P1-R cut. Formal receiving, authorized method research and its substantive
-scientific question follow alongside whole-responsibility contraction.
+not a P1-R cut. Formal receiving and the substantive scientific question remain
+open alongside whole-responsibility contraction.
+
+Scoped method research now uses one confined process owner for Python and
+Julia, retiring the duplicate launch, resource observation, output and cleanup
+loops. The existing worker freezes a launch-owned backend/resource grant;
+generated methods cannot enlarge it. Selected Julia/Nemo execution, a failed
+revision, complete multiplicity-two N/F proof, read-only qualification and
+fresh-session reuse pass in **57.81 s**. Native authority-denial controls pass;
+all **19 actual DSH composition controls** and **75 shared Python consumers**
+pass. Eleven complete native/Python numerical comparisons still agree; the
+native control is slower, so no speedup is claimed. Final combined G0/G1 passes
+in **561.53 s**, peak RSS **2.72 GB**, zero swaps, including all **18 method-loop
+controls**. The 75 shared controls pass again; 452 original method/category
+files reopen unchanged without execution, including 92 matrix lattice pages.
+See the [execution qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#scoped-native-method-research-and-shared-confinement--2026-09-20).
+This unit consolidates
+execution ownership but adds **one executable file /273 lines** including its
+new capability and tests; it does not satisfy whole P1-R contraction. Formal
+receiving and the high-multiplicity mathematical-method study remain separate.
 
 `b5835b88` replaces dense matrix-hexagon channel maps with direct supported
 contractions and one formula for both braiding orientations. Complete N/F

@@ -1980,7 +1980,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         with patch("autotqft.realization.research_loop.subprocess.run", return_value=SimpleNamespace(returncode=0)) as executed, \
              patch.object(Path, "is_file", return_value=True), \
              patch("autotqft.realization.research_loop.shutil.which", return_value="available"), \
-             patch("autotqft.realization.lattice_research.execution_capability", return_value={"available": False}):
+             patch("autotqft.backends.confined.execution_capability", return_value={"available": False}):
             ready = research_loop.preflight()
             self.assertEqual(ready["status"], "ready")
             self.assertTrue(ready['checks']['dsh_cli_load'])

@@ -2,7 +2,7 @@
 
 The loop this program hosts:
 
-    propose_method (statement + assumptions + Python source)
+    propose_method (statement + assumptions + authorized Python/Julia source)
       -> run_method: confined, budgeted execution on declared inputs
       -> validate (the shared verb): completion, qualified exact verifier,
          identity disposition, retained evidence through complete presented profiles
@@ -31,6 +31,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import time
 
 import jsonschema
@@ -38,7 +39,8 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.completion import contract as COMPLETION
-from autotqft.realization import lattice_research as CONFINED
+from autotqft.backends import confined as CONFINED
+from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
@@ -187,6 +189,29 @@ def _max_versions():
     return int(raw)
 
 
+def _grant(worker):
+    """Freeze the launch owner's grant once; no model tool can enlarge it."""
+    if not hasattr(worker, "method_execution_grant"):
+        value = {"backends": ["python"], "seconds": MAX_SECONDS,
+                 "memory_bytes": 2*1024**3, "output_bytes": MAX_SPEC_BYTES}
+        raw = os.environ.get("AUTOTQFT_METHOD_EXECUTION")
+        if raw is not None:
+            try:
+                value = json.loads(raw)
+                if type(value) is not dict or set(value) != {"backends", "seconds", "memory_bytes", "output_bytes"}:
+                    raise ValueError("needs exactly backends, seconds, memory_bytes, output_bytes")
+                backends = value["backends"]
+                if (type(backends) is not list or not backends or
+                        any(b not in ("python", "julia") for b in backends) or len(set(backends)) != len(backends)):
+                    raise ValueError("backends must select distinct python and/or julia")
+                CONFINED.positive_limits(**{k: v for k, v in value.items() if k != "backends"})
+            except (TypeError, ValueError) as exc:
+                _refuse("invalid_request", "AUTOTQFT_METHOD_EXECUTION: " + str(exc))
+        worker.method_execution_grant = value
+        _state(worker)["execution_grant"] = CI.copy_exact(value)
+    return worker.method_execution_grant
+
+
 def _origin():
     return {
         "proposer_kind": "untrusted_worker", "proposal_method": "model", "firewall_class": "source_blind",
@@ -304,12 +329,14 @@ def _statement(statement):
     return CI.loads_canonical_document(CI.canonical_bytes(statement))
 
 
-def _source(text):
+def _source(text, language="python"):
     if type(text) is not str or not text.strip():
-        _refuse("invalid_request", "python_source must be a non-empty string")
+        _refuse("invalid_request", language + "_source must be a non-empty string")
     raw = text.encode("utf-8")
     if len(raw) > MAX_SOURCE_BYTES:
-        _refuse("invalid_request", "python_source exceeds %d bytes" % MAX_SOURCE_BYTES)
+        _refuse("invalid_request", language + "_source exceeds %d bytes" % MAX_SOURCE_BYTES)
+    if language == "julia":
+        return raw  # Parsing and every generated expression run only in confinement.
     try:
         tree = ast.parse(text, filename="method.py")
         compile(text, "method.py", "exec", dont_inherit=True)
@@ -319,6 +346,20 @@ def _source(text):
                for node in tree.body):
         _refuse("invalid_request", "python_source must define a top-level function construct(parameters)")
     return raw
+
+
+def _source_selection(params, worker, previous=None):
+    chosen = [language for language in ("python", "julia") if language + "_source" in params]
+    if not chosen and previous is not None:
+        language, raw = previous
+    elif len(chosen) == 1:
+        language = chosen[0]
+        raw = _source(params[language + "_source"], language)
+    else:
+        _refuse("invalid_request", "Supply exactly one of python_source or julia_source.")
+    if language not in _grant(worker)["backends"]:
+        _refuse("invalid_request", "The launch grants no " + language + " method execution.")
+    return language, raw
 
 
 def _text(params, key, *, required):
@@ -332,8 +373,15 @@ def _text(params, key, *, required):
     return value
 
 
-def _program_text(source_raw, kit_source=_KIT_SOURCE):
+def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
     """The exact program bytes a version executes: the kit and the generated source as separate modules."""
+    if language == "julia":
+        # JSON is an installed dependency, not generated or loaded from a checkout.
+        return (b"using JSON\n" + source_raw + b'\n'
+                b'_parameters = JSON.parsefile("parameters.json")\n'
+                b'_spec = construct(_parameters)\n'
+                b'open(joinpath(ENV["RESEARCH_OUTPUT"], "spec.json"), "w") do io\n'
+                b'    JSON.print(io, _spec)\nend\n')
     driver = (
         "# autotqft method-development driver: the helper kit and the generated\n"
         "# method are compiled as separate modules inside the confined process.\n"
@@ -359,30 +407,36 @@ def _program_text(source_raw, kit_source=_KIT_SOURCE):
     return driver.encode("utf-8")
 
 
-def _version_id(name, version, statement, source_raw, kit_sha256):
-    return "method-version-sha256-" + _sha256(CI.canonical_bytes(
-        [name, version, statement, _sha256(source_raw), kit_sha256]))
+def _version_id(name, version, statement, source_raw, kit_sha256, language="python"):
+    material = [name, version, statement, _sha256(source_raw), kit_sha256]
+    if language != "python":
+        material.append(language)
+    return "method-version-sha256-" + _sha256(CI.canonical_bytes(material))
 
 
-def _write_version(worker, method, version, statement, source_raw, rationale, predecessor, addresses):
+def _write_version(worker, method, version, statement, source_raw, rationale, predecessor, addresses, language):
     name = method["name"]
     directory = _root(worker) / name / ("v%04d" % version)
     if directory.exists():
         _refuse("invalid_request", "version directory already exists: %s" % directory.name)
-    program_raw = _program_text(source_raw)
+    program_raw = _program_text(source_raw, language=language)
+    extension = "py" if language == "python" else "jl"
+    kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
+    kit_sha256 = _sha256(kit_raw)
     record = {
-        "name": name, "version": version,
-        "version_id": _version_id(name, version, statement, source_raw, _KIT_SHA256),
+        "name": name, "version": version, "language": language,
+        "version_id": _version_id(name, version, statement, source_raw, kit_sha256, language),
         "source_sha256": _sha256(source_raw), "statement_sha256": _sha256(CI.canonical_bytes(statement)),
-        "kit_sha256": _KIT_SHA256, "program_sha256": _sha256(program_raw),
+        "kit_sha256": kit_sha256, "program_sha256": _sha256(program_raw),
         "predecessor": predecessor, "addresses": list(addresses),
         "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version), "experiment_count": 0,
         "qualified": False, "revoked": False, "created_ordinal": len(_state(worker)["versions"]) + 1,
     }
     directory.mkdir(parents=True)
-    (directory / "method.py.txt").write_bytes(source_raw)
-    (directory / "kit.py.txt").write_bytes(_KIT_SOURCE.encode("utf-8"))
-    (directory / "program.py.txt").write_bytes(program_raw)
+    (directory / ("method." + extension + ".txt")).write_bytes(source_raw)
+    if language == "python":
+        (directory / "kit.py.txt").write_bytes(kit_raw)
+    (directory / ("program." + extension + ".txt")).write_bytes(program_raw)
     (directory / "RATIONALE.md").write_text(rationale, encoding="utf-8")
     _write_json(directory / "STATEMENT.json", statement)
     _write_json(directory / "VERSION.json", {"authority": AUTHORITY, **record})
@@ -418,7 +472,9 @@ def describe(params, worker, program):
     """Describe the method-development loop: statement, confined execution, shared validation, typed feedback, revision, qualification and scoped reuse."""
     del params
     m = program.manifest
-    capability = CONFINED.execution_capability()
+    grant = _grant(worker)
+    capability = CONFINED.execution_capability(max_seconds=grant["seconds"],
+        memory_bytes=grant["memory_bytes"], output_bytes=grant["output_bytes"])
     return {
         "authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
         "denominator": m["denominator"], "output_profile": m["output_profile"],
@@ -427,15 +483,17 @@ def describe(params, worker, program):
                  "feedback", "revise_method or conclude_method", "run_method again", "qualify_method",
                  "later session with an authorized method root: list_methods, apply_method, validate, feedback with method_root"],
         "execution": capability,
+        "execution_grant": CI.copy_exact(grant),
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
-                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": MAX_SECONDS,
+                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
                    "output_profiles": list(_PRESENTATIONS),
-                   "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": MAX_SPEC_BYTES,
+                   "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning a JSON-serializable complete spec@v3. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. There is no Julia helper kit. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
@@ -460,12 +518,13 @@ def describe(params, worker, program):
         "name": {"type": "string", "description": "Method name: lowercase words joined by hyphens, new in this run."},
         "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, explicit complete N/F or N/F/R output_profile, intended_benefit, max_rank."},
         "python_source": {"type": "string", "description": "Python source defining construct(parameters) -> spec@v3 dict; may import autotqft_method_kit."},
+        "julia_source": {"type": "string", "description": "Instead of python_source, when the launch grants julia: source defining construct(parameters) -> complete spec@v3 dict. See describe.native_source_contract."},
         "rationale": {"type": "string", "description": "Why this method could yield distinct complete verified identities and how the assumptions justify the construction."},
     },
-    "required": ["name", "statement", "python_source", "rationale"],
+    "required": ["name", "statement", "rationale"],
 })
 def propose_method(params, worker, program):
-    """Propose a new construction method: statement, assumptions, theorem dependencies, input domain and Python implementation, frozen as version 1."""
+    """Freeze an experimental method's statement and authorized Python/Julia source as version 1."""
     del program
     name = params.get("name")
     if _method(worker, name, must_exist=False) is not None:
@@ -476,16 +535,16 @@ def propose_method(params, worker, program):
     if len(state["methods"]) >= MAX_METHODS:
         _refuse("budget_exhausted", "at most %d methods per run" % MAX_METHODS)
     statement = _statement(params.get("statement"))
-    source_raw = _source(params.get("python_source"))
+    language, source_raw = _source_selection(params, worker)
     rationale = _text(params, "rationale", required=True)
     method = {"name": name, "latest_version": 0, "version_count": 0, "statement": statement,
               "origin": _origin(), "concluded": None, "qualified_versions": [], "revoked_versions": [],
               "created_ordinal": len(state["methods"]) + 1}
     state["methods"].append(method)
-    record = _write_version(worker, method, 1, statement, source_raw, rationale, None, [])
+    record = _write_version(worker, method, 1, statement, source_raw, rationale, None, [], language)
     return {"authority": AUTHORITY, "name": name, "version": 1, "version_id": record["version_id"],
             "source_sha256": record["source_sha256"], "program_sha256": record["program_sha256"], "path": record["path"],
-            "origin": method["origin"], "executed": False, "validated": False,
+            "origin": method["origin"], "language": language, "executed": False, "validated": False,
             "next": "run_method with slots and one parameters object per slot inside the declared input domain"}
 
 
@@ -494,6 +553,7 @@ def propose_method(params, worker, program):
     "properties": {
         "name": {"type": "string", "description": "An existing method of this run."},
         "python_source": {"type": "string", "description": "Revised source; omit to keep the current source."},
+        "julia_source": {"type": "string", "description": "Revised Julia source instead of python_source; requires the launch's julia grant."},
         "statement": {"type": "object", "description": "Revised statement; omit to keep the current statement (narrow the domain here when the failure shows an unsupported input)."},
         "rationale": {"type": "string", "description": "What the observed diagnostics showed and why this revision addresses them."},
         "addresses": {"type": "array", "items": {"type": "string"}, "description": "Experiment references from feedback this revision responds to, e.g. ['v0001/0002']."},
@@ -511,18 +571,20 @@ def revise_method(params, worker, program):
                 % (method["name"], _max_versions()))
     rationale = _text(params, "rationale", required=True)
     directory = _version_directory(worker, latest)
-    source_raw = (_source(params["python_source"]) if params.get("python_source") is not None
-                  else (directory / "method.py.txt").read_bytes())
+    previous_language = latest.get("language", "python")
+    extension = "py" if previous_language == "python" else "jl"
+    language, source_raw = _source_selection(params, worker,
+        (previous_language, (directory / ("method." + extension + ".txt")).read_bytes()))
     statement = (_statement(params["statement"]) if params.get("statement") is not None
                  else method["statement"])
-    if _sha256(source_raw) == latest["source_sha256"] and CI.canonical_bytes(statement) == CI.canonical_bytes(method["statement"]):
+    if language == previous_language and _sha256(source_raw) == latest["source_sha256"] and CI.canonical_bytes(statement) == CI.canonical_bytes(method["statement"]):
         _refuse("invalid_request", "revision changes neither the source nor the statement")
     addresses = params.get("addresses", [])
     known = {e["reference"] for e in _state(worker)["experiments"] if e["name"] == method["name"] and e.get("reuse_of") is None}
     if type(addresses) is not list or any(type(a) is not str for a in addresses) or not set(addresses) <= known:
         _refuse("invalid_request", "addresses must list experiment references of this method, e.g. v0001/0001")
     record = _write_version(worker, method, method["latest_version"] + 1, statement, source_raw, rationale,
-                            latest["version"], addresses)
+                            latest["version"], addresses, language)
     return {"authority": AUTHORITY, "name": method["name"], "version": record["version"],
             "version_id": record["version_id"], "source_sha256": record["source_sha256"],
             "program_sha256": record["program_sha256"],
@@ -553,10 +615,10 @@ def _no_duplicate_keys(pairs):
     return document
 
 
-def _decode_output(raw):
+def _decode_output(raw, output_bytes=MAX_SPEC_BYTES):
     """(spec, None) or (None, (class, reason)) for the bytes the method wrote."""
-    if len(raw) > MAX_SPEC_BYTES:
-        return None, ("unsupported_output", "the emitted presentation exceeds %d bytes" % MAX_SPEC_BYTES)
+    if len(raw) > output_bytes:
+        return None, ("unsupported_output", "the emitted presentation exceeds %d bytes" % output_bytes)
     try:
         spec = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
     except (UnicodeDecodeError, ValueError) as exc:
@@ -673,10 +735,13 @@ def _scalar_diagnostics(spec):
     return diagnostics
 
 
-def _seconds(params):
-    seconds = params.get("seconds", DEFAULT_SECONDS)
-    if type(seconds) is not int or not 1 <= seconds <= MAX_SECONDS:
-        _refuse("invalid_request", "seconds must be an integer from 1 to %d" % MAX_SECONDS)
+def _seconds(params, worker):
+    if set(params) - {"name", "version", "slots", "parameters", "seconds", "method_root"}:
+        _refuse("invalid_request", "Execution takes declared inputs and seconds only; resource/backend grants are launch-owned.")
+    maximum = _grant(worker)["seconds"]
+    seconds = params.get("seconds", min(DEFAULT_SECONDS, maximum))
+    if type(seconds) is not int or not 1 <= seconds <= maximum:
+        _refuse("invalid_request", "seconds must be an integer from 1 to %d" % maximum)
     return seconds
 
 
@@ -715,7 +780,7 @@ def _method_provenance(name, version_id, source_sha256, statement_sha256, origin
 def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
     """Turn the confined execution's output file into a candidate or a typed class."""
     state = _state(worker)
-    spec, problem = _decode_output(files["output-spec.json"])
+    spec, problem = _decode_output(files["output-spec.json"], _grant(worker)["output_bytes"])
     if problem is not None:
         record.update(classification=problem[0], reason=problem[1])
         return
@@ -761,9 +826,12 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
-             ruleset, reuse_of):
+             ruleset, reuse_of, language):
     """Run one frozen version's exact program bytes on each input; retain every attempt with one class."""
     state = _state(worker)
+    grant = _grant(worker)
+    if language not in grant["backends"]:
+        _refuse("invalid_request", "The launch grants no " + language + " method execution.")
     candidates_root = worker.run_root / "candidates"
     candidates_root.mkdir(parents=True, exist_ok=True)
     experiments, written = [], []
@@ -773,7 +841,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
         experiment_dir.mkdir(parents=True)
         reference = "v%04d/%04d" % (version, ordinal)
         record = {"name": name, "version": version, "experiment": ordinal, "reference": reference,
-                  "input": CI.loads_canonical_document(CI.canonical_bytes(parameters_)),
+                  "input": CI.loads_canonical_document(CI.canonical_bytes(parameters_)), "language": language,
                   "classification": None, "reason": None, "seconds": 0.0, "exit_code": None,
                   "peak_sampled_rss": None, "candidate_record_id": None, "artifact": None,
                   "path": os.fspath(experiment_dir.relative_to(worker.run_root)), "reuse_of": reuse_of}
@@ -783,10 +851,27 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
             if problem is not None:
                 record.update(classification="unsupported_input", reason=problem)
             else:
-                started = time.time()
-                result, files = CONFINED.isolated_python(
-                    program_raw, {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], seconds=seconds)
-                record["seconds"] = round(time.time() - started, 3)
+                started = time.monotonic()
+                # Progress is visible during the call; it neither updates a
+                # mathematical verdict nor grants access to a parent's state.
+                def observe(event):
+                    print(_scrub(json.dumps({"method": name, "version": version,
+                        "experiment": reference, **event})), file=sys.stderr, flush=True)
+                options = dict(seconds=seconds, memory_bytes=grant["memory_bytes"],
+                               output_bytes=grant["output_bytes"], observer=observe)
+                executor = JULIA.isolated_julia if language == "julia" else CONFINED.isolated_python
+                if language == "python":
+                    options["max_seconds"] = grant["seconds"]
+                result, files = executor(program_raw,
+                    {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
+                record["seconds"] = round(time.monotonic() - started, 3)
+                record["execution"] = result
+                if language == "julia":
+                    # Retain the actual selected dependency description, not a
+                    # checkout, package cache or a current-source equality lock.
+                    for filename in ("Project.toml", "Manifest.toml"):
+                        if filename in files:
+                            (experiment_dir / filename).write_bytes(files[filename])
                 record["exit_code"] = result.get("exit_code")
                 record["peak_sampled_rss"] = result.get("peak_sampled_rss")
                 record["execution_status"] = result["status"]
@@ -823,7 +908,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
 
 def _public_experiment(record):
     keys = ("reference", "input", "classification", "reason", "seconds", "exit_code", "peak_sampled_rss",
-            "execution_status", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path")
+            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path")
     return {key: record[key] for key in keys if key in record}
 
 
@@ -834,7 +919,7 @@ def _public_experiment(record):
         "version": {"type": "integer", "minimum": 1, "description": "Version to execute; default the latest."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the method's declared input domain."},
-        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS, "description": "Wall-clock limit per execution (default 30)."},
+        "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within describe.execution_grant (default min(30, grant))."},
     },
     "required": ["name", "slots", "parameters"],
 })
@@ -845,18 +930,20 @@ def run_method(params, worker, program):
     _concluded(method)
     version = _select_version(worker, method, params)
     slots, inputs = _inputs(params)
-    seconds = _seconds(params)
+    seconds = _seconds(params, worker)
     if version["experiment_count"] + slots > MAX_EXPERIMENTS_PER_VERSION:
         _refuse("budget_exhausted", "version %d of %s has %d of its %d experiments; revise or conclude"
                 % (version["version"], method["name"], version["experiment_count"], MAX_EXPERIMENTS_PER_VERSION))
     directory = _version_directory(worker, version)
     ruleset = "%s:%s@v%d" % (RULESET_GENERATED, method["name"], version["version"])
+    language = version.get("language", "python")
+    extension = "py" if language == "python" else "jl"
     experiments, written = _execute(
         worker, name=method["name"], version=version["version"],
         provenance=_method_provenance(method["name"], version["version_id"], version["source_sha256"],
                                       version["statement_sha256"], "generated-method"),
-        statement=_read_json(directory / "STATEMENT.json"), program_raw=(directory / "program.py.txt").read_bytes(),
-        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None)
+        statement=_read_json(directory / "STATEMENT.json"), program_raw=(directory / ("program." + extension + ".txt")).read_bytes(),
+        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language)
     version["experiment_count"] += len(experiments)
     revoked = _reconcile(worker)
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
@@ -1165,6 +1252,7 @@ def qualify_method(params, worker, program):
     record = {
         "schema": QUALIFICATION_SCHEMA, "scope": "experimental",
         "name": method["name"], "version": version["version"], "version_id": version["version_id"],
+        "language": version.get("language", "python"),
         "source_sha256": version["source_sha256"], "statement_sha256": version["statement_sha256"],
         "kit_sha256": version["kit_sha256"], "program_sha256": version["program_sha256"],
         "domain": {"description": statement["input_domain"]["description"],
@@ -1242,9 +1330,13 @@ def _check_root_version(root, method_dir, version_dir):
     qualification_raw = (version_dir / "QUALIFICATION.json").read_bytes()
     record = json.loads(qualification_raw.decode("utf-8"))
     version = _read_json(version_dir / "VERSION.json")
-    source_raw = (version_dir / "method.py.txt").read_bytes()
-    kit_raw = (version_dir / "kit.py.txt").read_bytes()
-    program_raw = (version_dir / "program.py.txt").read_bytes()
+    language = version.get("language", "python")
+    if language not in ("python", "julia") or record.get("language", "python") != language:
+        raise ValueError("qualified language differs from the frozen version")
+    extension = "py" if language == "python" else "jl"
+    source_raw = (version_dir / ("method." + extension + ".txt")).read_bytes()
+    kit_raw = (version_dir / "kit.py.txt").read_bytes() if language == "python" else b""
+    program_raw = (version_dir / ("program." + extension + ".txt")).read_bytes()
     statement = _read_json(version_dir / "STATEMENT.json")
     if record.get("schema") != QUALIFICATION_SCHEMA or record.get("scope") != "experimental":
         raise ValueError("not an experimental qualification record")
@@ -1253,7 +1345,7 @@ def _check_root_version(root, method_dir, version_dir):
     # evidence binds; a replaced program file can never match.
     if _sha256(kit_raw) != record.get("kit_sha256"):
         raise ValueError("the frozen kit bytes disagree with the qualified kit digest")
-    if program_raw != _program_text(source_raw, kit_raw.decode("utf-8")):
+    if program_raw != _program_text(source_raw, kit_raw.decode("utf-8"), language):
         raise ValueError("the frozen program is not the composition of the frozen source and kit under the current driver")
     if "revoked" in record:
         raise ValueError("the qualification was revoked: " + "; ".join(record["revoked"].get("blockers", []))[:300])
@@ -1263,7 +1355,7 @@ def _check_root_version(root, method_dir, version_dir):
             _sha256(source_raw) != record.get("source_sha256") or _sha256(program_raw) != record.get("program_sha256") or
             version.get("program_sha256") != record.get("program_sha256") or
             _sha256(CI.canonical_bytes(statement)) != record.get("statement_sha256") or
-            _version_id(record["name"], number, statement, source_raw, record["kit_sha256"]) != record["version_id"]):
+            _version_id(record["name"], number, statement, source_raw, record["kit_sha256"], language) != record["version_id"]):
         raise ValueError("qualification record, version record, source, program or statement bytes disagree")
     expected_domain = {"description": statement["input_domain"]["description"],
                        "parameter_schema": statement["input_domain"]["parameter_schema"],
@@ -1299,6 +1391,7 @@ def _check_root_version(root, method_dir, version_dir):
         if key not in recomputed:
             raise ValueError("a recorded qualified input is not among the bound complete proofs")
     return {"record": record, "statement": statement, "source_raw": source_raw, "program_raw": program_raw,
+            "language": language,
             "qualified_inputs": qualified_inputs, "limitations": limitations,
             "qualification_sha256": _sha256(qualification_raw)}
 
@@ -1381,7 +1474,7 @@ def _reuse_blocked(worker, reuse_of):
         "version": {"type": "integer", "minimum": 1, "description": "The qualified version."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many fresh inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One fresh input object per slot, inside the qualified domain and different from every qualified input."},
-        "seconds": {"type": "integer", "minimum": 1, "maximum": MAX_SECONDS, "description": "Wall-clock limit per execution (default 30)."},
+        "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within this launch's grant, not inherited from the earlier method root."},
     },
     "required": ["method_root", "name", "version", "slots", "parameters"],
 })
@@ -1403,7 +1496,7 @@ def apply_method(params, worker, program):
     if not row["available"]:
         _refuse("invalid_request", "%s v%d is not available: %s" % (name, version, row.get("reason")))
     slots, inputs = _inputs(params)
-    seconds = _seconds(params)
+    seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
     blocked = _reuse_blocked(worker, reuse_of)
     if blocked is not None:
@@ -1419,6 +1512,10 @@ def apply_method(params, worker, program):
             _refuse("invalid_request", "input %d is not fresh: it equals a qualified input of %s or an input already applied in this session" % (index, reuse_of))
         seen.add(raw)
     checked = row["_checked"]
+    language = checked["language"]
+    if language not in _grant(worker)["backends"]:
+        _refuse("invalid_request", "The launch grants no " + language + " method execution.")
+    extension = "py" if language == "python" else "jl"
     directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
     directory.mkdir(parents=True, exist_ok=True)
     if not (directory / "REUSE.json").is_file():
@@ -1426,8 +1523,8 @@ def apply_method(params, worker, program):
             "authority": AUTHORITY, "method_root": root_name, "qualification_sha256": checked["qualification_sha256"],
             "name": name, "version": version, "version_id": row["version_id"], "source_sha256": row["source_sha256"],
             "program_sha256": row["program_sha256"], "qualified_inputs": row["qualified_inputs"], "domain": row["domain"]})
-        (directory / "method.py.txt").write_bytes(checked["source_raw"])
-        (directory / "program.py.txt").write_bytes(checked["program_raw"])
+        (directory / ("method." + extension + ".txt")).write_bytes(checked["source_raw"])
+        (directory / ("program." + extension + ".txt")).write_bytes(checked["program_raw"])
         _write_json(directory / "STATEMENT.json", checked["statement"])
     reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     if reuse is None:
@@ -1441,7 +1538,7 @@ def apply_method(params, worker, program):
         provenance=_method_provenance(name, row["version_id"], row["source_sha256"],
                                       checked["record"]["statement_sha256"], "reused-generated-method"),
         statement=checked["statement"], program_raw=checked["program_raw"], directory=directory, inputs=inputs,
-        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of)
+        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language)
     reuse["inputs"] += len(experiments)
     worker.checkpoint()
     return {"authority": AUTHORITY, **{k: v for k, v in reuse.items() if k != "reuse_of"}, "reuse_of": reuse_of,

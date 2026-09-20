@@ -13,6 +13,7 @@ from pathlib import Path
 
 import jsonschema
 
+from autotqft.backends import confined
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, freeze_task, json_text,
@@ -217,7 +218,7 @@ def describe(params, session):
             "total_resources": len(rows), "next_offset": end if end < len(rows) else None,
             "drafts": sorted(session.drafts), "report": session.ledger["report"],
             "report_rows": "Each row needs role=subject_claim for a conclusion about the supplied subject, or role=control/diagnostic with subject_resource naming explicit bytes. A control also needs expected_status=passed/failed. Status is the observed outcome of that row's claim; an expected failed control is not a failed candidate. The host binds the selected subject and retains it as evidence. Historical unlabelled rows remain unlabelled.",
-            "execution": lattice_research.execution_capability(),
+            "execution": confined.execution_capability(),
             "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
             "limits": "Unqualified check production; no model proposal, numerical study, code adoption or scientific admission."}
 
@@ -273,7 +274,7 @@ def calculate(params, session):
         inputs[name] = raw
         refs.append({**item, **binding(raw)})
     outputs = [artifact_name(name) for name in params.get("outputs", [])]
-    result, files = lattice_research.isolated_python(code, inputs, outputs, seconds=params.get("seconds", 30))
+    result, files = confined.isolated_python(code, inputs, outputs, seconds=params.get("seconds", 30))
     return session.record_calculation({**result, "code_binding": binding(code), "input_bindings": refs}, files)
 
 

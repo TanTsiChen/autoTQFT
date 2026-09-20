@@ -18,7 +18,8 @@ correctness of your method, or release.
    literal grammar, the confined-execution limits, the statement template and
    the qualification rule. Read it before writing code.
 2. `autotqft_method_development_propose_method` with `name`, `statement`,
-   `python_source`, `rationale`. The statement declares the subject, every
+   exactly one of `python_source` or the explicitly granted `julia_source`, and
+   `rationale`. The statement declares the subject, every
    assumption, the theorem dependencies, the input domain (a JSON Schema for
    the input object plus prose), an explicit `output_profile` from `describe`, the
    intended benefit and `max_rank`. The source must define
@@ -34,10 +35,21 @@ correctness of your method, or release.
    exact-literal limits. Emit matrix dicts directly: the kit's presentation
    and coordinate helpers remain scalar. Read `describe.conventions.matrix_keys`
    for multiplicity indices, including zero entries and implicit unit blocks.
+   `describe.execution_grant` is fixed by the launch, not by your method.
+   Julia source must define `construct(parameters)` returning a JSON-serializable
+   complete spec; `JSON` and the selected installed exact packages are readable.
+   There is no Julia helper kit. This is a native execution choice, not
+   permission for a Python program to spawn a child or access the host checkout.
+   Source replacement in `revise_method` can change language only when both
+   languages are granted. No program becomes trusted repository source.
 3. `autotqft_method_development_run_method` with `name`, `slots` and one
    `parameters` object per slot inside the declared domain. Each execution is
    confined (no network, no child processes, a wall-clock limit, a memory
-   ceiling). A complete emitted presentation becomes a candidate; every other
+   ceiling). `seconds` selects time within the fixed grant; there are no
+   tool-level resource or backend grant overrides. Emit meaningful JSON progress
+   lines on stderr around expensive operations and inside long loops. The worker
+   exposes them without interpreting a percentage or mathematical verdict.
+   A complete emitted presentation becomes a candidate; every other
    end is a typed experiment class: `unsupported_input`, `invalid_output`
    (with the missing or unexpected F/R keys, or a null or malformed output),
    `unsupported_output`, `implementation_failure` (with a bounded stderr
@@ -106,6 +118,8 @@ presentation is validated again with `autotqft_method_development_validate`;
 returns the diagnostics of the reused experiments. A version that produced a
 counterexample under reuse is not applied again in the session. Availability
 is an operational scope, never a validity claim.
+The destination launch must independently grant the required backend and
+resources; the earlier session's grant is never inherited by reuse.
 
 ## Rules
 

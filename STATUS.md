@@ -780,10 +780,17 @@ actions, condensations, centres), no candidate, and the size of its input
 rings places a plain rank-22 Deligne product at about two hours of pentagon
 checking and rank 25 beyond the verifier's reach. It also exposed the reader
 defect above: no session launched at ceiling 24 had been able to reuse the
-qualified rank-16 method. Session 19 is a census rather than a search --
+qualified rank-16 method. Session 19 was a census rather than a search:
 every commutative multiplicity-free fusion ring of rank 17 to 24 generated
 by one self-dual simple object of squared dimension at most 6, enumerated
-from its fusion graph in typed chunks -- and is in progress.
+from its fusion graph in typed chunks. It closed the stratum d_X < 2 at
+every rank (Dynkin or tadpole graphs; exactly two rings per rank, the A1
+full ring at level n-1 and the A1 adjoint ring at level 2n-1, nothing else)
+and left the residual 2 <= d_X <= sqrt 6 as an honest hole, its graph
+phase unfinished at 135,496 to 325,959 rooted graphs per rank. Session 20,
+on the frozen checkout `26516796`, is closing the d_X = 2 boundary (spectral
+radius exactly 2, a short classified graph list where both metaplectic
+families live) rank by rank and is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

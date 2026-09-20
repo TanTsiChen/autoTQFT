@@ -53,6 +53,8 @@
     "The historical v1 broad diagnostic binds the boundary-registry digest and every non-retired entry. Its candidate successor binds the same exact registry bytes plus explicit clean-product and external-validation propositions, their selected boundary IDs, and their complete declared transitive dependency edges; an unrelated entry receives no claim authority."
   ],
   "audited_environment_surfaces": [
+    "prototype/jl/scientific_scalar_coverage_driver.jl",
+    "prototype/jl/scientific_scalar_quotient_driver.jl",
     "prototype/jl/src/*.jl",
     "prototype/jl/scientific_scalar_category_proposal_driver.jl",
     "prototype/jl/witness_replay.jl"
@@ -2271,11 +2273,11 @@
       "id": "scientific_worker_resource_stops",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Task-specific time budgets, memory envelopes and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog. The retired corpus chunk/retry driver is not a current consumer.",
+      "summary": "Task-specific time budgets, memory envelopes and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog. The retired corpus chunk/retry driver is not a current consumer. Replay debug selects error diagnostics only; it imposes no scientific or resource bound.",
       "current_scope": "Current development designs for approximately 32 GB per complete heavy task including workers, with small controlled overruns and aggregate host-headroom review. The 8 GiB toy-machine profile and older 3/12-GiB benchmark targets are not launch vetoes or automatic stopping thresholds. Distinguish explicit task-specific host-safety stops from cost targets; zero or absent optional watchdog values disable their declared stops. Historical launchers retain their original behavior and must not be reused blindly.",
       "locations": [
         "prototype/kac_backend.py",
-        "prototype/jl/scientific_scalar_category_proposal_driver.jl"
+        "prototype/jl/scientific_scalar_coverage_driver.jl"
       ],
       "source_tokens": [
         {
@@ -2283,7 +2285,7 @@
           "token": "KAC_COMMAND_WATCHDOG_SECONDS"
         },
         {
-          "path": "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+          "path": "prototype/jl/scientific_scalar_coverage_driver.jl",
           "token": "AUTOTQFT_REPLAY_DEBUG"
         }
       ],

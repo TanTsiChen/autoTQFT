@@ -118,12 +118,11 @@ Use the following finite sequence. A reproduced defect invalidating supported
 science takes precedence; otherwise finish a complete unit before selecting
 another. Shared receiving can proceed independently of theory implementation.
 
-The unit-boundary read now observes published main `4dd16688` (PR #53), with
-49 commits not yet received by theory main. Before the next source refactor,
-review and receive that numerical/full-chain baseline without replacing local
-theory work, replay incoming task events through the ledger writer and qualify
-the affected shared consumers. The existing `1a4bccdb` study remains evidence
-for its producing source, not qualification of the as-yet-unmerged head.
+Published main `4dd16688` (PR #53) is received and qualified at `f17bfcf7`,
+with both histories and 56 incoming task events preserved. Affected shared
+consumers, six original complete-category reads and G0/G1 pass. Continue the
+owned contraction on this baseline; receiving does not justify another exposed
+model calibration. The `1a4bccdb` scientific study retains its producing scope.
 
 | Order | Complete work unit | Required result |
 | --- | --- | --- |

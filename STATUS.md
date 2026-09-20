@@ -18,9 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The local working merge receives published main `4dd16688` (PR #53) over
-theory `8ff2e1d6`, preserving both histories. Combined-source qualification is
-pending; prior passes qualify their recorded sources, not this merge.
+Local merge `f17bfcf7` receives published main `4dd16688` (PR #53) over
+theory `8ff2e1d6`, preserving both histories. On that frozen combined source,
+302 affected Python controls pass with one optional PDF skip; all 18 DSH
+composition controls and full G0/G1 pass, the latter in **323.00 s**.
+All six preceding complete-data results reach actual lattice readers without
+new computation; 78 original files /259,028 bytes remain unchanged.
+The [combined receiving](docs/reports/theory-pr40-receiving-2026-09-15.md#pr-53-shared-baseline-receiving--2026-09-20)
+retains exact scope, failures and costs. No new model-driven E2E is claimed.
 The incoming numerical correlation, entropy, source-quality and requirement
 semantics retain their [original receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md).
 The

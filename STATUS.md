@@ -807,7 +807,12 @@ found one ring (eight invertibles, degree-5 generator dimension, no A1 or
 odd-metaplectic match, other comparisons not implemented) that has more
 invertibles than its universal grading has elements and so cannot carry a
 non-degenerate braiding. No candidate and no new TQFT in twenty-two
-sessions; the census program is the durable result.
+sessions; the census program is the durable result. Session 23, which was
+to resume the eight chunks from their exact boundaries with the session-22
+method embedded verbatim, failed before registering a method (a 300 s model
+stream idle timeout during one long `propose_method` call); session 24
+relaunched the same brief with a compact-registration rule and is in
+progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

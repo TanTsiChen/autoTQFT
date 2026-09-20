@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-two accounted `method-development` sessions
-launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-four `method-development` sessions (twenty-three
+accounted, session 24 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -942,6 +942,22 @@ every rank with two rings found, both with a transparent invertible. The
 program half is the durable result: a census brief returns exhaustive
 statements chunk by chunk, records holes with exact resume boundaries, and
 refuses an unsound prune its own audit contradicts.
+
+Session 23 was launched on the same checkout with session 22's method source,
+statement and resume boundaries embedded verbatim (the method is unqualified,
+so `list_methods` cannot expose it), to classify the two rings against the
+full family list and the extension and equivariantization structures their
+order-8 invertible groups suggest, and then to resume the eight chunks from
+their exact boundaries with the enumeration continuing past a found ring,
+two slots per rank. It failed before registering a method: after 2,589 s and
+8,607 session events, almost all of them argument deltas of one
+`propose_method` call carrying the revised source, the model stream idled
+for 300 s and the launcher recorded `pi-ai stream idle timeout`, turn end
+kind `error`, zero methods, zero experiments. Nothing scientific was lost,
+since nothing had been registered; the session is accounted as an
+infrastructure failure. Session 24 relaunched the same brief with one added
+rule, to register a compact source (under 24 KB) in small revisions rather
+than one long call. Its outcome is not yet recorded.
 
 ## Nonclaims
 

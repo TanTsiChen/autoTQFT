@@ -416,7 +416,6 @@ prototype/lean/PartialCanonical.lean,claim-scoped
 prototype/lean/check_certs.sh,claim-scoped
 prototype/matrix_fusion_scheme_artifact.py,claim-scoped
 prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
-prototype/matrix_pentagon_rhs_prefix_cache_test.py,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped
 prototype/negative_test.py,claim-scoped

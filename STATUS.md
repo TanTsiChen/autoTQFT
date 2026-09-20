@@ -60,7 +60,12 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **494 executable files /225,954 lines**.
+The current census is **493 executable files /225,876 lines**.
+Matrix pentagons now discharge checked strict-unit identities analytically
+while retaining their complete equation traversal/count. Independent free-F
+polynomial controls and actual multiplicity-two unit-input controls pass;
+frozen full-object before/after qualification remains pending. The obsolete
+source-text prefix-cache test retires in this unit: net one file /78 lines.
 The Rep(A4)-ring structural declaration mirror and exclusive progress wrapper
 are removed: two files /509 lines. Its original certificate, independent native
 mathematics and all eleven complete one-fault inputs are preserved. Frozen

@@ -7714,3 +7714,36 @@ quotient. Self-review: whole P1-R remains far above its physical ceilings;
 removing wrappers alone cannot close it. Larger shared-policy retirement
 needs the existing human rule-evolution decision, while unique matrix C7,
 refinement and three-source independent mathematics remain retained.
+
+## Strict-unit matrix pentagons: finite work unit — 2026-09-20
+
+While shared gate-framework retirement awaits its required human decision,
+the next owned mathematical unit follows the actual matrix verifier. With
+strict-unit F entries already checked, a unit in a, b, c or d collapses each
+pentagon path to F[b,c,d;e], F[a,c,d;e], F[a,b,d;e] or F[a,b,c;e], respectively.
+The Kronecker constraints identify all remaining multiplicity indices. No
+other pentagon, unitarity or associator-invertibility assumption is needed.
+The implementation still visits and counts every original supported predicate;
+only arithmetic on these identities is discharged analytically. Nonunit
+equations, coefficient embeddings, rigidity and full input checks are unchanged.
+
+The independent Python polynomial compiler now exposes its existing single
+full residual directly. All **595** A4 unit predicates vanish identically with
+arbitrary nonunit F variables, covering all **15** nonempty unit-position masks
+and a relabel/reorder with relocated unit. Its full original polynomial/action
+artifact still agrees byte-for-byte; the affected suite passes in **9.44 s**,
+RSS **212,418,560 bytes**. Native focused controls prove all **1,846 /1,846**
+predicates, with exactly 595 analytic identities, and reject contradictory
+off-diagonal unit entries in all three associator unit positions.
+
+An unused old cache test checks source fragments which no longer occur in the
+current contraction; it is retired, not rewritten as another textual lock.
+Current arithmetic/cache fallback tests and full independent mathematics remain.
+Net source reduction is **one file /78 lines**, leaving **493 /225,876**.
+Full frozen qualification is pending at this boundary. The baseline at
+`4d9a8d50` checks eight complete matrix presentations twice, including both A4
+parents, ordinary/coherent S4, normalized D(S3), Semion and Vec. All return
+PROVED with complete phase denominators in **22.62 s**, RSS **2,111,291,392
+bytes**, zero swaps; six original files /259,604 bytes remain unchanged.
+Evidence is at `WORK/theory-matrix-unit-identities.9mVvZZ`. The same clean
+source slot is reused, and no completed category is reconstructed or reminted.

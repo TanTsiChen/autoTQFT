@@ -1480,6 +1480,13 @@ replayer, with both exact parents, theorem premises and exactly-once accounting.
 Python supplies the one-fault consumer test and exposes native progress; it no
 longer duplicates the declaration predicate or pins a stdout hash. The original
 proposal artifact and schema remain; this is not a general matrix-GL quotient.
+The native matrix verifier first checks N, all supplied unit entries, complete
+F support and rigidity. Its unit-containing pentagon paths then collapse to the
+same F coefficient by Kronecker identities, including multiplicity indices.
+These predicates remain in the full traversal/count and are reported as
+`strict_unit_identities`; nonunit equations still receive exact contraction.
+The independent Python polynomial compiler checks this reduction with free
+nonunit F coordinates, not only on previously successful categories.
 
 Approximate physical numerical work belongs to the numerical-methods owner
 and uses the separate binary64/complex128 policy. Exact algebra remains exact.

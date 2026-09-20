@@ -933,6 +933,7 @@ function _verify_matrix_equations(
     pentagon_progress = start_progress(
         progress, "MATRIX_PENTAGON",
         () -> _matrix_pentagon_equation_count(labels, Nv))
+    strict_unit_identities = 0
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is
     # support evaluation, not equation pruning: every external predicate below
@@ -954,6 +955,13 @@ function _verify_matrix_equations(
         end
     end
     for a in labels, b in labels, c in labels, d in labels, e in labels
+        # The already checked strict-unit Kronecker entries collapse either
+        # pentagon path to the same F entry, for arbitrary nonunit F values:
+        # a=1 -> F[b,c,d;e], b=1 -> F[a,c,d;e],
+        # c=1 -> F[a,b,d;e], d=1 -> F[a,b,c;e].
+        # Multiplicity indices are identified by those Kronecker deltas;
+        # no other pentagon equation or invertibility premise is used.
+        strict_unit = a == unit || b == unit || c == unit || d == unit
         for f in positive_outputs[(a, b)]
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
@@ -972,6 +980,16 @@ function _verify_matrix_equations(
                             for n1 in 1:Nv(c, d, l),
                                 r1 in 1:Nv(b, l, k),
                                 r2 in 1:Nv(a, k, e)
+                                coordinate = (
+                                    a, b, c, d, e, f, g, k, l,
+                                    m1, m2, m3, n1, r1, r2)
+                                if strict_unit
+                                    strict_unit_identities += 1
+                                    advance_progress!(pentagon_progress, coordinate;
+                                        orientation="strict-unit-identity",
+                                        strict_unit_identities=strict_unit_identities)
+                                    continue
+                                end
                                 lhs = Z
                                 rhs = Z
                                 for n2 in 1:Nv(f, l, e)
@@ -1004,9 +1022,6 @@ function _verify_matrix_equations(
                                         iszero(prefix) || (rhs += product(prefix, third))
                                     end
                                 end
-                                coordinate = (
-                                    a, b, c, d, e, f, g, k, l,
-                                    m1, m2, m3, n1, r1, r2)
                                 holds = iszero(lhs - rhs)
                                 if !holds
                                     pentagon_progress === nothing ||
@@ -1019,7 +1034,8 @@ function _verify_matrix_equations(
                                 end
                                 pentagon_progress === nothing ||
                                     advance_progress!(
-                                        pentagon_progress, coordinate)
+                                        pentagon_progress, coordinate;
+                                        strict_unit_identities=strict_unit_identities)
                             end
                         end
                     end
@@ -1027,7 +1043,8 @@ function _verify_matrix_equations(
             end
         end
     end
-    finish_progress!(pentagon_progress)
+    finish_progress!(pentagon_progress;
+        strict_unit_identities=strict_unit_identities)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 

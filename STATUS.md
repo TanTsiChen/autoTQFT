@@ -764,8 +764,11 @@ metaplectic ring of SO(30)_2 -- rank m + 7 = 22, Z/4 invertibles, fourteen
 twos, four sqrt(15), D^2 = 4N = 120 -- a classified family the machine-local
 screen had omitted because it encoded only the odd metaplectic shape. The
 three-prime escape from the solvability criterion is necessary for novelty and
-not sufficient. One candidate is under standalone verification (95,786,272
-pentagon predicates) as a control at rank 22, not as a novelty claim; its
+not sufficient. One candidate was verified standalone (95,786,272
+pentagon predicates and 1,892,704 hexagon coordinates) as a control at rank 22,
+not as a novelty claim; the receipt is PROVED after about 15.2 hours of exact
+work over a degree-64 cyclotomic field, the largest scalar verification the
+project has run and a measured bound on the current verifier's reach; its
 pentagon phase ran at 69,861 predicates per second over Q(zeta_240), ten
 times the degree-8 rate, so cyclotomic degree does not govern verifier cost.
 Session 17 generated and excluded 426 standard members across nine families

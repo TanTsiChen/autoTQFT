@@ -37,22 +37,30 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `7955128e` has **512 executable files /230,649 lines**:
-180 live-core /72,206, 331 claim-scoped /158,326 and one historical /117.
-The external candidate-to-verdict review retires the old low-precision
-producer and unreachable floating-only T-match branch. Unresolved source
-names now remain in comparison results instead of being silently omitted.
-Current high-precision numeric-to-exact reconstruction and exact classification
-kernels remain.
-The complete selected rank-one-through-three consumer preserves **219,896
-comparison bytes** over seven rings and 50 source occurrences; all **236
-original files /241,058 bytes** remain unchanged. Whole-process costs are
-**9.09 /8.94 s**, not evidence of a speedup. The net cut is **156 executable
-lines /zero files**; it does not close P1-R or establish new category identities,
-exact decimal-source equality or external coverage beyond the selected window.
-Frozen **G0/G1 passes in 329.12 s**, peak RSS **2,752,413,696 bytes**, zero
-swaps. The worker/watcher and 111-MiB expanded source are closed; **724 KiB**
-of comparisons, drivers, metrics and passing/failing logs remains. See the
+Current source `b8e5e14d` has **512 executable files /230,277 lines**:
+181 live-core /73,349, 330 claim-scoped /156,811 and one historical /117.
+`identity.presentation_pair` owns scalar/matrix C7 execution without a generic
+execution receipt or per-call source copies. Complete parent proofs, native
+mathematics, pair/result/replay and selected-partition semantics remain.
+All **383,519 scientific comparison bytes** agree before/after, without
+normalization, across six pair executions, ten standalone calls and the full
+selected result; both real object-to-C7 chains pass. Six produced evidence
+sets shrink from **9,061,541 to 413,316 bytes**, excluding separately required
+parent proof archives. Complete comparison costs are **272.63 /272.33 s**;
+no algorithmic speedup is claimed. The net cut is **372 executable lines
+/zero files**; owner movement/classification is not contraction. Frozen
+**G0/G1 passes in 315.07 s**, peak RSS **2,757,148,672 bytes**, zero swaps.
+The worker/watcher, 112-MiB expanded source and empty staging directories are
+closed; 856 KiB of original comparisons, drivers and passing/failing logs
+remains, with source recoverable in Git. See the
+[C7 execution review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-c7-pair-evidence-without-per-call-source-copies--2026-09-19).
+
+The preceding external candidate review at `7955128e` keeps every unresolved
+source occurrence while retiring the old low-precision producer. Its full
+rank-one-through-three export/classify/compare preserves 219,896 bytes over
+seven rings and 50 occurrences, with all 236 original files unchanged.
+G0/G1 and source/storage closeout pass; this is neither exact decimal-source
+identity nor broader external coverage. See the
 [external consumer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-external-candidate-to-verdict-consumer--2026-09-19).
 
 The preceding whole-ring-result/compact KB-grade protocol retirement remains

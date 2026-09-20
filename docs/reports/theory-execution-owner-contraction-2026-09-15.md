@@ -6809,3 +6809,92 @@ paths. **724 KiB** remains for complete comparisons, drivers, metrics and both
 passing/failing logs. Focused structural checks, privacy self-tests and file
 review pass; all 267 checked local document file targets exist. The overall
 goal remains active; neither this unit nor its gate closes whole P1-A/P1-R.
+
+## Original C7 pair evidence without per-call source copies — 2026-09-19
+
+The complete verification-execution review finds two different boundaries.
+The closed-object and persistent-batch readers actually consume their recorded
+implementation/component closures; those are not deleted. The scalar/matrix
+C7 consumer needs its exact pair, native result, runtime and complete positive
+parent evidence. Its extra generic verification receipt and per-call copies of
+Python/Julia source are not mathematical premises of the selected reader.
+
+Candidate `c2553b69`, with test-decoding correction `b8e5e14d`, moves that
+whole current consumer into `autotqft.identity.presentation_pair`. It returns
+ordinary original pair/kernel/runtime references and exact bytes, including
+the two selected subjects and their positive receipts. Matrix certificate
+replay still resolves both complete original parent proofs before checking
+the exact witness or exhaustive exclusion. Its retained pair/result/replay
+format, complete selected-partition semantics and original readers are
+unchanged. No category or evidence database is rewritten. Historical generic
+C7 execution envelopes remain recoverable at qualified `7d122cf1`, without
+another compatibility wrapper or schema.
+
+Native drivers now use the caller's immutable qualified source, with only data
+staged per call. Actual source/environment retention remains the run owner's
+responsibility; a Git hash is provenance, not mathematical assurance. This
+does not delete the source closures that current parent readers need, waive
+independent qualification or equate process separation with independence.
+All native source and fixtures are unchanged; 34 retained Python function/class
+bodies are AST-identical. Scalar character-lattice and matrix full-gauge
+mathematics remain separate. Runtime/contract failures stay nonterminal; no
+failed input or missing witness becomes a distinctness proof.
+
+The fixed workload compares complete pair documents, kernels, exact subject
+bytes, selected-partition results and standalone outcomes. It includes six
+pair executions: scalar Z3 equality, matrix A4 equality, both default and
+relative-field exhaustive A4 unit-ideal exclusions, selected A4 equality and
+selected rank exclusion. Ten standalone calls cover six full dispositions,
+runtime failures and real internal progress. The selected chain has three
+complete parents, two classes and two pair proofs, with all 30 original
+semantic negatives. Another 12 execution-data refusals per selected pair
+check damaged/missing references, conflicting parent bytes and nonterminal or
+differently bound kernels before native replay. A separate real two-parent Z3
+object-to-C7 chain verifies complete parent reuse.
+
+Baseline `7d122cf1` completes that scientific workload. The first candidate
+test stops after 10.67 s because its test reader passed bytes to the text-only
+JSON decoder; the scalar native result itself returned. The correction uses
+the existing canonical-byte decoder in the five affected test reads, without
+changing production or native mathematics. The failed log/timing are retained.
+The complete after comparison passes at `b8e5e14d`: **383,519 bytes agree
+exactly, without normalization**, across all six pair executions, ten standalone
+calls and the full selected result. Both real two-parent object-to-C7 chains
+pass. The six execution outputs contain **9,061,541 /413,316 bytes**, with
+35/39 artifacts per pair reduced to seven. This excludes the separately
+required full original parent archives; it is not a whole-DB storage claim.
+
+Whole comparison processes take **272.63 /272.33 s**, peak RSS
+**2,111,275,008 /2,043,756,544 bytes**, zero swaps. The separate real-parent
+chains take **35.28 /28.79 s**, peak RSS **1,517,371,392 /1,580,564,480 bytes**,
+zero swaps. These single paired observations do not establish a speedup; the
+new selected run also executes 24 additional malformed-execution controls.
+This is an operating-protocol and repeated-storage reduction, not a change to
+mathematical complexity or a Python replacement for native algebra.
+
+The test-inclusive net reduction is **372 executable lines /zero files**,
+leaving **512 /230,277** (181 live /73,349; 330 claim-scoped /156,811; one
+historical /117). Moving the owner or changing its lifecycle classification
+is not counted as contraction. **G0/G1 passes in 315.07 s**, peak RSS
+**2,757,148,672 bytes**, zero swaps, from frozen `b8e5e14d`.
+Structural checks, original-kernel byte-decoding controls, 20 privacy self-tests
+and current file review pass; all 369 checked local document targets exist.
+Work reuses one persistent source slot and the qualified environment at
+`WORK/theory-pair-execution.RPotq4DZ`, with independent outputs and one passive
+observer. Both computation and observer are closed. After terminal, clean-tree,
+open-file and dependency checks, the 112-MiB expanded source and four empty
+staging directories are removed. The actual three revisions remain reachable
+in Git; original DBs and the reused environment are unchanged, and no receiver
+depends on the removed paths. Retained complete comparison, drivers, metrics
+and passing/failing logs occupy 856 KiB.
+
+Self-review: all original C7 mathematical/negative/read obligations survive;
+no whole P1-A/P1-R closure follows from this modest cut. Actual receiving-owner
+head `04c828ea` still explicitly lists all five theory deliveries as pending.
+The next complete verification-contract review distinguishes currently used
+primary/dependent, family/empty and quotient claims from synthetic-only
+independent/composite/state receipt protocols and the retired generic pair
+protocol. Inspect their static, dynamic, original-artifact and gate obligations
+before retirement; retain the actual independent C6/C7 mathematics and all
+used parent/profile/failure semantics. Do not create another envelope service
+or rerun a closed model/R4 question.

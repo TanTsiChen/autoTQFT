@@ -142,19 +142,27 @@ The active sequence is:
    bounded question closed. This is a modest cut, not material whole-P1-R
    closure or a larger external-DB validation result.
 
-   **Next review the complete verification-execution/evidence responsibility**,
-   paired with required P1-A receiving. Trace the current complete-object,
-   persistent-batch and scalar/matrix pair consumers through source snapshots,
-   implementation records, kernel results, receipts and original-result reads.
-   Determine which operating records are necessary to each scientific claim
-   and which superseded or duplicated protocols can leave main as a whole.
-   Preserve complete equations, exact parent binding, typed nonresults,
-   independent mathematics and required original evidence. Do not reopen the
-   already qualified parent-scope/coordinate changes or declare stored-source
-   bytes obsolete without checking actual consumers and source recoverability.
-   A source move, a generic snapshot service or another small helper is not the
-   intended delivery. Keep justified native kernels; qualify any whole-consumer
-   Python cutover against complete output and measured cost before removal.
+   The complete verification-execution review retains source closures consumed
+   by complete-object/persistent-batch readers. It removes the C7-specific
+   generic execution receipt and per-call source-copy protocol, with original
+   pair/kernel/runtime evidence and complete parents in
+   `identity.presentation_pair`. The full before/after scientific comparison
+   passes at `b8e5e14d`; its ordinary gate and temporary-material lifecycle are
+   closed. This is a modest operating-protocol cut, not a
+   mathematical speedup or whole-P1-R completion.
+
+   **Next review the whole scoped-verification contract against actual
+   consumers**, alongside required P1-A receiving. Primary/dependent object,
+   family/empty and quotient claims have current consumers. Independent,
+   composite-assurance/state receipt factories and the old generic pair scope
+   currently appear only in synthetic contract tests. Check dynamic and
+   original-artifact obligations before retiring those unused protocols and
+   exclusive tests. Preserve actual independent C6/C7 mathematics, complete
+   parent/profile/failure semantics and required original-result readers;
+   protocol metadata is not scientific independence. Do not replace these
+   cuts with a generic envelope/snapshot service, source moves or another
+   helper-only optimization. Keep justified native kernels; qualify any
+   whole-consumer Python cutover against complete outputs and measured costs.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language

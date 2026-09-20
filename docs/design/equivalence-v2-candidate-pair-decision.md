@@ -266,13 +266,16 @@ argument for each verdict, is
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
-- `prototype/solver_verifier_equivalence_executor.py` — selects the two checked
+- `prototype/autotqft/identity/presentation_pair.py` — selects the two checked
   positive-receipt dependencies, freezes the exact
-  presentation pair, invokes the receipt-bound Julia process, and emits a
-  C0-binding-then-C7 verification receipt. Its implementation record states
-  that the standalone full-verification oracle is retained and that no
-  independent matrix assurance is claimed. Fresh-process execution and
-  content binding are not implementation-independent assurance.
+  presentation pair and invokes the receipt-bound Julia process. Execution
+  returns the original pair, kernel and runtime references with their bytes
+  and the two subjects/parent receipts, not a generic C0/C7 receipt or per-call
+  source copies. The caller retains actual Git source/environment and runs
+  known-long work from an immutable qualified checkout. The standalone
+  full-verification oracle remains. Old generic execution receipts use qualified
+  `7d122cf1`; complete original data is not rewritten. Fresh-process execution
+  and content binding are not implementation-independent assurance.
 - `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
   `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
   one serialized terminal result against exact candidate, reference, and
@@ -303,8 +306,8 @@ argument for each verdict, is
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
-  `prototype/solver_verifier_equivalence_executor_test.py` — focused
-  differential and outer-receipt controls. The Julia test poisons both
+  `prototype/autotqft/identity/presentation_pair_test.py` — focused
+  differential, original-evidence and selected-partition controls. The Julia test poisons both
   endpoint validity entry points after running the standalone oracle, then
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
@@ -316,17 +319,17 @@ argument for each verdict, is
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
   (candidate, reference, profile, output). The retained
   `prototype/jl/candidate_equivalence_driver.jl` keeps its scalar/N-only
-  mathematics. The existing `solver_verifier_equivalence_executor.py` owns its
-  current process protocol and proved-parent receipt path; matrix execution
-  shares only its public environment selector. The obsolete standalone Python
+  mathematics. `autotqft.identity.presentation_pair` owns its current process
+  protocol and proved-parent path; matrix execution shares the pair and evidence
+  assembly, not its scalar mathematics. The obsolete standalone Python
   record producer/reader and schema are retired, with old records readable at
   producing source `259c5da6`, not rewritten under current source. The native
   scalar boundary still fails closed on matrix pairs
   (`MATRIX_EQUIVALENCE_UNRELEASED`); actual scalar/native pair controls check
   this outcome, not the presence of a string in the implementation.
   Its full scalar/N-only and internal-progress controls run through
-  `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
-  scope is not added to every ordinary gate. Canonical pair/receipt and matrix
+  `python -m autotqft.identity.presentation_pair_test --standalone`; this explicit
+  scope is not added to every ordinary gate. Canonical pair and matrix
   controls remain with their existing owners.
 - `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
   controls, already included by `development_push_scientific_kernel.jl`.

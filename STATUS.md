@@ -64,8 +64,14 @@ The current census is **493 executable files /225,420 lines**.
 The incremental exact-basis scheduler is removed in favor of the existing
 complete standard-basis path; M1-localized preparation, bounded unit-ideal
 probing, all certificate mathematics and native progress remain. Ten complete
-ideals pass four routes and both input orders. The net cut is 456 lines;
-frozen public-chain before/after and ordinary-gate qualification are pending.
+ideals pass four routes and both input orders. The net cut is 456 lines.
+Frozen `a5209f3f` preserves all eight complete public N/F outputs, C8 and
+quotient conclusions in 108.86 s. Positive completeness passes in 46.29 s
+and G0/G1 in 298.68 s, all with zero swaps. The two baseline report/harvest
+errors remain documented; neither required new algebra. Compute and observer
+are closed and four disposable test-case directories are removed; complete
+coordinate comparisons and original scientific archives remain. This is one
+solver responsibility cut, not an unrestricted speedup or whole P1-R.
 Matrix pentagons now discharge checked strict-unit identities analytically
 while retaining their complete equation traversal/count. Independent free-F
 polynomial controls and actual multiplicity-two unit-input controls pass.

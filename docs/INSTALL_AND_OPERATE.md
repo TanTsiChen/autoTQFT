@@ -2727,6 +2727,18 @@ The read-only progress renderer is:
 Use its exact options recorded by the owning task. One watcher observes one
 worker; it does not launch, supervise, resume, stop, or validate that worker.
 
+The generic exact C4 solver uses `AUTOTQFT_C4_EXACT_GB=std` by default.
+Its other current choices are `slimgb`, `localized_m1_std` and
+`subset_unit_then_std_v1`. The localized choice performs the checked M1/unit
+reductions before a full standard-basis call; the subset choice is a bounded
+unit-ideal proposal followed by the complete fallback on a miss. Neither
+changes the requested equation domain, certificate replay or validity rule.
+Incremental batch strategy names are retired, not aliases. Historical runs
+use their recorded producing revision; do not restart one merely to replace
+its strategy name. The full standard-basis path retains native Singular
+protocol output when observation is enabled; it has no reliable global-work
+percentage for an unfinished basis computation.
+
 ### Minimal resume boundary
 
 Resume may reuse only a whole independently closed unit when all relevant

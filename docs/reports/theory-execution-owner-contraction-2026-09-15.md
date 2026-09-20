@@ -7806,6 +7806,26 @@ that locator reopens all eight original complete proposals with subprocesses
 forbidden. No computation is repeated to repair either harness mistake.
 Neither failure is hidden or called a whole-run pass.
 
-Evidence is at `WORK/theory-exact-basis-cut.OAMbAt`. Candidate frozen full-path
-comparison and ordinary-gate qualification remain pending. This is one solver
-responsibility cut, not whole-P1-R closure or a universal performance result.
+Frozen `a5209f3f` completes the same public path in **108.86 s**, RSS
+**2,283,323,392 bytes**. All eight entire coordinate documents and both C8/
+quotient conclusions agree exactly; per-family times are 56.606 /52.043 s.
+The shared original 205,492-byte input archive is unchanged. Positive
+completeness, including its adverse controls, passes in **46.29 s**, RSS
+**3,245,948,928 bytes**. Ordinary G0/G1 passes in **298.68 s**, RSS
+**2,737,127,424 bytes**. All stages have zero swaps. These are complete finite
+workloads, not evidence of arbitrary-input performance superiority.
+
+Evidence is at `WORK/theory-exact-basis-cut.OAMbAt`: full coordinate comparisons,
+logs, drivers and both failure explanations remain. The four disposable
+before/after public-test case directories are removed after worker/receiver
+dependency checks; original shared scientific archives and DBs are untouched.
+The comparisons and recoverable sources retain the finite scientific result;
+ordinary test staging has no continuing consumer. Compute and its observer are
+closed. The sole clean source/environment remains available for reuse.
+
+Self-review: one whole experimental scheduling responsibility is removed,
+with actual scientific consumers and independent proof checks preserved. This
+is not whole P1-R or a universal speedup. Return to a complete remaining
+external assertion consumer, beginning with primary AnyonWiki intake/profile
+ownership; do not merge away independent interpretation or start another
+round of scheduler micro-tuning. The shared gate-rule decision remains pending.

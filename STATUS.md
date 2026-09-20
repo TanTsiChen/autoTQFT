@@ -75,8 +75,19 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **485 executable files /223,047 lines**.
-The current matrix-comparison unit adds 297 executable lines and no files;
+The current census is **484 executable files /221,080 lines**.
+The proposal-v1 DRUP execution chain is retired: its producers, envelope,
+Python/Julia naive and watched checkers, native driver and exclusive controls
+are replaced by the already-qualified current LRAT evidence path. This removes
+1 executable file and 1,967 executable lines without changing the shared
+SAT encoding or either complete finite proposition. All 230 controlled
+presentations/750 minimizers agree with their original records; six original
+LRAT bundles reopen through both independent implementations. Strengthened
+semantic negative controls pass. Combined G0/G1 passes in 790.96 s, with
+2,728,509,440 B peak RSS and zero swaps. This closes the obsolete proof-chain
+unit, not whole-repository P1-R. See the [canonical proof retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#obsolete-drup-proof-chain-retirement--2026-09-20).
+
+The matrix-comparison unit at `20a1e5a5` adds 297 executable lines and no files;
 it advances P1-A but is not physical P1-R contraction. The method worker now
 selects complete N/F or N/F/R explicitly through one `compare_matrix` entry.
 A supplied full exact label/basis witness is checked without map enumeration

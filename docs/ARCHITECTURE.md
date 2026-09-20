@@ -34,8 +34,12 @@ profile-guessing category-comparison entrypoint. Its complete ring mappings
 use the current identity owner, with legacy map ordering retained.
 
 Claim-scoped canonical-SAT evidence uses one shared-bit relabeling encoding,
-with separate Python and Julia CNF reconstruction and proof replay. Its old
-expanded encoding is retired; DRUP/LRAT evidence formats remain unchanged.
+with separate Python and Julia CNF reconstruction and LRAT proof replay.
+The obsolete expanded encoding and proposal-v1 DRUP execution chain are
+retired. Current LRAT retains both complete finite claims and the independent
+reference-checker qualification; no proof or identity semantics change. Old
+DRUP artifacts remain immutable and can be read at `20a1e5a5`, not silently
+converted into LRAT or supported by a compatibility wrapper on current main.
 The normalized proposal adapter checks the complete primary/automorphism
 layout, then uses the same exact context builder as `ScalarIdentity`, without
 repeating canonical search. Its computed based-ring identity is not category

@@ -302,7 +302,6 @@ prototype/jl/atlas_r_primary_artifact_driver.jl,live-core
 prototype/jl/based_ring_canonical_integration_test.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_test.jl,claim-scoped
-prototype/jl/based_ring_canonical_sat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_test.jl,claim-scoped
 prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped

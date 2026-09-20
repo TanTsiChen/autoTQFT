@@ -154,10 +154,14 @@ They do not count as distinct categories or prove the method's domain. Authorize
 later sessions verify every new output completely; later counterexamples or
 contract failures revoke availability while prior valid proofs remain intact.
 Local public/lattice consumption is qualified, not formal full-chain acceptance.
-The worker can now select two complete matrix N/F candidates for a budgeted
-fusion C7 comparison with certificate replay. It retains pair outcomes and
-costs separately from permanent identity or novelty, and does not implicitly
-forget braiding from N/F/R. The existing finite partition owner remains
+The worker can select two complete matrix candidates for a budgeted C7
+comparison with certificate replay and an explicit N/F or N/F/R profile. A
+supplied full exact label/basis witness checks all required F/R equations
+without enumerating maps or solving for a gauge. A failed witness stays
+unresolved; no fallback search or distinctness assertion follows. Negative
+search conclusions keep their exhaustive requirements. The worker retains
+pair outcomes and costs separately from permanent identity or novelty, and
+does not implicitly forget braiding from N/F/R. The existing finite partition owner remains
 available for a declared selected domain; no global classification follows.
 Native source revision, failed execution, complete matrix proof and fresh
 reuse pass focused controls. Broader matrix identity, formal receiving and

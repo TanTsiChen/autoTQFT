@@ -9130,3 +9130,61 @@ is still needed from its actual owner. The next allocation must address an
 entire superseded responsibility rather than continue pair-wrapper polishing;
 all retained prerelease obligations and the whole-repository physical goal
 remain open.
+
+## Obsolete DRUP proof chain retirement — 2026-09-20
+
+Baseline `20a1e5a5`. This retires the obsolete proposal-v1 DRUP responsibility,
+not SAT canonicalization, independent mathematics or the pending shared gate
+framework. The current scientific output remains the exact canonical N tensor,
+one checked primary pullback and the complete minimizer/automorphism set.
+Minimality and minimizer completeness remain separate finite UNSAT claims.
+The already-qualified proposal-v2 LRAT owner, independent Julia CNF/LRAT
+reconstruction and Lrat-Trim reference check supply their current evidence.
+The identity rule, full relabeling denominator, source/payload conventions,
+resource-nonverdict rule and separate product/admission boundary are unchanged.
+
+The whole cut removes the v1 certificate producer/validator, four Python/Julia
+naive/watched DRUP implementations, their observer, native v1 replay driver,
+v1 schema and exclusive protocol controls. All 12 retained Python SAT
+mathematical definitions and the native CNF/payload mathematics are unchanged.
+The 115-ring, reordered-label, primary-choice and complete Aut(N) tests remain.
+False nonminimal and incomplete-minimizer challenges now also exercise the
+current LRAT producer and both independent consumers; a nonempty missing-map
+case rebuilds its CNF binding, and an invalid ordered antecedent chain rebinds
+its physical proof metadata. Failure cannot be attributed merely to a stale
+digest. No complete category validity or new identity claim is made here.
+
+| Check | Result |
+| --- | --- |
+| Baseline complete consumers | PASS, 47.88 s, peak RSS 863,518,720 B; actual native tools, no unavailable-integration skip |
+| Complete scientific differential | 230 presentations and 750 minimizing maps equal the retained original full outputs; every released ring file unchanged |
+| Historical DRUP evidence before retirement | 12 original bundles /60 files reopen with the solver poisoned; bytes unchanged; current historical reader remains recoverable at `20a1e5a5` |
+| Current LRAT before/after | Six original small bundles retained; both exact implementations reopen them unchanged after the cut; complete native/reference positive and strengthened adverse controls pass |
+| After focused qualification | PASS, 86.42 s, peak RSS 882,098,176 B, zero swaps; extra cross-language mutations and original reads make this a different workload, not a speedup ratio |
+| Combined G0/G1 | PASS, 790.96 s, peak RSS 2,728,509,440 B, zero swaps; includes all 18 method-development tests and the independent scientific kernel |
+
+The first combined-gate attempt stopped after 9.80 s on the obsolete DRUP
+bibliography binding. Removing that now-unused reference resolved the failure;
+only G0/G1 was repeated. The already-complete scientific differential was not
+rerun for an index correction. Qualified executable source agrees with main.
+
+Evidence is under `WORK/theory-canonical-proof.N7GWkw`; pinned native tools
+are reused from `WORK/theory-sat-encoding-bGb439UH`, with no install or fresh
+checkout. Baseline and after qualification share the previously idle frozen
+source in `WORK/theory-presented-matrix.bUN6fXpc/source`; actual source patches
+are retained. Its sequential compute and passive observer are now closed.
+The small original LRAT proofs remain; ordinary test staging self-cleans.
+Old DRUP evidence and all completed DBs are untouched. No level-30 rerun,
+model call, remote operation or another owner's source change was needed.
+
+Self-review: **484 executable files /221,080 lines**, a real **1-file /1,967-line
+cut**, still far from the whole-repository ceiling. The first reviewed
+quarantine candidate was retained because proposing a new tool/interface is
+distinct from executing a category construction method under ADR 0057; do not
+delete it by conflating those roles. Frozen-method/current-driver coupling is
+a separate unresolved reuse concern, not permission to remove evidence binding.
+Actual receiving of newer matrix/generated-method capabilities is also still
+open: read-only inspection of receiving `69018f8d` confirms its PR #54 cutoff
+predates them. Continue whole-owner contraction and necessary P1-A consumer
+work; neither this retirement nor another exposed model/size pilot closes the
+joint goal or any broader prerelease obligation.

@@ -192,11 +192,16 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 185 files /103,047 lines: preserving unique
+The current physical gap is still 184 files /101,080 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
-neither P1-A nor P1-R.
+neither P1-A nor P1-R. The obsolete proposal-v1 DRUP chain is removed while
+the shared finite SAT encoding, full minimizer accounting and independent
+LRAT evidence remain. Its complete focused consumers and combined G0/G1
+qualification pass; this responsibility is closed. Do not turn its
+1-file /1,967-line cut into a larger canonicalization experiment or infer
+whole-repository closure.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

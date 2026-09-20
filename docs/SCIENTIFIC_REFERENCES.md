@@ -548,14 +548,6 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
 
-### `Wetzler_Heule_Hunt_DRAT_trim@doi_10.1007_978-3-319-09284-3_31`
-
-- **Source:** Nathan Wetzler, Marijn J. H. Heule, and Warren A. Hunt, Jr., [*DRAT-trim: Efficient Checking and Trimming Using Expressive Clausal Proofs*](https://doi.org/10.1007/978-3-319-09284-3_31), in *Theory and Applications of Satisfiability Testing -- SAT 2014*, LNCS 8561, 422--429.
-- **Pin:** published SAT 2014 version, DOI 10.1007/978-3-319-09284-3_31.
-- **Locator:** Sections 2--3, especially Definition 1's AT/RUP condition and the zero-terminated lemma/deletion grammar ending in the empty clause.
-- **Repository role:** supplies the standard clausal RUP/DRUP proof semantics used to certify that the exact based-ring canonicalization challenge and complete-minimizer challenge are unsatisfiable.
-- **Applicability:** autoTQFT accepts only RUP additions and independently reconstructs the complete CNF from the fusion tensor and claimed candidate; it does not use RAT as a fallback. Solver output alone has no authority. Ignoring deletion instructions in the local replay remains sound here because every retained clause is an original clause or an already accepted RUP consequence; this local argument and the mathematical CNF binding are checked independently rather than inherited from the tool paper.
-
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 
 - **Source:** Luís Cruz-Filipe, Marijn J. H. Heule, Warren A. Hunt, Jr., Matt Kaufmann, and Peter Schneider-Kamp, [*Efficient Certified RAT Verification*](https://arxiv.org/abs/1612.02353), CADE-26, LNCS 10395 (2017), 220--236.

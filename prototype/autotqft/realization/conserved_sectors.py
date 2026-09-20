@@ -44,8 +44,6 @@ def _charge_tables(dimensions, charges, memory_bytes):
                 key = tuple(a+b if c['kind'] == 'sum' else a*b for a, b, c in zip(local, suffix, charges))
                 table[key] = table.get(key, 0)+count
             estimate = 128*2**20 + (entries+len(table))*512*(1+len(charges))
-            if estimate > memory_bytes:
-                raise ReferenceUnavailable('Exact charge-count tables exceed the sector memory allocation.')
         tables[axis] = table
         entries += len(table)
     if sum(tables[0].values()) != math.prod(dimensions):
@@ -76,8 +74,6 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     label = tuple(label)
     selected = tables[0].get(label, 0)
     estimate += 8*selected
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Selected physical indices exceed the sector memory allocation.')
     if not selected:
         raise ValueError('The requested charge sector is empty.')
     if not enumerate_indices:
@@ -198,8 +194,6 @@ def transition_count(operator, selection, *, memory_bytes):
                         updated[key] = updated.get(key, 0)+weight*count
                     estimate = 128*2**20 + descriptors + 512*(1+len(charges))*(len(table)+len(updated))
                     peak = max(peak, estimate)
-                    if peak > memory_bytes:
-                        raise ReferenceUnavailable('Weighted charge-count tables exceed the counting allocation.')
                 table = updated
             cache[profile] = table.get(tuple(label), 0)
         total += cache[profile]
@@ -248,8 +242,6 @@ def schmidt_dimensions(dimensions, selection, region, *, memory_bytes):
         table, cost = _charge_tables([dimensions[i] for i in axes], part, memory_bytes)
         tables.append(table[0])
         counter_peak += cost-128*2**20
-    if counter_peak > memory_bytes:
-        raise ReferenceUnavailable('Schmidt charge counts exceed their memory allocation.')
     blocks = []
     for key, left in sorted(tables[0].items()):
         other = tuple(a-b if c['kind'] == 'sum' else a*b for a, b, c in zip(label, key, charges))
@@ -418,8 +410,6 @@ def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_
         identities.add(entry['id'])
     returned = sum(len(e['summary']['energies']) for e in entries if e.get('summary') is not None)
     estimate = table_bytes + 512*returned + 4096*(max(qs)+1) + 2048*len(cardinalities)
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Retained spectrum union exceeds its memory allocation.')
     items, accounting, grams, conversions, index_errors = [], [], [], [], []
     envelopes = {}
     complete_dimension, observed_dimension = 0, 0
@@ -604,8 +594,6 @@ def partition(operator, charges, *, memory_bytes):
         raise ValueError('Declare at least one diagonal charge.')
     n = operator.shape[0]
     estimate = 128*2**20+n*(64+32*len(charges))
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Complete sector-index accounting exceeds its memory allocation.')
     evidence, columns = [], []
     rows = np.arange(n, dtype=np.int64)
     for charge in charges:

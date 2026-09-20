@@ -187,9 +187,8 @@ assert reopen(root/'validations/0001')['result_id']
     await reviewNumericalJobs(async method => {
       methods.push(method)
       return method === 'ledger' ? { numerical_study: { analysis: null, jobs: { p0001: { collection } } } }
-        : { jobs: { p0001: job, p0002: { ...job, last_observation: { state: 'PREPARED' } } } }
+        : { jobs: { p0001: job } }
     }, async message => {
-      expect(message).not.toContain('p0002')
       reminders++
       if (reminders === 1) {
         expect(message).toContain('startup')
@@ -222,6 +221,29 @@ assert reopen(root/'validations/0001')['result_id']
       ? { numerical_study: { analysis: null, jobs: { p0001: { collection: null } } } } : { jobs: { p0001: job } },
     async () => { turns++; return false }, async () => { throw new Error('No waiting after provider failure') }, () => now)
     expect(turns).toBe(1)
+  })
+
+  it('retries a waiting frozen job without a model call or a new plan', async () => {
+    let collection: object | null = null
+    const calls: Array<[string, unknown]> = []
+    const waiting = { computation_collected: false,
+      last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+      review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } }
+    await reviewNumericalJobs(async (method, params) => {
+      calls.push([method, params])
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { p0001: { collection } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { p0001: waiting } }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ plan: 'p0001' })
+      return { ...waiting, last_observation: { state: 'SUCCEEDED' },
+        review: { next_review_at: null, interval_seconds: 300, kind: null } }
+    }, async message => {
+      expect(calls.some(([method]) => method === 'numerical-study.submit')).toBe(true)
+      expect(message).toContain('SUCCEEDED')
+      collection = {}
+      return true
+    }, async () => { throw new Error('The completed control needs no polling') })
+    expect(calls.filter(([method]) => method === 'numerical-study.submit')).toHaveLength(1)
   })
 
   it('selects a persistent experiment after agent startup and continues research after reconnecting', async () => {

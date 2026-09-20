@@ -2343,8 +2343,8 @@
       "id": "numerical_execution_resource_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Numerical preflight and persistent jobs use explicit allocations; cost estimates, observations and review reminders supply no scientific verdict or automatic stopping rule.",
-      "current_scope": "Individual plans retain requested sizes and unavailable outcomes. Connected planning consumes the declared job memory allocation and submission checks the selected grant against the estimate. The small C tool separately reserves explicit allocations and rechecks admission: temporary pressure preserves the same prepared request for explicit later submission. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Estimated cost overruns and overdue reviews do not stop admitted stages. C exposes logs and records numerical-agent reviews without a cross-job queue or inference service. Resource readiness establishes neither finite-size coverage, ground-state multiplicity nor target agreement.",
+      "summary": "Numerical requirements are estimates, while the existing C boundary separately uses configured capacity and current host availability for concurrent heavy execution. Neither supplies a scientific verdict or an automatic runtime stopping rule.",
+      "current_scope": "Plans retain their requested scientific scope independently of memory priors. Whole-calculation requirements use the peak of simultaneous resident data and workspace across selected stages, not the sum of sequential peaks. C reserves requirements against actual capacity. Temporary pressure preserves the same prepared request for harness retry; an over-capacity estimate stays prepared for review. Pre-dispatch estimate corrections retain the original request and revision history. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Runtime estimate overruns and overdue reviews do not stop admitted stages. Lightweight postprocessing has no separate quota or admission step. C exposes logs and numerical-agent reviews without adding a cross-job queue or inference service.",
       "locations": [
         "prototype/autotqft/realization/numerical_jobs.py",
         "prototype/autotqft/realization/numerical_execution.py",
@@ -2370,21 +2370,30 @@
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
           "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_execution.py",
+          "token": "memory_requirements_need_review"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_execution.py",
+          "token": "memory_capacity_bytes"
         }
       ],
       "controls": [],
-      "miss_semantics": "Deferred admission, preflight unavailability, RESOURCE_REFUSED and historical MEMORY_LIMIT, TIMEOUT or DEPENDENCY_UNAVAILABLE outcomes grant no numerical or scientific conclusion. An unresolved submission retains its reservation and is not automatically replaced. A merely prepared request has no reservation and does not start on inspection.",
+      "miss_semantics": "Temporary capacity contention and requirements needing review retain the same PREPARED task without a numerical or scientific conclusion. Historical RESOURCE_REFUSED, MEMORY_LIMIT, TIMEOUT and DEPENDENCY_UNAVAILABLE outcomes remain nonresults. An unresolved dispatched submission retains its reservation and is not automatically replaced; a merely prepared request has no reservation and does not start on inspection.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
+      "autonomous_db_action": "Preserve original attempts and nonresults. Correct requirement estimates before dispatch or retry the same task when capacity becomes available. A changed physical input, method or solver scope needs a separate plan. Never admit or reject a TQFT because resources are temporarily unavailable.",
       "required_tests": [
-        "shared admission preserves CPU and memory reservations",
+        "shared admission preserves CPU and memory reservations independently of numerical priors",
+        "default thread and capacity selection works when numerical priors are omitted or tiny",
         "resource exhaustion retains operational outcomes without fabricated numerical analysis",
         "failed observations do not release capacity or launch replacement jobs",
-        "temporary pressure permits explicit later submission of identical prepared bytes without a queue",
+        "temporary pressure permits retry of identical prepared bytes through the existing harness",
+        "pre-dispatch estimate revision preserves request identity and records the original estimate",
         "private-memory credit excludes shared RSS, stale identity and unavailable telemetry",
         "estimate overruns and overdue reviews preserve deterministic computation",
-        "size preflight preserves every original request and refusal without matrix allocation",
-        "solver suballocations fit the study ceiling and actual execution grant"
+        "selected sequential stage peaks are combined by maximum rather than addition"
       ]
     },
     {
@@ -2392,7 +2401,7 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Explicit construction/model check-feedback and additional numerical-round allocations bound agent execution without grading candidate evidence.",
-      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Optional construction rounds follow explicit agent research continuations or requested principle checks before model selection; no request is inferred from an unchecked principle. Continuations retain the same task, agent intent and full history without requiring a model or principle. Explicit research stops preserve pending checks. Model selection keeps its existing candidate route. Round zero requires a whole frozen study/comparison/response. Independent-context model checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
+      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Optional construction rounds follow explicit agent research continuations or requested principle checks before model selection; no request is inferred from an unchecked principle. Continuations retain the same task, agent intent and full history without requiring a model or principle. Explicit research stops preserve pending checks. Model selection keeps its existing candidate route. Round zero requires a whole frozen study/comparison/response. Independent-context model checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation. The optional connection capacity is distinct from the numerical policy memory prior.",
       "locations": [
         "prototype/autotqft/realization/research_loop.py"
       ],
@@ -2412,6 +2421,10 @@
         {
           "path": "prototype/autotqft/realization/research_loop.py",
           "token": "--threads"
+        },
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--memory-capacity-bytes"
         }
       ],
       "controls": [],
@@ -2578,8 +2591,8 @@
       "id": "low_energy_execution_and_reopening_budgets",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
-      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning upper estimates. The default standard block LOBPCG call reserves one standard block GD recovery with the original requested count and precision; the robust choice calls GD directly. Failed frames stay rejected; individually qualified candidate subspaces may stop within a declared observation floor while other prefixes remain unresolved. Exact Pauli interval counts enumerate their entire reference-character denominator or return unavailable; no sampled count is accepted. The matrix-free archive reader checks workspace before loading states. Estimates are not reservations or portable peak certificates; C measures actual resource use without walltime or RSS kill thresholds.",
+      "summary": "Low-energy calculations retain explicit spectral and iteration scopes; memory priors describe requirements and do not refuse solving, adaptive growth or returned-frame reopening.",
+      "current_scope": "Sparse assembly and matrix-free full-state work report representation-specific requirements. The default standard block LOBPCG call includes one standard block GD recovery with the original requested count and precision; the robust choice calls GD directly. Failed frames stay rejected; individually qualified candidate subspaces may stop within a declared observation floor while other prefixes remain unresolved. Exact Pauli interval counts enumerate their entire reference-character denominator or return unavailable; no sampled count is accepted. Archive reopening retains state precision, scope and evidence checks without a per-load memory quota. Estimates are not reservations or portable peak certificates; C separately arranges heavy execution and measures actual use without walltime or RSS kill thresholds.",
       "locations": [
         "prototype/autotqft/realization/low_energy.py",
         "prototype/autotqft/realization/low_energy_run.py",
@@ -2594,7 +2607,7 @@
         },
         {
           "path": "prototype/autotqft/realization/low_energy.py",
-          "token": "window_growth_memory_unavailable"
+          "token": "initial_estimate_bytes"
         },
         {
           "path": "prototype/autotqft/realization/low_energy.py",
@@ -2602,7 +2615,7 @@
         },
         {
           "path": "prototype/autotqft/realization/matrix_free.py",
-          "token": "Matrix-free action workspace exceeds its planning allocation."
+          "token": "def _compile_estimate("
         },
         {
           "path": "prototype/autotqft/realization/low_energy.py",
@@ -2614,13 +2627,13 @@
         }
       ],
       "controls": [],
-      "miss_semantics": "Resource refusal, eigensolver nonconvergence and unavailable reopening remain explicit nonresults; a previously checked frame may be retained without promoting its coverage. Increasing a budget does not establish omitted lowest indices or multiplicities.",
+      "miss_semantics": "Actual execution failure, eigensolver nonconvergence and unavailable reopening remain explicit nonresults; a previously checked frame may be retained without promoting its coverage. Changing a memory estimate neither blocks a selected calculation nor establishes omitted lowest indices or multiplicities.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Allocate a supported full-state calculation and preserve actual costs, failures and spectral evidence scope. Never replace the physical Hilbert space with a hidden truncated basis or treat an execution terminal as numerical acceptance.",
+      "autonomous_db_action": "Select a supported full-state calculation and preserve actual costs, failures and spectral evidence scope. Never replace the physical Hilbert space with a hidden truncated basis or treat an execution terminal as numerical acceptance.",
       "required_tests": [
-        "insufficient solve allocation is refused before global state allocation",
-        "growth refusal preserves the previous checked frame and the refused count",
-        "reopening memory refusal precedes loading state arrays",
+        "tiny memory priors preserve complete compilation and the requested solve",
+        "changed growth estimates preserve adaptive counts and checked spectral evidence",
+        "reopening with tiny priors preserves the original states and evidence checks",
         "nonconvergence and nonfinite output remain retained failures",
         "empirical block stability does not establish lowest-index coverage",
         "failed small blocks expand without admitting failed states",
@@ -2664,10 +2677,10 @@
     },
     {
       "id": "numerical_observable_memory_allocation",
-      "semantic_class": "operational_stop",
+      "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "A separately requested retained-state measurement preflights its selected support, prefix and archive workspace against a declared memory allocation.",
-      "current_scope": "Each measure request retains its complete selected operators, supports and prefix counts. An unaffordable estimate produces an explicit nonresult without pruning the requested measurement, discarding source states or blocking another observation. The proxy requires calibration; a significant underestimate is an estimator/configuration defect to investigate, not an expected numerical property.",
+      "summary": "Retained-state measurements declare operators, supports and prefixes; their memory estimates describe requirements without an independent quota or admission step.",
+      "current_scope": "Each measure request retains its complete selected operators, supports and prefix counts. Optional memory priors do not refuse measurement or ordinary correlation postprocessing. Stage requirements include concurrently loaded source data, workspace and selected outputs. Whole-calculation requirements take the maximum of the selected stage and known solve requirements, preserving unknown historical costs. Released solver workspace does not accumulate as resident memory. Material estimation errors inform later execution choices without changing physical evidence.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
         "prototype/autotqft/realization/observables.py"
@@ -2675,18 +2688,18 @@
       "source_tokens": [
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
-          "token": "observation_memory_estimate_exceeds_allocation"
+          "token": "def calculation_estimate("
         }
       ],
       "controls": [],
-      "miss_semantics": "An uncomputed measurement is a typed nonresult and retains its original source spectrum and uncertainty; it is neither a zero measurement nor evidence against the candidate.",
+      "miss_semantics": "Unsupported measurements, failed precision checks and actual execution failures retain their source spectrum and uncertainty as typed nonresults. A memory prior is not a refusal, a zero measurement or evidence against the candidate.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Use a separately justified numerical allocation or capable consumer for deferred observables. Preserve each nonresult and the prior spectra; no resource stop changes category validity, the microscopic model or a physical claim.",
+      "autonomous_db_action": "Preserve source-state identity and quality, complete requested output scope and nonresults. Use whole-calculation requirements for heavy execution choices; do not add a separate quota to lightweight analysis or make temporary resource scarcity a phase verdict.",
       "required_tests": [
-        "insufficient allocation defers a complete diagnostic rather than a selected subset",
-        "spectra remain available when observable computation is deferred",
-        "local and entanglement allocations are checked separately",
-        "uncomputed observables remain typed nonresults"
+        "tiny or omitted measurement and analysis priors preserve computed observables",
+        "known sequential solve and measurement requirements combine by maximum",
+        "historical and mixed-source estimates preserve unknown costs without invented certainty",
+        "unsupported contractions and failed state-quality checks remain typed nonresults"
       ]
     },
     {

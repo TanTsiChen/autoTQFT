@@ -53,7 +53,7 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     """Propose a resource-bounded policy for a fresh task, without submission.
 
     Explicit caller limits and numeric compute-host observations supply the
-    budget. Keep the original requested sizes and all preflight refusals.
+    execution capacity. Keep the original requested sizes and all preflight refusals.
     Time is an optional cost estimate; no uncalibrated runtime forecast is inferred.
     Report unavailable allocations without silently reducing threads or memory.
     """
@@ -96,21 +96,25 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
         return {**report, "status": "resources_unavailable", "policy": None}
     admission = ("ready" if allocation["threads"] <= resources["available"]["threads"] and
                  memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
-    if max(policy.get("memory_bytes", 0), policy.get("low_energy", {}).get("memory_bytes", 0)) > memory:
-        raise ValueError("The numerical solver allocation exceeds the granted job memory.")
     policy.setdefault("memory_bytes", memory)
     validate_policy(policy)
     return {**report, "status": "planned", "admission": admission, "policy": policy}
 
 
-def prepare(task, pool, output, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
-    """Connect a research task to C without choosing or preparing an experiment."""
+def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
+    """Connect to C using explicit capacity or the pool's configured capacity.
+
+    This trusted connection value is independent of numerical memory priors.
+    It neither selects a scientific experiment nor reserves a job's memory.
+    """
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
     inputs = task_inputs(task)
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
     executor = LocalExecution(pool)
+    if memory_bytes is None:
+        memory_bytes = executor.config['memory_bytes']
     report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
                          review_after_seconds=review_after_seconds)
     if report['policy'] is None:
@@ -161,14 +165,14 @@ def submit_plan(session, key, allocation):
     if session.executor is None or key not in session.plans:
         raise ValueError("A connected execution pool and a frozen numerical plan are required.")
     if key in session.jobs:
-        if allocation:
-            raise ValueError("A prepared job's allocation is immutable.")
-        return session.jobs[key].submit()
+        if set(allocation)-{'memory_bytes'}:
+            raise ValueError("Only a memory estimate can be revised before dispatch; scientific and thread settings stay frozen.")
+        return session.jobs[key].submit(memory_bytes=allocation.get('memory_bytes'))
     if key in session.runs:
         raise ValueError("The selected plan has already run.")
-    if len(set(session.runs) | set(session.jobs)) >= session.policy["max_runs"]:
-        raise ValueError("The declared experiment count is exhausted.")
     document, request = session.plans[key]
+    if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
+        raise ValueError("The declared experiment count is exhausted.")
     experiment = {"document": document, "request": request}
     path = session.executor["path"]
     # The local index contains only accepted request identities. It neither
@@ -181,12 +185,13 @@ def submit_plan(session, key, allocation):
             if job.experiment != experiment:
                 raise ValueError("Another session bound this plan identifier to a different experiment.")
         else:
-            grant = {**config["allocation"], **allocation}
-            if (grant["memory_bytes"] > config["allocation"]["memory_bytes"] or
-                    request.get("solver_options", {}).get("memory_bytes", 0) > grant["memory_bytes"] or
-                    (request["availability"] == "ready" and
-                     request.get("execution_resource_estimate", request.get("resource_estimate", {})).get("estimated_peak_bytes", 0) > grant["memory_bytes"])):
-                raise ValueError("The experiment and job must fit the declared research memory allocation.")
+            estimate = request.get('execution_resource_estimate', request.get('resource_estimate', {}))
+            grant = {**config["allocation"],
+                     'memory_bytes': estimate.get('estimated_peak_bytes', config['allocation']['memory_bytes']),
+                     **allocation}
+            if (grant['threads'] is not None and config['allocation']['threads'] is not None
+                    and grant['threads'] > config['allocation']['threads']):
+                raise ValueError('The job thread allocation exceeds the explicit study ceiling.')
             pool = LocalExecution(config["pool"])
             inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}
             inputs["experiment.json"] = encoded(experiment)
@@ -202,7 +207,8 @@ def submit_plan(session, key, allocation):
                 identity = {"job": job_id, "request": prepared["request"]}
             else:
                 identity = pool.prepare(source_root=checkout, source_paths=numerical_sources(checkout),
-                    inputs=inputs, stages=deepcopy(PLAN_STAGES), request_id=job_id, **grant)
+                    inputs=inputs, stages=deepcopy(PLAN_STAGES), request_id=job_id,
+                    memory_capacity_bytes=config['allocation']['memory_bytes'], **grant)
                 identity = {k: identity[k] for k in ("job", "request")}
             config["jobs"][key] = identity
             temporary = path.with_suffix(path.suffix + ".pending")
@@ -242,9 +248,6 @@ class StudyJob:
             expected[name] = state
         if prepared["request"] != config["request"] or prepared["inputs"] != expected:
             raise ValueError("The numerical job differs from this physical task or frozen experiment.")
-        required = self.experiment["request"].get("solver_options", {}).get("memory_bytes", 0)
-        if required > prepared["specification"]["memory_bytes"]:
-            raise ValueError("The numerical solver allocation exceeds the granted job memory.")
         self.job = prepared["job"]
         # C writes canonical JSON. Collection verifies these bytes against the
         # original request binding before retaining them outside the catalogue.
@@ -262,7 +265,8 @@ class StudyJob:
                   "allocated_threads", "sampled_stage_cpu_seconds", "sampled_stage_cpu_cores",
                   "sampled_stage_peak_cpu_cores", "sampled_stage_process_threads", "sampled_cpu_seconds",
                   "cpu_observation_status", "incomplete_cpu_samples", "memory_observation_status",
-                  "incomplete_memory_samples", "budget_exceeded", "observation_write_failures"}
+                  "incomplete_memory_samples", "estimate_exceeded", "budget_exceeded", "observation_write_failures",
+                  "memory_estimate_bytes", "memory_estimate_revisions"}
         controls = [{"control": c["control"], "action": c["request"]["action"]
                      if c["request"]["action"] in {"stop", "cancel", "review"} else "unsupported",
                      "observed_at": c["request"]["observed_at"], "result": c["result"],
@@ -288,14 +292,15 @@ class StudyJob:
                 continue
         return {"job": self.job, "request": deepcopy(self.ledger["request"]),
                 "last_observation": {k: v for k, v in view["last_observation"].items() if k in fields},
-                **{k: view[k] for k in ("observation", "backend", "allocation", "budget_policy", "review", "startup", "logs",
+                **{k: view[k] for k in ("observation", "backend", "allocation", "estimate_policy", "review", "startup", "logs",
+                                      "memory_capacity_bytes", "initial_memory_estimate_bytes",
                                       "capabilities", "reservation_held")},
                 "controls": controls, "progress": progress, "solver_progress": solver_progress,
                 "computation_collected": self.collected,
                 "scope": "Operational observation, not convergence, numerical quality or a phase verdict."}
 
-    def submit(self):
-        self.pool.submit(self.job)
+    def submit(self, *, memory_bytes=None):
+        self.pool.submit(self.job, memory_bytes=memory_bytes)
         return self.inspect()
 
     def progress(self, *, stage=0, offset=0):

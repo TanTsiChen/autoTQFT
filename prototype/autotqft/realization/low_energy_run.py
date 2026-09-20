@@ -379,8 +379,6 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
         unpacked = sum(entry.file_size for entry in archive.infolist())
     # Load only the returned frame. No H action or residual workspace is live
     # here; the explicit revalidator accounts for those additional buffers.
-    if type(memory_bytes) is not int or unpacked * 2 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-        raise ReferenceUnavailable("Returned-frame reopening exceeds its memory allocation.")
     model = interpret(physical)
     sector = summary['basis'].get('sector')
     with np.load(directory / "states.npz", allow_pickle=False) as archive:
@@ -421,8 +419,6 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
 
     result, checked = load_frame(directory, expected_manifest_sha256=expected_manifest_sha256,
                                  memory_bytes=memory_bytes)
-    if 8*(result.energies.nbytes + result.states.nbytes) + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-        raise low.dense_reference.ReferenceUnavailable("Returned-pair revalidation exceeds its workspace allocation.")
     result.matrix = matrix_free.compile_hamiltonian(result.model.document, memory_bytes=memory_bytes, observer=observer)
     if result.sector is not None:
         from autotqft.realization import conserved_sectors
@@ -467,9 +463,6 @@ def main():
         if allocation is not None:
             if not allocation.isascii() or not allocation.isdecimal() or int(allocation) <= 0:
                 raise ValueError('Invalid execution memory allocation.')
-            budget = options.get('memory_bytes')
-            if type(budget) is not int or not 0 < budget <= int(allocation):
-                raise ValueError('An explicit solver memory budget must fit the execution allocation.')
         result = low.solve_iterative(document, observer=observer, **options)
         binding = save(result, arguments.output)
         with arguments.output.with_suffix(".binding.json").open("xb") as stream:

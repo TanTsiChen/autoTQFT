@@ -95,8 +95,6 @@ def _trace(operator, selection, order):
             for key, count in table.items():
                 new = tuple(a+b if c['kind'] == 'sum' else a*b for a, b, c in zip(key, values, charges))
                 following[new] = following.get(new, 0)+sign*count
-        if 128*2**20+512*(1+len(charges))*(len(table)+len(following)) > operator.memory_bytes:
-            raise ReferenceUnavailable('Translation character count exceeds its allocation.')
         table = following
     return table.get(label, 0)
 
@@ -194,8 +192,6 @@ def representative_transition_bound(operator, selection, counted):
                             new = tuple(a+b if c['kind'] == 'sum' else a*b
                                         for a, b, c in zip(previous, contribution, charges))
                             following[new] = following.get(new, 0)+weight*number
-                    if 128*2**20+1024*(1+len(charges))*(len(table)+len(following)+len(cache)*len(descriptor)) > operator.memory_bytes:
-                        raise ReferenceUnavailable('Weighted translation character counts exceed their allocation.')
                     table = following
                 cache[descriptor] = table.get(target, 0)
             total += coefficient*cache[descriptor]
@@ -393,8 +389,6 @@ class TranslationOperator(conserved_sectors.SectorOperator):
 def prepare(operator, selection, *, memory_bytes):
     counted = count(operator, selection)
     plan = storage_estimate(operator, selection, counted=counted)
-    if plan['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('Momentum assembly upper estimate exceeds its allocation.')
     try:
         basis = OrbitBasis(operator, selection, counted, memory_bytes=memory_bytes)
         matrix, cost = _matrix(operator, basis, plan, memory_bytes)

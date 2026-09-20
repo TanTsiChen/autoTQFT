@@ -230,10 +230,12 @@ The [three development sessions](../FULLCHAIN_PARALLEL_WORK.md#objective-and-all
 are distinct from the scientific runtime below. Developers may know the target.
 Full-chain development frames research questions, organizes F studies and
 receives results; concrete sizes, method selection, solve scheduling and initial
-analysis belong to isolated numerical roles using only allowed physical inputs, numerical
-policy/resources and blind history. Numerical methods maintains general C/D
-capabilities; full-chain development integrates shared-consumer changes.
-Only frozen blind results enter subsequent target-aware comparison and feedback.
+analysis belong to isolated numerical roles using allowed physical inputs,
+numerical policy/resources and eligible history. Selected hypotheses may be
+supplied explicitly, preserving their current and historical exposure as
+specified below. Numerical methods maintains general C/D capabilities;
+full-chain development integrates shared-consumer changes. Frozen results with
+their declared exposure enter subsequent target-aware comparison and feedback.
 
 The scientific runtime uses multiple agents with separate contexts and
 role-specific tools. Deterministic code validates handoffs, schedules eligible

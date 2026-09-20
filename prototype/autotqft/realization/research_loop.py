@@ -963,6 +963,8 @@ def main():
     parser.add_argument("--max-rounds", type=int, required=True, help="Additional rounds, not a physical convergence criterion.")
     parser.add_argument("--output", required=True)
     parser.add_argument("--pool", required=True, help="Existing numerical execution pool; every round gets a fresh task-bound connection.")
+    parser.add_argument("--memory-capacity-bytes", type=int,
+                        help="Optional execution-capacity restriction; defaults to pool capacity, independently of numerical memory priors.")
     parser.add_argument("--threads", type=int, help="Per-call numerical allocation; defaults to the existing numerical thread resolver.")
     parser.add_argument("--review-after-seconds", type=float, required=True)
     parser.add_argument("--successor-revision")
@@ -982,14 +984,14 @@ def main():
     elif not args.proposal_run or not args.revision or (not args.check and (not args.initial or not args.max_check_rounds)):
         parser.error("Supply an explicit candidate and checks, or enable initial independent check routing.")
     policy = json.loads(Path(args.policy).read_bytes())
-    if type(policy.get("memory_bytes")) is not int or policy["memory_bytes"] <= 0:
-        parser.error("The numerical policy must declare a positive memory_bytes allocation for persistent execution.")
+    if args.memory_capacity_bytes is not None and args.memory_capacity_bytes <= 0:
+        parser.error("An explicit memory capacity must be positive.")
 
     ready = preflight()
     if ready["status"] != "ready":
         print(json_text(ready))
         return 1
-    launch = make_launcher(pool=args.pool, threads=args.threads, memory_bytes=policy["memory_bytes"],
+    launch = make_launcher(pool=args.pool, threads=args.threads, memory_bytes=args.memory_capacity_bytes,
                            review_after_seconds=args.review_after_seconds, max_research_rounds=args.max_research_rounds)
 
     sources = {key: getattr(args, key) for key in (

@@ -50,8 +50,6 @@ def tee(result, count, *, regions, construction, state_error=None, memory_bytes=
         if indices is None:
             columns = obs.subsystem_columns(result.model, states, region)
             return [obs.schmidt_data(columns[:, :, i], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
-        if memory_bytes is None:
-            raise ValueError('Compressed entropy measurements need an explicit memory allocation.')
         blocks, _ = obs.compressed_subsystem_blocks(result.model, states, indices, region, memory_bytes=memory_bytes)
         return [obs.schmidt_block_data([b[:, :, i] for b in blocks], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
     return entropy_subtraction(result.model, parities, entropy, regions=regions,
@@ -139,8 +137,6 @@ class PurityFunctional:
         if indices is not None:
             blocks, storage = obs.compressed_subsystem_blocks(result.model, states, indices, region, memory_bytes=memory_bytes)
             estimate = storage['estimated_peak_bytes'] + 16*(3*count*count*sum(min(b.shape[:2])**2 for b in blocks)+4*count**4)
-        if estimate > memory_bytes:
-            raise ReferenceUnavailable('MES contraction upper estimate exceeds its memory allocation.')
         started = time.monotonic()
         total = count*count*(len(blocks) if blocks is not None else 1)
         _observe(observer, 'mes_contraction_start', dimension=states.shape[0], columns=count, total=total)
@@ -208,7 +204,7 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
     """
     search_storage = starts*(2048+256*count) + 256*count*count
     objective = PurityFunctional(result, count, region,
-        memory_bytes=memory_bytes-search_storage, observer=observer)
+        memory_bytes=memory_bytes, observer=observer)
     return mes_search(objective, region=region, starts=starts, seed=seed, memory_bytes=memory_bytes,
                       tolerance=tolerance, max_iterations=max_iterations, observer=observer)
 
@@ -224,8 +220,6 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
             type(max_iterations) is not int or max_iterations < 1 or not 0 < tolerance < 1):
         raise ValueError('Declare positive optimizer work and a numerical tolerance.')
     search_storage = starts*(2048+256*count) + 256*count*count
-    if objective.estimated_peak_bytes+search_storage > memory_bytes:
-        raise ReferenceUnavailable('MES objective and optimizer storage exceed the measurement allocation.')
     rng = np.random.default_rng(seed)
     minima, attempts = [], []
     for number in range(starts):
@@ -314,14 +308,6 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
                      'unresolved_direction_precision'] = combinations_count
     enumerate_bases = not (global_independence and global_independence['all_combinations_unresolved'])
     assembly_estimate = objective.estimated_peak_bytes + search_storage + (combinations_count if enumerate_bases else 0)*(2048+1024*count*count)
-    if assembly_estimate > memory_bytes:
-        return {'status': 'unresolved_basis_assembly_allocation', 'source_count': count,
-            'factor_indices': list(region), 'starts': starts, 'seed': seed, 'attempts': attempts,
-            'minima': [{'coefficients': obs.matrix_record(m['vector']), 'renyi2_nats': m['renyi2_nats'],
-                       'repetitions': m['repetitions'], 'direction_error_estimate': m['direction_error_estimate']}
-                       for m in minima], 'bases': [],
-            'basis_combinations': combinations_count, 'estimated_peak_bytes': assembly_estimate,
-            'scope': 'all attempted minima retained; complete candidate-basis assembly requires a larger allocation'}
     for chosen in combinations(range(len(minima)), count) if enumerate_bases else ():
         basis = np.column_stack([minima[i]['vector'] for i in chosen])
         gram = basis.conj().T @ basis

@@ -155,11 +155,15 @@ class MajoranaReferenceTest(unittest.TestCase):
     def test_budget_cuts_and_bad_coordinates_never_leave_positive_evidence(self):
         terms, n = terms_for_graph('cube', 812)
         plan = mr.reference_plan(terms,n)
-        for allocation in ({'max_sectors':31,'memory_bytes':2**29}, {'max_sectors':32,'memory_bytes':10}):
+        for allocation in ({'max_sectors':31,'memory_bytes':2**29},):
             result = mr.count_plan(plan, requested_count=8, **allocation)
             self.assertEqual(result['status'], 'unavailable')
             self.assertEqual(result['intervals'], [])
             self.assertEqual(result['counted_sectors'], 0)
+        small = mr.count_plan(plan, requested_count=8, max_sectors=32, memory_bytes=1)
+        ordinary = mr.count_plan(plan, requested_count=8, max_sectors=32, memory_bytes=2**29)
+        self.assertEqual(small['intervals'], ordinary['intervals'])
+        self.assertEqual(small['counted_physical_states'], ordinary['counted_physical_states'])
         with patch.object(mr.linalg, 'eigh', return_value=(np.zeros(n),np.zeros((n,n),complex))):
             result = mr.count_plan(plan, requested_count=8, max_sectors=32, memory_bytes=2**29)
         self.assertEqual(result['status'], 'unavailable')

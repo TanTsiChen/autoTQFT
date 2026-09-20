@@ -243,7 +243,7 @@ def count_plan(plan, *, requested_count, max_sectors, memory_bytes, observer=Non
         k = min(requested_count+1, dimension)
         estimate = RUNTIME_ALLOWANCE_BYTES + 2048*n*n + 1024*((1 << ((m+1)//2))+k)
         result['estimated_workspace_bytes'] = estimate
-        if total > max_sectors or total*plan['sector_multiplicity'] != dimension or estimate > memory_bytes:
+        if total > max_sectors or total*plan['sector_multiplicity'] != dimension:
             raise ReferenceUnavailable("The complete gauge/parity denominator exceeds its declared allocation.")
         scale, lower_prefix, upper_prefix = 1 << 40, [], []
         zero_sectors = 0
@@ -298,7 +298,7 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
     """Compile the complete physical input, then try the qualified bond domain."""
     if (type(requested_count) is not int or requested_count < 1 or
             type(max_sectors) is not int or max_sectors < 1 or
-            type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES):
+            type(memory_bytes) is not int or memory_bytes < 1):
         raise ValueError("Invalid complete Majorana count allocation.")
     try:
         model, products = exact_local_products(prepare_numerical_input(document), memory_bytes=memory_bytes,

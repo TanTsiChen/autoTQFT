@@ -7,6 +7,7 @@ ground-space completeness, a modular interpretation or thermodynamic order.
 """
 
 import itertools
+from functools import lru_cache
 import math
 import time
 from types import SimpleNamespace
@@ -114,8 +115,6 @@ def estimate(results, *, orders, superpositions=False):
 
 def _allocation(results, orders, memory_bytes, *, superpositions=False):
     cost = estimate(results, orders=orders, superpositions=superpositions)
-    if cost['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('MPS measurement rank/workspace estimate exceeds its allocation.')
     return cost
 
 
@@ -169,21 +168,51 @@ def _prepare(result, order, *, observer=None, state=None):
                    'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
 
 
-def parity(result, *, tolerance=1e-8):
-    """Physical total parity; native Site objects intentionally add no JW signs."""
-    from tenpy.linalg import np_conserved as npc
+def parity(result, *, tolerance=1e-8, factor_order=None):
+    """Direct sector amplitudes, without subtracting nearly equal expectations.
 
-    word = []
-    for i, (site, name) in enumerate(zip(result.state.sites, result.model.assignment)):
-        p = result.model.spaces[name].parities
-        if -1 in p:
-            word.append((npc.Array.from_ndarray(np.diag(np.asarray(p, np.float64)),
-                [site.leg, site.leg.conj()], labels=['p', 'p*']), i))
-    value = complex(result.state.expectation_value_term(word, autoJW=False)) if word else 1.+0j
-    resolved = min(abs(value-1), abs(value+1)) <= tolerance
+    A QR factor retains the norm of each prefix-parity component while its
+    row count never exceeds the current bond. Only one native site tensor is
+    expanded; no physical ket, density matrix or projected source is formed.
+    Standard double-precision QR avoids squaring the condition number in a
+    density-environment contraction. Workspace is covered by ``estimate``'s
+    dense bond/tensor allowance. ``factor_order`` follows an already rearranged
+    native state; local parity definitions stay bound to physical factors.
+    """
+    _validate([result], tolerance)
+    order = list(range(len(result.model.assignment))) if factor_order is None else list(factor_order)
+    if any(type(i) is not int for i in order) or sorted(order) != list(range(len(result.model.assignment))):
+        raise ValueError('MPS parity requires a complete physical factor permutation.')
+    parities = [result.model.spaces[result.model.assignment[i]].parities for i in order]
+    amplitudes = [1., 0.]
+    if any(-1 in p for p in parities):
+        factors = [np.ones((1, 1), dtype=result.state.dtype),
+                   np.empty((0, 1), dtype=result.state.dtype)]
+        for i, signs in enumerate(parities):
+            tensor = result.state.get_B(i, form='B').transpose(['vL', 'p', 'vR']).to_ndarray()
+            require_double_dtype(tensor.dtype, 'MPS parity tensor')
+            local = np.asarray(signs) == -1
+            next_factors = []
+            for target in (0, 1):
+                blocks = [np.einsum('al,lsr->asr', factor, tensor[:, local == (target ^ previous), :],
+                                   optimize=True).reshape(-1, tensor.shape[-1])
+                          for previous, factor in enumerate(factors)
+                          if factor.shape[0] and np.any(local == (target ^ previous))]
+                next_factors.append(np.linalg.qr(np.concatenate(blocks, axis=0), mode='r')
+                                    if blocks else np.empty((0, tensor.shape[-1]), dtype=tensor.dtype))
+            factors = next_factors
+        amplitudes = [float(linalg.norm(factor.ravel())) for factor in factors]
+    norm = math.hypot(*amplitudes)
+    if not math.isfinite(norm) or norm <= 0:
+        raise FloatingPointError('MPS parity state normalization failed.')
+    even, odd = (amplitude/norm for amplitude in amplitudes)
+    minority = min(even, odd)
+    resolved = minority <= tolerance
     return {'status': 'resolved' if resolved else 'mixed',
-            'value': (1 if value.real >= 0 else -1) if resolved else None,
-            'expectation_real': value.real, 'expectation_imaginary': value.imag}
+            'value': (1 if even >= odd else -1) if resolved else None,
+            'expectation_real': even**2-odd**2, 'expectation_imaginary': 0.,
+            'even_weight': even**2, 'odd_weight': odd**2,
+            'minority_amplitude': minority, 'amplitude_tolerance': tolerance}
 
 
 def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
@@ -192,6 +221,8 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
     cost = _allocation([result], orders, memory_bytes)
     identity = list(range(result.state.L))
     defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
+    physical_parity = parity(result, tolerance=tolerance)
+    applicable = physical_parity['status'] != 'mixed'
     rows = []
     for region, order in zip(regions, orders):
         # An already canonical chain prefix needs only its saved Schmidt
@@ -207,10 +238,16 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
         probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
         data = obs.schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
-        rows.append({'factor_indices': list(region), **data, 'rearrangement': movement,
+        normalization = data.pop('normalization_correction')
+        rows.append({'factor_indices': list(region),
+                     'status': 'computed' if applicable else 'diagnostic_only_parity_mixed',
+                     **(data if applicable else {key: None for key in data}),
+                     **({} if applicable else {'schmidt_diagnostic': data}),
+                     'normalization_correction': normalization, 'rearrangement': movement,
                      'spectrum_scope': 'native Schmidt values; omitted ambient eigenvalues are zero'})
     return {'status': 'computed', 'regions': rows, 'resource_estimate': cost,
-            'parity': parity(result, tolerance=tolerance),
+            'parity': physical_parity,
+            'parity_criterion': 'minority-sector amplitude <= state tolerance; no source projection',
             'scope': 'Physical-region Schmidt spectra in graded chain coordinates; no TEE or phase inference.'}
 
 
@@ -218,7 +255,8 @@ def tee(result, *, regions, construction, memory_bytes, state_error=None, tolera
     supports = topo.subtraction_regions(result.model, regions, construction)
     measured = entanglement(result, regions=[r for r, _ in supports], memory_bytes=memory_bytes,
                             tolerance=tolerance, observer=observer)
-    entropies = {tuple(row['factor_indices']): row['entropy_nats'] for row in measured['regions']}
+    entropies = {tuple(row['factor_indices']): row.get('schmidt_diagnostic', row)['entropy_nats']
+                for row in measured['regions']}
     answer = topo.entropy_subtraction(result.model, [measured['parity']],
         lambda region: [entropies[tuple(region)]], regions=regions, construction=construction, state_error=state_error)
     answer.update(region_measurements=measured['regions'], resource_estimate=measured['resource_estimate'],
@@ -285,7 +323,7 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
     obs.selected_products(model, products)
     q = len(results)
     record_allowance = (len(products)+1)*(2048+2048*q*q)
-    allocation = memory_bytes-record_allowance
+    allocation = memory_bytes
     cost = _allocation(results, [], allocation)
     gram = _gram([r.state for r in results], observer=observer)
     norms = np.diag(gram).real
@@ -299,16 +337,22 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
         weights, reason = linalg.eigvalsh(gram), str(exc)
     rows = []
     peak = cost['estimated_peak_bytes']
+
+    @lru_cache(maxsize=obs.product_cache_capacity(products, q))
+    def matrix_for_word(word):
+        nonlocal peak
+        operands = [{'factor_index': i, 'operator': name} for i, name in word]
+        value, estimate = mps.operator_matrix(results, operands, memory_bytes=allocation,
+                                              observer=observer, norms=norms)
+        peak = max(peak, estimate['estimated_peak_bytes'])
+        return value
+
     for probe in products:
-        words = [probe['operators']]
+        words = [tuple((o['factor_index'], o['operator']) for o in probe['operators'])]
         split = probe.get('connected_split')
         if split is not None:
             words += [words[0][:split], words[0][split:]]
-        values = []
-        for word in words:
-            value, estimate = mps.operator_matrix(results, word, memory_bytes=allocation, observer=observer)
-            peak = max(peak, estimate['estimated_peak_bytes'])
-            values.append(value)
+        values = [matrix_for_word(word) for word in words]
         value = values[0]
         row = {'operators': probe['operators'], 'connected_split': split,
                'candidate_matrix': obs.matrix_record(value),
@@ -368,6 +412,17 @@ class PurityFunctional(topo.PurityFunctional):
         try:
             self.gram = _gram(self.states)
             self.coefficients, self.gram_eigenvalues = _whitening(self.gram, tolerance)
+            # Nearly parallel candidates can amplify a small minority sector
+            # when normalized. A triangle bound avoids unnecessary native sums;
+            # when inconclusive, check the actual orthonormal column, not the
+            # bound alone. The existing superposition estimate covers this work.
+            minority_bounds = np.asarray([p['minority_amplitude'] for p in parities]) @ np.abs(self.coefficients)
+            for column in np.flatnonzero(minority_bounds > tolerance):
+                state = _combination(self.states, self.coefficients[:, column])
+                result = SimpleNamespace(model=model, state=state, diagnostics=results[0].diagnostics)
+                checked = parity(result, tolerance=tolerance, factor_order=order)
+                if checked['status'] == 'mixed' or checked['value'] != parities[0]['value']:
+                    raise ReferenceUnavailable('MPS MES requires resolved common physical total parity after candidate orthonormalization.')
             for i, j in itertools.product(range(q), repeat=2):
                 env = MPSEnvironment(self.states[j], self.states[i])
                 left[j, i] = env.get_LP(self.cut, store=False).transpose(['vR*', 'vR']).to_ndarray()
@@ -545,8 +600,6 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
         raise ValueError('Supply either a physical permutation or an explicit circuit.')
     operations = operations if operations is not None else [{'factor_permutation': order}]
     cost = action_estimate(results, operations)
-    if cost['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('The complete MPS physical circuit exceeds its memory allocation.')
     sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
     prepared = [_physical_action(r, operations, tolerance, observer) for r in results]
     if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):

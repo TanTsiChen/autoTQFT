@@ -372,6 +372,31 @@ verification or identity exceeds the session belongs in a dedicated
 verification run against the retained candidate, with its own budget, not in
 an in-session validate call that can only end as a typed nonresult.
 
+### A declared launch scope never locks retained evidence
+
+The presented-scalar family records the launch-declared rank ceiling in its
+stratum document, and the stratum identifier is bound into every parameter a
+method writes. When the ceiling became launch-declared on 2026-09-19, the
+parameter reader kept rebuilding a recorded parameter with today's ceiling and
+comparing bytes, so every candidate admitted under the default ceiling failed
+to reopen from a launch that declared a larger one. The failure surfaced only
+as `available: false` in `list_methods`: four sessions (14, 16, 17 and 18)
+launched with the wider scope could not reuse the qualified rank-16 method from
+session 12, and one of them reported the refusal as a property of the attached
+evidence. Nothing had changed in the evidence.
+
+This is the current-code lock the router forbids, reached through an
+operational knob rather than a version hash. The reader now resolves a recorded
+stratum identifier to the ceiling it was written under, accepts any ceiling up
+to the cap, and checks the recorded rank against that recorded ceiling; the
+writer still admits only what today's launch declares. No retained bytes
+changed. The rule generalises: an operational scope (a wall clock, an output
+ceiling, a rank ceiling) may be recorded so a reader can see what a run
+admitted, but a reader checks the record against itself, never against the
+scope of the process doing the reading. Exercise a widened scope by reopening
+one result written under the narrower one before the first launch that
+depends on reuse.
+
 ### Choose a search target by what the verifier can reach
 
 A search is bounded by the region its verifier can decide, and that region is

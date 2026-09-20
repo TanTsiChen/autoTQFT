@@ -726,7 +726,11 @@ session, and this campaign licenses no shortcut around it. The rank half of
 that boundary was not a fact: the family's own comment described its rank
 ceiling as an operational scope, the closed-presentation verifier bounds no
 rank, and `AUTOTQFT_PRESENTED_MAX_RANK` now declares it per launch (default 16,
-at most 32).
+at most 32). A recorded parameter is read against the ceiling it recorded, so a
+widened launch scope never makes earlier retained evidence unreadable: the
+first reader rebuilt records with today's ceiling, and four sessions launched
+at 24 could not reuse the qualified rank-16 method until that was fixed on
+2026-09-20 (see [continuity](PROJECT_CONTINUITY.md#a-declared-launch-scope-never-locks-retained-evidence)).
 
 Session 13 produced the campaign's one verifier receipt of note. Told to
 propose rather than verify, it built rank-32 twisted-double categories and took

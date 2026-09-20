@@ -10,10 +10,12 @@ DISPROVED verifier rejection, never a nonresult.
 
 from __future__ import annotations
 
+import copy
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import exact_json as CI
@@ -106,6 +108,28 @@ class PresentedScalarTest(unittest.TestCase):
             PRESENTED.build_parameter(METHOD, ["not", "an", "object"], z2())
         with self.assertRaisesRegex(ValueError, "exceeds"):
             PRESENTED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
+
+    def test_a_recorded_parameter_is_read_against_its_recorded_ceiling(self):
+        """A launch-declared ceiling is an operational scope; it never makes recorded evidence unreadable."""
+        default = PRESENTED.build_parameter(METHOD, {}, cyclic_trivial(PRESENTED.MAX_RANK))
+        with patch.dict(os.environ, {"AUTOTQFT_PRESENTED_MAX_RANK": str(PRESENTED.MAX_RANK_CAP)}):
+            self.assertEqual(PRESENTED.validate_parameter(default), default)
+            wide = PRESENTED.build_parameter(METHOD, {}, cyclic_trivial(PRESENTED.MAX_RANK + 1))
+        self.assertNotEqual(wide["body"]["stratum_id"], default["body"]["stratum_id"])
+        # Back under the default ceiling the wider record still reads, bound to the ceiling it recorded.
+        self.assertEqual(PRESENTED.validate_parameter(wide), wide)
+        self.assertEqual(PRESENTED.recorded_ceiling(wide["body"]["stratum_id"]), PRESENTED.MAX_RANK_CAP)
+        self.assertEqual(PRESENTED.recorded_ceiling(default["body"]["stratum_id"]), PRESENTED.MAX_RANK)
+        self.assertIsNone(PRESENTED.recorded_ceiling("symmetry-presented-scalar-stratum-sha256-" + "0" * 64))
+        # A record cannot claim a ceiling it was not written under, nor a rank above the one it recorded.
+        relabelled = copy.deepcopy(wide)
+        relabelled["body"]["stratum_id"] = default["body"]["stratum_id"]
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            PRESENTED.validate_parameter(relabelled)
+        foreign = copy.deepcopy(default)
+        foreign["body"]["stratum_id"] = "symmetry-presented-scalar-stratum-sha256-" + "0" * 64
+        with self.assertRaisesRegex(ValueError, "changed its exact contract"):
+            PRESENTED.validate_parameter(foreign)
 
     def test_real_vertical_and_mathematical_counterexample(self):
         """The unchanged bridge decides a presented spec: retained identity or DISPROVED."""

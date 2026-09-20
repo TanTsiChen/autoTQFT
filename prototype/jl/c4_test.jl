@@ -1249,12 +1249,13 @@ end
 
 # The pre-toric router recognizes exactly the same one- and two-generator
 # patterns without first materializing the whole reduced system in Singular.
+direct_support(red, units, bound) = Solve.Witness.direct_membership_support(
+    Dict(i => collect(keys(p)) for (i, p) in enumerate(red)),
+    Dict(v => 1 for v in units), bound)
 direct_monomial_system = [
     spterm(3, [(1, 2), (2, 1)])]
-@assert Solve._c4_sparse_direct_possible(
-    direct_monomial_system, [1, 2, 3], Set([1, 2]), 2)
-@assert !Solve._c4_sparse_direct_possible(
-    direct_monomial_system, [1, 2, 3], Set([1, 2]), 1)
+@assert direct_support(direct_monomial_system, [1, 2], 2).s == 2
+@assert direct_support(direct_monomial_system, [1, 2], 1) === nothing
 direct_pair_system = [
     spterm(3, [(1, 1), (3, 1)]),
     spsum(
@@ -1262,12 +1263,10 @@ direct_pair_system = [
         spterm(3, [(3, 1)])),
 ]
 
-@assert Solve._c4_sparse_direct_possible(
-    direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
-@assert !Solve._c4_sparse_direct_possible(
-    direct_pair_system, [1, 2, 3], Set([1, 2]), 0)
-@assert !Solve._c4_sparse_direct_possible(
-    [spterm(3, [(3, 1)])], [1, 2, 3], Set([1, 2]), 16)
+@assert direct_support(direct_pair_system, [1, 2], 1).s == 1
+@assert direct_support(direct_pair_system, [1, 2], 0) === nothing
+@assert direct_support([spterm(3, [(3, 1)])], [1, 2], 16) === nothing
+@assert direct_support([spterm(3, [(1, -1)])], [1, 2], 16) === nothing
 
 det_entries = Matrix{Solve.Presolve.SP}(undef, 2, 2)
 det_entries[1, 1] = spterm(4, [(1, 1)])
@@ -1715,13 +1714,59 @@ pair_probe = Solve.Witness.bounded_membership_candidate(
 @assert pair_probe.method == "direct_localized_pair"
 @assert pair_probe.s == 2
 @assert pair_probe.indices == [1, 2]
-@assert Solve.Witness._direct_localized_pair_membership(
+@assert Solve.Witness._direct_membership(
     Rlocal, [pair_gens[1], ulocal * zlocal^2],
     ulocal * vlocal, 8) === nothing
 @assert Solve.Witness.bounded_membership_candidate(
     Rlocal, pair_gens; bub = ulocal * vlocal, smax = 8,
     degree_bounds = (2,), core_priority = [1],
     search_strategy = "priority_only") === nothing
+
+# Check the closed exponent inequalities against exact polynomial division,
+# including nonsquarefree bubbles and a prescribed power above the minimum.
+for beta in 1:3, tau in 0:3, gamma in 0:3
+    b = -2 * ulocal^beta * vlocal
+    t = 3 * vlocal^tau
+    f = t + zlocal * (ulocal + vlocal*zlocal)
+    g = -5 * ulocal^gamma * zlocal
+    minimum_s = first(s for s in 0:8 if begin
+        divides_t, A = Singular.divides(b^s, t)
+        divides_t && first(Singular.divides(A * (f - t), g))
+    end)
+    for bound in unique([max(0, minimum_s - 1), minimum_s, minimum_s + 1])
+        direct = Solve.Witness._direct_membership(Rlocal, [f, g], b, bound)
+        @assert (direct === nothing) == (bound < minimum_s)
+        if direct !== nothing
+            @assert direct.s == minimum_s
+            @assert sum(c * [f, g][i] for (i, c) in direct.cofactors) == b^minimum_s
+            forced = Solve.Witness._direct_membership(
+                Rlocal, [f, g], b, bound; required_power = bound)
+            @assert forced.s == bound
+            @assert sum(c * [f, g][i] for (i, c) in forced.cofactors) == b^bound
+        end
+    end
+end
+
+# The support selector has no coefficient-field authority. Exact nonrational
+# coefficients still have to divide, serialize and replay in the declared field.
+mktempdir() do staging
+    Kdirect, zeta = Solve.Nemo.cyclotomic_field(5)
+    Sdirect = Singular.CoefficientRing(Kdirect)
+    Rd, (ud, vd, xd) = Singular.polynomial_ring(Sdirect, ["u", "v", "x"])
+    gens = [Sdirect(zeta)*vd^2 + xd*(ud+vd*xd), Sdirect(zeta^2)*ud*xd]
+    bubble = ud*vd
+    file = joinpath(staging, "direct.json")
+    Solve.Witness.emit_empty(file, Rd, gens; bub = bubble, smax = 3,
+        system = "direct_field_control", K = Kdirect, conductor = 5)
+    doc = JSON.parsefile(file)
+    conv, T = Solve.Witness._convT(Kdirect)
+    sparse = [Solve.Witness.sing2sp(g, 3, conv, T) for g in gens]
+    bub = Solve.Witness.sing2sp(bubble, 3, conv, T)
+    @assert doc["s"] == 2
+    @assert Solve.Witness._replay(doc, sparse, Kdirect; expected_bub = bub)["replayed"]
+    doc["cofactors"][1]["1"] = []
+    @assert !Solve.Witness._replay(doc, sparse, Kdirect; expected_bub = bub)["replayed"]
+end
 
 pair_path = tempname()
 Solve.Witness.emit_empty(

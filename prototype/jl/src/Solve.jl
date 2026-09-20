@@ -1487,138 +1487,25 @@ function _c4_exact_standard_basis(
         iterations = 1)
 end
 
-"""Support-indexed sparse recognizer for the exact direct C4 identity patterns.
+"""Use the common direct-membership proposer before constructing a CAS system.
 
-This is a routing hint, not proof evidence.  A hit is reconstructed and checked
-again over Singular before it becomes a candidate, and the durable cofactor
-identity is still independently replayed.  A miss merely proceeds to the exact
-full-determinant route.
-"""
-function _c4_sparse_direct_possible(
-        red, kept::Vector{Int}, units::Set{Int}, smax::Int)
-    smax >= 0 || error("C4 direct exponent bound must be nonnegative")
-    localized = intersect(Set(kept), units)
-    valid_monomial(m) = all(exponent >= 0 for (_, exponent) in m)
-    unit_monomial(m) =
-        valid_monomial(m) && all(v in localized for (v, _) in m)
-
-    # b is the squarefree product of localized coordinates.  A one-term
-    # generator supported on those coordinates divides b^s exactly.
-    for p in red
-        length(p) == 1 || continue
-        monomial = first(keys(p))
-        unit_monomial(monomial) || continue
-        minimum_s = isempty(monomial) ? 0 :
-                    maximum(exponent for (_, exponent) in monomial)
-        minimum_s <= smax && return true
-    end
-    isempty(localized) && return false
-
-    # Index monomial pivots g = u*x, with u supported on localized units.
-    pivots = Dict{Int,Vector{Presolve.SM}}()
-    for p in red
-        length(p) == 1 || continue
-        monomial = first(keys(p))
-        valid_monomial(monomial) || continue
-        outside = [
-            (v, exponent) for (v, exponent) in monomial
-            if exponent > 0 && !(v in localized)]
-        length(outside) == 1 || continue
-        variable, exponent = only(outside)
-        exponent == 1 || continue
-        push!(get!(pivots, variable, Presolve.SM[]), monomial)
-    end
-    isempty(pivots) && return false
-
-    for p in red
-        length(p) >= 2 || continue
-        terms = collect(p)
-        unit_terms = [
-            i for i in eachindex(terms)
-            if unit_monomial(terms[i][1])]
-        length(unit_terms) == 1 || continue
-        unit_term = terms[only(unit_terms)][1]
-        residuals = [
-            terms[i][1] for i in eachindex(terms)
-            if i != only(unit_terms)]
-        common = Set(
-            v for (v, exponent) in first(residuals)
-            if exponent > 0 && !(v in localized))
-        for monomial in Iterators.drop(residuals, 1)
-            intersect!(
-                common,
-                Set(
-                    v for (v, exponent) in monomial
-                    if exponent > 0 && !(v in localized)))
-        end
-        unit_exponent =
-            Dict(v => exponent for (v, exponent) in unit_term)
-        for variable in common
-            haskey(pivots, variable) || continue
-            for pivot in pivots[variable]
-                pivot_exponent =
-                    Dict(v => exponent for (v, exponent) in pivot)
-                minimum_s = maximum(
-                    [0; collect(values(unit_exponent))])
-                divisible = true
-                for monomial in residuals
-                    exponent = Dict(
-                        v => power for (v, power) in monomial)
-                    for (v, power) in pivot_exponent
-                        if v in localized
-                            minimum_s = max(
-                                minimum_s,
-                                get(unit_exponent, v, 0) +
-                                power - get(exponent, v, 0))
-                        elseif get(exponent, v, 0) < power
-                            divisible = false
-                            break
-                        end
-                    end
-                    divisible || break
-                end
-                divisible && minimum_s <= smax && return true
-            end
-        end
-    end
-    false
-end
-
-"""Try only support-recognized exact C4 identities before toric analysis.
-
-The Singular presentation is built only after the sparse recognizer finds a
-possible hit, then retained because the ordinary cofactor emitter consumes it.
-A sparse miss reaches the full-determinant route without a CAS allocation.
+Only a hit allocates the Singular presentation needed by the ordinary exact
+cofactor emitter. The support proposal is not a mathematical verdict; a miss
+reaches the full-determinant route without a CAS allocation.
 """
 function _c4_direct_reduced_candidate(
         red, kept::Vector{Int}, units::Set{Int}, config)
-    _c4_sparse_direct_possible(
-        red, kept, units, config.smax) || return nothing
+    proposal = Witness.direct_membership_support(
+        Dict(i => collect(Base.keys(p)) for (i, p) in enumerate(red)),
+        Dict(v => 1 for v in kept if v in units), config.smax)
+    proposal === nothing && return nothing
     system = _c4_reduced_singular_system(red, kept, units)
-    hit = Witness.bounded_membership_candidate(
-        system.ring, system.generators;
-        bub = system.lambda,
-        smax = config.smax,
-        degree_bounds = config.db,
-        generator_core_strategy = config.strategy,
-        generator_core_threshold = config.generator_core_threshold,
-        search_strategy = config.search,
-        window_size = config.window,
-        window_min_generators = config.window_min,
-        gb_engine = config.bounded_gb,
-        direct_only = true,
-        progress = (event, db, k, s, seconds) -> begin
-            println(
-                "presolve: C4 direct ", event, " db=", db,
-                " generators=", k, " s=", s)
-            flush(stdout)
-        end)
-    if hit === nothing
-        println(
-            "presolve: sparse direct hint did not reproduce; exact fallback")
-        flush(stdout)
-        return nothing
-    end
+    hit = (degBound = first(config.db), s = proposal.s,
+           indices = proposal.indices, method = proposal.method,
+           selected = length(proposal.indices), total = length(red))
+    println("presolve: C4 direct done_", hit.method, " db=", hit.degBound,
+            " generators=", hit.selected, " s=", hit.s)
+    flush(stdout)
     merge(system, (hit = hit,))
 end
 

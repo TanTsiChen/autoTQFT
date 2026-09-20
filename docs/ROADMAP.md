@@ -133,7 +133,7 @@ not material whole-repository closure and does not justify more launcher tuning.
 | 1: P1-R | Qualify the complete scalar two-parent C7 protocol retirement against the existing SP2 owner. Static review finds no production caller of the separate scalar pair executor; search already uses SP2. The driver, adapter and exclusive receipt-chain test are removed together, with N/F support added to the existing batch. | Complete the fixed eleven-pair comparison, including exact gauge/label orbits, zero support, different based rings, algebraic fields and forgetting braiding; preserve original positive parents. Check complete native/Python identity output and whole-path cost, matrix consumers and ordinary regression. No replacement pair wrapper or per-pair source copy. Independent C7 and matrix mathematics remain. Historical scalar pair records use qualified producing source, not another compatibility implementation. |
 | 2: Whole P1-R | Continue finite retain/replace/retire units through the remaining completion/verification/identity/evidence and source-native external-assertion responsibilities; coordinate full-chain/numerical responsibilities with their owners. | Actual predecessor removal and a fresh test-inclusive census. Preserve independent source interpretation and unique mathematics. No classification-only closure, arbitrary file merge, weakened tests or second Python implementation left beside its predecessor. P1-A receives a new experiment only for a genuinely open supported question; the closed rank-two/Ising questions are not recurring work. |
 | Same unit | Mathematics, performance and Python/native ownership. | Check all affected equations, strata, exact coefficient fields and certificate premises. Compare complete scientific outputs and end-to-end cost, not just a helper benchmark. Python owns control/evidence; justified native and independent kernels remain. Use the approximately 32-GB time-first budget. |
-| Independent receiving | Close the supported public S4 and selected-product read gaps, and separately receive optional group/modules, shared pagination and ordered-member reads. | Actual receiving-owner checks and accepting commit on its current baseline. The scoped candidate over `cd240642` is a delivery, not acceptance. Do not overwrite the owner's worktree, rerun constructors merely to read data, or narrow the advertised contract to older M3 examples. |
+| Receiving, qualified | All five public S4/selected-product, optional group/modules, pagination and ordered-member scopes are accepted at `c5d8bdcf`, documented at `c369fde5`. | Preserve the twelve original inputs and actual receiving checks in the [owner report](reports/theory-progress-receiving-2026-09-20.md). Code/scripts/harness match the already received `f17bfcf7`; do not rerun constructors or a model to close this completed obligation. Qualify any later changed consumer at its actual scope. Publication and broader scientific usefulness remain separate. |
 | Final joint review | Qualify the supported scientific chain and whole-repository maintainability together. | Complete advertised profiles, affected original reads, useful public entrypoints, required receiving, physical P1-R ceilings and consistent current docs. Close temporary-material dependencies. Publication, API/product activation and DB admission remain separately authorized. |
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
@@ -583,9 +583,10 @@ checklist or positive phase verdict is required.
 
 Selected public inputs and earlier numerical receiving retain their documented
 scopes; P0-1 implementation is qualified by full-chain tests, while its
-numerical-session independent review remains pending. Theory's S4 public construction,
-group/module context, complete products and retained-reader increments still
-need explicit receiving-owner acceptance.
+numerical-session independent review remains pending. Theory's S4 public
+construction, group/module context, complete selected product and retained-reader
+increments are explicitly accepted at `c5d8bdcf`; see the
+[receiving report](reports/theory-progress-receiving-2026-09-20.md).
 Review the public delta required by a concrete inquiry on a separate publication
 head; existing accepted categories remain usable during that work.
 Prior criticism informs method revision and use in the fresh inquiry;

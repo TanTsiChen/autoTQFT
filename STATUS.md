@@ -53,12 +53,22 @@ and repository refactoring remain outside that publication.
 
 Earlier PR #52 and optional-operator combined qualifications remain in the
 [theory receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md).
-Neither upstream numerical integration nor storage cleanup closes P1-A/P1-R
-or accepts pending theory interface deliveries. The retired debug coverage
+Neither upstream numerical integration nor storage cleanup closes P1-A/P1-R.
+The subsequent explicit receiving at `c5d8bdcf`, documented at `c369fde5`,
+accepts all five previously pending theory interface deliveries; it is not
+inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **501 executable files /227,991 lines**:
+The current census is **499 executable files /227,018 lines**.
+The scalar two-parent protocol cut at `ee7d0b56`, with explicit-zero N
+correction `d27cb69a`, removes two files /973 net executable lines. All eleven
+fixed pair decisions agree with the old native route; their comparison times
+sum to **146.522 /25.777 s**. Full qualification is still running; this is not
+a universal speedup or whole-repository closeout. Original input proofs remain
+unchanged. The existing complete SP2 owner now handles N/F batches as well as
+N/F/R, without a replacement pair wrapper. Matrix and independent C7 remain.
+The preceding qualified census was **501 /227,991**:
 180 live-core /73,572, 320 claim-scoped /154,302 and one historical /117.
 The generic complete-verifier cut through `dc8e779f` removes one redundant
 family facade and uses the existing configured native identity launcher.
@@ -268,7 +278,7 @@ they are not universal speedups, new category yield or model advantage.
 | 40 complete subcategory constructions | Warm median 4.719 -> 1.823 s | Complete parent and child each checked once; actual D(S3) children/C6/lattice reads pass. No robust whole-path gain. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-subcategory-intake-without-repeated-parent-checks--2026-09-18) |
 | 30 complete product constructions | Warm median 0.957 -> 0.665 s | Complete factors/output, legacy boundaries and independent grading-graph consumer pass; no whole-public speedup. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-product-intake--2026-09-18) |
 | Complete original-result schema processing | Warm median 1.041 -> 0.629 s | Schema definitions reused, never input-validity proofs; all scientific checks and eight actual category consumers remain. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#reuse-schema-definitions-without-caching-input-validity--2026-09-18) |
-| Complete D(S3) retained-member consumption | Median 9.686 -> 6.704 s | Eight original inspection/task outputs unchanged. Sender-qualified; receiving-owner acceptance still pending. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#ordered-retained-member-reads--2026-09-18) |
+| Complete D(S3) retained-member consumption | Median 9.686 -> 6.704 s | Eight original inspection/task outputs unchanged. Ordered-member receiving accepted at `c5d8bdcf`. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md#ordered-retained-member-reads--2026-09-18) |
 | Normalized D(S3) exact Q(zeta_24) public path | 100.281 -> 67.252 s | Full native/independent comparison; declared arithmetic domain only. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md) |
 | Operation-local Laurent SP2 workload | 20.142 -> 17.207 s | No material whole-consumer speedup. [Evidence](docs/reports/theory-execution-owner-contraction-2026-09-15.md) |
 | D(S3)-Semion grading-graph independent replay | 649.744 -> 2.797 s | Complete rank-eight child, 116 N /2,623 F /101 R; exact quartic formula, not an ambient rank-sixteen proof or ordinary-search speedup. [Evidence](docs/reports/bounded-structural-selection-2026-09-13.md#direct-tensor-closed-product-consumer--2026-09-17) |
@@ -434,32 +444,31 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Fusion basis `461230b2` | `fa732519`, published in PR #43: 74 controls, 17 original exports, all 11 Rep(D3)/116 D(S3) channels, 221 files unchanged |
 | Original-gauge child propagation and single-read `078a9226` | `b0e3035e`, published in PR #43: both complete children, all 11 channels, actual task/worker reads, 65 files unchanged |
 | Normalized D(S3) fusion basis `f0538dbb` | `5541bf70`, published in PR #43: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
-| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Their separate receiving records remain pending |
-| Ordered retained-member reads, qualified at `fbc10199` | Sender-side public input/task checks pass; explicit full-chain acceptance remains pending |
+| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Accepted at `c5d8bdcf` on published main `4dd16688`; original complete inputs, optional data and paging pass |
+| Ordered retained-member reads, qualified at `fbc10199` | Accepted at `c5d8bdcf`; original subject, requested occurrence and exact-byte reads pass without reconstruction |
 
-Actual receiving source `cd240642` still rejects both original public S4
-outputs and the rank-eight selected product, while a Semion control reads.
-An isolated theory-owned receiving candidate fixes those input gaps at
-`71a79f48`; `2a5b537c` and `b0a2e2d9` receive the two existing reading
-optimizations while preserving the receiver's total-selection page budget.
-Six original categories, optional S4 modules and historical absence pass
-actual task/worker reads: complete exports, all resources and 13,552 pages
-agree, with 78 original files unchanged and reconstruction/processes forbidden.
-The [scoped receiving candidate](docs/reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19)
-records the exact delivery series, complete cost qualification and cleanup.
-This does not overwrite the other owner's worktree or accept all producer
-changes. All five receiving scopes still need explicit owner acceptance;
-candidate commits are not accepting commits or remote publication.
+The [receiving-owner report](docs/reports/theory-progress-receiving-2026-09-20.md)
+records actual public exporter, task writer and worker checks on twelve
+original categories. All **156 files /75,904,977 bytes** and **13,732 pages**
+remain exact, with constructors, completion and processes forbidden during
+reads. All 94 focused and 36 harness controls pass. The broader 317-test run
+has 305 passes, two skips and ten inherited numerical expectation failures,
+reproduced on the published baseline and assigned to numerical methods.
+Original nine-role E2E reopening preserves 2,236 files /128,380,847 bytes;
+it is not a fresh model study. Read-only comparison confirms the receiving
+code/scripts/harness equal the already qualified theory merge `f17bfcf7`.
+The earlier `71a79f48`/`2a5b537c`/`b0a2e2d9` candidate remains delivery
+history, not the accepting source. No other-owner worktree was modified.
 
 For the presently advertised general scalar-braided input domain, the S4
-and selected-product input gaps are release-critical: a reader limited to
-the older M3 examples does not meet that contract. Construction group/modules
+and selected-product input gaps were release-critical and are now accepted:
+a reader limited to the older M3 examples would not meet that contract. Construction group/modules
 are optional enrichment, preserved and scoped when present, not a universal
 category-validity gate. Ordered member reading and shared pagination require
-consumer integration before their delivery is called complete, but are
+consumer integration, now recorded above, but are
 operational performance improvements, not new mathematical qualification
-requirements. These distinctions do not close any pending acceptance or
-silently narrow the supported input domain.
+requirements. Acceptance does not narrow the supported input domain or close
+whole-repository P1-R, matrix/physical extensions, novelty or publication.
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

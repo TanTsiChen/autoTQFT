@@ -49,8 +49,7 @@
         "C0_contract_bytes", "C1_based_ring",
         "C2_exact_necessary_invariants", "C3_local_blocks",
         "C4_global_coherence", "C5_child_profile",
-        "C6_independent_replay", "C7_identity_equivalence",
-        "C8_set_claims", "C9_state_release"
+        "C7_identity_equivalence", "C8_set_claims"
       ]
     },
     "planItem": {
@@ -114,20 +113,16 @@
         "verifier_role": {
           "enum": [
             "primary_exact", "dependent_exact",
-            "independent_exact_replay",
-            "assurance_composite_exact_replay",
             "set_certificate_exact_replay",
-            "equivalence_certificate_exact_replay",
-            "state_accounting_exact_replay"
+            "equivalence_certificate_exact_replay"
           ]
         },
         "verification_scope": {
           "enum": [
             "one_closed_presentation",
-            "one_closed_presentation_assurance",
             "declared_solution_family", "declared_empty_locus",
-            "exact_presentation_pair", "global_presentation_quotient",
-            "family_materialization_accounting", "state_release_accounting"
+            "global_presentation_quotient",
+            "family_materialization_accounting"
           ]
         },
         "subject": {"$ref": "#/$defs/artifactReference"},

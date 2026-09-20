@@ -4,8 +4,31 @@ using Test
 import Nemo
 
 include(joinpath(@__DIR__, "scientific_scalar_quotient_driver.jl"))
-module Proposal
-    include(joinpath(@__DIR__, "scientific_scalar_quotient_candidate_driver.jl"))
+
+@testset "complete support-restricted monomials agree with dense evaluation" begin
+    Q = Nemo.QQBarField()
+    matrix = Nemo.matrix(Nemo.ZZ, 4, 2, [1, 0, 0, 1, 1, 1, 2, -1])
+    alphabet = [Q(0), Q(-2), Q(1 // 2), sqrt(Q(-1))]
+    vector_cache, table_cache = Dict{Any,Any}(), Dict{Any,Any}()
+    for point in Iterators.product(ntuple(_ -> alphabet, 4)...)
+        values = collect(point)
+        support = Int[i for i in eachindex(values) if !iszero(values[i])]
+        kernel = Nemo.kernel(matrix[support, :])
+        invariants = Tuple(begin
+            product = Q(1)
+            for (s, i) in enumerate(support)
+                exponent = Int(kernel[j, s])
+                exponent == 0 || (product *= values[i]^exponent)
+            end
+            product
+        end for j in 1:Nemo.nrows(kernel))
+        expected = (Tuple(!iszero(value) for value in values), invariants)
+        @test GaugeClasses._value_signature(values, matrix, vector_cache) == expected
+        table = Dict(i => values[i] for i in support)
+        @test GaugeClasses._signature(table, 1:4, matrix, table_cache) == expected
+    end
+    @test GaugeClasses._value_signature(
+        Nemo.QQBarFieldElem[], Nemo.zero_matrix(Nemo.ZZ, 0, 1), Dict{Any,Any}()) == ((), ())
 end
 
 @testset "scalar fusion quotient progress is verdict-inert" begin
@@ -168,7 +191,7 @@ end
         replay_quotient(
             domain_path, candidate_path, proposal_root;
             progress=_progress_callback(FUSION))
-        proposed = Proposal.propose("fusion",domain_path,proposal_root,1)
+        proposed = propose("fusion",domain_path,proposal_root,1)
         @test proposed["quotient_claim"] == merge(claim,Dict(
             "certified"=>true,"equivalence"=>FUSION.ruleset))
         @test proposed["scientific_verdict"] == "NONE"
@@ -179,8 +202,48 @@ end
         other = deepcopy(proposal)
         other["F"] = Dict(join(key,"|")=>Dict("rat"=>[-1,1]) for key in fkeys)
         open(io->JSON.print(io,other),second_path,"w")
-        full_family = Proposal.propose("fusion",domain_path,proposal_root,2)
+        full_family = propose("fusion",domain_path,proposal_root,2)
         @test full_family["quotient_claim"]["orbits"] == [[1],[2]]
+
+        proposed_events = Any[]
+        @test propose("fusion",domain_path,proposal_root,2;
+            progress=event -> push!(proposed_events,event)) == full_family
+        observer_failures = Ref(0)
+        @test propose("fusion",domain_path,proposal_root,2; progress=event -> begin
+            observer_failures[] += 1
+            error("failed proposal observer")
+        end) == full_family
+        @test observer_failures[] > 0
+        @test Set(["QUOTIENT_MEMBER_RECONSTRUCTION","EXACT_SPEC_VALUE_RECONSTRUCTION",
+            "FUSION_GAUGE_MATRIX","FUSION_GAUGE_KERNEL","FUSION_GAUGE_SIGNATURE",
+            "FUSION_GAUGE_INVARIANT","RING_AUTOMORPHISM_SEARCH",
+            "FUSION_ORBIT_PROPOSAL","FUSION_ORBIT_MEMBERSHIP"]) <=
+            Set(event.phase for event in proposed_events)
+        orbit_events = filter(event -> event.phase == "FUSION_ORBIT_PROPOSAL",proposed_events)
+        @test first(orbit_events).state == "STARTED" && last(orbit_events).state == "RETURNED"
+        @test last(orbit_events).completed == last(orbit_events).total ==
+            length(full_family["quotient_claim"]["membership_witnesses"])
+        output_path, log_path = joinpath(root,"proposed.json"), joinpath(root,"proposal.log")
+        args = ["fusion",domain_path,proposal_root,"2",output_path]
+        open(log_path,"w") do io
+            redirect_stderr(io) do
+                main(vcat(["propose"], args))
+            end
+        end
+        @test JSON.parsefile(output_path) == full_family
+        logged = [JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end])
+            for line in eachline(log_path) if startswith(line,"AUTOTQFT_PROGRESS ")]
+        @test any(row["phase"] == "FUSION_ORBIT_PROPOSAL" for row in logged)
+        @test all(row[field] === false for row in logged for field in
+            ("scientific_authority","execution_authority","resume_authority","standalone_authority"))
+        args[end-1] = "1" # The complete directory still contains two members.
+        open(log_path,"w") do io
+            redirect_stderr(io) do
+                main(vcat(["propose"], args))
+            end
+        end
+        @test JSON.parsefile(output_path)["execution_outcome"] == "IMPLEMENTATION_FAILURE"
+        @test occursin("\"state\":\"FAILED\"",read(log_path,String))
         candidate["body"]["proposal_bindings"] = [Dict("solver_index"=>i) for i in 1:2]
         candidate["body"]["quotient_claim"] = full_family["quotient_claim"]
         open(io->JSON.print(io,candidate),candidate_path,"w")
@@ -188,12 +251,12 @@ end
         pop!(candidate["body"]["quotient_claim"]["membership_witnesses"])
         open(io->JSON.print(io,candidate),candidate_path,"w")
         @test replay_quotient(domain_path,candidate_path,proposal_root)["outcome"] != "PROVED"
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,1)
+        @test_throws Verify.SpecificationInputError propose("fusion",domain_path,proposal_root,1)
         empty!(other["F"])
         open(io->JSON.print(io,other),second_path,"w")
-        @test Proposal.propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
+        @test propose("fusion",domain_path,proposal_root,2)["execution_outcome"] == "UNRESOLVED"
         open(io->JSON.print(io,proposal),second_path,"w")
-        @test_throws Proposal.Verify.SpecificationInputError Proposal.propose("fusion",domain_path,proposal_root,2)
+        @test_throws Verify.SpecificationInputError propose("fusion",domain_path,proposal_root,2)
     end
 end
 

@@ -70,7 +70,7 @@ stays; delete it yourself when it is no longer evidence you want.
 
 | program | constructor | ask for | typical outcome |
 |---|---|---|---|
-| `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂ and untwisted S3 double | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
+| `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂, untwisted S3 double and two S4-ring tensor constructions | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
 | `symmetry` | the same A1 levels 1–4 and fixed SO(5)₂, without a second implementation | "Read program-symmetry, describe, propose one a1-wzw slot with parameters [{level: 1}], validate, and report the typed outcome and retained reference." | complete N/F/R plus applicable identity or explicit nonresult; general root data/global forms remain unsupported |
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
@@ -90,6 +90,13 @@ and exact deduplication, not novelty. Its complete N/F/R and optional exact
 double-braiding summary are category input, not ribbon or physical symmetry
 qualification. `a1-wzw` accepts `parameters: [{level: 1}]` through level 4;
 `odd-metaplectic-so5` accepts `parameters: [{}]`.
+
+For `s4-tensor-constructions`, choose
+`parameters: [{construction: "representation"}]` or
+`parameters: [{construction: "three-fermion-equivariantization"}]`.
+Both have rank five and the same fusion ring, but different complete tensor
+constructions and F. This is not a choice of R alone. Both have nontrivial
+transparent sectors; neither supplies modular or physical symmetry data.
 
 Stacking needs retained roots to stack. Pass `--retained-roots <dir>[:<dir>]`
 naming directories whose immediate subdirectories are retained roots (for
@@ -120,8 +127,8 @@ Finite-symmetry and extension proposals accept exact constructor
 bicharacter. `stratum` returns an explicitly partial view: one-based `start`,
 default `limit:16`, maximum 32, unchanged full source metadata and
 `next_start`. Do not confuse a returned page with the full denominator or read
-all parameter points when direct mathematical input suffices. The optional
-frozen S1 `task` remains a separate calibration contract.
+all parameter points when direct mathematical input suffices. The closed S1
+`task` verb is retired; a run's supplied question is not a tool result.
 
 `complete_verification_root`, when present, identifies this attempt's whole
 reopenable proof under `verification/NNNN`. It can survive a later identity
@@ -220,12 +227,11 @@ The process exits 0 when the manifest's terminal state is `completed` and
 (never an evidence run); `--keep-home` keeps the per-run `DSH_HOME` (it is
 deleted after the manifest by default). `--slots N` is the run's proposal
 budget (default 4): `propose` calls are admitted within it and charged for
-the candidates actually written, or for every admitted experiment when the
-verb declares `slots_charged` (`method-development`); the validation budget
-defaults to one per slot; a call beyond either is denied as
-`budget_exhausted`. `--s1-task`
-sends the frozen S1 calibration request as the task (finite-symmetry only;
-the manifest records `session.task_sha256`). `--allocation <file>` applies
+the candidates actually written, or every admitted experiment when the verb
+declares `slots_charged` (`method-development`). The validation budget defaults to one per
+slot; a call beyond either is denied as `budget_exhausted`. Category runs use
+an explicit question, recorded by `session.task_sha256`; the closed-S1
+`--s1-task` flag is rejected. `--allocation <file>` applies
 an `autotqft-dsh-allocation@v1` split between deterministic and
 model-selected proposals. `--method-roots a:b` names earlier run roots whose
 worker-qualified generated methods the `method-development` program may list
@@ -235,17 +241,54 @@ a qualified input is refused); every reused output is validated again.
 Read the manifest with any JSON tool, or summarize many runs:
 
 ```sh
-python3 scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_WORK/dsh-runs"
 ```
 
 The report groups by program, route, model, ruleset, and effort and counts
 runs, candidates, allowed and denied validations, terminal positives,
 verifier rejections, unresolved stops, distinct identities among the scanned
-runs, and validation CPU per terminal positive. Validation CPU includes recorded
-Python parent and child work across completion, verification, identity and
-retention; it excludes model inference. Request-level totals also recover this
-metric from old manifests. The legacy `verifier_cpu_*` JSON fields retain their
-child-only scope and are no longer the allocation cost tie-break.
+runs, and complete validation CPU per terminal positive.
+Parent directories are scanned recursively up to each manifest/launch boundary;
+overlapping or aliased roots do not multiply counts. An actual nested run must
+be selected explicitly. Web-mode launches are not accounted one-shot runs.
+The JSON/text reports disclose missing or invalid terminal manifests rather
+than silently omitting them: `selected_run_count` includes those boundaries,
+`manifest_intake_complete` records whether every selected terminal was readable,
+and `unaccounted_runs` identifies the gaps. Missing accounting means unknown
+attempts and cost, not zero or proof of interruption; the run may still be live.
+Such a launch prevents allocation changes unless it names a different program.
+No terminal is reconstructed from launch/worker data. Starts without either
+record and unavailable provider/research costs remain outside this accounting.
+Non-directory input roots are rejected; copied run trees are not deduplicated.
+
+`candidates` counts emitted artifacts. `proposal_occurrences` additionally
+counts failed parameter/composition/read attempts recorded in the existing
+worker ledger, with deterministic, model-selected and unattributed subtotals.
+Missing or contradictory accounting is unknown, not zero. Keep the ledger;
+do not rewrite old runs to fill missing labels. The allocation controller
+includes these recorded failures in its per-slot attempt denominator, never
+as verified terminal evidence. It also retains available attempts and costs
+from failed, interrupted or otherwise non-completed selected runs; dropping
+those runs cannot justify a favorable allocation. Any such run, unreadable
+selected manifest, incomplete accounting or incomparable method label keeps
+the calibration split. This is a limit on automatic reallocation, not a veto
+on further proposals or earlier proofs. Unrelated programs stay outside the
+comparison. The policy's emitted-candidate budget is unchanged.
+
+Validation CPU includes both the worker process and its children for every
+allowed request, including failed/repeated validations. The old `verifier_cpu`
+fields remain child-process-only diagnostics; they cannot compare native and
+Python validation cost fairly on their own. Equal-yield allocation uses
+`validation_cpu_per_distinct_identity`; absent measurements provide no
+tie-break. Allocation preserves every proposal occurrence and final recorded
+disposition, but charges each actual validation request once even if several
+occurrences share a candidate. The report counts all requests and retained positives. Historical
+proofs are not revoked or rewritten by these accounting views. A candidate's
+summary follows its current validation attempt: a retry starts unresolved
+without borrowing an earlier terminal reference or identity. Every earlier
+validation and retained result stays separately readable and selectable for
+handoff. This measures
+validation CPU, not model/provider cost or whole research latency.
 
 ## 4. Run root layout
 
@@ -263,14 +306,17 @@ child-only scope and are no longer the allocation cost tie-break.
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
   program-proposals/<name>/   quarantined program proposals (free exploration)
-  method-experiments/         method-development records: <name>/METHOD.json, v000k/{VERSION.json, STATEMENT.json, method.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, CONCLUSION.json, reused/<root>/<name>/v000k/, index.json
+  method-experiments/         frozen <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt, kit.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
 
 `worker/ledger.json` is the quickest place to see what happened: candidates
 with their outcomes, validations with stage, seconds, verifier CPU, and
-identity id, program proposals, and typed errors.
+identity id, program proposals, and typed errors. It also owns method/version
+operational state and conclusions; no separate mutable method/index mirrors
+are written. Frozen sources, experiment evidence and qualification records
+remain under `method-experiments/`; historical mirror files are not rewritten.
 
 ## 5. The interactive end-to-end test
 

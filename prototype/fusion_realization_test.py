@@ -1,11 +1,51 @@
 """Regression tests for constructive fusion-category realization evidence."""
 import copy
+import hashlib
 import json
 import os
-import tempfile
 from unittest.mock import patch
 
 import fusion_realization as FR
+
+
+def _basis_change_controls():
+    """Structural pivots propose all coefficients; every row still has to match."""
+    import sympy as S
+    from sympy.polys.matrices import DomainMatrix as DM
+    for field in (S.QQ, S.QQ.algebraic_field(S.sqrt(-3))):
+        def matrix(rows):
+            return DM.from_Matrix(S.Matrix(rows)).convert_to(field).to_sparse()
+        scalar = 2 if field == S.QQ else S.sqrt(-3)
+        expected = matrix([[scalar,-1],[3,0]])
+        for rows, structural in (([[scalar,0],[0,3],[scalar,6],[0,0]], True),
+                                 ([[1,1],[1,2],[2,3],[0,0]], False)):
+            right = matrix(rows)
+            left = right*expected
+            original = DM.rref
+            calls = []
+            def observed(value, *args, **kwargs):
+                calls.append(value.shape)
+                return original(value, *args, **kwargs)
+            with patch.object(DM, "rref", observed):
+                assert FR.REP._basis_change(right, left) == expected
+            assert bool(calls) is not structural
+            # The changed row is not used to determine any coefficient.
+            # A check of pivot rows alone would accept this false equation.
+            bad = left + matrix([[0,0],[0,0],[0,0],[1,0]])
+            try:
+                FR.REP._basis_change(right, bad)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("basis change omitted a non-pivot equation")
+        singular = matrix([[1,1],[2,2]])
+        try:
+            FR.REP._basis_change(singular, matrix([[1,0],[0,1]]))
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("dependent intertwiners were accepted as a basis")
+    print("COMPLETE_BASIS_CHANGE_PASS structural and overlapping supports; every row checked", flush=True)
 
 
 def _recorded_representation_controls():
@@ -170,7 +210,11 @@ def _multiplicities(fusion, left, right):
 
 
 def _check_fusion_basis(spec, data, field=None):
-    """Check every exported embedding and weighted F/R block, not just a norm sample."""
+    """Check complete splitting, actual F/R reconstruction and weighted metrics.
+
+    These qualify supplied construction data, not a new runtime certificate.
+    Group/simple-module controls and direct category verification remain separate.
+    """
     from itertools import product
     import sympy as S
     from sympy.polys.matrices import DomainMatrix as DM
@@ -185,6 +229,9 @@ def _check_fusion_basis(spec, data, field=None):
         return decoded[key]
     def matrix(raw):
         return DM([[value(v) for v in row] for row in raw], (len(raw),len(raw[0])),field)
+    def tensor(left, right):
+        rows = [[a*b for a in u for b in v] for u in left.to_list() for v in right.to_list()]
+        return DM(rows, (left.shape[0]*right.shape[0],left.shape[1]*right.shape[1]),field)
     conjugates = {field.zero:field.zero,field.one:field.one}
     def dagger(m):
         for v in m.to_dok().values():
@@ -199,17 +246,48 @@ def _check_fusion_basis(spec, data, field=None):
     assert len(channels) == len(basis["channels"]) and set(channels) == set(n)
     assert set(basis["object_gram_matrices"]) == set(labels)
     h = {a:matrix(raw) for a,raw in basis["object_gram_matrices"].items()}
+    modules = {row["label"]:row for row in data["simple_modules"]}
+    assert len(modules) == len(data["simple_modules"]) and set(modules) == set(labels)
+    dims = {a:modules[a]["vector_space_dimension"] for a in labels}
+    identities = {a:DM.eye(dims[a],field).to_dense() for a in labels}
+    injections = {key:matrix(row["injection"]) for key,row in channels.items()}
+    ordinary = data["construction"] == "ordinary_group_representations"
+    if ordinary:
+        assert data["group"]["kind"] == "dihedral"
+        order = data["group"]["rotation_order"]
+        charges = {a:modules[a]["rotation_recipe"]["diagonal_exponents"] for a in labels}
+        actions = {a:[matrix(modules[a]["reflection_matrix"])] for a in labels}
+    else:
+        assert data["construction"] == "untwisted_quantum_double_graded_modules"
+        multiplication = data["group"]["multiplication_table"]
+        grades = {a:modules[a]["basis_grading_indices"] for a in labels}
+        actions = {a:list(map(matrix,modules[a]["group_action_matrices"])) for a in labels}
+        assert all(len(row) == len(multiplication) for row in actions.values())
+    for a,b in product(labels,repeat=2):
+        pair = [c for c in labels if (a,b,c) in n]
+        whole = DM.hstack(*[injections[a,b,c] for c in pair])
+        assert whole.shape == (dims[a]*dims[b],dims[a]*dims[b]) and whole.det() != field.zero
+        for c in pair:
+            injection = injections[a,b,c]
+            assert n[a,b,c] == 1 and injection.shape == (dims[a]*dims[b],dims[c])
+            for i,k in injection.to_dok():
+                left,right = divmod(i,dims[b])
+                if ordinary:
+                    assert (charges[a][left]+charges[b][right]-charges[c][k]) % order == 0
+                else:
+                    assert multiplication[grades[a][left]][grades[b][right]] == grades[c][k]
+            assert all(tensor(x,y)*injection == injection*z
+                       for x,y,z in zip(actions[a],actions[b],actions[c]))
     for a,metric in h.items():
-        assert metric == dagger(metric)
+        assert metric.shape == (dims[a],dims[a]) and metric == dagger(metric)
         assert all(field.to_sympy(metric.extract(list(range(k)),list(range(k))).det()).is_positive is True
                    for k in range(1,metric.shape[0]+1))
     g = {}
     for (a,b,c),row in channels.items():
-        injection = matrix(row["injection"])
+        injection = injections[a,b,c]
         g[a,b,c] = value(row["coordinate_metric"])
         assert field.to_sympy(g[a,b,c]).is_positive is True
-        tensor = DM.from_Matrix(S.kronecker_product(h[a].to_Matrix(),h[b].to_Matrix())).convert_to(field)
-        assert (dagger(injection)*tensor*injection).scalarmul(g[a,b,c]) == h[c]
+        assert (dagger(injection)*tensor(h[a],h[b])*injection).scalarmul(g[a,b,c]) == h[c]
         if unit in (a,b):
             assert g[a,b,c] == field.one and injection == DM.eye(h[c].shape[0],field).to_dense()
     f = {tuple(key.split("|")):value(raw) for key,raw in spec["F"].items()}
@@ -226,12 +304,30 @@ def _check_fusion_basis(spec, data, field=None):
         L = DM.from_dok({(i,i):g[a,b,e]*g[e,c,d] for i,e in enumerate(left)},(count,count),field).to_dense()
         R = DM.from_dok({(i,i):g[b,c,e]*g[a,e,d] for i,e in enumerate(right)},(count,count),field).to_dense()
         assert dagger(F)*L*F == R, (a,b,c,d)
+        # Reconstruct the complete stored equality, not only F^dagger L F=R.
+        # Each left injection tree is sum_j right_tree_j * F[i,j].
+        right_trees = [tensor(identities[a],injections[b,c,q])*injections[a,q,d] for q in right]
+        for e,coefficients in zip(left,F.to_list()):
+            actual = tensor(injections[a,b,e],identities[c])*injections[e,c,d]
+            expected = sum((tree.scalarmul(coefficient) for tree,coefficient in zip(right_trees,coefficients)),
+                           DM.zeros(actual.shape,field).to_dense())
+            assert actual == expected, ("F recoupling",a,b,c,d,e)
         blocks += 1
+    braids = {}
+    for a,b in product(labels,repeat=2):
+        da,db = dims[a],dims[b]
+        rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
+        for i,j in product(range(da),range(db)):
+            action = (identities[b] if ordinary else actions[b][grades[a][i]]).to_list()
+            for k in range(db):
+                rows[k*da+i][i*db+j] = action[k][j]
+        braids[a,b] = DM(rows,(da*db,da*db),field)
     for a,b,c in n:
         r = field.one if unit in (a,b) else value(spec["R"]["|".join((a,b,c))])
         conjugate = field.from_sympy(S.conjugate(field.to_sympy(r)))
         assert conjugate*g[a,b,c]*r == g[b,a,c]
-    print("COMPLETE_FUSION_METRIC_PASS",len(labels),len(channels),blocks,flush=True)
+        assert braids[a,b]*injections[a,b,c] == injections[b,a,c].scalarmul(r), ("R intertwining",a,b,c)
+    print("COMPLETE_FUSION_BASIS_PASS",len(labels),len(channels),blocks,flush=True)
 
 
 def _dihedral_complete_controls():
@@ -270,6 +366,38 @@ def _dihedral_complete_controls():
                 pass
             else:
                 raise AssertionError("bad dihedral " + table + " was accepted")
+        if n == 3:
+            double = next(row["label"] for row in metadata["simple_modules"] if row["vector_space_dimension"] == 2)
+            channel = (double,double,spec["unit"])
+            for alteration in ("F-block-phase", "R-phase", "injection-phase"):
+                changed, data = copy.deepcopy(spec), copy.deepcopy(metadata)
+                if alteration == "F-block-phase":
+                    for key,v in changed["F"].items():
+                        if key.split("|")[:4] == [double]*4:
+                            v["rat"][0] *= -1
+                elif alteration == "R-phase":
+                    changed["R"]["|".join(channel)]["rat"][0] *= -1
+                else:
+                    row = next(row for row in data["fusion_basis"]["channels"] if tuple(row["labels"]) == channel)
+                    for r in row["injection"]:
+                        for v in r:
+                            v["rat"][0] *= -1
+                # Each alteration preserves every existing weighted metric.
+                # It does not preserve the supplied F/R-to-basis relationship.
+                try:
+                    _check_fusion_basis(changed,data)
+                except AssertionError as exc:
+                    assert exc.args[0][0] == ("R intertwining" if alteration == "R-phase" else "F recoupling")
+                else:
+                    raise AssertionError("metric-compatible incorrect splitting data accepted")
+                if alteration == "injection-phase":
+                    # Transform F with the same channel gauge: this coherent
+                    # non-default presentation must still pass every check.
+                    for key,v in changed["F"].items():
+                        a,b,c,d,e,f = key.split("|")
+                        v["rat"][0] *= (-1)**sum(t == channel for t in ((a,b,e),(e,c,d),(b,c,f),(a,f,d)))
+                    _check_fusion_basis(changed,data)
+            print("METRIC_INSUFFICIENT_AND_COHERENT_GAUGE_PASS",flush=True)
     def broken_observer(*_row):
         raise RuntimeError("injected observation failure")
     assert (FR.REP.dihedral(3, stage_observer=broken_observer, with_construction_data=True)
@@ -397,6 +525,7 @@ def _orthonormal_double_controls():
 
 
 def main():
+    _basis_change_controls()
     _recorded_representation_controls()
     _dihedral_complete_controls()
     _double_complete_controls()
@@ -429,7 +558,8 @@ def main():
         "fusion_category",
         "r6_015_ds3_subcategory.json",
     )
-    doc = json.load(open(path))
+    original = open(path, "rb").read()
+    doc = json.loads(original)
     result = FR.verify_realization(doc)
     assert result["outcome"] == "PROVED"
     assert all(result["checks"].values())
@@ -437,10 +567,14 @@ def main():
     kb_object = os.path.join(
         os.path.dirname(__file__), "..", "kb", "objects",
         "NOCAT__R6_015.json")
-    with tempfile.TemporaryDirectory() as td:
-        generated = os.path.join(td, "r6_015.json")
-        FR.write_r6_015_fixture(kb_object, generated)
-        assert open(generated, "rb").read() == open(path, "rb").read()
+    kb_original = open(kb_object, "rb").read()
+    entry = json.loads(kb_original)
+    obj = entry["payload"]["object"]
+    assert entry["id"] == "NOCAT:R6_015"
+    assert entry["classification"]["type"] == "no_categorification"
+    assert hashlib.sha256(json.dumps({"object_schema":"umtc-v1", "object":obj},
+                                    sort_keys=True).encode()).hexdigest() == entry["payload_sha256"]
+    assert all(doc[key] == obj[key] for key in ("labels", "unit", "N"))
 
     tampered = copy.deepcopy(doc)
     tampered["N"] = tampered["N"][:-1]
@@ -505,14 +639,22 @@ def main():
         "fusion_category",
         "r7_016_d11_rep.json",
     )
-    d11_doc = json.load(open(d11_path))
+    d11_original = open(d11_path, "rb").read()
+    d11_doc = json.loads(d11_original)
     d11_result = FR.verify_realization(d11_doc)
     assert d11_result["outcome"] == "PROVED"
     assert all(d11_result["checks"].values())
     r7_kb_object = os.path.join(
         os.path.dirname(__file__), "..", "kb", "objects",
         "NOCAT__R7_016.json")
-    assert FR.r7_016_document(r7_kb_object) == d11_doc
+    r7_original = open(r7_kb_object, "rb").read()
+    entry = json.loads(r7_original)
+    obj = entry["payload"]["object"]
+    assert entry["id"] == "NOCAT:R7_016"
+    assert entry["classification"]["type"] == "no_categorification"
+    assert hashlib.sha256(json.dumps({"object_schema":"umtc-v1", "object":obj},
+                                    sort_keys=True).encode()).hexdigest() == entry["payload_sha256"]
+    assert all(d11_doc[key] == obj[key] for key in ("labels", "unit", "N"))
 
     d11_tampered = copy.deepcopy(d11_doc)
     d11_tampered["construction"]["simple_map"]["7"] = "V5"
@@ -522,7 +664,11 @@ def main():
         assert "injective" in str(exc) or "differs" in str(exc)
     else:
         raise AssertionError("tampered D_11 realization was accepted")
-    print("fusion_realization_test: exact D(S3)/D_11 constructions and negatives pass")
+    assert open(path, "rb").read() == original
+    assert open(kb_object, "rb").read() == kb_original
+    assert open(d11_path, "rb").read() == d11_original
+    assert open(r7_kb_object, "rb").read() == r7_original
+    print("fusion_realization_test: exact D(S3)/D_11 constructions, recorded witnesses and negatives pass")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,572 @@
+"""Exact category input, verifier-output and empty-domain proposal contracts.
+
+Python validates scalar/multiplicity coordinates and exact-root syntax before
+native verification. Legacy spec@v1/v2 remains an actual external-input
+contract; new exact evidence uses spec@v3. Verifier rows are validated when
+consumed. Shape and accounting checks never replace exact mathematics.
+
+The obsolete whole ring-result and compact KB-grade protocols are recoverable
+at Git revision ad954dd7. Current empty-domain proposals still share the
+NOCAT schema definitions, pivot partition and complete witness references;
+those producer checks do not grant a no-categorification verdict.
+"""
+import functools
+import json
+import math
+import os
+import re
+from fractions import Fraction
+
+import jsonschema
+from autotqft.backends import exact_algebraic as EXACT
+
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+SPEC_V1 = "spec@v1"
+SPEC_V2 = "spec@v2"
+SPEC_V3 = "spec@v3"
+VERDICTS_V1 = "verdicts@v1"
+FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
+# Recorded result tags are explicit; never extend them from observed strings.
+CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
+    "MTC_pseudounitary",
+    "premodular",
+    "symmetric",
+    "nondegenerate_braided_nonunitary",
+    "degenerate_braided_nonunitary",
+    "symmetric_nonunitary",
+})
+
+
+CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS = frozenset({
+    "rank",
+    "pseudo_unitary",
+    "unitarizability",
+    "spherical_structure",
+    "spherical_structure_origin",
+    "ribbon_structure",
+    "ribbon_structure_origin",
+    "muger_center_kind",
+    "muger_center_simple_labels",
+    "global_dimension",
+    "fp_global_dimension",
+})
+
+
+def _canonical_fraction(value, field):
+    """Parse the canonical JSON rational syntax used by exact phase fields."""
+    if not isinstance(value, str):
+        raise jsonschema.ValidationError("%s must be a rational string" % field)
+    try:
+        q = Fraction(value)
+    except (ValueError, ZeroDivisionError):
+        raise jsonschema.ValidationError("%s is not a rational string" % field)
+    canonical = str(q.numerator) if q.denominator == 1 else \
+        "%d/%d" % (q.numerator, q.denominator)
+    if value != canonical:
+        raise jsonschema.ValidationError(
+            "%s must use canonical reduced rational syntax (got %r, expected %r)"
+            % (field, value, canonical))
+    return q
+
+
+@functools.lru_cache(maxsize=None)
+def schema(filename):
+    with open(os.path.join(_HERE, "schemas", filename)) as fh:
+        return json.load(fh)
+
+
+@functools.lru_cache(maxsize=None)
+def _schema_validator(filename):
+    """Check the already process-local schema once, never cache input validity."""
+    document = schema(filename)
+    validator = jsonschema.validators.validator_for(document)
+    validator.check_schema(document)
+    return validator(document)
+
+
+def _validate_schema(doc, filename):
+    # Preserve jsonschema.validate's draft and best-error selection while
+    # avoiding its repeated schema-definition check for every input document.
+    error = jsonschema.exceptions.best_match(
+        _schema_validator(filename).iter_errors(doc))
+    if error is not None:
+        raise error
+
+
+def validate_spec(doc):
+    """Validate a spec@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
+    _validate_schema(doc, "spec.schema.json")
+    return _validate_spec_common(doc, f_segments=6, r_segments=3)
+
+
+def validate_fusion_realization(doc):
+    """Validate the shape of an exact constructive categorification witness."""
+    _validate_schema(doc, "fusion_category_realization.schema.json")
+    return doc
+
+
+def _multiplicity_index_bounds(doc, schema_name):
+    """The AUTHORITATIVE half of the spec@v2 contract the JSON schema cannot express:
+    multiplicity-index bounds against N, under THE index convention (D3.1,
+    docs/design/multiplicity.md): F key a|b|c|d|e|f|alpha|beta|gamma|delta addresses
+    [F^{abc}_d]_{(e,alpha,beta),(f,gamma,delta)} with alpha<=N^{ab}_e, beta<=N^{ec}_d,
+    gamma<=N^{bc}_f, delta<=N^{af}_d.  The accepted R basis-expansion
+    convention is c_ab(B_ab)=R^{ab}_c B_ba, so R key
+    a|b|c|alpha|beta has source-row alpha<=N^{ab}_c and target-column
+    beta<=N^{ba}_c."""
+    labels = set(doc["labels"])
+    N = {}
+    for a, b, c, n in doc["N"]:
+        N[(a, b, c)] = n
+    def die(key, msg):
+        raise jsonschema.ValidationError(
+            "%s %r: %s" % (schema_name, key, msg))
+    def idx(key, s):
+        if re.fullmatch(r"[1-9][0-9]*", s) is None:
+            die(key, "multiplicity index %r is not a canonical positive decimal integer" % s)
+        return int(s)
+    def bound(key, v, trip, what):
+        n = N.get(trip, 0)
+        v <= n or die(key, "%s index %d exceeds N%s = %d" % (what, v, trip, n))
+    for key in doc["F"]:
+        p = key.split("|")
+        a, b, c, d, e, f = p[:6]
+        for x in (a, b, c, d, e, f):
+            x in labels or die(key, "unknown label %r" % x)
+        al, be, ga, de = (idx(key, s) for s in p[6:])
+        bound(key, al, (a, b, e), "alpha")
+        bound(key, be, (e, c, d), "beta")
+        bound(key, ga, (b, c, f), "gamma")
+        bound(key, de, (a, f, d), "delta")
+    for key in doc["R"]:
+        p = key.split("|")
+        a, b, c = p[:3]
+        for x in (a, b, c):
+            x in labels or die(key, "unknown label %r" % x)
+        alpha, beta = (idx(key, s) for s in p[3:])
+        bound(key, alpha, (a, b, c), "source-row alpha")
+        bound(key, beta, (b, a, c), "target-column beta")
+    return doc
+
+
+def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
+    """Validate cross-field clauses that JSON Schema cannot express."""
+    labels = doc["labels"]
+    label_set = set(labels)
+    if len(label_set) != len(labels):
+        raise jsonschema.ValidationError("basis labels must be unique")
+    if doc["unit"] not in label_set:
+        raise jsonschema.ValidationError("unit must be one of the basis labels")
+
+    seen = set()
+    for row in doc["N"]:
+        a, b, c, n = row
+        if exact_roots and type(n) is not int:
+            raise jsonschema.ValidationError(
+                "exact fusion coefficients must be integers, not floating values")
+        key = (a, b, c)
+        if key in seen:
+            raise jsonschema.ValidationError(
+                "duplicate fusion coefficient N%s; coefficients must be aggregated" % (key,))
+        seen.add(key)
+        if any(x not in label_set for x in key):
+            raise jsonschema.ValidationError("fusion coefficient N%s uses an unknown label" % (key,))
+        if n < 0:
+            raise jsonschema.ValidationError("fusion coefficient N%s is negative" % (key,))
+    if doc["multiplicity_free"] and any(row[3] > 1 for row in doc["N"]):
+        raise jsonschema.ValidationError(
+            "multiplicity_free=true contradicts a fusion coefficient greater than one")
+
+    def check_table(table, segments, name):
+        for key, value in table.items():
+            parts = key.split("|")
+            if len(parts) != segments:
+                raise jsonschema.ValidationError(
+                    "%s key %r has %d segments, expected %d"
+                    % (name, key, len(parts), segments))
+            label_parts = parts[:6] if name == "F" else parts[:3]
+            if any(x not in label_set for x in label_parts):
+                raise jsonschema.ValidationError(
+                    "%s key %r uses an unknown label" % (name, key))
+            if exact_roots:
+                try:
+                    EXACT.validate_literal(value)
+                except EXACT.ProductExactAlgebraicRejected as exc:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has an invalid canonical exact value" % (name, key)) from exc
+            elif "rat" in value:
+                numerator, denominator = value["rat"]
+                if denominator == 0:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a zero rational denominator" % (name, key))
+            else:
+                if value["coeffs"][-1] == 0:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a zero polynomial leading coefficient" % (name, key))
+                if not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a non-finite root selector" % (name, key))
+    check_table(doc["F"], f_segments, "F")
+    check_table(doc["R"], r_segments, "R")
+    return doc
+
+
+def validate_spec_v2(doc):
+    """Validate a spec@v2 document (schema shape + the code-authoritative multiplicity
+    index bounds); raise jsonschema.ValidationError on violation.  Returns the doc."""
+    _validate_schema(doc, "spec_v2.schema.json")
+    _validate_spec_common(doc, f_segments=10, r_segments=5)
+    return _multiplicity_index_bounds(doc, SPEC_V2)
+
+
+def validate_spec_v3(doc):
+    """Validate the exact-root successor contract.
+
+    `scalar@v1` retains the six-/three-segment multiplicity-free indexing;
+    `multiplicity@v2` retains the ten-/five-segment matrix indexing.  Both use
+    exact polynomial root indices and reject legacy finite-decimal selectors.
+    """
+    _validate_schema(doc, "spec_v3.schema.json")
+    if doc["indexing"] == "scalar@v1":
+        return _validate_spec_common(
+            doc, f_segments=6, r_segments=3,
+            exact_roots=True)
+    _validate_spec_common(
+        doc, f_segments=10, r_segments=5,
+        exact_roots=True)
+    return _multiplicity_index_bounds(doc, SPEC_V3)
+
+
+def validate_spec_document(doc):
+    """Validate any supported specification without changing its semantics."""
+    version = doc.get("schema") if isinstance(doc, dict) else None
+    if version == SPEC_V1:
+        return validate_spec(doc)
+    if version == SPEC_V2:
+        return validate_spec_v2(doc)
+    if version == SPEC_V3:
+        return validate_spec_v3(doc)
+    raise jsonschema.ValidationError(
+        "unsupported exact specification schema %r" % version)
+
+
+def validate_scalar_spec(doc):
+    """Validate an input accepted by the scalar Julia checker.
+
+    Legacy ``spec@v1`` remains readable. New production data must use
+    ``spec@v3`` with the explicit ``scalar@v1`` indexing declaration.
+    Matrix-valued v2/v3 data belongs to the multiplicity checker and is not
+    silently projected onto this lane.
+    """
+    version = doc.get("schema") if isinstance(doc, dict) else None
+    if version == SPEC_V1:
+        return validate_spec(doc)
+    if version == SPEC_V3:
+        validate_spec_v3(doc)
+        if doc["indexing"] != "scalar@v1":
+            raise jsonschema.ValidationError(
+                "scalar checker requires spec@v3 indexing=scalar@v1")
+        return doc
+    raise jsonschema.ValidationError(
+        "scalar checker supports legacy spec@v1 and scalar spec@v3")
+
+
+def _unique_json_object(pairs):
+    """Reject repeated members before Python materializes a spec object."""
+    document = {}
+    for key, value in pairs:
+        if key in document:
+            raise jsonschema.ValidationError(
+                "duplicate JSON key %r in exact specification" % key)
+        document[key] = value
+    return document
+
+
+def _reject_json_constant(value):
+    raise jsonschema.ValidationError(
+        "non-standard JSON numeric constant %r in exact specification" %
+        value)
+
+
+def loads_spec_document(text):
+    """Parse and validate one supported spec without duplicate-key collapse."""
+    try:
+        document = json.loads(
+            text,
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_json_constant)
+    except jsonschema.ValidationError:
+        raise
+    except (TypeError, ValueError, json.JSONDecodeError) as error:
+        raise jsonschema.ValidationError(
+            "invalid exact specification JSON: %s" % error)
+    return validate_spec_document(document)
+
+
+def load_spec_document(path):
+    """Read UTF-8 spec bytes through the duplicate-rejecting parser."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return loads_spec_document(handle.read())
+    except UnicodeError as error:
+        raise jsonschema.ValidationError(
+            "exact specification is not valid UTF-8: %s" % error)
+
+
+def load_scalar_spec(path):
+    """Read one scalar-checker input through the strict byte boundary."""
+    return validate_scalar_spec(load_spec_document(path))
+
+
+def spec_to_v2(doc):
+    """Embed: a spec@v1 document becomes the all-indices-1 slice of spec@v2 (no artifact
+    migration -- v1 stays valid v1; this reader lifts on demand).  v2 passes through."""
+    if doc.get("schema") == SPEC_V2:
+        return validate_spec_v2(doc)
+    validate_spec(doc)
+    out = dict(doc)
+    out["schema"] = SPEC_V2
+    out["F"] = {k + "|1|1|1|1": v for k, v in doc["F"].items()}
+    out["R"] = {k + "|1|1": v for k, v in doc["R"].items()}
+    return validate_spec_v2(out)
+
+
+def validate_verdicts(doc):
+    """Validate a verdicts@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
+    _validate_schema(doc, "verdicts.schema.json")
+    for artifact, row in doc["results"].items():
+        verdict = row["verdict"]
+        pseudo = row.get("pseudo_unitary")
+        unitarizability = row.get("unitarizability")
+        spherical = row.get("spherical_structure")
+        ribbon = row.get("ribbon_structure")
+        center = row.get("muger_center_kind")
+        transparent = row.get("muger_center_simple_labels")
+
+        if not math.isfinite(row["time"]) or row["time"] < 0:
+            raise jsonschema.ValidationError(
+                "verdict %r has a non-finite or negative runtime" % artifact)
+        for field in ("twist_h", "gauss"):
+            if field in row and any(not math.isfinite(x) for x in row[field]):
+                raise jsonschema.ValidationError(
+                    "verdict %r has non-finite %s data" % (artifact, field))
+
+        exact_twists = None
+        if "twist_h_exact" in row:
+            exact_twists = [
+                _canonical_fraction(x, "%s.twist_h_exact" % artifact)
+                for x in row["twist_h_exact"]]
+            if any(not 0 <= x < 1 for x in exact_twists):
+                raise jsonschema.ValidationError(
+                    "exact twist phases must lie in [0,1)")
+            if exact_twists != sorted(exact_twists):
+                raise jsonschema.ValidationError(
+                    "twist_h_exact must be a sorted multiset")
+            if row.get("rank") is not None and len(exact_twists) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "twist_h_exact length must equal rank")
+            if "twist_h" in row and (
+                    len(row["twist_h"]) != len(exact_twists) or
+                    any(abs(float(q) - x) > 1e-12
+                        for q, x in zip(exact_twists, row["twist_h"]))):
+                raise jsonschema.ValidationError(
+                    "numeric twist_h display disagrees with twist_h_exact")
+        if "twist_h_by_label_exact" in row:
+            by_label = [
+                _canonical_fraction(x, "%s.twist_h_by_label_exact" % artifact)
+                for x in row["twist_h_by_label_exact"].values()]
+            if any(not 0 <= x < 1 for x in by_label):
+                raise jsonschema.ValidationError(
+                    "label-indexed exact twist phases must lie in [0,1)")
+            if row.get("rank") is not None and \
+                    len(row["twist_h_by_label_exact"]) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "twist_h_by_label_exact size must equal rank")
+            if exact_twists is not None and sorted(by_label) != exact_twists:
+                raise jsonschema.ValidationError(
+                    "label-indexed twists disagree with twist_h_exact")
+        gauss_phase = None
+        if "gauss_phase_exact" in row:
+            gauss_phase = _canonical_fraction(
+                row["gauss_phase_exact"], "%s.gauss_phase_exact" % artifact)
+            if not 0 <= gauss_phase < 1:
+                raise jsonschema.ValidationError(
+                    "gauss_phase_exact must lie in [0,1)")
+        if "central_charge_mod_8_exact" in row:
+            central_charge = _canonical_fraction(
+                row["central_charge_mod_8_exact"],
+                "%s.central_charge_mod_8_exact" % artifact)
+            if not 0 <= central_charge < 8:
+                raise jsonschema.ValidationError(
+                    "central_charge_mod_8_exact must lie in [0,8)")
+            if gauss_phase is None or central_charge != 8 * gauss_phase:
+                raise jsonschema.ValidationError(
+                    "exact central charge must equal 8*gauss_phase_exact")
+
+        # Orthogonal profile axes must agree. In particular, pseudo-unitarity
+        # is necessary for unitarizability, but is not sufficient for it.
+        if unitarizability == "PROVED" and pseudo is not True:
+            raise jsonschema.ValidationError(
+                "unitarizability=PROVED requires pseudo_unitary=true")
+        if unitarizability == "DISPROVED_BY_NON_PSEUDOUNITARITY" and pseudo is not False:
+            raise jsonschema.ValidationError(
+                "non-pseudo-unitarity obstruction requires pseudo_unitary=false")
+        if pseudo is False and unitarizability in ("PROVED", "UNRESOLVED"):
+            raise jsonschema.ValidationError(
+                "pseudo_unitary=false is inconsistent with %s" % unitarizability)
+        if transparent is not None:
+            if len(transparent) != len(set(transparent)):
+                raise jsonschema.ValidationError(
+                    "Muger-center simple-label list contains duplicates")
+            if center == "trivial" and len(transparent) != 1:
+                raise jsonschema.ValidationError(
+                    "trivial Muger center must contain exactly the tensor unit")
+            if center == "symmetric" and row.get("rank") is not None and \
+                    len(transparent) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "symmetric category must list every simple in the Muger center")
+            if center == "nontrivial" and row.get("rank") is not None and not \
+                    (1 < len(transparent) < row["rank"]):
+                raise jsonschema.ValidationError(
+                    "nontrivial proper Muger center has an inconsistent simple count")
+
+        if verdict == "MTC_pseudounitary":
+            if pseudo is not True or unitarizability not in ("UNRESOLVED", "PROVED"):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary requires explicit pseudo-unitarity and a "
+                    "separate unitarizability status")
+            if not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary requires exact label-indexed twists, "
+                    "twist fingerprint, Gauss phase, and central charge")
+            if spherical not in (None, "PROVED") or ribbon not in (None, "PROVED") or \
+                    center not in (None, "trivial"):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary contradicts its canonical spherical/ribbon "
+                    "or trivial-center evidence")
+        if verdict in ("premodular", "symmetric"):
+            expected_center = {
+                "premodular": "nontrivial",
+                "symmetric": "symmetric",
+            }[verdict]
+            if (pseudo is not True or
+                    unitarizability not in ("UNRESOLVED", "PROVED") or
+                    spherical != "PROVED" or ribbon != "PROVED" or
+                    center != expected_center):
+                raise jsonschema.ValidationError(
+                    "%s requires the canonical pseudo-unitary spherical/ribbon "
+                    "branch and Muger center=%s"
+                    % (verdict, expected_center))
+            if not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact")):
+                raise jsonschema.ValidationError(
+                    "%s requires exact canonical twist data" % verdict)
+        if verdict == "UMTC":
+            current_axes = any(value is not None for value in (
+                pseudo, unitarizability, spherical, ribbon, center))
+            if current_axes and not (
+                    pseudo is True and unitarizability == "PROVED" and
+                    spherical in (None, "PROVED") and ribbon in (None, "PROVED") and
+                    center in (None, "trivial")):
+                raise jsonschema.ValidationError(
+                    "a current UMTC claim requires pseudo_unitary=true and a proved "
+                    "compatible unitary structure; field-less UMTC remains readable "
+                    "only as a historical tag")
+            if current_axes and not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "a current UMTC claim requires exact modular phase data")
+        if verdict == "MTC_nonunitary":
+            current_axes = any(value is not None for value in (
+                pseudo, unitarizability, spherical, ribbon, center))
+            if current_axes and not (
+                    pseudo is False and
+                    unitarizability == "DISPROVED_BY_NON_PSEUDOUNITARITY" and
+                    spherical == "PROVED" and ribbon == "PROVED" and
+                    center == "trivial"):
+                raise jsonschema.ValidationError(
+                    "a current non-unitary MTC claim requires supplied proved "
+                    "spherical/ribbon structure and a trivial Muger center")
+            if current_axes and not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "a current non-unitary MTC claim requires exact modular phase data")
+        if verdict in ("nondegenerate_braided_nonunitary",
+                       "degenerate_braided_nonunitary",
+                       "symmetric_nonunitary"):
+            if (pseudo is not False or
+                    unitarizability != "DISPROVED_BY_NON_PSEUDOUNITARITY"):
+                raise jsonschema.ValidationError(
+                    "%s requires the explicit non-pseudo-unitarity obstruction" % verdict)
+            expected_center = {
+                "nondegenerate_braided_nonunitary": "trivial",
+                "degenerate_braided_nonunitary": "nontrivial",
+                "symmetric_nonunitary": "symmetric",
+            }[verdict]
+            if center != expected_center or ribbon != "NOT_SUPPLIED":
+                raise jsonschema.ValidationError(
+                    "%s requires Muger center=%s and ribbon_structure=NOT_SUPPLIED"
+                    % (verdict, expected_center))
+            if any(field in row for field in (
+                    "twist_h", "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss", "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "%s may not carry derived ribbon/modular data without a "
+                    "ribbon-structure witness" % verdict)
+    return doc
+
+
+def _validate_pivot_partition(strata, label):
+    """Validate an exhaustive M1/explicit gauge-pivot partition."""
+    if strata["pivots"] != strata["m1_pivots"] + strata["strata_pivots"]:
+        raise jsonschema.ValidationError("%s pivot partition is not exhaustive" % label)
+    if strata["m1_pivots"] != len(strata["m1"]):
+        raise jsonschema.ValidationError("%s M1 pivot count does not match its manifest" % label)
+    if strata["strata_pivots"] != len(strata["strata"]):
+        raise jsonschema.ValidationError("%s stratum count does not match its manifest" % label)
+    m1 = strata["m1"]
+    explicit = [r["pivot"] for r in strata["strata"]]
+    if len(m1) != len(set(m1)) or len(explicit) != len(set(explicit)):
+        raise jsonschema.ValidationError("%s pivot manifests contain duplicates" % label)
+    if set(m1) & set(explicit):
+        raise jsonschema.ValidationError("%s M1 and explicit strata overlap" % label)
+    return explicit
+
+
+def nocat_proof_witnesses(proof):
+    """Check accounting in a schema-checked proof envelope; return all references.
+
+    These are producer claims, not independent mathematical replay authority.
+    Current empty-domain proposals keep every original certificate reference.
+    """
+    strata = proof["strata"]
+    _validate_pivot_partition(strata, "NOCAT proof")
+    witnesses = [proof["slice"]["witness"]] + [r["witness"] for r in strata["strata"]]
+    if len(witnesses) != len({row["file"] for row in witnesses}):
+        raise jsonschema.ValidationError("NOCAT proof witness paths are not unique")
+    replays = [proof["slice"]["replay"]] + [r["replay"] for r in strata["strata"]]
+    for replay in replays:
+        checks = replay["checks"]
+        for key, value in checks.items():
+            if value is not False:
+                continue
+            # A v3 global-localization identity does not claim that the
+            # exponential zero/nonzero branch partition was materialized.
+            # The referenced identity still requires independent replay.
+            if (key == "branch_partition_exhaustive" and
+                    checks.get("binding_global_membership_scope") is True and
+                    checks.get("global_localized_ideal_closed") is True):
+                continue
+            raise jsonschema.ValidationError("NOCAT proof replay contains a failed check")
+    return witnesses
+
+
+def load_verdicts(path):
+    """Read + validate a verdicts@v1 file, returning its `results` map (the per-cat records)."""
+    doc = validate_verdicts(json.load(open(path)))
+    return doc["results"]

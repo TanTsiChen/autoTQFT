@@ -60,6 +60,7 @@
             "symmetry-scalar-subcategory-parameter@v1-candidate",
             "symmetry-dihedral-representation-parameter@v1-candidate",
             "symmetry-s3-drinfeld-double-parameter@v1-candidate",
+            "symmetry-s4-tensor-constructions-parameter@v1-candidate",
             "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate",
             "symmetry-a1-wzw-parameter@v1-candidate",
             "symmetry-odd-metaplectic-so5-parameter@v1-candidate",

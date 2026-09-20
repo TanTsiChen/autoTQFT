@@ -170,6 +170,9 @@ Every executable source is classified in
 `scripts/source_lifecycle_inventory.csv`. Retirement requires review of
 source-bound artifacts, dynamic includes, frozen replays, and independence
 claims. Do not delete by reachability or file count alone.
+Historical experiments do not require perpetual main-branch compatibility;
+follow the [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
+to separate current scientific obligations from producing-revision replay.
 
 Python is the default for new control, contracts, filesystem behavior, and
 evidence. Retain Julia or another native system for a selected exact,
@@ -215,8 +218,9 @@ and audit contracts under `harness/contracts/` remain ordinary reviewed source;
 there is no repository-owned generic agent-profile adapter layer.
 
 Released artifacts and completed databases are immutable historical evidence.
-New code must reproduce their declared bytes or produce a scoped successor; it
-must not rewrite them in place.
+Maintained consumers must check their declared bytes and evidence or consume a
+scoped successor; they must not rewrite original data in place. This does not
+require current main to retain every obsolete experiment protocol.
 
 Use fresh external writable roots for runs. Proposal responses, progress logs,
 watcher state, caches, and checkpoints have no standalone scientific authority.
@@ -281,8 +285,9 @@ Roughly thirty minutes is an escalation reference, not a timeout.
 
 Run known-long work from a clean immutable worktree or equivalent snapshot with
 a fresh output root outside the checkout. Keep the primary `main` worktree for
-development. Prefer one checkout per task. The sole snapshot for a known-long
-task must live under persistent local work storage; system temporary
+development. Reuse a suitable immutable source and qualified environment before
+creating another copy; each run still has an independent output root. The sole
+snapshot for a known-long task must live under persistent local work storage; system temporary
 directories are only for bounded disposable gates and probes. A machine reboot
 must not erase the exact source snapshot needed to interpret or restart a run.
 
@@ -291,6 +296,10 @@ expected terminal artifact, progress source, watcher, resume boundary, and
 resource/concurrency budget. The checkout remains read-only while any worker,
 verifier, replay, or terminal assembly consumes it. Inspect processes, working
 directories, and terminal panes before cleanup.
+
+Follow the [work-unit storage lifecycle](docs/INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy):
+creators own temporary material and receiver dependencies; retain scientific
+evidence and recoverable actual source, not every expanded checkout or transfer.
 
 ### Visible durability and monitoring
 

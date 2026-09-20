@@ -25,8 +25,10 @@ A **profile** registers one mathematical framework. It is a module exposing:
 | `invariants` | exact intrinsic facts owned by the selected profile; construction lineage, external family labels, and novelty remain separate typed claims |
 | `grade(check) → :E2 \| :E3 \| :E4` | the trust basis of each check (exact / cross-checked / Lean) |
 
-**Invariant:** `consistency` decides *categorifiable-or-not* (well-defined vs inconsistent);
-`classify` never emits `DISPROVED` — a self-consistent object always lands on a node.
+**Invariant:** `consistency` checks the supplied complete presentation, not
+whether its underlying ring admits any categorification. Refuting one supplied
+F/R table does not refute all completions. `classify` never emits `DISPROVED`
+for a consistent object merely because it is outside a selected profile.
 
 ## The classifier (L2)
 
@@ -50,8 +52,11 @@ Grading, Lean (E4), and propose/verify are orthogonal to the framework — they 
 
 ## First registered profile — fusion/modular (the current region)
 
-- **representation:** `(labels, unit, N, F, R)` — AnyonWiki NumericCategories, recognised at full
-  precision to exact QQBar (`prototype/export_spec.py` + `db_numeric_categories.recognize_minpoly_hp`).
+- **representation:** `(labels, unit, N, F, R)` — AnyonWiki NumericCategories,
+  from which full-precision recognition proposes exact QQBar candidates
+  (`prototype/export_spec.py` + `db_numeric_categories.recognize_minpoly_hp`).
+  Exact verification applies to the candidate; it does not prove equality to
+  an external finite-decimal source value.
   Caveat: recognition-from-external-numerics is a VALIDATION-side tool (answer-key/annex lane);
   production entries carry `f_r_origin=solver` (kb-schema-and-implementation.md ruling 2026-07-20).
 - **consistency:** pentagon (`verify_fusion_category`) + hexagon (`verify_braided`) + a non-degenerate

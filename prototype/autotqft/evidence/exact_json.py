@@ -17,20 +17,24 @@ _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 _STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
-_INTEGER_ARRAY_ENCODER = json.JSONEncoder(separators=(",", ":"))
+_EXACT_ENCODER = json.JSONEncoder(
+    ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
 
 class IdentityCollisionError(ValueError):
     """One canonical address was presented with unequal exact envelopes."""
 
 
-def _canonical_string(value):
+def _exact_string(value):
+    # ASCII already is NFC and cannot contain a surrogate. Retained gauge
+    # signatures can be large strings; there is no Unicode work to repeat.
+    if value.isascii():
+        return value
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError("exact JSON strings must already be NFC")
     if _SURROGATE.search(value):
         raise ValueError("exact JSON strings cannot contain surrogates")
-    # Delegate escaping only: the surrounding exact-value contract stays ours.
-    return _STRING_ENCODER.encode(value)
+    return value
 
 
 def canonical_json(value):
@@ -42,19 +46,43 @@ def canonical_json(value):
     if isinstance(value, int):
         return str(value)
     if isinstance(value, str):
-        return _canonical_string(value)
+        return _STRING_ENCODER.encode(_exact_string(value))
+    if type(value) in (list, tuple, dict):
+        # Check the exact value language before handing the complete built-in
+        # tree to the standard encoder. Shared containers need one check, but
+        # every occurrence is still serialized; the encoder rejects cycles.
+        # Subclasses retain the original recursive semantics below (notably
+        # custom integer __str__ and container iteration).
+        pending, seen = [value], set()
+        while pending:
+            item = pending.pop()
+            kind = type(item)
+            if item is None or kind in (bool, int):
+                continue
+            if kind is str:
+                _exact_string(item)
+            elif kind in (list, tuple, dict):
+                if id(item) in seen:
+                    continue
+                seen.add(id(item))
+                if kind is dict:
+                    if not all(type(key) is str for key in item):
+                        break
+                    pending.extend(item.values())
+                elif all(type(entry) is int for entry in item):
+                    continue  # Keep dense integer-lattice checking inexpensive.
+                pending.extend(item)
+            else:
+                break
+        else:
+            return _EXACT_ENCODER.encode(value)
     if isinstance(value, (list, tuple)):
-        # Exact character lattices contain large dense integer rows. The
-        # standard encoder gives identical bytes for plain ints; every other
-        # type still follows the exact-value and Unicode checks below.
-        if all(type(item) is int for item in value):
-            return _INTEGER_ARRAY_ENCODER.encode(value)
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):
             raise ValueError("exact JSON object keys must be strings")
         return "{" + ",".join(
-            _canonical_string(key) + ":" + canonical_json(value[key])
+            _STRING_ENCODER.encode(_exact_string(key)) + ":" + canonical_json(value[key])
             for key in sorted(value)) + "}"
     raise ValueError(
         "exact JSON contains unsupported type %s" % type(value).__name__)
@@ -64,11 +92,33 @@ def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
 
 
+def copy_exact(value):
+    """Detach an exact JSON value without encoding and reparsing a document.
+
+    Match the canonical round trip: ordered string keys, tuples becoming
+    lists, no shared mutable children, and the same exact scalar language.
+    Nonbuiltin subclasses keep their prior encoder/decoder semantics.
+    """
+    kind = type(value)
+    if value is None or kind is bool:
+        return value
+    if kind is int:
+        str(value)  # Keep the runtime's existing integer encoding limit.
+        return value
+    if kind is str:
+        return _exact_string(value)
+    if kind in (list, tuple):
+        return [copy_exact(item) for item in value]
+    if kind is dict and all(type(key) is str for key in value):
+        return {_exact_string(key): copy_exact(value[key]) for key in sorted(value)}
+    return loads_exact_json(canonical_json(value))
+
+
 def _source_json_object(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise ValueError("duplicate JSON key in source JSON input")
+            raise ValueError("duplicate JSON key in JSON input")
         out[key] = value
     return out
 
@@ -130,24 +180,32 @@ def loads_exact_json(text):
     if not isinstance(text, str):
         raise ValueError("exact JSON input must be text")
 
-    def object_pairs(pairs):
-        out = {}
-        for key, value in pairs:
-            if key in out:
-                raise ValueError("duplicate JSON key in exact JSON input")
-            out[key] = value
-        return out
-
     value = json.loads(
         text,
-        object_pairs_hook=object_pairs,
+        object_pairs_hook=_source_json_object,
         parse_float=lambda _value: (
             (_ for _ in ()).throw(
                 ValueError("floating-point JSON is forbidden"))),
         parse_constant=lambda _value: (
             (_ for _ in ()).throw(
                 ValueError("non-finite JSON is forbidden"))))
-    canonical_json(value)
+    # The decoder and hooks already enforce JSON types, uniqueness and exact
+    # numbers. Only decoded string/key normalization remains. Do not allocate
+    # and immediately discard a second serialization of the complete value.
+    # Without non-ASCII input or Unicode escapes, every decoded string is
+    # ASCII: there is no normalization/surrogate work in dense integer lattices.
+    if type(text) is str and text.isascii() and "\\u" not in text:
+        return value
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            _exact_string(item)
+        elif isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
     return value
 
 

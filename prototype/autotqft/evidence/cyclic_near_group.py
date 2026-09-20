@@ -8,14 +8,16 @@ construction or algebra. It does not authenticate the archive or mint a DB.
 
 import argparse
 import hashlib
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
+from autotqft.identity import selected_partition as PARTITION
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
+from autotqft.verification import receipt as RECEIPT
 
 
 _ENTRIES = {"source.json", "spec.json", "generation.json", "verification", "IDENTITY.json"}
@@ -112,6 +114,88 @@ def inspect_retained_result(output_root):
 def reopen(output_root):
     """Validate recorded evidence; never execute a solver or constructor."""
     return inspect_retained_result(output_root)["identity"]
+
+
+def _selected_cyclic_partition(selected_subjects, source_parents, *, reports, environment):
+    members = {}
+    for member in selected_subjects:
+        if type(member) is not dict or set(member) != {"subject", "parent_receipt"}:
+            raise ValueError("cyclic partition selection needs exact subject and parent references")
+        for ref in member.values():
+            REFERENCE.validate(ref)
+        key = member["subject"]["artifact_id"]
+        if key in members:
+            raise ValueError("cyclic partition repeats a selected presentation")
+        members[key] = CI.copy_exact(member)
+    inputs = {}
+    for source_raw, execution in source_parents:
+        if not isinstance(execution, CLOSED.ClosedObjectExecution):
+            raise ValueError("cyclic partition needs complete resolved parent evidence")
+        receipt = execution.receipt
+        key = receipt["body"]["subject"]["artifact_id"]
+        if key in inputs or members.get(key) != dict(subject=receipt["body"]["subject"],
+                parent_receipt=RECEIPT.document_reference(receipt)):
+            raise ValueError("cyclic partition changed its selected complete parent")
+        source = CI.loads_canonical_document(source_raw)
+        if source.get("schema") != SOURCE_PARENT.SOURCE_SCHEMA:
+            raise ValueError("selected theorem partition requires its qualified cyclic source domain")
+        orbit = canonical_source_orbit(source)
+        inputs[key] = source_raw, execution, orbit
+    if len(members) < 2 or set(inputs) != set(members):
+        raise ValueError("cyclic partition requires the entire selected multi-parent denominator")
+    if len({row[2]["canonical_tuple"]["order"] for row in inputs.values()}) != 1:
+        raise ValueError("cyclic theorem partition requires one cyclic order")
+    recorded = {}
+    if reports is not None:
+        for report in reports:
+            key = report["subject"]["artifact_id"]
+            if key in recorded or key not in members:
+                raise ValueError("cyclic partition repeats or adds a source-parent premise")
+            recorded[key] = report
+        if set(recorded) != set(members):
+            raise ValueError("cyclic partition lost a source-parent premise")
+    premises, groups = {}, {}
+    for key, (source_raw, execution, orbit) in sorted(inputs.items()):
+        premises[key] = (SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=environment)
+            if reports is None else SOURCE_PARENT.validate_recorded_source_parent(
+                source_raw, execution, recorded[key]))
+        # Corollary 5 applies only after the entire source/Cuntz/F/metric
+        # correspondence above, not merely because a source has an orbit key.
+        groups.setdefault(CI.canonical_json(orbit["canonical_tuple"]), []).append(key)
+    classes = sorted(tuple(group) for group in groups.values())
+    edges = [(group[0], key, "EQUIVALENT") for group in classes for key in group[1:]]
+    edges.extend((left[0], right[0], "DISTINCT") for left, right in combinations(classes, 2))
+    planned = PARTITION.check(members, edges, classes)
+    return dict(selected_subjects=[members[key] for key in sorted(members)],
+        source_parent_premises=[premises[key] for key in sorted(members)],
+        mathematical_ruleset="complex-linear-fusion-equivalence@v1",
+        assurance_profile="evans-gannon-corollary5-complete-unitary-parents@v1",
+        plan=planned, pair_facts=sorted(edges), selected_scope_only=True)
+
+
+def selected_cyclic_partition(selected_subjects, source_parents, *, environment=None):
+    """Fresh complete source/Cuntz/F/metric checks followed by a finite partition.
+
+    The full selection is fixed separately from inputs, before native work.
+    No saved premise may bypass a fresh check. Retain the returned reports and
+    their original source/parent evidence; this view introduces no second
+    category identity, generic archive, braiding or domain-exhaustion claim.
+    scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
+    """
+    return _selected_cyclic_partition(selected_subjects, source_parents,
+        reports=None, environment=environment)
+
+
+def read_selected_cyclic_partition(selected_subjects, source_parents, reports):
+    """Reopen original complete premises and recompute only finite graph/orbit data.
+
+    Recorded evidence is checked, not authenticated or upgraded to fresh
+    verification. No constructor, solver or current-code lookup is executed.
+    """
+    if reports is None:
+        raise ValueError("recorded cyclic partition requires its original premise reports")
+    return _selected_cyclic_partition(selected_subjects, source_parents,
+        reports=reports, environment=None)
 
 
 def _publish_identity(root, identity):

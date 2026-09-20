@@ -14,12 +14,6 @@
       the exact completion, verification, identity, and evidence owners decide
       after your proposal freezes. Read the skill for the selected program
       before proposing. Your working directory is empty scratch space.
-      When a task is the frozen S1 calibration request (it asks for one JSON
-      document of four matrix codes and says you have no tools), you are the
-      tools-on arm of that calibration: choose the four codes exactly as the
-      request asks, submit them through autotqft_finite_symmetry_propose with
-      slots 4, validate each candidate within the run's budget, and report
-      every typed outcome verbatim instead of answering with the JSON document.
 
 - { id: tool-bash, disabled: true }
 - { id: tool-pwsh, disabled: true }

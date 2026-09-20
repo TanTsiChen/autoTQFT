@@ -72,9 +72,9 @@ function _fusion_rows(labels, multiplicities)
         if get(multiplicities, (a, b, c), 0) > 0]
 end
 
-function _braided_kernel(orbit; batch=false)
+function _braided_kernel(orbit)
     output = Dict{String,Any}(
-        "schema" => batch ? "causal-survivor-scalar-identity-kernel@v1-candidate" : OUTPUT_SCHEMA,
+        "schema" => OUTPUT_SCHEMA,
         "profile_outcome" => "PROVED",
         "gauge_signature_schema" => ScalarIdentity.SCALAR_GAUGE_SIGNATURE_SCHEMA,
         "local_category_algebra_recomputed" => false,
@@ -86,7 +86,6 @@ function _braided_kernel(orbit; batch=false)
         "released_authority" => false,
         "writer_authority" => false,
         "product_authority" => false)
-    batch && (output["upstream_validity_receipts_consumed_by_python"] = true)
     merge!(output, orbit)
 end
 
@@ -149,7 +148,7 @@ function _batch(request_path, root)
         kernels = ScalarIdentity.braided_orbit_batch(presentations; progress=progress)
         for (id, orbit) in zip(item_ids, kernels)
             results[id] = Dict{String,Any}("occurrence_id" => id,
-                "kernel" => _braided_kernel(orbit; batch=true))
+                "kernel" => _braided_kernel(orbit))
         end
         _emit_progress((; phase="N_GROUP", state="RETURNED", unit_kind="EXACT_N_GROUP",
             unit_id=n_id, completed=group_index, total=length(groups)))

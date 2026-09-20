@@ -29,9 +29,9 @@ import zipfile
 import jsonschema
 
 import db_anyonwiki as ANYONWIKI
-import gen_sources_manifest as SOURCE_MANIFEST
 import source_universe as SOURCE
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as FILES
 
 
 UNIVERSE_DEFINITION_ID = "anyonwiki-public-record-universe-v1"
@@ -100,15 +100,18 @@ def _git_head(root):
 def _snapshot_components(root, contract, *, git_head_reader=_git_head):
     data_root = os.path.join(
         root, contract["snapshot_membership"]["complete_tree"])
-    tree_sha, file_count, suffixes = SOURCE_MANIFEST.portable_tree_identity(
+    tree_sha, file_count, suffixes = FILES.portable_tree_identity(
         data_root)
     record_page_root = os.path.join(
         root, contract["snapshot_membership"]["complete_record_page_tree"])
     page_tree_sha, page_file_count, page_suffixes = (
-        SOURCE_MANIFEST.portable_tree_identity(record_page_root))
+        FILES.portable_tree_identity(record_page_root))
     membership_files = []
     for relative in contract["snapshot_membership"]["membership_files"]:
-        raw = _read(os.path.join(root, relative))
+        path = os.path.join(root, relative)
+        if os.path.islink(path) or not os.path.isfile(path):
+            raise ValueError("AnyonWiki membership file is absent or non-regular")
+        raw = _read(path)
         membership_files.append({
             "path": relative,
             "byte_length": len(raw),
@@ -514,10 +517,9 @@ def _archive_projection(root, archive_relative, archive_root):
     return result
 
 
-def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
-    """Generate and validate the complete typed AnyonWiki source universe."""
+def check_snapshot(root, source_registry, contract_path=CONTRACT_PATH):
+    """Authenticate the source bytes and contract, without generating records."""
     root = _resolve_root(root)
-    artifact_root = os.path.realpath(artifact_root)
     contract, contract_raw = _load_contract(contract_path)
     expected_snapshot = SOURCE.source_snapshot_from_registry(
         "anyonwiki", source_registry)
@@ -543,6 +545,14 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             "sha256": _sha256(contract_raw),
     }:
         raise ValueError("AnyonWiki source-universe contract is not pinned")
+    return root, contract, expected_snapshot
+
+
+def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
+    """Generate and validate the complete typed AnyonWiki source universe."""
+    root, contract, expected_snapshot = check_snapshot(
+        root, source_registry, contract_path)
+    artifact_root = os.path.realpath(artifact_root)
 
     source_paths = _source_paths(root, contract)
     source_path_set = set(source_paths)
@@ -819,7 +829,7 @@ def _main():
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
     if args.replay:
-        document = SOURCE.load_source_universe(
+        document, _comparisons = SOURCE.load_source_universe(
             args.output, artifact_root=args.artifact_root,
             source_registry=source_registry)
         if not replay(

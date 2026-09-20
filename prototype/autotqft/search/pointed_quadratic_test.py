@@ -146,8 +146,7 @@ def _parameter_orbit_controls():
             for j, (c, d) in enumerate(coordinates):
                 table[i][j][index[((a+c) % orders[0], (b+d) % orders[1])]] = 1
         # Independent full N-preserving backtracking, not generator-image code.
-        permutations = SPINE._based_ring_automorphisms({
-            "rank": len(coordinates), "unit": 0, "table": table})
+        permutations = SPINE.based_ring_isomorphisms(table, table, 0, 0)
         assert set(permutations) == set(SPINE.abelian_automorphisms(orders))
         assert len(permutations) == group_order
         original = CI.canonical_bytes(constructor.stratum_document())
@@ -196,7 +195,6 @@ def _bicharacter_controls():
         parameter = constructor.build_parameter(matrix)
         accepted.append(parameter)
         construction = constructor.construct(parameter)
-        assert constructor.validate_construction(construction, parameter=parameter) == construction
         spec = construction["body"]["spec"]
         assert all(value == {"rat": [1, 1]} for value in spec["F"].values())
         assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (16, 27, 9)
@@ -303,14 +301,10 @@ def _local_controls():
     changed_parameter["body"]["q01_parameter"] = 1
     _rejects(lambda: V4.validate_parameter(changed_parameter),
              "changed parameter bytes under the old identity")
-    changed_construction = copy.deepcopy(constructions[0])
-    changed_construction["body"]["spec"]["R"]["e1|e1|0"] = {
-        "rat": [-1, 1]}
-    _rejects(lambda: V4.validate_construction(
-        changed_construction, parameter=parameters[0]),
-        "changed complete coordinates")
-    _rejects(lambda: V4.validate_construction(constructions[0]),
-             "a construction without its exact parameter")
+    changed_spec = copy.deepcopy(constructions[0]["body"]["spec"])
+    changed_spec["R"]["e1|e1|0"] = {"rat": [-1, 1]}
+    _rejects(lambda: V4._structural_checks(parameters[0], changed_spec),
+             "coordinates differing from the declared quadratic formula")
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-quadratic-v4-adapter-") as temporary:
@@ -536,16 +530,18 @@ def _julia_controls(constructions, z2_z4_control, z3_z3_control):
             "expected": "DISPROVED",
         })
         manifest_path = root / "manifest.json"
-        manifest_path.write_bytes(CI.canonical_bytes({
-            "schema": "pointed-quadratic-verifier-manifest@test-v1",
-            "expected_counts": {"PROVED": 34, "DISPROVED": 3},
-            "rows": rows,
-        }))
+        expected = [row["expected"] for row in rows]
+        assert Counter(expected) == {"PROVED": 34, "DISPROVED": 3}
+        # Native verification receives only the complete specs, not answers or
+        # constructor formulas. This test owns the full ordered denominator.
+        manifest_path.write_bytes(CI.canonical_bytes([row["path"] for row in rows]))
         result = subprocess.run(
             [julia, "--startup-file=no", "--history-file=no",
-             "--project=" + project,
-             os.fspath(PROTOTYPE / "jl" /
-                       "pointed_quadratic_verifier_driver.jl"),
+             "--project=" + project, "-e",
+             'include(ARGS[1]); using .Verify; import JSON; '
+             'println(JSON.json([String(Verify.verify_braided(path)[1]) '
+             'for path in JSON.parsefile(ARGS[2])]))',
+             os.fspath(PROTOTYPE / "jl" / "src" / "Verify.jl"),
              os.fspath(manifest_path)],
             cwd=PROTOTYPE, text=True, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, check=False)
@@ -553,9 +549,7 @@ def _julia_controls(constructions, z2_z4_control, z3_z3_control):
             raise AssertionError(
                 "pointed quadratic Julia verifier failed:\n" +
                 result.stdout + result.stderr)
-        assert result.stdout.strip() == (
-            "pointed_quadratic_verifier_driver: PASS "
-            "proved=34 disproved=3")
+        assert CI.loads_exact_json(result.stdout) == expected
 
 
 def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):

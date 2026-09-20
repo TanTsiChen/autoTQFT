@@ -226,16 +226,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-resource-nonverdict-semantics",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"resource_semantics_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Time, memory, worker, and route exhaustion remain operational outcomes and cannot create scientific acceptance, refutation, or completeness.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-proposal-canonical-identity",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -279,40 +269,20 @@
       "entry_id": "g1-equivalence-executor",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_equivalence_executor_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/identity/presentation_pair_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "The parent-receipt C7 executor checks the exact candidate-pair equivalence proposition, preserves nonterminal outcomes, and cannot infer set closure from one pair decision.",
+      "exact_proposition": "The parent-receipt C7 executor checks exact supplied positive parents once and the complete candidate-pair equivalence proposition. Exact bytes, finite membership, profile strength, immutable reads and nonterminal outcomes are preserved. Supplied members and a pair decision cannot infer C8 exhaustion, a global quotient or category identity; malformed, missing, duplicate and hidden-authority controls fail closed.",
       "owner": "qualification",
       "composite_components": []
     },
     {
-      "entry_id": "g1-solution-domain-boundary",
+      "entry_id": "g1-direct-normal-return-accounting",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/evidence/scalar_batch_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "Complete supplied-parent membership/receipt binding, C7 pair equivalence, C8 finite-domain exhaustion and global quotient remain distinct. Every proposal disposition and exact input is accounted; malformed, missing, nonterminal and hidden-authority controls fail closed.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-proposal-bundle-v2-accounting",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_proposal_bundle_v2_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Proposal bundle v2 retains every normal-return presentation and origin with exact additive accounting and rejects omissions, substitutions, and unsupported authority.",
+      "exact_proposition": "One complete scalar F/R batch retains the original request, return, proposals, duplicate origins and typed evidence. Complete reconstruction rejects omission, substitution and authority escalation. Root-last physical publication, independent fresh reads, exact interrupted-write retry, collision quarantine and refusal to repair a corrupt published result preserve all original bytes without a second graph/registry protocol; native ordinary/full-domain solving remains claim-selected.",
       "owner": "production",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-closed-artifact-closure",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"closed_artifact_closure_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The CR-1 candidate boundary closes every declared artifact role and typed occurrence without conflating role completeness, instance uniqueness, or scientific admission.",
-      "owner": "qualification",
       "composite_components": []
     },
     {
@@ -342,16 +312,6 @@
       "exact_command": "\"$PY\" \"autotqft/evidence/finite_symmetry_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "One method-labelled finite-symmetry candidate is completed to exact N/F/R, receives a qualified closed-verifier result and SP2 identity, and is published root-last without resume or scientific authority.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
-      "entry_id": "g1-dsh-s1-byte-equality-control",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"autotqft/search/finite_symmetry_task_control_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "The standalone tool-free S1 runner and the DeepSeek Harness finite-symmetry arm send byte-identical task and stratum text pinned by digest, so their method labels differ only by tools-on and not by request bytes.",
       "owner": "qualification",
       "composite_components": []
     },
@@ -406,33 +366,18 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-matrix-equivalence-structure",
-      "shell_group": "direct",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" matrix_equivalence_test.py",
-      "current_execution_class": "G1",
-      "exact_proposition": "The proposal-only matrix equivalence candidate-pair lane preserves its structural schema, exact endpoint bindings, and fail-closed unsupported-domain behavior without running the separate Julia battery.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-julia-scientific-kernel-aggregate",
       "shell_group": "direct",
       "working_directory": "prototype",
       "exact_command": "\"$JULIA_BIN\" --startup-file=no --history-file=no --project=\"$JULIA_VERIFY_PROJECT\" jl/development_push_scientific_kernel.jl",
       "current_execution_class": "G1",
-      "exact_proposition": "One shared Julia process executes the four fixed exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
+      "exact_proposition": "One shared Julia process executes the declared exact-kernel bodies in distinct wrapper modules; the aggregate creates no shared verdict object, while Julia/package startup and runtime state are shared and wrapper modules do not prove process isolation.",
       "owner": "qualification",
       "composite_components": [
         {
           "component_id": "julia-matrix-equivalence-battery",
           "target": "jl/matrix_equivalence_test.jl",
           "exact_proposition": "The exact Julia matrix-equivalence battery exercises the registered candidate-pair equivalence kernels."
-        },
-        {
-          "component_id": "julia-ring-runner-v2-contract",
-          "target": "jl/ring_runner_v2_contract_test.jl",
-          "exact_proposition": "The ring-runner v2 Julia contract preserves exact request, result, and fail-closed boundary semantics."
         },
         {
           "component_id": "julia-based-ring-gate",
@@ -458,17 +403,6 @@
       "exact_command": "\"$PY\" \"db_schema_test.py\"",
       "exact_proposition": "The mixed Python/Julia data-contract fixture set retains its currently declared serialization, parser, and verdict-shape invariants.",
       "owner": "compatibility"
-    },
-    {
-      "selector_id": "g0-kb-validity-events",
-      "gates": [
-        "G2",
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_validity_test.py\"",
-      "exact_proposition": "The mixed KB validity-event suite preserves append-only evidence binding, invalidation, and currently retained predecessor event behavior.",
-      "owner": "production"
     },
     {
       "selector_id": "g1-trace-form-independent-differential",

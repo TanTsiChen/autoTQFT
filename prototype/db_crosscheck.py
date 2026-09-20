@@ -32,19 +32,6 @@ from autotqft.verification import based_ring as BR
 TOL = 1e-9
 
 
-def _smatrix(record, t):
-    return np.array(record["smatrices"][t], dtype=complex)
-
-
-def _fusion_matrices(record):
-    """The fusion matrices (N_i)^k_j = N^k_{i j} as numpy arrays, one per object i."""
-    r = record["rank"]
-    mats = [np.zeros((r, r)) for _ in range(r)]
-    for (i, j, k), n in record["N"].items():
-        mats[i][k, j] = n
-    return mats
-
-
 def _check(results, name, ok, detail=""):
     results.append({"check": name, "ok": bool(ok), "detail": detail})
     return ok
@@ -64,7 +51,6 @@ def selfcheck(record):
     _check(res, "fpdim=sum d^2", abs(fpdim - float(np.sum(dims ** 2))) < 1e-6)
     _check(res, "d_1=1", abs(dims[0] - 1.0) < 1e-6)
     # FP-dim is the Perron homomorphism: d_i d_j = sum_k N^k_{ij} d_k
-    Nmats = _fusion_matrices(record)
     fp_ok = all(abs(dims[i] * dims[j] - sum(record["N"].get((i, j, k), 0) * dims[k]
                                             for k in range(r))) < 1e-6
                 for i in range(r) for j in range(r))
@@ -84,7 +70,8 @@ def selfcheck(record):
         _check(res, tag + " unitary", np.allclose(S.conj().T @ S, np.eye(r), rtol=0, atol=1e-7))
         # S^2 = charge conjugation permutation C_{ij} = delta_{j, i*} = N^1_{ij}
         C = np.array([[record["N"].get((i, j, 0), 0) for j in range(r)] for i in range(r)], dtype=float)
-        _check(res, tag + " S^2=C", np.allclose(S @ S, C, rtol=0, atol=1e-7))
+        S2 = S @ S
+        _check(res, tag + " S^2=C", np.allclose(S2, C, rtol=0, atol=1e-7))
         # first row / column fixes the normalization: S_{1i} = d_i / sqrt(FPdim)
         _check(res, tag + " S_1i=d_i/D", np.allclose(S[0, :].real, dims / math.sqrt(fpdim), rtol=0, atol=1e-6)
                and np.allclose(S[0, :].imag, 0, rtol=0, atol=1e-6))
@@ -116,9 +103,13 @@ def selfcheck(record):
             # (the CFT c/24 in eta is absorbed into topological theta); scalar phase = pi c/4 -> c mod 8
             T = np.diag(theta)
             ST3 = np.linalg.matrix_power(S @ T, 3)
-            S2 = S @ S
             scal = ST3[np.abs(S2) > 1e-6] / S2[np.abs(S2) > 1e-6]
-            st3_scalar_ok = scal.size > 0 and np.all(np.isfinite(scal)) and np.allclose(scal, scal[0], rtol=0, atol=1e-6)
+            # Ratios on the nonzero support only propose the common scalar.
+            # The relation must hold in EVERY entry, including zeroes of S^2.
+            st3_scalar_ok = (scal.size > 0 and np.all(np.isfinite(scal))
+                and np.allclose(scal, scal[0], rtol=0, atol=1e-6)
+                and np.all(np.isfinite(ST3)) and np.all(np.isfinite(S2))
+                and np.allclose(ST3, scal[0] * S2, rtol=0, atol=1e-6))
             c_st3 = (cmath.phase(scal[0]) * 8 / (2 * math.pi)) % 8 if st3_scalar_ok else None
             c_consistent = c_st3 is not None and (abs((c_gauss - c_st3) % 8) < 1e-4
                                                   or abs((c_gauss - c_st3) % 8 - 8) < 1e-4)

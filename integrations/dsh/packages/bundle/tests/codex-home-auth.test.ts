@@ -28,6 +28,11 @@ function fixture(access = token()) {
 afterEach(() => { vi.unstubAllEnvs(); for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 
 describe('read-only local Codex authentication', () => {
+  it('rejects the retired calibration flag instead of treating it as a new task', () => {
+    expect(() => parse(['--s1-task'], {})).toThrow('--s1-task is retired')
+    expect(parse(['A new explicit question'], {})).toMatchObject({ task: 'A new explicit question' })
+  })
+
   it.each(['finite-symmetry', 'free-exploration', 'lattice-proposal', 'proposal-check', 'numerical-study', 'target-comparison'])('shares overridable project model defaults with %s', (program) => {
     expect(parse(['--program', program], {})).toMatchObject({ program, model: 'gpt-6-astra', effort: 'max' })
     const env = { AUTOTQFT_DSH_MODEL: 'local-model', AUTOTQFT_DSH_EFFORT: 'local-effort', AUTOTQFT_DSH_ROUTE: 'local-provider' }

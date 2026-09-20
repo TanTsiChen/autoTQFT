@@ -7,6 +7,7 @@ C8 neither repeats object validity nor computes an equivalence quotient.
 from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
+from itertools import chain
 import os
 from pathlib import Path
 import subprocess
@@ -16,8 +17,7 @@ from autotqft.backends import julia_process as BACKEND, exact_runtime as RUNTIME
 from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_contract as CONTRACT
-import solver_verifier_solution_domain as DOMAIN
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as CHILD
 
 _HERE = os.fspath(Path(__file__).resolve().parents[2])
@@ -32,12 +32,9 @@ class ScalarCoverageUnavailable(RuntimeError):
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 class _ScalarCoverage:
@@ -54,10 +51,7 @@ class _ScalarCoverage:
         'prototype/autotqft/backends/julia_process.py',
         'prototype/autotqft/verification/scalar_coverage.py',
         'prototype/schemas/scientific_scalar_fusion_coverage_candidate_v1_candidate.schema.json',
-        'prototype/solver_verifier_solution_domain.py',
-        'prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json',
-        'prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json',
-        'prototype/solver_verifier_contract.py',
+        'prototype/autotqft/completion/contract.py',
         'prototype/autotqft/verification/receipt.py',
         'prototype/autotqft/evidence/reference.py',
         'prototype/schemas/scientific_solver_request_v1_candidate.schema.json',
@@ -78,14 +72,12 @@ class _ScalarCoverage:
         'prototype/jl/src/CoefficientFields.jl',
         'prototype/jl/src/SparsePoly.jl',
         'prototype/jl/src/Presolve.jl',
-        'prototype/jl/src/MSolveEngine.jl',
         'prototype/jl/src/Toric.jl',
         'prototype/jl/src/Solve.jl',
         'prototype/jl/src/Witness.jl',
         'prototype/jl/src/ChildCharts.jl',
         'prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json',
         'prototype/autotqft/verification/local_batch.py',
-        'prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json',
     )
     _JULIA_SNAPSHOT_FILES = tuple(
         relative for relative in _COMPONENT_FILES
@@ -156,7 +148,7 @@ class _ScalarCoverage:
     def candidate_reference(self, candidate):
         self.validate_candidate(candidate)
         raw = CI.canonical_bytes(candidate)
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             candidate["candidate_id"], self.CANDIDATE_SCHEMA, raw)
 
     def _implementation_snapshot(self):
@@ -167,7 +159,7 @@ class _ScalarCoverage:
             raw_by_file[relative] = raw
             rows.append({
                 "logical_name": relative,
-                "artifact": CONTRACT.source_component_reference(
+                "artifact": REFERENCE.source_component_reference(
                     relative, raw, profile=self._slug),
             })
         rows.sort(key=lambda row: row["logical_name"])
@@ -197,7 +189,7 @@ class _ScalarCoverage:
             "body": body,
         }
         raw = CI.canonical_bytes(document)
-        reference = CONTRACT.artifact_reference(
+        reference = REFERENCE.build(
             implementation_id, self.IMPLEMENTATION_SCHEMA, raw)
         closure = sorted(
             [row["artifact"] for row in rows],
@@ -260,9 +252,7 @@ class _ScalarCoverage:
                     runtime.command(driver, self._kind, domain_path, candidate_path,
                         proposal_root, witness_root, runtime_path, output_path),
                     cwd=_REPO, env=environment, check=False,
-                    stdout=subprocess.DEVNULL,
-                    stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                            else subprocess.DEVNULL))
+                    stdout=subprocess.DEVNULL, stderr=None)
             except OSError:
                 return self._implementation_failure(
                     "the exact " + self._process_label + " process could not start")
@@ -353,12 +343,281 @@ class _ScalarCoverage:
 
     def _kernel_reference(self, kernel):
         raw = CI.canonical_bytes(kernel)
-        return CONTRACT.artifact_reference(
+        return REFERENCE.build(
             self._slug + "-kernel-sha256-" + _sha256(raw),
             self.KERNEL_SCHEMA, raw), raw
 
 
+    def validate_family_domain(self, request, bundle, candidate, *,
+                               proposal_bytes_by_id, disposition_receipts_by_proposal_id,
+                               request_domain_bytes_by_id):
+        """Bind the original finite return and every positive object premise.
+
+        An embedded coverage candidate must match the producer bytes; when the
+        producer supplied none, an independent candidate may be attached here.
+        No second declaration, copied positive family or solver replay is needed.
+        """
+        try:
+            request_reference = COMPLETION.document_reference(request)
+            bundle_reference = COMPLETION.bundle_reference(bundle, request)
+            candidate_reference = self.candidate_reference(candidate)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected("C8 request, bundle or candidate is invalid") from exc
+        request_body, bundle_body, body = request["body"], bundle["body"], candidate["body"]
+        if (request_body["query_kind"] != "enumerate_declared_finite_solution_domain" or
+                bundle_body["execution_outcome"] != "COMPLETED" or
+                bundle_body["materialization_accounting"][
+                    "all_raw_candidate_dispositions_accounted"] is not True):
+            raise ScalarCoverageRejected("C8 requires complete finite-domain proposal accounting")
+        bundled = [row["artifact"] for row in bundle_body["certificate_candidates"]
+                   if row["certificate_kind"] == "solution_family_coverage"]
+        if bundled and sum(ref == candidate_reference for ref in bundled) != 1:
+            raise ScalarCoverageRejected("C8 candidate differs from the original bundled coverage")
+        if (body["solver_request"] != request_reference or
+                body["exact_coordinate_domain"] != request_body["exact_coordinate_domain"] or
+                body["presentation_profile"] != request_body["presentation_profile"] or
+                body["member_proposition_profile"] != request_body["target_profile"] or
+                body["solver_route_profile"] != request_body["solver_route_profile"]):
+            raise ScalarCoverageRejected("coverage differs from the declared solver proposition")
+        proposals = {row["proposal_artifact"]["artifact_id"]: row["proposal_artifact"]
+                     for row in bundle_body["proposals"]}
+        if not proposals or proposals != {
+                row["proposal_artifact"]["artifact_id"]: row["proposal_artifact"]
+                for row in body["proposal_bindings"]}:
+            raise ScalarCoverageRejected("coverage proposal set differs from the lossless bundle")
+        if any(ref["artifact_schema"] != request_body["presentation_profile"]
+               for ref in proposals.values()):
+            raise ScalarCoverageRejected("proposal profile differs from the solver request")
+        if (not isinstance(proposal_bytes_by_id, dict) or
+                not isinstance(disposition_receipts_by_proposal_id, dict) or
+                set(proposal_bytes_by_id) != set(proposals) or
+                set(disposition_receipts_by_proposal_id) != set(proposals)):
+            raise ScalarCoverageRejected("C8 requires exactly every proposal and its object receipt")
+        domain_references = {}
+        for ref in [*request_body["input_artifacts"], request_body["exact_coordinate_domain"]]:
+            key = ref["artifact_id"]
+            if key in domain_references and domain_references[key] != ref:
+                raise ScalarCoverageRejected("request-domain identity has unequal references")
+            domain_references[key] = ref
+        if (not isinstance(request_domain_bytes_by_id, dict) or
+                set(request_domain_bytes_by_id) != set(domain_references)):
+            raise ScalarCoverageRejected("C8 requires exactly the original request-domain bytes")
+
+        bindings, artifacts = {}, {}
+        def add(reference, raw):
+            COMPLETION.validate_artifact_bytes(reference, raw, "C8 premise")
+            key = reference["artifact_id"]
+            if key in bindings and (bindings[key] != reference or artifacts[key] != raw):
+                raise ScalarCoverageRejected("C8 premise identity has unequal bytes or references")
+            bindings[key], artifacts[key] = reference, raw
+
+        add(request_reference, CI.canonical_bytes(request))
+        add(bundle_reference, CI.canonical_bytes(bundle))
+        add(candidate_reference, CI.canonical_bytes(candidate))
+        for key, ref in domain_references.items():
+            add(ref, request_domain_bytes_by_id[key])
+        parents, seen_subjects, dispositions = set(), set(), []
+        for key, ref in proposals.items():
+            raw = proposal_bytes_by_id[key]
+            add(ref, raw)
+            if raw in seen_subjects:
+                raise ScalarCoverageRejected("byte-identical proposals cannot fill the C8 count twice")
+            seen_subjects.add(raw)
+            receipt = disposition_receipts_by_proposal_id[key]
+            RECEIPT.validate_scoped(receipt)
+            receipt_body = receipt["body"]
+            if (receipt_body["verification_scope"] != "one_closed_presentation" or
+                    receipt_body["verifier_role"] not in {
+                        "primary_exact", "dependent_exact"} or
+                    receipt_body["subject"] != ref or
+                    receipt_body["proposition_profile"] != body["member_proposition_profile"] or
+                    receipt_body["outcome"] != "PROVED"):
+                raise ScalarCoverageRejected("family coverage requires every exact proposed point positive")
+            if receipt["receipt_id"] in parents:
+                raise ScalarCoverageRejected("one object receipt cannot account for two proposals")
+            parents.add(receipt["receipt_id"])
+            add(RECEIPT.document_reference(receipt, primary_only=False), CI.canonical_bytes(receipt))
+            dispositions.append({"object_receipt_id": receipt["receipt_id"]})
+        if self._kind == "braiding":
+            parent_ref = body["fusion_parent_receipt"]
+            if bindings.get(parent_ref["artifact_id"]) != parent_ref:
+                raise ScalarCoverageRejected("R coverage omits its exact fusion-parent receipt")
+            parent_receipt, _ = self._validate_family_parent(
+                artifacts.__getitem__, body, dispositions,
+                artifacts[body["exact_coordinate_domain"]["artifact_id"]])
+            parents.add(parent_receipt["receipt_id"])
+        return list(bindings.values()), artifacts, sorted(parents)
+
+    def execute_family_coverage(self, request, bundle, candidate, *,
+                                proposal_bytes_by_id, disposition_receipts_by_proposal_id,
+                                request_domain_bytes_by_id, witness_bytes_by_logical_name,
+                                environment=None):
+        """Replay every counted positive F or per-F R point, not a quotient."""
+        bindings, artifacts, parents = self.validate_family_domain(
+            request, bundle, candidate, proposal_bytes_by_id=proposal_bytes_by_id,
+            disposition_receipts_by_proposal_id=disposition_receipts_by_proposal_id,
+            request_domain_bytes_by_id=request_domain_bytes_by_id)
+        body = candidate["body"]
+        return self._execute_coverage(
+            candidate, artifacts[body["exact_coordinate_domain"]["artifact_id"]],
+            [artifacts[row["proposal_artifact"]["artifact_id"]] for row in body["proposal_bindings"]],
+            subject=COMPLETION.bundle_reference(bundle, request), bindings=bindings,
+            artifacts=artifacts.items(), parent_receipt_ids=parents,
+            witness_bytes_by_logical_name=witness_bytes_by_logical_name, environment=environment)
+
+    def read_covered_family(self, execution):
+        """Reopen exact positive C8 premises without running algebra or today's source."""
+        if not isinstance(execution, ReceiptEvidence):
+            raise ScalarCoverageRejected("covered family requires its complete receipt evidence")
+        receipt = execution.receipt
+        body, read = receipt["body"], execution.artifact_bytes
+        if (body["verification_scope"] != "declared_solution_family" or
+                body["proposition_profile"] != self.PROPOSITION_PROFILE or
+                body["verification_route_profile"] != self.VERIFICATION_ROUTE_PROFILE or
+                body["outcome"] != "PROVED"):
+            raise ScalarCoverageRejected("covered family requires the selected positive C8 receipt")
+        bound = RECEIPT.artifact_references(receipt)
+        for ref in bound.values():
+            COMPLETION.validate_artifact_bytes(ref, read(ref["artifact_id"]), "recorded C8 evidence")
+        binding_refs = {ref["artifact_id"]: ref
+                        for ref in body["execution_trace"][0]["evidence_artifacts"]}
+        candidates = [ref for ref in binding_refs.values()
+                      if ref["artifact_schema"] == self.CANDIDATE_SCHEMA]
+        if len(candidates) != 1:
+            raise ScalarCoverageRejected("C8 receipt must bind one original coverage candidate")
+        candidate = self.loads_candidate(read(candidates[0]["artifact_id"]))
+        request = COMPLETION.loads_exact_document(read(candidate["body"]["solver_request"]["artifact_id"]))
+        bundle = COMPLETION.loads_exact_document(read(body["subject"]["artifact_id"]), request=request)
+        proposal_refs = [row["proposal_artifact"] for row in bundle["body"]["proposals"]]
+        receipts = {}
+        for ref in binding_refs.values():
+            if (ref["artifact_schema"] != RECEIPT.SCHEMA or
+                    ref["artifact_id"] not in body["parent_receipt_ids"]):
+                continue
+            parent = RECEIPT.loads_exact_document(read(ref["artifact_id"]), primary_only=False)
+            if parent["body"]["subject"] not in proposal_refs:
+                continue
+            key = parent["body"]["subject"]["artifact_id"]
+            if key in receipts:
+                raise ScalarCoverageRejected("C8 binds multiple receipts for one proposal")
+            receipts[key] = parent
+        expected, _, parents = self.validate_family_domain(
+            request, bundle, candidate,
+            proposal_bytes_by_id={ref["artifact_id"]: read(ref["artifact_id"]) for ref in proposal_refs},
+            disposition_receipts_by_proposal_id=receipts,
+            request_domain_bytes_by_id={
+                ref["artifact_id"]: read(ref["artifact_id"]) for ref in [
+                    *request["body"]["input_artifacts"], request["body"]["exact_coordinate_domain"]]})
+        if (body["subject"] != COMPLETION.bundle_reference(bundle, request) or
+                parents != body["parent_receipt_ids"] or
+                any(binding_refs.get(ref["artifact_id"]) != ref for ref in expected)):
+            raise ScalarCoverageRejected("C8 receipt is detached from its exact original premises")
+        self.validate_kernel(RECEIPT.recorded_kernel(
+            receipt, read, schema=self.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
+        return request, bundle, candidate, receipts
+
+    def _execute_coverage(self, candidate, domain_raw, proposal_raws, *,
+                          subject, bindings, artifacts, parent_receipt_ids,
+                          witness_bytes_by_logical_name, environment, empty=False):
+        """Run and retain one already-bound F, R-family or empty-R C8 claim.
+
+        Public endpoints establish their different mathematical premises.
+        Only witness bytes, process execution and receipt assembly are shared;
+        an empty locus keeps its own subject, predicates and quantifier.
+        """
+        witness_rows = candidate["body"]["witness_artifacts"]
+        if (not isinstance(witness_bytes_by_logical_name, dict) or
+                set(witness_bytes_by_logical_name) != {
+                    row["logical_name"] for row in witness_rows}):
+            raise ScalarCoverageRejected("C8 witness map differs from the complete candidate")
+        witness_bytes_by_id = {}
+        for row in witness_rows:
+            raw = witness_bytes_by_logical_name[row["logical_name"]]
+            self.validate_exact_json_bytes(raw, "resolved C8 witness")
+            reference = row["artifact"]
+            if REFERENCE.build(
+                    reference["artifact_id"], reference["artifact_schema"], raw,
+                    media_type=reference["media_type"]) != reference:
+                raise ScalarCoverageRejected("C8 witness bytes differ from their artifact")
+            witness_bytes_by_id[reference["artifact_id"]] = raw
+
+        (implementation, implementation_raw, implementation_reference,
+         component_closure, implementation_snapshot) = self._implementation_snapshot()
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
+            environment, registry_raw=implementation_snapshot[
+                "prototype/theory_boundary_registry.json"])
+        try:
+            runtime = RUNTIME.observe(
+                scientific_environment,
+                observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
+                operational_timeout_seconds=None, repo=_REPO)
+        except (OSError, ValueError) as exc:
+            raise ScalarCoverageUnavailable(
+                "the exact scalar C8 runtime could not be attested") from exc
+        runtime_reference, runtime_raw = _runtime_reference(runtime)
+        kernel = self._run_kernel(
+            domain_raw, CI.canonical_bytes(candidate), proposal_raws,
+            witness_bytes_by_logical_name, runtime,
+            implementation_snapshot=implementation_snapshot,
+            environment=scientific_environment)
+        self.validate_kernel(kernel, candidate["body"]["coverage_route"])
+        kernel_reference, kernel_raw = self._kernel_reference(kernel)
+
+        if empty:
+            scope = "declared_empty_locus"
+            proposition = self.EMPTY_PROPOSITION_PROFILE
+            route = self.EMPTY_VERIFICATION_ROUTE_PROFILE
+            binding_id, binding_proposition, coverage_id = (
+                "empty_domain_binding",
+                "exact-f-parent-empty-query-bundle-and-witness-binding@v1",
+                "braiding_empty_locus")
+        else:
+            scope = "declared_solution_family"
+            proposition = self.PROPOSITION_PROFILE
+            route = self.VERIFICATION_ROUTE_PROFILE
+            binding_id, binding_proposition, coverage_id = self._family_predicates
+            unique = {}
+            for reference in bindings:
+                artifact_id = reference["artifact_id"]
+                if artifact_id in unique and unique[artifact_id] != reference:
+                    raise ScalarCoverageRejected("C8 binding has an unequal identity collision")
+                unique[artifact_id] = reference
+            bindings = list(unique.values())
+        bindings = sorted(bindings, key=lambda reference: reference["artifact_id"])
+        predicate_plan = [
+            dict(predicate_id=binding_id, cost_class="C0_contract_bytes",
+                 depends_on=[], proposition=binding_proposition),
+            dict(predicate_id=coverage_id, cost_class="C8_set_claims",
+                 depends_on=[binding_id], proposition=proposition)]
+        execution_trace = [
+            dict(predicate_id=binding_id, outcome=kernel["contract"]["outcome"],
+                 evidence_artifacts=bindings)]
+        if kernel["contract"]["outcome"] == "PROVED":
+            execution_trace.append(dict(
+                predicate_id=coverage_id, outcome=kernel["outcome"],
+                evidence_artifacts=sorted(
+                    [kernel_reference, *[row["artifact"] for row in witness_rows]],
+                    key=lambda reference: reference["artifact_id"])))
+        receipt = RECEIPT.build_set_certificate_receipt(
+            verification_scope=scope, subject=subject, proposition_profile=proposition,
+            verification_route_profile=route, runtime_contract=runtime_reference,
+            implementation=implementation_reference, component_closure=component_closure,
+            parent_receipt_ids=parent_receipt_ids, predicate_plan=predicate_plan,
+            execution_trace=execution_trace, outcome=kernel["outcome"], fresh_process=True)
+        return ReceiptEvidence(
+            receipt, artifacts, witness_bytes_by_id.items(),
+            [(runtime_reference["artifact_id"], runtime_raw),
+             (implementation_reference["artifact_id"], implementation_raw),
+             (kernel_reference["artifact_id"], kernel_raw)],
+            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
+             for row in implementation["body"]["components"]))
+
+
 class _FusionCoverage(_ScalarCoverage):
+    _family_predicates = (
+        "declared_domain_binding",
+        "exact-solver-domain-bundle-candidate-and-parent-binding@v1",
+        "solution_family_coverage")
     _kind = 'fusion'
     _slug = 'scalar-fusion-coverage'
     _domain_name = "coordinate-domain.spec.json"
@@ -470,16 +729,16 @@ class _FusionCoverage(_ScalarCoverage):
             raise ScalarCoverageRejected(
                 "scalar fusion coverage candidate authority changed")
         try:
-            CONTRACT.validate_artifact_reference(body["solver_request"])
-            CONTRACT.validate_artifact_reference(body["exact_coordinate_domain"])
+            REFERENCE.validate(body["solver_request"])
+            REFERENCE.validate(body["exact_coordinate_domain"])
             for row in body["proposal_bindings"]:
-                CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+                REFERENCE.validate(row["proposal_artifact"])
             for row in body["witness_artifacts"]:
-                CONTRACT.validate_artifact_reference(row["artifact"])
+                REFERENCE.validate(row["artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "scalar fusion coverage candidate has an invalid artifact reference") from exc
-        if body["solver_request"]["artifact_schema"] != CONTRACT.REQUEST_SCHEMA:
+        if body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA:
             raise ScalarCoverageRejected(
                 "coverage candidate does not bind a solver request")
         if body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE:
@@ -555,7 +814,7 @@ class _FusionCoverage(_ScalarCoverage):
         if not isinstance(witness_bytes_by_logical_name, dict):
             raise ScalarCoverageRejected(
                 "coverage candidate requires an exact witness byte map")
-        exact_coverage = _copy_exact(coverage)
+        exact_coverage = CI.copy_exact(coverage)
         expected_witnesses = self.witness_reference_rows(exact_coverage)
         expected_names = {row[0] for row in expected_witnesses}
         if set(witness_bytes_by_logical_name) != expected_names:
@@ -572,7 +831,7 @@ class _FusionCoverage(_ScalarCoverage):
             witness_rows.append({
                 "logical_name": logical_name,
                 "witness_kind": kind,
-                "artifact": CONTRACT.artifact_reference(
+                "artifact": REFERENCE.build(
                     artifact_id, "exact-polynomial-witness@v1", raw),
             })
         witness_rows.sort(key=lambda row: row["logical_name"])
@@ -580,19 +839,19 @@ class _FusionCoverage(_ScalarCoverage):
         for index, reference in enumerate(
                 proposal_references_in_solver_order, 1):
             try:
-                CONTRACT.validate_artifact_reference(reference)
+                REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected(
                     "coverage proposal reference is invalid") from exc
             proposals.append({
                 "solver_index": index,
-                "proposal_artifact": _copy_exact(reference),
+                "proposal_artifact": CI.copy_exact(reference),
             })
         request_body = request["body"]
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": CONTRACT.document_reference(request),
-            "exact_coordinate_domain": _copy_exact(
+            "solver_request": COMPLETION.document_reference(request),
+            "exact_coordinate_domain": CI.copy_exact(
                 request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
             "member_proposition_profile": request_body["target_profile"],
@@ -620,220 +879,11 @@ class _FusionCoverage(_ScalarCoverage):
         }
         return self.validate_candidate(document)
 
-    def execute_family_coverage(self,
-            resolved_input, *, witness_bytes_by_logical_name, environment=None):
-        """Freshly replay one C8 coverage claim without computing a quotient."""
-        if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-            raise ScalarCoverageRejected(
-                "scalar fusion C8 requires a resolved solution-domain input")
-        if resolved_input.c8_replay_readiness != DOMAIN.READY:
-            raise ScalarCoverageRejected(
-                "scalar fusion C8 cannot run with nonterminal proposal dispositions")
-        input_document = resolved_input.document
-        input_body = input_document["body"]
-        candidate_reference_in_input = input_body[
-            "coverage_certificate_candidate"]
-        if candidate_reference_in_input["artifact_schema"] != self.CANDIDATE_SCHEMA:
-            raise ScalarCoverageRejected(
-                "solution-domain input selected another coverage-certificate profile")
-        candidate_raw = resolved_input.artifact_bytes(
-            candidate_reference_in_input["artifact_id"])
-        candidate = self.loads_candidate(candidate_raw)
-        if self.candidate_reference(candidate) != candidate_reference_in_input:
-            raise ScalarCoverageRejected(
-                "resolved coverage candidate differs from the C8 input")
-
-        request_raw = resolved_input.artifact_bytes(
-            input_body["solver_request"]["artifact_id"])
-        bundle_raw = resolved_input.artifact_bytes(
-            input_body["solver_proposal_bundle"]["artifact_id"])
-        try:
-            request = CONTRACT.loads_exact_document(request_raw)
-            bundle = CONTRACT.loads_exact_document(
-                bundle_raw, linked_request=request)
-        except (TypeError, ValueError) as exc:
-            raise ScalarCoverageRejected(
-                "resolved scalar fusion request or bundle is invalid") from exc
-        candidate_body = candidate["body"]
-        request_body = request["body"]
-        if (
-                candidate_body["solver_request"] !=
-                CONTRACT.document_reference(request) or
-                candidate_body["exact_coordinate_domain"] !=
-                request_body["exact_coordinate_domain"] or
-                candidate_body["presentation_profile"] !=
-                request_body["presentation_profile"] or
-                candidate_body["member_proposition_profile"] !=
-                request_body["target_profile"] or
-                candidate_body["member_proposition_profile"] !=
-                input_body["member_proposition_profile"] or
-                candidate_body["solver_route_profile"] !=
-                request_body["solver_route_profile"]):
-            raise ScalarCoverageRejected(
-                "coverage candidate differs from the declared solver proposition")
-        bundle_proposals = {
-            row["proposal_artifact"]["artifact_id"]:
-                row["proposal_artifact"]
-            for row in bundle["body"]["proposals"]}
-        candidate_proposals = {
-            row["proposal_artifact"]["artifact_id"]:
-                row["proposal_artifact"]
-            for row in candidate_body["proposal_bindings"]}
-        if candidate_proposals != bundle_proposals:
-            raise ScalarCoverageRejected(
-                "coverage candidate proposal set differs from the lossless bundle")
-
-        # This profile certifies the complete family of nondegenerate scalar
-        # Pentagon solutions as positive fusion-category presentations.  A
-        # refuted or malformed algebraic point is therefore a contradiction to
-        # the selected profile, not an item that may be used to fill the replayed
-        # point count.  Other set-certifier profiles may legitimately define a
-        # proved subset after terminal negative dispositions; this one may not.
-        if any(
-                row["outcome"] != "PROVED"
-                for row in input_body["proposal_dispositions"]):
-            raise ScalarCoverageRejected(
-                "scalar fusion family coverage requires every algebraic proposal "
-                "to have a positive fusion-category receipt")
-
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "scalar fusion C8 requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "resolved C8 witness byte map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved C8 witness")
-            reference = row["artifact"]
-            if not isinstance(raw, bytes) or CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "resolved C8 witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
-
-        domain_reference = request_body["exact_coordinate_domain"]
-        domain_raw = resolved_input.artifact_bytes(
-            domain_reference["artifact_id"])
-        proposal_raw_in_order = [
-            resolved_input.artifact_bytes(
-                row["proposal_artifact"]["artifact_id"])
-            for row in candidate_body["proposal_bindings"]]
-
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_fusion_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact scalar fusion C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            domain_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, candidate_body["coverage_route"])
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
-
-        input_raw = CI.canonical_bytes(input_document)
-        input_reference = CONTRACT.artifact_reference(
-            input_document["input_id"], DOMAIN.SCHEMA, input_raw)
-        binding_evidence = [
-            input_reference,
-            input_body["solver_request"],
-            input_body["solver_proposal_bundle"],
-            input_body["frozen_positive_family"],
-            candidate_reference_in_input,
-            domain_reference,
-            *[row["proposal_artifact"]
-              for row in input_body["proposal_dispositions"]],
-            *[row["object_receipt"]
-              for row in input_body["proposal_dispositions"]],
-        ]
-        unique_binding_evidence = {}
-        for reference in binding_evidence:
-            artifact_id = reference["artifact_id"]
-            prior = unique_binding_evidence.get(artifact_id)
-            if prior is not None and prior != reference:
-                raise ScalarCoverageRejected(
-                    "C8 binding evidence contains an unequal identity collision")
-            unique_binding_evidence[artifact_id] = reference
-        binding_evidence = sorted(
-            unique_binding_evidence.values(),
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "declared_domain_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-solver-domain-bundle-candidate-and-parent-binding@v1"),
-            },
-            {
-                "predicate_id": "solution_family_coverage",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["declared_domain_binding"],
-                "proposition": self.PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "declared_domain_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "solution_family_coverage",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        parent_receipt_ids = sorted(
-            row["object_receipt_id"]
-            for row in input_body["proposal_dispositions"])
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_solution_family",
-            subject=input_reference,
-            proposition_profile=self.PROPOSITION_PROFILE,
-            verification_route_profile=self.VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=parent_receipt_ids,
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
-        return ReceiptEvidence(
-            receipt,
-            ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
-            witness_bytes_by_id.items(),
-            [(input_reference["artifact_id"], input_raw),
-             (runtime_reference["artifact_id"], runtime_raw),
-             (implementation_reference["artifact_id"], implementation_raw),
-             (kernel_reference["artifact_id"], kernel_raw)],
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
-
-
 class _BraidingCoverage(_ScalarCoverage):
+    _family_predicates = (
+        "parent_and_child_family_binding",
+        "exact-f-parent-r-bundle-and-dependent-child-binding@v1",
+        "braiding_solution_family_coverage")
     _kind = 'braiding'
     _slug = 'scalar-braiding-coverage'
     _domain_name = "fusion-parent.spec.json"
@@ -892,7 +942,7 @@ class _BraidingCoverage(_ScalarCoverage):
             raise ScalarCoverageRejected(
                 "hexagon coverage candidate has unknown scientific fields")
         core = {
-            key: _copy_exact(value)
+            key: CI.copy_exact(value)
             for key, value in coverage.items()
             if key not in {"seconds", "f_k"}
         }
@@ -991,19 +1041,19 @@ class _BraidingCoverage(_ScalarCoverage):
             for field in (
                     "solver_request", "fusion_parent_subject",
                     "fusion_parent_receipt", "exact_coordinate_domain"):
-                CONTRACT.validate_artifact_reference(body[field])
+                REFERENCE.validate(body[field])
             for row in body["proposal_bindings"]:
-                CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+                REFERENCE.validate(row["proposal_artifact"])
             for row in body["witness_artifacts"]:
-                CONTRACT.validate_artifact_reference(row["artifact"])
+                REFERENCE.validate(row["artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "scalar braiding coverage has an invalid artifact reference") from exc
         if (
                 body["solver_request"]["artifact_schema"] !=
-                CONTRACT.REQUEST_SCHEMA or
+                COMPLETION.REQUEST_SCHEMA or
                 body["fusion_parent_receipt"]["artifact_schema"] !=
-                CONTRACT.RECEIPT_SCHEMA or
+                RECEIPT.SCHEMA or
                 body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE or
                 body["member_proposition_profile"] !=
                 self.MEMBER_PROPOSITION_PROFILE):
@@ -1064,21 +1114,22 @@ class _BraidingCoverage(_ScalarCoverage):
             expected_query_kind):
         try:
             COMPLETION.validate_request(request)
-            CONTRACT.validate_verification_receipt(fusion_parent_receipt)
-            CONTRACT.validate_artifact_reference(fusion_parent_subject)
+            RECEIPT.validate_scoped(fusion_parent_receipt)
+            REFERENCE.validate(fusion_parent_subject)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "braiding coverage requires exact request and parent bindings") from exc
         request_body = request["body"]
         parent_body = fusion_parent_receipt["body"]
-        parent_receipt_reference = CONTRACT.document_reference(
-            fusion_parent_receipt)
+        parent_receipt_reference = RECEIPT.document_reference(
+            fusion_parent_receipt, primary_only=False)
         expected_query_kinds = (
             {expected_query_kind} if isinstance(expected_query_kind, str) else
             set(expected_query_kind))
         if (
                 request_body["query_kind"] not in expected_query_kinds or
                 request_body["target_profile"] != self.MEMBER_PROPOSITION_PROFILE or
+                request_body["presentation_profile"] != "complete-exact-nfr-presentation@v1" or
                 request_body["exact_coordinate_domain"] !=
                 fusion_parent_subject or
                 {reference["artifact_id"] for reference in
@@ -1128,13 +1179,13 @@ class _BraidingCoverage(_ScalarCoverage):
         for index, reference in enumerate(
                 proposal_references_in_solver_order, 1):
             try:
-                CONTRACT.validate_artifact_reference(reference)
+                REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected(
                     "braiding proposal reference is invalid") from exc
             proposals.append({
                 "solver_index": index,
-                "proposal_artifact": _copy_exact(reference),
+                "proposal_artifact": CI.copy_exact(reference),
             })
         route, coverage = self._normalized_coverage(
             hexagon_coverage, len(proposals))
@@ -1161,16 +1212,16 @@ class _BraidingCoverage(_ScalarCoverage):
             witness_rows.append({
                 "logical_name": logical_name,
                 "witness_kind": witness["kind"],
-                "artifact": CONTRACT.artifact_reference(
+                "artifact": REFERENCE.build(
                     self.witness_artifact_id(logical_name, witness["sha256"]),
                     "exact-polynomial-witness@v1", raw),
             })
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": CONTRACT.document_reference(request),
-            "fusion_parent_subject": _copy_exact(fusion_parent_subject),
+            "solver_request": COMPLETION.document_reference(request),
+            "fusion_parent_subject": CI.copy_exact(fusion_parent_subject),
             "fusion_parent_receipt": parent_receipt_reference,
-            "exact_coordinate_domain": _copy_exact(
+            "exact_coordinate_domain": CI.copy_exact(
                 request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
             "member_proposition_profile": request_body["target_profile"],
@@ -1198,85 +1249,27 @@ class _BraidingCoverage(_ScalarCoverage):
         }
         return self.validate_candidate(document)
 
-    def execute_family_coverage(self,
-            resolved_input, *, witness_bytes_by_logical_name, environment=None):
-        """Replay one nonempty per-F R-family count without a joint quotient."""
-        if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
-            raise ScalarCoverageRejected(
-                "braiding C8 requires a resolved solution-domain input")
-        if resolved_input.c8_replay_readiness != DOMAIN.READY:
-            raise ScalarCoverageRejected(
-                "braiding C8 cannot use nonterminal child dispositions")
-        input_document = resolved_input.document
-        input_body = input_document["body"]
-        candidate_reference_in_input = input_body[
-            "coverage_certificate_candidate"]
-        if candidate_reference_in_input["artifact_schema"] != self.CANDIDATE_SCHEMA:
-            raise ScalarCoverageRejected(
-                "solution-domain input selected another coverage profile")
-        candidate_raw = resolved_input.artifact_bytes(
-            candidate_reference_in_input["artifact_id"])
-        candidate = self.loads_candidate(candidate_raw)
-        if self.candidate_reference(candidate) != candidate_reference_in_input:
-            raise ScalarCoverageRejected(
-                "resolved braiding coverage candidate differs from the C8 input")
-
-        request_raw = resolved_input.artifact_bytes(
-            input_body["solver_request"]["artifact_id"])
-        bundle_raw = resolved_input.artifact_bytes(
-            input_body["solver_proposal_bundle"]["artifact_id"])
-        try:
-            request = CONTRACT.loads_exact_document(request_raw)
-            bundle = CONTRACT.loads_exact_document(
-                bundle_raw, linked_request=request)
-        except (TypeError, ValueError) as exc:
-            raise ScalarCoverageRejected(
-                "resolved braiding request or bundle is invalid") from exc
-        candidate_body = candidate["body"]
-        request_body = request["body"]
-        if (
-                candidate_body["solver_request"] !=
-                CONTRACT.document_reference(request) or
-                candidate_body["exact_coordinate_domain"] !=
-                request_body["exact_coordinate_domain"] or
-                candidate_body["presentation_profile"] !=
-                request_body["presentation_profile"] or
-                candidate_body["member_proposition_profile"] !=
-                request_body["target_profile"] or
-                input_body["member_proposition_profile"] !=
-                self.MEMBER_PROPOSITION_PROFILE):
-            raise ScalarCoverageRejected(
-                "braiding coverage differs from the declared solver proposition")
-        bundle_proposals = {
-            row["proposal_artifact"]["artifact_id"]: row["proposal_artifact"]
-            for row in bundle["body"]["proposals"]}
-        candidate_proposals = {
-            row["proposal_artifact"]["artifact_id"]: row["proposal_artifact"]
-            for row in candidate_body["proposal_bindings"]}
-        if candidate_proposals != bundle_proposals:
-            raise ScalarCoverageRejected(
-                "braiding coverage proposal set differs from the lossless bundle")
-        if any(
-                row["outcome"] != "PROVED"
-                for row in input_body["proposal_dispositions"]):
-            raise ScalarCoverageRejected(
-                "every counted R point requires a positive braided-child receipt")
-
+    def _validate_family_parent(self, read_artifact, candidate_body, dispositions, parent_raw):
+        """Every R receipt must name this exact positive F parent."""
+        if candidate_body["member_proposition_profile"] != self.MEMBER_PROPOSITION_PROFILE:
+            raise ScalarCoverageRejected("braiding coverage changed its member proposition")
         parent_reference = candidate_body["fusion_parent_subject"]
+        if parent_reference != candidate_body["exact_coordinate_domain"]:
+            raise ScalarCoverageRejected("R coverage domain differs from its exact F parent")
         parent_receipt_reference = candidate_body["fusion_parent_receipt"]
-        parent_raw = resolved_input.artifact_bytes(parent_reference["artifact_id"])
-        parent_receipt_raw = resolved_input.artifact_bytes(
+        parent_receipt_raw = read_artifact(
             parent_receipt_reference["artifact_id"])
         try:
-            parent_receipt = CONTRACT.loads_exact_document(parent_receipt_raw)
+            parent_receipt = RECEIPT.loads_exact_document(parent_receipt_raw, primary_only=False)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected(
                 "resolved fusion-parent receipt is invalid") from exc
         parent_body = parent_receipt["body"]
         if (
-                CONTRACT.document_reference(parent_receipt) !=
+                RECEIPT.document_reference(parent_receipt, primary_only=False) !=
                 parent_receipt_reference or
                 parent_body["subject"] != parent_reference or
+                parent_body["verification_scope"] != "one_closed_presentation" or
                 parent_body["proposition_profile"] !=
                 self.PARENT_PROPOSITION_PROFILE or
                 parent_body["outcome"] != "PROVED"):
@@ -1284,13 +1277,9 @@ class _BraidingCoverage(_ScalarCoverage):
                 "braiding C8 fusion-parent dependency changed")
         self.validate_exact_json_bytes(parent_raw, "resolved fusion parent")
 
-        dispositions_by_id = {
-            row["proposal_artifact"]["artifact_id"]: row
-            for row in input_body["proposal_dispositions"]}
-        for proposal_id in candidate_proposals:
-            row = dispositions_by_id[proposal_id]
-            receipt_raw = resolved_input.artifact_bytes(row["object_receipt_id"])
-            child_receipt = CONTRACT.loads_exact_document(receipt_raw)
+        for row in dispositions:
+            receipt_raw = read_artifact(row["object_receipt_id"])
+            child_receipt = RECEIPT.loads_exact_document(receipt_raw, primary_only=False)
             child_body = child_receipt["body"]
             if (
                     child_body["verifier_role"] != "dependent_exact" or
@@ -1302,364 +1291,83 @@ class _BraidingCoverage(_ScalarCoverage):
                 raise ScalarCoverageRejected(
                     "one R child is detached from the exact fusion parent")
 
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "braiding C8 requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "resolved braiding witness map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved braiding witness")
-            reference = row["artifact"]
-            if CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "resolved braiding witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
+        return parent_receipt, parent_receipt_reference
 
-        proposal_raw_in_order = [
-            resolved_input.artifact_bytes(
-                row["proposal_artifact"]["artifact_id"])
-            for row in candidate_body["proposal_bindings"]]
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_braiding_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact braiding C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            parent_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, candidate_body["coverage_route"])
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
+    def validate_empty_domain(self, request, bundle, parent_reference, parent_receipt, candidate):
+        """Check the exact zero-return proposition, without proving emptiness.
 
-        input_raw = CI.canonical_bytes(input_document)
-        input_reference = CONTRACT.artifact_reference(
-            input_document["input_id"], DOMAIN.SCHEMA, input_raw)
-        binding_evidence = [
-            input_reference,
-            input_body["solver_request"],
-            input_body["solver_proposal_bundle"],
-            input_body["frozen_positive_family"],
-            candidate_reference_in_input,
-            parent_reference,
-            parent_receipt_reference,
-            *[row["proposal_artifact"]
-              for row in input_body["proposal_dispositions"]],
-            *[row["object_receipt"]
-              for row in input_body["proposal_dispositions"]],
-        ]
-        unique_binding = {}
-        for reference in binding_evidence:
-            artifact_id = reference["artifact_id"]
-            prior = unique_binding.get(artifact_id)
-            if prior is not None and prior != reference:
-                raise ScalarCoverageRejected(
-                    "braiding C8 binding has an unequal identity collision")
-            unique_binding[artifact_id] = reference
-        binding_evidence = sorted(
-            unique_binding.values(),
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "parent_and_child_family_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-f-parent-r-bundle-and-dependent-child-binding@v1"),
-            },
-            {
-                "predicate_id": "braiding_solution_family_coverage",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["parent_and_child_family_binding"],
-                "proposition": self.PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "parent_and_child_family_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "braiding_solution_family_coverage",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        parent_receipt_ids = sorted({
-            parent_receipt["receipt_id"],
-            *[row["object_receipt_id"]
-              for row in input_body["proposal_dispositions"]],
-        })
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_solution_family",
-            subject=input_reference,
-            proposition_profile=self.PROPOSITION_PROFILE,
-            verification_route_profile=self.VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=parent_receipt_ids,
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
-        return ReceiptEvidence(
-            receipt,
-            ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
-            witness_bytes_by_id.items(),
-            [(input_reference["artifact_id"], input_raw),
-             (runtime_reference["artifact_id"], runtime_raw),
-             (implementation_reference["artifact_id"], implementation_raw),
-             (kernel_reference["artifact_id"], kernel_raw)],
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
-
-    def execute_empty_locus(self,
-            request_or_resolved_input, bundle=None, parent_execution=None,
-            candidate=None, *, witness_bytes_by_logical_name, environment=None):
-        """Replay exact absence of every scalar R child over one proved F parent.
-
-        This endpoint deliberately has no frozen positive-family input.  An empty
-        locus is a C8 theorem over the complete hexagon coordinate domain, not a
-        degenerate instance of a nonempty family and not a quotient claim.
+        Direct empty queries carry their candidate in the producer bundle.
+        Enumeration keeps its original zero return unchanged and supplies the
+        independent candidate to C8 afterwards. Neither absence alone is proof.
         """
-        resolved_empty_input = (
-            request_or_resolved_input
-            if isinstance(
-                request_or_resolved_input,
-                DOMAIN.ResolvedSolutionDomainInput)
-            else None)
-        if resolved_empty_input is not None:
-            if bundle is not None or parent_execution is not None or candidate is not None:
-                raise ScalarCoverageRejected(
-                    "resolved empty-domain replay forbids parallel legacy inputs")
-            empty_input = resolved_empty_input.document
-            DOMAIN.validate_empty_solution_domain_input(empty_input)
-            empty_body = empty_input["body"]
-            try:
-                request = CONTRACT.loads_exact_document(
-                    resolved_empty_input.artifact_bytes(
-                        empty_body["solver_request"]["artifact_id"]))
-                bundle = CONTRACT.loads_exact_document(
-                    resolved_empty_input.artifact_bytes(
-                        empty_body["solver_proposal_bundle"]["artifact_id"]),
-                    linked_request=request)
-                candidate_raw = resolved_empty_input.artifact_bytes(
-                    empty_body["coverage_certificate_candidate"]["artifact_id"])
-                candidate = self.loads_candidate(
-                    candidate_raw)
-                parent_reference = empty_body["fusion_parent_subject"]
-                parent_raw = resolved_empty_input.artifact_bytes(
-                    parent_reference["artifact_id"])
-                parent_receipt_reference = empty_body["fusion_parent_receipt"]
-                parent_receipt_raw = resolved_empty_input.artifact_bytes(
-                    parent_receipt_reference["artifact_id"])
-                parent_receipt = CONTRACT.loads_exact_document(parent_receipt_raw)
-            except (KeyError, TypeError, ValueError) as exc:
-                raise ScalarCoverageRejected(
-                    "resolved empty-domain input is not exactly closed") from exc
-            input_raw = CI.canonical_bytes(empty_input)
-            subject_reference = CONTRACT.artifact_reference(
-                empty_input["input_id"], DOMAIN.EMPTY_SCHEMA, input_raw)
-            compatibility_mode = False
-        else:
-            request = request_or_resolved_input
-            try:
-                (
-                    parent_receipt, parent_receipt_reference, _parent_receipt_raw,
-                    parent_reference, parent_raw,
-                ) = CHILD.validate_fusion_parent(parent_execution)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "empty R-locus replay requires a positive fusion-parent execution") \
-                    from exc
-            try:
-                COMPLETION.validate_request(request)
-                COMPLETION.validate_bundle(bundle, request)
-                self.validate_candidate(candidate)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "empty R-locus request, bundle, or candidate is invalid") from exc
-            candidate_raw = CI.canonical_bytes(candidate)
-            empty_input = None
-            input_raw = None
-            subject_reference = None
-            compatibility_mode = True
-        expected_query = (
-            "propose_empty_domain_certificate" if compatibility_mode else
-            "enumerate_declared_finite_solution_domain")
-        request_body, expected_parent_receipt_reference = (
-            self._validated_parent_request(
-                request, parent_reference, parent_receipt, expected_query))
-        candidate_body = candidate["body"]
-        candidate_ref = self.candidate_reference(candidate)
-        request_raw = CI.canonical_bytes(request)
-        request_ref = CONTRACT.document_reference(request)
-        bundle_raw = CI.canonical_bytes(bundle)
-        bundle_ref = CONTRACT.artifact_reference(
-            bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA, bundle_raw)
-        expected_certificates = ([{
-            "certificate_kind": "empty_locus", "artifact": candidate_ref,
+        request_body, parent_receipt_reference = self._validated_parent_request(
+            request, parent_reference, parent_receipt,
+            {"propose_empty_domain_certificate", "enumerate_declared_finite_solution_domain"})
+        try:
+            COMPLETION.validate_bundle(bundle, request)
+            candidate_reference = self.candidate_reference(candidate)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected(
+                "empty R-locus bundle or candidate is invalid") from exc
+        embedded = request_body["query_kind"] == "propose_empty_domain_certificate"
+        expected_route = ("exact-scalar-hexagon-emptiness@v1" if embedded else
+                          "scalar-hexagon-enumeration-normal-return-batch@v1")
+        request_reference = COMPLETION.document_reference(request)
+        bundle_reference = COMPLETION.bundle_reference(bundle, request)
+        bundle_body, candidate_body = bundle["body"], candidate["body"]
+        accounting = bundle_body["materialization_accounting"]
+        certificates = ([{
+            "certificate_kind": "empty_locus", "artifact": candidate_reference,
             "scientific_authority": False,
-        }] if compatibility_mode else [])
+        }] if embedded else [])
         if (
-                request_body["query_kind"] != expected_query or
-                bundle["body"]["proposals"] or
-                bundle["body"]["certificate_candidates"] !=
-                expected_certificates or
-                bundle["body"]["execution_outcome"] != "COMPLETED" or
-                bundle["body"]["materialization_accounting"][
-                    "all_raw_candidate_dispositions_accounted"] is not True or
-                candidate_body["solver_request"] != request_ref or
+                request_body["solver_route_profile"] != expected_route or
+                request_body["equivalence_profile"] != "joint-fr-equivalence@v1" or
+                request_body["input_artifacts"] != [parent_reference, parent_receipt_reference] or
+                bundle_body["execution_outcome"] != "COMPLETED" or
+                bundle_body["proposals"] or
+                any(accounting[key] != 0 for key in (
+                    "raw_engine_candidates_seen", "complete_presentations_materialized",
+                    "distinct_complete_presentations", "emitted_distinct_proposals")) or
+                accounting["all_raw_candidate_dispositions_accounted"] is not True or
+                bundle_body["certificate_candidates"] != certificates or
+                candidate_body["solver_request"] != request_reference or
                 candidate_body["fusion_parent_subject"] != parent_reference or
-                candidate_body["fusion_parent_receipt"] !=
-                expected_parent_receipt_reference or
+                candidate_body["fusion_parent_receipt"] != parent_receipt_reference or
                 candidate_body["exact_coordinate_domain"] != parent_reference or
-                candidate_body["coverage_route"] !=
-                "replayed_hexagon_empty_witness" or
+                candidate_body["coverage_route"] != "replayed_hexagon_empty_witness" or
                 candidate_body["proposal_bindings"]):
             raise ScalarCoverageRejected(
-                "empty R-locus bindings do not close one exact parent domain")
-        if not compatibility_mode and (
-                empty_body["coverage_candidate_binding"] !=
-                    DOMAIN.POST_ARCHIVE_CANDIDATE or
-                empty_body["solver_request"] != request_ref or
-                empty_body["solver_proposal_bundle"] != bundle_ref or
-                empty_body["coverage_certificate_candidate"] != candidate_ref or
-                empty_body["fusion_parent_subject"] != parent_reference or
-                empty_body["fusion_parent_receipt"] != parent_receipt_reference):
-            raise ScalarCoverageRejected(
-                "post-archive empty-domain manifest changed one exact dependency")
+                "empty R-locus changed its exact parent, zero accounting, query or candidate provenance")
+        return (request_reference, bundle_reference, candidate_reference,
+                parent_reference, parent_receipt_reference)
 
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "empty R-locus replay requires an exact witness byte map")
-        witness_rows = candidate_body["witness_artifacts"]
-        if set(witness_bytes_by_logical_name) != {
-                row["logical_name"] for row in witness_rows}:
-            raise ScalarCoverageRejected(
-                "empty R-locus witness map differs from the candidate")
-        witness_bytes_by_id = {}
-        for row in witness_rows:
-            raw = witness_bytes_by_logical_name[row["logical_name"]]
-            self.validate_exact_json_bytes(raw, "resolved empty R-locus witness")
-            reference = row["artifact"]
-            if CONTRACT.artifact_reference(
-                    reference["artifact_id"], reference["artifact_schema"], raw,
-                    media_type=reference["media_type"]) != reference:
-                raise ScalarCoverageRejected(
-                    "empty R-locus witness bytes differ from their artifact")
-            witness_bytes_by_id[reference["artifact_id"]] = raw
+    def execute_empty_locus(self, request, bundle, parent_execution, candidate, *,
+                            witness_bytes_by_logical_name, environment=None):
+        """Replay the full empty hexagon locus over one proved F parent.
 
-        (implementation, implementation_raw, implementation_reference,
-         component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
+        The receipt binds the original bundle and independent candidate bytes,
+        not a second caller-maintained declaration or a positive-family input.
+        """
         try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=(
-                    "scalar_braiding_solution_family_coverage_replay_process"),
-                operational_timeout_seconds=None,
-                repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the pinned exact empty R-locus runtime could not be attested") \
-                from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
-            parent_raw, candidate_raw, [], witness_bytes_by_logical_name, runtime,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment)
-        self.validate_kernel(
-            kernel, "replayed_hexagon_empty_witness")
-        kernel_reference, kernel_raw = self._kernel_reference(kernel)
-
-        binding_evidence = sorted(
-            ([subject_reference] if subject_reference is not None else []) + [
-                request_ref, bundle_ref, candidate_ref, parent_reference,
-                parent_receipt_reference,
-            ],
-            key=lambda reference: reference["artifact_id"])
-        c8_evidence = sorted(
-            [kernel_reference, *[row["artifact"] for row in witness_rows]],
-            key=lambda reference: reference["artifact_id"])
-        predicate_plan = [
-            {
-                "predicate_id": "empty_domain_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-f-parent-empty-query-bundle-and-witness-binding@v1"),
-            },
-            {
-                "predicate_id": "braiding_empty_locus",
-                "cost_class": "C8_set_claims",
-                "depends_on": ["empty_domain_binding"],
-                "proposition": self.EMPTY_PROPOSITION_PROFILE,
-            },
-        ]
-        execution_trace = [{
-            "predicate_id": "empty_domain_binding",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": binding_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "braiding_empty_locus",
-                "outcome": kernel["outcome"],
-                "evidence_artifacts": c8_evidence,
-            })
-        receipt = RECEIPT.build_set_certificate_receipt(
-            verification_scope="declared_empty_locus",
-            subject=bundle_ref if compatibility_mode else subject_reference,
-            proposition_profile=self.EMPTY_PROPOSITION_PROFILE,
-            verification_route_profile=self.EMPTY_VERIFICATION_ROUTE_PROFILE,
-            runtime_contract=runtime_reference,
-            implementation=implementation_reference,
-            component_closure=component_closure,
-            parent_receipt_ids=[parent_receipt["receipt_id"]],
-            predicate_plan=predicate_plan,
-            execution_trace=execution_trace,
-            outcome=kernel["outcome"],
-            fresh_process=True)
-
-        parent = parent_execution if compatibility_mode else resolved_empty_input
-        return ReceiptEvidence(
-            receipt,
-            ((key, parent.artifact_bytes(key)) for key in parent.artifact_ids),
-            [] if compatibility_mode else [(subject_reference["artifact_id"], input_raw)],
-            ((reference["artifact_id"], raw) for reference, raw in (
-                (request_ref, request_raw), (bundle_ref, bundle_raw),
-                (candidate_ref, candidate_raw), (runtime_reference, runtime_raw),
-                (implementation_reference, implementation_raw), (kernel_reference, kernel_raw))),
-            witness_bytes_by_id.items(),
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
+            (parent_receipt, _parent_receipt_reference, _parent_receipt_raw,
+             parent_reference, parent_raw) = CHILD.validate_fusion_parent(parent_execution)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected(
+                "empty R-locus replay requires a positive fusion-parent execution") from exc
+        bindings = self.validate_empty_domain(
+            request, bundle, parent_reference, parent_receipt, candidate)
+        request_reference, bundle_reference, candidate_reference = bindings[:3]
+        artifacts = chain(
+            ((key, parent_execution.artifact_bytes(key)) for key in parent_execution.artifact_ids),
+            ((reference["artifact_id"], CI.canonical_bytes(document)) for reference, document in (
+                (request_reference, request), (bundle_reference, bundle),
+                (candidate_reference, candidate))))
+        return self._execute_coverage(
+            candidate, parent_raw, [], subject=bundle_reference,
+            bindings=bindings, artifacts=artifacts, parent_receipt_ids=[parent_receipt["receipt_id"]],
+            witness_bytes_by_logical_name=witness_bytes_by_logical_name,
+            environment=environment, empty=True)
 
 
 FUSION = _FusionCoverage()

@@ -8,7 +8,8 @@ import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as EXECUTOR
 from solver_verifier_object_executor_test import _exercise_retention, rejects
 
@@ -23,7 +24,7 @@ def main():
         open(certificate_path, encoding="utf-8").read())
     presentation = certificate["classes"][0]["representative_spec"]
     raw = CI.canonical_bytes(presentation)
-    subject = CONTRACT.artifact_reference(
+    subject = REFERENCE.build(
         "typed-closed-object-a4-matrix-control",
         "complete-exact-nf-presentation@v1", raw)
 
@@ -36,7 +37,7 @@ def main():
     execution = EXECUTOR.execute_closed_presentation(
         subject, raw, "fusion_category")
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verification_scope"] == "one_closed_presentation"
@@ -92,7 +93,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
         missing = copy.deepcopy(presentation)
         del missing["F"][next(iter(missing["F"]))]
         missing_raw = CI.canonical_bytes(missing)
-        missing_subject = CONTRACT.artifact_reference("incomplete-matrix-control", "spec@v3", missing_raw)
+        missing_subject = REFERENCE.build("incomplete-matrix-control", "spec@v3", missing_raw)
         incomplete = EXECUTOR.execute_closed_presentation(
             missing_subject, missing_raw, "fusion_category", coefficient_home_raw=coordinate_raw)
         assert incomplete.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
@@ -109,7 +110,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
                 assert EXECUTOR.reopen_closed_execution(destination).receipt == failed.receipt
         scalar = CI.canonical_bytes(dict(presentation, indexing="scalar@v1"))
         rejects(lambda: EXECUTOR.execute_closed_presentation(
-            CONTRACT.artifact_reference("wrong-route", "spec@v3", scalar), scalar,
+            REFERENCE.build("wrong-route", "spec@v3", scalar), scalar,
             "fusion_category", coefficient_home_raw=coordinate_raw), "matrix coordinates on a scalar route")
     print(
         "solver_verifier_object_matrix_test: exact A4 N=2 matrix "

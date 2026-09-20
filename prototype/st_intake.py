@@ -22,7 +22,7 @@ import numbers
 import os
 import sys
 
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 
 
 def _unit_row(S, tol):

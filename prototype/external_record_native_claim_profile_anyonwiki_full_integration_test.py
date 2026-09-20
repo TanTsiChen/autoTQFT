@@ -76,22 +76,6 @@ _EXPECTED_NATIVE_ITEM_COUNT = {
     "listed_category": 6,
     "modular_data": 2,
 }
-_REQUIRED_FALSE_PROFILE_BOUNDARIES = {
-    "source_occurrence_authentication_authority",
-    "source_derivation_authentication_authority",
-    "adapter_declaration_authentication_authority",
-    "product_blindness_authentication_authority",
-    "adapter_inventory_completeness_authority",
-    "comparison_authentication_authority",
-    "source_assertion_authentication_authority",
-    "source_semantic_completeness_authority",
-    "native_profile_reproduction_authority",
-    "exact_category_mapping_authority",
-    "external_error_authority",
-    "admission_authority",
-    "writer_authority",
-    "product_authority",
-}
 
 
 def _source_record_channel(record):
@@ -158,28 +142,18 @@ def _assert_adapter_scope(supported_ids, channel_by_record_id):
 
 def _assert_unique_raw_terminal_partition(profile):
     body = profile["body"]
-    raw_ids = [row["raw_field_id"] for row in body["raw_fields"]]
+    raw_ids = [row["source_field_occurrence_key"] for row in body["raw_fields"]]
     assert len(raw_ids) == len(set(raw_ids))
     references = Counter(
         raw_id
         for item in body["items"]
-        for raw_id in item["raw_field_ids"]
+        for raw_id in item["raw_field_keys"]
     )
     assert references == Counter({raw_id: 1 for raw_id in raw_ids})
 
-    accounting = body["item_accounting"]
-    assert accounting["raw_field_ids"] == sorted(raw_ids)
-    assert accounting["raw_field_count"] == len(raw_ids)
-    assert accounting[
-        "all_adapter_declared_items_accounted_exactly_once"
-    ] is True
-    assert accounting["all_bound_raw_fields_referenced"] is True
-
 
 def _assert_authority_boundaries(profile, replay_summary):
-    boundaries = profile["body"]["claim_boundaries"]
-    assert _REQUIRED_FALSE_PROFILE_BOUNDARIES.issubset(boundaries)
-    assert boundaries and all(value is False for value in boundaries.values())
+    assert profile["body"]["authority"] == PRIMARY.NATIVE.AUTHORITY
     for key in (
             "category_reference_role_granted",
             "novelty_role_granted",
@@ -303,20 +277,18 @@ def _consume_candidate(
     assert replay_summary["semantic_scope"] == (
         _EXPECTED_SEMANTIC_SCOPE[lane])
 
-    source_occurrence_id = occurrence["source_occurrence_id"]
+    source_occurrence_id = occurrence["source_local_occurrence_id"]
     assert source_occurrence_id not in seen_source_occurrence_ids
     seen_source_occurrence_ids.add(source_occurrence_id)
 
     _assert_unique_raw_terminal_partition(profile)
     _assert_authority_boundaries(profile, replay_summary)
-    accounting = body["item_accounting"]
-    assert accounting["expected_item_count"] == (
-        _EXPECTED_NATIVE_ITEM_COUNT[lane])
+    assert len(body["items"]) == _EXPECTED_NATIVE_ITEM_COUNT[lane]
     assert replay_summary["assertion_item_count"] == (
-        accounting["assertion_item_count"])
+        sum(item["item_kind"] == "SCIENTIFIC_ASSERTION" for item in body["items"]))
     assert replay_summary["non_assertion_item_count"] == (
-        accounting["non_assertion_item_count"])
-    assert replay_summary["raw_field_count"] == accounting["raw_field_count"]
+        sum(item["item_kind"] != "SCIENTIFIC_ASSERTION" for item in body["items"]))
+    assert replay_summary["raw_field_count"] == len(body["raw_fields"])
 
     _accumulate_census(lane_census, profile, replay_summary)
     _accumulate_census(overall_census, profile, replay_summary)
@@ -422,6 +394,10 @@ def main():
                 del (
                     profile, replay_summary, artifact_closure, profile_raw,
                     candidate)
+                completed = len(seen_source_occurrence_ids)
+                if completed % 50 == 0 or completed == TOTAL_ADAPTER_PROFILE_COUNT:
+                    print("source records: %d/%d" % (
+                        completed, TOTAL_ADAPTER_PROFILE_COUNT), flush=True)
             wall_time[lane + "_seconds"] = (
                 time.perf_counter() - lane_started)
 

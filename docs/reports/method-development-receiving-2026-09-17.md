@@ -80,3 +80,22 @@ result. Mathematical rejection, revision and revocation retain their focused
 controls; the original author's labelled injection is separate evidence.
 The final documentation-only receiving commit preserves the exercised source.
 Ordinary publication gates and final remote-head checks are recorded on PR #46.
+
+## Preserve execution failure diagnostics — 2026-09-18
+
+At baseline `04f91e74`, the method adapter drops a backend's explicit failure
+reason when stderr is empty. It now retains the bounded, home-redacted backend
+reason alongside stderr in the existing result and feedback fields; unavailable
+backend reasons receive the same redaction. No executor or qualification rule
+changes. Four injected backend outcomes exercise retained/public equality,
+stderr preservation, redaction, slot accounting and refusal to create a
+candidate or qualify a failed method, even when an output file exists.
+The control first fails on three cases, then passes after the repair.
+
+Four advertisement/feedback controls, three complete presented-scalar controls
+and 31 worker controls pass. A real confined invocation confirms that the
+current resource-observation `PermissionError` reaches both the retained record
+and public feedback, with one charged slot and zero candidates/validations.
+This is not a confinement pass or a mathematical verdict; full G0/G1 retains
+the separately recorded environment limitation. The repair adds 47 executable
+lines and no files, so it is a P1-A usability fix, not P1-R contraction.

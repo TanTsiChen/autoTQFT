@@ -208,11 +208,12 @@ count cannot replace those projections.
 - **Historical write boundary:** the unavailable legacy ingestion command,
   snapshot assembler and their exclusive refusal/fixture tests are retired.
   There is no current S2/R4/family-grade, C4 registry or native category
-  ingestion service. Historical records remain readable through their
-  actual payload, validity, spine and source-universe consumers.
-  Evidence-validity corrections use `kb_validity`; they append a payload- and
-  evidence-byte-bound assessment without rewriting the historical object.
-  `kb_index` rebuilds only the derived query index; it is not a category writer.
+  ingestion service. Historical records retain their original payloads,
+  validity events and evidence. The debug validity writer/fold, SQLite builder,
+  fixed-union coverage report and dashboard are retired as one consumer group;
+  their qualified source is recoverable at Git revision `2f4b2097`.
+  The six exact invalidations and 18 still-unreviewed historical NOCAT
+  assertions keep their dispositions; retirement is not proof admission.
   A future successor writer must consume current complete scientific evidence
   and the selected immutable claim/assembled-revision contract, not reactivate
   the retired debug transaction framework. Neither canon depends on the index.
@@ -244,7 +245,7 @@ belong to [status](../../STATUS.md) and [roadmap](../ROADMAP.md).
 
 | Missing piece | Lands with |
 |---|---|
-| `spine/` + spine-id minting + `kb_index.py` (the DDL above) | LANDED (spine canon wave; kb/spine/ + kb_index.py exist) |
+| `spine/` + spine-id minting + `kb_index.py` (the DDL above) | Landed in the debug era; original records remain, mint/index tools are retired |
 | `rings/` records under kb/ | a small standalone wave (still missing; the self-enumerated lists ship at repo-root `rings/`) |
 | `registry/profiles.json` | LANDED (kb/registry/profiles.json, rules@0.1) |
 | explicit `object_schema` payload field | additive schema patch (with the spine wave) |

@@ -29,6 +29,115 @@ sols = outcome.solutions
 
 work = mktempdir()
 
+function check_replay_progress(run, expected, required)
+    events = String[]
+    observed = run((event, details) -> push!(events, String(event)))
+    @assert observed == expected
+    @assert all(event in events for event in required)
+    @assert run((_event, _details) -> error("failed observation")) == expected
+end
+
+# I=(x) has a zero. Laurent cofactors must not turn x^-1*x=1 into
+# ordinary ideal membership, in either the dense or sparse verifier backend.
+let W = Solve.Witness, T = Rational{BigInt}
+    x = spvar(1, 1, one(T))
+    one_x = spconst(1, one(T))
+    for sparse in (false, true)
+        gens = sparse ? [W._sp_to_lpoly(x)] : [x]
+        encoding = sparse ? "sparse_stream@v1" : "dense_exponents@v1"
+        doc = Dict{String,Any}(
+            "schema" => "witness@v1", "nvars" => 1, "ordering" => "lex",
+            "coeff_field" => "QQ", "n_gens" => 1,
+            "gens_hash_encoding" => encoding,
+            "gens_sha256" => W.gens_sha(gens; encoding = encoding),
+            "claim" => Dict("kind" => "empty"), "s" => 0,
+            "bub" => W.ser_poly(one_x),
+            "cofactors" => [Dict("1" => W.ser_poly(one_x))])
+        replay(d) = sparse ? W._replay_empty_laurent(d, gens; expected_bub = gens[1]) :
+                            W._replay(d, gens, nothing; expected_bub = x)
+        @assert !replay(doc)["replayed"]
+        localized = deepcopy(doc)
+        localized["bub"], localized["s"] = W.ser_poly(x), 1
+        @assert replay(localized)["replayed"] # (x) really is empty on x != 0.
+        for exponents in ([-1], [-1.0], [true], Int[], [0, 0])
+            forged = deepcopy(doc)
+            forged["cofactors"][1]["1"] = Any[Any["1/1", exponents]]
+            @assert try replay(forged); false catch e; e isa ArgumentError end
+            if !sparse
+                forged["claim"] = Dict("kind" => "vdim", "vdim" => 0)
+                forged["G"] = [W.ser_poly(one_x)]
+                @assert try replay(forged); false catch e; e isa ArgumentError end
+            end
+        end
+    end
+    K, _ = Nemo.cyclotomic_field(5)
+    for field in (nothing, K), exponents in ([-1], [0.0], [false], Int[], [0, 0])
+        coefficient = field === nothing ? "1/1" : ["1/1"]
+        @assert try
+            W.parse_poly(Any[Any[coefficient, exponents]], 1, field); false
+        catch e; e isa ArgumentError end
+    end
+    for coefficient in ("1/0", "1/1/1")
+        @assert try W.parse_poly([[coefficient, [0]]], 1, nothing); false
+                catch e; e isa ArgumentError end
+    end
+    # Dense historical and current sparse traces retain legitimate inverses.
+    # The same expression is refused unless its denominator is a proved unit.
+    xy = spvar(2, 1, one(T)) * spvar(2, 2, one(T)) - spconst(2, one(T))
+    for (encoding, exponents) in (("dense_exponents@v1", [0, -1]),
+                                  ("sparse_monomials@v1", [[2, -1]]))
+        q = W._parse_ltrace_poly([["1/1", exponents]], 2, encoding)
+        replay = W._replay_localized_trace([W._sp_to_lpoly(xy)], [(1, q)], [2], 2, Set([2]))
+        @assert replay.generators !== nothing && isempty(replay.generators)
+        @assert replay.checks["trace_exact"]
+        refused = W._replay_localized_trace([W._sp_to_lpoly(xy)], [(1, q)], [2], 2, Set{Int}())
+        @assert refused.generators === nothing && !refused.checks["binding_trace_denominators"]
+    end
+end
+println("WITNESS_POLYNOMIAL_DOMAIN_PASS"); flush(stdout)
+
+# Compare the interval count and the complete basis with an independent
+# literal divisibility oracle on every subset of small monomial generators.
+let T = Rational{BigInt}
+    for (nv, bound) in ((2, 3), (3, 2))
+        box = [collect(e) for e in Iterators.product(ntuple(_ -> 0:bound-1, nv)...)]
+        powers = [spvar(nv, i, one(T))^bound for i in 1:nv]
+        for mask in 0:(2^length(box)-1)
+            extras = [e for (i, e) in enumerate(box) if !iszero(mask & (1 << (i-1)))]
+            gs = vcat(powers, [SPoly{T}(nv, Dict(e => one(T))) for e in extras])
+            expected = [e for e in box if !any(m -> all(e .>= m), extras)]
+            for ord in (:lex, :degrevlex)
+                @assert standard_monomial_count(gs, ord) == length(expected)
+                @assert standard_monomials(gs, ord) ==
+                    sort(expected; lt = (a, b) -> mono_lt(ord, a, b))
+            end
+        end
+    end
+    @assert standard_monomial_count([spvar(2, 1, one(T))], :lex) === nothing
+    @assert standard_monomial_count([spconst(0, one(T))], :lex) == 0
+    # This finite exact dimension does not fit Int and must not be enumerated.
+    W = Solve.Witness
+    gs = [spvar(70, i, one(T))^2 for i in 1:70]
+    expected = big(2)^70
+    doc = Dict("nvars" => 70, "ordering" => "lex", "n_gens" => 70,
+        "gens_sha256" => W.gens_sha(gs), "claim" => Dict("kind" => "vdim", "vdim" => expected),
+        "G" => W.ser_poly.(gs),
+        "cofactors" => [Dict(string(i) => W.ser_poly(spconst(70, one(T)))) for i in 1:70])
+    doc = JSON.parse(JSON.json(doc))
+    result = W._replay(doc, gs, nothing)
+    @assert result["replayed"] && result["checks"]["standard_monomials"] == expected
+    check_replay_progress(p -> W._replay(doc, gs, nothing; progress = p), result,
+                          ["standard_monomials_start", "standard_monomials_progress", "standard_monomials_returned"])
+    doc["claim"]["vdim"] -= 1
+    @assert !W._replay(doc, gs, nothing)["replayed"]
+    events = Int[]
+    many = [spvar(1, 1, one(T))^2048]
+    basis = standard_monomials(many, :lex; progress = n -> push!(events, n))
+    @assert length(basis) == 2048 && events == [1, 1024, 2048]
+    @assert standard_monomials(many, :lex; progress = _ -> error("observer")) == basis
+end
+println("WITNESS_STANDARD_MONOMIAL_COUNT_PASS"); flush(stdout)
+
 # A radical count must be independently replayable even when the quotient is
 # nonreduced and not generated by one element.  For
 # A = QQ[x,y]/(x^2,y^2), vdim(A)=4 but the exact trace pairing has rank one,
@@ -67,6 +176,9 @@ nilreplay = Solve.Witness._replay(
 @assert nilreplay["checks"]["standard_monomials"] == 4
 @assert nilreplay["checks"]["trace_form_rank"] == 1
 @assert nilreplay["checks"]["claim_distinct_points"] === true
+check_replay_progress(
+    progress -> Solve.Witness._replay(nildoc, nil_sparse_gens, nothing; progress = progress),
+    nilreplay, ["cofactors_returned", "membership_returned", "trace_form_rank_returned"])
 nil_atlas_count = Solve._replayed_child_leaf_count(
     Dict{String,Any}(
         "vdim" => 4,
@@ -86,42 +198,24 @@ tampered_nilreplay = Solve.Witness._replay(
 @assert tampered_nilreplay["replayed"] === false
 @assert tampered_nilreplay["checks"]["trace_form_rank"] == 1
 @assert tampered_nilreplay["checks"]["claim_distinct_points"] === false
+check_replay_progress(
+    progress -> Solve.Witness._replay(tampered_nildoc, nil_sparse_gens, nothing; progress = progress),
+    tampered_nilreplay, ["trace_form_rank_returned"])
 
 # Every field named by ADR 0021's point-count contract is evidence, not
 # commentary.  Mutating the scheme length, method binding, generator identity,
 # or serialized reduced basis must independently break replay.
-tampered_nil_vdim = deepcopy(nildoc)
-tampered_nil_vdim["claim"]["vdim"] = 3
-tampered_nil_vdim_replay = Solve.Witness._replay(
-    tampered_nil_vdim, nil_sparse_gens, nothing)
-@assert tampered_nil_vdim_replay["replayed"] === false
-@assert tampered_nil_vdim_replay["checks"]["claim_vdim"] === false
-
-tampered_nil_method = deepcopy(nildoc)
-tampered_nil_method["claim"]["point_count_method"] =
-    "scheme_length_equals_extracted@v1"
-tampered_nil_method_replay = Solve.Witness._replay(
-    tampered_nil_method, nil_sparse_gens, nothing)
-@assert tampered_nil_method_replay["replayed"] === false
-@assert tampered_nil_method_replay["checks"][
-            "binding_point_count_method"] === false
-
-tampered_nil_hash = deepcopy(nildoc)
-tampered_nil_hash["gens_sha256"] = repeat("0", 64)
-tampered_nil_hash_replay = Solve.Witness._replay(
-    tampered_nil_hash, nil_sparse_gens, nothing)
-@assert tampered_nil_hash_replay["replayed"] === false
-@assert tampered_nil_hash_replay["checks"][
-            "binding_gens_sha256"] === false
-
-tampered_nil_basis = deepcopy(nildoc)
-tampered_nil_basis["G"][1][1][1] = "2/1"
-tampered_nil_basis_replay = Solve.Witness._replay(
-    tampered_nil_basis, nil_sparse_gens, nothing)
-@assert tampered_nil_basis_replay["replayed"] === false
-@assert get(
-    tampered_nil_basis_replay["checks"],
-    "cofactor_identities", false) === false
+for (change!, check) in (
+        (d -> d["claim"]["vdim"] = 3, "claim_vdim"),
+        (d -> d["claim"]["vdim"] = 4.0, "claim_vdim"),
+        (d -> d["claim"]["point_count_method"] = "scheme_length_equals_extracted@v1", "binding_point_count_method"),
+        (d -> d["gens_sha256"] = repeat("0", 64), "binding_gens_sha256"),
+        (d -> d["G"][1][1][1] = "2/1", "cofactor_identities"))
+    tampered = deepcopy(nildoc)
+    change!(tampered)
+    replay = Solve.Witness._replay(tampered, nil_sparse_gens, nothing)
+    @assert replay["replayed"] === false && replay["checks"][check] === false
+end
 
 # The rank is the geometric-point count, not merely the number of rational
 # roots.  QQ[x]/(x^2+1) has two geometric points over QQbar, while
@@ -296,6 +390,9 @@ s3_hex_certificate = Solve.hexagon_completeness(
 @assert s3_hex_certificate["certified"] === true
 @assert s3_hex_certificate["trust"] == "witnessed"
 @assert s3_hex_certificate["replay"]["replayed"] === true
+check_replay_progress(
+    progress -> Solve.Witness.replay_hexagon(s3_hex_witness, s3_labels, s3_unit, s3_N, s3_F; progress = progress),
+    s3_hex_certificate["replay"], ["hexagon_system_returned", "hexagon_witness_returned"])
 s3_hex_doc = JSON.parsefile(s3_hex_witness)
 @assert s3_hex_doc["schema"] ==
         "hexagon-toric-witness@v1"
@@ -412,6 +509,66 @@ z2_braidings = Solve.solve_hexagon(
     z2_labels, z2_unit, z2_N, z2_F)
 @assert z2_braidings isa Vector
 @assert length(z2_braidings) == 2
+let events = String[]
+    observed = Solve.solve_hexagon(z2_labels, z2_unit, z2_N, z2_F;
+        progress = (event, _args...; _details...) -> push!(events, event))
+    @assert observed == z2_braidings
+    @assert all(event in events for event in (
+        "system_start", "system_returned", "character_smith_start",
+        "character_smith_returned", "character_roots_progress",
+        "character_points_progress", "character_verification_returned",
+        "character_solve_returned"))
+    @assert !("basis_start" in events)
+    @assert Solve.solve_hexagon(z2_labels, z2_unit, z2_N, z2_F;
+        progress = (_args...; _details...) -> error("failed observation")) == observed
+end
+
+# Exercise the inverse-eliminated character producer against full C4/C5 and
+# independent reconstruction of the original doubled-variable hexagon ideal.
+# These are fully checked finite presentations, not imported family claims.
+for (factors, twist, gauge, expected, conductor) in (
+        ([4], 2, false, 4, 60), ([2, 2], 0, false, 16, 60),
+        ([3], 1, false, 0, 60), ([3], 0, true, 3, 2))
+    elements = vec(collect(Iterators.product((0:n-1 for n in factors)...)))
+    group_labels = ["g$i" for i in eachindex(elements)]
+    group_index = Dict(element => i for (i, element) in enumerate(elements))
+    coordinates = Dict(zip(group_labels, elements))
+    add(a, b) = group_labels[group_index[Tuple(
+        mod(a[i] + b[i], factors[i]) for i in eachindex(factors))]]
+    group_N = Dict((group_labels[i], group_labels[j], add(a, b)) => 1
+        for (i, a) in enumerate(elements), (j, b) in enumerate(elements))
+    group_Nc(a, b, c) = get(group_N, (a, b, c), 0) > 0
+    theta(a, b) = gauge ? sqrt(Solve.QQBAR(2))^(
+        coordinates[a][1]^2 * coordinates[b][1]) : Solve.QQBAR(1)
+    zeta = Nemo.root_of_unity(Solve.QQBAR, first(factors))
+    group_F = Dict(key => begin
+        a, b, c, d, e, f = key
+        zeta^(twist * coordinates[a][1] * div(
+            coordinates[b][1] + coordinates[c][1], first(factors))) *
+            theta(a, b) * theta(e, c) / (theta(b, c) * theta(a, f))
+    end for key in Solve.pentagon_keys(group_labels, "g1", group_Nc))
+    name = "character_$(join(factors, '_'))_$(twist)_$(gauge)"
+    parent = joinpath(work, name * ".json")
+    Solve.emit_spec(group_labels, "g1", group_N, group_F, parent)
+    @assert Solve.Verify.verify_fusion_category(parent)[1] == :PROVED
+    events = String[]
+    braid = Solve.solve_hexagon(group_labels, "g1", group_N, group_F;
+        cyclotomic_route_max_conductor = conductor,
+        progress = (event, _args...; _details...) -> push!(events, event))
+    @assert braid isa Vector && length(braid) == expected
+    @assert !("basis_start" in events)
+    for (i, rtab) in enumerate(braid)
+        child = joinpath(work, name * "_$(i).json")
+        Solve.emit_spec(group_labels, "g1", group_N, group_F, child; rtab = rtab)
+        @assert Solve.Verify.verify_braided(child)[1] == :PROVED
+    end
+    certificate = Solve.hexagon_completeness(
+        group_labels, "g1", group_N, group_F, length(braid);
+        cyclotomic_route_max_conductor = conductor,
+        witness = joinpath(work, name * "_coverage.json"))
+    @assert certificate["certified"] && certificate["trust"] == "witnessed"
+    @assert certificate["replay"]["replayed"]
+end
 z2_hex_witness =
     joinpath(work, "vec_z2_hex_count.json")
 z2_hex_certificate = Solve.hexagon_completeness(
@@ -464,6 +621,24 @@ z2_tampered_replay = Solve.Witness.replay_hexagon(
 @assert z2_tampered_replay["replayed"] === false
 @assert z2_tampered_replay["checks"][
     "lattice_point_count_exact"] === false
+check_replay_progress(
+    progress -> Solve.Witness.replay_hexagon(z2_hex_witness, z2_labels, z2_unit, z2_N, z2_F; progress = progress),
+    z2_hex_certificate["replay"], ["integer_relations_returned", "smith_returned", "hexagon_witness_returned"])
+check_replay_progress(
+    progress -> Solve.Witness.replay_hexagon(z2_tampered_path, z2_labels, z2_unit, z2_N, z2_F; progress = progress),
+    z2_tampered_replay, ["smith_returned", "hexagon_witness_returned"])
+
+# Emission uses the existing five-coordinate callback; replay forwards its
+# two-coordinate events through it, including exact finite-loop counts.
+count_events = String[]
+@assert Solve.hexagon_completeness(z2_labels, z2_unit, z2_N, z2_F, length(z2_braidings);
+    witness = z2_hex_witness,
+    progress = (event, _coordinates...; details...) -> push!(count_events, event)) == z2_hex_certificate
+@assert all(event in count_events for event in (
+    "completeness_system_returned", "completeness_character_analysis_returned", "replay_smith_returned"))
+@assert Solve.hexagon_completeness(z2_labels, z2_unit, z2_N, z2_F, length(z2_braidings);
+    witness = z2_hex_witness,
+    progress = (_args...; _details...) -> error("failed observation")) == z2_hex_certificate
 
 proved = 0
 for (k, table) in enumerate(sols)
@@ -479,11 +654,15 @@ end
 # the exact embedded primitive field; the conductor route ceiling changes only
 # the selected representation, not the scientific domain.
 fib_general_F = first(sols)
+fib_hexagon_events = String[]
 fib_general_braidings = Solve.solve_hexagon(
     labels, unit, Nd, fib_general_F;
-    cyclotomic_route_max_conductor = 2)
+    cyclotomic_route_max_conductor = 2,
+    progress = (event, _args...; _details...) -> push!(fib_hexagon_events, event))
 @assert fib_general_braidings isa Vector
 @assert length(fib_general_braidings) == 2
+@assert "basis_start" in fib_hexagon_events
+@assert !("character_solve_start" in fib_hexagon_events)
 
 # Fib x Fib exposes the R4_006 extraction gap: the full hexagon ideal is
 # zero-dimensional but its lex basis need not be one regular chain. Exercise
@@ -602,6 +781,9 @@ witnessed_slice = Solve.pentagon_completeness(
     labels, unit, Nc, length(sols); witness = slice_path)
 @assert witnessed_slice["trust"] == "witnessed"
 @assert witnessed_slice["replay"]["checks"]["standard_monomials"] == length(sols)
+check_replay_progress(
+    progress -> Solve.Witness.replay_pentagon(slice_path, labels, unit, Nc; progress = progress),
+    witnessed_slice["replay"], ["cofactors_returned", "membership_returned", "buchberger_returned"])
 
 # An empty bounded ladder on the nonlocalized route proves nothing and must
 # request a child chart. The default M1 route can now prove this same stratum
@@ -624,6 +806,57 @@ strata = coverage_cert["strata"]
 @assert strata["strata_pivots"] == 1
 @assert all(row["replay"]["replayed"] === true for row in strata["strata"])
 
+# A correct cofactor identity for a different saturation locus proves nothing
+# about this category. Keep the historical forged-bubble refusal on a real
+# Fibonacci pivot witness, not only on a synthetic polynomial system.
+forged_bub = JSON.parsefile(joinpath(work, only(strata["strata"])["witness"]["file"]))
+nv = Int(forged_bub["nvars"])
+forged_bub["bub"] = [Any["1/1", [i == 1 ? 1 : 0 for i in 1:nv]]]
+forged_bub_path = joinpath(work, "forged_bub.json")
+open(io -> write(io, Solve.canonical_json(forged_bub)), forged_bub_path, "w")
+forged_replay = Solve.Witness.replay_pentagon(forged_bub_path, labels, unit, Nc)
+@assert forged_replay["replayed"] === false
+@assert forged_replay["checks"]["binding_bub"] === false
+
+# Preserve the retired fixture producer's nonabelian cyclotomic round trip:
+# all Ising F solutions, its main slice and every residual pivot stratum,
+# followed by the first F parent's complete R domain over Q(zeta_8).
+let ilabels = ["1", "psi", "sigma"]
+    iN = Dict(("1","1","1")=>1, ("1","psi","psi")=>1, ("1","sigma","sigma")=>1,
+              ("psi","1","psi")=>1, ("psi","psi","1")=>1, ("psi","sigma","sigma")=>1,
+              ("sigma","1","sigma")=>1, ("sigma","psi","sigma")=>1,
+              ("sigma","sigma","1")=>1, ("sigma","sigma","psi")=>1)
+    iNc(a, b, c) = get(iN, (a, b, c), 0) > 0
+    iout = Solve.solve_pentagon(ilabels, "1", iNc)
+    @assert iout isa Solve.PentagonSolved && length(iout.solutions) == 4
+    idir = joinpath(work, "ising_roundtrip"); mkpath(idir)
+    ipath = joinpath(idir, "slice.json")
+    icert = Solve.pentagon_completeness(ilabels, "1", iNc, 4; witness=ipath)
+    @assert icert["replay"]["replayed"] === true
+    istrata = Solve.pentagon_strata_certificate(ilabels, "1", iNc; witness_dir=idir)
+    @assert istrata["certified"] === true
+    for row in istrata["strata"]
+        @assert Solve.Witness.replay_pentagon(
+            joinpath(idir, row["witness"]["file"]), ilabels, "1", iNc)["replayed"] === true
+    end
+    ih = Solve.solve_hexagon(ilabels, "1", iN, first(iout.solutions))
+    @assert ih isa Vector && length(ih) == 4
+    ihpath = joinpath(idir, "hexagon.json")
+    ihcert = Solve.hexagon_completeness(ilabels, "1", iN, first(iout.solutions), 4; witness=ihpath)
+    @assert ihcert["replay"]["replayed"] === true
+    @assert JSON.parsefile(ihpath)["coeff_field"] == Dict("cyclotomic"=>8)
+    tampered = JSON.parsefile(ipath)
+    tampered["claim"]["vdim"] += 1
+    bad = joinpath(idir, "tampered_claim.json")
+    open(io -> write(io, Solve.canonical_json(tampered)), bad, "w")
+    refused = Solve.Witness.replay_pentagon(bad, ilabels, "1", iNc)
+    @assert refused["replayed"] === false && refused["checks"]["claim_vdim"] === false
+end
+fib_cyclotomic = Solve.hexagon_completeness(labels, unit, Nd, first(sols), 2;
+    witness=joinpath(work, "fib_hex_cyclotomic.json"))
+@assert fib_cyclotomic["replay"]["replayed"] === true
+@assert JSON.parsefile(joinpath(work, "fib_hex_cyclotomic.json"))["coeff_field"] == Dict("cyclotomic"=>5)
+
 # The complete full-ideal atlas is an independent route, not an inference from
 # the empty-strata fast path.  It localizes every F-block determinant, replays
 # every chart count, and proves the rank-deficient residual empty.
@@ -634,10 +867,26 @@ atlas_complement = [
     i for i in Solve.gauge_fixed_keys(
         atlas_keys, labels, unit, Nc)
     if !(i in atlas_units)]
+atlas_events = String[]
 atlas = Solve.enumerate_full_ideal_child_atlas(
     labels, unit, Nc, atlas_dir;
-    preferred_complement = atlas_complement)
+    preferred_complement = atlas_complement,
+    progress = (event, _details) -> push!(atlas_events, event))
 @assert atlas isa Solve.FullIdealAtlasSolved
+@assert all(event in atlas_events for event in (
+    "tree_start", "tree_returned", "leaf_system_start", "leaf_system_returned",
+    "leaf_root_extraction_start", "leaf_root_extraction_returned", "leaf_done",
+    "atlas_replay_start", "atlas_replay_returned"))
+mktempdir() do failure_root
+    failed_observer = Solve.enumerate_full_ideal_child_atlas(
+        labels, unit, Nc, joinpath(failure_root, basename(atlas_dir));
+        preferred_complement = atlas_complement,
+        progress = (_event, _details) -> error("failed observation"))
+    @assert failed_observer isa Solve.FullIdealAtlasSolved
+    @assert failed_observer.solutions == atlas.solutions
+    @assert failed_observer.origins == atlas.origins
+    @assert failed_observer.certificate == atlas.certificate
+end
 @assert length(atlas.solutions) == length(sols)
 @assert length(atlas.origins) == length(atlas.solutions)
 # Fibonacci's preferred atlas leaf contains both exact points.  This is the
@@ -658,38 +907,6 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 @assert only(
     row for row in atlas.certificate["leaves"]
     if row["leaf_id"] == "leaf-000002")["extracted"] == 0
-atlas_r4 = Solve.full_ideal_atlas_preferred_r4(atlas)
-atlas_preferred_leaf = only(
-    row for row in atlas.certificate["leaves"]
-    if row["leaf_id"] == "leaf-000001")
-@assert atlas_r4["route"] ==
-        Solve.FULL_IDEAL_ATLAS_R4_ROUTE
-@assert atlas_r4["method"] ==
-        Solve.FULL_IDEAL_ATLAS_R4_METHOD
-@assert atlas_r4["atlas_leaf_id"] == "leaf-000001"
-@assert atlas_r4["dim"] ==
-        atlas_preferred_leaf["dimension"]
-@assert atlas_r4["vdim"] ==
-        atlas_preferred_leaf["vdim"]
-@assert atlas_r4["extracted"] ==
-        atlas_preferred_leaf["extracted"]
-@assert atlas_r4["witness"] ==
-        atlas_preferred_leaf["witness"]
-@assert atlas_r4["replay"] ==
-        atlas_preferred_leaf["replay"]
-unreplayed_atlas_certificate = deepcopy(atlas.certificate)
-unreplayed_atlas_certificate["replay"]["replayed"] = false
-unreplayed_atlas = Solve.FullIdealAtlasSolved(
-    atlas.solutions, atlas.origins, unreplayed_atlas_certificate)
-unreplayed_r4_rejected = try
-    Solve.full_ideal_atlas_preferred_r4(
-        unreplayed_atlas)
-    false
-catch err
-    err isa ErrorException
-end
-@assert unreplayed_r4_rejected === true
-
 # The default child-chart route is an exact algorithm change, not a new
 # scientific proposition.  Rebuild every Fibonacci chart and compare its
 # stdfglm result against a direct lexicographic standard basis of the same

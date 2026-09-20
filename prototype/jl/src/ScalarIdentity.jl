@@ -9,7 +9,6 @@ loads a catalogue, or grants admission/product authority.
 module ScalarIdentity
 
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
-include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 
 import ..SpecIO: Exact
@@ -31,12 +30,11 @@ const IDENTITY_DOMAIN_REGISTRY_SHA256 =
     "59630fd7729056299c6cf48e0031178b" *
     "5c5a1212344720b841e708db63d67439"
 const IDENTITY_DOMAIN_REGISTRY =
-    IdentityDomainRegistry.load_registry(
+    CanonicalIdentity.load_identity_domains(
         normpath(joinpath(
             @__DIR__, "..", "..",
             "identity_domain_registry_proposal.json"));
-        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256,
-        require_released = false)
+        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
 const BASED_RING_PROFILE = (
     object_kind = "based_ring",
     identity_profile = BASED_RING_KEY_SCHEMA,
@@ -1013,15 +1011,19 @@ _mint_based_ring_identity(labels, unit, Nrows) =
     _mint_based_ring_identity(_canonical_based_ring_layout(labels, unit, Nrows).payload)
 
 function _mint_based_ring_identity(payload)
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         BASED_RING_PROFILE,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _orbit_context(labels, unit, Nrows)
-    layout = _canonical_based_ring_layout(labels, unit, Nrows)
+    _orbit_context(_canonical_based_ring_layout(labels, unit, Nrows))
+end
+
+# A caller with a checked canonical layout need not repeat its exact-N search.
+# Both entry paths share coordinate, gauge-matrix and support-kernel ownership.
+function _orbit_context(layout)
     payload = layout.payload
     canonical_labels = String.(payload["labels"])
     canonical_unit = String(payload["unit"])
@@ -1051,6 +1053,11 @@ function _orbit_context(labels, unit, Nrows)
         fkeys = fkeys,
         rkeys = rkeys,
         fmatrix = fusion_matrix,
+        # One exact-N operation owns these support-restricted integer kernels.
+        # F and joint characters have different matrices and separate tables;
+        # coordinates/invariants/verdicts are never retained here.
+        f_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
+        joint_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
         joint_matrix = commutative ?
             _joint_gauge_matrix(
                 fusion_matrix, rkeys, canonical_labels,
@@ -1341,7 +1348,8 @@ _signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
 function _minimum_orbit_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
-        index_maps)
+        index_maps;
+        bases_by_support=Dict{Vector{Int},_SparseKernelBasis{BigInt}}())
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
     distinct, own_ids = _intern_coordinates(values)
@@ -1361,7 +1369,10 @@ function _minimum_orbit_signature(
     bases = _SparseKernelBasis{BigInt}[]
     for support in supports
         get!(basis_index, support) do
-            push!(bases, _sparse_kernel_basis(exponent_matrix, support))
+            sparse = get!(bases_by_support, support) do
+                _sparse_kernel_basis(exponent_matrix, support)
+            end
+            push!(bases, sparse)
             length(bases)
         end
     end
@@ -1426,7 +1437,8 @@ function _f_orbit_signature(table, context)
     _minimum_orbit_signature(
         values, context.fmatrix,
         _relabeling_index_maps(
-            context.fkeys, context.labels, context.automorphisms))
+            context.fkeys, context.labels, context.automorphisms);
+        bases_by_support=context.f_bases)
 end
 
 function _joint_orbit_signature(f_table, r_table, context)
@@ -1449,7 +1461,8 @@ function _joint_orbit_signature(f_table, r_table, context)
             f_map,
             Int[index == 0 ? 0 : offset + index for index in r_map])
         for (f_map, r_map) in zip(f_maps, r_maps)]
-    _minimum_orbit_signature(values, context.joint_matrix, index_maps)
+    _minimum_orbit_signature(values, context.joint_matrix, index_maps;
+        bases_by_support=context.joint_bases)
 end
 
 function _mint_spine_identity(
@@ -1482,11 +1495,10 @@ function _mint_spine_identity(
     else
         error("unsupported scalar identity level $level")
     end
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         profile,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _prepare_fusion_orbit(

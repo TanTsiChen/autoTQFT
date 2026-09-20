@@ -31,6 +31,10 @@ const CANDIDATE_AUTHORITY =
 const COVERAGE_DOMAIN = IS_FUSION ?
     "all-nondegenerate-scalar-pentagon-solutions-mod-gauge@v1" :
     "all-nondegenerate-scalar-hexagon-solutions-over-one-exact-f-parent@v1"
+const REPLAY_PROGRESS = (event, details) -> begin
+    println(stderr, "coverage_", KIND, ": ", event, " ", details)
+    flush(stderr)
+end
 
 function _result(
         outcome, route, detail, checks;
@@ -349,7 +353,7 @@ function _main_slice_cover(
     slice_path = _bound_witness(
         slice["witness"], witness_root, witness_index)
     replay = Solve.Witness.replay_pentagon(
-        slice_path, labels, unit, Nc)
+        slice_path, labels, unit, Nc; progress = REPLAY_PROGRESS)
     declared = Int(slice["extracted"])
     checks["main_slice_count_replayed"] =
         declared == length(tables) &&
@@ -384,7 +388,7 @@ function _main_slice_cover(
             String(get(strata, "strata_cover", "")))
     checks["strata_manifest_is_exact_pivot_cover"] || return false
     replays = Solve.Witness.replay_pentagon_strata(
-        paths, labels, unit, Nc)
+        paths, labels, unit, Nc; progress = REPLAY_PROGRESS)
     replay_exact = length(replays) == length(rows) && all(
         get(replay, "replayed", false) &&
         get(row["replay"], "replayed", false) &&
@@ -425,7 +429,7 @@ function _atlas_cover(
     end
     replay = Solve.replay_full_ideal_child_atlas(
         atlas, labels, unit, Nc,
-        joinpath(witness_root, "f_completeness"))
+        joinpath(witness_root, "f_completeness"); progress = REPLAY_PROGRESS)
     checks["full_atlas_replayed"] =
         get(replay, "replayed", false) &&
         get(atlas["replay"], "replayed", false) &&
@@ -600,7 +604,7 @@ function replay_braiding_coverage(
         # The witness replay rebuilds the complete pair of repository-convention
         # hexagon systems over this fixed exact F parent; no equation is sampled.
         replay = Solve.Witness.replay_hexagon(
-            path, labels, unit, Nd, Ftab)
+            path, labels, unit, Nd, Ftab; progress = REPLAY_PROGRESS)
         count = _replayed_distinct_count(replay)
         checks["fresh_hexagon_witness_replayed"] =
             get(replay, "replayed", false) &&

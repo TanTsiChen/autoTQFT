@@ -41,12 +41,57 @@ def literal_controls():
     print("EXACT_LITERAL_CONTROLS_PASS canonical_no_repair=true no_root_isolation=true")
 
 
+def compositum_controls():
+    """Full former migration battery, with exact expectations, not a tolerance.
+
+    This known-long substrate qualification is explicitly selected, not added
+    to the ordinary gate. Cyclotomic containment gives the last two degrees;
+    adjoining sqrt(phi) to Q(zeta_10) is a quadratic extension.
+    """
+    from time import perf_counter
+    phi = sympy.GoldenRatio
+    c7 = 2*sympy.cos(2*sympy.pi/7)
+    z5, z7 = (sympy.exp(2*sympy.I*sympy.pi/n) for n in (5, 7))
+    cases = [
+        ("rational zero", 0, True), ("rational nonzero", sympy.Rational(-3,7), False),
+        ("sqrt2", sympy.sqrt(2)**2-2, True), ("golden", phi**2-phi-1, True),
+        ("quadratic nonzero", sympy.sqrt(2)-sympy.Rational(99,70), False),
+        ("sqrtphi", sympy.sqrt(phi)**2-phi, True),
+        ("cyclotomic real part", z5+1/z5-(sympy.sqrt(5)-1)/2, True),
+        ("tower nonzero", sympy.sqrt(phi)+z7, False),
+        ("cubic polynomial", c7**3+c7**2-2*c7-1, True),
+        ("cubic nonzero", c7-1, False), ("seventh root", z7**7-1, True),
+        ("phase alias", z5-sympy.exp(-8*sympy.I*sympy.pi/5), True),
+        ("zeroth power", (c7*z7)**0-1, True), ("mixed tower", c7*z7-phi, False),
+        ("below former numerical tolerance", sympy.Rational(1,10**80), False),
+    ]
+    for name, expression, expected in cases:
+        print("EXACT_ZERO_START", name, flush=True)
+        started = perf_counter()
+        assert NF.zero_status(expression) == ("zero" if expected else "nonzero"), name
+        print("EXACT_ZERO_PASS", name, perf_counter()-started, flush=True)
+    x = sympy.Symbol("x")
+    for name, generators, degree in (
+            ("sqrt2", [sympy.sqrt(2)], 2),
+            ("sqrt5/zeta5", [sympy.sqrt(5),z5], 4),
+            ("sqrtphi/zeta10", [sympy.sqrt(phi),sympy.exp(sympy.I*sympy.pi/5)], 8),
+            ("cubic/zeta7", [c7,z7], 6),
+            ("CRootOf/zeta7", [sympy.CRootOf(x**3+x**2-2*x-1,0),z7], 6)):
+        print("EXACT_FIELD_START", name, flush=True)
+        started = perf_counter()
+        field = NF.Field(generators)
+        assert field.degree == degree, (name, field.degree)
+        for generator in generators:
+            assert field(generator) == field.K.from_sympy(generator), name
+        print("EXACT_FIELD_PASS", name, degree, perf_counter()-started, flush=True)
+
+
 def main():
     literal_controls()
     values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I
               for a in (-2, 0, 3) for b in (-3, 0, 2)]
     literals = [NF.serialize(value) for value in values]
-    decoded = NF.eisenstein_values(literals + literals)
+    decoded = NF.scalar_field_values(literals + literals)
     assert len(decoded) == len(literals)
     field = NF.Field(decoded.values())
     assert field.degree == 2
@@ -54,16 +99,62 @@ def main():
         actual = decoded[NF.CI.canonical_json(literal)]
         assert field(actual) == field(value)
         assert NF.serialize(actual) == literal
-    for outside in (sympy.I, sympy.sqrt(2), sympy.sqrt(6)*sympy.I,
-                    sympy.exp(2*sympy.pi*sympy.I/5)):
-        assert NF.eisenstein_values(literals + [NF.serialize(outside)]) is None
+    for outside in (sympy.sqrt(5), sympy.exp(2*sympy.pi*sympy.I/5)):
+        assert NF.scalar_field_values(literals + [NF.serialize(outside)]) is None
     malformed = {"coeffs": [3, 0, 1], "root_order": NF.ROOT_ORDER, "root_index": 0}
     try:
-        NF.eisenstein_values([malformed])
+        NF.scalar_field_values([malformed])
     except ValueError:
         pass
     else:
         raise AssertionError("field membership bypassed canonical root validation")
+    sixteenth = [sympy.exp(sympy.I*sympy.pi*k/8) for k in range(16)]
+    sixteenth += [sympy.Rational(a,3)+sympy.Rational(b,2)*sympy.sqrt(d)
+                  for d in (-1,2,-2) for a in (-2,0,3) for b in (-3,2)]
+    literals16 = [NF.serialize(value) for value in sixteenth]
+    decoded16 = NF.scalar_field_values(literals16 + literals16)
+    field16 = NF.Field(decoded16.values())
+    assert field16.degree == 8
+    for value,literal in zip(sixteenth,literals16):
+        actual = field16(decoded16[NF.CI.canonical_json(literal)])
+        assert actual == field16(value)
+        assert NF.serialize(field16.K.to_alg_num(actual)) == literal
+    for outside in (sympy.sqrt(3), sympy.sqrt(5), sympy.sqrt(6)*sympy.I,
+                    sympy.exp(sympy.I*sympy.pi/16)):
+        assert NF.scalar_field_values(literals16 + [NF.serialize(outside)]) is None
+    assert NF.scalar_field_values(literals + literals16) is None
+    # Every quadratic subfield and every sign of the admitted off-axis
+    # quartics stays in the same degree-eight compositum. This finite grid
+    # checks the exact square-class criterion, not numerical membership.
+    twentyfourth = [sympy.Rational(a,3)+sympy.Rational(b,2)*sympy.sqrt(d)
+                    for d in (-6,-3,-2,-1,2,3,6) for a in (-2,0,3) for b in (-3,2)]
+    twentyfourth += [r*sympy.sqrt(d)+s*sympy.I*sympy.sqrt(e)
+                     for d in (1,2,3,6) for e in (1,2,3,6)
+                     for r,s in ((1,1),(-1,1),(1,-1),(-1,-1),
+                                 (sympy.Rational(2,3),sympy.Rational(-3,2)))]
+    literals24 = [NF.serialize(value) for value in twentyfourth]
+    decoded24 = NF.scalar_field_values(literals24+literals24)
+    assert decoded24 is not None
+    field24 = NF.Field(decoded24.values())
+    assert field24.degree == 8
+    for value,literal in zip(twentyfourth,literals24):
+        actual = field24(decoded24[NF.CI.canonical_json(literal)])
+        assert actual == field24(value)
+        assert NF.serialize(field24.K.to_alg_num(actual)) == literal
+    for outside in (sympy.sqrt(5), sympy.sqrt(7)*sympy.I,
+                    sympy.exp(sympy.I*sympy.pi/8),
+                    sympy.sqrt(2)+sympy.I*sympy.sqrt(5)):
+        assert NF.scalar_field_values(literals24+[NF.serialize(outside)]) is None
+    for malformed in (
+            {"coeffs":[1,0,-2,0,4],"root_order":NF.ROOT_ORDER,"root_index":5},
+            {"coeffs":[2,0,-4,0,8],"root_order":NF.ROOT_ORDER,"root_index":1}):
+        try:
+            NF.scalar_field_values([malformed])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("quartic selection bypassed the canonical literal boundary")
+    print("EXACT_TWENTYFOURTH_ALPHABET_PASS",len(literals24),flush=True)
     # Exact embeddings from the primitive-element algorithm must retain the
     # selected complex roots, general coercion and fresh local domain elements.
     for generators in ([0, 1, sympy.Rational(-3, 7)],
@@ -173,4 +264,11 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--full-composita", action="store_true",
+                        help="also qualify all former migration-battery exact zero and compositum cases")
+    options = parser.parse_args()
     main()
+    if options.full_composita:
+        compositum_controls()

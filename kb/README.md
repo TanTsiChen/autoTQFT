@@ -12,7 +12,8 @@ Current product work is later priority; see [Status](../STATUS.md) and the
 - `spine/`: historical identity/relation views;
 - `events.jsonl`: append-only debug events;
 - `index.json`: a curated materialized index, not a complete object census;
-- schema and validator support in the prototype corpus.
+- `validity_events.jsonl`: six exact-counterexample invalidations, bound to
+  their original subjects and evidence.
 
 External source bytes remain outside Git. Records cite pinned source identities
 and do not make an external database authoritative.
@@ -42,6 +43,15 @@ Materialized indices and SQLite projections are rebuildable views. They do not
 own scientific identity. A generated view may be replaced after replay; the
 canonical artifacts and append-only events are preserved.
 
+The old debug validity writer/fold, SQLite index builder, fixed-union coverage
+report and dashboard are retired together. Their qualified implementation is
+recoverable at Git revision `2f4b2097`; it is not a current search or admission
+service. All original assertions, invalidations and positive counterexamples
+remain unchanged. The 18 non-invalidated historical NOCAT assertions remain
+`UNDER_REVIEW`; six exact-positive counterexamples remain `INVALIDATED`.
+Retiring the reporting tools neither discharges those open proof obligations
+nor revives a disproved assertion. Missing events never establish validity.
+
 ## Product separation
 
 Accepted ADRs 0028--0033 define a future normalized claim/relation model,
@@ -56,7 +66,7 @@ stream into an allegedly source-blind product.
 
 ## Validation and regeneration
 
-Use the owning prototype validator or builder recorded by the relevant claim;
+Use the producing Git revision's validator or builder recorded by the claim;
 there is no supported “edit JSON until it passes” workflow. Before regenerating
 a view, authenticate every source artifact and run focused tests for the
 changed schema/derivation.
@@ -65,6 +75,9 @@ Never run broad regeneration merely to make a repository refactor green. If a
 current implementation can no longer reopen historical data, preserve both and
 add a proposition-scoped reader/migration only when an explicit consumer
 requires it.
+
+Current complete categories are read through their retained evidence owner,
+not this historical KB, its derived index or an old green coverage report.
 
 See [Knowledge-base governance](../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) and
 [Write protocol](../docs/WRITE_PROTOCOL_AND_INTEGRITY.md).

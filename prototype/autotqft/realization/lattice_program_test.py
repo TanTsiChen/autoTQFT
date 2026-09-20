@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -54,6 +55,35 @@ class LatticeProgramTest(unittest.TestCase):
         resource = next(item["resource"] for item in result["files"]
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
+
+    def test_resource_pages_reuse_only_the_immutable_text_view(self):
+        from autotqft.realization import resource_read
+        text = "α🙂Z" * 6000
+        raw = text.encode()
+        expected = hashlib.sha256(raw).hexdigest()
+        def page(value, **params):
+            return resource_read.text_page(value, params, default_characters=4000, max_characters=8000)
+        pieces, offset = [], 0
+        with patch.object(resource_read.hashlib, "sha256", wraps=hashlib.sha256) as digest:
+            while offset is not None:
+                result = page(raw, offset=offset)
+                self.assertEqual((result["sha256"], result["byte_count"]), (expected, len(raw)))
+                pieces.append(result["text"])
+                offset = result["next_offset"]
+            self.assertEqual(digest.call_count, 1)
+            # A changed payload is not a cache hit, even at identical length.
+            changed = page(raw.replace(b"Z", b"Y", 1))
+            self.assertNotEqual(changed["sha256"], expected)
+            page(raw)  # The intervening resource evicts the single old view.
+            self.assertEqual(digest.call_count, 3)
+        self.assertEqual("".join(pieces), text)
+        mutable = bytearray(b"first")
+        self.assertEqual(page(mutable)["text"], "first")
+        mutable[:] = b"other"
+        self.assertEqual(page(mutable)["text"], "other")
+        with self.assertRaises(ValueError):
+            page(b"\xff")
+        self.assertEqual(resource_read._text_and_digest.cache_info().currsize, 1)
 
     def test_binary_reference_survives_freeze_confined_use_and_history(self):
         import io

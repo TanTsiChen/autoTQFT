@@ -8,8 +8,8 @@ digests, the cross-rank release, and every embedded replay before reading any
 ring. The historical `rings@v1` complete-run records remain available in Git
 history but are neither writer inputs nor compatibility fallbacks.
 
-The released path uses `prototype/jl/src/L0Exhaustion.jl`,
-`prototype/category_l0_release.py`, and `prototype/category_l0_canon.py`, with
+The released path uses `prototype/jl/src/L0Exhaustion.jl` and the single
+`prototype/category_l0_release.py` publication/read owner, with
 canonical plan/subtree/index/replay artifacts, lossless resume,
 accepted-leaf digests, fresh full-cover replay,
 independent Python based-ring/identity checks, and an explicit finite
@@ -22,6 +22,14 @@ derivation embeds every exact rank replay in `rings@v2` and publishes the
 set-binding manifest last. Product intake and strict braided-campaign
 consumers now require this canon; no manual copy or edit may bridge the writer
 boundary.
+
+Read the complete retained canon with
+`python3 prototype/category_l0_release.py canon-validate`. The same owner keeps
+`build` / `validate` for fresh enumeration replay and `canon-build` /
+`canon-promote` for governed publication. Reading neither reruns enumeration
+nor requires its historical implementation to match current code. It still
+independently checks every based ring and compares the complete rank documents;
+no rank is skipped to reduce read cost.
 
 The clean-run ring order exactly matches every historical rank list, so the
 existing `R<n>_<position>` addresses can be retained without using the old

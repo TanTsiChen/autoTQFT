@@ -3,6 +3,7 @@
 import io
 import os
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import check_environment as envcheck
@@ -91,6 +92,31 @@ envcheck._check_optional_sat_evidence(
     partial, {"AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN": "/missing/cadical"})
 assert partial.ok
 assert any(status == "WARN" for status, _name, _detail in partial.records)
+
+with tempfile.TemporaryDirectory() as temporary:
+    environment = {}
+    for variable in envcheck.EXTERNAL_REQUIRED_VARS:
+        path = os.path.join(temporary, variable)
+        if variable in envcheck.EXTERNAL_DIR_VARS:
+            os.mkdir(path)
+        else:
+            with open(path, "wb") as handle:
+                handle.write(b"source-reader routing fixture")
+        environment[variable] = path
+    report = envcheck.Report(io.StringIO())
+    with patch.object(envcheck, "_command", return_value=SimpleNamespace(returncode=0)) as command:
+        envcheck.check_external_sources(report, environment)
+    assert report.ok and command.call_count == 2
+    snapshot_command, derivation_command = [call.args[0] for call in command.call_args_list]
+    assert snapshot_command[1:] == [
+        os.path.join(envcheck.REPO, "prototype", "source_universe.py"), "--check-sources"]
+    assert derivation_command[2:] == ["--check-derived-v1", "--source-input",
+        environment["KAC_SOURCE_CAPTURE"], "--output", environment["KAC_VALIDATION_DERIVED"]]
+    for variable in environment:
+        missing = envcheck.Report(io.StringIO())
+        with patch.object(envcheck, "_command", side_effect=AssertionError("unavailable source launched")):
+            envcheck.check_external_sources(missing, dict(environment, **{variable: ""}))
+        assert not missing.ok
 
 print(
     "check_environment_test: exact pins, external storage, and source-firewall "

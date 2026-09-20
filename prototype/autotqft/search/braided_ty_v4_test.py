@@ -16,8 +16,10 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import scalar_spec as SPEC
-import db_schema as DBS
-import solver_verifier_contract as CONTRACT
+from autotqft.verification import scalar as SCALAR
+from autotqft.evidence import category_contract as DBS
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as MATH
 from .braided_ty import V4 as TY
@@ -97,7 +99,7 @@ def _exercise_cyclic_four_fusion():
     for name, spec, expected in (("positive", positive, "PROVED"),
                                  ("wrong-inverse", negative, "DISPROVED")):
         raw = CI.canonical_bytes(spec)
-        reference = CONTRACT.artifact_reference("TY-C4-" + name, "spec@v3", raw)
+        reference = REFERENCE.build("TY-C4-" + name, "spec@v3", raw)
         execution = CLOSED.execute_closed_presentation(reference, raw, "fusion_category")
         assert execution.receipt["body"]["outcome"] == expected
     return "C4 complete NF positive and inverse-character negative controls"
@@ -136,8 +138,6 @@ def _exercise_parameter_and_construction_contracts():
     for parameter in parameters:
         assert TY.validate_parameter(parameter) == parameter
         construction = TY.construct(parameter)
-        assert TY.validate_construction(
-            construction, parameter=parameter) == construction
         spec = construction["body"]["spec"]
         DBS.validate_spec_v3(spec)
         assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
@@ -195,21 +195,13 @@ def _exercise_parameter_and_construction_contracts():
         lambda: TY.validate_parameter(bad_matrix),
         "a self-hashed parameter outside its frozen point")
 
-    bad_construction = copy.deepcopy(constructions[0])
-    coordinate = next(iter(bad_construction["body"]["spec"]["R"]))
-    bad_construction["body"]["spec"]["R"][coordinate] = {"rat": [7, 1]}
-    bad_construction["construction_id"] = TY._content_id(
-        TY._construction_prefix, "CONSTRUCTION", bad_construction["body"])
-    rejects(
-        lambda: TY.validate_construction(
-            bad_construction, parameter=parameters[0]),
-        "a self-hashed mutated construction")
-
-    bad_ruleset = copy.deepcopy(ruleset)
-    bad_ruleset["body"]["normal_form_parameter_count"] = 63
-    bad_ruleset["ruleset_id"] = TY._content_id(
-        TY._ruleset_prefix, "RULESET", bad_ruleset["body"])
-    rejects(lambda: TY.validate_ruleset(bad_ruleset), "a mutated ruleset")
+    # A wrong complete coordinate is rejected by the ordinary mathematical
+    # verifier, not by running the same constructor a second time.
+    bad_spec = copy.deepcopy(constructions[0]["body"]["spec"])
+    bad_spec["R"][next(iter(bad_spec["R"]))] = {"rat": [7, 1]}
+    selected = SCALAR.selected_presentation(CI.canonical_bytes(bad_spec))
+    assert selected is not None
+    assert SCALAR.check_braided(selected)["outcome"] == "DISPROVED"
     return parameters, constructions
 
 
@@ -406,7 +398,7 @@ def _exercise_adapter_contract():
 def _subject(spec, artifact_id):
     raw = CI.canonical_bytes(spec)
     return (
-        CONTRACT.artifact_reference(
+        REFERENCE.build(
             artifact_id, "complete-exact-nfr-presentation@v1", raw),
         raw,
     )
@@ -431,7 +423,7 @@ def _exercise_real_verifier_gate():
     _reference, raw = batch.proposal(proposal_id)
     spec = CI.loads_exact_json(raw.decode("utf-8"))
     execution = VERIFICATION.verify_complete_presentation(batch, proposal_id)
-    CONTRACT.validate_verification_receipt(execution.receipt)
+    RECEIPT.validate_scoped(execution.receipt)
     assert execution.receipt["body"]["outcome"] == "PROVED"
 
     negative = copy.deepcopy(spec)
@@ -442,7 +434,7 @@ def _exercise_real_verifier_gate():
         negative, "braided-ty-v4-focused-negative-control")
     negative_execution = CLOSED.execute_closed_presentation(
         negative_reference, negative_raw, "braided_fusion_category", scalar_only=True)
-    CONTRACT.validate_verification_receipt(negative_execution.receipt)
+    RECEIPT.validate_scoped(negative_execution.receipt)
     assert negative_execution.receipt["body"]["outcome"] == "DISPROVED"
     return "independent positive and single-R-sign negative exact gates"
 

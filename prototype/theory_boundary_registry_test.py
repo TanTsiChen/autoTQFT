@@ -374,6 +374,11 @@ def main():
         "unclassified": sorted(discovered_tokens - expected_tokens),
         "stale_registry": sorted(expected_tokens - discovered_tokens),
     }
+    # Register stderr diagnostics without turning visibility into a scientific
+    # knob or accidentally disabling it at the source-blind input firewall.
+    from autotqft.verification.environment import scrub_source_blind
+    visible = scrub_source_blind({"AUTOTQFT_REPLAY_DEBUG": "1", "AUTOTQFT_PENTAGON_PRESOLVE": "1"})
+    assert visible == {"AUTOTQFT_REPLAY_DEBUG": "1"}
 
     # Python command-line bounds are another explicit control surface.  A new
     # rank/window/cap/budget/thread-like option must be classified by one
@@ -425,7 +430,7 @@ def main():
 
     # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [
-        os.path.join(REPO, "prototype", "jl", "ring_runner.jl"),
+        os.path.join(REPO, "prototype", "jl", "scientific_scalar_category_proposal_driver.jl"),
         *glob.glob(os.path.join(REPO, "prototype", "jl", "src", "*.jl")),
     ]
     production_text = "\n".join(
@@ -433,10 +438,9 @@ def main():
     assert "AUTOTQFT_C4_PROFILE_" not in production_text
 
     # Historical semantic truncations have dedicated negative guards.
-    gh_text = open(
-        os.path.join(HERE, "gh_s_level.py"),
-        encoding="utf-8").read()
-    assert "MAX_MATCHINGS" not in gh_text
+    for name in ("solver_verifier_exact_modular_datum_comparison.py",
+                 "solver_verifier_exact_modular_datum_comparison_independent.py"):
+        assert "MAX_MATCHINGS" not in open(os.path.join(HERE, name), encoding="utf-8").read()
     coefficient_text = open(
         os.path.join(HERE, "jl", "src", "CoefficientFields.jl"),
         encoding="utf-8").read()

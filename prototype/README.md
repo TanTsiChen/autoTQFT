@@ -146,7 +146,7 @@ These tests do not launch a model or establish new-category yield.
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test
 ```
 
 Run the structural gates from the repository root:

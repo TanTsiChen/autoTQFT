@@ -111,3 +111,33 @@ nor introduces new plan hashes. Issue 21's current driver already separates
 stdout controls from stderr/native output; its historical report is not a
 reason to duplicate that implementation, but complete flush/fault evidence still
 needs reconciliation before shared closure. No remote issue state is changed.
+
+## Follow-up: flush native diagnostics before restoring the result channel
+
+Work `WORK/theory-native-stdio-QRBNdlxd` reproduces a real residual issue 21
+boundary: redirecting Julia stdout does not by itself flush an unterminated
+C stdio buffer before the descriptor is restored. A minimal original-runtime
+probe prints the native tail after the control result. The existing driver's
+`proposal_request` now flushes C stdout/stderr in its `finally` block, while
+the caller's redirection is still active. This is four lines in the existing
+owner, not a new logger, process supervisor or output-filtering heuristic.
+
+Original driver `e9bc9e07` fails the actual control-stream framing test;
+candidate `5a7f9910` passes. The full test exercises a real small Singular
+standard basis with protocol on/off and equal complete bases, consecutive
+complete F/R outputs equal to the ordinary one-shot results, unterminated and
+2-MiB diagnostics, persistent failure after a preserved result, and one-shot
+implementation failure. A failed request creates neither a result file nor a
+success control marker. Entire campaign controls pass in **88.16 seconds**;
+the existing persistent request/observer/worker-failure suite passes in
+**47.91 seconds**. G0/G1 passes in **321.89 seconds**, peak RSS
+**2,696,839,168 bytes**, zero swaps. Compute and watcher are closed.
+
+The initial oversized native `printf` test also exposed a distinct limitation:
+a libuv nonblocking diagnostic pipe can short-write that artificial burst.
+Those failing logs are retained. The final native-buffer test uses a blocking
+diagnostic sink to isolate flush ordering; existing chunked-reader tests do
+not prove arbitrary native bursts lossless. This batch does not claim that
+separate pipe behavior is solved or that it explains historical long R4
+algebra. No scientific solver, result schema, completed DB, remote issue state
+or heavy R4 task is changed.

@@ -114,6 +114,7 @@ edited. The repository-level acceptance is
 
 | # | Decision | By | Closes |
 |---|---|---|---|
+| 86 | Under the current P1-R scientific-flow contraction, retain the independent zero-tool local/API capability as `autotqft.backends.proposal`, with portable records read by `autotqft.evidence.agent_run`. Retire the completed S1 prompt/response assembler, task verb, launcher flag, persona override and fixed prompt hash gate. This supersedes the permanent fixed-calibration ownership in 6/73 and the S1 portion of 76, not the distinct tools-on/tools-off boundary, original experiment or retained results. Current runs receive explicit questions; historical calibration reads use their producing source. | theory implementation under the current repository-contraction mandate | a closed experiment as a permanent runtime/gate dependency; deleting the general independent transport |
 | 87 | Bind the named `symmetry` program to the already available A1 levels 1–4 and fixed SO(5)₂ families, reusing finite-symmetry verbs and common validation/retention. This supersedes only program 2's initial unsupported status in 55. Other root data, global forms and parameters remain unsupported; no mathematical domain, second implementation, model-usefulness or modular/TQFT claim is added. Free exploration discovers the constructor-backed entry through its existing registry. | theory implementation under P1-A/P1-R | a misleading unsupported entry for existing exact capabilities |
 
 ## 2026-09-17

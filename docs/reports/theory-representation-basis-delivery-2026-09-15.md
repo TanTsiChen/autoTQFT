@@ -1,5 +1,40 @@
 # Representation splitting bases at the public category boundary
 
+## Ordinary S4 group and module delivery
+
+The later public S4 entry exposed complete N/F/R but did not retain the group
+and modules already used by its constructor. The existing serializer now
+retains all 24 permutations, their multiplication table and all five ordinary
+modules in the original exact basis. Construction still happens once. The
+coherent three-fermion construction has the same N but a different tensor
+action; it receives no fabricated ordinary-group metadata. S4 projection maps
+are not relabeled as injection/metric data. No new schema or reader is added.
+
+Frozen source is `WORK/theory-s4-modules-5mFTfasp/after-01`, based on `8070ebe5`.
+Full before/after comparison preserves all thirteen complete constructions
+and prior dihedral/S3 module records: **540,721 canonical bytes**. The S4
+controls check all 24-by-24 representation relations in every module, character
+orthogonality, completeness and every fusion coefficient, including zeros.
+Complete A4/S4/cocycle and independent native matrix controls pass in 20.95
+seconds; dihedral/S3 representation and fusion-metric controls take 12.21
+seconds. All 28 worker controls pass in 3.761 seconds.
+
+Actual public production, exact verification, identity, retention, paginated
+lattice task reads and independent C6 take **30.93 seconds**, peak RSS
+1,366,245,376 bytes, zero swaps. Both complete 43-N/566-F/34-R presentations
+and identities are unchanged. The ordinary result exposes exactly the recorded
+module data; the coherent result and both old results keep it absent. All
+**96 original files /11,358,402 bytes** are unchanged, with constructors and
+subprocesses forbidden during reopening. These are sender-side consumer
+checks, not receiving-owner acceptance or construction-usefulness evidence.
+
+The change adds **45 executable lines**, no file: **557 /250,223** (165 live
+/62,921; 391 claim-scoped /187,185; one historical /117). It does not establish
+a speedup, model advantage, physical symmetry, ribbon structure or new category.
+Combined ordinary G0/G1 passes in **334.24 seconds**, peak RSS 2,663,170,048
+bytes, zero swaps. The worker and its sole watcher are terminal and closed.
+Whole P1-A/P1-R remain open; this metadata increment needs its own receiving
+acceptance, distinct from the earlier S4 public entry.
 ## Scientific question and scope
 
 The PR #40 receiving baseline is `0930a524`. Full-chain's recorded S3 research
@@ -81,11 +116,24 @@ the 300-file /120,000-line P1-R goal.
 
 ## Receiving and next scientific boundary
 
-The earlier group/module delivery was accepted by full-chain at `78dc9353`.
-That acceptance does not cover this new fusion-basis field. Sender-side actual
-consumer tests pass; receiving-owner review and its accepting commit remain
-open. In particular, the identity-metric physical profile is unchanged and
-must not silently accept these different supplied metrics.
+At delivery, the earlier group/module acceptance `78dc9353` did not cover this
+new fusion-basis field. Sender-side actual consumer tests passed, while
+receiving-owner review and its accepting commit were still open. The
+identity-metric physical profile remained unchanged and must not silently
+accept these different supplied metrics.
+
+Subsequent receiving on 2026-09-16 closes that coordination question:
+full-chain accepts `461230b2` at `fa732519` on
+`research/lattice-construction-followthrough`, locally but not yet published
+to main. Its `docs/reports/category-public-receiving-2026-09-16.md` records
+74 tests passing in 19.615 seconds and seventeen complete retained-category
+exports matching their producing views. Actual lattice task preparation and
+worker reads preserve the selected exact values. The exports retain all 11
+Rep(D3) /116 D(S3) channels, including units. Old field absence remains absence; no constructor
+or subprocess runs while receiving, and all 221 original files /219,832,959
+bytes remain unchanged. The complete receiving audit takes 82.360 seconds.
+This is consumer acceptance of the supplied original-gauge construction
+information, not demonstrated improvement in microscopic construction.
 
 No new category, LLM advantage, ribbon structure, categorical/physical group
 action, microscopic realization, novel identity, external match, release or
@@ -94,6 +142,49 @@ delivery, not whole P1-A/P1-R. Continue material whole-consumer contraction
 alongside an actual next scientific need, rather than repeating this supplied
 metric experiment or treating it as a universal release prerequisite.
 
+## Full-subcategory propagation through the existing public search
+
+Delivery `19ef4289`, qualified in `WORK/theory-child-basis-NCeTRZWC`, addresses an actual handoff gap: the
+public full-subcategory route retained N/F/R but dropped the original parent's
+available representation modules and fusion bases. The existing parameter and
+construction owners now optionally carry that supplied input and restrict it
+in the original basis. Complete parent labels, channels and matrix shapes are
+checked, including unselected channels, before the child is formed. No
+intertwiner is reconstructed and absent fields remain absent. The original
+group is provenance, not a whole-child representation-category identification.
+
+Portable controls cover all eight closed simple sets of the fixed D(S3)
+parent, exact child data, duplicate/missing channels, missing modules and wrong
+Gram/injection shapes. The 102 affected worker, restriction, category-input,
+handoff and physical-interpretation tests pass in **34.120 seconds**. Earlier
+worker mock assertions were updated for the optional representation read;
+they did not expose a mathematical failure.
+
+The actual two public child runs select ABC and ABF from the already retained
+parent. Each retains complete **11-N/24-F/6-R**, all eleven supplied channels
+including units, and the unchanged original group/module coordinates. Their
+SPEC, ordinary verification kernel and identity kernel are byte-identical to
+their earlier complete results; both retain the same previously established
+identity. Full exact embedding/weighted F/R checks and the separate native
+compatible-metric verifier pass, including missing, negative and altered
+metric controls. Actual lattice task preparation and paginated worker selection
+return the complete exact supplied child data without reconstruction or a
+subprocess. All **39 original files /63,446,465 bytes** remain unchanged; the
+older child exports still omit the new metadata.
+
+The complete public/math/receiving audit takes **33.72 seconds**, peak RSS
+1,422,229,504 bytes, with zero swaps. This is not a matched performance gain.
+An initial external audit-script syntax error stopped before execution; the
+original log remains and the corrected audit used the same frozen source.
+This closes sender qualification of the propagation increment, not formal
+full-chain owner acceptance. It adds no new category identity, model-usefulness
+result, ribbon or physical interpretation. The ordinary combined-source G0/G1
+gate passes in **337.12 seconds**, peak RSS 2,694,791,168 bytes and zero swaps;
+the worker terminates successfully and its sole passive watcher is closed.
+All six tested source files match the frozen qualification copy. The metadata
+increment adds 116 executable lines; with the separate 105-line native F-batch
+cut, the combined census is 559 files /251,529 lines. This is not material
+whole-repository contraction or completion of P1-R.
 ## Normalized fusion bases for the fixed public S3 double
 
 The later 2026-09-16 increment addresses the concrete gap between a complete
@@ -171,3 +262,74 @@ owner acceptance of the new fresh-output basis is pending separately from
 its earlier acceptance of original-gauge fusion bases. No completed DB is
 rewritten; no model trial, new category, novelty, general unitarization,
 physical symmetry, release or remote publication is claimed.
+
+### Receiving-owner confirmation (2026-09-17)
+
+Full-chain now accepts the isolated normalized-basis increment `f0538dbb`
+at **`5541bf70`**, over its `973b22df` baseline. The committed receiving
+report is `docs/reports/s3-normalized-fusion-receiving-2026-09-16.md` in that
+commit. Read-only theory review also checked the receiver's retained
+`WORK/fullchain-s3-receiving-p6d9a65m/acceptance.json`, complete
+`receiving-01/result.json` and passing ordinary gate log.
+
+Both actual public consumers construct once and preserve the sender's whole
+presentation and exact identity: Rep(D3) has 11 N /24 F /6 R and an
+inapplicable modular interpretation; D(S3) has 116 N /2,623 F /101 R and
+the existing positive-cup interpretation. The receiving path includes
+construction, complete verification, identity, retention, export, physical
+interpretation and actual lattice-worker reads. All 14 original roots,
+182 files /276,487,355 bytes remain unchanged. The receiver reports
+108 affected controls and complete fusion-basis mathematics passing.
+
+This closes the basis-specific receiving question above; it does not close
+the separate S4/module/pagination handoffs, model usefulness or microscopic
+construction. The receiver makes no model calls in this receiving test.
+Local acceptance and remote publication remain different claims. No source
+or original data in the receiving worktree was changed by this review.
+
+## Full supplied-basis and F/R consistency (2026-09-17)
+
+Baseline `26fe7e7a`, qualified test source `66648f4a`, code commit `9c2c1929`;
+work `WORK/theory-fusion-basis-coherence-SMH1Mr6B`. The existing
+`fusion_realization_test.py` now checks all supplied splitting bases against
+the actual stored F/R, not only their positive metrics. It verifies every
+intertwiner, full tensor-basis rank, unit channel, associator recoupling and
+braiding map. Ordinary Rep(D_n) uses the factor flip; D(S3) uses the supplied
+grade acting on the other factor. Its three closed subsets and normalized
+full basis retain those distinct premises. Group/simple-module controls and
+direct category verifiers remain separate.
+
+All fourteen existing complete presentation controls pass: ten Rep(D_n)
+orders 3 through 12, three S3-double subsets and the normalized full double.
+Three new metric-preserving wrong-phase controls are rejected specifically
+at F recoupling or R intertwining. Applying the same channel gauge to the
+injection and all affected F coordinates is accepted. Thus a valid category
+with inconsistent supplied construction data is distinguished from a valid
+coherent gauge change; a metadata refusal is not a category nonexistence claim.
+
+The complete affected suite takes **20.91/26.36 seconds** before/after, with
+108,691,456-byte candidate peak RSS. The added checks cost time; no performance
+gain is claimed. Combined G0/G1 passes in **314.06 seconds**, peak RSS
+**2,797,092,864 bytes**, zero swaps. The committed test is identical to the
+qualified source, and worker/watcher are closed. No production source,
+schema, scientific profile, original DB, receiving-owner tree or remote state
+is changed. Physical delta: **+88 executable test lines, no files**;
+**543 /246,872** remains far above the P1-R ceiling.
+
+The preceding mathematical review used complete ordinary dihedral
+representations, character orthogonality, all splitting/unit/dual conditions,
+and every F/R reconstruction to test a possible alternate proof route.
+`WORK/theory-representation-coherence-review-ITz7np1t/qualification-02.log`
+records ten original positive cases, two coherent scalar/module gauges,
+nine refused certificates, and fourteen whole native outcomes: twelve
+`PROVED`, two phase-corrupted `DISPROVED`. The full research run takes
+26.76 seconds, peak RSS 1,831,616,512 bytes. A text-versus-bytes error in the
+first launcher stopped before mathematics and is retained separately.
+
+On Rep(D12), complete supplied-certificate checking takes 0.139844 seconds
+versus 0.236778 for the current automatic full verifier. This is not an
+end-to-end identity/retention comparison. The absolute saving does not justify
+adding a runtime evidence path to the existing multi-second chain. **No
+canonical cutover is selected.** The review closes by strengthening the real
+supplied-data qualification above, not by installing a new verifier, caching
+proofs, extending the family window or rerunning a model question.

@@ -67,8 +67,8 @@ def record(path):
     except Exception:                                      # noqa: BLE001  keep the record, qdims raw
         qdims = []
     src = " ".join(r.get("source", []))
-    modular = r.get("modular")                             # S-LEVEL data (raw Mathematica strings; the
-    s_raw = modular.get("S") if isinstance(modular, dict) else None    # gh_s_level lane evaluates them)
+    modular = r.get("modular")                             # Raw Mathematica S-level data.
+    s_raw = modular.get("S") if isinstance(modular, dict) else None
     return {
         "id": rid, "file": os.path.basename(path), "rank": num,
         "weights": weights, "qdims": qdims, "c": cc,

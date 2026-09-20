@@ -16,11 +16,9 @@ module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "SparsePoly.jl"))
 include(joinpath(@__DIR__, "Presolve.jl"))
-include(joinpath(@__DIR__, "MSolveEngine.jl"))
 using .Verify
 import .Verify.SpecIO: canonical_json, emit_spec, emit_matrix_spec
 import .Verify: CoefficientFields
-import .MSolveEngine
 import .Presolve
 import Singular, Nemo, Hecke, JSON
 
@@ -397,6 +395,10 @@ cf. docs/design/replayable-witnesses.md).  `vars`, `Z`, `O` supply the backend; 
 exact ring arithmetic.  Returns (U, gens) in deterministic loop order."""
 function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     U = Dict(k => vars[i] for (i, k) in enumerate(keys))
+    outputs = Dict((a, b) => [c for c in labels if Nc(a, b, c)]
+                   for a in labels for b in labels)
+    middles = Dict((a, c) => [b for b in labels if Nc(a, b, c)]
+                   for a in labels for c in labels)
     function F(a, b, c, d, e, f)
         (Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)) || return Z
         a == unit && return (e == b && f == d) ? O : Z
@@ -406,17 +408,20 @@ function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     end
     gens = typeof(Z)[]
     seen = Set{typeof(Z)}()
-    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
-        Nc(a, b, f) || continue
-        for g in labels
+    # Iterate the complete admissible fusion channels in their original label
+    # order. A missing f*c->g or b*l->k makes BOTH sides identically zero;
+    # a missing b*c->h makes that summand zero. No equation or nonzero term
+    # is dropped, and generator order (including the fixed rows) is unchanged.
+    for a in labels, b in labels, c in labels, d in labels, e in labels,
+        f in outputs[(a, b)]
+        for g in outputs[(f, c)]
             Nc(g, d, e) || continue
-            for k in labels
-                Nc(a, k, e) || continue
-                for l in labels
-                    Nc(c, d, l) || continue
+            for k in middles[(a, e)]
+                for l in outputs[(c, d)]
+                    Nc(b, l, k) || continue
                     lhs = F(f, c, d, e, g, l) * F(a, b, l, e, f, k)
                     rhs = Z
-                    for h in labels
+                    for h in outputs[(b, c)]
                         rhs += F(a, b, c, g, f, h) * F(a, h, d, e, g, k) * F(b, c, d, k, h, l)
                     end
                     res = lhs - rhs
@@ -460,7 +465,7 @@ function bubble_product(labels, unit, Nc, U, O)
     bub
 end
 
-# ---- msolve engine lane (UNTRUSTED alternative 0-dim solver; W1 knife candidate) ----
+# ---- exact reconstruction of structurally reduced solutions ----
 
 """evaluate an SPoly (original variable indexing) at a QQBar assignment Dict{Int,QQBar}.
 Negative exponents (Laurent trace expressions from the unit-monomial binomial rule)
@@ -1074,17 +1079,10 @@ const C4_INCREMENTAL_GB_MIN_INITIAL_BATCH = 64
 const C4_INCREMENTAL_GB_GENERATORS_PER_VARIABLE = 16
 const C4_INCREMENTAL_GB_MAX_BATCH = 4096
 const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16
-const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8 = 8
-const C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4 = 4
 const C4_LOCALIZED_M1_INCREMENTAL_STRATEGY =
     "localized_m1_incremental_std_v7"
 const C4_EXACT_GB_STRATEGIES = (
     "std", "slimgb", "incremental_std_v1",
-    "incremental_coverage_std_v2",
-    "incremental_term_coverage_std_v3",
-    "incremental_batch8_std_v4",
-    "incremental_batch8_mstd_v5",
-    "incremental_batch4_mstd_v6",
     C4_LOCALIZED_M1_INCREMENTAL_STRATEGY,
     "subset_unit_then_std_v1")
 
@@ -1263,12 +1261,6 @@ function _c4_observed_slimgb(ideal, progress)
     Singular.with_prot(() -> Singular.slimgb(ideal), true)
 end
 
-function _c4_observed_mstd(ideal, progress)
-    (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
-        return Singular.mstd(ideal)
-    Singular.with_prot(() -> Singular.mstd(ideal), true)
-end
-
 function _c4_observed_stdfglm(ideal, progress)
     (progress === nothing || !C4_NATIVE_PROTOCOL_ENABLED[]) &&
         return Singular.LibStandard.stdfglm(ideal)
@@ -1401,23 +1393,18 @@ function _c4_singular_presentation_shape(generators)
         total_monomial_degree = total_monomial_degree)
 end
 
-"""Choose one deterministic exact-GB batch with broad variable coverage.
+"""Choose one deterministic exact-GB batch by term count and input ordinal.
 
 The return value partitions `candidates`: every row occurs exactly once in
-either `chosen` or `remaining`.  A nonzero constant is selected first because
-it already generates the unit ideal.  Otherwise the greedy score maximizes
-new variable support, then prefers fewer terms and the stable original input
-ordinal.  This changes only the order in which the complete finite generator
-list enters the incremental exact calculation; it never drops a row.
+either `chosen` or `remaining`. This changes only the order in which the
+complete finite generator list enters the exact calculation; it never drops
+a row. Historical variable-coverage and mstd experiments use their producing
+revision, not a second current strategy portfolio.
 """
 function _c4_select_candidate_batch(
-        candidates, original_indices::Vector{Int}, take::Int;
-        ordering::Symbol = :term_count)
+        candidates, original_indices::Vector{Int}, take::Int)
     0 <= take <= length(candidates) ||
         error("invalid exact C4 candidate batch size")
-    ordering in (
-        :term_count, :variable_coverage, :term_count_coverage) ||
-        error("unsupported exact C4 candidate ordering")
     base_order = sort!(
         collect(eachindex(candidates));
         by = position -> begin
@@ -1426,45 +1413,9 @@ function _c4_select_candidate_batch(
                 length(Singular.coefficients(generator)),
                 original_indices[local_index])
         end)
-    if ordering == :term_count || take == 0
-        chosen_positions = base_order[1:take]
-        remaining_positions = base_order[take + 1:end]
-        return (
-            chosen = candidates[chosen_positions],
-            remaining = candidates[remaining_positions])
-    end
-
-    supports = [_c4_generator_support(row[2]) for row in candidates]
-    available = copy(base_order)
-    chosen_positions = Int[]
-    covered = BitSet()
-    while length(chosen_positions) < take
-        sort!(available; by = position -> begin
-            local_index, generator = candidates[position]
-            support = supports[position]
-            new_support = length(setdiff(support, covered))
-            term_count = length(Singular.coefficients(generator))
-            score = ordering == :variable_coverage ?
-                (-new_support, term_count) :
-                (term_count, -new_support)
-            (
-                isempty(support) ? 0 : 1,
-                score...,
-                original_indices[local_index])
-        end)
-        position = popfirst!(available)
-        push!(chosen_positions, position)
-        union!(covered, supports[position])
-    end
-    sort!(available; by = position -> begin
-        local_index, generator = candidates[position]
-        (
-            length(Singular.coefficients(generator)),
-            original_indices[local_index])
-    end)
     (
-        chosen = candidates[chosen_positions],
-        remaining = candidates[available])
+        chosen = candidates[base_order[1:take]],
+        remaining = candidates[base_order[take + 1:end]])
 end
 
 function _c4_adaptive_initial_count(generators, maximum::Int)
@@ -1493,12 +1444,6 @@ generators.  Every nonterminal iteration strictly enlarges that ideal and adds
 at least one member of the finite input list.  Termination therefore returns a
 Groebner basis of the complete input ideal, not a bounded approximation.
 
-With `basis_engine=:mstd`, Singular additionally returns a minimal generating
-set `M_k` for exactly the same ideal as `G_k`.  Pending rows are still reduced
-against the full Groebner basis; only the next presentation is formed from
-`M_k` plus the new exact remainders.  Thus this option changes representation
-size, never the ideal, the finite denominator, or the terminal criterion.
-
 `original_indices` binds compact scalar-class representatives back to the
 complete generator list.  If the unit ideal appears early, the returned
 `core_indices` are a sound candidate core for later exact cofactor extraction;
@@ -1509,8 +1454,6 @@ function _c4_incremental_std(
         original_indices::Vector{Int} = collect(eachindex(generators)),
         initial_batch::Int = 0,
         max_batch::Int = C4_INCREMENTAL_GB_MAX_BATCH,
-        candidate_ordering::Symbol = :term_count,
-        basis_engine::Symbol = :std,
         progress = nothing)
     length(original_indices) == length(generators) ||
         error("incremental Groebner generator-index map has the wrong length")
@@ -1518,11 +1461,6 @@ function _c4_incremental_std(
         error("incremental Groebner initial batch must be nonnegative")
     max_batch > 0 ||
         error("incremental Groebner maximum batch must be positive")
-    candidate_ordering in (
-        :term_count, :variable_coverage, :term_count_coverage) ||
-        error("unsupported incremental Groebner candidate ordering")
-    basis_engine in (:std, :mstd) ||
-        error("unsupported incremental Groebner basis engine")
     if progress !== nothing
         outer_progress = progress
         input_total = length(generators)
@@ -1555,7 +1493,6 @@ function _c4_incremental_std(
     selected = Int[]
     selected_variable_support = BitSet()
     basis = nothing
-    basis_carrier = nothing
     iteration = 0
     batch_size = effective_initial
 
@@ -1621,16 +1558,15 @@ function _c4_incremental_std(
             progress, "selection_start", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, candidate_count = length(candidates),
-            candidate_ordering = String(candidate_ordering))
+            candidate_ordering = "term_count")
         selection_started = time_ns()
         partition = _c4_select_candidate_batch(
-            candidates, original_indices, take;
-            ordering = candidate_ordering)
+            candidates, original_indices, take)
         _c4_emit_progress(
             progress, "selection_returned", iteration, length(selected),
             prior_basis_size, length(pending);
             added = take, candidate_count = length(candidates),
-            candidate_ordering = String(candidate_ordering),
+            candidate_ordering = "term_count",
             duration_nanoseconds = time_ns() - selection_started)
         chosen = partition.chosen
         chosen_local = first.(chosen)
@@ -1671,8 +1607,7 @@ function _c4_incremental_std(
         inputs = basis === nothing ?
             chosen_generators :
             vcat(
-                [basis_carrier[i]
-                 for i in 1:Singular.ngens(basis_carrier)],
+                [basis[i] for i in 1:Singular.ngens(basis)],
                 chosen_generators)
         _c4_emit_progress(
             progress, "ideal_start", iteration, length(selected),
@@ -1690,56 +1625,26 @@ function _c4_incremental_std(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
-                basis_engine = String(basis_engine),
-                candidate_ordering = String(candidate_ordering))
+                basis_engine = "std",
+                candidate_ordering = "term_count")
         else
             _c4_emit_progress(
                 progress, "basis_start", iteration, length(selected),
                 prior_basis_size, length(pending);
                 added = take, input_count = length(inputs),
-                basis_engine = String(basis_engine),
-                candidate_ordering = String(candidate_ordering),
+                basis_engine = "std",
+                candidate_ordering = "term_count",
                 batch_shape...)
         end
         started = time_ns()
-        if basis_engine == :mstd
-            mstd_started = time_ns()
-            mstd_basis, basis_carrier =
-                _c4_observed_mstd(ideal, progress)
-            _c4_emit_progress(
-                progress, "basis_mstd_returned", iteration,
-                length(selected), Singular.ngens(mstd_basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier),
-                duration_nanoseconds = time_ns() - mstd_started)
-            _c4_emit_progress(
-                progress, "basis_normalize_start", iteration,
-                length(selected), Singular.ngens(mstd_basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier))
-            normalize_started = time_ns()
-            # Singular.mstd documents its first result as a Groebner basis,
-            # but Singular.jl does not mark the returned sideal as `isGB`.
-            # Re-entering the public std route normalizes that wrapper state;
-            # no private flag is forged and the represented ideal is unchanged.
-            basis = _c4_observed_std(mstd_basis, progress)
-            _c4_emit_progress(
-                progress, "basis_normalize_returned", iteration,
-                length(selected), Singular.ngens(basis),
-                length(pending);
-                carrier_size = Singular.ngens(basis_carrier),
-                duration_nanoseconds = time_ns() - normalize_started)
-        else
-            basis = _c4_observed_std(ideal, progress)
-            basis_carrier = basis
-        end
+        basis = _c4_observed_std(ideal, progress)
         duration_nanoseconds = time_ns() - started
         _c4_emit_progress(
             progress, "basis_returned", iteration, length(selected),
             Singular.ngens(basis), length(pending);
             duration_nanoseconds = duration_nanoseconds,
-            basis_engine = String(basis_engine),
-            carrier_size = Singular.ngens(basis_carrier))
+            basis_engine = "std",
+            carrier_size = Singular.ngens(basis))
         _c4_emit_progress(
             progress, "dimension_start", iteration, length(selected),
             Singular.ngens(basis), length(pending))
@@ -1784,50 +1689,6 @@ function _c4_exact_standard_basis(
             max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
             progress = progress)
     end
-    if strategy == "incremental_coverage_std_v2"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            candidate_ordering = :variable_coverage,
-            progress = progress)
-    end
-    if strategy == "incremental_term_coverage_std_v3"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            max_batch = C4_INCREMENTAL_GB_PRODUCTION_BATCH,
-            candidate_ordering = :term_count_coverage,
-            progress = progress)
-    end
-    if strategy == "incremental_batch8_std_v4"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            progress = progress)
-    end
-    if strategy == "incremental_batch8_mstd_v5"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8,
-            basis_engine = :mstd,
-            progress = progress)
-    end
-    if strategy == "incremental_batch4_mstd_v6"
-        return _c4_incremental_std(
-            R, generators;
-            original_indices = original_indices,
-            initial_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
-            max_batch = C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4,
-            basis_engine = :mstd,
-            progress = progress)
-    end
     if strategy == "subset_unit_then_std_v1" &&
        length(generators) >
            _c4_adaptive_initial_count(
@@ -1846,9 +1707,9 @@ function _c4_exact_standard_basis(
             length(generators) - selected_count)
         started = time_ns()
         unit_hit = try
-            Witness._unit_ideal_probe_isolated(
-                R, generators[selected], "std",
-                probe_budget_seconds)
+            Witness.isolated_membership_probe(
+                R, generators[selected], one(R), 0, "std",
+                probe_budget_seconds) !== nothing
         catch err
             if err isa Witness.ExactProbeBudgetExceeded
                 _c4_emit_progress(
@@ -2062,16 +1923,6 @@ function _localized_positive_context(
         :generator_normalization => generator_normalization)
 end
 
-"evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
-function _eval_coeffs_at(coeffs, tau)
-    acc = QQBAR(0); pw = QQBAR(1)
-    for c in coeffs
-        acc += QQBAR(Nemo.QQ(c isa String ? parse(Rational{BigInt}, c) : Rational{BigInt}(c)))* pw
-        pw *= tau
-    end
-    acc
-end
-
 """Exact distinct-assignment filter with expected linear lookup.
 
 Hashing is only an index: every occupied bucket is checked with exact QQBar tuple equality, so a
@@ -2088,60 +1939,6 @@ function _dedup_assignments(solutions, nvars::Int)
         push!(out, solution)
     end
     out
-end
-
-"""Exact solutions from msolve's rational parametrization: roots of w(t) in QQBar, then
-x_i = -v_i(tau)/(den_i * w'(tau)).  Returns Vector{Dict{Int,QQBarFieldElem}} or `nothing`
-(any surprise, a posdim report, an emptiness CLAIM -- an untrusted engine's "no solutions"
-is NEVER promoted to the EMPTY theorem)."""
-function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
-    r = MSolveEngine.solve_zero_dim(varnames, polys)
-    r.kind == :param || return nothing
-    n = length(varnames)
-    # msolve echoes the variables in ITS OWN order -- build the permutation back to the
-    # input positions.  Two legal shapes: (a) same SET as declared; (b) declared set
-    # plus ONE extra variable msolve appended for a GENERIC linear form parameter (the
-    # not-in-shape-position case, seen on the Ising reduced system: linform all-ones,
-    # every declared variable gets its own param entry).  Anything else bails.
-    perm = Union{Nothing,Int}[findfirst(==(v), varnames) for v in r.vars]
-    extras = findall(isnothing, perm)
-    j = 0                       # echoed index of the parameter variable (0 = none)
-    assign_tau = false          # does tau itself assign to a declared variable?
-    if isempty(extras) && length(perm) == n
-        if length(r.params) == n - 1
-            # parameter is one of the declared variables: linform must be a unit vector
-            nz = [i for (i, c) in enumerate(r.linform) if c != 0]
-            (length(nz) == 1 && r.linform[nz[1]] == 1) || return nothing
-            j = nz[1]; assign_tau = true
-        elseif length(r.params) != n
-            return nothing
-        end
-    elseif length(extras) == 1 && length(r.vars) == n + 1 && length(r.params) == n
-        j = extras[1]           # the appended generic-linform variable IS tau
-    else
-        return nothing
-    end
-    Ry, y = Nemo.polynomial_ring(QQBAR, "y")
-    wpoly = sum(_eval_coeffs_at([c], QQBAR(0)) * y^(k - 1) for (k, c) in enumerate(r.w))
-    sols = Dict{Int,Nemo.QQBarFieldElem}[]
-    for tau in Nemo.roots(wpoly)
-        wp_tau = _eval_coeffs_at(r.wp, tau)
-        iszero(wp_tau) && return nothing                   # non-squarefree surprise: bail
-        vals = Dict{Int,Nemo.QQBarFieldElem}()
-        pos = 0
-        for i in 1:length(r.vars)                          # i indexes the ECHOED order
-            if i == j
-                assign_tau && (vals[perm[i]] = tau)
-                continue
-            end
-            pos += 1
-            coeffs, den = r.params[pos]
-            vals[perm[i]] = -_eval_coeffs_at(coeffs, tau) /
-                            (QQBAR(Nemo.QQ(Rational{BigInt}(den))) * wp_tau)
-        end
-        push!(sols, vals)
-    end
-    _dedup_assignments(sols, n)
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -2341,6 +2138,10 @@ function solve_pentagon(labels, unit, Nc)
     end
     br = Verify.verify_based_ring(labels, unit, Nd01)
     br[1] == :PROVED || return PentagonInvalidRing(br[1], br[2])
+    engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular")
+    engine == "singular" || return _unresolved(
+        "unsupported pentagon engine; no fallback was executed";
+        evidence = Dict("stage" => "pentagon.config", "engine" => engine))
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return PentagonSolved(FTable[FTable()],
         Dict{String,Any}("engine" => "none", "method" => "trivial ring"))
@@ -2462,103 +2263,8 @@ function solve_pentagon(labels, unit, Nc)
         end
     end
     exact_gb_progress = _c4_exact_gb_progress_sink("pentagon")
-    # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
-    # proposer path -- solutions reconstructed exactly and individually checker-verified
-    # downstream like every proposal; STRICT (no silent Singular fallback, so benches
-    # measure the engine, not a blend); its emptiness/failure claims -> UNRESOLVED.
-    if get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular") == "msolve"
-        nvv = length(keys)
-        if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
-            # W1 structural-elimination knife (Presolve.jl): exact bijective variable
-            # elimination BEFORE the engine; solutions extend by reverse trace.
-            red, trace, inc, fin = _presolve_reduce(gens, nvv; units = _unit_keys(keys))
-            # survey mode: the wall-tail floor sweep needs ONLY the stats line --
-            # rendering a rank-6 reduced system writes ~270 MB and costs a minute,
-            # pure waste times 75 rings.
-            get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&
-                return _unresolved("presolve statistics-only mode";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "finished" => fin, "n_eliminated" => length(trace)))
-            # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
-            inc && return _unresolved("presolve contradiction flag has no replayed certificate";
-                evidence = Dict("engine" => "presolve", "presolve" => true,
-                                "finished" => fin, "n_eliminated" => length(trace)))
-            kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
-            raw0 = nothing
-            if isempty(kept)
-                raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
-            else
-                name = Dict(i => "y$j" for (j, i) in enumerate(kept))
-                println("presolve: rendering + handing off to msolve (vars=",
-                        length(kept), ", gens=", length(red), ")"); flush(stdout)
-                # probe decoupling: AUTOTQFT_MSOLVE_DRYRUN=<path> writes the exact
-                # msolve input file (same format as MSolveEngine.solve_zero_dim) and
-                # stops -- lets the engine stage run separately under an external
-                # memory watchdog after probe #5's whole process group died silently.
-                rendered = Vector{String}(undef, length(red))
-                for (k, p) in enumerate(red)
-                    rendered[k] = Presolve.sp_to_string(p, name)
-                    k % 20000 == 0 && (println("presolve: rendered ", k, "/",
-                                               length(red)); flush(stdout))
-                end
-                dry = get(ENV, "AUTOTQFT_MSOLVE_DRYRUN", "")
-                if dry != ""
-                    open(dry, "w") do fh
-                        write(fh, join(["y$j" for j in 1:length(kept)], ","), "\n0\n",
-                              join(rendered, ",\n"), "\n")
-                    end
-                    println("presolve: DRYRUN msolve input written (vars=",
-                            length(kept), ", gens=", length(red), ")"); flush(stdout)
-                    return _unresolved("msolve dry-run mode";
-                        evidence = Dict("engine" => "msolve", "presolve" => true,
-                                        "finished" => fin, "n_eliminated" => length(trace)))
-                end
-                r2 = _msolve_solutions(["y$j" for j in 1:length(kept)], rendered)
-                r2 === nothing && return _unresolved(
-                    "msolve did not provide a checkable zero-dimensional parametrization";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "finished" => fin, "n_eliminated" => length(trace)))
-                isempty(r2) && return _unresolved(
-                    "msolve reported no solutions without an independently replayable certificate";
-                    evidence = Dict("engine" => "msolve", "presolve" => true,
-                                    "empty_candidate" => true))
-                raw0 = [Dict(kept[j] => sol[j] for j in 1:length(kept)) for sol in r2]
-            end
-            raw0 === nothing && return _unresolved("reduced system could not be extracted";
-                evidence = Dict("engine" => "msolve", "presolve" => true))
-            tables = _filter_m1_unit_tables(
-                _extend_by_trace(raw0, trace, keys, nvv), keys)
-            isempty(tables) && return _unresolved(
-                "all denominator-cleared candidates lie outside the all-M1-unit open set; " *
-                "localized emptiness unproved";
-                evidence = Dict("engine" => "msolve", "presolve" => true,
-                                "empty_candidate" => true))
-            return PentagonSolved(tables,
-                Dict{String,Any}("engine" => "msolve", "presolve" => true,
-                                 "finished" => fin, "n_eliminated" => length(trace)),
-                _localized_positive_context(
-                    red, trace, kept, _unit_keys(keys), fixed, fin, nvv;
-                    gauge_complement = gauge_complement,
-                    strata_candidates = strata_candidates,
-                    gauge_basis_source = gauge_basis_source))
-        end
-        raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
-        raw === nothing && return _unresolved(
-            "msolve did not provide a checkable zero-dimensional parametrization";
-            evidence = Dict("engine" => "msolve", "presolve" => false))
-        isempty(raw) && return _unresolved(
-            "msolve reported no solutions without an independently replayable certificate";
-            evidence = Dict("engine" => "msolve", "presolve" => false,
-                            "empty_candidate" => true))
-        tables = FTable[Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in raw]
-        return PentagonSolved(tables,
-            Dict{String,Any}("engine" => "msolve", "presolve" => false),
-            plain_positive_context())
-    end
-    # Singular reduced lane (AUTOTQFT_PENTAGON_PRESOLVE=1 on the default engine):
-    # presolve -> rebuild the reduced ideal in a fresh lex ring -> stdfglm -> extract
-    # -> extend by trace.  Reads whether the knife moves Singular's TIME wall (the
-    # engine is memory-light where msolve's F4 is memory-bound).  No saturation retry
+    # Singular reduced lane: presolve -> fresh lex ideal -> stdfglm -> extract
+    # -> extend by trace. No saturation retry
     # on this lane: a non-0-dim reduced ideal returns nothing (operational, never a
     # verdict).  An engine `dimension == -1` is only an EmptyCandidate: C4 requires
     # knife-trace replay, a localized membership witness, and global slice coverage.
@@ -4132,7 +3838,7 @@ function _hexagon_system(
         embedded_root, home.descriptor)
 end
 
-"""Extract every point of a complete exact refinement-character system.
+"""Extract every point of a complete exact character system.
 
 This is an untrusted producer. It uses a Smith transformation to diagonalize
 the full integer character matrix, enumerates every exact QQBar root of the
@@ -4145,7 +3851,7 @@ distinctness, and the final count before this function reports `SOLVED` or
 No character row is sampled or truncated. A positive-dimensional system or an
 addressability/library failure remains `UNRESOLVED`.
 """
-function solve_refinement_character_system(labels, equations)
+function solve_refinement_character_system(labels, equations; progress = nothing)
     A, constants, input_error =
         Verify._refinement_character_matrix(labels, equations)
     input_error === nothing ||
@@ -4156,6 +3862,9 @@ function solve_refinement_character_system(labels, equations)
                 "detail" => input_error[2]))
     nrows = Nemo.nrows(A)
     nvariables = Nemo.ncols(A)
+    _c4_emit_progress(progress, "character_smith_start", 1, nrows, 0, 0;
+                      variable_count = nvariables)
+    smith_started = time_ns()
     transformed = try
         Nemo.snf_with_transform(A)
     catch err
@@ -4167,6 +3876,9 @@ function solve_refinement_character_system(labels, equations)
                     "Smith transformation unavailable ($(nameof(typeof(err))))"))
     end
     D, U, V = transformed
+    _c4_emit_progress(progress, "character_smith_returned", 1, nrows, 0, 0;
+                      variable_count = nvariables,
+                      duration_nanoseconds = time_ns() - smith_started)
     U * A * V == D ||
         return (
             status = :UNRESOLVED,
@@ -4219,6 +3931,8 @@ function solve_refinement_character_system(labels, equations)
     invariants = BigInt[]
     root_lists = Vector{Vector{Nemo.QQBarFieldElem}}()
     Qx, z = Nemo.polynomial_ring(QQBAR, "z")
+    _c4_emit_progress(progress, "character_roots_start", 1, nrows, 0, 0;
+                      variable_count = nvariables)
     for i in 1:nvariables
         diagonal = BigInt(D[i, i])
         diagonal == 0 &&
@@ -4261,6 +3975,10 @@ function solve_refinement_character_system(labels, equations)
         sort!(roots_exact; lt = Nemo.is_less_root_order)
         push!(invariants, diagonal)
         push!(root_lists, roots_exact)
+        if i == nvariables || i % max(1, cld(nvariables, 20)) == 0
+            _c4_emit_progress(progress, "character_roots_progress", 1, nrows, 0, 0;
+                              processed_count = i, input_count = nvariables)
+        end
     end
     point_count = prod(invariants; init = BigInt(1))
     point_count <= typemax(Int) ||
@@ -4274,7 +3992,9 @@ function solve_refinement_character_system(labels, equations)
 
     solutions = Dict{String,Nemo.QQBarFieldElem}[]
     sizehint!(solutions, Int(point_count))
-    for roots_tuple in Iterators.product(root_lists...)
+    _c4_emit_progress(progress, "character_points_start", 1, nrows, 0, 0;
+                      input_count = Int(point_count))
+    for (index, roots_tuple) in enumerate(Iterators.product(root_lists...))
         solution = Dict{String,Nemo.QQBarFieldElem}()
         for j in 1:nvariables
             value = QQBAR(1)
@@ -4286,10 +4006,18 @@ function solve_refinement_character_system(labels, equations)
             solution[labels[j]] = value
         end
         push!(solutions, solution)
+        if index == point_count || index % max(1, cld(Int(point_count), 20)) == 0
+            _c4_emit_progress(progress, "character_points_progress", 1, nrows, 0, 0;
+                              processed_count = index, input_count = Int(point_count))
+        end
     end
+    _c4_emit_progress(progress, "character_verification_start", 1, nrows, 0, 0;
+                      candidate_count = length(solutions))
     replay =
         Verify.verify_refinement_character_solution_list(
             labels, equations, solutions)
+    _c4_emit_progress(progress, "character_verification_returned", 1, nrows, 0, 0;
+                      outcome = replay[1], candidate_count = length(solutions))
     replay[1] == :PROVED ||
         return (
             status = :UNRESOLVED,
@@ -4312,9 +4040,12 @@ end
 
 function solve_hexagon(
         labels, unit, Nd, Ftab;
-        cyclotomic_route_max_conductor = 60)
+        cyclotomic_route_max_conductor = 60,
+        progress = _c4_exact_gb_progress_sink("hexagon"))
     br = Verify.verify_based_ring(labels, unit, Nd)     # rung-0 gate (same trust boundary as pentagon)
     br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
+    _c4_emit_progress(progress, "system_start", 1, 0, 0, 0;
+                      simple_objects = length(labels))
     sys = _hexagon_system(
         labels, unit, Nd, Ftab;
         ordering = :lex,
@@ -4322,27 +4053,57 @@ function solve_hexagon(
             cyclotomic_route_max_conductor)
     sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
     R, vars, gens, m, rkeys, rational_only, K, embedded_root, _ = sys
+    _c4_emit_progress(progress, "system_returned", 1, length(gens), 0, 0;
+                      input_count = length(gens), variable_count = 2m)
+    conv = rational_only ? (c -> QQBAR(_qq(c))) :
+           (c -> CoefficientFields.embedded_value(K, embedded_root, K(c)))
 
-    # A Laurent-character contradiction is already an exact proof that the
-    # complete hexagon system is empty.  Use it before asking a generic
-    # Groebner engine to rediscover the same fact.  This solver result remains
-    # only a proposal: `hexagon_completeness` independently emits and replays
-    # the integer-relation witness before any database admission.
-    toric = try
-        Witness.hexagon_toric_analysis(
-            R, gens;
-            K = rational_only ? nothing : K)
-    catch
-        nothing
+    # Local exact reduction: _hexagon_system includes every r_i*s_i=1, so
+    # substitute s_i=r_i^-1 into every binomial. A nonzero monomial cannot
+    # vanish on this torus. Keep torsion exponents and conflicting constants;
+    # remove only exact duplicate or tautological characters. The existing
+    # Smith extractor checks every transformed row and its complete solution
+    # count. Full category verification and independently reconstructed
+    # hexagon_completeness remain separate downstream obligations.
+    terms = [(collect(Singular.exponent_vectors(g)),
+              collect(Singular.coefficients(g))) for g in gens]
+    if all(t -> length(t[1]) <= 2, terms)
+        any(t -> length(t[1]) == 1, terms) &&
+            return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]
+        names = ["r$i" for i in 1:m]
+        equations = NamedTuple[]
+        seen = Set()
+        for (powers, coefficients) in terms
+            row = BigInt.(powers[1]) - BigInt.(powers[2])
+            row = row[1:m] - row[m+1:2m]
+            constant = -conv(coefficients[2]) / conv(coefficients[1])
+            pivot = findfirst(!iszero, row)
+            if pivot === nothing
+                constant == 1 && continue
+            elseif row[pivot] < 0
+                row = -row
+                constant = inv(constant)
+            end
+            signature = (Tuple(row), constant)
+            signature in seen && continue
+            push!(seen, signature)
+            push!(equations, (
+                row = Dict(names[i] => row[i] for i in 1:m if row[i] != 0),
+                constant = constant))
+        end
+        isempty(equations) && return nothing  # positive-dimensional torus
+        _c4_emit_progress(progress, "character_solve_start", 1, length(equations), 0, 0;
+                          input_count = length(gens), variable_count = m)
+        character = solve_refinement_character_system(names, equations; progress = progress)
+        _c4_emit_progress(progress, "character_solve_returned", 1, length(equations), 0, 0;
+                          outcome = character.status, candidate_count = length(character.solutions))
+        character.status in (:SOLVED, :EMPTY) && return [
+            Dict(rkeys[i] => solution[names[i]] for i in 1:m)
+            for solution in character.solutions]
+        get(character.evidence, "dimension", 0) > 0 && return nothing
     end
-    toric !== nothing &&
-        toric.applicable &&
-        toric.dimension == -1 &&
-        return Dict{
-            NTuple{3,String},
-            Nemo.QQBarFieldElem}[]
 
-    exact_gb_progress = _c4_exact_gb_progress_sink("hexagon")
+    exact_gb_progress = progress
     _c4_emit_progress(
         exact_gb_progress, "ideal_start", 1, length(gens), 0, 0;
         added = length(gens), input_count = length(gens))
@@ -4387,11 +4148,6 @@ function solve_hexagon(
         length(gens), Singular.ngens(G), 0; dimension = dG)
     dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)
     dG == 0 || return nothing
-    conv = rational_only ? (c -> QQBAR(_qq(c))) :
-           (c -> begin
-                e = K(c)
-                CoefficientFields.embedded_value(K, embedded_root, e)
-            end)
     _c4_emit_progress(
         exact_gb_progress, "solution_extraction_start", 1,
         length(gens), Singular.ngens(G), 0; variable_count = 2m)
@@ -4427,6 +4183,8 @@ function hexagon_completeness(
         cyclotomic_route_max_conductor = 60,
         witness = nothing,
         progress = nothing)
+    _c4_emit_progress(progress, "completeness_system_start", 1, 0, 0, 0;
+                      simple_objects = length(labels))
     sys = _hexagon_system(
         labels, unit, Nd, Ftab;
         ordering = :degrevlex,
@@ -4438,12 +4196,17 @@ function hexagon_completeness(
         "trust" => extracted == 1 ? "theorem" : "residual",
         "method" => "trivial (no R-keys)")
     R, vars, gens, m, rkeys, rational_only, K, _, field_descriptor = sys
+    _c4_emit_progress(progress, "completeness_system_returned", 1, length(gens), 0, 0;
+                      input_count = length(gens), variables = length(vars))
+    replay_progress = progress === nothing ? nothing :
+        (event, details) -> _c4_emit_progress(
+            progress, "replay_" * event, 1, 0, 0, 0; details...)
     function witnessed(f)
         witness === nothing && return (nothing, nothing, nothing)
         try
             ref = f()
             rep = Witness.replay_hexagon(
-                witness, labels, unit, Nd, Ftab)
+                witness, labels, unit, Nd, Ftab; progress = replay_progress)
             get(rep, "replayed", false) ||
                 return (nothing, rep,
                         "emitted hexagon witness did not independently replay")
@@ -4464,12 +4227,15 @@ function hexagon_completeness(
     # of the SAME complete ideal, not a sparse approximation.  Any
     # non-binomial generator falls through unchanged to the general
     # Groebner/trace-form route below.
+    _c4_emit_progress(progress, "completeness_character_analysis_start", 1, length(gens), 0, 0)
     toric = try
         Witness.hexagon_toric_analysis(
             R, gens; K = Kw)
     catch
         nothing
     end
+    _c4_emit_progress(progress, "completeness_character_analysis_returned", 1, length(gens), 0, 0;
+                      applicable = toric !== nothing && toric.applicable)
     if toric !== nothing && toric.applicable
         if toric.dimension > 0
             return Dict{String,Any}(

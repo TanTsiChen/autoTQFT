@@ -66,13 +66,18 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-def _python_kernel(spec, *, fusion_only=False):
+# Exact scalar orbit classification includes simultaneous F/R gauge action.
+# scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+# scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+def _python_kernel(spec, *, fusion_only=False, single_input=False):
     """Full SP2 with exact phase or support-stratified field coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=8 and Q(sqrt(-3)) rank <=8 additionally use every zero-support
+    scalar rank <=8 and selected Q(zeta_16)/Q(zeta_24) alphabets use every zero-support
     stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
+    A single nonrational field input may use rank nine; the measured native
+    grouped path remains faster for the corresponding batch consumer.
     """
     labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
     if len(labels) > 9:
@@ -91,15 +96,18 @@ def _python_kernel(spec, *, fusion_only=False):
     field = None
     serialized_values = {}
     powers = {}
+    monomials = {}
     if phases is None:
-        if len(labels) > 8:
-            return None
         if all(set(value) == {"rat"}
                 for level in selected_levels for value in spec[level].values()):
+            if len(labels) > 8:
+                return None  # The measured rational rank-nine cutover was slower.
             coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
                                    for key, value in spec[level].items()} for level in selected_levels}
         else:
-            decoded = EXACT.eisenstein_values(
+            if len(labels) > 8 and not single_input:
+                return None
+            decoded = EXACT.scalar_field_values(
                 value for level in selected_levels for value in spec[level].values())
             if decoded is None:
                 return None
@@ -164,7 +172,6 @@ def _python_kernel(spec, *, fusion_only=False):
                 basis, sparse = kernels[support]
                 invariants = []
                 for row in sparse:
-                    value = alphabet[1]
                     # A character is a monomial over a commutative exact
                     # field. Equal nonzero coordinates can combine their
                     # integer exponents before any arithmetic (including
@@ -174,19 +181,28 @@ def _python_kernel(spec, *, fusion_only=False):
                         factor = values[i]
                         if factor != 1:
                             exponents[factor] = exponents.get(factor, 0) + power
-                    for factor, power in exponents.items():
-                        if power:
+                    # The alphabet is immutable throughout this operation.
+                    # Equal Laurent monomials have equal exact values across
+                    # characters, relabelings and F/joint problems. Reuse their
+                    # encodings, not results from another input or proof.
+                    monomial = tuple(sorted((factor, power) for factor, power in exponents.items() if power))
+                    if monomial not in monomials:
+                        value = alphabet[1]
+                        for factor, power in monomial:
                             key = factor, power
                             if key not in powers:
                                 powers[key] = alphabet[factor] ** power
                             value *= powers[key]
-                    if field is None:
-                        encoded = {"rat": [value.numerator, value.denominator]}
-                    else:
-                        if value not in serialized_values:
-                            serialized_values[value] = EXACT.serialize(field.K.to_sympy(value))
-                        encoded = serialized_values[value]
-                    invariants.append(encoded)
+                        if field is None:
+                            encoded = {"rat": [value.numerator, value.denominator]}
+                        else:
+                            if value not in serialized_values:
+                                # Keep reduced coordinates, without expanding
+                                # and rediscovering the minimal polynomial.
+                                serialized_values[value] = EXACT.serialize(field.K.to_alg_num(value))
+                            encoded = serialized_values[value]
+                        monomials[monomial] = encoded
+                    invariants.append(monomials[monomial])
                 signature = {
                     "schema": "scalar-gauge-orbit-signature@v2",
                     "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
@@ -241,7 +257,7 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     # An explicit interruptible deadline uses the existing process executor.
     # Do not introduce a Python supervisor or silently ignore its wall budget.
     if budget is None:
-        kernel = _python_kernel(spec, fusion_only=fusion_only)
+        kernel = _python_kernel(spec, fusion_only=fusion_only, single_input=True)
         if kernel is not None:
             return kernel
     with tempfile.TemporaryDirectory(
@@ -337,14 +353,10 @@ def _run_native_batch(prepared, environment, *, budget):
         if (type(row) is not dict or set(row) != {"occurrence_id", "kernel"}
                 or row["occurrence_id"] != expected
                 or type(row["kernel"]) is not dict
-                or set(row["kernel"]) != KERNEL_FIELDS | {"upstream_validity_receipts_consumed_by_python"}
-                or row["kernel"]["schema"] != "causal-survivor-scalar-identity-kernel@v1-candidate"
-                or row["kernel"]["upstream_validity_receipts_consumed_by_python"] is not True):
+                or set(row["kernel"]) != KERNEL_FIELDS
+                or row["kernel"]["schema"] != KERNEL_SCHEMA):
             raise CompleteScalarIdentityDisagreement("native batch result binding changed")
-        kernel = dict(row["kernel"])
-        del kernel["upstream_validity_receipts_consumed_by_python"]
-        kernel["schema"] = KERNEL_SCHEMA
-        kernels.append(kernel)
+        kernels.append(row["kernel"])
     return kernels
 
 

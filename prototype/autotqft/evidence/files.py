@@ -6,6 +6,7 @@ import os
 import stat
 import hashlib
 import tempfile
+import unicodedata
 
 from autotqft.evidence import exact_json as CI
 
@@ -13,6 +14,49 @@ from autotqft.evidence import exact_json as CI
 GUARDED_REPOSITORY_ROOTS = (
     "kb", "rings", "symmetry", "prototype/fixtures", "tasks",
 )
+
+
+def file_sha256(path):
+    """Stream exact file bytes without making the host path part of identity."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def portable_tree_identity(root):
+    """Return the frozen autotqft-tree-sha256-nul@v1 identity and census."""
+    if not os.path.isdir(root):
+        raise ValueError("external source tree is not a directory")
+    entries, seen, suffix_counts = [], set(), {}
+    for directory, directories, files in os.walk(root, followlinks=False):
+        for kind, names in (("D", directories), ("F", files)):
+            for name in names:
+                path = os.path.join(directory, name)
+                if os.path.islink(path):
+                    raise ValueError("external source trees may not contain symbolic links")
+                if kind == "F" and not os.path.isfile(path):
+                    raise ValueError("external source trees require regular files")
+                relative = os.path.relpath(path, root).replace(os.sep, "/")
+                if os.altsep:
+                    relative = relative.replace(os.altsep, "/")
+                relative = unicodedata.normalize("NFC", relative)
+                if relative in seen:
+                    raise ValueError("external source tree has colliding portable paths")
+                seen.add(relative)
+                digest = file_sha256(path) if kind == "F" else None
+                entries.append((relative, kind, digest))
+                if kind == "F":
+                    suffix = os.path.splitext(name)[1].lower() or "<none>"
+                    suffix_counts[suffix] = suffix_counts.get(suffix, 0) + 1
+    tree_digest = hashlib.sha256()
+    for relative, kind, digest in sorted(entries):
+        tree_digest.update(kind.encode("ascii") + b"\0" + relative.encode("utf-8"))
+        if kind == "F":
+            tree_digest.update(b"\0" + digest.encode("ascii"))
+        tree_digest.update(b"\n")
+    return tree_digest.hexdigest(), sum(suffix_counts.values()), dict(sorted(suffix_counts.items()))
 
 
 def _within(parent, child):
@@ -90,13 +134,13 @@ def raise_identity_collision(quarantine_directory, address, reason, byte_inputs)
         if not isinstance(raw, bytes):
             raise ValueError("collision quarantine input must be exact bytes")
         filename = "input-%d.bin" % index
-        with open(os.path.join(collision_directory, filename), "wb") as handle:
-            handle.write(raw)
+        write_bytes_new(os.path.join(collision_directory, filename), raw)
         inputs.append({"role": role, "file": filename,
                        "sha256": hashlib.sha256(raw).hexdigest(), "size_bytes": len(raw)})
     manifest = {"schema": "canonical-identity-collision@v1", "address": address,
                 "reason": reason, "inputs": inputs}
-    with open(os.path.join(collision_directory, "manifest.json"), "wb") as handle:
-        handle.write(CI.canonical_bytes(manifest))
+    write_bytes_new(os.path.join(collision_directory, "manifest.json"), CI.canonical_bytes(manifest))
+    fsync_directory(collision_directory)
+    fsync_directory(quarantine_directory)
     raise CI.IdentityCollisionError(
         "%s; preserved as %s" % (reason, os.path.basename(collision_directory)))

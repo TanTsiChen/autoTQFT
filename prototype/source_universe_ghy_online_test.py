@@ -3,7 +3,7 @@
 import os
 import tempfile
 
-import gen_sources_manifest as SOURCE_MANIFEST
+from autotqft.evidence import files as FILES
 import ghy_online_capture as CAPTURE
 import source_universe_ghy_independent as INDEPENDENT
 import source_universe_ghy_online as GHY
@@ -101,7 +101,7 @@ def _clock():
 
 
 def _registry(root):
-    digest, count, suffixes = SOURCE_MANIFEST.portable_tree_identity(root)
+    digest, count, suffixes = FILES.portable_tree_identity(root)
     return {
         "schema": "sources-manifest@v3",
         "sources": {

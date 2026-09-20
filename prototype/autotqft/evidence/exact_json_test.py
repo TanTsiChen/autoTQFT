@@ -6,6 +6,7 @@ import json
 import os
 import random
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -134,6 +135,24 @@ def main():
         for value in (invalid, {invalid: 0}, {"nested": [invalid]}):
             rejects(lambda: CI.canonical_bytes(value), "inexact Unicode value/key")
             rejects(lambda: CI.iterative_canonical_bytes(value), "inexact streamed Unicode")
+            if invalid != "\ud83d\ude00":  # A JSON surrogate pair decodes to one valid scalar.
+                rejects(lambda: CI.loads_exact_json(json.dumps(value)), "inexact decoded Unicode")
+    decoded = {"nested": [None, False, True, -7, "é", "😀", list(range(1000))]}
+    with patch.object(CI, "canonical_json", side_effect=AssertionError("parser re-encoded input")):
+        assert CI.loads_exact_json(json.dumps(decoded)) == decoded
+    ascii_value = {"lattice": [list(range(5000))], "other": [None, True, "quote\"\\\n"]}
+    with patch.object(CI, "_exact_string", side_effect=AssertionError("ASCII input needs no Unicode traversal")):
+        assert CI.loads_exact_json(json.dumps(ascii_value)) == ascii_value
+    for value in ("é", "😀", r"\u0301", {r"\ud800": ["\x00", "é"]}):
+        for ensure_ascii in (False, True):
+            assert CI.loads_exact_json(json.dumps(value, ensure_ascii=ensure_ascii)) == value
+    for invalid in ('{"e\\u0301":0}', '{"x":"é"}', '{"x":"\\udfff"}'):
+        rejects(lambda: CI.loads_exact_json(invalid), "decoded Unicode still checked")
+    raw = CI.canonical_bytes(decoded)
+    assert CI.loads_canonical_document(raw) == decoded
+    for bad in (raw.decode(), bytearray(raw), raw+b"\n", b"[]", b"null",
+                b'{"x":1,"x":2}', b'{"x":1.0}', b'{"x":"e\\u0301"}', b'\xff'):
+        rejects(lambda: CI.loads_canonical_document(bad), "noncanonical/nonobject document")
     for control in range(32):
         value = chr(control)
         assert CI.loads_exact_json(CI.canonical_json(value)) == value
@@ -151,6 +170,7 @@ def main():
     ] + [vector["payload"] for vector in controls["vectors"]]
     for value in iterative_vectors:
         expected = CI.canonical_bytes(value)
+        assert CI.copy_exact(value) == CI.loads_exact_json(expected.decode())
         assert CI.iterative_canonical_bytes(value) == expected
         assert CI.iterative_canonical_sha256(value) == hashlib.sha256(
             expected).hexdigest()
@@ -162,10 +182,58 @@ def main():
                 [10**100, -10**120], [0, True, False], [0, "é"], [0, None]):
         for value in (row, tuple(row), [row, list(reversed(row))]):
             raw = CI.canonical_bytes(value)
+            assert CI.canonical_bytes(CI.copy_exact(value)) == raw
             assert raw == CI.iterative_canonical_bytes(value)
             assert CI.canonical_bytes(CI.loads_exact_json(raw.decode())) == raw
     for row in ([0, 0.0], [0, "e\u0301"], [0, "\ud800"]):
         rejects(lambda: CI.canonical_bytes(row), "inexact dense-row element")
+    for invalid in (0.0, float("nan"), float("inf"), {1: 2}, b"bytes",
+                    {"nested": ("e\u0301",)}, {"\ud800": 0}, object()):
+        rejects(lambda: CI.copy_exact(invalid), "inexact copied value")
+    shared = [1, {"z": (2, 3)}]
+    original = {"z": shared, "a": shared}
+    expected = CI.loads_exact_json(CI.canonical_json(original))
+    with patch.object(CI, "canonical_json", side_effect=AssertionError("copy encoded input")), \
+         patch.object(CI, "loads_exact_json", side_effect=AssertionError("copy parsed input")):
+        detached = CI.copy_exact(original)
+    assert detached == expected and list(detached) == ["a", "z"]
+    detached["a"][1]["z"].append(4)
+    assert detached["z"] == [1, {"z": [2, 3]}] and original["a"] == shared
+    assert shared == [1, {"z": (2, 3)}]
+    for base, value in ((int, 7), (str, "é"), (list, [1, True]),
+                        (tuple, (2, 3)), (dict, {"b": 1, "a": 2})):
+        subclass = type("ExactCopyControl", (base,), {})
+        item = subclass(value)
+        assert CI.copy_exact(item) == CI.loads_exact_json(CI.canonical_json(item))
+    # The complete built-in path uses one standard encoding, while preserving
+    # every repeated occurrence and the original nonbuiltin dispatch semantics.
+    exact_tree = {"right": shared, "left": shared,
+                  "unicode": ["é", "😀", "\n"], "flags": (True, None)}
+    expected = CI.iterative_canonical_bytes(exact_tree)
+    with patch.object(CI._STRING_ENCODER, "encode",
+                      side_effect=AssertionError("tree encoded one atom at a time")):
+        assert CI.canonical_bytes(exact_tree) == expected
+    class DisplayInteger(int):
+        def __str__(self):
+            return "19"
+    class ReverseList(list):
+        def __iter__(self):
+            return reversed(self)
+    class SelectedDictionary(dict):
+        def __getitem__(self, key):
+            return 23
+    for item, expected_text in ((DisplayInteger(7), "19"),
+                                (ReverseList([1, 2]), "[2,1]"),
+                                (SelectedDictionary(a=0), '{"a":23}')):
+        assert CI.canonical_json(item) == expected_text
+        assert CI.canonical_json({"nested": [item]}) == '{"nested":[' + expected_text + ']}'
+    oversized = 10 ** 5000
+    try:
+        expected = CI.loads_exact_json(CI.canonical_json(oversized))
+    except ValueError:
+        rejects(lambda: CI.copy_exact(oversized), "existing integer encoding limit")
+    else:
+        assert CI.copy_exact(oversized) == expected
 
     generator = random.Random(20260728)
     atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]
@@ -184,6 +252,7 @@ def main():
 
     for _case in range(500):
         value = exact_value(5)
+        assert CI.copy_exact(value) == CI.loads_exact_json(CI.canonical_json(value))
         assert CI.iterative_canonical_bytes(value) == CI.canonical_bytes(value)
         other = exact_value(5)
         left, right = CI.canonical_bytes(value), CI.canonical_bytes(other)
@@ -207,6 +276,7 @@ def main():
             b'{"left":[1,2],"right":[1,2]}')
     cyclic = []
     cyclic.append(cyclic)
+    rejects(lambda: CI.canonical_bytes(cyclic), "cyclic complete value")
     rejects(
         lambda: CI.iterative_canonical_bytes(cyclic),
         "cyclic iterative canonical value")

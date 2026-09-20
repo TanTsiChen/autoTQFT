@@ -122,7 +122,7 @@ def _sha256(raw):
 
 def _copy_exact(value):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry evidence value is not exact JSON") from exc
@@ -711,9 +711,10 @@ def _read_retained_artifact(output, result, reference):
             _reject("construction-artifact reading requires retained v3; no legacy replay")
         named = {ref["artifact_id"]: (ref, _ARTIFACT_FILES[role])
                  for role, ref in result["body"]["artifacts"].items()}
-        named[result["result_id"]] = (_reference(
-            result["result_id"], result["schema"], CI.canonical_bytes(result)), RESULT_FILE)
         artifact_id = reference["artifact_id"]
+        if artifact_id == result["result_id"]:
+            named[artifact_id] = (_reference(
+                artifact_id, result["schema"], CI.canonical_bytes(result)), RESULT_FILE)
         if artifact_id in named:
             expected, filename = named[artifact_id]
             if reference != expected:
@@ -742,10 +743,17 @@ def _read_retained_artifact(output, result, reference):
 
 
 def read_retained_artifact(output_directory, reference):
-    """Read exact recorded v3 bytes, without constructors or native computation.
+    """Read one exact recorded v3 member; see ``read_retained_artifacts``."""
+    return read_retained_artifacts(output_directory, [reference])[0]
+
+
+def read_retained_artifacts(output_directory, references):
+    """Read ordered recorded v3 members through one fresh directory check.
 
     Use reopen/inspect first for category qualification. This operation checks
     membership and byte bindings only, not category validity or a new theorem.
+    Every requested occurrence is checked; duplicates and order are preserved.
+    The parsed terminal is local to this call, not a cache or proof authority.
     References nested in rulesets are not automatically archived dependencies.
     Historical v2 is unsupported here; its existing reader is unchanged.
     """
@@ -753,7 +761,10 @@ def read_retained_artifact(output_directory, reference):
     result, _raw = _read_exact(output / RESULT_FILE, "stored finite-symmetry result")
     validate_document(result)
     _topology(output, result)
-    return _read_retained_artifact(output, result, reference)[1]
+    if result["schema"] != SCHEMA:
+        _reject("construction-artifact reading requires retained v3; no legacy replay")
+    return [_read_retained_artifact(output, result, reference)[1]
+            for reference in references]
 
 
 def _construction_artifacts(output, result):
@@ -816,8 +827,9 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     The optional fresh, separate directory receives the same execution's
     source/runtime artifacts through the existing closed-object writer. No
     verification is repeated and the compact category result is unchanged.
-    A completed proof can remain if a later identity step fails; it proves
-    validity only, not successful search completion or an automatic resume.
+    A completed proof can remain if a later identity step fails. A matching
+    negative or operational verifier result is also retained before rejection;
+    neither it nor a positive proof alone establishes successful search.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
     if configured != dict(os.environ):
@@ -836,11 +848,21 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         dir=os.fspath(target.parent)))
     stage = "verification"
     try:
-        proof = _observed(
-            "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-            _production_verify, resolved["batch"],
-            resolved["proposal_id"], resolved["proposal_reference"],
-            configured)
+        try:
+            proof = _observed(
+                "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
+                _production_verify, resolved["batch"],
+                resolved["proposal_id"], resolved["proposal_reference"],
+                configured)
+        except VERIFICATION.FiniteSymmetryVerificationRejected as exc:
+            # Only a fully bound execution crosses this boundary. A malformed
+            # or wrong-subject receipt has no execution to preserve as a verdict.
+            if proof_target is not None and exc.execution is not None:
+                stage = "retention"
+                _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
+                          CLOSED.persist_closed_execution, exc.execution, proof_target)
+                stage = "verification"
+            raise
         execution = proof["execution"] if proof_target is not None else None
         proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], proof["receipt_raw"],

@@ -21,16 +21,21 @@ println("verifying ", length(files), " specs from ", dir)
 write_snapshot() = open(out, "w") do fh
     JSON.print(fh, Dict("schema" => "verdicts@v1", "results" => results))
 end
-for f in files
-    path = joinpath(dir, f)
+function observe(path, event)
+    println("  ", basename(path), " | ", event.phase, " ", event.state,
+            " ", event.completed, "/", event.total)
+    flush(stdout)
+end
+verify_modular_batch(joinpath.(dir, files); progress = observe) do path, r, elapsed
+    f = basename(path)
     verdict, detail, t = "", "", 0.0
     data = Dict{String,Any}()                                # structured payload (ADR 0012 boundary)
-    try
-        t = @elapsed r = verify_modular(path)
+    if !(r isa Exception)
+        t = elapsed
         verdict, detail = String(r[1]), r[2]
         data = length(r) >= 3 ? r[3] : Dict{String,Any}()   # twist_h/rank/gauss/... when braided+
-    catch e
-        raw = sprint(showerror, e)
+    else
+        raw = sprint(showerror, r)
         safe = replace(raw, path => basename(path),
                        abspath(dir) => basename(abspath(dir)),
                        pwd() => basename(pwd()))

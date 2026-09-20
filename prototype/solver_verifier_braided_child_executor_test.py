@@ -6,8 +6,8 @@ import pickle
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
-import solver_verifier_solution_domain as DOMAIN
+from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 
 
@@ -23,7 +23,7 @@ def rejects(action, label):
 
 
 def _reference(name, raw):
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         name, "complete-exact-nfr-presentation@v1", raw)
 
 
@@ -41,24 +41,23 @@ def _exercise_progress_transport():
 
     try:
         CHILD.subprocess.run = fake_run
-        kernel = CHILD._run_child_kernel(
-            b"{}", b"{}", b"{}", {},
-            implementation_snapshot={
+        batch = CHILD._run_kernel(
+            "braided_child", ((_reference("child-progress", b"{}"), b"{}"),),
+            "fusion_category", {}, {
                 relative: b"source"
                 for relative in CHILD._JULIA_SNAPSHOT_FILES
-            },
-            environment={
+            }, {
                 "JULIA_BIN": "/operational/fake-julia",
                 "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            })
+            }, parent_raw=b"{}", parent_receipt_raw=b"{}")
     finally:
         CHILD.subprocess.run = original_run
 
-    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
+    assert batch["results"][0]["kernel"]["outcome"] == "IMPLEMENTATION_FAILURE"
     assert observed["kwargs"]["stdout"] is CHILD.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
-    assert observed["argv"][-6] == "child"
+    assert observed["argv"][-4] == "batch"
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
         CHILD._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
@@ -82,6 +81,11 @@ def _assembly_roundtrip(parent, execution):
                          for row in implementation["body"]["components"]}),
         verification_route_profile=body["verification_route_profile"],
         fresh_process=body["fresh_process"])
+    batch_refs = {ref["artifact_id"]: ref for row in body["execution_trace"]
+                  for ref in row["evidence_artifacts"] if ref["artifact_schema"] == CHILD.BATCH_SCHEMA}
+    if batch_refs:
+        batch_ref, = batch_refs.values()
+        arguments["batch_evidence"] = batch_ref, raw(batch_ref)
     parent_state = CHILD.validate_fusion_parent(parent)
     subject = body["subject"], raw(body["subject"])
     kernel = CI.loads_exact_json(raw(kernel_ref).decode("utf-8"))
@@ -96,7 +100,7 @@ def _assembly_roundtrip(parent, execution):
     rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))),
             "repeated batch evidence identity")
     rejects(lambda: rebuild(batch_evidence=(
-        CONTRACT.artifact_reference("assembly-batch", "test-batch@v1", b"{}"),
+        REFERENCE.build("assembly-batch", "test-batch@v1", b"{}"),
         b"changed")), "batch evidence bytes outside their reference")
 
 
@@ -111,7 +115,7 @@ def main():
     fusion["R"] = {}
     fusion_raw = CI.canonical_bytes(fusion)
     braided_raw = CI.canonical_bytes(braided)
-    fusion_reference = CONTRACT.artifact_reference(
+    fusion_reference = REFERENCE.build(
         "parent-dependent-z3-fusion-parent",
         "complete-exact-nf-presentation@v1", fusion_raw)
     braided_reference = _reference(
@@ -134,7 +138,7 @@ def main():
     parent_with_r = copy.deepcopy(fusion)
     parent_with_r["R"] = copy.deepcopy(braided["R"])
     parent_with_r_raw = CI.canonical_bytes(parent_with_r)
-    parent_with_r_reference = CONTRACT.artifact_reference(
+    parent_with_r_reference = REFERENCE.build(
         "parent-dependent-z3-fusion-parent-with-r",
         "complete-exact-nf-presentation@v1", parent_with_r_raw)
     parent_with_r_execution = OBJECT.execute_closed_presentation(
@@ -148,7 +152,7 @@ def main():
     execution = CHILD.execute_braided_child_presentation(
         parent, braided_reference, braided_raw)
     receipt = execution.receipt
-    CONTRACT.validate_verification_receipt(receipt)
+    RECEIPT.validate_scoped(receipt)
     body = receipt["body"]
     assert body["outcome"] == "PROVED"
     assert body["verifier_role"] == "dependent_exact"
@@ -185,20 +189,12 @@ def main():
             "category_identity_computed", "writer_invoked")},
     }
 
-    family = DOMAIN.build_frozen_parent_family(
+    resolved_family = RECEIPT.SuppliedParents(
         "braided-fusion-category-validity@v1", [{
             "subject_reference": braided_reference,
             "subject_bytes": braided_raw,
             "receipt": receipt,
         }])
-    resolved_family = DOMAIN.resolve_frozen_parent_family(
-        family,
-        subject_bytes_by_id={
-            braided_reference["artifact_id"]: braided_raw},
-        receipt_bytes_by_id={
-            receipt["receipt_id"]:
-                execution.artifact_bytes(receipt["receipt_id"]),
-        })
     assert resolved_family.parent_receipt(
         braided_reference["artifact_id"])["receipt_id"] == (
             receipt["receipt_id"])

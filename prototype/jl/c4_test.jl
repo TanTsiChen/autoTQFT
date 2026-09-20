@@ -5,7 +5,6 @@
 #   localized EMPTY additionally replays every presolve elimination and binds the reduced ideal;
 #   a tampered trace is rejected.
 include(joinpath(@__DIR__, "src", "Solve.jl"))
-include(joinpath(@__DIR__, "src", "Spine.jl"))
 using .Solve
 import JSON, SHA, Singular
 
@@ -16,8 +15,7 @@ exact_root_payload = Dict(
     "coeffs" => [1, 0, 1],
     "root_order" => "real_imag_lex_exact@v1",
     "root_index" => 1)
-@assert length(Spine._table(
-    Dict("1|1|1|1|1|1" => exact_root_payload), Val(6))) == 1
+@assert Solve.Verify.rebuild_algnum(exact_root_payload)^2 == -1
 
 # Toric scalar-deduplication keys preserve the complete exact normalized term
 # stream while keeping one runtime type even for very large determinants.
@@ -404,13 +402,18 @@ one_shot_empty = Singular.std(Singular.Ideal(Rprobe, probe_gens))
 positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
 @assert Set(Solve.C4_EXACT_GB_STRATEGIES) == Set([
     "std", "slimgb", "incremental_std_v1",
-    "incremental_coverage_std_v2",
-    "incremental_term_coverage_std_v3",
-    "incremental_batch8_std_v4",
-    "incremental_batch8_mstd_v5",
-    "incremental_batch4_mstd_v6",
     "localized_m1_incremental_std_v7",
     "subset_unit_then_std_v1"])
+for retired in ("incremental_coverage_std_v2", "incremental_term_coverage_std_v3",
+                "incremental_batch8_std_v4", "incremental_batch8_mstd_v5",
+                "incremental_batch4_mstd_v6")
+    @assert try
+        Solve._c4_exact_standard_basis(Rprobe, positive_gens, [1,2,3]; strategy=retired)
+        false
+    catch err
+        err isa ErrorException && occursin("unsupported exact C4", sprint(showerror, err))
+    end
+end
 incremental_progress = Any[]
 incremental_positive = Solve._c4_incremental_std(
     Rprobe, positive_gens;
@@ -432,232 +435,100 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert !isempty(incremental_progress)
 @assert incremental_progress[1].event == "scan_start"
 
-# The production incremental selector keeps each blocking Singular.std call
-# at the reviewed finite observation boundary.  One additional redundant input
-# is not dropped: it is reconsidered against the returned exact basis and the
-# complete ideal still agrees with a one-shot standard basis.
-production_incremental_progress = Any[]
-production_batch = Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH
-production_incremental_gens = [xprobe for _ in 1:(production_batch + 1)]
-production_incremental = Solve._c4_exact_standard_basis(
-    Rprobe, production_incremental_gens,
-    collect(eachindex(production_incremental_gens));
-    strategy = "incremental_std_v1",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(production_incremental_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-production_basis_starts = filter(
-    event -> event.event == "basis_start",
-    production_incremental_progress)
-@assert length(production_basis_starts) == 1
-@assert production_basis_starts[1].details[:added] ==
-        production_batch == 16
-@assert production_basis_starts[1].details[:added_term_count] ==
-        production_batch
-@assert production_basis_starts[1].details[:added_min_terms] == 1
-@assert production_basis_starts[1].details[:added_max_terms] == 1
-@assert production_basis_starts[1].details[:added_variable_count] == 1
-@assert production_basis_starts[1].details[:selected_variable_count] == 1
-@assert production_incremental.selected == production_batch
-@assert all(iszero(Singular.reduce(g, production_incremental.basis))
-            for g in production_incremental_gens)
-production_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, production_incremental_gens))
-@assert all(iszero(Singular.reduce(
-            production_incremental.basis[i], production_one_shot))
-            for i in 1:Singular.ngens(production_incremental.basis))
-@assert all(iszero(Singular.reduce(
-            production_one_shot[i], production_incremental.basis))
-            for i in 1:Singular.ngens(production_one_shot))
-
-# The batch-8 experiment changes only the finite ideal-growth partition.  A
-# ninth redundant row remains pending, is reduced against the exact first
-# basis, and the returned basis generates the same one-shot ideal.
-batch8_progress = Any[]
-batch8_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH8
-batch8_gens = [xprobe for _ in 1:(batch8_size + 1)]
-batch8_incremental = Solve._c4_exact_standard_basis(
-    Rprobe, batch8_gens, collect(eachindex(batch8_gens));
-    strategy = "incremental_batch8_std_v4",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch8_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch8_basis_starts = filter(
-    event -> event.event == "basis_start", batch8_progress)
-@assert length(batch8_basis_starts) == 1
-@assert batch8_basis_starts[1].details[:added] == batch8_size == 8
-@assert batch8_incremental.selected == batch8_size
-@assert all(iszero(Singular.reduce(g, batch8_incremental.basis))
-            for g in batch8_gens)
-@assert all(iszero(Singular.reduce(
-            batch8_incremental.basis[i], production_one_shot))
-            for i in 1:Singular.ngens(batch8_incremental.basis))
-@assert all(iszero(Singular.reduce(
-            production_one_shot[i], batch8_incremental.basis))
-            for i in 1:Singular.ngens(production_one_shot))
-
-# The mstd successor uses the full exact basis for membership and dimension,
-# but carries Singular's minimal generating set into the next presentation.
-# Eight duplicate first-batch rows therefore collapse to one carrier before
-# the ninth row is added; the final ideal still agrees in both directions with
-# a one-shot exact standard basis.
-batch8_mstd_progress = Any[]
-batch8_mstd_gens = vcat(
-    [xprobe^2 - 1 for _ in 1:batch8_size],
-    [yprobe - xprobe])
-batch8_mstd = Solve._c4_exact_standard_basis(
-    Rprobe, batch8_mstd_gens, collect(eachindex(batch8_mstd_gens));
-    strategy = "incremental_batch8_mstd_v5",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch8_mstd_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch8_mstd_starts = filter(
-    event -> event.event == "basis_start", batch8_mstd_progress)
-batch8_mstd_returns = filter(
-    event -> event.event == "basis_returned", batch8_mstd_progress)
-batch8_mstd_normalized = filter(
-    event -> event.event == "basis_normalize_returned",
-    batch8_mstd_progress)
-@assert length(batch8_mstd_starts) == 2
-@assert length(batch8_mstd_returns) == 2
-@assert length(batch8_mstd_normalized) == 2
-@assert batch8_mstd_starts[1].details[:basis_engine] == "mstd"
-@assert batch8_mstd_returns[1].details[:carrier_size] == 1
-@assert batch8_mstd_normalized[1].details[:carrier_size] == 1
-@assert batch8_mstd_starts[2].details[:input_count] == 2
-@assert all(
-    event.details[:input_total] == length(batch8_mstd_gens) &&
-    event.details[:resolved_count] + event.selected + event.remaining ==
-        length(batch8_mstd_gens)
-    for event in batch8_mstd_progress)
-structured_mstd_stage = Solve._c4_exact_gb_progress_document(
+# Keep every original ideal and finite partition from the historical batch
+# experiments. Only their strategy-specific carrier/normalization expectations
+# retire: the retained exact incremental algorithm must still preserve every
+# input row, including late indispensable generators.
+@assert Solve.C4_INCREMENTAL_GB_PRODUCTION_BATCH == 16
+for (batch, gens, additions) in (
+        (16, fill(xprobe, 17), [16]),
+        (8, fill(xprobe, 9), [8]),
+        (8, vcat(fill(xprobe^2 - 1, 8), [yprobe - xprobe]), [8, 1]),
+        (4,
+         [xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
+          xprobe^3 * yprobe, xprobe * yprobe^3,
+          xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe], [4, 4, 1]))
+    events = Any[]
+    result = Solve._c4_incremental_std(
+        Rprobe, gens; initial_batch = batch, max_batch = batch,
+        progress = (event, iteration, selected, basis_size, remaining; details...) ->
+            push!(events, (;event, iteration, selected, basis_size, remaining,
+                          details = Dict(details))))
+    starts = filter(event -> event.event == "basis_start", events)
+    @assert [event.details[:added] for event in starts] == additions
+    @assert [event.selected for event in starts] == cumsum(additions)
+    @assert result.selected == sum(additions)
+    @assert all(event.details[:basis_engine] == "std" for event in starts)
+    @assert all(event.details[:input_total] == length(gens) &&
+        event.details[:resolved_count] + event.selected + event.remaining == length(gens)
+        for event in events)
+    if length(additions) == 1
+        first_start = only(starts)
+        @assert first_start.details[:added_term_count] == only(additions)
+        @assert first_start.details[:added_min_terms] == 1
+        @assert first_start.details[:added_max_terms] == 1
+        @assert first_start.details[:added_variable_count] == 1
+        @assert first_start.details[:selected_variable_count] == 1
+    end
+    one_shot = Singular.std(Singular.Ideal(Rprobe, gens))
+    @assert all(iszero(Singular.reduce(g, result.basis)) for g in gens)
+    @assert all(iszero(Singular.reduce(result.basis[i], one_shot))
+                for i in 1:Singular.ngens(result.basis))
+    @assert all(iszero(Singular.reduce(one_shot[i], result.basis))
+                for i in 1:Singular.ngens(one_shot))
+end
+structured_basis_stage = Solve._c4_exact_gb_progress_document(
     "basis_start", 2, 16, 10727, 5487;
-    input_total = 5504, resolved_count = 1, basis_engine = "mstd")
-@assert structured_mstd_stage["schema"] ==
+    input_total = 5504, resolved_count = 1, basis_engine = "std")
+@assert structured_basis_stage["schema"] ==
         Solve.C4_EXACT_GB_PROGRESS_SCHEMA
-@assert structured_mstd_stage["details"]["input_total"] == 5504
-@assert structured_mstd_stage["scientific_authority"] === false
+@assert structured_basis_stage["details"]["input_total"] == 5504
+@assert structured_basis_stage["scientific_authority"] === false
 @assert startswith(
-    Solve.canonical_json(structured_mstd_stage), "{\"basis_size\":10727")
-mstd_message = Solve._c4_exact_gb_progress_message(
-    "basis_mstd_returned", 1, 8, 10727, 5496;
-    basis_engine = "mstd", carrier_size = 8,
+    Solve.canonical_json(structured_basis_stage), "{\"basis_size\":10727")
+basis_message = Solve._c4_exact_gb_progress_message(
+    "basis_returned", 1, 8, 10727, 5496;
+    basis_engine = "std", carrier_size = 10727,
     duration_nanoseconds = 45_500_000_000)
-@assert occursin("basis_mstd_returned", mstd_message)
-@assert occursin("basis_engine=mstd", mstd_message)
-@assert occursin("carrier=8", mstd_message)
-@assert occursin("t=45.5s", mstd_message)
-batch8_mstd_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, batch8_mstd_gens))
-@assert all(iszero(Singular.reduce(g, batch8_mstd.basis))
-            for g in batch8_mstd_gens)
-@assert all(iszero(Singular.reduce(
-            batch8_mstd.basis[i], batch8_mstd_one_shot))
-            for i in 1:Singular.ngens(batch8_mstd.basis))
-@assert all(iszero(Singular.reduce(
-            batch8_mstd_one_shot[i], batch8_mstd.basis))
-            for i in 1:Singular.ngens(batch8_mstd_one_shot))
+@assert occursin("basis_returned", basis_message)
+@assert occursin("basis_engine=std", basis_message)
+@assert occursin("carrier=10727", basis_message)
+@assert occursin("t=45.5s", basis_message)
 
-# The batch-4 mstd successor changes only the same finite partition again.  It
-# must expose 4 -> 8 before the ninth row is added, retain the compact carrier,
-# and generate exactly the same ideal as the one-shot and batch-8 routes.
-batch4_mstd_progress = Any[]
-batch4_size = Solve.C4_INCREMENTAL_GB_EXPERIMENTAL_BATCH4
-batch4_mstd_gens = [
-    xprobe^4, yprobe^4, xprobe^3 * yprobe^3, xprobe^2 * yprobe^2,
-    xprobe^3 * yprobe, xprobe * yprobe^3,
-    xprobe^2 * yprobe, xprobe * yprobe^2, xprobe * yprobe]
-batch4_mstd = Solve._c4_exact_standard_basis(
-    Rprobe, batch4_mstd_gens, collect(eachindex(batch4_mstd_gens));
-    strategy = "incremental_batch4_mstd_v6",
-    progress = (
-        event, iteration, selected, basis_size, remaining; details...) ->
-            push!(batch4_mstd_progress, (
-                event = event,
-                iteration = iteration,
-                selected = selected,
-                basis_size = basis_size,
-                remaining = remaining,
-                details = Dict(details))))
-batch4_mstd_starts = filter(
-    event -> event.event == "basis_start", batch4_mstd_progress)
-@assert batch4_size == 4
-@assert length(batch4_mstd_starts) == 3
-@assert [event.details[:added] for event in batch4_mstd_starts] == [4, 4, 1]
-@assert [event.selected for event in batch4_mstd_starts] == [4, 8, 9]
-@assert all(event.details[:basis_engine] == "mstd"
-            for event in batch4_mstd_starts)
-@assert all(iszero(Singular.reduce(g, batch4_mstd.basis))
-            for g in batch4_mstd_gens)
-batch4_mstd_one_shot = Singular.std(Singular.Ideal(
-    Rprobe, batch4_mstd_gens))
-@assert all(iszero(Singular.reduce(
-            batch4_mstd.basis[i], batch4_mstd_one_shot))
-            for i in 1:Singular.ngens(batch4_mstd.basis))
-@assert all(iszero(Singular.reduce(
-            batch4_mstd_one_shot[i], batch4_mstd.basis))
-            for i in 1:Singular.ngens(batch4_mstd_one_shot))
-
-# Coverage-aware ordering is a deterministic operational optimization: a
-# nonzero constant wins immediately, otherwise each greedy choice maximizes
-# newly covered variables.  The batch partition remains complete and the
-# resulting incremental basis generates the same exact ideal as one-shot std.
+# The retained term-count partition is invariant under storage order and
+# complete for every batch size. Preserve the full three-variable ideal used
+# by the retired coverage-first experiment, not only its first batch.
 Rcoverage, coverage_vars = Singular.polynomial_ring(
     Singular.QQ, ["c$i" for i in 1:3]; ordering = :degrevlex)
 c1, c2, c3 = coverage_vars
 coverage_gens = [c1, c1^2, c1^3, c1^4, c2, c3]
 coverage_candidates = collect(enumerate(coverage_gens))
-coverage_partition = Solve._c4_select_candidate_batch(
-    coverage_candidates, collect(eachindex(coverage_gens)), 3;
-    ordering = :variable_coverage)
-@assert first.(coverage_partition.chosen) == [1, 5, 6]
-term_coverage_partition = Solve._c4_select_candidate_batch(
-    coverage_candidates, collect(eachindex(coverage_gens)), 3;
-    ordering = :term_count_coverage)
-@assert first.(term_coverage_partition.chosen) == [1, 5, 6]
-for ordering in (:term_count, :variable_coverage, :term_count_coverage)
+for take in 0:length(coverage_gens)
     forward_partition = Solve._c4_select_candidate_batch(
-        coverage_candidates, collect(eachindex(coverage_gens)), 3;
-        ordering = ordering)
+        coverage_candidates, collect(eachindex(coverage_gens)), take)
     reversed_partition = Solve._c4_select_candidate_batch(
-        reverse(coverage_candidates), collect(eachindex(coverage_gens)), 3;
-        ordering = ordering)
+        reverse(coverage_candidates), collect(eachindex(coverage_gens)), take)
     @assert first.(forward_partition.chosen) ==
             first.(reversed_partition.chosen)
     @assert first.(forward_partition.remaining) ==
             first.(reversed_partition.remaining)
+    @assert sort!(vcat(first.(forward_partition.chosen),
+                      first.(forward_partition.remaining))) ==
+            collect(eachindex(coverage_gens))
 end
-@assert sort!(vcat(
-    first.(coverage_partition.chosen),
-    first.(coverage_partition.remaining))) ==
-        collect(eachindex(coverage_gens))
+# Constants remain in the complete input even when the stable ordinal puts
+# them after other one-term rows; their unit-ideal conclusion is never lost.
 constant_partition = Solve._c4_select_candidate_batch(
     vcat(coverage_candidates, [(7, one(Rcoverage))]),
-    collect(1:7), 1; ordering = :variable_coverage)
-@assert first.(constant_partition.chosen) == [7]
+    collect(1:7), 1)
+@assert 7 in first.(constant_partition.remaining)
+@assert Singular.dimension(Solve._c4_incremental_std(
+    Rcoverage, vcat(coverage_gens, [one(Rcoverage)]);
+    initial_batch = 1, max_batch = 1).basis) == -1
 coverage_progress = Any[]
 coverage_incremental = Solve._c4_incremental_std(
     Rcoverage, coverage_gens;
     initial_batch = 3, max_batch = 3,
-    candidate_ordering = :variable_coverage,
     progress = (
         event, iteration, selected, basis_size, remaining; details...) ->
             push!(coverage_progress, (
@@ -669,13 +540,12 @@ coverage_incremental = Solve._c4_incremental_std(
                 details = Dict(details))))
 coverage_one_shot = Singular.std(Singular.Ideal(
     Rcoverage, coverage_gens))
-coverage_basis_start = only(filter(
+coverage_basis_starts = filter(
     event -> event.event == "basis_start",
-    coverage_progress))
-@assert coverage_basis_start.details[:candidate_ordering] ==
-        "variable_coverage"
-@assert coverage_basis_start.details[:added_variable_count] == 3
-@assert coverage_basis_start.details[:selected_variable_count] == 3
+    coverage_progress)
+@assert all(event.details[:candidate_ordering] == "term_count"
+            for event in coverage_basis_starts)
+@assert last(coverage_basis_starts).details[:selected_variable_count] == 3
 @assert all(iszero(Singular.reduce(g, coverage_incremental.basis))
             for g in coverage_gens)
 @assert all(iszero(Singular.reduce(
@@ -686,8 +556,7 @@ coverage_basis_start = only(filter(
             for i in 1:Singular.ngens(coverage_one_shot))
 coverage_late = Solve._c4_incremental_std(
     Rcoverage, [c1, c1 - 1];
-    initial_batch = 1, max_batch = 1,
-    candidate_ordering = :variable_coverage)
+    initial_batch = 1, max_batch = 1)
 @assert coverage_late.selected == 2
 @assert Singular.dimension(coverage_late.basis) == -1
 for scan_start_index in findall(
@@ -1025,32 +894,31 @@ no_probe = Solve._c4_exact_standard_basis(
 @assert Singular.dimension(no_probe.basis) == -1
 @assert no_probe.selected == length(many_gens)
 
-# The bounded proposer runs its Groebner call in a forked Singular process.
-# Integer hit/miss results cross that boundary exactly, and neither a completed
-# child nor an expired operational deadline damages the parent kernel.
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, 2, "std", 5) == 1
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "std", 5) === nothing
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, 2, "slimgb", 5) == 1
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "slimgb", 5) === nothing
-@assert Solve.Witness._unit_ideal_probe_isolated(
-    Rprobe, [xprobe, xprobe - 1], "std", 5)
-@assert !Solve.Witness._unit_ideal_probe_isolated(
-    Rprobe, [xprobe * yprobe], "std", 5)
-@assert Solve.Witness._exact_membership_probe_isolated(
-    Rprobe, [xprobe], xprobe, 2, "std", 5) == 1
-@assert Solve.Witness._exact_membership_probe_isolated(
-    Rprobe, [xprobe * yprobe], xprobe, 2, "std", 5) === nothing
+# The one isolated owner preserves exact, degree-bounded and unit-ideal modes.
+# The unit ideal is the s=0 case; a miss is never a theorem. Keep both engines,
+# rational transport, higher powers and the finite exponent denominator.
+for engine in ("std", "slimgb"), db in (nothing, 4)
+    for (gens, b, smax, expected) in (
+            ([xprobe], xprobe, 2, 1),
+            ([xprobe * yprobe], xprobe, 2, nothing),
+            ([xprobe, xprobe - 1], one(Rprobe), 0, 0),
+            ([xprobe * yprobe], one(Rprobe), 0, nothing),
+            ([xprobe^3], xprobe, 2, nothing),
+            ([xprobe^3], xprobe, 3, 3),
+            ([(Singular.QQ(2) / Singular.QQ(3)) * xprobe], xprobe, 2, 1))
+        @assert Solve.Witness.isolated_membership_probe(
+            Rprobe, gens, b, smax, engine, 5; degree_bound = db) === expected
+        @assert isempty(Solve.Witness._direct_child_states())
+    end
+end
 @assert isempty(Solve.Witness._direct_child_states())
 @assert Singular.reduce(
     xprobe, Singular.std(Singular.Ideal(Rprobe, [xprobe]))) == 0
 Rindexed, indexed_vars = Singular.polynomial_ring(
     Singular.QQ, ["x(1)", "x(2)"]; ordering = :degrevlex)
-@assert Solve.Witness._bounded_membership_probe_isolated(
-    Rindexed, [indexed_vars[1]], indexed_vars[1], 2, 2, "std", 5) == 1
+@assert Solve.Witness.isolated_membership_probe(
+    Rindexed, [indexed_vars[1]], indexed_vars[1], 2, "std", 5;
+    degree_bound = 2) == 1
 
 # Exercise a child that is killed while std is running, not merely a deadline
 # rejected before launch.  The cyclic-8 full basis is intentionally used only
@@ -1070,16 +938,19 @@ for k in 1:7
     push!(timeout_gens, p)
 end
 push!(timeout_gens, prod(timeout_vars) - 1)
-running_child_killed = false
-try
-    Solve.Witness._bounded_membership_probe_isolated(
-        Rtimeout, timeout_gens, one(Rtimeout), 0, 0, "std", 1)
-catch err
-    global running_child_killed =
-        err isa Solve.Witness.BoundedProbeBudgetExceeded
+for (db, budget_error) in ((0, Solve.Witness.BoundedProbeBudgetExceeded),
+                           (nothing, Solve.Witness.ExactProbeBudgetExceeded))
+    running_child_killed = false
+    try
+        Solve.Witness.isolated_membership_probe(
+            Rtimeout, timeout_gens, one(Rtimeout), 0, "std", 1;
+            degree_bound = db)
+    catch err
+        running_child_killed = err isa budget_error
+    end
+    @assert running_child_killed
+    @assert isempty(Solve.Witness._direct_child_states())
 end
-@assert running_child_killed
-@assert isempty(Solve.Witness._direct_child_states())
 @assert Singular.reduce(
     timeout_vars[1],
     Singular.std(Singular.Ideal(Rtimeout, [timeout_vars[1]]))) == 0
@@ -1280,14 +1151,22 @@ modular_target_replay = Solve.Witness._replay(
 # An unbounded exact proposer core is recomputed only on that core, then its
 # cofactors are mapped back to the complete generator list and replayed.
 unbounded_core_path = tempname()
+unbounded_core_progress = Any[]
 Solve.Witness.emit_empty(
     unbounded_core_path, Rprobe, probe_gens;
     bub = one(Rprobe), exact_core = [3, 4], exact_power = 0,
-    system = "unbounded_exact_core_regression")
+    system = "unbounded_exact_core_regression",
+    core_progress = (event, degree_bound, selected, power, seconds) ->
+        push!(unbounded_core_progress, (; event, degree_bound, selected, power, seconds)))
 unbounded_core_doc = JSON.parsefile(unbounded_core_path)
 @assert unbounded_core_doc["context"]["generator_core"]["strategy"] ==
         "exact_candidate_core"
 @assert unbounded_core_doc["context"]["generator_core"]["selected"] == 2
+@assert unbounded_core_doc["context"]["generator_core"]["discovery_gb"] == "none"
+@assert [row.event for row in unbounded_core_progress] ==
+        ["witness_lift_start", "witness_lift_returned"]
+@assert all(row.degree_bound === nothing && row.selected == 2 &&
+            row.power == 0 && row.seconds >= 0 for row in unbounded_core_progress)
 probe_conv, probe_type = Solve.Witness._convT(nothing)
 probe_sparse_gens = [
     Solve.Witness.sing2sp(g, 2, probe_conv, probe_type)
@@ -1297,6 +1176,40 @@ unbounded_core_replay = Solve.Witness._replay(
     expected_bub = Solve.Witness.sing2sp(
         one(Rprobe), 2, probe_conv, probe_type))
 @assert unbounded_core_replay["replayed"] === true
+
+# Unknown nontrivial powers still use exact discovery. A supplied false power
+# never becomes a certificate; neither does an incomplete selected core.
+mktempdir() do root
+    generators = [xprobe + yprobe, xprobe - yprobe]
+    sparse = [Solve.Witness.sing2sp(g, 2, probe_conv, probe_type) for g in generators]
+    bubble = Solve.Witness.sing2sp(xprobe, 2, probe_conv, probe_type)
+    for power in (nothing, 1, 2)
+        file = joinpath(root, "power-$(power).json")
+        Solve.Witness.emit_empty(file, Rprobe, generators;
+            bub = xprobe, exact_power = power, system = "unbounded_power_control")
+        doc = JSON.parsefile(file)
+        @assert doc["context"]["generator_core"]["discovery_gb"] ==
+                (power === nothing ? "std" : "none")
+        @assert Solve.Witness._replay(doc, sparse, nothing; expected_bub = bubble)["replayed"]
+        broken = joinpath(root, "broken-observer.json")
+        Solve.Witness.emit_empty(broken, Rprobe, generators;
+            bub = xprobe, exact_power = power, system = "unbounded_power_control",
+            core_progress = (_args...) -> error("broken witness observer"))
+        @assert read(file) == read(broken)
+    end
+    for (power, core) in ((0, nothing), (1, [1]))
+        file = joinpath(root, "false-$(power).json")
+        refused = false
+        try
+            Solve.Witness.emit_empty(file, Rprobe, generators;
+                bub = xprobe, exact_power = power, exact_core = core,
+                system = "unbounded_false_power_control")
+        catch
+            refused = true
+        end
+        @assert refused && !isfile(file)
+    end
+end
 
 # Generator-wise monomial content supported on proven unit variables may be
 # divided before a tracked lift, but the durable row must map back to the
@@ -1468,11 +1381,11 @@ product_nonunits = Solve.Presolve.sp_from_terms(
 @assert isempty(Solve.Presolve.presolve(
     [product_nonunits]; units = Set([1]))[2])
 @assert iszero(only(Solve.Witness._trace_candidates(
-    localized_zero, 3, Set([1]))))
+    Solve.Witness._sp_to_lpoly(localized_zero), 3, Set([1]))))
 @assert isempty(Solve.Witness._trace_candidates(
-    powered_nonunit, 3, Set([1])))
+    Solve.Witness._sp_to_lpoly(powered_nonunit), 3, Set([1])))
 @assert isempty(Solve.Witness._trace_candidates(
-    product_nonunits, 3, Set([1])))
+    Solve.Witness._sp_to_lpoly(product_nonunits), 3, Set([1])))
 
 localized_zero_laurent = Solve.Witness.LPoly{Q}(
     4, Dict{Solve.Witness.LMono,Q}(
@@ -2022,6 +1935,15 @@ function restore_env()
 end
 
 try
+    # A retired or unknown engine cannot silently select a different solver.
+    # Reject it before constructing a gauge slice or entering exact algebra.
+    for engine in ("msolve", "unknown-engine")
+        ENV["AUTOTQFT_PENTAGON_ENGINE"] = engine
+        unavailable = Solve.solve_pentagon(labels, unit, Nc)
+        @assert unavailable isa Solve.PentagonUnresolved
+        @assert unavailable.evidence == Dict(
+            "stage" => "pentagon.config", "engine" => engine)
+    end
     ENV["AUTOTQFT_PENTAGON_ENGINE"] = "singular"
     delete!(ENV, "AUTOTQFT_PENTAGON_PRESOLVE")
     delete!(ENV, "AUTOTQFT_PRESOLVE_UNITS")
@@ -2420,38 +2342,6 @@ try
     @assert isempty(intersect(Set(admitted.proof["strata"]["m1"]),
                               Set(r["pivot"] for r in admitted.proof["strata"]["strata"])))
 
-    # Spine admission rejects both the historical engine-only entry and the
-    # compact producer grade.  Even when the producer internally replayed its
-    # proof, the KB/spine consumer has not reconstructed and independently
-    # replayed the referenced certificate content.
-    rejected = false
-    try
-        Spine.mint_ring("R4_010", [(:nocat, 0, entry)])
-    catch
-        rejected = true
-    end
-    @assert rejected
-    admitted_entry = deepcopy(entry)
-    st = admitted.proof["strata"]
-    pub(ref) = Dict{String,Any}("file" => ref["file"], "kind" => ref["kind"],
-                                 "sha256" => ref["sha256"], "replayed" => true)
-    admitted_entry["grades"]["no_categorification"] = Dict{String,Any}(
-        "scope" => admitted.proof["scope"], "route" => admitted.proof["route"],
-        "replayed" => true, "pivots" => st["pivots"],
-        "m1_pivots" => st["m1_pivots"], "strata_pivots" => st["strata_pivots"],
-        "m1" => st["m1"], "strata" => [r["pivot"] for r in st["strata"]],
-        "slice_witness" => pub(admitted.proof["slice"]["witness"]),
-        "strata_witnesses" => [pub(r["witness"]) for r in st["strata"]])
-    admitted_entry["window"]["ruleset"] = "autotqft-rules@0.2"
-    admitted_entry["window"]["reach"]["completeness"] = "witnessed"
-    compact_rejected = false
-    try
-        Spine.mint_ring("R4_010", [(:nocat, 0, admitted_entry)])
-    catch err
-        compact_rejected = occursin("UNDER_REVIEW", sprint(showerror, err))
-    end
-    @assert compact_rejected
-
     # The localized route must independently replay the trace and reconstructed reduced ideal.
     ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"
     ENV["AUTOTQFT_C4_CERTIFICATE_FIRST"] = "1"
@@ -2625,6 +2515,22 @@ try
         @assert toric_checks[check] === true
     end
     @assert toric_checks["trace_denominator_clear_boundaries"] >= 1
+
+    # Both complete witness routes share sparse trace replay, not the
+    # presolver. Progress is observable and has no effect on the proof.
+    toric_progress = Any[]
+    observed_toric = Solve.Witness.replay_pentagon(
+        toric_path, labels, unit, Nc;
+        progress = (event, details) -> push!(toric_progress, (event, details)))
+    @assert observed_toric["checks"] == toric_checks
+    @assert Solve.Witness.replay_pentagon(
+        toric_path, labels, unit, Nc;
+        progress = (_args...) -> error("broken toric replay observer")) == observed_toric
+    for event in ("trace_replay_start", "trace_replay_progress", "trace_replay_done")
+        @assert event in first.(toric_progress)
+    end
+    completed_trace = last(filter(row -> first(row) == "trace_replay_progress", toric_progress))[2]
+    @assert completed_trace.completed == completed_trace.total == length(toric_doc["context"]["trace"])
 
     # The cached proposer document is not trusted: changing even one analysis
     # field is rejected by the independent reconstruction.

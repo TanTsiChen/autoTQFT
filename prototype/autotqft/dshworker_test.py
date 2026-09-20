@@ -35,6 +35,21 @@ def _serve(run_root, program, frames):
 
 
 class DshWorkerTest(unittest.TestCase):
+    def test_checkout_observation_does_not_infer_a_frozen_snapshot(self):
+        for branch, kind in (("main", "main-worktree"), ("research", "branch-worktree"),
+                             ("HEAD", "detached-worktree")):
+            for status in ("", " M changed.py"):
+                with self.subTest(branch=branch, status=status), patch.object(
+                        WORKER, "_git", side_effect=["a" * 40, status, branch]):
+                    hello = WORKER.Worker(None, "finite-symmetry").hello({})
+                    self.assertEqual(hello["checkout_commit"], "a" * 40)
+                    self.assertEqual(hello["checkout_kind"], kind)
+                    self.assertEqual(hello["dirty_tree"], bool(status))
+        with patch.object(WORKER.subprocess, "run", side_effect=OSError("git unavailable")):
+            with self.assertRaises(WORKER.WorkerRefused) as failure:
+                WORKER.Worker(None, "finite-symmetry").hello({})
+            self.assertEqual(failure.exception.cls, "implementation_failure")
+
     def test_operator_is_served_alone_and_confines_paths(self):
         with tempfile.TemporaryDirectory() as root:
             roots = Path(root) / "roots"
@@ -87,7 +102,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "parameter_orbits", "task", "propose", "validate"])
+                             ["describe", "stratum", "parameter_orbits", "propose", "validate"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -107,6 +122,11 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(replies[9]["result"], {"ok": True})
             on_disk = json.loads((Path(root) / "worker" / "ledger.json").read_text(encoding="utf-8"))
             self.assertEqual(len(on_disk["candidates"]), 3)
+            self.assertEqual(on_disk["candidates"], ledger["candidates"])
+            self.assertEqual([r["producer_kind"] for r in on_disk["candidates"]],
+                             ["deterministic_enumerator", "deterministic_enumerator", "untrusted_worker"])
+            self.assertTrue(all(r["program"] == "finite-symmetry" and r["ruleset"]
+                                for r in on_disk["candidates"]))
             self.assertEqual(on_disk["authority"], WORKER.AUTHORITY)
             # Validation in a fresh session cannot adopt an old candidate ledger.
             replies = _serve(root, "finite-symmetry", [
@@ -115,6 +135,37 @@ class DshWorkerTest(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
+
+    def test_advertised_family_choices_match_each_program_and_verb(self):
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        orbit_families = {"pointed-quadratic-v4", "pointed-quadratic-z2-z4",
+                          "pointed-quadratic-z3-z3", "braided-ty-v4", "braided-ty-e3"}
+        expected = {"finite-symmetry": set(FINITE.FAMILIES),
+                    "symmetry": {"a1-wzw", "odd-metaplectic-so5"},
+                    "extension": {"pointed-quadratic-z2-z4"}}
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            programs = {p["name"]:p for p in worker.hello({})["programs"]}
+            for name, families in expected.items():
+                for verb in programs[name]["verbs"]:
+                    field = verb["parameters"].get("properties", {}).get("family")
+                    if field is None:
+                        continue
+                    allowed = families & orbit_families if verb["name"] == "parameter_orbits" else families
+                    self.assertEqual(set(field["enum"]), allowed, (name, verb["name"]))
+                    if verb["name"] in ("describe", "parameter_orbits"):
+                        for family in FINITE.FAMILIES:
+                            with self.subTest(program=name, verb=verb["name"], family=family):
+                                if family in allowed:
+                                    worker.dispatch(name+"."+verb["name"], {"family":family})
+                                else:
+                                    with self.assertRaises(WORKER.WorkerRefused) as failure:
+                                        worker.dispatch(name+"."+verb["name"], {"family":family})
+                                    self.assertEqual(failure.exception.cls, "unsupported")
+            # One caller cannot mutate a shared schema and poison another program.
+            programs["symmetry"]["verbs"][0]["parameters"]["properties"]["family"]["enum"].append("foreign")
+            again = worker.registry["symmetry"].advertise()["verbs"][0]
+            self.assertEqual(set(again["parameters"]["properties"]["family"]["enum"]), expected["symmetry"])
 
     def test_extension_program_proposes_exact_z2_z4_parameters(self):
         from autotqft.search import candidate as CANDIDATE, pointed_quadratic
@@ -334,6 +385,10 @@ class DshWorkerTest(unittest.TestCase):
                         "family": family, "slots": 1, "parameters": [malformed]})["candidates"][0]
                     self.assertEqual(record["outcome"], "malformed_or_off_stratum")
                     self.assertNotIn("artifact", record)
+                    self.assertEqual(record["producer_kind"], "untrusted_worker")
+                    self.assertEqual(record["program"], "finite-symmetry")
+                    self.assertEqual(record["ruleset"], FINITE.PRODUCER_RULESET if constructor is FINITE.BICHARACTER
+                                     else "dsh-tools-on-" + family + "-selection@v1")
             for params in ({"parameters": [0]}, {"parameters": {}},
                            {"parameters": [{}], "point_ordinals": [1]}):
                 with self.assertRaises(WORKER.WorkerRefused):
@@ -342,23 +397,37 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_fresh_family_documents_and_untrusted_read_boundary(self):
         import copy
+        from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
             if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor,
                                         FINITE.RepresentationConstructor)):
                 continue  # This owner already builds directly.
             for kind in ("stratum", "ruleset"):
-                validator = getattr(constructor, "validate_" + kind)
-                with patch.object(constructor, "validate_" + kind,
-                                  side_effect=AssertionError("fresh document self-validation")):
-                    document = getattr(constructor, kind + "_document")()
-                self.assertEqual(validator(document), document)
-                changed = copy.deepcopy(document)
-                changed["body"]["scientific_verdict"] = "PROVED"
-                with self.assertRaises(ValueError):
-                    validator(changed)
+                build = getattr(constructor, kind + "_document")
+                document = build()
+                original = copy.deepcopy(document)
+                self.assertEqual(document["body"]["scientific_verdict"], "NONE")
+                self.assertTrue(all(value is False for value in document["body"]["authorities"].values()))
+                document["body"]["scientific_verdict"] = "PROVED"
                 document["body"]["authorities"]["writer_authority"] = True
-                self.assertNotEqual(getattr(constructor, kind + "_document")(), document)
+                self.assertEqual(build(), original)
+            # The actual untrusted boundary reads parameters, not arbitrary
+            # current-source stratum/ruleset documents. A reminted digest
+            # cannot grant the parameter a mathematical or writer verdict.
+            parameter = constructor.all_parameters()[0]
+            self.assertEqual(constructor.parameter_reference(parameter)[1], CI.canonical_bytes(parameter))
+            prefix = (constructor._profile.parameter_prefix if hasattr(constructor, "_profile")
+                      else constructor._parameter_prefix)
+            for field in ("scientific_verdict", "writer_authority"):
+                changed = copy.deepcopy(parameter)
+                if field == "scientific_verdict":
+                    changed["body"][field] = "PROVED"
+                else:
+                    changed["body"]["authorities"][field] = True
+                changed["parameter_id"] = constructor._content_id(prefix, "PARAMETER", changed["body"])
+                with self.assertRaises(ValueError):
+                    constructor.parameter_reference(changed)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
         from autotqft.search.representation import DIHEDRAL
@@ -422,6 +491,34 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertNotIn("artifact", record)
             self.assertEqual(worker.ledger["validations"], [])
 
+    def test_s4_tensor_constructions_use_existing_candidate_boundary(self):
+        from autotqft.search.representation import S4
+        from autotqft.completion import representations as REP
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import candidate as CANDIDATE
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            view = worker.dispatch("finite-symmetry.describe", {"family": S4.key})
+            self.assertEqual(view["denominator"], {"kind": "finite", "count": 2})
+            with patch.object(REP, "symmetric_four", side_effect=AssertionError("proposal constructed F/R")):
+                for selection in ({}, {"point_ordinals": [2, 1]}, {"parameters": [
+                        {"construction": mode} for mode in S4.S4_CONSTRUCTIONS]}):
+                    rows = worker.dispatch("finite-symmetry.propose", {
+                        "family": S4.key, "slots": 2, **selection})["candidates"]
+                    self.assertTrue(all(row["outcome"] == "proposed" for row in rows))
+                    for row in rows:
+                        envelope = CI.loads_canonical_document((Path(root) / row["artifact"]).read_bytes())
+                        _, parameter, _ = CANDIDATE.load_parameter_candidate(
+                            envelope, root=Path(root) / "candidates")
+                        self.assertEqual(S4.validate_parameter(parameter), parameter)
+                for parameters in ({}, {"construction": None}, {"construction": True},
+                                   {"construction": "unknown"}, {"rotation_order": 4},
+                                   {"construction": "representation", "twist": 1}):
+                    row = worker.dispatch("finite-symmetry.propose", {
+                        "family": S4.key, "slots": 1, "parameters": [parameters]})["candidates"][0]
+                    self.assertEqual(row["outcome"], "malformed_or_off_stratum")
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_finite_family_refusals_and_frozen_parameter_binding(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
@@ -452,6 +549,29 @@ class DshWorkerTest(unittest.TestCase):
             self.assertFalse(refused["verification_proved"])
             self.assertIsNone(refused["complete_verification_root"])
             self.assertFalse(list(Path(root).rglob("RECEIPT.json")))
+
+    def test_malformed_selection_lists_do_not_become_deterministic_proposals(self):
+        from autotqft.search.programs import retained as RETAINED
+        for program in ("finite-symmetry", "symmetry", "extension", "stacking"):
+            fields = (("pairs", "subcategories", "product_subcategories") if program == "stacking"
+                      else ("matrix_codes", "parameter_codes", "point_ordinals", "parameters"))
+            requests = [{"id": i, "method": program + ".propose", "params": {
+                "slots": 1, field: value}} for i, (field, value) in enumerate(
+                    ((field, value) for field in fields for value in (None, "", {}, False)), 1)]
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root, \
+                    patch.object(RETAINED, "retained_roots", side_effect=AssertionError(
+                        "malformed selection must refuse before reading parents")):
+                replies = _serve(root, program, requests + [
+                    {"id": 100, "method": "ledger", "params": {}},
+                    {"id": 101, "method": "shutdown", "params": {}}])
+                for request in requests:
+                    self.assertIn("error", replies[request["id"]], request)
+                    self.assertEqual(replies[request["id"]]["error"]["data"]["class"], "invalid_request")
+                ledger = replies[100]["result"]
+                self.assertEqual(ledger["candidates"], [])
+                self.assertEqual(ledger["validations"], [])
+                self.assertEqual(len(ledger["errors"]), len(requests))
+                self.assertFalse((Path(root) / "candidates").exists())
 
     def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
         from autotqft.search.pointed_quadratic import V4
@@ -541,9 +661,50 @@ class DshWorkerTest(unittest.TestCase):
                 result = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                     {"parent_id": parent_id, "simple_labels": selected}]})
                 self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
+                self.assertEqual(result["candidates"][0]["program"], "stacking")
+                self.assertEqual(result["candidates"][0]["producer_kind"], "untrusted_worker")
+                self.assertEqual(result["candidates"][0]["ruleset"], result["ruleset"])
             with self.assertRaises(WORKER.WorkerRefused):
                 worker.dispatch("stacking.propose", {"slots": 1, "pairs": [], "subcategories": [
                     {"parent_id": row["result_id"], "simple_labels": chosen}]})
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_stacking_direct_product_subcategory_keeps_each_selection_and_failure(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import stacked_scalar as STACKED
+        from autotqft.search.stacked_scalar_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.backends import algebraic_products as PRODUCTS
+        rows = [{"result_id": "left", "spec": _z2()},
+                {"result_id": "right", "spec": _z2(semion=True)}]
+        valid = {"left_id": "left", "right_id": "right", "simple_pairs": [["1", "1"], ["x", "x"]]}
+        selections = [valid, valid, dict(valid, simple_pairs=[]), dict(valid, simple_pairs=None),
+                      dict(valid, simple_pairs=[["1", "1"], ["x", "1"], ["1", "x"]]),
+                      dict(valid, simple_pairs=[["x", "x"]]), dict(valid, left_id="unknown")]
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(RETAINED, "retained_roots", return_value=rows) as retained, \
+                patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+            worker = WORKER.Worker(root, "stacking")
+            out = worker.dispatch("stacking.propose", {"slots": len(selections), "product_subcategories": selections})
+            self.assertEqual([r["outcome"] for r in out["candidates"]],
+                             ["proposed"] * 2 + ["malformed_or_off_stratum"] * 5)
+            retained.assert_called_with(worker, result_ids={"left", "right", "unknown"},
+                                        unavailable=[], include_representation=False)
+            self.assertEqual(len(worker.ledger["candidates"]), len(selections))
+            self.assertNotEqual(out["candidates"][0]["candidate_record_id"], out["candidates"][1]["candidate_record_id"])
+            self.assertEqual((Path(root)/"candidates/0001-parameter.json").read_bytes(),
+                             (Path(root)/"candidates/0002-parameter.json").read_bytes())
+            for row, choice in zip(out["candidates"], selections):
+                self.assertEqual(row["product_subcategory"], choice)
+                self.assertEqual(row["producer_kind"], "untrusted_worker")
+            parameter = CI.loads_exact_json((Path(root)/"candidates/0001-parameter.json").read_text())
+            self.assertEqual(parameter, STACKED.build_parameter("left", rows[0]["spec"], "right", rows[1]["spec"],
+                                                               simple_pairs=valid["simple_pairs"]))
+            for extra in ({"pairs": []}, {"subcategories": []}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [valid], **extra})
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": None})
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_backend_failures_are_not_parameter_refutations(self):
@@ -676,6 +837,9 @@ class DshWorkerTest(unittest.TestCase):
             record = selected["candidates"][0]
             self.assertEqual(record["outcome"], "unresolved")
             self.assertNotIn("candidate_record_id", record)
+            self.assertEqual(record["program"], "stacking")
+            self.assertEqual(record["producer_kind"], "untrusted_worker")
+            self.assertEqual(record["ruleset"], selected["ruleset"])
             self.assertEqual(worker.ledger["candidates"], [record])
             self.assertTrue(selected["unavailable_inputs"])
             self.assertEqual(marker.read_bytes(), original)
@@ -768,12 +932,100 @@ class DshWorkerTest(unittest.TestCase):
             replies = {f["id"]: f for f in (json.loads(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
             self.assertEqual(replies[2]["error"]["data"]["class"], "unsupported")
 
+    def test_invalid_validation_id_does_not_reclassify_failed_proposals(self):
+        from autotqft.search.programs import validate as VALIDATE
+        for program in ("finite-symmetry", "symmetry", "extension"):
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, program)
+                failed = worker.dispatch(program + ".propose", {
+                    "slots": 1, "point_ordinals": [999999]})["candidates"][0]
+                self.assertEqual(failed["outcome"], "malformed_or_off_stratum")
+                self.assertNotIn("candidate_record_id", failed)
+                before = json.dumps(worker.ledger, sort_keys=True)
+                for params in ({}, *({"candidate_record_id": value}
+                                    for value in (None, False, 0, [], {}, "", "unknown"))):
+                    with patch.object(VALIDATE.BRIDGE, "run_real") as science, \
+                            patch.object(worker, "checkpoint") as checkpoint:
+                        with self.assertRaises(WORKER.WorkerRefused) as failure:
+                            worker.dispatch(program + ".validate", params)
+                        self.assertEqual(failure.exception.cls, "invalid_request")
+                        science.assert_not_called()
+                        checkpoint.assert_not_called()
+                    self.assertEqual(json.dumps(worker.ledger, sort_keys=True), before)
+                    self.assertFalse((Path(root) / "validations").exists())
+                    self.assertFalse((Path(root) / "verification").exists())
+
+    def test_failed_retries_do_not_borrow_an_earlier_terminal(self):
+        from autotqft.evidence import finite_symmetry as BRIDGE
+        from autotqft.realization import category_handoff, category_input, lattice_task
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            worker = WORKER.Worker(root / "category", "finite-symmetry")
+            proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            request = {"candidate_record_id": proposal["candidate_record_id"]}
+            first = worker.dispatch("finite-symmetry.validate", request)
+            self.assertEqual(first["outcome"], category_handoff.POSITIVE)
+            original_root = worker.run_root / first["retained_root"]
+            original = {p.name: p.read_bytes() for p in original_root.iterdir()}
+
+            def fail(*args, **kwargs):
+                # The in-flight snapshot must describe this attempt, not an
+                # earlier success. This is an operational fault, not a verdict.
+                snapshot = json.loads((worker.run_root / "worker/ledger.json").read_bytes())
+                current = snapshot["candidates"][0]
+                self.assertEqual(current["outcome"], "unresolved")
+                self.assertNotIn("identity_id", current)
+                self.assertNotIn("retained_root_reference", current)
+                raise MemoryError("retry resource control")
+
+            for owner, function, proved in ((BRIDGE, "run_real", False),
+                                             (BRIDGE.IDENTITY, "_run_kernel", True)):
+                with patch.object(owner, function, side_effect=fail):
+                    result = worker.dispatch("finite-symmetry.validate", request)
+                self.assertEqual((result["outcome"], "MemoryError" in result["reason"]), ("unresolved", True))
+                self.assertEqual(result["verification_proved"], proved)
+                self.assertEqual(result["identity"], {"status": "not_computed"})
+                self.assertIsNone(result["retained_root_reference"])
+                self.assertNotIn("identity_id", worker.ledger["candidates"][0])
+                self.assertNotIn("retained_root_reference", worker.ledger["candidates"][0])
+            worker.checkpoint()
+            brief = root / "brief.md"
+            brief.write_text("Read the complete retained category and full attempt history.\n")
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff recomputed science")):
+                before = category_handoff.inspect_category_run(worker.run_root)
+                self.assertEqual(before["positive_validation_ordinals"], [1])
+                ready = category_handoff.prepare_category_run_task(
+                    root / "task", run_root=worker.run_root, validation=1, brief=brief)
+                self.assertEqual(ready["status"], "proposal_input_ready")
+                _, files, _ = lattice_task.read_task(root / "task")
+                self.assertEqual(json.loads(files["category-feedback.json"])["validations"], before["validations"])
+                unavailable = category_handoff.prepare_category_run_task(
+                    root / "no-task", run_root=worker.run_root, validation=3, brief=brief)
+                self.assertEqual(unavailable["status"], "category_not_ready")
+                self.assertFalse((root / "no-task").exists())
+            last = worker.dispatch("finite-symmetry.validate", request)
+            self.assertEqual(last["outcome"], category_handoff.POSITIVE)
+            self.assertEqual(last["identity_comparison"]["prior_validation_ordinals"], [1])
+            self.assertEqual(last["identity"]["id"], first["identity"]["id"])
+            self.assertEqual(worker.ledger["candidates"][0]["retained_root_reference"], last["retained_root_reference"])
+            self.assertEqual(category_input.export_category_input(worker.run_root / last["retained_root"])["complete_presentation"],
+                             json.loads(original["SPEC.json"]))
+            self.assertEqual([row["outcome"] for row in worker.ledger["validations"]],
+                             [category_handoff.POSITIVE, "unresolved", "unresolved", category_handoff.POSITIVE])
+            self.assertTrue(all(row["seconds"] >= 0 and row["cpu_seconds"] >= 0 and
+                                row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
+            self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)
+
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.evidence import finite_symmetry as BRIDGE
         from autotqft.verification import finite_symmetry as VERIFICATION
         from autotqft.identity import complete_scalar as IDENTITY
         from autotqft.completion import finite_symmetry as COMPLETION
+        from autotqft.evidence import finite_symmetry_test as FIXTURE
+        from autotqft.verification import receipt as RECEIPT
 
         def chained(outer, inner):
             try:
@@ -787,19 +1039,52 @@ class DshWorkerTest(unittest.TestCase):
         def rejected():
             return BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry candidate did not reach one verified result")
 
+        subject = FIXTURE._artifact("subject", "spec@v3", b"{}")
+        body = FIXTURE._proof(subject)["receipt"]["body"]
+
+        def receipt_failure(outcome, *, expected=subject, profile=body["proposition_profile"],
+                            route=body["verification_route_profile"], changed=None):
+            receipt = RECEIPT.build_primary(
+                subject=subject, proposition_profile=profile,
+                verification_route_profile=route,
+                runtime_contract=body["runtime_contract"], implementation=body["implementation"],
+                component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
+                execution_trace=[dict(body["execution_trace"][0], outcome=outcome)], outcome=outcome)
+            if changed:
+                receipt["body"].update(changed)
+            try:
+                VERIFICATION._require_receipt_proved(receipt, expected)
+            except VERIFICATION.FiniteSymmetryVerificationRejected as exc:
+                return chained(rejected(), exc)
+            self.fail("negative or unbound receipt was accepted")
+
         cases = [
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("completion has the wrong finite-symmetry verifier binding")), "unsupported"),
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
             (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome DISPROVED)")), "verifier_rejection"),
+            (receipt_failure("DISPROVED"), "verifier_rejection"),
             # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
             (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
             (chained(rejected(), COMPLETION.FiniteSymmetryCompletionRejected("finite-symmetry parameter is outside the frozen stratum")), "verifier_rejection"),
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome INPUT_INVALID)")), "verifier_rejection"),
+            (receipt_failure("INPUT_INVALID"), "verifier_rejection"),
             (chained(rejected(), KeyError("spec")), "unresolved"),
             (rejected(), "unresolved"),
             (chained(rejected(), MemoryError()), "unresolved"),
         ]
+        for outcome in ("DISPROVED", "INPUT_INVALID"):
+            cases.extend([
+                (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected(
+                    "finite-symmetry presentation was not exactly proved (receipt outcome %s)" % outcome)), "unresolved"),
+                (receipt_failure(outcome, expected=FIXTURE._artifact("other", "spec@v3", b"[]")), "unresolved"),
+                (receipt_failure(outcome, profile="fusion-category-validity@v1"), "unresolved"),
+                (receipt_failure(outcome, route="exact-matrix-closed-object@v1"), "unresolved"),
+            ])
+            for changed in ({"verifier_role": "independent_exact_replay"},
+                            {"verification_scope": "one_closed_presentation_assurance"},
+                            {"solver_invoked": True}, {"unknown_coordinates_selected": True}):
+                cases.append((receipt_failure(outcome, changed=changed), "unresolved"))
+        cases.extend((receipt_failure(outcome), "unresolved")
+                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE", "UNSUPPORTED"))
         for exc, expected in cases:
             outcome, reason = VALIDATE.classify(exc)
             self.assertEqual(outcome, expected, reason)
@@ -885,14 +1170,12 @@ class DshWorkerTest(unittest.TestCase):
                 PROGRAMS.Program(bad)
             self.assertIn("does not satisfy autotqft-program@v1", str(caught.exception))
 
-    def test_frozen_s1_task_is_served_with_its_digests(self):
-        from autotqft.search import finite_symmetry_task as TASK
+    def test_closed_calibration_is_not_a_current_program_verb(self):
         worker = WORKER.Worker("", "finite-symmetry")
-        served = worker.dispatch("finite-symmetry.task", {})
-        self.assertEqual(served["task_prompt"], TASK.task_prompt())
-        self.assertEqual(served["task_prompt_sha256"], TASK.sha256_text(served["task_prompt"]))
-        self.assertIn("Frozen constructor stratum:\n" + TASK.stratum_text(), served["task_prompt"])
-        self.assertEqual(served["authority"], WORKER.AUTHORITY)
+        self.assertNotIn("task", [row["name"] for row in worker.registry[
+            "finite-symmetry"].advertise()["verbs"]])
+        with self.assertRaises(WORKER.WorkerRefused):
+            worker.dispatch("finite-symmetry.task", {})
 
 
 

@@ -461,3 +461,526 @@ can receive the qualified five-file source unit and the typed
 old-view controls. Its owner must record the accepting commit and qualify its
 consumer on that source; local sender tests are not that acceptance. Broader
 category proposer usefulness, physical P1-R and publication remain separate.
+
+## Fixed S3 double: self-centralizing complete children
+
+This bounded question uses the existing complete retained untwisted S3
+double from `WORK/theory-representation-basis-reB0gwlI/public`, not a new parent
+solve or an external DB answer. Work `WORK/theory-s3-centralizers-B9ExuXwv`
+freezes source `994b5b18`. It asks for **every proper nontrivial full fusion
+subcategory equal to its ambient centralizer**, then complete child
+verification, scoped identity and actual category-input receiving. Different
+embeddings need not yield different categories.
+
+The deterministic floor traverses every embedded fusion subcategory through
+the existing public query. Independent exhaustive traversal of all 256 subsets
+checks the complete rank-eight denominator; independent exact products check
+every ordered braiding channel and every centralizer. A positive dimension
+character is computed from the full fusion table, checked against every product,
+and used to check the centralizer dimension relation for every subcategory.
+The mathematical premises are [EGNO, Definition 8.20.1 and Theorem 8.21.5](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+Symmetric or nondegenerate braiding does not assign pivotal/ribbon data,
+microscopic symmetry, a Hamiltonian or a physical TQFT.
+
+All selected children must pass ordinary complete N/F/R verification, SP2,
+retention, independent C6 and the existing lattice-input consumer. Keep every
+failure, duplicate identity and whole-path cost. Original parent bytes remain
+unchanged and old reads launch no construction. There is no new model
+allocation, blind-comparison claim, generic rank coverage, novel-category
+claim or receiving-owner acceptance. A finite deterministic result can close
+this question without pretending to establish broader model usefulness.
+
+### Complete result
+
+The whole 256-subset cross-check agrees with the public query's **eight full
+fusion subcategories**. Independent ordered-channel monodromy gives ambient
+transparent set `{A}`. The exact positive dimension character, in the retained
+`A,...,H` basis, is `(1,1,2,3,3,2,2,2)`; all fusion products satisfy it. All
+eight centralizer dimension identities hold, with ambient FP dimension 36.
+
+Exactly two proper nontrivial embedded children are self-centralizing:
+`{A,B,C}` and `{A,B,F}`. Each has dimension 6 and complete **11 N /24 F /6 R**.
+Both finish ordinary verification, retention and independent C6's complete
+fusion and braided checks. Both have the same qualified braided SP2 identity:
+**two retained occurrences, one distinct identity**, not two new categories.
+The embedded-subcategory denominator is not an identity quotient or a census
+of other categories.
+
+Both children pass actual lattice-task preparation, worker proposal and
+read-only reopening, with physical interpretation explicitly `not_assessed`.
+The mechanical lattice fixture is not a microscopic construction of either
+child. All **13 original parent files /63,041,965 bytes** remain unchanged.
+Whole execution takes **54.71 seconds**, peak RSS **1,178,107,904 bytes**, zero
+swaps; concurrent NOCAT qualification prevents treating this as a latency
+comparison. The worker and watcher are closed after terminal success.
+
+Existing portable tests, extended at `f754b6eb`, now include this parent in
+both full ordered-channel arithmetic and full subset/reordered-basis controls.
+They keep all eight centralizers, both complete verified children and the
+dimension relation: **two affected tests pass in 39.640 seconds**. No new test
+file or production abstraction is added. These controls add 17 executable
+lines; combined with the NOCAT retirement, the unit removes one file and 172
+net lines, leaving **559 /251,518**. G0/G1 passes on unchanged production source
+`994b5b18`; its final retry takes 325.55 seconds, with the later test-only change
+checked separately. This finite deterministic question is closed. It establishes
+neither model advantage nor whole P1-A/P1-R closure, new receiving-owner
+acceptance or publication.
+
+## S4-ring complete tensor constructions through the public proposer
+
+The already qualified ordinary S4 representation and coherent three-fermion
+equivariantization constructors now enter `finite-symmetry` and
+`free-exploration` through the existing representation parameter/completion
+owner. The complete domain has exactly two points, selected by `construction`.
+This is a public-access dependency, not a new constructor, LLM trial or census.
+The named `symmetry` program retains its separate A1/SO(5) window.
+
+The ordinary and coherent points have the same N but different tensor
+construction and F. They cannot be advertised as two R choices on fixed
+Rep(S4). Each actual public output contains **43 N /566 F /34 R**, completes
+ordinary verification and SP2 identity, retains the full proof, and passes
+actual lattice-task preparation and worker reading of the entire presentation.
+Both complete SPECs and identity kernels equal their original scientific
+records. These are two known retained identities, not newly discovered ones.
+All **70 original files /5,232,625 bytes** remain unchanged; recorded reopening
+calls no constructor or subprocess. Optional group/module data is not invented.
+
+Ordinary S4 has transparent objects `{A,B,C,D,E}`; the coherent construction
+has `{A,B,C}` in the retained labelling. Both are nonmodular. Four independent
+C6 checks cover the two full fusion and two full braided presentations. No
+ribbon, physical symmetry action, lattice realization or general
+equivariantization qualification follows.
+
+The whole public/read/independent driver takes **31.88 seconds**, peak RSS
+**1,360,773,120 bytes**, zero swaps. Per-output public completion through actual
+reads takes 2.873 and 19.479 seconds; these are observations, not an algorithm
+comparison. All 28 worker tests pass, including complete default/reversed
+parameter selection, invalid arguments and refusal to construct at proposal
+time. Final combined G0/G1 passes in **335.68 seconds**, peak RSS
+**2,689,925,120 bytes**, zero swaps.
+
+The first local control rejected an overlong program description. After that
+was shortened, a first public run exposed a missing allowed parameter schema
+in retained-category validation. Its complete verification was retained but
+the search outcome stayed unresolved, correctly. Adding the new family to the
+existing schema enum fixes the actual receiving boundary; no schema version
+lock or relaxed validator is added. Both failed attempts remain separate from
+the successful fresh snapshot at `WORK/theory-s4-public-aI7MrF07/source-02`.
+The worker and passive watcher are closed.
+
+The public integration adds **59 executable lines and no files**, through
+existing owners/tests. With the separately qualified coverage/quotient cut,
+current source is **558 files /251,375 lines**, a net reduction of 108 lines.
+This does not close the physical P1-R goal or broader P1-A usefulness. The
+sender-side actual lattice checks are not receiving-owner acceptance; no model
+advantage, novelty or release is claimed.
+
+## Direct tensor-closed product consumer — 2026-09-17
+
+Public delivery `92b2d433`, same-unit exact arithmetic `f17f2aa5`;
+baseline qualification `76807022`, arithmetic qualification `1aae851c`, at
+`WORK/theory-selected-product-consumer-06CYo7AT`. The existing stacking
+parameter and completion owner now accepts explicit simple pairs from two
+permitted retained factors. No new constructor, verifier or schema version is
+introduced. Omitting the selection preserves all seven tested whole-product
+parameters and complete SPECs, 87,693 bytes, including nested/delimited labels.
+
+The public consumer uses the normalized complete D(S3) and a freshly verified
+A1-level-one Semion. Derive the Z2 grading from the retained fusion rules and
+select its graph: all eight pairs `(a, grade(a))`, identifying the neutral
+degree with the Semion unit. Unit, dual and every positive summand stay inside
+this set. The complete child has **116 N /2,623 F /101 R**, compared with an
+unconstructed rank-sixteen ambient product. Every associator and braiding
+coordinate equals the independent graph formula, in the original normalized
+gauge: `F' = (-1)^(g(a)g(b)g(c)) F` and
+`R' = zeta^(g(a)g(b)) R`, with `zeta` the supplied Semion phase and
+`zeta^2 = -1`. No sampled or clipped equation universe is used.
+
+Ordinary native complete verification, SP2 identity and retention pass; the
+child identity differs from the original D(S3) identity, not a global novelty
+claim. Full independent SymPy N/F/R and modular projection passes. Actual
+lattice-task preparation and worker reading preserve the entire category
+export, with construction and subprocess calls forbidden during reads. This
+is an uninterpreted category input, not a new physical interpretation or
+microscopic realization. All 26 original files /63,165,047 bytes are unchanged.
+Construction runs once; no ambient proof, inherited group/module data or
+model-usefulness result is claimed. Receiving-owner acceptance is still owed.
+
+The full independent replay exposed repeated isolation of off-axis even
+quartic roots. For `a*x^4+b*x^2+c` with `D=b^2-4*a*c<0`, set
+`r=sqrt(c/a)`, `h=-b/(2*a)`, `u=sqrt((r+h)/2)` and
+`v=sqrt((r-h)/2)`. Both magnitudes are strictly positive; the four roots in
+exact real/imaginary order are `-u-iv, -u+iv, u-iv, u+iv`.
+Their identities `u^2-v^2=h` and `(u^2+v^2)^2=c/a` prove the full root set.
+This extends the existing radical owner, preserving exact literal validation,
+root indexing and the generic fallback. The complete bounded control compares
+316 polynomials /952 roots against generic isolation, including all five
+actual off-axis quartics and their literal round trips; it passes in 6.79 s.
+
+On the same complete child, independent replay falls from **649.744 to
+2.797 s**. The full independent output, SPEC, verification kernel and identity
+kernel are byte-identical. Whole public/independent/read qualification falls
+from 742.67 s /8,469,577,728-byte peak RSS to 101.99 s /7,104,233,472 bytes.
+Ordinary public construction through retention is 69.526 versus 73.303 s:
+**no ordinary-search speedup** follows. These are full-instance observations,
+not an isolated universal performance benchmark.
+
+Both frozen versions pass all 55 affected controls and G0/G1 (338.88 and
+334.23 s, respectively; zero swaps). Exhaustive small controls retain every
+one of the 64 subset/phase cases, duplicate occurrences and malformed
+selections. The initial new worker test incorrectly expected duplicate
+occurrences to share candidate IDs and omitted its exact-JSON import; both
+test-only faults were corrected before qualification. Afterward only the
+public help sentence was corrected to list all three selection options; its
+focused worker test passes. Both computations exit zero and their passive
+watchers are closed.
+
+This capability adds 117 executable lines and no files: **544 /250,884**.
+It is not physical P1-R contraction. The next work unit must address a whole
+obsolete execution/result responsibility; small producer cuts followed by
+new capabilities do not approach the 300-file /120,000-line goal. No new model
+allocation, R4 restart, completed-DB rewrite or remote publication occurred.
+
+## Nonpointed method synthesis — 2026-09-17
+
+Frozen source `da3ae855`; evidence `WORK/theory-ising-method-LS74Lk2K`.
+The pre-run question asks for complete exact N/F/R on the fusion rules
+`psi*psi=1`, `psi*sigma=sigma*psi=sigma`, `sigma*sigma=1+psi`, with
+`R(sigma,sigma;1)=exp(2*pi*i*nu/16)` for each of the eight odd residues
+`nu=1,3,5,7,9,11,13,15`. It does not ask for a category classification.
+The model receives only these inputs, the presentation kit, exact tool
+conventions, its own feedback and permitted pretrained knowledge. No control
+coordinates, earlier method or external record is supplied.
+
+The strong operator-scripted floor freshly generates A1 level two, then
+applies all eight automorphisms of Q(zeta16) to the entire F/R presentation.
+It has access to an existing qualified constructor that the model does not;
+this is not an equal-information causal comparison. Both routes use the same
+complete verification, SP2 and retained-result boundaries. The model budget
+is twelve total execution slots, including failures and repairs; the floor
+uses eight. Extra model slots are not free retries. An initial provider
+usage-limit failure emits no candidate and is retained separately; the
+user-authorized local credit fallback runs the unchanged question and model.
+No credential or account configuration is committed.
+
+The actual `gpt-6-astra`/`max` episode produces one formula method,
+`rank-three-odd-phase`, without revision. Its finite-domain ansatz uses the
+Z2 sign bicharacter, `tau=(-1)^((nu^2-1)/8)/sqrt(2)`, the associated complete
+Tambara--Yamagami associator, and braiding phases `i^nu`, `zeta16^nu` and
+`zeta16^(-3*nu)`. These are untrusted proposal formulas; all equations are
+checked on every emitted presentation. All eight slots reach complete
+`10 N /14 F /5 R`, positive verification and eight distinct exact SP2
+identities. The worker operationally qualifies version one on the eight
+tested inputs. No slot, target phase, failure or duplicate is discarded.
+
+The receiving comparison checks the full ring and requested phase in each
+result, not merely its positive receipt. Every model identity equals its
+same-phase control identity, despite their different gauges. All sixteen
+complete presentations additionally pass independent native C6; the bound
+zero-R control is DISPROVED. The independent batch keeps all sixteen F and
+seventeen R occurrences, with only the already-qualified exact-parent reuse.
+All sixteen public category exports reach actual lattice-task/worker reads
+with process creation forbidden. All 208 original retained files /796,992
+bytes remain unchanged. These sender-side reads are not a receiving-owner
+acceptance or a microscopic-realization result.
+
+The floor takes 9.33 seconds including its fresh A1 construction. The actual
+model episode takes 309.78 seconds including launcher/shutdown, with 302.802
+seconds in the accounted driver and 1.779 seconds of complete validation
+CPU. The failed launch costs a separate 6.05 seconds. Independent C6 takes
+7.811 seconds; the complete receiving/independent check takes 10.00 seconds,
+peak RSS 1,033,322,496 bytes, zero swaps. Those are separate qualification
+costs, not ordinary model-search work. Provider-side inference CPU/cost is
+unmeasured and is not zero. Both successful drivers exit zero; watchers close.
+
+Self-review: the experiment extends actual generated-method evidence beyond
+pointed cyclic examples, but gains **no additional distinct identity** over
+the deterministic floor and establishes no efficiency advantage. For this
+closed finite question, retain and consume the complete results instead of
+repeating inference or expanding the input domain without a new question.
+Broader usefulness remains open. The existing manifest hard-codes the
+operational `checkout_kind` as `main-worktree`; these runs actually used a
+clean detached persistent source copy at the recorded commit. This metadata
+limitation is reported, not silently corrected in completed evidence, and
+does not change the exercised scientific bytes. Whole P1-R, broader profile
+coverage, category novelty, product activation and publication remain open.
+
+## Runtime family advertisement and accepted domain — 2026-09-19
+
+The supported-release audit finds a concrete proposal-interface mismatch,
+not a missing constructor. Shared finite-family verb schemas advertise all
+eleven families even for the two-family `symmetry` program and one-family
+`extension` program. The finite `parameter_orbits` verb also advertises six
+families it cannot serve. A new actual-worker regression fails on the old
+code at that mismatch. The runtime safely refused these calls, but the
+model-facing contract invited avoidable invalid choices.
+
+The existing registry now accepts a program-local parameter-schema function
+as well as a static schema. Shared finite-family verbs derive their family
+enum from the same program restriction used by execution; orbit availability
+uses the same predicate as the actual verb. Wire shape, manifests, constructor
+inputs, proposal labels and mathematical output domains are unchanged. There
+is no parallel program wrapper, new manifest schema or model allocation.
+
+All nine registered theory advertisements remain valid JSON schemas. All **32
+worker controls pass in 2.687 s** (2.879 s including registry/schema review),
+including real hello/free-exploration, accepted and refused families,
+parameter-orbit calls, all five A1/SO(5)2 proposal inputs and exact parameter
+bytes, plus per-call schema isolation. The **58 category input/handoff
+controls pass in 7.155 s**, exercising affected complete public inputs and
+failure boundaries. These are producer-side checks, not another session's
+accepting commit. No TypeScript rebuild or fresh inference run was performed;
+the unchanged host projection preserves `enum` directly by inspection.
+The unavailable local JavaScript workspace was not recreated for this
+Python-side contract correction.
+
+This P1-A repair adds **39 executable lines**, including its regression test.
+Current whole-repository census is **531 files /243,042 lines**: 174 live
+/69,860, 356 claim-scoped /173,065, one historical /117. The preceding
+`68be7ba0` partition-protocol cut removed 2,208 executable lines; these are
+separate scientific/usability and contraction results. No expanded science,
+measured LLM benefit, first-release completion or whole P1-R closure follows.
+Ordinary test inputs are temporary and cleaned by their existing contexts.
+
+Self-review next targets the remaining generic closure protocol's actual
+all-root scalar-batch consumer, with whole reconstruction and original-read
+qualification before retirement. The broader supported-profile/receiving
+audit remains open; the five pending interface deliveries still need their
+own receiving-owner evidence. Do not restart an exposed model question or
+an already closed R4 calculation to fill the queue.
+
+## Validation requests preserve failed-proposal accounting — 2026-09-19
+
+The post-contraction P1-A review reproduces a real failure-accounting defect.
+An off-stratum proposal correctly has no `candidate_record_id`, but validation
+with a missing/null ID compared that absence to the missing request value.
+It selected the failed proposal, appended an apparent validation and changed
+`malformed_or_off_stratum` to `unresolved` after failing to find its artifact.
+This was not a mathematical result and obscured the original failed slot.
+
+The shared validation entry now checks for a nonempty string ID before lookup,
+ledger mutation or output allocation. No new receipt, schema, identity rule,
+current-code lock or dispatch framework is introduced. Valid-ID processing,
+exact completion, verification, identity, retention and program ownership
+checks are unchanged. A protocol refusal is not a scientific validation.
+
+The new regression first fails against the pre-fix source for all three actual
+programs: `finite-symmetry`, `symmetry` and `extension`. Corrected source
+rejects eight invalid/unknown request forms per program, preserves the complete
+proposal/validation ledger and creates no validation or verification directory.
+It also asserts no science call or pre-validation checkpoint. All **33 worker
+controls pass in 3.063 s** and **58 category input/handoff controls in 7.279 s**,
+including existing positive and typed-failure paths. Ordinary test contexts
+clean their input/output material. No provider/model run is needed or claimed.
+
+This small scientific-accounting repair adds **25 executable lines**, including
+its test. On the preceding `c16d7f08` whole-owner cut, the current census becomes
+**529 files /241,152 lines** (174 live /69,861, 354 claim-scoped /171,174,
+one historical /117). The cut itself removed two files /1,915 lines. Neither
+result closes whole P1-A/P1-R or demonstrates increased model usefulness.
+
+The work-unit self-review keeps the next P1-R audit on the complete
+solution-domain/frozen-family/C8/quotient dependency, with scientific premises
+and original-read obligations established before retirement. P1-A continues
+supported-profile, cost/launch and actual receiving review. Read-only review
+of the receiving worktree at `215a7297` finds no new explicit acceptance for
+the five pending interface increments; its ongoing edits are untouched.
+
+## Attempt-local terminals and comparison intake — 2026-09-19
+
+Review over `2b4f50f5` reproduces two operational defects in the actual
+proposal/validate/retain/consume and method-allocation paths. Neither is a
+failure of the underlying category mathematics.
+
+After one real complete V4 success, a resource-failed retry left the old
+identity and retained-root reference on the candidate's new unresolved
+summary. The shared entry now sets the attempt-local unresolved summary and
+clears those two terminal fields before its in-flight checkpoint. Earlier
+validation rows and completed roots are untouched. The failing-before,
+passing-after regression follows a real success, an injected early resource
+stop, an injected identity-stage stop with a real complete saved proof, and a
+real successful retry. All four attempts and costs remain; the last identity
+is the original one and sees only the earlier success as its duplicate.
+Actual public handoff still selects the first success and preserves all
+three then-recorded attempts in the lattice task. Selecting the failed
+attempt creates no task. Those reads start no process, and all original
+result bytes remain unchanged. No synthetic positive mathematical verdict is
+used, and a failed retry does not refute an earlier complete category.
+
+The allocation controller previously discarded every non-completed run
+before comparing methods. A ten-case control (five terminal non-completion
+states on either method) shows that an apparently favorable split could
+survive after eight unresolved attempts and 800 seconds of recorded CPU
+were omitted. The controller now retains known attempts/costs from those
+records but marks that selected comparison ineligible for automatic
+reallocation. Unreadable selected manifests cannot disappear either;
+unrelated identified programs remain outside the comparison. Existing
+calibration and explicit research execution remain available. This qualifies
+comparison intake, not the statistical optimality of the allocation rule,
+provider-cost fairness, method usefulness or category validity. Unselected
+runs and crashes with no discoverable terminal manifest are outside this
+manifest-reader qualification, not proved absent or free; complete experiment
+accounting must still expose them. The earlier
+draft decision 77's completed-run-only filter is superseded at this boundary;
+the same allocation contract, floor and ordinary complete-cohort rule remain.
+
+All **92 worker/category-input/handoff controls pass in 9.631 s** (whole
+process 9.92 s, peak RSS 157,138,944 bytes, zero swaps); all **12 method
+development controls pass in 4.957 s** (whole 5.21 s, peak RSS 97,796,096
+bytes, zero swaps). The **13 allocation and six yield tests pass in
+0.054/0.018 s**. These bounded tests use their ordinary temporary contexts,
+which clean up on exit. No frozen source/environment copy, model run or
+native mathematics change is needed; no whole G0/G1 rerun or speedup is
+claimed for these five-line runtime and five-net-line allocation changes.
+Logs and a small read-only receiving driver remain at
+`WORK/theory-proposer-accounting.4dYdA082`; no completed DB is changed.
+
+The same review checks actual other-owner source `cd240642`, without editing
+that worktree, against existing original outputs. Both public S4 outputs
+(each 43 N /566 F /34 R) fail its strict result schema; the selected rank-eight
+product (116 N /2,623 F /101 R) fails its source-candidate intake. A Semion
+control (4 N /1 F /1 R) reads. Current theory reads all four, exactly matching
+their complete original SPECs. Both readers preserve all **52 original files**
+with process creation forbidden. These are receiver capability differences,
+not new invalid-category claims or evidence of receiving-owner acceptance.
+
+| Pending delivery | Actual receiving obligation |
+| --- | --- |
+| Public S4 `12fdca6a` and selected-product `92b2d433` | Repair/receive the reproduced complete-input gaps before claiming those advertised outputs work on the downstream source. Qualify a coherent source delta and original reads, not an unreviewed cherry-pick or regenerated data. |
+| Ordinary S4 group/modules `235e29df` | Optional enrichment of the same category; preserve exact recorded data and absence in older records. No physical symmetry or new universal first-release premise. |
+| Shared pagination `4f2aa553` and ordered members `fbc10199` | Existing shared consumers still need explicit receiving and full output/cost checks. These do not fix S4/selected-product support by themselves. |
+
+The old bounded M3 reference qualification remains its own completed scope.
+None of the five deliveries gains an accepting commit from this sender-side
+review. Current docs retain each gap separately.
+
+This repair adds **105 executable lines /zero files**, including complete
+regressions: **529 files /240,126 lines** remain (174 live /69,871;
+354 claim-scoped /170,138; one historical /117). It is not P1-R contraction.
+The work-unit review now returns to whole scientific-consumer contraction,
+not more saturated model pilots or another accounting framework. Generic C7
+supplied families and independent scalar/matrix mathematics have actual
+consumers and must survive; source-native reference responsibilities need
+the same semantic dependency review. P1-A continues the explicit receiving
+gaps, while whole P1-A/P1-R and the physical ceilings remain open.
+
+## Scoped original-category receiving candidate — 2026-09-19
+
+The actual full-chain source remains `cd240642`. Its worktree is unchanged.
+One theory-owned isolated source on that baseline qualifies the following
+local candidate series; **these are not receiving-owner acceptance commits**:
+
+| Candidate | Receiving scope |
+| --- | --- |
+| `71a79f48` | Read the two complete S4 constructions and the selected tensor-closed product through the existing parameter/family contracts. Preserve the whole-product and historical rational parameter domains. |
+| `2a5b537c` | Apply the previously delivered ordered retained-member read to the existing public category and lattice-task consumers. Every occurrence and its bytes remain checked; no proof or file cache. |
+| `b0a2e2d9` | Receive the existing one-immutable-byte-view pagination optimization while preserving the receiver's optional total-selection budget and unused-space redistribution. |
+
+This is a receiving slice, not a wholesale merge of theory main, all original
+producer commits or the other owner's work. In particular it does not receive
+all newer proposer/accounting changes, rerun the S4 constructor, change the
+native mathematics, or independently certify a construction group as physical
+symmetry. The optional S4 group/module records need no additional reader or
+new native API: the existing recorded-construction consumer preserves their
+exact data once the S4 parameter family is readable. Producer-side metadata
+generation remains its separately qualified delivery.
+
+The release-dependency review distinguishes the five receiving scopes. The
+public category-input contract accepts all complete scalar-braided records
+supported by its evidence reader, not an allowlist of old pilot categories.
+Consequently the two S4 families and selected tensor-closed product are
+required input fixes for that advertised domain. The ordinary S4 group/module
+data remain optional: their absence in an older or coherent record is not a
+category failure, and their presence is construction evidence, not a physical
+symmetry action. The ordered-read and pagination deliveries are full-consumer
+performance changes with exact-byte and receiver-budget obligations; they do
+not add a category-validity premise. The scoped candidate can be received as
+one coherent series, but only the receiving owner can close its acceptance.
+No experiment, constructor or model run is needed to settle that coordination
+question; a sender-side pass or the older M3 qualification cannot replace it.
+
+The original-input qualification uses both earlier public S4 records, the two
+later S4 records, Semion and the selected rank-eight product. Each complete
+presentation equals its original SPEC. The ordinary S4 record exposes all
+24 group elements and five exact modules with the original scope; older and
+coherent records keep those optional data absent. No S4 projection is
+relabeled as a fusion injection or metric. Identity, verification references,
+exact values, original gauge and the unassessed physical-interpretation status
+remain intact.
+
+The experiment actually prepares lattice tasks and reads every supplied
+resource through the lattice worker, including complete paginated retained
+evidence. Across six cases, all **251,459,923 comparison bytes /13,552 pages**
+are equal before/after the two reading changes: complete exports, task
+manifests, original resource bytes and every page, not just a digest or
+summary. The reads forbid constructors, completion and subprocess creation.
+All **78 original files /75,645,949 bytes** remain unchanged. Input/task
+staging is managed by temporary contexts and removed after each case.
+
+Core reception passes **60 controls in 25.036 s**, including selected-product
+closure, whole/legacy-stratum refusal and actual category/handoff regressions.
+Ordered reads pass **42 category-input controls in 21.625 s** and the full
+finite-symmetry result suite, including malformed references, duplicate/order
+preservation and refusal after a valid prefix. Pagination passes **29 controls
+in 4.457 s**, including actual numerical-worker multi-selection, continuation,
+Unicode, changed/mutable bytes, missing values and shared-budget redistribution.
+The initial test command used a nonexistent handoff module name; the corrected
+complete command passes. No production check was relaxed. Applying the entire
+current theory pagination file would have removed the receiver's budget API;
+the candidate deliberately retains that independently developed behavior.
+
+Final candidate `b0a2e2d9` passes the **ordinary G0/G1 in 310.77 s**, peak RSS
+2,788,098,048 bytes and zero swaps, including the native development kernel.
+All native/backend files and representation mathematics are unchanged from
+the receiving baseline. The local candidate changes thirteen existing files
+(202 insertions /52 deletions); it adds no executable file or new reader owner.
+Those are receiving deltas for functionality already on theory main, not a
+new mainline contraction. Main remains **528 executable files /238,345 lines**;
+the whole P1-R ceilings and actual owner acceptance remain open.
+
+The full output collector takes 141.21/17.76 s with peak RSS
+1,631,879,168/2,304,589,824 bytes and zero swaps. Its compression/write versus
+load/compare modes are asymmetric, so these process totals are **not** the
+matched performance result. A second run uses the **same measure-and-compare
+mode** on both sources, including the same original inputs, export, task
+preparation, every resource/page, full-byte comparison and temporary cleanup:
+
+| Complete fixed consumer | `71a79f48` | `b0a2e2d9` |
+| --- | ---: | ---: |
+| Whole process wall time | 143.98 s | 18.30 s |
+| Sum of export/task/read stages | 143.214 s | 17.505 s |
+| Peak RSS | 1,852,948,480 bytes | 2,343,895,040 bytes |
+| Swaps | 0 | 0 |
+
+Both reproduce all 251,459,923 comparison bytes exactly. The approximately
+87% lower elapsed time is an observed combined **complete-read** improvement,
+not a solver speedup, asymptotic result, individual optimization attribution
+or model-yield gain. The higher measured RSS remains well within the current
+time-first, approximately 32 GB resource budget; no memory saving is claimed.
+The selected rank-eight read alone takes 137.131/14.021 s. No algebra,
+category construction or model is rerun in these original-read comparisons.
+
+Evidence and reusable commands are in `WORK/theory-public-receiving.Nj9IrnUf`.
+The candidate series is reachable at
+`refs/autotqft/receiving/public-categories-20260919`. Actual integration still
+requires the receiving owner to review its selected delta, record its accepting
+branch/commit and synchronize the five pending delivery scopes. This sender
+qualification supplies no such approval and makes no model, novelty, broader
+category coverage or whole P1-R claim.
+
+All workers are terminal. The same expanded source served sequential
+qualifications; its clean **120 MiB checkout** and **3.2 MiB of temporary
+comparison buffers** are removed after dependency checks. The sole tmux
+observer is closed. **688 KiB** of commands, tests and logs remain; actual
+source is Git-reachable and the existing environment is reused. Original
+category/verification data and the other owner's worktree remain unchanged.
+
+The work-unit self-review returns next to the **whole C7/supplied-positive-family
+consumer**, not isolated helper or log changes. The supplied-family owner still
+feeds scalar quotient and scalar/matrix pair consumers; its positive parent
+receipts and explicit membership are real premises, not dead experimental code
+or exhaustive-domain proofs. Any contraction must preserve those predicates,
+scalar versus matrix hypotheses, full kernel outcomes, independent witnesses,
+and actual original-result reads. Closed C8, selected-partition and native
+source-record cuts remain closed. Another model allocation needs a new useful
+scientific question, not another run of an exposed case.

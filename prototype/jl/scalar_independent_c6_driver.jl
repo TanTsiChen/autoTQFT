@@ -18,11 +18,9 @@ using .AtlasRIndependent
 using .ExactRuntimeProbe
 using .CanonicalIdentity
 import JSON
-import Nemo
 
 const AR = AtlasRIndependent
 const AF = AtlasRIndependent.AtlasFIndependent
-const QQB = AR.QQB
 
 const INPUT_SCHEMA = "scientific-independent-scalar-c6-input@v1-candidate"
 const OUTPUT_SCHEMA = "scientific-independent-scalar-c6-kernel@v1-candidate"
@@ -108,211 +106,19 @@ function _validate_runtime_request(path)
 end
 
 
-function _with_transport(action, document)
-    path, handle = mktemp()
-    try
-        JSON.print(handle, document)
-        close(handle)
-        action(path)
-    finally
-        isopen(handle) && close(handle)
-        isfile(path) && rm(path)
-    end
-end
-
-
-function _verify_braiding_after_proved_f(loaded, path; progress=nothing)
-    labels, unit, multiplicities, f_blocks = loaded
+function _verify_braiding_after_proved_f(loaded, document; progress=nothing)
+    labels, _unit, multiplicities, _f_blocks = loaded
     r_blocks = try
-        AR._load_r(path, labels, multiplicities)
+        AR._load_r(document, labels, multiplicities)
     catch failure
         return (
             :UNRESOLVED,
             "independent scalar R replay could not reconstruct its transport: " *
             sprint(showerror, failure))
     end
-    Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
-    zero_value = QQB(0)
-    one_value = QQB(1)
-
-    for a in labels, b in labels, c in labels
-        Nv(a, b, c) == Nv(b, a, c) ||
-            return (
-                :DISPROVED,
-                "braided commutativity fails for ($a,$b,$c)")
-    end
-
-    for ((a, b, _c), raw) in r_blocks
-        (a == unit || b == unit) || continue
-        for ((row, column), value) in raw
-            value == (row == column ? one_value : zero_value) ||
-                return (
-                    :INPUT_INVALID,
-                    "redundant strict-unit R coordinate is contradictory")
-        end
-    end
-
-    invertibility_total = length(labels)^3
-    invertibility_completed = 0
-    invertibility_cadence = max(1, cld(invertibility_total, 100))
-    AF._notify_progress(
-        progress, "BRAIDED_MATRIX_INVERTIBILITY", "STARTED",
-        0, invertibility_total, nothing)
-    blocks = Dict{NTuple{3,String},Any}()
-    inverse_blocks = Dict{NTuple{3,String},Any}()
-    for a in labels, b in labels, c in labels
-        n = Nv(a, b, c)
-        if n > 0
-            block = if a == unit || b == unit
-                Nemo.identity_matrix(QQB, n)
-            else
-                raw = get(r_blocks, (a, b, c), nothing)
-                raw === nothing &&
-                    return (
-                        :INPUT_INCOMPLETE,
-                        "independent replay found a missing R block")
-                for row in 1:n, column in 1:n
-                    haskey(raw, (row, column)) ||
-                        return (
-                            :INPUT_INCOMPLETE,
-                            "independent replay found a missing R matrix entry")
-                end
-                Nemo.matrix(
-                    QQB,
-                    [raw[(row, column)]
-                     for row in 1:n, column in 1:n])
-            end
-            iszero(Nemo.det(block)) &&
-                return (:DISPROVED, "independent replay found a singular R block")
-            blocks[(a, b, c)] = block
-            inverse_blocks[(a, b, c)] = inv(block)
-        end
-        invertibility_completed += 1
-        if (invertibility_completed < invertibility_total &&
-                invertibility_completed % invertibility_cadence == 0)
-            AF._notify_progress(
-                progress, "BRAIDED_MATRIX_INVERTIBILITY", "OBSERVED",
-                invertibility_completed, invertibility_total, (a, b, c))
-        end
-    end
-    AF._notify_progress(
-        progress, "BRAIDED_MATRIX_INVERTIBILITY", "RETURNED",
-        invertibility_total, invertibility_total, nothing)
-
-    allowed(a, b, c, d, e, f) =
-        Nv(a, b, e) > 0 && Nv(e, c, d) > 0 &&
-        Nv(b, c, f) > 0 && Nv(a, f, d) > 0
-    function Fvalue(a, b, c, d, e, f, alpha, beta, gamma, delta)
-        allowed(a, b, c, d, e, f) || return zero_value
-        a == unit &&
-            return e == b && f == d && beta == gamma ?
-                one_value : zero_value
-        b == unit &&
-            return e == a && f == c && beta == delta ?
-                one_value : zero_value
-        c == unit &&
-            return e == d && f == b && alpha == delta ?
-                one_value : zero_value
-        block = get(f_blocks, (a, b, c, d, e, f), nothing)
-        block === nothing && return zero_value
-        get(block, (alpha, beta, gamma, delta), zero_value)
-    end
-    left_paths(a, b, c, d) = [
-        (e, alpha, beta)
-        for e in labels
-        for alpha in 1:Nv(a, b, e)
-        for beta in 1:Nv(e, c, d)]
-    right_paths(a, b, c, d) = [
-        (f, gamma, delta)
-        for f in labels
-        for gamma in 1:Nv(b, c, f)
-        for delta in 1:Nv(a, f, d)]
-
-    # Evaluate both braiding hexagons entry by entry on the complete path-space
-    # domain.  No sampled equation set, support pruning, or resource cutoff is
-    # part of this mathematical proposition.
-    # scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1
-    checked = 0
-    hexagon_total = length(labels)^4
-    hexagon_completed = 0
-    hexagon_cadence = max(1, cld(hexagon_total, 100))
-    AF._notify_progress(
-        progress, "BRAIDED_HEXAGON", "STARTED",
-        0, hexagon_total, nothing)
-    for a in labels, b in labels, c in labels, d in labels
-        initial = left_paths(c, a, b, d)
-        if !isempty(initial)
-            final = right_paths(a, b, c, d)
-            length(initial) == length(final) ||
-                return (
-                    :DISPROVED,
-                    "independent hexagon path-space dimensions disagree")
-            for (e, source_ca, outer_eb) in initial,
-                (g, target_bc, outer_ag) in final
-                lhs = zero_value
-                lhs_inverse = zero_value
-                for target_ac in 1:Nv(a, c, e),
-                    source_cb in 1:Nv(c, b, g)
-                    f_entry = Fvalue(
-                        a, c, b, d, e, g,
-                        target_ac, outer_eb, source_cb, outer_ag)
-                    lhs +=
-                        blocks[(c, a, e)][source_ca, target_ac] *
-                        f_entry *
-                        blocks[(c, b, g)][source_cb, target_bc]
-                    lhs_inverse +=
-                        inverse_blocks[(a, c, e)][source_ca, target_ac] *
-                        f_entry *
-                        inverse_blocks[(b, c, g)][source_cb, target_bc]
-                end
-
-                rhs = zero_value
-                rhs_inverse = zero_value
-                for f in labels,
-                    source_ab in 1:Nv(a, b, f),
-                    source_cf in 1:Nv(c, f, d),
-                    target_fc in 1:Nv(f, c, d)
-                    left_f = Fvalue(
-                        c, a, b, d, e, f,
-                        source_ca, outer_eb, source_ab, source_cf)
-                    right_f = Fvalue(
-                        a, b, c, d, f, g,
-                        source_ab, target_fc, target_bc, outer_ag)
-                    rhs +=
-                        left_f *
-                        blocks[(c, f, d)][source_cf, target_fc] *
-                        right_f
-                    rhs_inverse +=
-                        left_f *
-                        inverse_blocks[(f, c, d)][source_cf, target_fc] *
-                        right_f
-                end
-                lhs == rhs ||
-                    return (
-                        :DISPROVED,
-                        "independent matrix hexR residue is nonzero")
-                lhs_inverse == rhs_inverse ||
-                    return (
-                        :DISPROVED,
-                        "independent matrix hexRinv residue is nonzero")
-            end
-            checked += 1
-        end
-        hexagon_completed += 1
-        if (hexagon_completed < hexagon_total &&
-                hexagon_completed % hexagon_cadence == 0)
-            AF._notify_progress(
-                progress, "BRAIDED_HEXAGON", "OBSERVED",
-                hexagon_completed, hexagon_total, (a, b, c, d))
-        end
-    end
-    AF._notify_progress(
-        progress, "BRAIDED_HEXAGON", "RETURNED",
-        hexagon_total, hexagon_total, nothing)
-    (
-        :PROVED,
-        "every R block is invertible and both exact matrix hexagons hold " *
-        "on $checked path-space blocks after one independently proved F parent")
+    verdict = AR._verify_braiding_after_proved_f(loaded, r_blocks; progress=progress)
+    verdict[1] == :PROVED ?
+        (verdict[1], verdict[2] * " after one independently proved F parent") : verdict
 end
 
 
@@ -376,12 +182,15 @@ function replay_presentations(document)
         key = CanonicalIdentity.canonical_json(row["transport"])
         reused = haskey(exact_parents, key)
         verdict, loaded = get!(exact_parents, key) do
-            _with_transport(row["transport"]) do path
-                result = AF.verify(
-                    path; progress=_math_progress(presentation_id))
-                parsed = result[1] == :PROVED ? AF._load(path) : nothing
-                result, parsed
+            parsed = try
+                AF._load(row["transport"])
+            catch failure
+                return ((:UNRESOLVED,
+                    "independent exact replay could not reconstruct its transport: " *
+                    sprint(showerror, failure)), nothing)
             end
+            result = AF._verify_loaded(parsed; progress=_math_progress(presentation_id))
+            result, result[1] == :PROVED ? parsed : nothing
         end
         _emit_progress(
             "FUSION_PRESENTATION", "PRESENTATION", presentation_id,
@@ -411,24 +220,21 @@ function replay_presentations(document)
             kernel_executed = false
         else
             braided_attempt_count += 1
-            braided_stage, kernel_executed = _with_transport(
-                    row["transport"]) do path
-                r_loaded = try
-                    AF._load(path)
-                catch failure
-                    nothing
-                end
-                if r_loaded === nothing || r_loaded != loaded_by_id[parent_id]
-                    (Dict{String,Any}(
-                        "outcome" => "INPUT_INVALID",
-                        "detail" =>
-                            "R transport changed its independently proved N/F parent"),
-                     false)
-                else
-                    (_stage(_verify_braiding_after_proved_f(
-                        loaded_by_id[parent_id], path;
-                        progress=_math_progress(presentation_id))), true)
-                end
+            r_loaded = try
+                AF._load(row["transport"])
+            catch failure
+                nothing
+            end
+            if r_loaded === nothing || r_loaded != loaded_by_id[parent_id]
+                braided_stage = Dict{String,Any}(
+                    "outcome" => "INPUT_INVALID",
+                    "detail" => "R transport changed its independently proved N/F parent")
+                kernel_executed = false
+            else
+                braided_stage = _stage(_verify_braiding_after_proved_f(
+                    loaded_by_id[parent_id], row["transport"];
+                    progress=_math_progress(presentation_id)))
+                kernel_executed = true
             end
             kernel_executed && (braided_kernel_execution_count += 1)
         end

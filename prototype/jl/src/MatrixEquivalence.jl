@@ -998,7 +998,7 @@ function _validate_proved_parent_pair(
     body isa AbstractDict ||
         _parent_pair_error("proved-parent pair body is absent")
     Set(keys(body)) == Set([
-        "authority", "frozen_parent_family", "categorical_profile",
+        "authority", "categorical_profile",
         "member_proposition_profile", "members", "pair_semantics",
         "scientific_verdict", "solution_family_exhaustion_authority",
         "exact_equivalence_authority", "global_quotient_authority",
@@ -1019,7 +1019,7 @@ function _validate_proved_parent_pair(
         _parent_pair_error(
             "proved-parent proposition is too weak for this pair")
     body["pair_semantics"] ==
-        "one_unordered_pair_from_one_supplied_frozen_parent_family" ||
+        "one_unordered_pair_of_proved_presentations" ||
         _parent_pair_error("proved-parent pair semantics changed")
     body["scientific_verdict"] == "NONE" ||
         _parent_pair_error("proved-parent input acquired a verdict")
@@ -1032,10 +1032,6 @@ function _validate_proved_parent_pair(
             _parent_pair_error(
                 "proved-parent input acquired forbidden authority at $key")
     end
-    _validate_parent_artifact_reference(
-        body["frozen_parent_family"], "frozen parent family";
-        expected_schema = "scientific-frozen-parent-family@v1-candidate")
-
     members = body["members"]
     members isa AbstractVector && length(members) == 2 ||
         _parent_pair_error(
@@ -1083,8 +1079,6 @@ function _attach_proved_parent_evidence!(result, pair, pair_sha256)
     evidence["proved_parent_receipt_mode"] = true
     evidence["frozen_pair_id"] = pair["pair_id"]
     evidence["frozen_pair_sha256"] = pair_sha256
-    evidence["frozen_parent_family_id"] =
-        body["frozen_parent_family"]["artifact_id"]
     evidence["parent_receipt_ids"] = sort([
         row["parent_receipt_id"] for row in body["members"]])
     evidence[

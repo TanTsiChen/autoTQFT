@@ -11,9 +11,8 @@ import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as EXECUTOR
 from autotqft.completion import representations as REPRESENTATIONS
 
@@ -63,7 +62,7 @@ def _exercise_python_scalar():
     # unused Julia installation. This does not replace the independent C6 run.
     with mock.patch("subprocess.Popen", side_effect=AssertionError("Python primary launched a process")), \
             tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary:
-        reference = CONTRACT.artifact_reference("python-primary-input", "spec@v3", raw)
+        reference = REFERENCE.build("python-primary-input", "spec@v3", raw)
         execution = EXECUTOR.execute_closed_presentation(
             reference, raw, "braided_fusion_category", environment={}, scalar_only=True)
         assert execution.receipt["body"]["outcome"] == "PROVED"
@@ -133,8 +132,16 @@ def _exercise_python_scalar():
             assert run(broken)["outcome"] == "DISPROVED"
             del broken[table][key]
             assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
+    changed_phase = copy.deepcopy(double)
+    changed_phase["R"][next(iter(changed_phase["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    # Q(sqrt(-3), i) is inside the qualified Q(zeta_24) arithmetic domain.
+    # Arithmetic selection is not scientific acceptance of the changed R.
+    assert scalar.selected_presentation(CI.canonical_bytes(changed_phase)) is not None
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("admitted phase invoked native")):
+        assert run(changed_phase)["outcome"] == "DISPROVED"
     outside = copy.deepcopy(double)
-    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.sqrt(5))
     assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
     with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
@@ -375,7 +382,7 @@ def main():
     document = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
     document["cat"] = "typed-closed-object-z3-control"
     subject_raw = CI.canonical_bytes(document)
-    subject = CONTRACT.artifact_reference(
+    subject = REFERENCE.build(
         "typed-closed-object-z3", "complete-exact-nfr-presentation@v1",
         subject_raw)
 
@@ -404,7 +411,7 @@ def main():
         execution = EXECUTOR.execute_closed_presentation(
             subject, subject_raw, "braided_fusion_category")
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["verification_scope"] == "one_closed_presentation"
         assert body["verifier_role"] == "primary_exact"
@@ -433,19 +440,12 @@ def main():
         assert exact_kernel["solver_invoked"] is False
         _exercise_retention(execution)
 
-        family = DOMAIN.build_frozen_parent_family(
+        resolved = RECEIPT.SuppliedParents(
             body["proposition_profile"], [{
                 "subject_reference": subject,
                 "subject_bytes": subject_raw,
                 "receipt": receipt,
             }])
-        resolved = DOMAIN.resolve_frozen_parent_family(
-            family,
-            subject_bytes_by_id={subject["artifact_id"]: subject_raw},
-            receipt_bytes_by_id={
-                receipt["receipt_id"]:
-                    execution.artifact_bytes(receipt["receipt_id"]),
-            })
         assert resolved.parent_receipt(
             subject["artifact_id"])["receipt_id"] == receipt["receipt_id"]
         for reference in (
@@ -454,7 +454,7 @@ def main():
                 body["component_closure"] +
                 [kernel_reference]):
             raw = execution.artifact_bytes(reference["artifact_id"])
-            assert CONTRACT.artifact_reference(
+            assert REFERENCE.build(
                 reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"]) == reference
         rejects(

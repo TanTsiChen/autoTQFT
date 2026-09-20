@@ -5,7 +5,7 @@ import hashlib
 import os
 
 from autotqft.evidence import exact_json as CI
-import causal_discovery_bounded_multi_n_runner_core as COHORT
+from autotqft.search import bounded_scalar as COHORT
 from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.identity import spine as FUSION
 import based_ring_exact_structure_independent as INDEPENDENT
@@ -14,7 +14,7 @@ from autotqft.completion import quantum_group as A1
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import independent_scalar_c6 as C6
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 
 
 def _must_fail(action):
@@ -69,7 +69,7 @@ def main():
         return
     # A fixed scientific control needs no ring-specific production wrapper.
     # The N-only target is frozen independently of the source-blind A1 parent.
-    cohort = COHORT.BoundedCohortRunner(4).load_cohort()
+    cohort = COHORT.BoundedCohort(4).load_cohort()
     assert cohort["ring_count"] == 10
     targets = [row for row in cohort["rings"] if row["ring_id"] == "R4_005"]
     assert len(targets) == 1 and targets[0]["cohort_ordinal"] == 5
@@ -111,7 +111,7 @@ def main():
         A1.generate_primary = original_generate
 
     raw = CI.canonical_bytes(spec)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         "r4-a1-even-control-sha256-" + hashlib.sha256(raw).hexdigest(),
         "spec@v3", raw)
     execution = OBJECT.execute_closed_presentation(

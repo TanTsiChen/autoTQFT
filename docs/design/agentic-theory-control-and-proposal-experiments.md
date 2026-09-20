@@ -23,9 +23,12 @@ development is not split among agents merely to create concurrency.
 
 ## What the model may propose
 
-The preferred model output is compact and mechanically checkable:
+The model output is untrusted and mechanically checkable. Its useful role is
+measured rather than restricted in advance to constructor selection:
 
 - a point in a finite symmetry parameter space;
+- a complete exact N/F or N/F/R table;
+- a fully specified finite formula/program that emits every required entry;
 - a structured ansatz;
 - a candidate group/cohomology datum;
 - a suggested decomposition or solver heuristic; or
@@ -36,13 +39,41 @@ identity, novelty statement, writer instruction, or release decision. If it
 emits `N/F/R`, those bytes are still untrusted proposal data and must satisfy
 the same completeness and exact verification boundary.
 
+A complete table or fully specified formula needs materialization, not a solve
+for missing F/R. Declare coefficient conventions, unit conventions and every
+required channel. No undetermined coefficients or unresolved branch choices
+may be hidden behind a complete-data label. If a generated program instead
+solves unknown coherence equations, label it completion-assisted and include
+that work in its cost. Use the existing presented-scalar/method-development
+and verification owners; this distinction needs no second result protocol.
+
+Compare direct tables, compact complete formulas/programs and a strong
+deterministic floor on a predeclared bounded supported question. Count every
+response, failure, repair, duplicate and unresolved output, with model and
+complete downstream costs separately visible. Small complete verification
+can be much cheaper than synthesis, but that is not a universal verifier cost
+bound. Validity, identity and novelty remain distinct. A neutral comparison
+can close the study; it does not justify another exposed-question rerun.
+
+The first direct-data/formula comparison is now closed on two prescribed
+rank-two braidings. Both model arms supply every exact N/F/R entry on their
+first version, with no completion solve, and reach the same two identities
+as the strong deterministic floor. Direct-data synthesis is therefore a
+qualified experimental route on these inputs, not merely a future suggestion.
+The [study](../reports/method-development-loop-2026-09-17.md#15-direct-complete-data-versus-formula--2026-09-20)
+does not establish novelty, model advantage, a high-rank cost bound or a new
+permanent method share. Its tools-on episode cost must not be presented as
+the minimum cost of one tool-free complete-data response. Do not rerun this
+exposed question after a refactor or turn literal data into a new constructor
+family solely because its proposal method differs.
+
 ## Initial matched calibration
 
 The completed first calibration used the pointed-V4 bicharacter stratum.
-Its current shared transport and response contract remain in:
-
-- `prototype/autotqft/search/pointed_bicharacter_response.py`
-- `prototype/autotqft/search/pointed_bicharacter_proposer.py`
+Its fixed prompt, response assembler and launch path are retired from current
+code. Original calibration reads use producing commit `e3e5edf3`. New questions
+use the general local/API contracts in `prototype/autotqft/backends/proposal.py`
+and the unchanged portable reader in `prototype/autotqft/evidence/agent_run.py`.
 
 The fixed comparison has two four-slot arms:
 

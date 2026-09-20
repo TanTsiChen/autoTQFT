@@ -4,18 +4,21 @@ The two complete native subjects retain distinct find-one and empty-domain
 requests, every unselected proposal, certificate bytes and explicit lack of
 scientific authority for an uncorroborated producer EMPTY. No KB writer is called.
 """
-from autotqft.completion import contract as COMPLETION
 from autotqft.evidence import exact_json as canonical
 from autotqft.verification.environment import scrub_source_blind
 import hashlib
+import copy
 import json
 import os
 from pathlib import Path
-import subprocess
-import tempfile
+from unittest.mock import patch
 
-import db_schema
-import solver_verifier_contract as contract
+import jsonschema
+
+from autotqft.evidence import category_contract as db_schema
+from autotqft.evidence import reference as REFERENCE
+from autotqft.verification import local_batch as LOCAL
+from autotqft.completion import scalar as ADAPTERS
 
 
 HERE = Path(__file__).resolve().parent
@@ -44,13 +47,6 @@ def _r4_010():
     }
 
 
-def _load(path):
-    raw = Path(path).read_bytes()
-    document = canonical.loads_exact_json(raw.decode("utf-8"))
-    assert canonical.canonical_bytes(document) == raw
-    return document
-
-
 def _environment():
     # The same selected legacy algorithm, now a test input, not a scheduler.
     algorithm = json.loads((HERE / "campaigns/c4_nocat_v2.json").read_text())["execution"]["algorithm"]
@@ -74,105 +70,168 @@ def _environment():
     return environment
 
 
-def _run_native(spec, root, environment):
-    """Execute the unchanged native calculation in one fresh test directory."""
-    outdir = root / spec["ring"]
-    outdir.mkdir()
+def _run_query(spec, environment, *, empty=False):
     raw = canonical.canonical_bytes(spec)
-    specpath = outdir / "input.json"
-    specpath.write_bytes(raw)
-    reference = contract.artifact_reference(
-        "nocat-input-sha256-" + hashlib.sha256(raw).hexdigest(), spec["schema"], raw, "application/json")
-    common = dict(
-        presentation_profile="complete-exact-scalar-presentation@v1",
-        input_artifacts=[reference], exact_coordinate_domain=reference,
-        equivalence_profile="no-equivalence-claim@v1", source_mode="external_validation_no_ingest",
-        operational_controls=COMPLETION.operational_controls(wall_time_stop_seconds=None, worker_count=1))
-    requests = [
-        COMPLETION.build_request(query_kind="find_one_presentation", target_profile="fusion-category@v1",
-                                solver_route_profile="historical-nocat-counterexample-scalar-pentagon@v1", **common),
-        COMPLETION.build_request(query_kind="propose_empty_domain_certificate",
-                                target_profile="scalar-fusion-category-empty-locus@v1",
-                                solver_route_profile="historical-nocat-global-empty-locus@v1", **common),
-    ]
-    attempt = outdir / "solver_contract_attempts/attempt-000001"
-    attempt.mkdir(parents=True)
-    for stem, request in zip(("find_one", "empty_domain"), requests):
-        (attempt / (stem + "_request.json")).write_bytes(canonical.canonical_bytes(request))
-    completed = subprocess.run(
-        [environment["JULIA_BIN"], "--startup-file=no", "--history-file=no",
-         "--project=" + environment["JULIA_VERIFY_PROJECT"], str(HERE / "jl/ring_runner.jl"),
-         str(specpath), str(outdir), str(attempt)],
-        cwd=REPO, env=environment, capture_output=True, text=True, check=True)
-    (outdir / "runner.log").write_text(completed.stdout + completed.stderr)
-    result = db_schema.validate_ring_result(json.loads((outdir / "ring_result.json").read_text()))
-    print("NATIVE_NOCAT_COMPLETE", spec["ring"], result["pipeline_status"], flush=True)
-    return outdir, attempt, result, requests
-
-
-def _read_bundle(attempt, stem, request):
-    assert _load(attempt / (stem + "_request.json")) == request
-    bundle = _load(attempt / (stem + "_proposal_bundle.json"))
-    COMPLETION.validate_bundle(bundle, request)
-    raw_by_id = {}
-    for suffix, references in (
-            ("proposals", [row["proposal_artifact"] for row in bundle["body"]["proposals"]]),
-            ("certificate_candidates", [row["artifact"] for row in bundle["body"]["certificate_candidates"]])):
-        directory = attempt / (stem + "_" + suffix)
-        expected = {reference["artifact_id"] + ".json": reference for reference in references}
-        assert not directory.is_symlink()
-        assert set(p.name for p in directory.iterdir()) == set(expected) if directory.exists() else not expected
-        for name, reference in expected.items():
-            path = directory / name
-            assert path.is_file() and not path.is_symlink() and path.parent == directory
-            raw = path.read_bytes()
-            assert contract.artifact_reference(reference["artifact_id"], reference["artifact_schema"],
-                                               raw, reference["media_type"]) == reference
-            if suffix == "proposals":
-                _load(path)
-            raw_by_id[reference["artifact_id"]] = raw
-    return bundle, raw_by_id
+    reference = REFERENCE.build(
+        "nocat-input-sha256-" + hashlib.sha256(raw).hexdigest(),
+        "complete-exact-n-presentation@v1", raw)
+    return ADAPTERS.propose_scalar_fusion(reference, raw, empty_domain=empty,
+        environment=environment, source_mode="external_validation_no_ingest")
 
 
 def main():
     environment = _environment()
-    with tempfile.TemporaryDirectory(prefix="autotqft-native-nocat-controls-") as temporary:
-        root = Path(temporary)
-        outdir, attempt, result, requests = _run_native(_vec_z2(), root, environment)
-        assert result["pipeline_status"] == "COUNTEREXAMPLE"
-        assert result["pentagon"]["n_checked"] == 1 < result["pentagon"]["n_solutions"]
-        assert requests[0]["body"]["query_kind"] == "find_one_presentation"
-        assert requests[1]["body"]["query_kind"] == "propose_empty_domain_certificate"
-        assert not (attempt / "empty_domain_proposal_bundle.json").exists()
-        bundle, artifacts = _read_bundle(attempt, "find_one", requests[0])
-        assert bundle["body"]["execution_outcome"] == "COMPLETED"
-        accounting = bundle["body"]["materialization_accounting"]
-        assert accounting["complete_presentations_materialized"] == result["pentagon"]["n_solutions"]
-        assert accounting["all_materialized_complete_presentations_accounted"] is True
-        assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in bundle["body"]["proposals"])
-        assert (outdir / result["pentagon"]["counterexample_spec"]).read_bytes() in artifacts.values()
-        # Every unselected sibling still belongs to this completed normal return.
-        sibling = sorted((attempt / "find_one_proposals").iterdir())[-1]
-        original = sibling.read_bytes()
-        sibling.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
-        try:
-            _read_bundle(attempt, "find_one", requests[0])
-        except (AssertionError, ValueError):
-            pass
-        else:
-            raise AssertionError("corrupt unselected sibling passed complete byte accounting")
+    rank_one = _vec_z2()
+    rank_one.update(ring="R1_NOCAT_CONTRACT", labels=["1"], N=[["1", "1", "1", 1]])
+    for spec, count in ((_vec_z2(), 2), (rank_one, 1)):
+        print("NOCAT_POSITIVE_START", spec["ring"], flush=True)
+        batch = _run_query(spec, environment)
+        body = batch.bundle["body"]
+        assert batch.request["body"]["query_kind"] == "find_one_presentation"
+        assert len(batch.proposal_ids) == count
+        assert body["materialization_accounting"]["complete_presentations_materialized"] == count
+        assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in body["proposals"])
+        # A single fully checked witness refutes nonexistence. The complete
+        # producer batch still contains every sibling and no coverage claim.
+        checked = LOCAL.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
+        assert checked.receipt["body"]["outcome"] == "PROVED"
+        assert body["scientific_verdict"] == "NONE"
+        assert body["search_exhaustion_authority"] is False
+        assert body["certificate_candidates"] == []
+        if count == 1:
+            continue
+        output = canonical.loads_exact_json(next(
+            batch.artifact_bytes(key).decode() for key in batch.artifact_ids
+            if key.startswith("category-producer-output-sha256-")))
+        def reject(changed):
+            with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
+                try:
+                    _run_query(spec, environment)
+                except (ValueError, jsonschema.ValidationError):
+                    return
+                raise AssertionError("malformed complete return was accepted")
+        changed = copy.deepcopy(output)
+        changed["complete_presentations"].pop()
+        reject(changed)
+        changed = copy.deepcopy(output)
+        changed["complete_presentations"][1]["origin_id"] = changed["complete_presentations"][0]["origin_id"]
+        reject(changed)
+        changed = copy.deepcopy(output)
+        changed["complete_presentations"][1]["spec"]["N"].pop()
+        reject(changed)
+        changed = copy.deepcopy(output)
+        changed["complete_presentations"].append(copy.deepcopy(changed["complete_presentations"][0]))
+        changed["complete_presentations"][-1]["origin_id"] = "main-slice/repeated"
+        changed["raw_engine_candidates_seen"] += 1
+        with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
+            repeated = _run_query(spec, environment)
+        accounting = repeated.bundle["body"]["materialization_accounting"]
+        assert accounting["complete_presentations_materialized"] == 3
+        assert accounting["distinct_complete_presentations"] == 2
+        assert accounting["byte_duplicate_materializations"] == 1
+        assert sum(len(row["origin_ids"]) for row in repeated.bundle["body"]["proposals"]) == 3
+        # The empty-domain query may also return a positive witness; it never
+        # turns a request to disprove existence into an empty verdict.
+        positive = _run_query(spec, environment, empty=True)
+        assert positive.request["body"]["query_kind"] == "propose_empty_domain_certificate"
+        assert positive.bundle["body"]["certificate_candidates"] == []
+        assert sorted(positive.proposal(key)[1] for key in positive.proposal_ids) == sorted(
+            batch.proposal(key)[1] for key in batch.proposal_ids)
+        assert LOCAL.verify_one_proposal(
+            positive, positive.proposal_ids[0], environment=environment).receipt["body"]["outcome"] == "PROVED"
 
-        empty_dir, attempt, result, requests = _run_native(_r4_010(), root, environment)
-        assert result["pipeline_status"] == "EMPTY"
-        find, _ = _read_bundle(attempt, "find_one", requests[0])
-        empty, _ = _read_bundle(attempt, "empty_domain", requests[1])
-        assert find["body"]["proposals"] == empty["body"]["proposals"] == []
-        assert [row["certificate_kind"] for row in empty["body"]["certificate_candidates"]] == ["empty_locus"]
-        assert empty["body"]["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] is True
-        assert empty["body"]["scientific_verdict"] == "NONE"
-        assert empty["body"]["search_exhaustion_authority"] is False
-    print("nocat_solver_contract_test: direct native two-query separation, complete sibling/certificate "
-          "accounting and producer EMPTY retention without scientific authority pass")
+    print("NOCAT_GLOBAL_EMPTY_START R4_010", flush=True)
+    spec = _r4_010()
+    find = _run_query(spec, environment)
+    assert not find.proposal_ids and not find.bundle["body"]["certificate_candidates"]
+    captured = []
+    native = ADAPTERS.run_category_driver
+    def capture(*args, **kwargs):
+        result = native(*args, **kwargs)
+        captured.append(result)
+        return result
+    with patch.object(ADAPTERS, "run_category_driver", side_effect=capture):
+        empty = _run_query(spec, environment, empty=True)
+    output, witnesses = captured[0]
+    body = empty.bundle["body"]
+    assert body["execution_outcome"] == "COMPLETED"
+    assert not empty.proposal_ids
+    assert [row["certificate_kind"] for row in body["certificate_candidates"]] == ["empty_locus"]
+    assert body["scientific_verdict"] == "NONE" and body["search_exhaustion_authority"] is False
+    assert body["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] is True
+    candidate = json.loads(empty.artifact_bytes(body["certificate_candidates"][0]["artifact"]["artifact_id"]))
+    assert candidate["request_id"] == empty.request["request_id"]
+    refs = db_schema.nocat_proof_witnesses(candidate["proof"])
+    assert len(refs) == 2
+    for reference in refs:
+        assert witnesses[reference["file"]] in [empty.artifact_bytes(key) for key in empty.artifact_ids]
+
+    def reject_empty(changed_output, changed_witnesses):
+        with patch.object(ADAPTERS, "run_category_driver", return_value=(changed_output, changed_witnesses)):
+            try:
+                _run_query(spec, environment, empty=True)
+            except (ValueError, jsonschema.ValidationError):
+                return
+            raise AssertionError("incomplete or contradictory global F-empty candidate was accepted")
+    changed = dict(witnesses)
+    changed.pop(refs[-1]["file"])
+    reject_empty(output, changed)
+    changed = dict(witnesses)
+    changed[refs[-1]["file"]] += b" "
+    reject_empty(output, changed)
+    reject_empty({**output, "empty_locus_proof": None}, witnesses)
+    # Exercise the live empty-domain consumer, not a retired whole-ring
+    # reporting envelope. Counts cannot hide missing, repeated or overlapping
+    # pivot domains; an authentic byte binding does not repair false premises.
+    for mutation in ("missing_stratum", "repeat_witness", "failed_replay", "wrong_scope",
+                     "pivot_count", "m1_count", "duplicate_m1", "duplicate_stratum",
+                     "overlap", "failed_binding", "unsafe_path"):
+        proof = copy.deepcopy(candidate["proof"])
+        strata = proof["strata"]
+        if mutation == "missing_stratum":
+            strata["strata"] = []
+        elif mutation == "repeat_witness":
+            strata["strata"][0]["witness"] = proof["slice"]["witness"]
+        elif mutation == "failed_replay":
+            proof["slice"]["replay"]["replayed"] = False
+        elif mutation == "wrong_scope":
+            proof["scope"] = "main_gauge_slice"
+        elif mutation == "pivot_count":
+            strata["pivots"] += 1
+        elif mutation == "m1_count":
+            strata["m1"] = []
+            strata["m1_pivots"] = 1
+            strata["pivots"] = 1 + strata["strata_pivots"]
+        elif mutation == "duplicate_m1":
+            strata["m1"] = [strata["strata"][0]["pivot"]] * 2
+            strata["m1_pivots"] = 2
+            strata["pivots"] = 2 + strata["strata_pivots"]
+        elif mutation == "duplicate_stratum":
+            strata["strata"].append(copy.deepcopy(strata["strata"][0]))
+            strata["strata_pivots"] += 1
+            strata["pivots"] += 1
+        elif mutation == "overlap":
+            strata["m1"].append(strata["strata"][0]["pivot"])
+            strata["m1_pivots"] += 1
+            strata["pivots"] += 1
+        elif mutation == "failed_binding":
+            proof["slice"]["replay"]["checks"]["binding_gens_sha256"] = False
+        else:
+            proof["slice"]["witness"]["file"] = "../outside.json"
+        raw = json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()
+        changed = {**witnesses, "nocat/empty_proof.json": raw}
+        reminted = {**output, "empty_locus_proof": {
+            "file": "nocat/empty_proof.json", "sha256": hashlib.sha256(raw).hexdigest()}}
+        reject_empty(reminted, changed)
+    # A bounded miss retains all partial witness bytes without an empty claim.
+    with patch.object(ADAPTERS, "run_category_driver", return_value=(
+            {**output, "execution_outcome": "UNSUPPORTED", "empty_locus_proof": None},
+            {name: raw for name, raw in witnesses.items() if name != "nocat/empty_proof.json"})):
+        unresolved = _run_query(spec, environment, empty=True)
+    assert unresolved.bundle["body"]["execution_outcome"] == "UNSUPPORTED"
+    assert unresolved.bundle["body"]["certificate_candidates"] == []
+    print("nocat_solver_contract_test: current two-query producer, all siblings, global F proof/witness "
+          "accounting and nonterminal controls pass; no empty-locus authority")
 
 
 if __name__ == "__main__":

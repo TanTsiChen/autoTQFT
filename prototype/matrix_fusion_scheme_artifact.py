@@ -22,7 +22,7 @@ import os
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 
 
 ARTIFACT_SCHEMA = (

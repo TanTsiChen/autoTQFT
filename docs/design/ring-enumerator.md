@@ -1,179 +1,122 @@
-# The L0 ring enumerator — owning the catalogue's first quantifier
+# Finite based-ring enumeration
 
-**Status:** accepted claim-scoped category-lane design. Its retained finite
-release is immutable evidence, not the current rapid-search path or a claim
-about categorification. Current category-lane priority and implementation state
-are owned by the [roadmap](../ROADMAP.md).
+This is the claim-scoped bounded-enumeration coordinate, not the rapid
+symmetry/structured-construction search path. Both coordinates produce
+proposals for categories. A complete based ring is only N, not a complete
+N/F or N/F/R category. The [roadmap](../ROADMAP.md) owns priority; a hard
+enumeration cannot block unrelated complete-category construction or search.
 
-The selected historical snapshot `703d0b8` generated and freshly replayed the
-multiplicity-free rank-1--7 window (1/2/4/10/16/39/43; 115 total). Three replay
-paths reproduced the same `REPLAYED_FINITE_WINDOW_EXHAUSTION` bytes, and the
-release-only writer published the seven `rings@v2` members plus the set
-manifest root-last. `Enumerate.jl` provides deterministic static subtree
-partitioning; `L0Exhaustion.jl` adds canonical immutable subtree artifacts,
-whole-unit resume, accepted-leaf digests, and a fresh full-cover replayer. The
-released manifest selects exactly ranks 1--7 at
-`fusion_multiplicity_window_max=1`; it claims neither categorification, larger
-multiplicity, unlisted ranks, nor an absolute census. Historical predecessor
-outputs do not inherit that claim. ADR 0016 fixes what an entry is; this design
-fixes where the ring list comes from.
+## Mathematical object and complete partition
 
-## Object
+For basis `{1 = x_1, ..., x_n}`, the native L0 domain consists of a unit-fixing
+dual involution and coefficients `N[a,b,c]` in `{0,1}` satisfying unit,
+simple-unit pairing, associativity, anti-multiplicativity and Frobenius
+reciprocity. Commutativity is not assumed. The separate Python
+`fusion_rings.py` route supports declared larger multiplicity bounds; its
+finite comparisons do not extend the native L0 release's domain.
 
-Multiplicity-free based rings of rank n: basis `{1 = x_1, ..., x_n}`, an involution `*` on the
-basis fixing the unit, structure constants `N ∈ {0,1}^{n^3}` satisfying unit rows/columns,
-simple-unit pairing `N(a,b,1) = δ_{b,a*}`, associativity, and the duality compatibilities
-(anti-multiplicativity, Frobenius reciprocity — checked even where derivable: the enumerator's
-output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec_{S3}).
+The reference kernel `prototype/jl/src/Enumerate.jl` works as follows:
 
-## Implemented method: exact backtracking with leaf canonicalization
+1. Select one dual involution per cycle type. Unit-preserving relabeling
+   transports every table to such a layout without changing any axiom or
+   the coefficient bound.
+2. Fix unit and dual-pairing cells. Partition the remaining triples into
+   Frobenius orbits and assign one binary variable per orbit in fixed order.
+3. Reject only when a fully determined associativity equation fails. A
+   consistent assignment to a fixed number of initial orbit cells names one
+   subtree; the full prefix set partitions the search independently of the
+   number of workers.
+4. At a leaf, retain only the lexicographic minimum under the full dual-layout
+   stabilizer and compute its automorphism order. Every accepted table crosses
+   the ordinary native based-ring checker.
 
-1. **Duality first.** Enumerate involutions `*` on `{x_2..x_n}` up to conjugation by S_{n-1}
-   (i.e., the number of self-dual elements; pairs are interchangeable) — a tiny outer loop that
-   fixes the symmetry group for stage 2 to the stabilizer `Stab(*) ≤ S_{n-1}`.
-2. **Cell order.** Fill `N(a,b,c)` (non-unit triples, quotiented by the duality symmetries
-   `N(a,b,c) = N(b*,a*,c*) = N(a*,c,b)` — one representative per Frobenius orbit) in a fixed
-   canonical cell order (lex on orbit representatives).
-3. **Implemented sound pruning:** a branch dies only when an associativity identity whose two
-   sides are already fully determined fails. Pairing and Frobenius symmetries are built into the
-   cells. Interval propagation, FP-positivity bounds, and partial canonical augmentation are
-   prospective optimizations; they are not present in `enum@v1` and may be added only with a
-   soundness regression.
-4. **Leaf canonicity:** a completed table is retained only if it is the lexicographic minimum of
-   its `Stab(*)` orbit. Output has one representative per ring-isomorphism class, with `Aut(N)`
-   computed as the leaf stabilizer. The current implementation does not prune noncanonical
-   partial branches.
-5. **Layer-0 propose/verify:** every emitted ring is passed through `Verify.verify_based_ring`
-   before it exists downstream — the enumerator is an untrusted proposer like everything else.
+The maintained partial-canonical and incremental-associativity kernels add
+their separately qualified pruning and equation scheduling. They are distinct
+mathematical routes, not obsolete control wrappers. Their candidate profiles
+and counters remain distinct from the reference release profile. Neither a
+source move nor equal small-window outputs activates a broader release claim.
 
-## Exhaustion assurance (honest grading)
+## Ownership and execution
 
-- **Released historical grade — deterministic complete-run record:** the search is a pure function of
-  `(n, cell order, pruning rules)`. A successful invocation visits every in-memory subtree,
-  records its prefix and counters, rung-0 checks every accepted leaf, and hashes the emitted
-  list under a declared encoding. Counters are telemetry; they do not independently prove that
-  no subtree or accepted leaf was omitted.
-- **Released finite-window contract:** one canonical plan
-  binds rank, multiplicity window, ruleset, code snapshot, implementation-source hashes, every
-  canonical duality layout, and every consistent prefix. Each completed subtree is written once
-  with exact counters, rung-0-clean accepted leaves, and an accepted-leaf digest. A partial or
-  merely complete index always carries `scientific_exhaustion_claim=false`. Only a fresh replayer
-  that rebuilds the exact cover, reruns every subtree, rechecks every ring, and compares every
-  artifact can emit `REPLAYED_EXHAUSTION`. The cross-rank release additionally
-  binds every listed plan/index/replay exactly once, independently checks every
-  accepted ring and collision-safe identity in Python, and emits
-  `REPLAYED_FINITE_WINDOW_EXHAUSTION` only after every replay byte is reproduced.
-- **Common-mode boundary:** the fresh subtree replay intentionally reruns the
-  same committed enumerator. It proves that the deterministic plan is complete,
-  that no planned subtree or leaf was lost in persistence, and that every
-  output survives exact checking; it is not a second derivation of the search
-  tree. Search completeness still rests on the audited exhaustive binary-cell
-  construction, the fully-determined-associativity-only pruning rule, the full
-  stabilizer quotient, and regressions. The independent Python path checks
-  based-ring validity and identity, not enumeration completeness.
-- **Executed grade for the selected window:** clean snapshot `703d0b8` ran and
-  freshly replayed every rank-1--7 subtree with the source firewall closed,
-  retained the exact artifact set and cross-rank release identity, and admitted
-  the 115-member finite based-ring-window claim only after every declared
-  member was checker-clean and no planned subtree was missing or unexpected.
-  Any successor window must repeat this contract under its own frozen manifest;
-  the current release does not transfer exhaustion to rank 8, higher
-  multiplicity, or categorifications.
-- **Upgrade path (same program as A1's witnesses):** an independent second implementation
-  (different language or different cell order — the tree differs, the LIST must not) turns
-  common-mode exhaustion into a cross-checked one; the Lean lane's eventual target is the
-  pruning rules' soundness lemmas (a prune may never remove a completable table).
-- **Validation annex:** exact reconciliation against AnyonWiki's 353 (ranks 1–9), one rank at a
-  time — any diff is a finding on one side or the other (either our prune is unsound or the
-  corpus list has a gap; both are results).
+`autotqft.search.rings` owns complete plans, filesystem behavior, whole-subtree
+recovery, replay assembly, finite-release construction and completed canon
+reading. `RingSearch.jl` exposes only native partition/subtree operations over
+the three kernels. It owns no persisted files, release state or admission.
+The old `L0Exhaustion` control owner, Julia campaign CLI and fixture CLI are
+retired; historical attempts use their producing Git revision.
 
-## Search technology selection: mechanical completeness, agentic control, experimental AI proposal
+One Python operation owns one native process. Multi-rank release verification
+shares that process across its ranks; there is no daemon or persistent cache.
+Disjoint subtrees can use native Julia threads because this integer kernel
+does not invoke Singular or share mutable algebraic state. Reference replay
+retains its serial scheduling. Candidate runtime profiles retain their
+declared threading bounds; scheduling does not change the mathematical cover.
 
-The search functions have different authority and therefore do not admit one
-blanket “LLM-based versus mechanical” answer:
+The Python owner independently verifies each complete accepted ring and its
+canonical identity. This independent check establishes validity/identity, not
+independent search completeness. See the
+[operating commands](../INSTALL_AND_OPERATE.md) for `run`, candidate-profile
+actions, `replay`, `status`, `build`, `validate` and `canon-*`.
 
-| Function | Nature | Verdict |
-|---|---|---|
-| coverage generation (certified lane) | finite CSP exhaustion | mechanical — completeness certificates only exist for deterministic search trees |
-| frontier scheduling | state-dependent strategy and priority | one main agent nominates an eligible action; a deterministic kernel enforces contracts, locks, budgets, and postconditions; a deterministic fallback remains |
-| beyond-frontier discovery | interesting objects past certified bounds | the [symmetry coordinate](symmetry-native-proposal-lane.md) of the shared search line supplies proof-carrying family coverage; optional heuristic proposals may add positives but no coverage |
-| target-directed entry | invariants → objects | constrained solvers and constructors, with AI proposal as an untrusted experimental input |
+Progress is verdict-inert. Partial/incremental kernels expose their existing
+inner counters; reference enumeration currently reports subtree start/return,
+not internal recursive-node updates. Do not claim that a large reference
+subtree already meets hour-scale internal observability. Before such a run,
+qualify meaningful internal reports under the existing heavy-run rules.
+Failure of the progress observer does not change scientific output. EOF ends
+an idle native worker normally. A cleanup deadline applies only after the
+owning operation has already refused or been cancelled; it is not a deadline
+on successful mathematics.
 
-Hard algebraic constraints, finite-window completeness, and replay make
-mechanical enumeration the correct owner of the L0 quantifier. That conclusion
-does not establish that generative proposals are useless or illegal. A
-stochastic proposal need not be rediscovered in a clean-room run: its frozen
-exact artifact can be independently reverified, while only deterministic
-enumerators and construction manifests contribute to completeness.
+## Recovery and exhaustion evidence
 
-AI may therefore plan, propose direct data or structured ansatzes, author
-candidate constructors, and engineer rules. During a frozen campaign it may
-not alter the verifier, and neither a model miss nor repeated failure excludes
-anything. Whether candidate generation belongs directly in the main agent, in
-an on-demand worker, or in a permanent specialized subagent is unresolved and
-must be measured under the protocol in
-[agentic-theory-control-and-proposal-experiments.md](agentic-theory-control-and-proposal-experiments.md).
+A plan binds the exact rank, multiplicity domain, rules, complete dual/prefix
+cover and attempt source/runtime. Only a whole completed subtree is persisted:
+its accepted leaves, counters and binding must reopen consistently. Recovery
+can skip those whole units under the same attempt conditions. No partial
+search stack, verifier state or algebraic computation is saved. A crash can
+leave an immutable complete artifact ahead of its derived index; the index
+can be reconstructed without replacing the artifact.
 
-The technology ruling therefore creates two required mechanical production
-quantifiers, not one search plus a heuristic shortcut. Category-coordinate L0
-remains the route here to a global finite `(categorical rank, maximum fusion
-multiplicity)` exhaustion claim. A
-symmetry-coordinate family producer may jump directly to a high-rank positive
-construction and retain a traceable theory-to-lattice seed, but its replayed
-cover says only that its declared family manifest was exhausted. Both routes
-meet only at exact category equivalence; modular fingerprints and family names
-do not deduplicate them.
+An operational limit on new subtrees leaves every unvisited unit pending.
+A partial or merely complete index is not exhaustion evidence. A reference
+replay rebuilds the full plan and freshly reruns every subtree, then compares
+all counters and leaf bytes and checks disjoint union. Only that complete
+comparison yields `REPLAYED_EXHAUSTION`. Candidate profiles keep their own
+non-release scope. A cross-rank reference release additionally checks every
+manifest member, independent Python based-ring identities and the entire
+canonical output before yielding `REPLAYED_FINITE_WINDOW_EXHAUSTION`.
 
-## The frontier controller (agent choice, mechanically constrained execution)
+Fresh replay establishes complete persistence/accounting under the audited
+search algorithm; it is not an independent derivation of that algorithm.
+Counters and hashes alone prove neither sound pruning nor exhaustiveness.
+Correctness depends on the complete partition, valid pruning, full stabilizer
+quotient and their scientific regressions. Any stronger independently
+cross-checked or formal claim needs its own complete evidence.
 
-The main agent decides work order and proposal strategy from the DB frontier
-(what exists, what is `UNRESOLVED`/`TIMEOUT`, and which windows are exhausted),
-coverage obligations, typed wall diagnostics, the cost model, and per-wave
-budgets. Its choice is untrusted. A committed control kernel checks that the
-action is eligible under the frozen action contract and then executes it;
-mechanical postconditions, not agent narration, advance state. Every choice and
-resolved input is recorded. A deterministic policy remains as a safe fallback
-and as a comparison arm, not as the only permitted intelligence.
+Completed DB reads check their original recorded release and all member
+bytes. They neither rerun enumeration nor compare against today's source.
+Attempt-resume conditions do not apply retroactively to completed databases.
+Existing canonical data is not rewritten during control/language migration.
 
-## Parallel instantiation and durable partial exhaustion
+## Qualified finite scope and nonclaims
 
-The serial-first build violated our own instantiation discipline; corrected as follows.
+Producing snapshot `703d0b8` generated and freshly replayed the complete
+multiplicity-free rank-1--7 window: **1/2/4/10/16/39/43**, 115 based rings.
+The release writer published all seven `rings@v2` members and their set
+manifest root-last. Ordinary consumers read that whole recorded set; there is
+no `rings@v1` fallback. The original release is immutable historical evidence.
+Later control-owner qualification does not remint or enlarge it.
 
-- **Tree work reduces to the flat-list pattern**: the first `PREFIX_DEPTH` orbit cells are
-  enumerated serially into the consistent prefix assignments — a STATIC partition into
-  independent subtrees. The partition is a fixed function of n alone (never of the worker
-  count): results and certificates are jobs-invariant (general rule 7).
-- **Thread grain, by evidence (general rule 3)**: `Enumerate.jl` is pure-functional integer
-  Julia — no Singular, no global state — so Julia THREADS are the legal grain here, unlike the
-  Singular-backed lanes (process isolation). Same rules, different engine evidence, different
-  grain: this is what "the rules are general" buys.
-- The proposed campaign writes only after a whole subtree completes; it does not perform
-  high-frequency persistence inside algebraic enumeration. A positive
-  `operational_max_new_subtrees` stops one invocation after a deterministic prefix of missing
-  jobs and emits `PARTIAL_NONTERMINAL`; zero disables the stop. Resume validates and preserves
-  existing immutable artifacts, reconstructs the remaining obligations, and cannot promote a
-  partial set. Thread count and the operational stop do not enter the mathematical plan.
-- These mechanisms remain a hard prerequisite to the rank-8/9 production campaign because the
-  proposal still needs clean-snapshot release evidence through rank 7.
+Unlisted ranks, larger multiplicities, categorifications, category-equivalence
+classes and an absolute category census remain outside that claim. A later
+window needs its own full manifest and completion evidence. External-record
+reconciliation is a separate comparison; a mismatch requires convention,
+entity and independent mathematical review before either side is called wrong.
 
-## Staging + integration
-
-Ranks 1–7 have now been rerun from clean snapshot `703d0b8`, freshly replayed,
-and assembled under the explicit finite release manifest. The per-rank counts
-are 1/2/4/10/16/39/43 and the 115-ring cross-rank artifact carries
-`REPLAYED_FINITE_WINDOW_EXHAUSTION`; two separately invoked builders plus the
-initial member replays produced identical canonical bytes. The release-only
-single writer has promoted all seven `rings@v2` files and published the exact
-set manifest last. Every product consumer now validates that manifest, all
-rank-file digests, and the bound release before reading a ring; there is no
-historical `rings@v1` fallback. File-universe, release-digest, mutation, and
-consumer-bypass controls pass. Ranks 8–9 remain proposal/successor census work
-unless a later reviewed manifest actually selects them; passing the rank-7
-gate does not by itself expand the Stage-I scientific scope.
-Julia, exact integers, in the exact-core env; parallelism (if needed at ranks 8–9) = the GENERAL
-rules instantiated over disjoint duality-type subtrees (rule 1: subtree independence; rule 4:
-partition of the involution classes; rule 7: output canonical, order-independent).
-The current `rings@v2` input embeds the exact replay, binds the canonical
-cross-rank release and collision-safe identity digest, and is covered by a
-manifest over the complete rank-file set. Historical `rings@v1` records are
-audit history only and carry no current product authority.
+An agent or heuristic may nominate a finite question or propose an exact
+candidate. It may not change a frozen denominator or verifier, infer a
+negative from a miss, or grant itself release authority. This module does not
+implement a generic frontier controller. LLM method allocation and proposal
+experiments belong to the shared scientific search loop, not a second L0
+orchestration framework.

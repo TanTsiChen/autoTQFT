@@ -15,8 +15,8 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import solver_verifier_causal_category_attempt as ATTEMPT
-import solver_verifier_contract as CONTRACT
+from autotqft.search import scalar_attempt as ATTEMPT
+from autotqft.evidence import reference as REFERENCE
 
 
 def _vec_z2():
@@ -35,7 +35,7 @@ def _vec_z2():
 def _must_fail(action):
     try:
         action()
-    except ATTEMPT.CausalCategoryAttemptRejected:
+    except ATTEMPT.ScalarAttemptRejected:
         return
     raise AssertionError("off-contract complete F attempt was accepted")
 
@@ -56,7 +56,7 @@ def main():
         raw = CI.canonical_bytes(_vec_z2())
         assert CI.loads_exact_json(raw.decode("utf-8")) == _vec_z2()
         digest = hashlib.sha256(raw).hexdigest()
-        reference = CONTRACT.artifact_reference(
+        reference = REFERENCE.build(
             "causal-discovery-input-sha256-" + digest,
             "complete-exact-n-presentation@v1", raw)
         base = os.path.join(root, "output", "causal_attempts")
@@ -64,7 +64,7 @@ def main():
         def forbidden_verify_one(*_arguments, **_keywords):
             raise AssertionError("complete F control used a per-proposal verifier")
 
-        with patch.object(ATTEMPT.CompletedCausalCategoryAttempt, "verify_one",
+        with patch.object(ATTEMPT.CompletedScalarAttempt, "verify_one",
                           forbidden_verify_one), \
                 patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch",
                              wraps=ATTEMPT.LOCAL_BATCH.execute_primary_batch) as batch, \
@@ -86,7 +86,7 @@ def main():
                    for row in verifications)
         assert all(
             row["receipt"]["body"]["verification_route_profile"] ==
-                "shared-process-local-batch-exact-scalar-closed-object@v1"
+                "exact-scalar-closed-object@v1"
             and row["receipt"]["body"]["solver_invoked"] is False
             for row in summary["verification_rows"])
         assert all(getattr(attempt, field) is False for field in (
@@ -103,12 +103,12 @@ def main():
             raise AssertionError("recorded F read ran algebra or accessed current source")
 
         with patch.object(subprocess, "Popen", forbidden_read_work), \
-                patch.object(ATTEMPT, "_producer_components", forbidden_read_work), \
+                patch.object(ATTEMPT.ADAPTER, "snapshot_proposer_sources", forbidden_read_work), \
                 patch.object(ATTEMPT, "_open_completed_attempt_state",
                              wraps=ATTEMPT._open_completed_attempt_state) as opened:
             state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, "fusion")
         assert opened.call_count == 1 and reopened == raw_by_id
-        assert state["terminal"] == attempt.terminal
+        assert state["record"] == attempt.record
         for field, value in (
                 ("verification_rows", list(reversed(summary["verification_rows"]))),
                 ("verification_rows", summary["verification_rows"][:-1]),
@@ -125,7 +125,7 @@ def main():
 
     print(
         "causal_discovery_positive_test: direct source-blind completion of both "
-        "Vec(Z2) F presentations, full one-process verification, ordered complete "
+        "Vec(Z2) F presentations, full qualified Python verification, ordered complete "
         "recording and no-algebra physical reopening PASS; no braiding, census, "
         "independence, identity or novelty claim")
 

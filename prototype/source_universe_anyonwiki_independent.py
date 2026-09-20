@@ -685,7 +685,7 @@ def replay(
         contract_path=DEFAULT_CONTRACT):
     root = _root(root)
     contract, contract_raw = _contract(contract_path)
-    document = SOURCE.load_source_universe(
+    document, _comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     components, snapshot_sha = _snapshot(root, contract)

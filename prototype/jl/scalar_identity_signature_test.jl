@@ -240,6 +240,36 @@ batched[1]["semantic_subject"] == original[1]["semantic_subject"] ||
 batched[2:end] == original[2:end] || error("occurrence mutation leaked across batch")
 println("scalar_identity_signature_test: complete group context reuse and document isolation PASS")
 
+# Same support does not mean the same invariant: every new coordinate value
+# is evaluated, including zero strata and changes to only F or only R. The
+# sole reused value is the exact saturated kernel of the fixed character map.
+let
+    labels, unit, Nd, _, _ = first(batch_inputs)
+    rows = fusion_rows(labels, Nd)
+    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    @assert isempty(context.f_bases) && isempty(context.joint_bases)
+    for (f, r) in Iterators.product((0, 1, -1, 2), (0, 1, -1, 2))
+        _, _, _, F, R = z2_presentation(SpecIO.Exact.QQb(f), SpecIO.Exact.QQb(r))
+        f_orbit = ScalarIdentity._f_orbit_signature(F, context)
+        joint_orbit = ScalarIdentity._joint_orbit_signature(F, R, context)
+        @assert f_orbit.serialized == ScalarIdentity._f_orbit_signature_reference(F, context)
+        @assert joint_orbit.serialized == ScalarIdentity._joint_orbit_signature_reference(F, R, context)
+    end
+    @assert length(context.f_bases) == 2
+    @assert length(context.joint_bases) == 4
+    before_f, before_joint = copy(context.f_bases), copy(context.joint_bases)
+    for (_, _, _, F, R) in batch_inputs
+        ScalarIdentity._f_orbit_signature(F, context)
+        ScalarIdentity._joint_orbit_signature(F, R, context)
+    end
+    @assert all(context.f_bases[key] === value for (key, value) in before_f)
+    @assert all(context.joint_bases[key] === value for (key, value) in before_joint)
+    fresh = ScalarIdentity._orbit_context(labels, unit, rows)
+    @assert isempty(fresh.f_bases) && isempty(fresh.joint_bases)
+    @assert fresh.f_bases !== context.f_bases && fresh.joint_bases !== context.joint_bases
+end
+println("scalar_identity_signature_test: full support/value grid and operation-local kernel reuse PASS")
+
 println(
     "scalar_identity_signature_test: PASS inline=6 " *
     "specs=$(length(spec_paths)) reference_identical=true")

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as BATCH
 from autotqft.verification import closed_object as OBJECT
@@ -26,7 +26,7 @@ def rejects(action, label):
 
 
 def _reference(artifact_id, schema, raw):
-    return CONTRACT.artifact_reference(artifact_id, schema, raw)
+    return REFERENCE.build(artifact_id, schema, raw)
 
 
 def _rank_one(cat):
@@ -99,7 +99,7 @@ def _instrumented(action):
         "kernel_launch": 0,
     }
     originals = {
-        "implementation": BATCH._implementation_snapshot,
+        "implementation": BATCH.snapshot_implementation,
         "write": BATCH._write_snapshot,
         "observe": BATCH.RUNTIME.observe,
         "launch": BATCH._launch_kernel_process,
@@ -121,14 +121,14 @@ def _instrumented(action):
         counts["kernel_launch"] += 1
         return originals["launch"](arguments, environment=environment)
 
-    BATCH._implementation_snapshot = implementation
+    BATCH.snapshot_implementation = implementation
     BATCH._write_snapshot = write
     BATCH.RUNTIME.observe = observe
     BATCH._launch_kernel_process = launch
     try:
         result = action()
     finally:
-        BATCH._implementation_snapshot = originals["implementation"]
+        BATCH.snapshot_implementation = originals["implementation"]
         BATCH._write_snapshot = originals["write"]
         BATCH.RUNTIME.observe = originals["observe"]
         BATCH._launch_kernel_process = originals["launch"]
@@ -201,7 +201,7 @@ def _assert_subject_receipts(executions, references, route):
     for execution, reference, expected_route in zip(
             executions, references, routes):
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["subject"] == reference
         assert body["verification_scope"] == "one_closed_presentation"
@@ -280,6 +280,8 @@ def check_python():
     """Complete selected F/R consumers, no native or fabricated batch evidence."""
     from unittest.mock import Mock, patch
     from autotqft.completion import representations as REP
+    from autotqft.completion import scalar as COMPLETION
+    from autotqft.evidence.scalar_batch_test import category_output
     scalar = OBJECT.SCALAR
     braided = REP.dihedral(3)
     fusion = dict(braided, R={})
@@ -319,6 +321,39 @@ def check_python():
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             assert body["fresh_process"] is False
             assert _kernel(row, CHILD.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+        # Equal N/F values do not authorize replacing the request's exact
+        # parent occurrence or positive receipt. Both R quantifiers use the
+        # same guard, before any child predicate/runtime observation.
+        for full_domain in (False, True):
+            prepared = COMPLETION.prepare_scalar_braiding(
+                executions[0], full_domain=full_domain, source_mode="synthetic_regression")
+            proposal = COMPLETION.complete_scalar_return(prepared, category_output(
+                "braiding", [{"origin_id": "exact-parent/r", "spec": braided}]))
+            proposal_id, = proposal.proposal_ids
+            before = {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+            with patch.object(BATCH, "validate_fusion_parent", wraps=BATCH.validate_fusion_parent) as checked, \
+                    patch.object(scalar, "check", side_effect=AssertionError("request-bound R repeated C4")):
+                routed = BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[0], environment={})
+                assert checked.call_count == 1
+            assert _scientific_signature(routed, CHILD.CHILD_KERNEL_SCHEMA) == (
+                _scientific_signature(verified[0], CHILD.CHILD_KERNEL_SCHEMA))
+            assert routed.receipt["body"]["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
+            with patch.object(BATCH, "_python_child_kernel", side_effect=AssertionError("wrong parent ran child algebra")), \
+                    patch.object(BATCH.RUNTIME, "observe", side_effect=AssertionError("wrong parent observed runtime")):
+                _rejects(lambda: BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[1], environment={}),
+                    BATCH.BraidedChildRejected, "same N/F under another requested parent occurrence")
+                parent_inputs = prepared["request"]["body"]["input_artifacts"]
+                other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["body"]["input_artifacts"]
+                for changed_inputs in ([], list(reversed(parent_inputs)),
+                        [other[0], parent_inputs[1]], [parent_inputs[0], other[1]]):
+                    _rejects(lambda: BATCH.execute_braided_child_presentation(
+                        executions[0], *proposal.proposal(proposal_id),
+                        request_inputs=changed_inputs, environment={}),
+                        BATCH.BraidedChildRejected, "changed exact request parent fields")
+            assert before == {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+        print("EXACT_REQUEST_PARENT_PASS full Rep(D3) child; both R quantifiers; occurrence and receipt swaps refused")
         with patch.object(BATCH.sys, "stderr", Mock(write=Mock(side_effect=OSError("observer")))):
             observed = BATCH.execute_braided_child_batch(executions[0], [positive], environment={})
         assert observed[0].receipt == verified[0].receipt
@@ -326,7 +361,7 @@ def check_python():
         assert all(observed[0].artifact_bytes(key) == verified[0].artifact_bytes(key)
                    for key in verified[0].artifact_ids)
         # A route name does not replace complete N/F versus N/F/R typing.
-        import solver_verifier_causal_category_attempt as ATTEMPT
+        from autotqft.search import scalar_attempt as ATTEMPT
         nfr_primary = OBJECT.execute_closed_presentation(*positive,
             "braided_fusion_category", environment={}, scalar_only=True)
         wrongly_typed = dict(role="fusion", proposal_ids=[positive[0]["artifact_id"]],
@@ -346,6 +381,11 @@ def check_python():
             patch.object(BATCH, "_python_batch", side_effect=AssertionError("part of mixed batch ran")):
         rejects(lambda: BATCH.execute_primary_batch(mixed), "native fallback unavailable")
         assert len(native.call_args.args[1]) == 2
+        with patch.object(scalar, "selected_presentation", return_value=None):
+            rejects(lambda: CHILD.execute_braided_child_presentation(executions[0], *positive),
+                    "single-child native fallback unavailable")
+        assert native.call_args.args[:3] == ("braided_child", (positive,), "fusion_category")
+        assert native.call_args.kwargs["parent"]["raw"] == parents[0][1]
     failure = Mock(receipt={"body": {"outcome": "IMPLEMENTATION_FAILURE"}})
     verify = Mock(return_value=failure)
     rejects(lambda: BATCH._python_batch(parents, "F", verify), "partial result tuple")
@@ -637,7 +677,7 @@ def check_one_shot():
         "complete-exact-nfr-presentation@v1", noncanonical)
     launches = {"snapshot": 0, "runtime": 0, "kernel": 0}
     originals = (
-        BATCH._implementation_snapshot,
+        BATCH.snapshot_implementation,
         BATCH.RUNTIME.observe,
         BATCH._launch_kernel_process,
     )
@@ -654,7 +694,7 @@ def check_one_shot():
         launches["kernel"] += 1
         return originals[2](*arguments, **keywords)
 
-    BATCH._implementation_snapshot = counted_snapshot
+    BATCH.snapshot_implementation = counted_snapshot
     BATCH.RUNTIME.observe = counted_runtime
     BATCH._launch_kernel_process = counted_kernel
     try:
@@ -663,7 +703,7 @@ def check_one_shot():
                 parent, [(noncanonical_reference, noncanonical)]),
             "noncanonical child JSON")
     finally:
-        (BATCH._implementation_snapshot, BATCH.RUNTIME.observe,
+        (BATCH.snapshot_implementation, BATCH.RUNTIME.observe,
          BATCH._launch_kernel_process) = originals
     assert launches == {"snapshot": 0, "runtime": 0, "kernel": 0}
     rejects(
@@ -746,7 +786,7 @@ def _rejects(action, expected, label):
 
 
 def _assert_campaign_receipt(execution, expected_subject, expected_mode):
-    CONTRACT.validate_verification_receipt(execution.receipt)
+    RECEIPT.validate_scoped(execution.receipt)
     body = execution.receipt["body"]
     assert "telemetry" not in CI.canonical_json(execution.receipt)
     assert body["subject"] == expected_subject
@@ -794,7 +834,7 @@ def _instrumented_session():
         "worker_launch": 0,
     }
     originals = {
-        "implementation": BATCH._implementation_snapshot,
+        "implementation": BATCH.snapshot_implementation,
         "write": BATCH._write_snapshot,
         "observe": BATCH.RUNTIME.observe,
         "launch": BATCH._launch_worker,
@@ -814,16 +854,19 @@ def _instrumented_session():
 
     def launch(arguments, *, environment):
         counts["worker_launch"] += 1
+        assert arguments[-4] == "campaign"
+        assert arguments == BATCH.PROCESS.configured_julia_command(
+            environment, *arguments[-5:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
-    BATCH._implementation_snapshot = implementation
+    BATCH.snapshot_implementation = implementation
     BATCH._write_snapshot = write
     BATCH.RUNTIME.observe = observe
     BATCH._launch_worker = launch
     try:
         session = BATCH.LocalVerificationCampaignSession()
     finally:
-        BATCH._implementation_snapshot = originals["implementation"]
+        BATCH.snapshot_implementation = originals["implementation"]
         BATCH._write_snapshot = originals["write"]
         BATCH.RUNTIME.observe = originals["observe"]
         BATCH._launch_worker = originals["launch"]

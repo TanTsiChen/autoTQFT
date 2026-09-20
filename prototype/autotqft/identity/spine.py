@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import functools
-import hashlib
+from collections import Counter
 from itertools import product
-from pathlib import Path
+from math import factorial, prod
 import re
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import domains as IDR
 
 
 SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
@@ -17,66 +18,29 @@ BASED_RING_CANONICALIZATION = "unit-duality-layout-lexmin@v1"
 IDENTITY_DOMAIN_REGISTRY_SHA256 = (
     "59630fd7729056299c6cf48e0031178b"
     "5c5a1212344720b841e708db63d67439")
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_REGISTRY_PATH = _PROTOTYPE / "identity_domain_registry_proposal.json"
+# The fixed current table includes these original domains unchanged. Retain
+# the original binding above for persisted native scalar artifact contracts.
+_IDENTITIES = IDR.open_default_current_identity_registry()
 _SPINE_RULESETS = {
     "NOCAT": "autotqft-rules@0.2",
     "F": "equivalence@v1",
     "R": "equivalence@v1-joint-fr-gauge@2",
 }
-_BASED_RING_PROFILE = (
-    "based_ring", BASED_RING_KEY_SCHEMA, BASED_RING_CANONICALIZATION)
+_BASED_RING_PROFILE = {
+    "object_kind": "based_ring",
+    "identity_profile": BASED_RING_KEY_SCHEMA,
+    "equivalence_ruleset": BASED_RING_CANONICALIZATION,
+}
 _SPINE_PROFILES = {
-    level: ("categorical_spine", SPINE_KEY_SCHEMA, ruleset)
+    level: {
+        "object_kind": "categorical_spine",
+        "identity_profile": SPINE_KEY_SCHEMA,
+        "equivalence_ruleset": ruleset,
+    }
     for level, ruleset in _SPINE_RULESETS.items()
 }
 _SPINE_ID = re.compile(r"^SP2-sha256-[0-9a-f]{64}$")
 _BASED_RING_ID = re.compile(r"^BR2-sha256-[0-9a-f]{64}$")
-
-
-@functools.lru_cache(maxsize=1)
-def _registry():
-    raw = _REGISTRY_PATH.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != IDENTITY_DOMAIN_REGISTRY_SHA256:
-        raise ValueError("identity-domain registry differs from its bound bytes")
-    document = CI.loads_exact_json(raw.decode("utf-8"))
-    if (
-            raw != CI.canonical_bytes(document) + b"\n" or
-            document.get("schema") != "identity-domain-registry@v1" or
-            document.get("activation") != "proposal-only" or
-            not isinstance(document.get("entries"), list)):
-        raise ValueError("identity-domain registry contract changed")
-    return document
-
-
-def _entry(profile):
-    object_kind, identity_profile, ruleset = profile
-    matches = [
-        row for row in _registry()["entries"]
-        if (
-            row.get("object_kind") == object_kind and
-            row.get("identity_profile") == identity_profile and
-            row.get("equivalence_ruleset") == ruleset and
-            row.get("canonicalizer") == CI.CANONICALIZER and
-            row.get("digest_algorithm") == CI.DIGEST_ALGORITHM and
-            row.get("value_language") == "autotqft-exact-json-values@v1")
-    ]
-    if len(matches) != 1:
-        raise ValueError("identity profile does not resolve exactly once")
-    return matches[0]
-
-
-def _mint(profile, payload):
-    entry = _entry(profile)
-    return CI.mint_identity(entry["domain"], entry["namespace"], payload)
-
-
-def _validate_registered(identity, profile):
-    entry = _entry(profile)
-    CI.validate_identity(
-        identity, expected_domain=entry["domain"],
-        expected_namespace=entry["namespace"])
-    return identity
 
 
 def _canonical_signature(signature, field):
@@ -176,29 +140,58 @@ def abelian_automorphisms(orders):
             yield permutation
 
 
-def _based_ring_automorphisms(domain):
-    """Every bijection of labels fixing the unit and preserving N, as image lists.
+_ISOMORPHISM_PROGRESS_CHUNK = 1 << 14
 
-    Backtracking with forward propagation: the next source is one whose
-    image is pinned by an assigned product when such a source exists, so a
-    pointed ring costs about one node per automorphism.
+
+def based_ring_isomorphisms(source, target, source_unit, target_unit, *, progress=None):
+    """All unit-preserving exact tensor bijections, as index-image tuples.
+
+    This integer kernel consumes dense N cubes checked by the caller; it is
+    not a based-ring axiom validator or a category-equivalence decision.
+    Every colour is a relabelling invariant. An assigned product selects the
+    next source when possible (particularly useful for pointed rings).
+    Each extension checks precisely the newly determined tensor cells, in
+    all three positions, including repeated indices. Inductively every cell
+    has been checked at a leaf; no commutativity or multiplicity bound is used.
+    Output follows source/product index order and the product-guided search.
+    Observation is best-effort and has no mathematical control role.
     """
-    rank, unit, table = domain["rank"], domain["unit"], domain["table"]
-    labels = [index for index in range(rank) if index != unit]
-    signature = {}
-    for x in range(rank):
-        signature[x] = (
+    rank = len(source)
+    if rank != len(target):
+        return []
+    labels = [index for index in range(rank) if index != source_unit]
+
+    def colours(table, unit):
+        return [(
             x == unit,
             tuple(sorted(table[x][b][c] for b in range(rank) for c in range(rank))),
             tuple(sorted(table[b][x][c] for b in range(rank) for c in range(rank))),
             tuple(sorted(table[b][c][x] for b in range(rank) for c in range(rank))),
-        )
+        ) for x in range(rank)]
+
+    left = colours(source, source_unit)
+    right = left if source is target and source_unit == target_unit else colours(target, target_unit)
+    blocks = Counter(left)
+    if blocks != Counter(right):
+        return []
+    candidates = [[y for y in range(rank) if left[x] == right[y]] for x in range(rank)]
     image = [None] * rank
-    image[unit] = unit
+    image[source_unit] = target_unit
     used = [False] * rank
-    used[unit] = True
-    assigned = [unit]
+    used[target_unit] = True
+    assigned = [source_unit]
     found = []
+    nodes = 0
+    denominator = prod(factorial(size) for size in blocks.values()) if progress is not None else 0
+
+    def observe(state):
+        try:
+            if progress is not None:
+                progress({"phase": "PRIMARY_CONSTRAINT_BACKTRACK", "state": state,
+                          "search_nodes_visited": nodes, "complete_candidates_checked": len(found),
+                          "colour_preserving_candidate_bijection_count": denominator})
+        except Exception:
+            pass
 
     def consistent(x, y):
         # every fusion cell that involves x together with assigned sources
@@ -206,32 +199,36 @@ def _based_ring_automorphisms(domain):
             ia = image[a]
             for b in assigned:
                 ib = image[b]
-                if (table[a][b][x] != table[ia][ib][y] or
-                        table[a][x][b] != table[ia][y][ib] or
-                        table[x][a][b] != table[y][ia][ib]):
+                if (source[a][b][x] != target[ia][ib][y] or
+                        source[a][x][b] != target[ia][y][ib] or
+                        source[x][a][b] != target[y][ia][ib]):
                     return False
-            if (table[a][x][x] != table[ia][y][y] or
-                    table[x][a][x] != table[y][ia][y] or
-                    table[x][x][a] != table[y][y][ia]):
+            if (source[a][x][x] != target[ia][y][y] or
+                    source[x][a][x] != target[y][ia][y] or
+                    source[x][x][a] != target[y][y][ia]):
                 return False
-        return table[x][x][x] == table[y][y][y]
+        return source[x][x][x] == target[y][y][y]
 
     def next_source():
         remaining = [x for x in labels if image[x] is None]
         for a in assigned:
             for b in assigned:
                 for x in remaining:
-                    if table[a][b][x] > 0:
+                    if source[a][b][x] > 0:
                         return x
         return remaining[0]
 
     def visit():
+        nonlocal nodes
         if len(assigned) == rank:
             found.append(tuple(image))
             return
         x = next_source()
-        for y in range(rank):
-            if used[y] or signature[y] != signature[x] or not consistent(x, y):
+        for y in candidates[x]:
+            nodes += 1
+            if progress is not None and nodes % _ISOMORPHISM_PROGRESS_CHUNK == 0:
+                observe("OBSERVED")
+            if used[y] or not consistent(x, y):
                 continue
             image[x] = y
             used[y] = True
@@ -241,7 +238,10 @@ def _based_ring_automorphisms(domain):
             used[y] = False
             image[x] = None
 
-    visit()
+    observe("STARTED")
+    if source[source_unit][source_unit][source_unit] == target[target_unit][target_unit][target_unit]:
+        visit()
+    observe("RETURNED")
     return found
 
 
@@ -432,7 +432,8 @@ def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
     count of the search must agree or the layout is refused.
     """
     domain = _based_ring_layout_domain(labels, unit, fusion_tensor)
-    automorphisms = _based_ring_automorphisms(domain)
+    automorphisms = based_ring_isomorphisms(
+        domain["table"], domain["table"], domain["unit"], domain["unit"])
     search = _LayoutSearch(domain, automorphisms)
     search.search(frozenset(search.positions), dict(search.initial_domain), automorphisms, 1)
     if search.best_vector is None or search.best_inverse is None:
@@ -518,13 +519,13 @@ def canonical_based_ring(labels, unit, fusion_tensor):
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):
-    return _mint(
+    return _IDENTITIES.mint_identity(
         _BASED_RING_PROFILE,
         canonical_based_ring(labels, unit, fusion_tensor))
 
 
 def validate_based_ring_identity(identity):
-    _validate_registered(identity, _BASED_RING_PROFILE)
+    _IDENTITIES.validate_identity(_BASED_RING_PROFILE, identity)
     if not _BASED_RING_ID.fullmatch(identity["id"]):
         raise ValueError("based-ring identity does not use a full BR address")
     payload = identity["payload"]
@@ -567,7 +568,7 @@ def mint_spine_identity(
             "canonical_joint_fr_orbit_signature")
     elif canonical_joint_fr_orbit_signature is not None:
         raise ValueError("F identity cannot carry a joint F/R signature")
-    return _mint(_SPINE_PROFILES[level], payload)
+    return _IDENTITIES.mint_identity(_SPINE_PROFILES[level], payload)
 
 
 def validate_spine_identity(identity, expected_level=None):
@@ -580,7 +581,7 @@ def validate_spine_identity(identity, expected_level=None):
     level = payload["level"]
     if expected_level is not None and level != expected_level:
         raise ValueError("spine identity level mismatch")
-    _validate_registered(identity, _SPINE_PROFILES[level])
+    _IDENTITIES.validate_identity(_SPINE_PROFILES[level], identity)
     if not _SPINE_ID.fullmatch(identity["id"]):
         raise ValueError("spine identity does not use a full SP address")
     required = {
@@ -606,7 +607,7 @@ def validate_spine_identity(identity, expected_level=None):
 def expected_f_parent_identity(r_identity):
     validate_spine_identity(r_identity, expected_level="R")
     payload = r_identity["payload"]
-    return _mint(_SPINE_PROFILES["F"], {
+    return _IDENTITIES.mint_identity(_SPINE_PROFILES["F"], {
         "schema": SPINE_KEY_SCHEMA,
         "level": "F",
         "based_ring_identity": payload["based_ring_identity"],

@@ -727,7 +727,7 @@ def validate_kernel_batch(
         normalized_results.append({
             "item_id": row["item_id"],
             "subject_sha256": row["subject_sha256"],
-            "evaluation": REFERENCE.copy_exact(evaluation),
+            "evaluation": CI.copy_exact(evaluation),
             "kernel": kernel,
         })
     if (
@@ -745,7 +745,7 @@ def validate_kernel_batch(
                 or any(row["evaluation"].values()) for row in normalized_results) or
             any(diagnostics[field] != 0 for field in SCIENTIFIC_COUNTER_FIELDS)):
         raise BatchProtocolRejected("unauthenticated batch retained a scientific result")
-    normalized = REFERENCE.copy_exact(document)
+    normalized = CI.copy_exact(document)
     normalized["results"] = normalized_results
     return normalized
 

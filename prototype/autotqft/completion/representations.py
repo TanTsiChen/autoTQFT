@@ -88,10 +88,28 @@ def _column(matrix):
 
 
 def _basis_change(right, left):
-    pivots = right.transpose().rref()[1]
-    assert len(pivots) == right.shape[1]
+    # A row supported in one column is an exact pivot witness. If every
+    # column has one, the selected square system is diagonal and needs no
+    # elimination. Keep ordinary exact RREF for overlapping supports, and
+    # check the complete original equation on BOTH routes below.
+    right, left = right.to_sparse(), left.to_sparse()
+    pivots = {}
+    for i, row in right.rep.items():
+        if len(row) == 1:
+            j, value = next(iter(row.items()))
+            if value:
+                pivots.setdefault(j, (i,value))
     columns = list(range(right.shape[1]))
-    change = right.extract(list(pivots), columns).inv()*left.extract(list(pivots), list(range(left.shape[1])))
+    if len(pivots) == len(columns):
+        rows = left.rep
+        change = DM.from_dok({(j,k): v/pivots[j][1] for j in columns
+                              for k,v in rows.get(pivots[j][0], {}).items()},
+                             (len(columns),left.shape[1]),right.domain)
+    else:
+        independent = right.transpose().rref()[1]
+        assert len(independent) == len(columns)
+        change = right.extract(list(independent), columns).inv()*left.extract(
+            list(independent), list(range(left.shape[1])))
     assert right*change == left
     return change
 
@@ -242,7 +260,7 @@ def dihedral(rotation_order, *, stage_observer=None, with_construction_data=Fals
 
 
 def _compose(left, right):
-    return tuple(left[right[i]] for i in range(3))
+    return tuple(left[i] for i in right)
 
 
 def _inverse(element):
@@ -377,14 +395,14 @@ def _representation_construction_data(kind, source, rotation_order=None):
                                   for row in reflections[label].tolist()],
         } for label in labels]
         construction = "ordinary_group_representations"
-    elif kind == "s3-drinfeld-double" and rotation_order is None:
+    elif kind in ("s3-drinfeld-double", "s4-representation") and rotation_order is None:
         elements, field, source, dimensions = source
         positions = {element: i for i, element in enumerate(elements)}
         group = {
             "kind": "permutation_group", "order": len(elements),
             "elements": [list(element) for element in elements],
-            "composition": "left[right[i]]; permutations of {0,1,2}",
-            "identity_index": positions[(0,1,2)],
+            "composition": "left[right[i]]; permutations of {" + ",".join(map(str,range(len(elements[0])))) + "}",
+            "identity_index": positions[tuple(range(len(elements[0])))],
             "multiplication_table": [[positions[_compose(x,y)] for y in elements] for x in elements],
         }
         encoded = {}
@@ -396,12 +414,14 @@ def _representation_construction_data(kind, source, rotation_order=None):
                             encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
         modules = [{
             "label": label, "vector_space_dimension": dimensions[label],
-            "basis_grading_indices": [positions[g] for g in module["grades"]],
+            **({"basis_grading_indices": [positions[g] for g in module["grades"]]}
+               if kind == "s3-drinfeld-double" else {}),
             "group_action_matrices": [
                 [[deepcopy(encoded[value]) for value in row] for row in module["actions"][g].to_list()]
                 for g in elements],
         } for label, module in source.items()]
-        construction = "untwisted_quantum_double_graded_modules"
+        construction = ("untwisted_quantum_double_graded_modules" if kind == "s3-drinfeld-double"
+                        else "ordinary_group_representations")
     else:
         raise ValueError("unsupported recorded representation construction")
     return {
@@ -771,7 +791,7 @@ def alternating_four(*, twisted=False, bicharacter=None, stage_observer=None):
                      ring,cat,observe,projections=True,associator=associator if twisted else None)
 
 
-def symmetric_four(*, construction="representation", stage_observer=None):
+def symmetric_four(*, construction="representation", stage_observer=None, with_construction_data=False):
     """Complete S4-ring representation or three-fermion equivariantization.
 
     The second construction changes tensor products and F, not merely R on
@@ -881,10 +901,24 @@ def symmetric_four(*, construction="representation", stage_observer=None):
         for i,j in product(range(da),range(db)):
             rows[j*da+i][i*db+j] = field((-1)**bilinear(weights[a][i],weights[b][j])) if coherent else field.one
         return _dm(rows,field)
-    return _complete(labels,dimensions,maps,fusion,field,braid,
+    spec = _complete(labels,dimensions,maps,fusion,field,braid,
                      "V4-S3-coherent-action" if coherent else "Rep-S4",
                      "first-pivot-projection" if coherent else "rational-Reynolds-projection-basis",
                      observe,projections=True)
+    if not with_construction_data:
+        return spec
+    # Only ordinary Rep(S4) has this tensor-product interpretation. Reusing
+    # its fusion ring for the coherent construction would mislabel the action.
+    data = None if coherent else _representation_construction_data(
+        "s4-representation", (group, field, {
+            a: {"actions": dict(zip(group, images[a]))} for a in labels}, dimensions))
+    # These maps are projections. Do not relabel them as the previously
+    # qualified injection/metric convention or invent a fusion_basis field.
+    if data is not None:
+        data["scope"] = (
+            "Recorded ordinary S4 modules in the constructor's rational projection gauge; "
+            "no injection/fusion metric, categorical action, physical symmetry or TQFT qualification.")
+    return spec, data
 
 
 def _generator_modules(kind, parameter):

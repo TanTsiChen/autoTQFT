@@ -30,7 +30,8 @@ labels, unit, Nd, Ftab, Rtab = Solve.Verify.load_spec(parent_path)
 isempty(Rtab) || error("hexagon-count parent already contains R coordinates")
 witness_path = joinpath(output_directory, "hexagon-count-witness.json")
 coverage = Solve.hexagon_completeness(
-    labels, unit, Nd, Ftab, extracted; witness = witness_path)
+    labels, unit, Nd, Ftab, extracted; witness = witness_path,
+    progress = Solve._c4_exact_gb_progress_sink("hexagon_count"))
 
 # A trivial one-point family needs no witness file.  Every other positive
 # candidate must retain one exact witness or remain structurally unusable to

@@ -37,6 +37,7 @@ from autotqft.verification import based_ring as VBR
 from autotqft.verification import scalar as FC
 import verify_modular as MOD
 from autotqft.backends import exact_algebraic as NF
+from autotqft.identity import spine as SPINE
 
 PROFILE = "FusionRingIdentity@v0-draft"
 
@@ -101,42 +102,15 @@ def _isos(A, B):
     colB = {b: _color(lb, ub, Nb, db, b) for b in lb}
     if sorted(colA.values()) != sorted(colB.values()):
         return []
-    cand = {a: [b for b in lb if colB[b] == colA[a]] for a in la}
-    if any(not cand[a] for a in la):
-        return []
-    order = sorted(la, key=lambda a: len(cand[a]))       # most-constrained first
-
-    out, sigma, used = [], {}, set()
-
-    def consistent(a, ap):
-        """Every fully-assigned triple that involves a must match under sigma."""
-        m = dict(sigma)
-        m[a] = ap
-        dom = set(m)
-        for x in dom:
-            for y in dom:
-                for z in dom:
-                    if a in (x, y, z):
-                        if Na.get((x, y, z), 0) != Nb.get((m[x], m[y], m[z]), 0):
-                            return False
-        return True
-
-    def bt(i):
-        if i == len(order):
-            out.append(dict(sigma))
-            return
-        a = order[i]
-        for ap in cand[a]:
-            if ap in used or not consistent(a, ap):
-                continue
-            sigma[a] = ap
-            used.add(ap)
-            bt(i + 1)
-            used.discard(ap)
-            del sigma[a]
-
-    bt(0)
-    return out
+    # Preserve the legacy DFS ordering (including first witnesses), not just
+    # the set of maps. Its colour order is a codec obligation, not a second
+    # search. The current identity owner checks every tensor cell exactly.
+    order = sorted(range(len(la)), key=lambda i: sum(colB[b] == colA[la[i]] for b in lb))
+    left = [[[Na.get((a,b,c),0) for c in la] for b in la] for a in la]
+    right = [[[Nb.get((a,b,c),0) for c in lb] for b in lb] for a in lb]
+    images = SPINE.based_ring_isomorphisms(left, right, la.index(ua), lb.index(ub))
+    images.sort(key=lambda row: tuple(row[i] for i in order))
+    return [{la[i]: lb[row[i]] for i in order} for row in images]
 
 
 def isomorphisms(specA, specB):
@@ -283,19 +257,14 @@ def modular_equivalent(specA, specB):
 
 
 # ---------------------------------------------------------------------------
-# R3c: explicit gauge-equivalence witness -- upgrades MODULAR_EQUIVALENT (R3b)
-# to a rigorous SAME by exhibiting the vertex gauge that carries (F, R) to
-# (F', R') under a relabeling. Trust rests on an EXACT re-check of the
-# transformation (propose the gauge, verify it), not on the gauge solver.
+# Explicit supplied-gauge transformation and independent exact witness check.
+# Complete orbit decisions use autotqft.identity.complete_scalar, not a local
+# heuristic gauge proposer or a profile-guessing orchestration ladder.
 #
 # Gauge law (multiplicity-free), on the non-unit fusion vertices u^{ab}_c:
 #   [F~^{abc}_d]_{ef} = (u^{ab}_e u^{ec}_d) / (u^{bc}_f u^{af}_d) [F^{abc}_d]_{ef}
 #   R~^{ab}_c        = (u^{ab}_c / u^{ba}_c) R^{ab}_c
 # ---------------------------------------------------------------------------
-
-EQUIVALENT = "EQUIVALENT"
-NOT_BRAIDED = "NOT_BRAIDED"
-
 
 def _braided_data(spec):
     """(labels, unit, Nc, F, R) with sympy values, for a braided-valid spec."""
@@ -373,314 +342,6 @@ def _verify_gauge(specA, specB, sigma, u):
         if NF.zero_status(_R_gauge(ug, a, b, c) * RA(a, b, c) - rhs) != "zero":
             return False
     return True
-
-
-def _gauge_equations(specA, specB, sigma):
-    """The gauge constraints under sigma as (expo, const): prod vertex^expo = const.
-
-    Every gauge-law exponent is +/-1 (F: u^{ab}_e u^{ec}_d / u^{bc}_f u^{af}_d;
-    R: u^{ab}_c / u^{ba}_c), with unit-leg vertices dropped (u = 1). Returns None
-    if the F/R support does not correspond under sigma (then no gauge can exist)."""
-    _la, ua, _NcA, FA, RA = _braided_data(specA)
-    _lb, _ub, _NB, FB, RB = _braided_data(specB)
-
-    def add_vertex(expo, a, b, c, s):
-        if a != ua and b != ua:                          # unit-leg gauge is fixed to 1
-            expo[(a, b, c)] = expo.get((a, b, c), 0) + s
-
-    eqs = []
-    for key in specA["f_symbols"]:
-        a, b, c, d, e, f = key.split("|")
-        fa = FA(a, b, c, d, e, f)
-        fb = FB(sigma[a], sigma[b], sigma[c], sigma[d], sigma[e], sigma[f])
-        faz, fbz = NF.zero_status(fa), NF.zero_status(fb)
-        if "unknown" in (faz, fbz):
-            return None
-        if (faz == "zero") != (fbz == "zero"):
-            return None
-        if faz == "zero":
-            continue
-        expo = {}
-        add_vertex(expo, a, b, e, 1)
-        add_vertex(expo, e, c, d, 1)
-        add_vertex(expo, b, c, f, -1)
-        add_vertex(expo, a, f, d, -1)
-        eqs.append(({v: n for v, n in expo.items() if n != 0}, sympy.simplify(fb / fa)))
-    for key in specA["r_symbols"]:
-        a, b, c = key.split("|")
-        ra, rb = RA(a, b, c), RB(sigma[a], sigma[b], sigma[c])
-        raz, rbz = NF.zero_status(ra), NF.zero_status(rb)
-        if "unknown" in (raz, rbz):
-            return None
-        if (raz == "zero") != (rbz == "zero"):
-            return None
-        if raz == "zero":
-            continue
-        expo = {}
-        add_vertex(expo, a, b, c, 1)
-        add_vertex(expo, b, a, c, -1)
-        eqs.append(({v: n for v, n in expo.items() if n != 0}, sympy.simplify(rb / ra)))
-    return eqs
-
-
-def _nth_roots(rest, e0):
-    """Every solution x of x**e0 = rest (e0 may be negative): the principal root times
-    the |e0| roots of unity. Only candidates -- the exact _verify_gauge re-check picks
-    the right branch, so all are enumerated and none trusted."""
-    n = abs(e0)
-    principal = sympy.simplify(rest ** sympy.Rational(1, e0))
-    if n == 1:
-        return [principal]
-    return [sympy.simplify(principal * sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(j, n)))
-            for j in range(n)]
-
-
-def _eliminate(eqs, solved):
-    """Complete the vertex-gauge assignment by multiplicative elimination. A single-
-    unknown equation with exponent |e|=1 is a unique division; with |e|>1 (coincident
-    F-law vertices, e.g. e=+/-2 giving a genuine two-valued root) it BRANCHES over all
-    e-th roots and recurses -- so no valid gauge on a non-principal branch is missed.
-    Returns a full {vertex: value} dict, or None if no branch closes."""
-    solved = dict(solved)
-    while True:
-        progressed, branch = False, None
-        for expo, k in eqs:
-            unsolved = [v for v in expo if v not in solved]
-            if not unsolved:                             # fully assigned: consistency check
-                lhs = sympy.Integer(1)
-                for v, n in expo.items():
-                    lhs *= solved[v] ** n
-                if NF.zero_status(lhs - k) != "zero":
-                    return None
-            elif len(unsolved) == 1:
-                v0, e0 = unsolved[0], expo[unsolved[0]]
-                rest = k
-                for v, n in expo.items():
-                    if v != v0:
-                        rest = rest / solved[v] ** n
-                if abs(e0) == 1:
-                    solved[v0] = sympy.simplify(rest ** e0)   # unique
-                    progressed = True
-                elif branch is None:
-                    branch = (v0, rest, e0)               # defer the multi-root step
-        if progressed:
-            continue                                     # applied forced divisions; re-scan
-        if branch is not None:                           # only multi-root steps remain: branch
-            v0, rest, e0 = branch
-            for r in _nth_roots(rest, e0):
-                out = _eliminate(eqs, {**solved, v0: r})
-                if out is not None:
-                    return out
-            return None
-        remaining = [v for eq in eqs for v in eq[0] if v not in solved]
-        if not remaining:
-            return solved
-        solved[remaining[0]] = sympy.Integer(1)          # gauge freedom: fix one vertex to 1
-
-
-def _solve_gauge(specA, specB, sigma):
-    """Propose a gauge u by multiplicative elimination (branching over root branches
-    when a variable is pinned by an exponent |e|>1), then verify it exactly. The
-    verified u dict (as strings), or None.
-
-    Trust rests on the exact re-check (_verify_gauge); the elimination is only a
-    proposal, so any free-gauge choice, branch, or numeric slip is caught, never
-    trusted."""
-    eqs = _gauge_equations(specA, specB, sigma)
-    if eqs is None:
-        return None
-    solved = _eliminate(eqs, {})
-    if solved is None:
-        return None
-    u = {v: solved.get(v, sympy.Integer(1)) for eq in eqs for v in eq[0]}
-    if any(NF.zero_status(val) != "nonzero" for val in u.values()):
-        return None
-    if _verify_gauge(specA, specB, sigma, u):
-        return {"%s|%s|%s" % k: str(v) for k, v in u.items()}
-    return None
-
-
-def gauge_equivalent(specA, specB):
-    """Rigorous braided-category equivalence via an explicit gauge witness (R3c).
-
-    Exhibits a fusion-ring relabeling sigma and a vertex gauge u, and verifies
-    EXACTLY that gauge-transforming (F, R) of A and relabeling by sigma reproduces
-    (F', R') of B on every symbol -- a rigorous SAME, upgrading R3b's necessary-only
-    MODULAR_EQUIVALENT. Trust rests on the exact re-check, not the gauge solver.
-
-      EQUIVALENT     -- an explicit (sigma, u) verified.
-      INDETERMINATE  -- no gauge found under any relabeling. If the modular data
-                        match (R3b), this may be a genuine same-modular-data-
-                        inequivalent pair (Mignard-Schauenburg) or a solver limit;
-                        equivalence is not claimed either way.
-      DISTINCT       -- fusion rings not isomorphic (cannot be equivalent).
-      NOT_BRAIDED    -- an input is not a valid braided fusion category.
-    """
-    for tag, spec in (("A", specA), ("B", specB)):
-        b = FC.check_braided(spec)
-        if b["outcome"] != FC.PROVED:
-            return {"outcome": NOT_BRAIDED, "profile": PROFILE,
-                    "detail": "spec %s is not a valid braided fusion category (%s: %s)"
-                              % (tag, b["outcome"], b["detail"])}
-    isos = isomorphisms(specA, specB)
-    if not isos:
-        return {"outcome": DISTINCT, "profile": PROFILE,
-                "certificate": "fusion rings are not isomorphic (R3a)", "detail": "cannot be equivalent"}
-    for sigma in isos:
-        u = _solve_gauge(specA, specB, sigma)
-        if u is not None:
-            return {"outcome": EQUIVALENT, "profile": PROFILE, "relabeling": sigma, "gauge": u,
-                    "detail": "explicit gauge equivalence exhibited and checked exactly on "
-                              "every F- and R-symbol (rigorous SAME)"}
-    return {"outcome": INDETERMINATE, "profile": PROFILE,
-            "detail": "no gauge equivalence found under any fusion-ring relabeling; if the "
-                      "modular data match (R3b) this may be a genuine same-data-inequivalent "
-                      "pair or a solver limitation"}
-
-
-def fusion_gauge_equivalent(specA, specB):
-    """Are two fusion categories on the SAME fusion ring (same labels) gauge-
-    equivalent? F-only, identity relabeling -- the R4 completeness enumerator uses
-    it to quotient the categorifications of a ring into distinct categories.
-    Returns True iff an explicit gauge on the F-symbols is exhibited and verified."""
-    a = FC.as_braided_spec(specA)
-    a["r_symbols"] = {}
-    b = FC.as_braided_spec(specB)
-    b["r_symbols"] = {}
-    sigma = {lab: lab for lab in a["basis_labels"]}
-    return _solve_gauge(a, b, sigma) is not None
-
-
-def fusion_category_equivalent(specA, specB):
-    """Prove fusion-category equivalence by an explicit F-gauge witness.
-
-    A failure to find a witness is not a distinctness proof: the multiplicative
-    gauge proposer is not a complete orbit-decision procedure.
-    """
-    for tag, spec in (("A", specA), ("B", specB)):
-        checked = FC.check(spec)
-        if checked["outcome"] != FC.PROVED:
-            return {
-                "outcome": INPUT_INVALID if checked["outcome"] != FC.UNRESOLVED
-                else INDETERMINATE,
-                "profile": PROFILE,
-                "detail": "spec %s is not a proved fusion category (%s: %s)"
-                          % (tag, checked["outcome"], checked["detail"]),
-            }
-    isos = isomorphisms(specA, specB)
-    if not isos:
-        return {"outcome": DISTINCT, "profile": PROFILE,
-                "certificate": "fusion rings are not isomorphic (R3a)",
-                "detail": "fusion categories with non-isomorphic Grothendieck rings "
-                          "cannot be equivalent"}
-    a = FC.as_braided_spec(specA)
-    a["r_symbols"] = {}
-    b = FC.as_braided_spec(specB)
-    b["r_symbols"] = {}
-    for sigma in isos:
-        u = _solve_gauge(a, b, sigma)
-        if u is not None:
-            return {
-                "outcome": EQUIVALENT,
-                "profile": PROFILE,
-                "level": "fusion-gauge-witness",
-                "relabeling": sigma,
-                "gauge": u,
-                "detail": "explicit F-symbol gauge equivalence exhibited and checked "
-                          "exactly",
-            }
-    return {
-        "outcome": INDETERMINATE,
-        "profile": PROFILE,
-        "detail": "fusion rings are isomorphic, but no complete F-gauge orbit "
-                  "decision or positive gauge witness is available",
-    }
-
-
-# ---------------------------------------------------------------------------
-# The linchpin, orchestrated: the single object-identity verdict (R3).
-# ---------------------------------------------------------------------------
-
-def equivalent(specA, specB):
-    """The top-level object-identity verdict, graded and honest. Runs the ladder
-    R3a (fusion ring) -> R3b (modular data) -> R3c (explicit gauge witness) and
-    returns the strongest verdict reached:
-
-      EQUIVALENT          rigorous SAME at the explicitly supplied common profile:
-                          based-ring isomorphism, F-gauge witness, or F/R-gauge
-                          witness (recorded in `level`).
-      DISTINCT            rigorously inequivalent -- differing fusion ring or
-                          modular data.
-      MODULAR_DATA_EQUIVALENT
-                          modular data coincide but no explicit gauge was found:
-                          strong evidence, not a proof (Mignard-Schauenburg gap or
-                          a solver limitation).
-      INDETERMINATE       profiles differ, a verifier is unresolved, or no
-                          complete gauge-orbit decision is available.
-      INPUT_INVALID       an input is not a valid based ring.
-    """
-    fr = are_isomorphic(specA, specB)
-    if fr["outcome"] in (INPUT_INVALID, DISTINCT):
-        return fr
-
-    has_f = ("f_symbols" in specA, "f_symbols" in specB)
-    if not any(has_f):
-        return {"outcome": EQUIVALENT, "profile": PROFILE, "level": "fusion-ring",
-                "n_isomorphisms": fr["n_isomorphisms"], "witness": fr["witness"],
-                "detail": "equivalent as based rings; neither input supplies "
-                          "fusion-category structure"}
-    if has_f[0] != has_f[1]:
-        return {"outcome": INDETERMINATE, "profile": PROFILE,
-                "underlying_based_ring": fr,
-                "detail": "the inputs expose different profiles (one has F-symbols "
-                          "and the other does not); only their based rings are proved "
-                          "isomorphic"}
-
-    fA, fB = FC.check(specA), FC.check(specB)
-    if fA["outcome"] != FC.PROVED or fB["outcome"] != FC.PROVED:
-        unresolved = FC.UNRESOLVED in (fA["outcome"], fB["outcome"])
-        return {"outcome": INDETERMINATE if unresolved else INPUT_INVALID,
-                "profile": PROFILE,
-                "detail": "fusion-category profile is not proved for both inputs "
-                          "(A=%s, B=%s)" % (fA["outcome"], fB["outcome"])}
-
-    has_r = ("r_symbols" in specA, "r_symbols" in specB)
-    if not any(has_r):
-        return fusion_category_equivalent(specA, specB)
-    if has_r[0] != has_r[1]:
-        underlying = fusion_category_equivalent(specA, specB)
-        return {"outcome": INDETERMINATE, "profile": PROFILE,
-                "underlying_fusion_category": underlying,
-                "detail": "the inputs expose different profiles (one has R-symbols "
-                          "and the other does not); braided-object equivalence is "
-                          "not a well-typed claim"}
-
-    bA, bB = FC.check_braided(specA), FC.check_braided(specB)
-    if not (bA["outcome"] == FC.PROVED and bB["outcome"] == FC.PROVED):
-        unresolved = FC.UNRESOLVED in (bA["outcome"], bB["outcome"])
-        return {"outcome": INDETERMINATE if unresolved else INPUT_INVALID,
-                "profile": PROFILE,
-                "detail": "braided profile is not proved for both inputs "
-                          "(A=%s, B=%s)" % (bA["outcome"], bB["outcome"])}
-
-    mA, mB = MOD.check(specA), MOD.check(specB)
-    if mA["outcome"] == MOD.PROVED and mB["outcome"] == MOD.PROVED:
-        me = modular_equivalent(specA, specB)
-        if me["outcome"] == DISTINCT:
-            return me
-        ge = gauge_equivalent(specA, specB)                 # try to upgrade to a proof
-        if ge["outcome"] == EQUIVALENT:
-            return {"outcome": EQUIVALENT, "profile": PROFILE, "level": "gauge-witness",
-                    "relabeling": ge["relabeling"], "gauge": ge["gauge"],
-                    "detail": "rigorous SAME: explicit gauge equivalence on (F, R)"}
-        return me                                           # modular-data match, not upgraded
-
-    ge = gauge_equivalent(specA, specB)                     # braided, not modular
-    return ge if ge["outcome"] in (EQUIVALENT, DISTINCT) else {
-        "outcome": INDETERMINATE, "profile": PROFILE,
-        "detail": "share a fusion ring, braided but not modular, and no gauge equivalence found"}
-
-
 if __name__ == "__main__":
     import json
     import os
@@ -735,19 +396,6 @@ if __name__ == "__main__":
 
     print("all R3a identity self-tests passed")
 
-    # A based-ring isomorphism is not a fusion-category-equivalence verdict.
-    # The valid F-table is equivalent to itself by an explicit F-gauge witness,
-    # while a same-ring but invalid F-table is rejected rather than silently
-    # collapsed to the ring.
-    def loadfc(name):
-        with open(os.path.join(here, "fixtures", "fusion_category", name + ".json")) as fh:
-            return json.load(fh)
-
-    fcfib = loadfc("fibonacci")
-    assert equivalent(fcfib, fcfib)["level"] == "fusion-gauge-witness"
-    assert equivalent(fx["fibonacci"], fcfib)["outcome"] == INDETERMINATE
-    assert equivalent(fcfib, loadfc("fibonacci_bad_F"))["outcome"] == INPUT_INVALID
-
     # ---- R3b: modular-data equivalence (on pseudo-unitary MTC fixtures) ----
     def loadb(name):
         with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
@@ -790,55 +438,3 @@ if __name__ == "__main__":
     assert modular_equivalent(btoric, btoric)["n_matches"] == 2
 
     print("all R3b modular-equivalence self-tests passed")
-
-    # ---- R3c: explicit gauge-equivalence witness ----
-    print("\ngauge equivalence (R3c):")
-    # a category is (trivially) equivalent to itself
-    assert gauge_equivalent(bfib, bfib)["outcome"] == EQUIVALENT
-
-    # gauge-and-recover, F law: gauge Fibonacci's F-symbols. The non-circular guard
-    # is that the pentagon/hexagon checkers still accept it as a pseudo-unitary MTC with identical
-    # modular data (a wrong gauge law would break the pentagon or move the data);
-    # then R3c must recover an explicit gauge.
-    fib_g = apply_gauge(bfib, {("tau", "tau", "tau"): sympy.Integer(3),
-                               ("tau", "tau", "1"): sympy.Rational(1, 2)})
-    assert MOD.check(fib_g)["outcome"] == MOD.PROVED, \
-        "gauge must preserve the pseudo-unitary MTC (F law)"
-    assert modular_equivalent(bfib, fib_g)["outcome"] == MODULAR_EQUIVALENT
-    rg = gauge_equivalent(bfib, fib_g)
-    print("  fib   vs gauged-fib   ->", rg["outcome"])
-    assert rg["outcome"] == EQUIVALENT, rg
-
-    # semion vs anti-semion differ only in the twist (an a=b vertex, where R is
-    # gauge-invariant): no gauge can bridge them, so pure R3c is honestly
-    # INDETERMINATE -- the DISTINCT proof is R3b's (differing modular data).
-    assert gauge_equivalent(bsem, anti_semion)["outcome"] == INDETERMINATE
-
-    print("all R3c gauge-equivalence self-tests passed")
-
-    # ---- R3: the orchestrated linchpin verdict (R3a -> R3b -> R3c) ----
-    print("\norchestrated identity verdict (R3):")
-    # gauge-and-recover, R law (a != b vertices): gauge the toric code so the
-    # braiding transforms non-trivially (R~^{em}_f = u^{em}_f/u^{me}_f R^{em}_f). The
-    # guard (still a pseudo-unitary MTC) confirms the R law; the single equivalent() call below
-    # then recovers an explicit gauge -- one 9-variable solve, not several.
-    toric_g = apply_gauge(btoric, {("e", "m", "f"): sympy.Integer(2),
-                                   ("m", "e", "f"): sympy.Integer(3)})
-    assert MOD.check(toric_g)["outcome"] == MOD.PROVED, \
-        "gauge must preserve the pseudo-unitary MTC (R law)"
-    rt = equivalent(btoric, toric_g)
-    print("  %-16s -> %-12s (%s)" % ("toric vs gauged", rt["outcome"], rt.get("level")))
-    assert rt["outcome"] == EQUIVALENT and rt["level"] == "gauge-witness", rt
-
-    orch = [
-        ("fib   vs fib",    bfib,  bfib,        EQUIVALENT),      # gauge witness
-        ("fib   vs gauged",  bfib,  fib_g,       EQUIVALENT),      # gauge witness
-        ("semion vs anti",   bsem,  anti_semion, DISTINCT),        # via R3b
-        ("fib   vs ising",   bfib,  bising,      DISTINCT),        # via R3a (rank)
-    ]
-    for label, A, B, exp in orch:
-        r = equivalent(A, B)
-        print("  %-16s -> %-12s (%s)" % (label, r["outcome"], r.get("level", r.get("certificate", ""))))
-        assert r["outcome"] == exp, (label, r)
-
-    print("all R3 orchestrated-verdict self-tests passed")

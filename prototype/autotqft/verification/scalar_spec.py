@@ -165,8 +165,8 @@ def check_finite_abelian_fusion_labels(spec_raw, subject, data):
                 raise ValueError("N differs from the supplied group law")
             pairs.add((a, b))
         return {"predicate": "complete_N_equals_coordinate_group_law",
-                "status": "passed", "subject": REFERENCE.copy_exact(subject),
-                "data": REFERENCE.copy_exact(data), "checked_products": len(pairs),
+                "status": "passed", "subject": CI.copy_exact(subject),
+                "data": CI.copy_exact(data), "checked_products": len(pairs),
                 "scope": "All fusion labels and coefficients only; no F/R, action or physical claim."}
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise CompleteScalarSpecRejected("finite abelian fusion-label check failed: " + str(exc)) from exc

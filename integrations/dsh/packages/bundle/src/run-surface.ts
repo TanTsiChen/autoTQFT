@@ -419,7 +419,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       authority: AUTHORITY,
       run_kind: symbolic ? 'symbolic' : checking ? 'check' : comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
       driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
-      source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
+      source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: hello.checkout_kind, snapshot_root: null },
       dsh: {
         version: config.dshVersion, pinned_tag: config.pinnedTag, profile: config.profile, patch_reload: 'startup',
         bundles: bundles.map(b => b ?? { name: 'unavailable', version: '0.0.0', digest: `sha256:${'0'.repeat(64)}` }),

@@ -155,21 +155,20 @@ def _check_against_exhaustive(labels, unit, rows):
     exhaustive = exhaustive_layout(labels, unit, rows)
     assert SPINE.canonical_based_ring(labels, unit, rows) == exhaustive
 
-    # The original direct encoding remains the finite-domain oracle.  The
-    # shared-circuit encoding must reproduce its complete scientific output;
-    # a smaller CNF is not evidence of correctness by itself.
-    result = SAT.solve_lexmin_with_pysat(problem)
+    # Compare the retained shared-circuit proposer with the complete
+    # permutation oracle and released identity, including every minimizer.
+    result = SAT.solve_lexmin_compact_with_pysat(problem)
     assert list(result["candidate"]) == exhaustive[
         "canonical_cell_vector"]
     assert problem.cell_vector(result["target_to_source"]) == tuple(
         exhaustive["canonical_cell_vector"])
-    challenge = SAT.StrictlySmallerChallenge(
+    challenge = SAT.CompactStrictlySmallerChallenge(
         problem, result["candidate"])
     assert SAT.solve_challenge_with_pysat(challenge) is None
     proof = SAT.prove_challenge_with_pysat(challenge)
     assert SAT.check_drup_naive(challenge, proof)
     assert SAT.check_drup(challenge, proof)
-    mappings = SAT.enumerate_minimizers_with_pysat(
+    mappings = SAT.enumerate_minimizers_compact_with_pysat(
         problem, result["candidate"])
     assert len(mappings) == exhaustive["automorphism_order"]
     assert result["target_to_source"] in mappings
@@ -179,46 +178,17 @@ def _check_against_exhaustive(labels, unit, rows):
         result["target_to_source"],
         mappings,
     ) == exhaustive
-    completeness = SAT.MinimizerCompletenessChallenge(
+    completeness = SAT.CompactMinimizerCompletenessChallenge(
         problem, result["candidate"], mappings)
     proof = SAT.prove_minimizer_completeness_with_pysat(
         completeness)
     assert SAT.check_drup_naive(completeness, proof)
     assert SAT.check_drup(completeness, proof)
 
-    compact_result = SAT.solve_lexmin_compact_with_pysat(problem)
-    assert compact_result["candidate"] == result["candidate"]
-    assert problem.cell_vector(
-        compact_result["target_to_source"]) == result["candidate"]
-    compact_challenge = SAT.CompactStrictlySmallerChallenge(
-        problem, compact_result["candidate"])
-    assert SAT.solve_challenge_with_pysat(compact_challenge) is None
-    compact_proof = SAT.prove_challenge_with_pysat(compact_challenge)
-    assert SAT.check_drup_naive(compact_challenge, compact_proof)
-    assert SAT.check_drup(compact_challenge, compact_proof)
-    compact_mappings = SAT.enumerate_minimizers_compact_with_pysat(
-        problem, compact_result["candidate"])
-    assert compact_mappings == mappings
-    assert compact_result["target_to_source"] in compact_mappings
-    assert SAT.canonical_payload_from_solution(
-        problem,
-        compact_result["candidate"],
-        compact_result["target_to_source"],
-        compact_mappings,
-    ) == exhaustive
     _audit_primary_and_automorphisms(
-        problem,
-        compact_result["candidate"],
-        compact_mappings,
-        exhaustive,
+        problem, result["candidate"], mappings, exhaustive,
         check_automorphisms=True,
     )
-    compact_completeness = SAT.CompactMinimizerCompletenessChallenge(
-        problem, compact_result["candidate"], compact_mappings)
-    compact_proof = SAT.prove_minimizer_completeness_with_pysat(
-        compact_completeness)
-    assert SAT.check_drup_naive(compact_completeness, compact_proof)
-    assert SAT.check_drup(compact_completeness, compact_proof)
 
     # Reuse this complete input for the public certificate boundary. A
     # call-count assertion observes real proof work, not function-object locks.
@@ -535,7 +505,7 @@ def _exercise_watched_drup(certificate, blobs):
 
 
 def main():
-    # Empty non-unit tensor: both encodings must retain the unique rank-one
+    # Empty non-unit tensor: retain the unique rank-one
     # presentation and certify the empty lexicographic search domain.
     _check_against_exhaustive(
         ["vacuum"], "vacuum", [
@@ -606,10 +576,10 @@ def main():
         for ring in released["replay"]["rings"]:
             labels = [str(index) for index in range(1, rank + 1)]
             problem = SAT.prepare_problem(labels, "1", ring["N"])
-            result = SAT.solve_lexmin_with_pysat(problem)
+            result = SAT.solve_lexmin_compact_with_pysat(problem)
             assert list(result["candidate"]) == ring[
                 "canonical_cellvec"]
-            mappings = SAT.enumerate_minimizers_with_pysat(
+            mappings = SAT.enumerate_minimizers_compact_with_pysat(
                 problem, result["candidate"])
             assert len(mappings) == ring["aut_order"]
             payload = SAT.canonical_payload_from_solution(
@@ -630,28 +600,16 @@ def main():
                 "automorphism_order": ring["aut_order"],
                 "N": ring["N"],
             }
-            compact_result = SAT.solve_lexmin_compact_with_pysat(problem)
-            assert compact_result["candidate"] == result["candidate"]
-            compact_mappings = SAT.enumerate_minimizers_compact_with_pysat(
-                problem, compact_result["candidate"])
-            assert compact_mappings == mappings
-            compact_payload = SAT.canonical_payload_from_solution(
-                problem,
-                compact_result["candidate"],
-                compact_result["target_to_source"],
-                compact_mappings,
-            )
-            assert compact_payload == payload
             audit = _audit_primary_and_automorphisms(
                 problem,
-                compact_result["candidate"],
-                compact_mappings,
+                result["candidate"],
+                mappings,
                 payload,
                 check_automorphisms=True,
             )
-            canonical_primary_choices += len(compact_mappings)
+            canonical_primary_choices += len(mappings)
             sat_primary_mismatches += int(
-                compact_result["target_to_source"] !=
+                result["target_to_source"] !=
                 audit["legacy_primary"])
             canonical_lex_primary_mismatches += int(
                 audit["lexicographic_primary"] != audit["legacy_primary"])
@@ -725,7 +683,7 @@ def main():
         item for item in reversed(vectors)
         if item[0] != vectors[0][0]
     )
-    challenge = SAT.StrictlySmallerChallenge(problem, nonminimal)
+    challenge = SAT.CompactStrictlySmallerChallenge(problem, nonminimal)
     witness = SAT.solve_challenge_with_pysat(challenge)
     assert witness is not None
     assert problem.cell_vector(witness) < nonminimal
@@ -735,22 +693,9 @@ def main():
         assert "not minimal" in str(exc)
     else:
         raise AssertionError("nonminimal candidate received an UNSAT proof")
-    compact_challenge = SAT.CompactStrictlySmallerChallenge(
-        problem, nonminimal)
-    compact_witness = SAT.solve_challenge_with_pysat(compact_challenge)
-    assert compact_witness is not None
-    assert problem.cell_vector(compact_witness) < nonminimal
-    try:
-        SAT.prove_challenge_with_pysat(compact_challenge)
-    except ValueError as exc:
-        assert "not minimal" in str(exc)
-    else:
-        raise AssertionError(
-            "compact nonminimal candidate received an UNSAT proof")
-
     # A corrupted proof cannot inherit the valid trace's authority.
     minimal = vectors[0][0]
-    challenge = SAT.StrictlySmallerChallenge(problem, minimal)
+    challenge = SAT.CompactStrictlySmallerChallenge(problem, minimal)
     proof = SAT.prove_challenge_with_pysat(challenge)
     corrupted = list(proof)
     corrupted[-1] = "1 0"
@@ -783,9 +728,9 @@ def main():
 
     # Removing one exact minimizer makes the count challenge satisfiable and
     # therefore unable to produce a false completeness certificate.
-    mappings = SAT.enumerate_minimizers_with_pysat(problem, minimal)
+    mappings = SAT.enumerate_minimizers_compact_with_pysat(problem, minimal)
     assert mappings
-    incomplete = SAT.MinimizerCompletenessChallenge(
+    incomplete = SAT.CompactMinimizerCompletenessChallenge(
         problem, minimal, mappings[1:])
     try:
         SAT.prove_minimizer_completeness_with_pysat(incomplete)
@@ -793,16 +738,6 @@ def main():
         assert "incomplete" in str(exc)
     else:
         raise AssertionError("incomplete minimizer list was certified")
-    compact_incomplete = SAT.CompactMinimizerCompletenessChallenge(
-        problem, minimal, mappings[1:])
-    try:
-        SAT.prove_minimizer_completeness_with_pysat(compact_incomplete)
-    except ValueError as exc:
-        assert "incomplete" in str(exc)
-    else:
-        raise AssertionError(
-            "compact incomplete minimizer list was certified")
-
     # The portable envelope binds source, exact payload, every relabeling
     # witness, both independently reconstructible CNFs, and both DRUP traces.
     # Each mutation below must fail closed even when a stale inner hash is

@@ -3,7 +3,7 @@
 using Test
 import JSON
 
-include(joinpath(@__DIR__, "src", "AtlasRIndependent.jl"))
+include(joinpath(@__DIR__, "scalar_independent_c6_driver.jl"))
 using .AtlasRIndependent
 
 function _unit_transport(path)
@@ -111,6 +111,73 @@ end
             @test last(phase_events).completed == total
             @test last(phase_events).total == total
         end
+
+        # Both predicates must consume the one input read before observation.
+        # Replacing the path after F starts cannot select another F/R table.
+        changed = Ref(false)
+        captured = AtlasRIndependent.verify(transport; progress=event -> begin
+            if !changed[]
+                replacement = JSON.parsefile(transport)
+                replacement["R"]["1|1|0|1|1"] = Dict("rat" => [0, 1])
+                open(transport, "w") do handle
+                    JSON.print(handle, replacement)
+                end
+                changed[] = true
+            end
+        end)
+        @test changed[]
+        @test captured == baseline
+        @test first(AtlasRIndependent.verify(transport)) == :DISPROVED
+    end
+end
+
+@testset "one independent C6 owner preserves every parent and child" begin
+    mktempdir() do temporary
+        path = joinpath(temporary, "z2.spec.json")
+        _z2_transport(path)
+        base = JSON.parsefile(path)
+        function fusion(value)
+            spec = deepcopy(base)
+            spec["R"] = Dict{String,Any}()
+            spec["F"]["1|1|1|1|0|0|1|1|1|1"] = Dict("rat" => [value, 1])
+            spec
+        end
+        parents = Dict("bad" => fusion(0), "good" => fusion(1),
+            "same" => fusion(1), "semion" => fusion(-1))
+        children = [
+            ("good", "good", 1, Dict("rat" => [1, 1])),
+            ("hex_bad", "good", 1, Dict("rat" => [2, 1])),
+            ("invalid", "good", -1, Dict("rat" => [1, 1])),
+            ("same", "same", 1, Dict("rat" => [-1, 1])),
+            ("semion", "semion", -1, Dict("coeffs" => [1, 0, 1],
+                "root_order" => "real_imag_lex_exact@v1", "root_index" => 2)),
+            ("singular", "good", 1, Dict("rat" => [0, 1])),
+            ("skipped", "bad", 0, Dict("rat" => [1, 1])),
+            ("unresolved", "good", 1, Dict("rat" => [1, 0])),
+        ]
+        braided = map(children) do (id, parent, f, r)
+            spec = fusion(f)
+            spec["R"]["1|1|0|1|1"] = r
+            Dict("presentation_id" => id, "parent_fusion_presentation_id" => parent,
+                 "transport" => spec)
+        end
+        input = Dict("schema" => INPUT_SCHEMA, "source_id" => "independent-c6-owners",
+            "fusion_presentations" => [Dict("presentation_id" => id,
+                "transport" => parents[id]) for id in sort!(collect(keys(parents)))],
+            "braided_presentations" => braided)
+        original = deepcopy(input)
+        result = replay_presentations(input)
+        @test input == original
+        @test result["fusion_execution_count"] == 3
+        @test length(result["fusion_results"]) == 4
+        @test result["braided_presentation_count"] == 8
+        @test result["braided_attempt_count"] == 7
+        @test result["braided_kernel_execution_count"] == 6
+        expected = Dict("good" => "PROVED", "hex_bad" => "DISPROVED",
+            "invalid" => "INPUT_INVALID", "same" => "PROVED", "semion" => "PROVED",
+            "singular" => "DISPROVED", "skipped" => nothing, "unresolved" => "UNRESOLVED")
+        @test Dict(row["presentation_id"] => (row["braided"] === nothing ? nothing :
+            row["braided"]["outcome"]) for row in result["braided_results"]) == expected
     end
 end
 

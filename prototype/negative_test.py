@@ -22,7 +22,7 @@ from itertools import product
 import sympy
 
 from autotqft.verification import based_ring as BR
-import atlas_n_based_ring_independent as INDEPENDENT_N
+from autotqft.verification import independent_based_ring as INDEPENDENT_N
 from autotqft.verification import scalar as FC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

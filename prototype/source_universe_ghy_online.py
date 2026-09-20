@@ -22,7 +22,7 @@ import re
 import tempfile
 
 import ghy_online_capture as CAPTURE
-import gen_sources_manifest as SOURCE_MANIFEST
+from autotqft.evidence import files as FILES
 import source_universe as SOURCE
 
 
@@ -425,17 +425,24 @@ def _record_projection(capture_root, capture_record, response_by_id):
         assertions, diagnostics)
 
 
-def generate(capture_root, artifact_root, source_registry):
-    """Generate the complete source universe from one pinned online capture."""
+def check_snapshot(capture_root, source_registry):
+    """Authenticate retained capture bytes without generating comparison data."""
     capture_root = os.path.realpath(capture_root)
-    artifact_root = os.path.realpath(artifact_root)
     capture = CAPTURE.validate_capture(capture_root)
     expected_snapshot = SOURCE.source_snapshot_from_registry(
         "gannon_hoehn", source_registry)
-    tree_sha, file_count, _suffixes = SOURCE_MANIFEST.portable_tree_identity(
+    tree_sha, file_count, _suffixes = FILES.portable_tree_identity(
         capture_root)
     if tree_sha != expected_snapshot["sha256"]:
         raise ValueError("GHY online capture differs from the pinned source tree")
+    return capture_root, capture, expected_snapshot, file_count
+
+
+def generate(capture_root, artifact_root, source_registry):
+    """Generate the complete source universe from one pinned online capture."""
+    capture_root, capture, expected_snapshot, file_count = check_snapshot(
+        capture_root, source_registry)
+    artifact_root = os.path.realpath(artifact_root)
 
     responses = capture["body"]["responses"]
     response_by_id = {
@@ -623,7 +630,7 @@ def _main():
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
     if args.replay:
-        document = SOURCE.load_source_universe(
+        document, _comparisons = SOURCE.load_source_universe(
             args.output, artifact_root=args.artifact_root,
             source_registry=source_registry)
         if not replay(

@@ -22,7 +22,7 @@ type. Other documents MUST reference that owner rather than define a parallel
 envelope or enum.
 
 The proposed schema-ownership registry is *(draft aspiration: the COMMITTED
-contract surfaces — harness/contracts/ @v1 files, prototype/db_schema.py,
+contract surfaces — harness/contracts/ @v1 files, prototype/autotqft/evidence/category_contract.py,
 kb-entry@v2 — govern today; this registry becomes operative only if released
 through the rule-evolution gate, and a crosswalk to the committed surfaces is
 owed at that point)*:

@@ -3,8 +3,10 @@
 
 import copy
 import itertools
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
 
@@ -64,6 +66,27 @@ def _brute_mapping_rows(source, product):
 
 
 def main():
+    # The consumer's shared input check must preserve the complete integer
+    # domain. These 625 rank-three tables have an independent one-polynomial
+    # associativity criterion, including multiplicities and exact negatives.
+    from completeness_semantics_test import rank_three_ring_controls
+    for spec, associative in rank_three_ring_controls():
+        labels = spec["basis_labels"]
+        subject = dict(labels=labels, unit=spec["unit_label"],
+            N=sorted([[row[k] for k in ("a", "b", "c", "n")]
+                      for row in spec["fusion_coefficients"]],
+                     key=lambda row: tuple(labels.index(x) for x in row[:3])),
+            zero_coefficients_implicit=True)
+        if associative:
+            assert INDEPENDENT._subject(subject)["document"] == subject
+            reordered = copy.deepcopy(subject)
+            reordered["labels"].reverse()
+            reordered["N"].sort(key=lambda row: tuple(reordered["labels"].index(x) for x in row[:3]))
+            assert FIBRE.enumerate_complete_fibre(subject, reordered)["complete_mapping_fibre"] == (
+                _brute_mapping_rows(subject, reordered))
+        else:
+            _rejects(lambda: INDEPENDENT._subject(subject))
+
     z3 = _group(("1", "a", "b"), (
         (0, 1, 2), (1, 2, 0), (2, 0, 1)))
     renamed = _group(("u", "y", "x"), (
@@ -74,6 +97,42 @@ def main():
             for row in fibre["complete_mapping_fibre"]] == [
                 ["u", "y", "x"], ["u", "x", "y"]]
     assert fibre["primary_independent_exact_fibre_equal"] is True
+    # Temporary input-codec labels never narrow the original fibre domain.
+    unusual = _group(("unit|label", "0", "0|"), (
+        (0, 1, 2), (1, 2, 0), (2, 0, 1)))
+    unusual_fibre, unusual_duals = FIBRE.enumerate_complete_fibre(
+        z3, unusual, with_duals=True)
+    assert unusual_fibre["mapping_count"] == 2
+    assert unusual_fibre["product_labels"] == unusual["labels"]
+    assert unusual_duals["product"] == {"unit|label":"unit|label", "0":"0|", "0|":"0"}
+    with patch.object(INDEPENDENT, "_subject", wraps=INDEPENDENT._subject) as parse:
+        result, duals = FIBRE.enumerate_complete_fibre(z3, renamed, with_duals=True)
+    assert parse.call_count == 2 and result == fibre
+    assert duals == {"source":{"1":"1","a":"b","b":"a"},
+                     "product":{"u":"u","y":"x","x":"y"}}
+    duals["product"]["y"] = "wrong"
+    assert FIBRE.enumerate_complete_fibre(z3,renamed,with_duals=True)[1]["product"]["y"] == "x"
+    # Both algorithms consume the copied inputs checked at call entry. A
+    # progress callback cannot mutate them by changing the caller's raw data;
+    # a later separate call must still reject that malformed raw input.
+    raw_source, raw_product = copy.deepcopy(z3), copy.deepcopy(renamed)
+    def mutate_raw(_event):
+        raw_source["N"][0][3] = True
+        raw_product["unit"] = "absent"
+    assert FIBRE.enumerate_complete_fibre(raw_source,raw_product,progress=mutate_raw) == fibre
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(raw_source,renamed))
+    _rejects(lambda: FIBRE.enumerate_complete_fibre(z3,raw_product))
+    _rejects(lambda: INDEPENDENT.reconstruct(raw_source,renamed))
+    _rejects(lambda: INDEPENDENT.reconstruct(z3,raw_product))
+    primary = FIBRE._complete_primary
+    def mutating_primary(source, product, **kwargs):
+        result = primary(source, product, **kwargs)
+        source["tensor"]["1","1","1"] = 999
+        product["dual"]["y"] = "wrong"
+        return result
+    with patch.object(FIBRE, "_complete_primary", side_effect=mutating_primary):
+        isolated, isolated_duals = FIBRE.enumerate_complete_fibre(z3,renamed,with_duals=True)
+    assert isolated == fibre and isolated_duals["product"]["y"] == "x"
 
     progress = []
     observed_fibre = FIBRE.enumerate_complete_fibre(
@@ -98,15 +157,15 @@ def main():
     assert progress[3]["search_nodes_visited"] > 0
 
     chunked_progress = []
-    primary_chunk = FIBRE._PRIMARY_PROGRESS_CHUNK
+    primary_chunk = SPINE._ISOMORPHISM_PROGRESS_CHUNK
     independent_chunk = INDEPENDENT._PROGRESS_CHUNK
     try:
-        FIBRE._PRIMARY_PROGRESS_CHUNK = 1
+        SPINE._ISOMORPHISM_PROGRESS_CHUNK = 1
         INDEPENDENT._PROGRESS_CHUNK = 1
         chunked_fibre = FIBRE.enumerate_complete_fibre(
             z3, renamed, progress=chunked_progress.append)
     finally:
-        FIBRE._PRIMARY_PROGRESS_CHUNK = primary_chunk
+        SPINE._ISOMORPHISM_PROGRESS_CHUNK = primary_chunk
         INDEPENDENT._PROGRESS_CHUNK = independent_chunk
     assert CI.canonical_bytes(chunked_fibre) == CI.canonical_bytes(fibre)
     assert {row["phase"] for row in chunked_progress
@@ -134,6 +193,25 @@ def main():
         independent = INDEPENDENT.reconstruct(left, right)
         assert independent["complete_mapping_fibre"] == (
             _brute_mapping_rows(left, right))
+
+    # Prefix extension must inspect all three tensor positions, not assume
+    # commutativity. Check the complete noncommutative S3 group-ring fibre
+    # against a third, unpruned permutation oracle.
+    permutations = list(itertools.permutations(range(3)))
+    labels = tuple(str(i) for i in range(len(permutations)))
+    s3 = _group(labels, tuple(tuple(permutations.index(tuple(a[b[i]] for i in range(3)))
+                                   for b in permutations) for a in permutations))
+    primary = FIBRE._complete_primary(INDEPENDENT._subject(s3), INDEPENDENT._subject(s3))
+    s3_fibre = FIBRE.enumerate_complete_fibre(s3, s3)
+    assert s3_fibre["mapping_count"] == 6
+    assert primary["complete_mapping_fibre"] == s3_fibre["complete_mapping_fibre"] == _brute_mapping_rows(s3,s3)
+    # Independent evidence must not become a second call to the shared kernel.
+    with patch.object(SPINE, "based_ring_isomorphisms", return_value=[]):
+        assert INDEPENDENT.reconstruct(s3,s3)["mapping_count"] == 6
+        _rejects(lambda: FIBRE.enumerate_complete_fibre(s3,s3))
+    with patch.object(INDEPENDENT, "validate_result", wraps=INDEPENDENT.validate_result) as validate:
+        assert FIBRE.validate_result(s3_fibre) == s3_fibre
+    assert validate.call_count == 1
 
     # The rank-15 cyclic group ring has one 14-label coarse colour block.
     # The former independent implementation materialized 14! permutations;
@@ -179,6 +257,13 @@ def main():
     escalated = copy.deepcopy(fibre)
     escalated["category_equivalence_authority"] = True
     _rejects(lambda: FIBRE.validate_result(escalated))
+    for field in ("independent_enumerated_candidate_bijection_count",
+                  "primary_independent_exact_fibre_equal", "mapping_count"):
+        missing = copy.deepcopy(fibre)
+        del missing[field]
+        _rejects(lambda: FIBRE.validate_result(missing))
+    extra = dict(fibre, unrelated=True)
+    _rejects(lambda: FIBRE.validate_result(extra))
     omitted = copy.deepcopy(fibre)
     omitted["complete_mapping_fibre"].pop()
     omitted["mapping_count"] -= 1

@@ -23,7 +23,7 @@ _REGISTRY = _PROTOTYPE / "theory_boundary_registry.json"
 
 
 def theory_control_environment(registry_raw=None):
-    """Return the exact control-variable names declared by the registry."""
+    """Return declared scientific inputs, excluding the stderr-only switch."""
     try:
         if registry_raw is None:
             registry_raw = _REGISTRY.read_bytes()
@@ -33,7 +33,8 @@ def theory_control_environment(registry_raw=None):
         return frozenset(
             control
             for entry in registry["entries"]
-            for control in entry["controls"])
+            for control in entry["controls"]
+            if control != "AUTOTQFT_REPLAY_DEBUG")
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise ValueError("theory control firewall registry is unavailable") \
             from exc

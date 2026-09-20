@@ -28,9 +28,46 @@ export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
        replay_refinement_lineage_orbit_map,
        normalize_matrix_gauge_units,
        verify_matrix_parent_gauge_witness,
+       residual_gauge_order, reverse_braiding,
        JOINT_GAUGE_RULESET
 
 const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
+
+"""Index `(L_fixed + L_support) / L_fixed` of scalar slice gauge lattices.
+
+A rank mismatch leaves continuous freedom and returns `nothing`. Equal ranks
+give the exact finite index, including one for the zero lattice. Smith factors
+stay arbitrary-precision: a product of individually small factors can exceed
+machine integers. This is slice accounting, not category coverage or validity.
+"""
+function residual_gauge_order(matrix::Nemo.ZZMatrix,
+                              fixed::AbstractVector{Int}, support::AbstractVector{Int})
+    # The native matrix slice does not reliably bounds-check vector indices.
+    all(1 <= row <= Nemo.nrows(matrix) for row in Iterators.flatten((fixed, support))) ||
+        throw(BoundsError(matrix, (fixed, support)))
+    fixed_rows = matrix[fixed, :]
+    combined_rows = vcat(fixed_rows, matrix[support, :])
+    Nemo.rank(fixed_rows) == Nemo.rank(combined_rows) || return nothing
+    covolumes = map((fixed_rows, combined_rows)) do rows
+        smith = Nemo.snf(rows)
+        prod((BigInt(smith[i, i]) for i in
+              1:min(Nemo.nrows(smith), Nemo.ncols(smith))
+              if !iszero(smith[i, i])); init=BigInt(1))
+    end
+    order, remainder = divrem(covolumes...)
+    iszero(remainder) || error("nested gauge lattices have a nonintegral index")
+    order
+end
+
+"""Exact scalar reverse braiding, `R_rev(a,b;c) = 1/R(b,a;c)`.
+
+The caller supplies a complete invertible scalar R table; missing transposed
+channels and zeros reject. F is unchanged. The result still needs the ordinary
+complete verifier and identity path, and never merges a category with its reverse.
+"""
+function reverse_braiding(table::AbstractDict{NTuple{3,String},Nemo.QQBarFieldElem})
+    Dict(key => inv(table[(key[2], key[1], key[3])]) for key in keys(table))
+end
 
 function _notify_progress(
         progress, phase, state, completed, total, coordinate=nothing)
@@ -91,168 +128,119 @@ function joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
     vcat(MF, MR)
 end
 
-"""Exact gauge signature: zero pattern plus the ordered integer-left-kernel monomial invariants.
-`kcache` is keyed by the immutable support tuple, so repeated table patterns reuse one kernel."""
+"""F-table coordinates for the shared complete monomial-invariant core."""
 function _signature(
         F, keys, M, kcache; progress=nothing, coordinate=nothing,
         report_invariants=true)
-    QQBAR = Nemo.QQBarField()
-    support = Tuple(i for (i, k) in enumerate(keys) if haskey(F, k) && !iszero(F[k]))
-    K = get!(kcache, support) do
-        # Preserve the integer row-index type for the zero-coordinate
-        # category as well. `collect(())` has element type `Union{}` and makes
-        # Nemo's matrix slicing fail before it can compute the unique empty
-        # signature.
-        progress === nothing &&
-            return Nemo.kernel(M[Int[support...], :])
-        kernel_index = length(kcache) + 1
-        kernel_coordinate = (
-            coordinate, length(support), Nemo.nrows(M), Nemo.ncols(M))
-        _notify_progress(
-            progress, "FUSION_GAUGE_KERNEL", "STARTED",
-            kernel_index - 1, nothing, kernel_coordinate)
-        kernel = Nemo.kernel(M[Int[support...], :])
-        _notify_progress(
-            progress, "FUSION_GAUGE_KERNEL", "RETURNED",
-            kernel_index, nothing,
-            (kernel_coordinate, Nemo.nrows(kernel)))
-        kernel
-    end
-    invariant_total = Nemo.nrows(K)
-    report_invariants = progress !== nothing && report_invariants
-    invariant_cadence = report_invariants ?
-        max(1, cld(max(invariant_total, 1), 100)) : 1
-    if report_invariants
-        _notify_progress(
-            progress, "FUSION_GAUGE_INVARIANT", "STARTED",
-            0, invariant_total, coordinate)
-    end
-    invariants = Tuple(begin
-        acc = QQBAR(1)
-        for (s, ki) in enumerate(support)
-            e = Int(K[j, s])
-            e == 0 || (acc *= F[keys[ki]]^e)
-        end
-        if report_invariants &&
-           (j == invariant_total || j % invariant_cadence == 0)
-            _notify_progress(
-                progress, "FUSION_GAUGE_INVARIANT", "OBSERVED",
-                j, invariant_total, (coordinate, j))
-        end
-        acc
-    end for j in 1:Nemo.nrows(K))
-    if report_invariants
-        _notify_progress(
-            progress, "FUSION_GAUGE_INVARIANT", "RETURNED",
-            invariant_total, invariant_total, coordinate)
-    end
-    (Tuple(i in support for i in eachindex(keys)), invariants)
+    _value_signature([get(F, key, 0) for key in keys], M, kcache;
+        phase="FUSION_GAUGE", progress=progress, coordinate=coordinate,
+        report_invariants=report_invariants)
 end
 
-"""Exact torus-orbit signature for a value vector with the declared character
-matrix.  This is the table-independent core used by the joint `(F,R)` quotient."""
+"""Exact torus-orbit signature, including every zero-support stratum.
+
+For each support, compute the same complete integer-left-kernel basis once.
+Retain its ordered nonzero exponents, not a dense matrix scanned for every
+table and automorphism image. Omitting zero exponents changes no monomial.
+This operation-local algebra is shared by F-only and joint F/R quotients;
+their character matrices, sign convention and scientific premises stay distinct.
+"""
 function _value_signature(
-        values, M, kcache; progress=nothing, coordinate=nothing,
-        report_invariants=true)
+        values, M, kcache; phase="JOINT_GAUGE", progress=nothing,
+        coordinate=nothing, report_invariants=true)
     QQBAR = Nemo.QQBarField()
     support = Tuple(i for (i, value) in enumerate(values) if !iszero(value))
-    K = get!(kcache, support) do
-        progress === nothing &&
-            return Nemo.kernel(M[Int[support...], :])
+    monomials = get!(kcache, support) do
         kernel_index = length(kcache) + 1
         kernel_coordinate = (
             coordinate, length(support), Nemo.nrows(M), Nemo.ncols(M))
         _notify_progress(
-            progress, "JOINT_GAUGE_KERNEL", "STARTED",
+            progress, phase * "_KERNEL", "STARTED",
             kernel_index - 1, nothing, kernel_coordinate)
+        # Typed row indices also cover the rank-one empty-coordinate case.
         kernel = Nemo.kernel(M[Int[support...], :])
+        terms = [
+            [(support[s], Int(kernel[j, s])) for s in eachindex(support)
+             if !iszero(kernel[j, s])]
+            for j in 1:Nemo.nrows(kernel)]
         _notify_progress(
-            progress, "JOINT_GAUGE_KERNEL", "RETURNED",
-            kernel_index, nothing,
-            (kernel_coordinate, Nemo.nrows(kernel)))
-        kernel
+            progress, phase * "_KERNEL", "RETURNED",
+            kernel_index, nothing, (kernel_coordinate, length(terms)))
+        terms
     end
-    invariant_total = Nemo.nrows(K)
+    invariant_total = length(monomials)
     report_invariants = progress !== nothing && report_invariants
-    invariant_cadence = report_invariants ?
-        max(1, cld(max(invariant_total, 1), 100)) : 1
+    invariant_cadence = max(1, cld(max(invariant_total, 1), 100))
     if report_invariants
         _notify_progress(
-            progress, "JOINT_GAUGE_INVARIANT", "STARTED",
+            progress, phase * "_INVARIANT", "STARTED",
             0, invariant_total, coordinate)
     end
     invariants = Tuple(begin
         acc = QQBAR(1)
-        for (s, i) in enumerate(support)
-            e = Int(K[j, s])
-            e == 0 || (acc *= values[i]^e)
+        for (i, exponent) in terms
+            acc *= values[i]^exponent
         end
         if report_invariants &&
            (j == invariant_total || j % invariant_cadence == 0)
             _notify_progress(
-                progress, "JOINT_GAUGE_INVARIANT", "OBSERVED",
+                progress, phase * "_INVARIANT", "OBSERVED",
                 j, invariant_total, (coordinate, j))
         end
         acc
-    end for j in 1:Nemo.nrows(K))
+    end for (j, terms) in enumerate(monomials))
     if report_invariants
         _notify_progress(
-            progress, "JOINT_GAUGE_INVARIANT", "RETURNED",
+            progress, phase * "_INVARIANT", "RETURNED",
             invariant_total, invariant_total, coordinate)
     end
     (Tuple(i in support for i in eachindex(values)), invariants)
 end
 
-function _classify(tabs, keys, labels, unit, Nc; progress=nothing)
-    matrix_total = length(keys)
-    if progress !== nothing
-        _notify_progress(
-            progress, "FUSION_GAUGE_MATRIX", "STARTED",
-            0, matrix_total, matrix_total)
-    end
-    M = gauge_matrix(keys, labels, unit, Nc)
-    if progress !== nothing
-        _notify_progress(
-            progress, "FUSION_GAUGE_MATRIX", "RETURNED",
-            matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
-    end
+function _classify_values(value_rows, M, phase, kind; progress=nothing)
     kcache = Dict{Any,Any}()
-    signature_total = length(tabs)
-    signature_cadence = max(1, cld(max(signature_total, 1), 100))
+    signature_total = length(value_rows)
+    cadence = max(1, cld(max(signature_total, 1), 100))
     _notify_progress(
-        progress, "FUSION_GAUGE_SIGNATURE", "STARTED",
+        progress, phase * "_SIGNATURE", "STARTED",
         0, signature_total, nothing)
-    signatures = if progress === nothing
-        [_signature(F, keys, M, kcache) for F in tabs]
-    else
-        observed_signatures = [
-            begin
-                signature = _signature(
-                    F, keys, M, kcache;
-                    progress=progress, coordinate=("TABLE", table_index),
-                    report_invariants=(
-                        table_index == 1 || table_index == signature_total ||
-                        table_index % signature_cadence == 0))
-                if table_index == signature_total ||
-                   table_index % signature_cadence == 0
-                    _notify_progress(
-                        progress, "FUSION_GAUGE_SIGNATURE", "OBSERVED",
-                        table_index, signature_total, table_index)
-                end
-                signature
+    signatures = [
+        begin
+            signature = _value_signature(
+                row, M, kcache; phase=phase,
+                progress=progress, coordinate=(kind, index),
+                report_invariants=(index == 1 || index == signature_total || index % cadence == 0))
+            if index == signature_total || index % cadence == 0
+                _notify_progress(
+                    progress, phase * "_SIGNATURE", "OBSERVED",
+                    index, signature_total, index)
             end
-            for (table_index, F) in enumerate(tabs)]
-        _notify_progress(
-            progress, "FUSION_GAUGE_SIGNATURE", "RETURNED",
-            signature_total, signature_total, length(kcache))
-        observed_signatures
-    end
+            signature
+        end
+        for (index, row) in enumerate(value_rows)]
+    _notify_progress(
+        progress, phase * "_SIGNATURE", "RETURNED",
+        signature_total, signature_total, length(kcache))
     groups = Dict{Any,Vector{Int}}()
     for (i, signature) in enumerate(signatures)
         push!(get!(groups, signature, Int[]), i)
     end
-    classes = sort!(collect(values(groups)); by = minimum)
+    classes = sort!(collect(values(groups)); by=minimum)
     classes, signatures, M, kcache
+end
+
+function _classify(tabs, keys, labels, unit, Nc; progress=nothing)
+    matrix_total = length(keys)
+    _notify_progress(
+        progress, "FUSION_GAUGE_MATRIX", "STARTED",
+        0, matrix_total, matrix_total)
+    M = gauge_matrix(keys, labels, unit, Nc)
+    _notify_progress(
+        progress, "FUSION_GAUGE_MATRIX", "RETURNED",
+        matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
+    _classify_values(
+        ([get(F, key, 0) for key in keys] for F in tabs),
+        M, "FUSION_GAUGE", "TABLE"; progress=progress)
 end
 
 """Partition `tabs` into exact gauge classes.  Hash-indexing immutable exact signatures replaces
@@ -736,38 +724,92 @@ function verify_matrix_parent_gauge_witness(
                 "positive orbit membership only"))
 end
 
-"""Replay explicit Aut(N)-then-Gauge membership edges.
+"""Assemble exhaustive automorphism edges on already computed scalar gauge classes.
 
-Each edge claims that relabelling one exact representative by one exhaustive
-ring automorphism has the complete zero-pattern/kernel-invariant signature of
-the named target gauge class.  The replay recomputes the classes, signatures,
-automorphisms, every membership, and the induced orbit partition from scratch.
+F-only and joint F/R supply their own complete relabelled signature. This
+shared graph operation neither changes their character matrices nor proves
+membership: the separate replayer reconstructs and checks every edge.
 """
-function replay_orbit_memberships(
-        tabs, keys, labels, unit, Nd,
-        claimed_classes, claimed_orbits, claimed_edges; progress=nothing)
-    expected_fkeys, _ =
-        _scalar_parent_key_universe(
-            labels, unit, Nd)
-    checks = Dict{String,Any}()
-    out(ok) = Dict{String,Any}(
-        "replayed" => ok, "checks" => checks)
-    checks["complete_f_key_universe"] =
-        _declares_exact_key_universe(
-            keys, expected_fkeys) &&
-        all(
-            table ->
-                _table_has_exact_key_universe(
-                    table, expected_fkeys),
-            tabs)
-    checks["complete_f_key_universe"] ||
-        return out(false)
-    keys = expected_fkeys
-    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    classes, signatures, M, kcache =
-        _classify(tabs, keys, labels, unit, Nc; progress=progress)
-    automorphisms =
-        ring_automorphisms(labels, unit, Nd; progress=progress)
+function _propose_orbits(
+        image_signature, classes, signatures, automorphisms, table_count;
+        phase, incomplete_reason, progress=nothing)
+    class_of = Dict{Any,Int}()
+    for (ci, members) in enumerate(classes)
+        class_of[signatures[first(members)]] = ci
+    end
+    parent = collect(eachindex(classes))
+    function root(i)
+        while parent[i] != i
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        end
+        i
+    end
+    function unite(i, j)
+        ri, rj = root(i), root(j)
+        ri == rj || (parent[max(ri, rj)] = min(ri, rj))
+    end
+    missing = Any[]
+    membership_edges = Dict{String,Any}[]
+    edge_total = length(classes) * length(automorphisms)
+    edge_cadence = max(1, cld(edge_total, 100))
+    _notify_progress(progress, phase, "STARTED", 0, edge_total)
+    for (ci, members) in enumerate(classes)
+        for (ai, sigma) in enumerate(automorphisms)
+            edge_index = (ci - 1) * length(automorphisms) + ai
+            report_edge = edge_index == 1 || edge_index == edge_total ||
+                (edge_index - 1) % edge_cadence == 0
+            report_edge && _notify_progress(progress, phase,
+                "PROGRESS", edge_index - 1, edge_total, (ci, ai))
+            signature = image_signature(
+                first(members), sigma, ("PROPOSED_EDGE", edge_index), report_edge)
+            if signature === nothing
+                push!(missing, Dict("class" => ci, "automorphism" => ai,
+                                    "reason" => incomplete_reason))
+                continue
+            end
+            target = get(class_of, signature, 0)
+            if target == 0
+                push!(missing, Dict("class" => ci, "automorphism" => ai,
+                                    "reason" => "automorphism image is absent"))
+            else
+                push!(
+                    membership_edges,
+                    Dict{String,Any}(
+                        "source_class" => ci,
+                        "source" => first(members),
+                        "automorphism" => ai,
+                        "target_class" => target,
+                        "target" =>
+                            first(classes[target])))
+                unite(ci, target)
+            end
+        end
+    end
+    _notify_progress(progress, phase, "RETURNED", edge_total, edge_total)
+    byroot = Dict{Int,Vector{Int}}()
+    class_index = zeros(Int, table_count)
+    for (ci, members) in enumerate(classes), i in members
+        class_index[i] = ci
+    end
+    for i in 1:table_count
+        push!(get!(byroot, root(class_index[i]), Int[]), i)
+    end
+    orbits = sort!(collect(values(byroot)); by = minimum)
+    orbits, missing, membership_edges
+end
+
+"""Check a complete claimed edge set and reconstruct its orbit partition.
+
+The caller freshly reconstructs its F-only or joint F/R signatures and all
+ring automorphisms. Every class/action pair and its exact target is checked;
+proposal graph state is never accepted as a replay result.
+"""
+function _replay_orbit_edges(
+        image_signature, classes, signatures, automorphisms, table_count,
+        checks, claimed_classes, claimed_orbits, claimed_edges;
+        phase, progress=nothing)
+    out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
     checks["binding_gauge_classes"] =
         classes == claimed_classes
     checks["binding_edge_cardinality"] =
@@ -795,7 +837,7 @@ function replay_orbit_memberships(
     edge_total = length(claimed_edges)
     edge_cadence = max(1, cld(max(edge_total, 1), 100))
     _notify_progress(
-        progress, "FUSION_ORBIT_MEMBERSHIP", "STARTED",
+        progress, phase, "STARTED",
         0, edge_total, nothing)
     for (edge_index, edge) in enumerate(claimed_edges)
         report_edge = progress !== nothing && (
@@ -803,7 +845,7 @@ function replay_orbit_memberships(
             (edge_index - 1) % edge_cadence == 0)
         if report_edge
             _notify_progress(
-                progress, "FUSION_ORBIT_MEMBERSHIP", "PROGRESS",
+                progress, phase, "PROGRESS",
                 edge_index - 1, edge_total, edge_index)
         end
         parsed = try
@@ -846,19 +888,13 @@ function replay_orbit_memberships(
         push!(
             seen,
             (source_class, automorphism_index))
-        image = relabel_table(
-            tabs[source], keys,
-            automorphisms[automorphism_index])
-        if length(image) != length(keys)
+        signature = image_signature(
+            source, automorphisms[automorphism_index], ("EDGE", edge_index), report_edge)
+        if signature === nothing
             all_exact = false
             break
         end
-        image_signature =
-            _signature(
-                image, keys, M, kcache;
-                progress=progress, coordinate=("EDGE", edge_index),
-                report_invariants=report_edge)
-        image_signature ==
+        signature ==
             signatures[target] || begin
                 all_exact = false
                 break
@@ -866,7 +902,7 @@ function replay_orbit_memberships(
         unite(source_class, target_class)
         if edge_index == edge_total || edge_index % edge_cadence == 0
             _notify_progress(
-                progress, "FUSION_ORBIT_MEMBERSHIP", "OBSERVED",
+                progress, phase, "OBSERVED",
                 edge_index, edge_total,
                 (source_class, automorphism_index, target_class))
         end
@@ -879,16 +915,16 @@ function replay_orbit_memberships(
      checks["all_memberships_exact"]) ||
         return out(false)
     _notify_progress(
-        progress, "FUSION_ORBIT_MEMBERSHIP", "RETURNED",
+        progress, phase, "RETURNED",
         edge_total, edge_total, length(seen))
 
-    class_of = zeros(Int, length(tabs))
+    class_of = zeros(Int, table_count)
     for (class_index, members) in
         enumerate(classes), member in members
         class_of[member] = class_index
     end
     byroot = Dict{Int,Vector{Int}}()
-    for i in eachindex(tabs)
+    for i in 1:table_count
         push!(
             get!(
                 byroot, root(class_of[i]), Int[]),
@@ -901,12 +937,57 @@ function replay_orbit_memberships(
     out(all(values(checks)))
 end
 
+"""Replay explicit Aut(N)-then-Gauge membership edges.
+
+Each edge claims that relabelling one exact representative by one exhaustive
+ring automorphism has the complete zero-pattern/kernel-invariant signature of
+the named target gauge class.  The replay recomputes the classes, signatures,
+automorphisms, every membership, and the induced orbit partition from scratch.
+"""
+function replay_orbit_memberships(
+        tabs, keys, labels, unit, Nd,
+        claimed_classes, claimed_orbits, claimed_edges; progress=nothing)
+    expected_fkeys, _ =
+        _scalar_parent_key_universe(
+            labels, unit, Nd)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "replayed" => ok, "checks" => checks)
+    checks["complete_f_key_universe"] =
+        _declares_exact_key_universe(
+            keys, expected_fkeys) &&
+        all(
+            table ->
+                _table_has_exact_key_universe(
+                    table, expected_fkeys),
+            tabs)
+    checks["complete_f_key_universe"] ||
+        return out(false)
+    keys = expected_fkeys
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    classes, signatures, M, kcache =
+        _classify(tabs, keys, labels, unit, Nc; progress=progress)
+    automorphisms =
+        ring_automorphisms(labels, unit, Nd; progress=progress)
+    _replay_orbit_edges(
+            classes, signatures, automorphisms, length(tabs),
+            checks, claimed_classes, claimed_orbits, claimed_edges;
+            phase="FUSION_ORBIT_MEMBERSHIP", progress=progress
+    ) do source, sigma, coordinate, report_invariants
+        image = relabel_table(tabs[source], keys, sigma)
+        length(image) == length(keys) || return nothing
+        _signature(image, keys, M, kcache;
+            progress=progress, coordinate=coordinate,
+            report_invariants=report_invariants)
+    end
+end
+
 """Exact `Aut(N) semidirect Gauge` partition of the supplied F tables.
 
 Every automorphism image is looked up by its complete exact gauge signature.  A missing image
 fails closed: it means the supplied table set is not closed under the declared equivalence, so no
 quotient-completeness claim is available.  Returned classes/orbits use 1-based input indices."""
-function classify_orbits(tabs, keys, labels, unit, Nd)
+function classify_orbits(tabs, keys, labels, unit, Nd; progress=nothing)
     expected_fkeys, _ =
         _scalar_parent_key_universe(
             labels, unit, Nd)
@@ -925,67 +1006,24 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
                 "declared F keys or a supplied table do not equal the complete scalar coordinate universe determined by N")
     keys = expected_fkeys
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    classes, signatures, M, kcache = _classify(tabs, keys, labels, unit, Nc)
-    class_of = Dict{Any,Int}()
-    for (ci, members) in enumerate(classes)
-        class_of[signatures[first(members)]] = ci
+    classes, signatures, M, kcache = _classify(
+        tabs, keys, labels, unit, Nc; progress=progress)
+    automorphisms = ring_automorphisms(labels, unit, Nd; progress=progress)
+    orbits, missing, membership_edges = _propose_orbits(
+            classes, signatures, automorphisms, length(tabs);
+            phase="FUSION_ORBIT_PROPOSAL",
+            incomplete_reason="relabelled table is incomplete",
+            progress=progress) do source, sigma, coordinate, report_invariants
+        image = relabel_table(tabs[source], keys, sigma)
+        length(image) == length(keys) || return nothing
+        _signature(image, keys, M, kcache;
+            progress=progress, coordinate=coordinate,
+            report_invariants=report_invariants)
     end
-    automorphisms = ring_automorphisms(labels, unit, Nd)
-    parent = collect(eachindex(classes))
-    function root(i)
-        while parent[i] != i
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        end
-        i
-    end
-    function unite(i, j)
-        ri, rj = root(i), root(j)
-        ri == rj || (parent[max(ri, rj)] = min(ri, rj))
-    end
-    missing = Any[]
-    membership_edges = Dict{String,Any}[]
-    for (ci, members) in enumerate(classes)
-        representative = tabs[first(members)]
-        for (ai, sigma) in enumerate(automorphisms)
-            image = relabel_table(representative, keys, sigma)
-            if length(image) != length(keys)
-                push!(missing, Dict("class" => ci, "automorphism" => ai,
-                                    "reason" => "relabelled table is incomplete"))
-                continue
-            end
-            signature = _signature(image, keys, M, kcache)
-            target = get(class_of, signature, 0)
-            if target == 0
-                push!(missing, Dict("class" => ci, "automorphism" => ai,
-                                    "reason" => "automorphism image is absent"))
-            else
-                push!(
-                    membership_edges,
-                    Dict{String,Any}(
-                        "source_class" => ci,
-                        "source" => first(members),
-                        "automorphism" => ai,
-                        "target_class" => target,
-                        "target" =>
-                            first(classes[target])))
-                unite(ci, target)
-            end
-        end
-    end
-    byroot = Dict{Int,Vector{Int}}()
-    class_index = zeros(Int, length(tabs))
-    for (ci, members) in enumerate(classes), i in members
-        class_index[i] = ci
-    end
-    for i in eachindex(tabs)
-        push!(get!(byroot, root(class_index[i]), Int[]), i)
-    end
-    orbits = sort!(collect(values(byroot)); by = minimum)
     membership_replay = isempty(missing) ?
         replay_orbit_memberships(
             tabs, keys, labels, unit, Nd,
-            classes, orbits, membership_edges) :
+            classes, orbits, membership_edges; progress=progress) :
         Dict{String,Any}(
             "replayed" => false,
             "checks" => Dict{String,Any}(
@@ -1023,43 +1061,9 @@ function _classify_braided(
     vals(F, R) = vcat(
         Nemo.QQBarFieldElem[get(F, k, QQBAR(0)) for k in fkeys],
         Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys])
-    kcache = Dict{Any,Any}()
-    signature_total = length(pairs)
-    signature_cadence = max(1, cld(max(signature_total, 1), 100))
-    _notify_progress(
-        progress, "JOINT_GAUGE_SIGNATURE", "STARTED",
-        0, signature_total, nothing)
-    signatures = if progress === nothing
-        [_value_signature(vals(F, R), M, kcache) for (F, R) in pairs]
-    else
-        observed_signatures = [
-            begin
-                signature = _value_signature(
-                    vals(F, R), M, kcache;
-                    progress=progress, coordinate=("PAIR", pair_index),
-                    report_invariants=(
-                        pair_index == 1 || pair_index == signature_total ||
-                        pair_index % signature_cadence == 0))
-                if pair_index == signature_total ||
-                   pair_index % signature_cadence == 0
-                    _notify_progress(
-                        progress, "JOINT_GAUGE_SIGNATURE", "OBSERVED",
-                        pair_index, signature_total, pair_index)
-                end
-                signature
-            end
-            for (pair_index, (F, R)) in enumerate(pairs)]
-        _notify_progress(
-            progress, "JOINT_GAUGE_SIGNATURE", "RETURNED",
-            signature_total, signature_total, length(kcache))
-        observed_signatures
-    end
-    groups = Dict{Any,Vector{Int}}()
-    for (i, signature) in enumerate(signatures)
-        push!(get!(groups, signature, Int[]), i)
-    end
-    classes = sort!(collect(values(groups)); by = minimum)
-    classes, signatures, M, kcache, vals
+    (_classify_values(
+        (vals(F, R) for (F, R) in pairs),
+        M, "JOINT_GAUGE", "PAIR"; progress=progress)..., vals)
 end
 
 """Replay every Aut(N)-then-joint-gauge membership edge for `(F,R)` pairs.
@@ -1101,139 +1105,19 @@ function replay_braided_orbit_memberships(
             pairs, fkeys, rkeys, labels, unit, Nd; progress=progress)
     automorphisms = ring_automorphisms(
         labels, unit, Nd; progress=progress)
-    checks["binding_gauge_classes"] =
-        classes == claimed_classes
-    checks["binding_edge_cardinality"] =
-        length(claimed_edges) ==
-        length(classes) * length(automorphisms)
-    (checks["binding_gauge_classes"] &&
-     checks["binding_edge_cardinality"]) ||
-        return out(false)
-
-    seen = Set{Tuple{Int,Int}}()
-    parent = collect(eachindex(classes))
-    function root(i)
-        while parent[i] != i
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        end
-        i
-    end
-    function unite(i, j)
-        ri, rj = root(i), root(j)
-        ri == rj ||
-            (parent[max(ri, rj)] = min(ri, rj))
-    end
-    all_exact = true
-    edge_total = length(claimed_edges)
-    edge_cadence = max(1, cld(max(edge_total, 1), 100))
-    _notify_progress(
-        progress, "JOINT_ORBIT_MEMBERSHIP", "STARTED",
-        0, edge_total, nothing)
-    for (edge_index, edge) in enumerate(claimed_edges)
-        report_edge = progress !== nothing && (
-            edge_index == 1 || edge_index == edge_total ||
-            (edge_index - 1) % edge_cadence == 0)
-        if report_edge
-            _notify_progress(
-                progress, "JOINT_ORBIT_MEMBERSHIP", "PROGRESS",
-                edge_index - 1, edge_total, edge_index)
-        end
-        parsed = try
-            (
-                source_class =
-                    Int(get(edge, "source_class", 0)),
-                source =
-                    Int(get(edge, "source", 0)),
-                automorphism_index =
-                    Int(get(edge, "automorphism", 0)),
-                target_class =
-                    Int(get(edge, "target_class", 0)),
-                target =
-                    Int(get(edge, "target", 0)))
-        catch
-            nothing
-        end
-        if parsed === nothing
-            all_exact = false
-            break
-        end
-        source_class = parsed.source_class
-        source = parsed.source
-        automorphism_index =
-            parsed.automorphism_index
-        target_class = parsed.target_class
-        target = parsed.target
-        valid =
-            source_class in eachindex(classes) &&
-            target_class in eachindex(classes) &&
-            automorphism_index in
-                eachindex(automorphisms) &&
-            source == first(classes[source_class]) &&
-            target == first(classes[target_class]) &&
-            !((source_class, automorphism_index) in seen)
-        if !valid
-            all_exact = false
-            break
-        end
-        push!(
-            seen,
-            (source_class, automorphism_index))
+    _replay_orbit_edges(
+            classes, signatures, automorphisms, length(pairs),
+            checks, claimed_classes, claimed_orbits, claimed_edges;
+            phase="JOINT_ORBIT_MEMBERSHIP", progress=progress
+    ) do source, sigma, coordinate, report_invariants
         F, R = pairs[source]
-        sigma = automorphisms[automorphism_index]
         Fp = relabel_table(F, fkeys, sigma)
         Rp = relabel_r_table(R, rkeys, sigma)
-        if length(Fp) != length(fkeys) ||
-           length(Rp) != length(rkeys)
-            all_exact = false
-            break
-        end
-        image_signature =
-            _value_signature(
-                vals(Fp, Rp), M, kcache;
-                progress=progress, coordinate=("EDGE", edge_index),
-                report_invariants=report_edge)
-        image_signature ==
-            signatures[target] || begin
-                all_exact = false
-                break
-            end
-        unite(source_class, target_class)
-        if edge_index == edge_total || edge_index % edge_cadence == 0
-            _notify_progress(
-                progress, "JOINT_ORBIT_MEMBERSHIP", "OBSERVED",
-                edge_index, edge_total,
-                (source_class, automorphism_index, target_class))
-        end
+        (length(Fp) == length(fkeys) && length(Rp) == length(rkeys)) || return nothing
+        _value_signature(vals(Fp, Rp), M, kcache;
+            progress=progress, coordinate=coordinate,
+            report_invariants=report_invariants)
     end
-    checks["edge_partition_exhaustive"] =
-        length(seen) ==
-        length(classes) * length(automorphisms)
-    checks["all_memberships_exact"] = all_exact
-    (checks["edge_partition_exhaustive"] &&
-     checks["all_memberships_exact"]) ||
-        return out(false)
-    _notify_progress(
-        progress, "JOINT_ORBIT_MEMBERSHIP", "RETURNED",
-        edge_total, edge_total, length(seen))
-
-    class_of = zeros(Int, length(pairs))
-    for (class_index, members) in
-        enumerate(classes), member in members
-        class_of[member] = class_index
-    end
-    byroot = Dict{Int,Vector{Int}}()
-    for i in eachindex(pairs)
-        push!(
-            get!(
-                byroot, root(class_of[i]), Int[]),
-            i)
-    end
-    replayed_orbits =
-        sort!(collect(values(byroot)); by = minimum)
-    checks["binding_orbits"] =
-        replayed_orbits == claimed_orbits
-    out(checks["binding_orbits"])
 end
 
 """Exact `Aut(N) semidirect Gauge` partition of supplied `(F,R)` pairs.
@@ -1245,7 +1129,7 @@ Every relabelled image must occur among the supplied exact solutions; otherwise
 the result fails closed and cannot support an exactly-once catalogue claim.
 Returned classes/orbits use 1-based input indices.
 """
-function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
+function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd; progress=nothing)
     expected_fkeys, expected_rkeys =
         _scalar_parent_key_universe(
             labels, unit, Nd)
@@ -1272,70 +1156,25 @@ function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
     rkeys = expected_rkeys
     classes, signatures, M, kcache, vals =
         _classify_braided(
-            pairs, fkeys, rkeys, labels, unit, Nd)
-    class_of = Dict{Any,Int}()
-    for (ci, members) in enumerate(classes)
-        class_of[signatures[first(members)]] = ci
+            pairs, fkeys, rkeys, labels, unit, Nd; progress=progress)
+    automorphisms = ring_automorphisms(labels, unit, Nd; progress=progress)
+    orbits, missing, membership_edges = _propose_orbits(
+            classes, signatures, automorphisms, length(pairs);
+            phase="JOINT_ORBIT_PROPOSAL",
+            incomplete_reason="relabelled F/R pair is incomplete",
+            progress=progress) do source, sigma, coordinate, report_invariants
+        F, R = pairs[source]
+        Fp = relabel_table(F, fkeys, sigma)
+        Rp = relabel_r_table(R, rkeys, sigma)
+        (length(Fp) == length(fkeys) && length(Rp) == length(rkeys)) || return nothing
+        _value_signature(vals(Fp, Rp), M, kcache;
+            progress=progress, coordinate=coordinate,
+            report_invariants=report_invariants)
     end
-    automorphisms = ring_automorphisms(labels, unit, Nd)
-    membership_edges = Vector{Dict{String,Any}}()
-    parent = collect(eachindex(classes))
-    function root(i)
-        while parent[i] != i
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        end
-        i
-    end
-    function unite(i, j)
-        ri, rj = root(i), root(j)
-        ri == rj || (parent[max(ri, rj)] = min(ri, rj))
-    end
-    missing = Any[]
-    for (ci, members) in enumerate(classes)
-        F, R = pairs[first(members)]
-        for (ai, sigma) in enumerate(automorphisms)
-            Fp = relabel_table(F, fkeys, sigma)
-            Rp = relabel_r_table(R, rkeys, sigma)
-            if length(Fp) != length(fkeys) || length(Rp) != length(rkeys)
-                push!(missing, Dict(
-                    "class" => ci, "automorphism" => ai,
-                    "reason" => "relabelled F/R pair is incomplete"))
-                continue
-            end
-            signature = _value_signature(vals(Fp, Rp), M, kcache)
-            target = get(class_of, signature, 0)
-            if target == 0
-                push!(missing, Dict(
-                    "class" => ci, "automorphism" => ai,
-                    "reason" => "automorphism image is absent"))
-            else
-                push!(
-                    membership_edges,
-                    Dict{String,Any}(
-                        "source_class" => ci,
-                        "source" => first(members),
-                        "automorphism" => ai,
-                        "target_class" => target,
-                        "target" =>
-                            first(classes[target])))
-                unite(ci, target)
-            end
-        end
-    end
-    byroot = Dict{Int,Vector{Int}}()
-    class_index = zeros(Int, length(pairs))
-    for (ci, members) in enumerate(classes), i in members
-        class_index[i] = ci
-    end
-    for i in eachindex(pairs)
-        push!(get!(byroot, root(class_index[i]), Int[]), i)
-    end
-    orbits = sort!(collect(values(byroot)); by = minimum)
     membership_replay = isempty(missing) ?
         replay_braided_orbit_memberships(
             pairs, fkeys, rkeys, labels, unit, Nd,
-            classes, orbits, membership_edges) :
+            classes, orbits, membership_edges; progress=progress) :
         Dict{String,Any}(
             "replayed" => false,
             "checks" => Dict{String,Any}(

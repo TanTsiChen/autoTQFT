@@ -12,6 +12,7 @@ authority; the independent coverage executor must replay them later.
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON
+using SHA
 
 const OUTPUT_SCHEMA = "scientific-scalar-category-proposal-output@v1-candidate"
 const ATLAS_OUTPUT_SCHEMA =
@@ -38,8 +39,8 @@ function _spec_document(source, Ftab, Rtab)
         "multiplicity_free" => true)
 end
 
-function _result(mode, outcome, detail, proposals, raw_count)
-    Dict{String,Any}(
+function _result(mode, outcome, detail, proposals, raw_count; empty_proof = nothing)
+    result = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
         "authority" =>
             "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_no_writer",
@@ -56,6 +57,8 @@ function _result(mode, outcome, detail, proposals, raw_count)
         "admission_authority" => false,
         "writer_authority" => false,
         "product_authority" => false)
+    mode == "fusion_empty" && (result["empty_locus_proof"] = empty_proof)
+    result
 end
 
 function _atlas_result(outcome, detail, proposals, raw_count, coverage)
@@ -116,7 +119,11 @@ function propose(mode, input_path, output_directory = nothing)
             error("fusion-atlas proposal route requires an output directory")
         atlas_Nc = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
         atlas = Solve.enumerate_full_ideal_child_atlas(
-            labels, unit, atlas_Nc, String(output_directory))
+            labels, unit, atlas_Nc, String(output_directory);
+            progress = (event, details) -> begin
+                println(stderr, "fusion_atlas: ", event, " ", details)
+                flush(stderr)
+            end)
         if atlas isa Solve.FullIdealAtlasSolved
             materialization_origins =
                 _producer_materialization_origins(atlas.origins)
@@ -129,16 +136,6 @@ function propose(mode, input_path, output_directory = nothing)
                         source, table,
                         Dict{NTuple{3,String},typeof(Solve.QQBAR(1))}()))
                 for (index, table) in enumerate(atlas.solutions)]
-            coverage = Solve.certify_full_ideal_child_atlas(
-                atlas,
-                Dict{String,Any}(
-                    "total" => length(atlas.solutions),
-                    # Producer-side placeholders deliberately prevent this
-                    # payload from becoming a C8 verdict.  The later exact
-                    # verifier supplies terminal object accounting.
-                    "proved" => 0,
-                    "disproved" => 0,
-                    "unresolved" => length(atlas.solutions)))
             # Retain the complete replayed algebraic atlas, but keep the
             # enclosing assertion unproved until every object receipt exists.
             if get(atlas.certificate, "trivial", false)
@@ -175,12 +172,42 @@ function propose(mode, input_path, output_directory = nothing)
             "the full-ideal atlas did not materialize a closed finite-domain batch: " *
                 atlas.reason,
             Any[], 0, nothing)
-    elseif mode == "fusion"
+    elseif mode in ("fusion", "fusion_empty")
         isempty(Ftab) && isempty(Rtab) ||
             throw(Solve.Verify.SpecificationInputError(
                 "fusion proposal route requires exact N-only input"))
         fusion_Nc = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
         outcome = Solve.solve_pentagon(labels, unit, fusion_Nc)
+        if mode == "fusion_empty"
+            output_directory isa AbstractString && !isempty(output_directory) ||
+                error("fusion-empty proposal requires a witness directory")
+            # This is a separate global-F query, not an inference from zero
+            # returned points or a fixed-F hexagon domain. The existing C4
+            # kernel retains and replays every required gauge-zero stratum.
+            if outcome isa Solve.PentagonEmptyCandidate
+                progress = (stage, event; details...) -> begin
+                    println(stderr, "nocat: ", stage, " ", event, " ", (; details...))
+                    flush(stderr)
+                end
+                outcome = Solve.certify_no_categorification(
+                    labels, unit, fusion_Nc, outcome, String(output_directory);
+                    progress = progress)
+            end
+            if outcome isa Solve.PentagonProvedEmpty
+                mkpath(output_directory)
+                # Historical proof diagnostics include floating timings. Keep
+                # those bytes separate from the exact coordinate return.
+                proof_raw = Solve.canonical_json(outcome.proof)
+                open(joinpath(output_directory, "empty_proof.json"), "w") do io
+                    write(io, proof_raw)
+                end
+                return _result(mode, "COMPLETED",
+                    "the global F-empty candidate and its witnesses were retained without downstream authority",
+                    Any[], 0; empty_proof = Dict(
+                        "file" => "nocat/empty_proof.json",
+                        "sha256" => bytes2hex(sha256(proof_raw))))
+            end
+        end
         if outcome isa Solve.PentagonSolved
             proposals = [
                 Dict{String,Any}(
@@ -256,6 +283,10 @@ function proposal_request(mode, input_path, output_directory = nothing)
         else
             rethrow()
         end
+    finally
+        # Flush C's unterminated diagnostics before the caller restores stdout.
+        # Julia's flush(stderr) alone does not empty native stdio buffers.
+        Base.Libc.flush_cstdio()
     end
 end
 
@@ -363,6 +394,15 @@ function proposal_session(session_root)
 end
 
 function main()
+    # Native C stdio cannot retry a nonblocking diagnostic pipe like Julia's
+    # libuv writer can. Drain earlier Julia writes, then keep this worker's
+    # pipe blocking for all requests; the parent already drains stderr.
+    diagnostics = first(Base.unwrapcontext(stderr))
+    if diagnostics isa Base.PipeEndpoint
+        flush(diagnostics)
+        Base.uv_error("blocking proposal diagnostics", ccall(
+            :uv_stream_set_blocking, Cint, (Ptr{Cvoid}, Cint), diagnostics.handle, 1))
+    end
     if length(ARGS) == 2 && ARGS[1] == "--session"
         return proposal_session(ARGS[2])
     end
@@ -370,8 +410,10 @@ function main()
         "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
     mode, input_path = ARGS[1:2]
     output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
-    (mode == "fusion_atlas") == (output_directory !== nothing) ||
-        error("only fusion_atlas accepts an output directory")
+    (mode in ("fusion_atlas", "fusion_empty")) == (output_directory !== nothing) ||
+        error("only fusion_atlas and fusion_empty accept an output directory")
+    Solve.C4_EXACT_GB_PROGRESS_IO[] = stderr
+    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     # Reserve stdout for exactly one canonical science-result document.  Every
     # solver/progress diagnostic produced during the request is operational
     # and therefore belongs on stderr, just as in the persistent session.

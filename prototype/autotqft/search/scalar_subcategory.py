@@ -124,9 +124,13 @@ def restrict_spec(parent, simple_labels, *, label_map=None):
     Relabelling transports every N/F/R index and the unit. It supplies no
     equivalence to another input, validity or coverage by itself.
     """
-    labels = _selected_labels(parent, simple_labels)
+    return _restrict_complete_spec(parent, _selected_labels(parent, simple_labels), label_map)
+
+
+def _restrict_complete_spec(parent, labels, label_map=None):
+    """Project an already checked complete parent onto its checked closed labels."""
     selected = set(labels)
-    spec = CI.loads_canonical_document(CI.canonical_bytes(parent))
+    spec = CI.copy_exact(parent)
     spec["labels"] = labels
     spec["N"] = [row for row in spec["N"] if set(row[:3]) <= selected]
     for name in ("F", "R"):
@@ -228,7 +232,7 @@ def build_parameter(parent_id, parent, simple_labels, *, representation_data=Non
     body = {
         "family": FAMILY, "stratum_id": stratum_document()["stratum_id"],
         "parent": {"retained_root_id": parent_id,
-                   "spec": CI.loads_canonical_document(CI.canonical_bytes(parent))},
+                   "spec": CI.copy_exact(parent)},
         "simple_labels": labels, "requested_output": "complete-exact-nfr-presentation@v1",
         "scientific_verdict": "NONE",
     }
@@ -236,8 +240,7 @@ def build_parameter(parent_id, parent, simple_labels, *, representation_data=Non
         # Keep the full input witness so parameter validation cannot hide a
         # missing unselected channel. No old parameter/record is enriched.
         _representation_subset(parent, labels, representation_data)
-        body["parent"]["representation_data"] = CI.loads_canonical_document(
-            CI.canonical_bytes(representation_data))
+        body["parent"]["representation_data"] = CI.copy_exact(representation_data)
     return _document("parameter", body)
 
 
@@ -280,10 +283,10 @@ def construct(parameter):
     parameter = validate_parameter(parameter)
     selected = parameter["body"]["simple_labels"]
     parent = parameter["body"]["parent"]["spec"]
-    spec = restrict_spec(parent, selected)
+    spec = _restrict_complete_spec(parent, selected)
     body = {
         "authority": "deterministic_complete_coordinate_materialization_no_verdict",
-        "parameter": parameter_reference(parameter)[0], "stratum": stratum_reference()[0],
+        "parameter": _reference(parameter, "parameter")[0], "stratum": stratum_reference()[0],
         "ruleset": ruleset_reference()[0], "constructor_route": CONSTRUCTOR_ROUTE,
         "structural_checks": {"parent_rank": len(parent["labels"]), "child_rank": len(selected),
                               "complete_spec_validated": True},

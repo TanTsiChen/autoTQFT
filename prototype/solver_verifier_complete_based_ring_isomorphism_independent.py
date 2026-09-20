@@ -8,6 +8,9 @@ or a fusion coefficient whose three labels have all been assigned.  Thus no
 exact based-ring isomorphism can be pruned, while factorial colour blocks do
 not have to be materialized or checked to completion.  There is no rank,
 map-count, time, or memory acceptance limit.
+
+Input N axioms are checked by the common canonical based-ring checker, not
+an independent input proof. Independence concerns the two mapping searches.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ import math
 from typing import Any, Callable
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import based_ring as BASED_RING
 
 
 SCHEMA = "complete-based-ring-isomorphism-fibre@v1-candidate"
@@ -48,7 +52,7 @@ def _observe(
 
 def _copy_exact(value: Any) -> Any:
     try:
-        return CI.loads_exact_json(CI.canonical_json(value))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise CompleteBasedRingIndependentRejected(
             "based-ring subject is not exact JSON") from exc
@@ -87,41 +91,27 @@ def _subject(value: Any) -> dict[str, Any]:
     if rows != canonical_rows:
         _reject("based-ring fusion rows are not complete canonical nonzero order")
 
-    def n(a: str, b: str, c: str) -> int:
-        return tensor.get((a, b, c), 0)
-
-    for a in labels:
-        for c in labels:
-            expected = 1 if a == c else 0
-            if n(unit, a, c) != expected or n(a, unit, c) != expected:
-                _reject("based-ring tensor violates the two-sided unit law")
     dual: dict[str, str] = {}
     for a in labels:
-        partners = [b for b in labels if n(a, b, unit) == 1]
-        if (
-                len(partners) != 1 or
-                any(n(a, b, unit) != (1 if b == partners[0] else 0)
-                    for b in labels)):
+        partners = [b for b in labels if tensor.get((a, b, unit), 0) == 1]
+        if len(partners) != 1:
             _reject("based-ring tensor does not determine one exact simple dual")
         dual[a] = partners[0]
-    if any(dual[dual[a]] != a for a in labels):
-        _reject("based-ring simple duality is not involutive")
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
-                    left = sum(n(a, b, x) * n(x, c, d) for x in labels)
-                    right = sum(n(b, c, x) * n(a, x, d) for x in labels)
-                    if left != right:
-                        _reject("based-ring tensor is not associative")
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                value = n(a, b, c)
-                if value != n(dual[b], dual[a], dual[c]):
-                    _reject("based-ring dual is not an anti-involution")
-                if value != n(dual[a], c, b) or value != n(c, dual[b], a):
-                    _reject("based-ring tensor violates Frobenius reciprocity")
+    # The legacy spec codec forbids '|', while this subject accepts any
+    # nonempty exact label. A bijective temporary relabelling preserves that
+    # domain and leaves the original subject, duals and result digests intact.
+    names = {a: str(i) for i, a in enumerate(labels)}
+    checked = BASED_RING.check({
+        "schema_version": "BasedRingPresentationSpec@v1",
+        "convention_version": "autotqft-basedring-conventions@v0-draft",
+        "basis_labels": list(names.values()), "unit_label": names[unit],
+        "dual": {names[a]: names[b] for a, b in dual.items()},
+        "fusion_coefficients": [
+            {"a": names[a], "b": names[b], "c": names[c], "n": n}
+            for a, b, c, n in rows],
+    })
+    if checked["outcome"] != BASED_RING.PROVED:
+        _reject("based-ring tensor fails " + checked["predicate"])
     return {
         "document": subject,
         "labels": tuple(labels),
@@ -164,9 +154,15 @@ def reconstruct(
         source_value: Any, product_value: Any, *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
         ) -> dict[str, Any]:
-    """Enumerate the complete exact fibre by fixed-order exact backtracking."""
-    source = _subject(source_value)
-    product = _subject(product_value)
+    """Check arbitrary inputs and run the independent fixed-order search."""
+    return _reconstruct(_subject(source_value), _subject(product_value), progress=progress)
+
+
+def _reconstruct(
+        source: dict[str, Any], product: dict[str, Any], *,
+        progress: Callable[[dict[str, Any]], Any] | None = None,
+        ) -> dict[str, Any]:
+    """Independent search on inputs checked within this fibre operation."""
     source_labels = source["labels"]
     product_labels = product["labels"]
     mappings: list[dict] = []

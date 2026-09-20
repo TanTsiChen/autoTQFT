@@ -23,7 +23,7 @@ import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
        verify_braided_v2,
-       verify_modular, verify_modular_children,
+       verify_modular, verify_modular_children, verify_modular_batch,
        verify_closed_scalar_object,
        verify_pivotal_refinement,
        verify_pivotal_refinement_v2, pivotal_character_system,
@@ -1126,14 +1126,6 @@ verify_fusion_category(path; progress = nothing) =
     _prepare_scalar_fusion_parent(
         path; progress = progress).verdict
 
-
-function _verify_braided_loaded(loaded; progress = nothing)
-    pentagon = _verify_fusion_category_loaded(
-        loaded; progress = progress)
-    pentagon[1] == :PROVED || return pentagon
-    _verify_braided_after_fusion_loaded(
-        loaded; progress = progress)
-end
 
 function _certify_scalar_braided_loaded(
         loaded; progress = nothing)
@@ -3756,21 +3748,25 @@ verify_closed_scalar_object(path; progress = nothing) =
     _prepare_closed_scalar_object(
         path; progress = progress).verification
 
-function _verify_modular_loaded(loaded; progress = nothing)
+function _classify_scalar_after_fusion(loaded; progress = nothing)
     labels, unit, _, _, Rtab = loaded.data
-    # Verify the complete lower rung before deriving any dimensions or modular
-    # data. An invalid presentation must not be masked by a stronger-rung
-    # pre-check failure. Rank one has a unique trivial braiding even though its
+    # The caller has established the complete fusion rung. Check every
+    # supplied R before deriving dimensions or modular data. Rank one has a
+    # unique trivial braiding even though its
     # compact R table is empty; for higher rank an empty R table supplies only
     # fusion data.
     has_nonunit = any(a != unit for a in labels)
-    lower = if isempty(Rtab) && has_nonunit
-        _verify_fusion_category_loaded(loaded; progress = progress)
-    else
-        _verify_braided_loaded(loaded; progress = progress)
+    if !(isempty(Rtab) && has_nonunit)
+        braided = _verify_braided_after_fusion_loaded(loaded; progress = progress)
+        braided[1] == :PROVED || return braided
     end
-    lower[1] == :PROVED || return lower
     _classify_modular_after_lower_loaded(loaded; progress = progress)
+end
+
+function _verify_modular_loaded(loaded; progress = nothing)
+    fusion = _verify_fusion_category_loaded(loaded; progress = progress)
+    fusion[1] == :PROVED || return fusion
+    _classify_scalar_after_fusion(loaded; progress = progress)
 end
 
 function verify_modular(path; progress = nothing)
@@ -3812,24 +3808,9 @@ function _verify_modular_child(
                 "its verified fusion parent"),
             loaded = nothing)
 
-    labels, unit, _, _, Rtab = child_loaded.data
-    has_nonunit = any(a != unit for a in labels)
-    if !(isempty(Rtab) && has_nonunit)
-        braided =
-            _verify_braided_after_fusion_loaded(child_loaded)
-        braided[1] == :PROVED ||
-            return (verdict = braided, loaded = child_loaded)
-    end
     (
-        verdict =
-            _classify_modular_after_lower_loaded(child_loaded),
+        verdict = _classify_scalar_after_fusion(child_loaded),
         loaded = child_loaded)
-end
-
-function _verify_modular_children(
-        parent::_VerifiedScalarFusionParent,
-        child_paths::AbstractVector)
-    [_verify_modular_child(parent, path) for path in child_paths]
 end
 
 """Verify a batch of scalar R children against one exact fusion parent.
@@ -3847,10 +3828,54 @@ function verify_modular_children(
     prepared = _prepare_scalar_fusion_parent(parent_path)
     prepared.parent === nothing &&
         return (parent = prepared.verdict, children = Any[])
-    results =
-        _verify_modular_children(prepared.parent, child_paths)
+    results = [_verify_modular_child(prepared.parent, path) for path in child_paths]
     (
         parent = prepared.verdict,
         children = [result.verdict for result in results])
+end
+
+"""Classify a stream of scalar files, reusing at most one proved N/F parent.
+
+Every file is parsed and its metadata checked anew. Reuse requires exact
+equality of labels, unit, N and F; a changed presentation receives a fresh
+fusion proof, never an inferred equivalence. Every R table and applicable
+classification predicate is checked independently. Only in-process exact
+proof state is retained; no serialized cache or resume token exists.
+
+Call `emit(path, verdict_or_exception, seconds)` immediately after each file,
+so the existing consumer can persist complete prefixes. An emit failure
+propagates; an observation failure cannot alter mathematics. `progress`, when
+supplied, receives `(path, event)` from the existing exact-stage observers.
+"""
+function verify_modular_batch(emit, paths; progress = nothing)
+    parent = nothing
+    for path in paths
+        observe = progress === nothing ? nothing : event -> progress(path, event)
+        started = time_ns()
+        result = try
+            loaded, input_error = _safe_load(
+                input_path -> _load_scalar_spec_envelope(input_path; progress = observe), path)
+            if input_error !== nothing
+                input_error
+            else
+                metadata_error = _scalar_metadata_gate(loaded)
+                if metadata_error !== nothing
+                    metadata_error
+                elseif parent !== nothing && _scalar_child_matches_parent(parent, loaded)
+                    _classify_scalar_after_fusion(loaded; progress = observe)
+                else
+                    prepared = _certify_scalar_fusion_loaded(loaded; progress = observe)
+                    parent = prepared.parent
+                    parent === nothing ? prepared.verdict :
+                        _classify_scalar_after_fusion(loaded; progress = observe)
+                end
+            end
+        catch err
+            err isa InterruptException && rethrow()
+            err
+        end
+        emit(path, result, Float64(time_ns() - started) / 1.0e9)
+    end
+    nothing
 end
 end

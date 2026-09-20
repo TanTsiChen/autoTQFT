@@ -279,11 +279,15 @@ def check(spec):
     # The intermediate path additionally requires N(b,c,h), N(a,h,g),
     # N(h,d,k); omitted summands are exactly zero. Keep label order so even
     # the first-failure coordinates and full symbolic residue are unchanged.
+    # With the checked strict unit convention, a unit among a,b,c,d
+    # collapses both paths to the SAME F coefficient (or structural zero).
+    # Those equations are discharged by N/unit and redundant-F checks above;
+    # no pentagon assumption or nonunit F value is used in this reduction.
     products, right_inputs = _fusion_supports(labels, Nc)
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
+    for a in non:
+        for b in non:
+            for c in non:
+                for d in non:
                     for e in labels:
                         for f in products[a, b]:
                             for g in products[f, c]:
@@ -323,14 +327,6 @@ def check(spec):
     return _res(PROVED, None,
                 "all pentagon equations hold, every associator F-matrix is invertible, "
                 "and every simple duality bubble is nonzero")
-
-
-def as_braided_spec(spec):
-    """Return a presentation envelope for an N+F+R braided-category table."""
-    out = dict(spec)
-    out["schema_version"] = "BraidedFusionCategoryPresentationSpec@v1-draft"
-    out["convention_version"] = "autotqft-braided-conventions@v0-draft"
-    return out
 
 
 def _braided_res(outcome, predicate, detail):
@@ -396,7 +392,7 @@ def check_stages(spec):
 
 
 def selected_presentation(raw, *, braided=True):
-    """Select complete small rational/pointed-phase/quadratic input, or native.
+    """Select complete small rational/phase/bounded-field input, or native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
     still needs all based-ring, rigidity, invertibility, pentagon and hexagon
@@ -423,12 +419,10 @@ def selected_presentation(raw, *, braided=True):
             phases = dict(NF.phase_values_24()) if pointed else {}
             if atoms.keys() <= phases.keys():
                 decoded = phases
-            elif len(spec["labels"]) <= 8:
-                decoded = NF.eisenstein_values(atoms.values())
+            else:
+                decoded = NF.scalar_field_values(atoms.values())
                 if decoded is None:
                     return None
-            else:
-                return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
         dual = {}
         for a in spec["labels"]:
@@ -593,10 +587,13 @@ def check_braiding_after_fusion(spec):
     # commutativity were checked above, so absent factors mean identically
     # zero equations/terms, not a fitted cancellation. Ordered supports keep
     # the first-failure coordinates and complete symbolic residue unchanged.
+    # A unit among a,b,c leaves the identical R (respectively inverse R)
+    # on both sides, or 1 when c is the unit. The checked unit/support
+    # convention discharges both orientations, even for otherwise invalid R.
     products, _ = _fusion_supports(labels, Nc)
-    for a in labels:
-        for b in labels:
-            for c in labels:
+    for a in non:
+        for b in non:
+            for c in non:
                 for d in labels:
                     for e in products[c, a]:
                         if not Nc(e, b, d):

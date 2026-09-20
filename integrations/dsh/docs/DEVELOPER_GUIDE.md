@@ -277,6 +277,12 @@ candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
 excludes the run's own root, recomputes the qualification rule from the
 root's `worker/ledger.json` and reopens the bound evidence before a version
 is listed; `feedback` accepts `method_root` for reused experiments.
+Applying one version selects it before any proof reads, then checks all of
+its bound evidence. Listing still checks every advertised version. Each
+retained result is inspected once per qualification pass; no checked result
+is cached across requests. Operational method state has one owner in
+`worker/ledger.json`; frozen source, rationale, experiments and qualification
+evidence remain separate, not redundant mutable status files.
 
 ### 4.1 Adding a program
 

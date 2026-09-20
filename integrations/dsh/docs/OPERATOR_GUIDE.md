@@ -306,14 +306,17 @@ validation CPU, not model/provider cost or whole research latency.
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
   program-proposals/<name>/   quarantined program proposals (free exploration)
-  method-experiments/         method-development records: <name>/METHOD.json, v000k/{VERSION.json, STATEMENT.json, method.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, CONCLUSION.json, reused/<root>/<name>/v000k/, index.json
+  method-experiments/         frozen <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt, kit.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
 
 `worker/ledger.json` is the quickest place to see what happened: candidates
 with their outcomes, validations with stage, seconds, verifier CPU, and
-identity id, program proposals, and typed errors.
+identity id, program proposals, and typed errors. It also owns method/version
+operational state and conclusions; no separate mutable method/index mirrors
+are written. Frozen sources, experiment evidence and qualification records
+remain under `method-experiments/`; historical mirror files are not rewritten.
 
 ## 5. The interactive end-to-end test
 

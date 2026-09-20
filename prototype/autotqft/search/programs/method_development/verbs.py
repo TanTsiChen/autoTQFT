@@ -383,19 +383,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     method["latest_version"] = version
     method["version_count"] = version
     method["statement"] = statement
-    _write_json(_root(worker) / name / "METHOD.json", {"authority": AUTHORITY, **method})
-    _index(worker)
     return record
-
-
-def _index(worker):
-    state = _state(worker)
-    _write_json(_root(worker) / "index.json", {
-        "authority": AUTHORITY, "schema": "autotqft-method-experiments-index@v1",
-        "methods": [{"name": m["name"], "latest_version": m["latest_version"],
-                     "qualified_versions": m["qualified_versions"], "revoked_versions": m["revoked_versions"],
-                     "concluded": m["concluded"]}
-                    for m in state["methods"]]})
 
 
 def _concluded(method):
@@ -862,11 +850,10 @@ def _validations_by_candidate(validations):
 
 def _reopen_bound(root_dir, expected_method, expected_input, expected_result_id):
     """Reopen one retained root through the evidence owner and check that it binds this exact method version and input."""
-    reopened = BRIDGE.reopen(root_dir)
-    if (reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY" or
-            reopened.get("result_id") != expected_result_id):
+    inspected = BRIDGE.inspect_retained_result(root_dir)
+    result = inspected["result"]
+    if result["result_id"] != expected_result_id:
         raise ValueError("retained root did not reopen as the recorded terminal result")
-    inspected = BRIDGE.inspect_retained_result(root_dir, reopened)
     parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
     if parameter.get("schema") != PRESENTED.PARAMETER_SCHEMA:
         raise ValueError("retained result is not a presented-scalar candidate")
@@ -874,7 +861,8 @@ def _reopen_bound(root_dir, expected_method, expected_input, expected_result_id)
     if (body.get("method") != expected_method or
             CI.canonical_bytes(body.get("input_parameters")) != CI.canonical_bytes(expected_input)):
         raise ValueError("retained result binds a different method version or input")
-    return reopened
+    return {"result_id": result["result_id"],
+            "braided_category_identity_id": result["body"]["braided_category_identity"]["id"]}
 
 
 def _rule(experiments, validations_by_candidate, expected_method, reopen):
@@ -958,11 +946,9 @@ def _reconcile(worker):
         if version["version"] in method["qualified_versions"]:
             method["qualified_versions"].remove(version["version"])
         method["revoked_versions"].append(version["version"])
-        _write_json(_root(worker) / method["name"] / "METHOD.json", {"authority": AUTHORITY, **method})
         state["revocations"].append(revocation)
         revoked.append(revocation)
     if revoked:
-        _index(worker)
         worker.checkpoint()
     return revoked
 
@@ -1140,9 +1126,7 @@ def qualify_method(params, worker, program):
     _write_json(directory / "QUALIFICATION.json", {"authority": AUTHORITY, **record})
     version["qualified"] = True
     method["qualified_versions"].append(version["version"])
-    _write_json(_root(worker) / method["name"] / "METHOD.json", {"authority": AUTHORITY, **method})
     _state(worker)["qualifications"].append(record)
-    _index(worker)
     worker.checkpoint()
     return {"authority": AUTHORITY, **record}
 
@@ -1171,10 +1155,7 @@ def conclude_method(params, worker, program):
               "revoked_versions": list(method["revoked_versions"])}
     method["concluded"] = record
     (_root(worker) / method["name"] / "CONCLUSION.md").write_text(rationale, encoding="utf-8")
-    _write_json(_root(worker) / method["name"] / "CONCLUSION.json", {"authority": AUTHORITY, **record})
-    _write_json(_root(worker) / method["name"] / "METHOD.json", {"authority": AUTHORITY, **method})
     _state(worker)["conclusions"].append(record)
-    _index(worker)
     worker.checkpoint()
     return {"authority": AUTHORITY, **record, "note": "a conclusion is an operational stop, not a mathematical statement"}
 
@@ -1203,7 +1184,8 @@ def _excluded_roots(worker):
 
 def _check_root_version(root, method_dir, version_dir):
     """Every check one qualified version must pass before it is listed as available; raises ValueError."""
-    record = _read_json(version_dir / "QUALIFICATION.json")
+    qualification_raw = (version_dir / "QUALIFICATION.json").read_bytes()
+    record = json.loads(qualification_raw.decode("utf-8"))
     version = _read_json(version_dir / "VERSION.json")
     source_raw = (version_dir / "method.py.txt").read_bytes()
     kit_raw = (version_dir / "kit.py.txt").read_bytes()
@@ -1262,11 +1244,11 @@ def _check_root_version(root, method_dir, version_dir):
             raise ValueError("a recorded qualified input is not among the bound terminal results")
     return {"record": record, "statement": statement, "source_raw": source_raw, "program_raw": program_raw,
             "qualified_inputs": qualified_inputs, "limitations": limitations,
-            "qualification_sha256": _sha256((version_dir / "QUALIFICATION.json").read_bytes())}
+            "qualification_sha256": _sha256(qualification_raw)}
 
 
-def _qualified_in_root(root):
-    """Every qualified version in one authorized run root, re-checked against its recorded evidence."""
+def _qualified_in_root(root, *, name=None, version=None):
+    """Read selected versions completely; listing selects all, applying selects one."""
     rows = []
     base = root / ROOT_DIRECTORY
     if not base.is_dir():
@@ -1274,7 +1256,11 @@ def _qualified_in_root(root):
     for method_dir in sorted(base.iterdir()):
         if not method_dir.is_dir() or not _NAME.match(method_dir.name):
             continue
+        if name is not None and method_dir.name != name:
+            continue
         for version_dir in sorted(method_dir.glob("v[0-9][0-9][0-9][0-9]")):
+            if version is not None and int(version_dir.name[1:]) != version:
+                continue
             if not (version_dir / "QUALIFICATION.json").is_file():
                 continue
             row = {"method_root": root.name, "name": method_dir.name, "version": int(version_dir.name[1:]), "available": False}
@@ -1354,7 +1340,7 @@ def apply_method(params, worker, program):
     roots = [r for r in _method_roots(worker) if r.name == root_name]
     if len(roots) != 1:
         _refuse("invalid_request", "method_root must name exactly one authorized method root")
-    rows = [r for r in _qualified_in_root(roots[0]) if r["name"] == name and r["version"] == version]
+    rows = _qualified_in_root(roots[0], name=name, version=version)
     if not rows:
         _refuse("invalid_request", "no qualification record for %s v%d in %s" % (name, version, root_name))
     row = rows[0]

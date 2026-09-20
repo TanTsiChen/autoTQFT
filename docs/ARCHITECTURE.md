@@ -1240,6 +1240,12 @@ install generated code in trusted source or change the tool roster. Later
 reuse requires an explicitly allowed earlier method root and fresh input;
 each new output crosses the complete verifier and identity owners again.
 Qualification is experimental availability, not a theorem about the method.
+The worker ledger alone owns mutable method status and conclusions. Frozen
+versions, rationales, experiments and qualification evidence remain distinct;
+the unused mutable method/index/conclusion mirrors are retired. Applying a
+named version selects it before reading proofs and uses one complete public
+inspection per retained root. Listing checks every version, and every new
+request freshly checks its selected evidence without a persistent cache.
 See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
 
 The eleven finite families are V4 sign bicharacters; pointed quadratic V4,

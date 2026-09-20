@@ -453,6 +453,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             # The retained roots are ordinary evidence of the evidence owner.
             for validation in validations:
                 self.assertEqual(BRIDGE.reopen(first / validation["retained_root"])["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+            _propose(worker, SOURCE_OK, name="other-cyclic")
+            _run_and_validate(worker, "other-cyclic", [{"n": 2}])
+            _call(worker, "qualify_method", {"name": "other-cyclic"})
             # A run never reuses its own root, even when it is named.
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
                 own = _call(worker, "list_methods", {})
@@ -469,7 +472,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
                 reuser = WORKER.Worker(second, PROGRAM)
                 listed = _call(reuser, "list_methods", {})["qualified_methods"]
-                self.assertEqual([(m["name"], m["version"], m["available"]) for m in listed], [("cyclic-pointed", 1, True)])
+                self.assertEqual([(m["name"], m["version"], m["available"]) for m in listed],
+                                 [("cyclic-pointed", 1, True), ("other-cyclic", 1, True)])
                 self.assertTrue(listed[0]["evidence_reopened_by_evidence_owner"])
                 self.assertFalse(any(key.startswith("_") for key in listed[0]))
                 # Inputs equal to a qualified input are refused before execution: reuse means fresh inputs.
@@ -477,8 +481,12 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                                                                   "slots": 2, "parameters": [{"n": 3, "k": 2}, {"n": 2, "k": 1}]}, "invalid_request")
                 self.assertIn("not fresh", reason)
                 self.assertEqual(reuser.ledger["candidates"], [])
-                applied = _call(reuser, "apply_method", {"method_root": "develop", "name": "cyclic-pointed", "version": 1,
-                                                          "slots": 1, "parameters": [{"n": 3, "k": 2}]})
+                with patch.object(VERBS, "_check_root_version", wraps=VERBS._check_root_version) as checks, \
+                        patch.object(BRIDGE, "reopen", side_effect=AssertionError("duplicate complete evidence read")):
+                    applied = _call(reuser, "apply_method", {"method_root": "develop", "name": "cyclic-pointed", "version": 1,
+                                                              "slots": 1, "parameters": [{"n": 3, "k": 2}]})
+                self.assertEqual([(c.args[1].name, c.args[2].name) for c in checks.call_args_list],
+                                 [("cyclic-pointed", "v0001")])
                 self.assertEqual(applied["fresh_inputs"], 1)
                 self.assertEqual(applied["slots_charged"], 1)
                 self.assertEqual(applied["experiments"][0]["classification"], "candidate_written")
@@ -706,7 +714,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertIn("revoked", record)
             self.assertTrue(any("counterexample" in b for b in record["revoked"]["blockers"]))
             self.assertEqual(worker.ledger["method_development"]["revocations"][0]["version"], 1)
-            self.assertEqual(json.loads((first / "method-experiments" / "index.json").read_text())["methods"][0]["revoked_versions"], [1])
+            self.assertEqual(json.loads((first / "worker" / "ledger.json").read_text())["method_development"]["methods"][0]["revoked_versions"], [1])
             reason = _refused(self, worker, "qualify_method", {"name": "mixed"}, "invalid_request")
             self.assertIn("revoked", reason)
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
@@ -841,7 +849,10 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 _refused(self, worker, verb, params, "invalid_request")
             listed = _call(worker, "list_methods", {})["this_run"][0]
             self.assertEqual(listed["concluded"]["outcome"], "unresolved")
-            self.assertTrue((Path(tmp) / "budget" / "method-experiments" / "cyclic-pointed" / "CONCLUSION.json").is_file())
+            ledger = json.loads((worker.run_root / "worker" / "ledger.json").read_text())
+            self.assertEqual(ledger["method_development"]["conclusions"][0]["outcome"], "unresolved")
+            self.assertEqual((worker.run_root / "method-experiments" / "cyclic-pointed" / "CONCLUSION.md").read_text(),
+                             "two versions failed to execute; the question stays open")
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_VERSIONS": "abc"}):
                 _refused(self, worker, "describe", {}, "invalid_request")
 

@@ -195,6 +195,20 @@ end
     @test gauged_R333[(1, 2)] !=
           gauged_R333[(2, 1)]
 
+    # A complex, nonorthogonal gauge distinguishes inverse braiding from
+    # conjugation or transposition while retaining a complete positive parent.
+    complex_gauge = copy(gauge)
+    complex_gauge[("3", "3", "3")] =
+        matrix(Q, [Q(1) sqrt(Q(-1)); Q(0) Q(2)])
+    complex_gauge[("1p", "3", "3")] =
+        matrix(Q, 1, 1, [root_of_unity(Q, 3)])
+    complex_F, complex_R = gauge_tables(
+        labels, unit, Nd, FM, RM, complex_gauge)
+    complex_path = write_document(
+        joinpath(work, "a4-complex-gauge.json"),
+        exact_matrix_document(template, complex_F, complex_R))
+    @test Verify.verify_braided_v2(complex_path)[1] == :PROVED
+
     identity_sigma = Dict(label => label for label in labels)
     matrix_witness =
         GaugeClasses.verify_matrix_parent_gauge_witness(

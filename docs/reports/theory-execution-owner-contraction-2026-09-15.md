@@ -7060,3 +7060,104 @@ enumeration algorithms and actual completed-result obligations. Static review
 does not yet justify deleting a kernel, removing an assurance boundary or
 claiming a Python cutover. The five actual receiving-owner acceptances and
 whole P1-A/P1-R remain open.
+
+## One Python L0 campaign and native subtree kernels — 2026-09-19
+
+Baseline `ae23cad8`, control migration `83d1d6b9`, refused-operation cleanup
+repair `796ee77e`, boundary/document follow-through `c69eaa54`. One reused
+immutable source slot and the existing qualified environment use separate
+outputs in `WORK/theory-l0-owner.kllD6Nki`.
+
+`search.rings` now owns plans, complete-subtree storage, conservative attempt
+recovery, replay assembly and the existing release/canon consumer. The old
+Julia control owner, campaign command and test-fixture command are removed.
+The native `RingSearch` worker owns only complete partition/subtree operations;
+reference, partial-canonical and incremental-associativity mathematics remain.
+The latter two kernels, ordinary native verifier and native identity source
+are byte-unchanged; `Enumerate` changes only its ownership docstring. Native
+thread scheduling remains, and Python independently checks every accepted
+ring and identity. A new release replays every subtree; a completed DB read
+does not acquire an attempt-source check. No release is activated here.
+
+The complete differential covers all three algorithms at ranks one through
+five with prefix depth two, plus each algorithm at rank three with depths
+zero and eight: **21 cases /338,075 comparison bytes**. It preserves every
+layout, prefix, subtree ID, counter, leaf, mathematical digest, runtime,
+activation reference, check and claim grade. Only producing-source and
+derived plan/artifact byte bindings are removed for comparison; this is not
+raw artifact identity. Baseline/final-candidate processes take **6.90/6.04 s**,
+peak RSS **902,496,256/914,604,032 bytes**, zero swaps.
+
+The migrated full campaign/release controls pass in **93.99 s**, peak RSS
+**907,198,464 bytes**: partial recovery, complete artifact ahead of its index,
+whole fresh replay, read-only repeated reuse, all original release refusals,
+source/prefix/authority/counter/index damage, missing/extra artifacts,
+non-integer and duplicate JSON values, protected roots and symbolic links.
+Two native threads and a closed progress pipe preserve complete outputs and
+counters. The original native mathematical differential also passes all
+**465 subtrees /2,415 nodes /32 accepted leaves /348,984 incremental equation
+checks** for ranks two through five in **3.17 s**, peak RSS **481,247,232 bytes**.
+Both runs have zero swaps. The baseline old native and release suites passed
+separately; the retired control test's semantic obligations move to Python,
+not to an empty replacement test.
+
+The actual public command generates and replays all ranks one through four,
+then builds and validates their complete release/canonical evidence. All
+**17 based rings /9,225 comparison bytes** agree, including the full leaf
+lists, manifest, checks, grade and window digest. Cold whole-driver time is
+**68.17/52.15 s**, peak RSS **904,003,584/907,673,600 bytes**. Separate rank
+generation takes **22.44/23.05 s**, replay **22.62/23.09 s**, and multi-rank
+release construction **23.01/5.89 s**. The improvement comes from one native
+process per release operation, not a faster enumeration algorithm or a
+persistent service. Both whole runs have zero swaps.
+
+The actual category consumer preserves all three low-rank inputs, **5 N/F and
+9 N/F/R**, exact parent accounting, verification, identity and retention.
+Its **66,179 scientific comparison bytes** agree with the qualified original
+consumer under the existing provenance convention. Fresh execution takes
+**38.481 s**; the whole driver takes **40.11 s**, peak RSS **2,212,200,448 bytes**,
+zero swaps. Three complete retained reads take **1.218 s** with subprocess,
+resume-binding and current identity-implementation checks forbidden; all
+**94 files /800,358 bytes** remain unchanged. The original canonical DB also
+reopens all **115 rings /10 files /186,021 bytes** in **0.288 s** with native
+processes and current-source/snapshot checks forbidden. Neither control
+recomputes or rewrites completed results.
+
+Failures are retained separately. An early focused driver's last path
+assertion omitted path resolution; its corrected assertion, not a weakened
+production guard, passes. The first full candidate stalls while cleaning up
+an already-refused operation: samples locate SIGTERM arriving during Julia
+JIT/exit, followed by a condition wait, not an enumeration stall. Only that
+failed owned test and child are ended. EOF-first cleanup waits at most five
+seconds only after refusal/cancellation, then reaps its own child if needed;
+normal successful science has no new deadline. Three real cancellation
+controls exit normally in **13.008 s** combined. The next ordinary gate fails
+on stale deleted-owner paths in the theory boundary registry after all
+scientific comparisons pass. `c69eaa54` updates five owner/token mappings and
+adds the existing prefix-depth CLI classification; all scientific classes,
+scopes, dependencies and required tests remain. Its focused boundary check
+passes, and a semantic comparison confirms that all 70 entries retain their
+classes, scopes, dependency edges and requirements. The current L0 design
+document also drops obsolete controller prose and explicitly records the
+reference kernel's subtree-only observability limitation.
+
+Final frozen **G0/G1 passes in 328.08 s**, peak RSS **2,788,212,736 bytes**,
+zero swaps. That source additionally reopens the previously completed category
+consumer without recomputation and preserves its full comparison. Both owned
+tmux windows are closed. Terminal, clean-tree, open-file and dependency checks
+precede removal of the **110-MiB** expanded source, **392-KiB** failed-test
+staging and five empty temporary directories. The latter is reproducible
+test material, not a completed scientific DB. Necessary complete comparisons,
+proofs, passing/failing logs, samples and drivers retain **8.8 MiB**. All four
+actual source revisions remain Git-reachable; no receiver depends on removed
+paths. Original DBs, the shared environment and other-owner work are unchanged.
+
+The net executable cut is **3 files /1,430 lines**, giving **509 /228,694**:
+181 live /73,216, 327 claim-scoped /155,361 and one historical /117. This
+qualifies one whole control/language cutover, not the 300-file /120,000-line
+whole P1-R objective. P1-A's five receiving-owner records also remain pending;
+the receiver's active dirty worktree at `116b1b83` is inspected only, not
+overwritten. The next work-unit review covers the whole generated-method
+proposal/execution/feedback/reuse consumer and its actual scientific costs,
+not another exposed model trial, closed R4 calculation or helper-only tuning.
+Method qualification, actual receiving and publication remain separate.

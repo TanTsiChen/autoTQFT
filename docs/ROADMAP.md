@@ -135,75 +135,32 @@ The active sequence is:
    Historical experiment protocols use qualified Git revisions; completed
    evidence is neither rewritten nor locked to current code.
 
-   The generic witness review distinguishes bounded discovery, exact lifting
-   and independent replay. It removes an unused discovery basis for known
-   targets at `22658cc2`, but finds no basis for deleting native witness
-   mathematics or merging sparse/Laurent domains. Full comparison passes;
-   this correctness/operation-count unit adds source and is not contraction.
-   Do not reopen the retired C4 selectors or closed R4 join.
+   The qualified generic-witness, finite-symmetry, external-record,
+   complete C7 and receipt reviews retain their distinct mathematical and
+   independent-evidence obligations. The obsolete operating protocols are
+   retired; do not recreate them or schedule their closed experiments again.
+   Matrix-fusion reconstruction and theorem-backed A4 mathematics are not
+   dead merely because their direct callers are qualification tests.
 
-   The retained finite-symmetry review finds no justified whole-protocol
-   retirement: current proof/identity joins are consumed, original v2 records
-   still exist, and v3 shares its schema definitions. Old constructor-replay
-   experiments use their qualified producing source; neither a synthetic
-   compatibility test nor a legacy label licenses deletion of completed data.
-   The separate obsolete debug validity/index/fixed-coverage/dashboard group
-   is retired at `59da18c8`; its original data and historical source remain.
-   Do not recreate those tools as a new status or admission framework.
+   The complete L0 campaign/release migration now removes its superseded
+   Julia control/CLI/fixture chain while retaining all three native
+   algorithms. Complete outputs, recovery/refusal/thread controls, actual
+   public multi-rank release and category consumers agree. Boundary-owner
+   follow-through is at `c69eaa54`; the final ordinary gate and storage
+   closeout pass. See the
+   [complete qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
 
-   The category evidence-contract review retires the obsolete whole-ring/KB
-   structural protocol at `3db0a7be`. Current exact input/verdict and NOCAT
-   definitions, pivot/witness accounting and independent mathematics remain.
-   Complete consumer, native-category and coverage/quotient comparisons pass;
-   its ordinary gate and temporary-material lifecycle are closed. Do not
-   reschedule the retired protocol as another compatibility task.
-
-   The complete external candidate-to-verdict review retains the actual
-   high-precision reconstruction, native classification and full source accounting.
-   It retires the old low-precision producer and unreachable floating-only
-   match branch, and fixes silent omission of unresolved source names.
-   The complete selected rank-one-through-three comparison is qualified at
-   `7955128e`; its ordinary gate and storage closeout also pass. Leave this
-   bounded question closed. This is a modest cut, not material whole-P1-R
-   closure or a larger external-DB validation result.
-
-   The complete verification-execution review retains source closures consumed
-   by complete-object/persistent-batch readers. It removes the C7-specific
-   generic execution receipt and per-call source-copy protocol, with original
-   pair/kernel/runtime evidence and complete parents in
-   `identity.presentation_pair`. The full before/after scientific comparison
-   passes at `b8e5e14d`; its ordinary gate and temporary-material lifecycle are
-   closed. This is a modest operating-protocol cut, not a
-   mathematical speedup or whole-P1-R completion.
-
-   The complete scoped-receipt review retires synthetic-only independent,
-   composite-assurance/state factories and the obsolete generic pair scope
-   at `c52bc73d`. Actual primary/dependent, family/empty/accounting and quotient
-   consumers keep their exact receipt bytes; actual independent C6/C7
-   mathematics remains separate. The full comparisons include current complete
-   ring outputs, public category readers and original R4 receipt/evidence
-   intake, not a revival of retired cohort/archive protocols.
-
-   The complete F-to-R unit at `cf9ca734` qualifies inverse-eliminated exact
-   character extraction, while preserving generic algebra and independent
-   original-system coverage. Full ten-case and actual Python low-rank consumer
-   comparisons, native controls, G0/G1 and temporary-material cleanup pass.
-   Its measured Z7 improvement is not a universal speedup; its 114 added lines
-   earn no P1-R contraction credit.
-
-   **Next review the whole L0 enumeration control, persistence, replay and
-   Python release consumer**, alongside required P1-A receiving. The six
-   current source/test files total 3,693 lines; distinguish operating protocols
-   from the three still-used reference/partial/incremental mathematical routes.
-   Preserve complete prefix covers, accepted leaves, canonical outputs,
-   independent Python N/identity checking, actual release controls and original
-   completed-result reads. A whole-consumer cutover must remove its replaced
-   implementation after complete output/negative comparison and full-cost
-   measurement, not add a parallel framework. Static review is not migration
-   qualification. Matrix-scheme and theorem-backed A4 code elsewhere is not
-   dead solely because its direct callers are qualification tests. Do not
-   repeat closed discovery/lift, hexagon or R4 questions, weaken scientific
-   denominators, add replacement envelopes or substitute helper-only tuning.
+   **Next audit the whole supported generated-method consumer**, from
+   proposal and confined execution through complete verification feedback,
+   retained evidence and authorized fresh-input reuse, alongside required
+   P1-A receiving. Identify actual repeated work, avoidable protocol state
+   and stage ownership before changing implementation. Preserve frozen
+   method/input binding, all failed attempts, complete positive/negative
+   evidence and every ordinary validation of reused output. Reuse the
+   qualified mathematical owners; do not rerun exposed model questions,
+   create another execution framework or count isolated helper tuning as
+   whole P1-R progress. A changed consumer needs complete output/refusal/
+   original-read comparisons and whole-path costs before cutover.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -259,7 +216,7 @@ The active sequence is:
    the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
    not a wholesale replacement of shared files. Sender-side lattice reads are
    useful checks, not receiving-owner approval. The receiver has since advanced
-   to `04c828ea` for numerical resource admission and still explicitly lists all
+   to `116b1b83` for numerical receiving and still explicitly lists all
    five theory scopes as pending. Qualify the selected integration on its current
    baseline; unrelated source evolution does not reopen closed theory experiments.
    Preserve all still-open deliveries in the

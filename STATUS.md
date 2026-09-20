@@ -37,23 +37,30 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `cf9ca734` has **512 executable files /230,124 lines**:
-181 live-core /73,216, 330 claim-scoped /156,791 and one historical /117.
-Complete unit-binomial hexagons now eliminate explicit inverse variables
-before exact character extraction. Generic algebra, full ordinary C4/C5 and
-independent original-system coverage remain. Ten complete before/after cases
-preserve **52,036 comparison bytes**; the real Python low-rank consumer retains
-**5 N/F and 9 N/F/R**, with **66,179 scientific comparison bytes** unchanged.
-All 94 original result files survive three read-only whole-result reopens.
-Warm Z7 solve/check/coverage improves **1.65345 to 0.66282 s**; tiny cases can
-regress, so this is not a universal speedup. Native positive-completeness,
-94 refinement assertions and frozen **G0/G1 (319.48 s)** pass. This mathematical
-unit adds **114 executable lines /zero files**, not P1-R contraction.
-The owned computation and observer are closed; the clean 112-MiB source copy,
-eight empty staging directories and one duplicate local driver are removed.
-Necessary evidence remains under the work-unit root and actual source is
-recoverable in Git. See the
-[complete hexagon qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-scalar-braidings-through-inverse-eliminated-characters--2026-09-19).
+Current source `c69eaa54` has **509 executable files /228,694 lines**:
+181 live-core /73,216, 327 claim-scoped /155,361 and one historical /117.
+The complete L0 campaign/release owner is now Python `search.rings`, with
+three retained native enumeration kernels and independent Python ring/identity
+checks. The old Julia control/CLI/fixture chain is removed. All **21 complete
+cases /338,075 comparison bytes** agree, including every prefix, leaf and
+counter. Real public rank-1--4 generation/replay/release retains **17 rings**;
+whole cold cost improves **68.17 to 52.15 s** through one native process for
+multi-rank release replay, not a faster enumeration algorithm. Actual category
+consumption preserves **5 N/F /9 N/F/R and 66,179 comparison bytes**. Existing
+115-ring canon and 94 category-result files reopen without native processes or
+current-source checks and remain unchanged. Full negative, threading and
+failed-observer controls and final frozen **G0/G1 (328.08 s)** pass. Owned
+computation/observation, expanded source and failed-test staging are closed;
+necessary evidence and Git-recoverable source remain. Two earlier
+qualification failures stay recorded.
+The net executable cut is **3 files /1,430 lines**, not whole P1-R closure.
+See the [L0 owner qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
+
+The preceding inverse-eliminated hexagon unit remains qualified at
+`cf9ca734`: complete original-system coverage and ordinary C4/C5 survive,
+with a measured Z7 gain and tiny-case regressions. Its ordinary gate and
+source/staging cleanup are closed; it added 114 lines, not contraction.
+See the [hexagon qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-scalar-braidings-through-inverse-eliminated-characters--2026-09-19).
 
 The preceding scoped-receipt retirement at `c52bc73d` remains qualified:
 actual independent mathematics, full receipt/public comparisons, current

@@ -356,6 +356,17 @@ Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
 
+Use **memory estimate** for predicted numerical memory requirements. Its sole
+purpose, together with thread requirements, is to arrange concurrent tasks
+without resource contention. Include the main simultaneous allocations and
+reasonable spare capacity; do not knowingly underestimate. Exact peak prediction
+is useful but not necessary. Do not turn this estimate into a budget, a cost-
+saving objective, a scientific decision rule or a request/process termination
+threshold. Correct underestimated requirements and arrange the required work.
+Only actual physical capacity and explicit user restrictions constrain resource
+availability. Keep those facts distinct in code, tests and documentation; see
+the [resource-estimation contract](docs/design/numerical-input.md#local-resource-planning).
+
 Retire clearly superseded, reproducible development experiments owned by the
 active workflow without asking for permission at every iteration. A short note
 in the existing task record is enough; neither a complete run nor a separate

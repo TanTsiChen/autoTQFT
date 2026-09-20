@@ -534,7 +534,7 @@ and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: close PR #53 follow-up findings | The receiving update is published at `cd240642`. Numerical delivery `cb8d32c4` is available for independent receiving of source decoding/allocation before correlation analysis and entropy-diagnostic direct consumers. The separate [resource-admission follow-through](reports/numerical-resource-admission-followthrough-2026-09-19.md) is qualified locally; preserve its derived solve-slot accounting and same-request retry controls when integrating the delivery. | Targeted public-path failure/positive controls and affected history/comparison checks pass on the integrated head; refresh applicable E2E qualification and review the actual proposed revision before merge. Prior [receiving and E2E](reports/fullchain-numerical-p0-receiving-2026-09-19.md) retain their measured scope. Preserve original authors and the ledger prefix; theory and storage maintenance remain separate. |
+| P0-1: close PR #53 follow-up findings | Numerical delivery `cb8d32c4` has [combined-source receiving](reports/fullchain-numerical-consumer-receiving-2026-09-19.md) on published `04c828ea`: nested entropy diagnostics, decoded-source estimates, 386 actual controls and original E2E reopening. Derived solve-slot accounting and same-request retry remain qualified. | Finish the actual agent-consumer check, publish the receiving head and review that exact revision. Keep actual-capacity admission and automatic reconsideration of `PREPARED` work open under `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`; removing a prior-estimate threshold does not complete admission. Preserve original authors/evidence and the ledger prefix; theory remains separate. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
@@ -907,14 +907,17 @@ a universal autonomy guarantee or a causal-learning result.
 
 The next actions are:
 
-1. Full-chain receiving of the [P0 measurement corrections](reports/numerical-p0-corrections-2026-09-19.md)
-   and Hu topology qualification is complete at `215a7297`; the
-   [receiving report](reports/fullchain-numerical-p0-receiving-2026-09-19.md)
-   records affected consumers, independent references, original readers,
-   ordinary gates and the nine-role E2E. Track publication and exact remote-head
-   review in PR53. Original numerical author history and immutable results are
-   preserved. Full-chain owns this publication; the finite delivery does not
-   establish TEE/MES/S/T prerequisites in every model.
+1. Close publication and exact-head review of the
+   [received PR53 follow-up](reports/fullchain-numerical-consumer-receiving-2026-09-19.md).
+   Numerical `c3f19340`/`0ecea99c` preserve entropy diagnostics and account for
+   decoded correlation sources, following the
+   [general symmetry audit](reports/numerical-symmetry-consumer-audit-2026-09-19.md).
+   The preceding P0/Hu delivery and actual nine-role E2E remain qualified.
+   Complete actual-capacity and prior-estimate separation at existing callers
+   under `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`, and reconnect deferred work
+   through the existing harness. Do not add a management system or let temporary
+   resource occupation decide the physical question. Original author histories
+   and results remain unchanged; no universal TEE/MES/S/T prerequisites follow.
 2. Maintain the qualified ED/MPS and state/measurement-source routes. A
    reproduced correctness defect takes precedence. Reuse existing independent
    references and actual role controls; a previously uncomputed geometry does

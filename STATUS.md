@@ -23,9 +23,12 @@ MPS variance, retained entropy comparisons and corrected measurement-source
 identity, precision and method attribution. Its tree equals reviewed head
 `b7d853e4`; all 278 final focused controls and remote privacy checks pass.
 The separately received correlation/cost increment is published for review in
-PR #53 with received baseline `cd240642`; two follow-up consumer/allocation
-findings remain open. The scoped resource-admission follow-through below adds
-qualified solve-slot accounting and handoff documentation for review.
+PR #53 through `04c828ea`. The numerical follow-up through `cb8d32c4` now has
+[independent combined-source receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md):
+entropy diagnostics and decoded-source requirement accounting pass affected
+controls and historical E2E reopening. Actual-capacity admission and automatic
+waiting-job continuation remain open; receiving is not blanket merge readiness.
+The existing solve-slot accounting and handoff agreement are preserved.
 Its actual E2E and unchanged-evidence qualification, followed by those findings,
 are recorded [below](#full-chain-and-numerical-connection). Category iterations
 and repository refactoring remain outside that publication.
@@ -1409,16 +1412,22 @@ Guarded reopening preserves 2,105 original files and report bytes without new
 solves or native-state loads. The update is published in PR #53 at `cd240642`,
 with no concurrent theory or storage-maintenance work imported. The
 [subsequent review of that same head](https://github.com/TanTsiChen/autoTQFT/pull/53#pullrequestreview-5257679159)
-identifies two open P2 issues: correlation source decoding occurs before
+identified two further issues: correlation source decoding occurs before
 adequate memory admission, and entropy comparison loses the retained nested
 mixed-parity MPS diagnostic. Numerical methods owns the coupled fixes and
 public-path controls; full-chain owns independent consumer/history receiving
 on their integrated head. This corrects the earlier no-actionable-findings
 conclusion; existing passing controls and E2E do not close these additional
 cases. The later review reports 241 of 246 tests passing, with the remainder
-encountering sandbox restrictions or a job timeout. PR #53 remains open and
-needs these corrections before merge. No new phase or universal reliability
-claim follows.
+encountering sandbox restrictions or a job timeout. Numerical commits
+`c3f19340`/`0ecea99c`, recorded by `cb8d32c4`, now have independent
+[receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md):
+386 actual controls pass, the nested diagnostic survives comparison/history,
+native MPS summaries state their diagnostic scope, and correlation estimates
+include decoded records. The prior-estimate argument is distinct from actual
+capacity; complete pre-decoding capacity admission remains unfinished. The
+original nine-role E2E reopens without changing any of its 2,105 files. No new
+phase or universal reliability claim follows.
 
 The scoped [resource-admission follow-through](docs/reports/numerical-resource-admission-followthrough-2026-09-19.md)
 is qualified locally: preflight nonresults no longer consume solve slots;
@@ -1428,11 +1437,13 @@ resubmission and collection reuse it. Runtime failures remain charged.
 history. Two bounded batches pass 9/9 and 34/34 tests (39 distinct controls),
 including actual C jobs and research/history consumers. Temporary occupation
 preserves the same request for explicit resubmission; C gains no scheduler.
-The numerical delivery at `cb8d32c4` remains separately awaiting receiving.
+The numerical delivery at `cb8d32c4` is integrated with these controls preserved.
 Publication review additionally confirms that the default DSH
 `reviewNumericalJobs` loop excludes `PREPARED` jobs; automatic reconsideration
-remains open despite the qualified explicit resubmission path. This increment
-is prepared for review, with no new LLM E2E or estimate-accuracy claim.
+remains open despite the qualified explicit resubmission path. Broader
+estimate/capacity separation is tracked by
+`T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`; the source-accounting receipt does
+not close that task or claim a universal estimate bound.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

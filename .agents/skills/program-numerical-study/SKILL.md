@@ -172,8 +172,11 @@ DMRG state does not independently establish a phase.
 `analyze_correlations` reuses one saved `products` measurement. Select onsite
 `operators` (one `{factor_index, operator}` per site), `state: {state_index: 1}`
 for a pure column/candidate or `{q: 2}` for an actually measured ED prefix or
-resolved complete MPS span. Supply `momenta` as reciprocal-lattice fractions,
-`memory_bytes` and `reason`. It retains raw and connected matrices, mean-field
+resolved complete MPS span. Supply `momenta` as reciprocal-lattice fractions
+and `reason`. Optional `memory_bytes` is a prior memory-requirement estimate,
+not an execution limit. The returned estimate includes decoded source records,
+outputs and spare capacity for arranging concurrent tasks. A smaller prior
+estimate does not change the requested science. It retains raw and connected matrices, mean-field
 contributions and finite structure factors normalized by the selected site
 count. Missing first moments or pairs, including onsite squares, remain missing.
 To measure a complete selected support economically, `measure(kind="products")`
@@ -205,6 +208,10 @@ boundary families and requires `sector_sequence` for restricted states.
 State the physical region/state `correspondence`. Optional `tolerance` reports
 empirical agreement over all selected values, not an error bound or convergence
 certificate. Different bases or sectors can give different pure-state entropies.
+Parity-unresolved solver columns and MPS are still pure states. Their retained
+Schmidt diagnostics remain separate from physical fermionic entropy; a missing
+physical value is not a zero entropy or a negative phase result. This parity
+restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
 
@@ -270,8 +277,10 @@ across sectors. The operation loads no states, runs no solver and chooses no
 ground-manifold dimension. Optional `charge_label` compares all momenta within
 explicit fixed charges. Its result can be selected with `measure.sector_analysis`
 for local/products, entropy, TEE, MES and physical-action measurements. The
-measurement restores the selected columns from their original archives; no
-combined eigensolve or stronger coverage assertion is implied. Ordered
+measurement restores the selected columns from their original archives, without
+superposing or averaging them. Explicit coefficient selection and MES are
+separate basis operations; spectral comparisons alone do not require either.
+No combined eigensolve or stronger coverage assertion is implied. Ordered
 parameter paths/grids currently require individual retained frames.
 
 Compatible complete dense spectra can inform the initial low-energy count,

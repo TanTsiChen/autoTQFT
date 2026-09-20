@@ -713,8 +713,9 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(result['result']['status'], 'computed')
             self.assertEqual(result['result']['normalization'], 4)
             self.assertEqual(result['source_context']['spectral_evidence_reference'], original['spectral_evidence_reference'])
-            no_memory = self.call('analyze_correlations', **{**options, 'memory_bytes': 1})
-            self.assertEqual(no_memory['status'], 'unavailable')
+            underestimated = self.call('analyze_correlations', **{**options, 'memory_bytes': 1})
+            self.assertEqual(underestimated['status'], 'computed')
+            self.assertEqual(json.loads(s.resources[underestimated['resource']])['result'], result['result'])
             self.assertEqual(s.resources[m['resource']], numerical.encoded(original))
         self.call('analyze', observations='Finite raw and connected Fourier moments on the declared projector.',
                   limitations='No order or ground-space completeness inferred.', next_questions='Assess consequential geometry and channel choices.')
@@ -741,7 +742,7 @@ class NumericalProgramTest(unittest.TestCase):
                 self.assertTrue((worker.run_root/unquote(target)).is_file(), target)
             self.assertFalse((worker.run_root/'numerical/history/s0001'/m['resource']).exists())
 
-    def test_correlation_output_allocation_accounts_for_momentum_grid_and_serialization(self):
+    def test_correlation_output_estimate_accounts_for_momentum_grid_and_serialization(self):
         from autotqft.lattice.model import interpret
         from autotqft.realization import observables
         p = self.call('plan', shape=[1, 1], reason='Small complete reference for output allocation.')['plan']
@@ -758,10 +759,10 @@ class NumericalProgramTest(unittest.TestCase):
         small = self.call('analyze_correlations', **options)
         self.assertEqual(small['status'], 'computed')
         small_record = json.loads(session.resources[small['resource']])
-        with patch.object(observables, 'correlation_analysis', side_effect=AssertionError('Admission precedes Fourier outputs')):
-            wide = self.call('analyze_correlations', **{**options, 'momenta': [[i/20000, 0.] for i in range(20000)]})
-        self.assertEqual(wide['status'], 'unavailable')
+        wide = self.call('analyze_correlations', **{**options, 'momenta': [[i/20000, 0.] for i in range(20000)]})
+        self.assertEqual(wide['status'], 'computed')
         wide_record = json.loads(session.resources[wide['resource']])
+        self.assertEqual(len(wide_record['result']['structure_factors']), 20000)
         self.assertGreater(wide_record['resource_estimate']['estimated_peak_bytes'], options['memory_bytes'])
         self.assertGreater(wide_record['resource_estimate']['output_storage_bytes_upper'],
                            10000*small_record['resource_estimate']['output_storage_bytes_upper'])
@@ -772,6 +773,78 @@ class NumericalProgramTest(unittest.TestCase):
         record = json.loads(data)
         self.assertEqual(len(record['result']['structure_factors']), 1024)
         self.assertGreater(record['resource_estimate']['estimated_peak_bytes'], len(data))
+
+    def test_correlation_estimate_includes_large_decoded_source(self):
+        import tracemalloc
+        from autotqft.lattice.model import interpret
+        session = self.worker.numerical_session
+        plan = self.call('plan', shape=[2, 2])['plan']
+        self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
+        model = interpret(session.document)
+        space = model.spaces[model.assignment[0]]
+        name = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k)), np.diag([0, 1])))
+        operators = [{'factor_index': 0, 'operator': name}]
+        measured = self.call('measure', plan=plan, kind='products', qs=[256],
+            correlation_operators=operators, memory_bytes=2**30,
+            reason='Two actual projected products over a complete 256-column ED frame.')
+        self.assertEqual(measured['status'], 'computed')
+        params = dict(measurement=measured['resource'], operators=operators, state={'q': 256},
+            momenta=[[0., 0.]], memory_bytes=10*2**20,
+            reason='Estimate decoded records as well as the small scalar result.')
+        estimated = []
+        estimate_record, read_record = numerical._correlation_record_memory, numerical._read_evidence
+        def estimate_before_read(session, reference):
+            estimated.append(reference)
+            return estimate_record(session, reference)
+        def read_after_estimate(session, reference):
+            self.assertTrue(estimated)
+            self.assertEqual(estimated[-1], reference)
+            return read_record(session, reference)
+        with patch.object(numerical, '_correlation_record_memory', side_effect=estimate_before_read), \
+             patch.object(numerical, '_read_evidence', side_effect=read_after_estimate):
+            tracemalloc.start()
+            try:
+                ref = self.call('analyze_correlations', **params)
+                _, peak = tracemalloc.get_traced_memory()
+            finally:
+                tracemalloc.stop()
+        record = json.loads(session.resources[ref['resource']])
+        self.assertEqual(ref['status'], 'computed')
+        self.assertGreater(record['resource_estimate']['estimated_peak_bytes'], peak)
+        self.assertAlmostEqual(record['result']['structure_factors'][0]['raw'], .5)
+        self.assertAlmostEqual(record['result']['structure_factors'][0]['connected'], .25)
+        self.assertGreater(record['resource_estimate']['source_storage_bytes_upper'],
+                           record['resource_estimate']['serialized_source_bytes'])
+        self.assertNotIn('allocated_bytes', record['resource_estimate'])
+        revised = self.call('analyze_correlations', **{**params, 'memory_bytes': 1})
+        self.assertEqual(revised['status'], 'computed')
+        self.assertEqual(json.loads(session.resources[revised['resource']])['result'], record['result'])
+        self.assertFalse(session.frozen)
+
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        self.call('analyze', observations='Complete-frame onsite sum rule.',
+                  limitations='Consumer correctness, not a ground-state study.', next_questions='None in this regression.')
+        self.worker.checkpoint()
+        original = dict(session.resources)
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'source-estimate-history',
+            {**POLICY, 'max_runs': 0}, history=blind_history(reopened, session.document))
+        later = Worker(self.root/'source-estimate-later', 'numerical-study',
+                       numerical_task=self.root/'source-estimate-history')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state loading')):
+            # No caller memory estimate is necessary for an analysis request.
+            replay = later.dispatch('numerical-study.analyze_correlations',
+                {**{k: v for k, v in params.items() if k != 'memory_bytes'},
+                 'measurement': 'history/s0001/'+measured['resource']})
+        self.assertEqual(replay['status'], 'computed')
+        data = json.loads(later.numerical_session.resources[replay['resource']])
+        self.assertEqual(data['result'], record['result'])
+        self.assertIsNone(data['resource_estimate']['initial_estimate_bytes'])
+        later.dispatch('numerical-study.analyze', {'observations': 'Same retained moments.',
+            'limitations': 'No new solve.', 'next_questions': 'None in this regression.'})
+        later.checkpoint()
+        reopen_numerical(later.run_root, session.document)
+        self.assertEqual(session.resources, original)
 
     def test_correlation_methods_follow_frames_and_preserve_completed_views(self):
         self.native_control('_correlation_method_control')
@@ -2027,8 +2100,10 @@ class DirectExperimentTest(unittest.TestCase):
         self.worker = Worker(self.root / "zero-run", "numerical-study", numerical_task=self.root / "zero-task")
         # A legitimate full orthonormal eigenbasis of H=0. Supply it at the
         # native solver boundary, before validation and immutable archiving.
-        frame = np.eye(8, dtype=np.float64)
-        frame[:2, :2] = np.array([[1, 1], [1, -1]], dtype=np.float64)/np.sqrt(2)
+        frame = np.eye(8, dtype=np.float64)[:, [0, 7, 1, 2, 3, 4, 5, 6]]
+        rotation = np.array([[.8, .6], [.6, -.8]], dtype=np.float64)
+        frame[:, :2] = frame[:, :2] @ rotation
+        expected = -.64*np.log(.64)-.36*np.log(.36)
         with patch.object(dense.np.linalg, "eigh", return_value=(np.zeros(8, np.float64), frame)):
             result = self.finite(3)
         self.assertEqual(result["status"], "computed")
@@ -2038,7 +2113,7 @@ class DirectExperimentTest(unittest.TestCase):
         with patch.object(dense, "solve", side_effect=AssertionError("No solve during measurement")), \
              patch.object(low_energy, "solve_iterative", side_effect=AssertionError("No solve during measurement")):
             entropy = self.call("measure", plan=result["plan"], kind="entanglement", qs=[3],
-                                regions=[[0, 2]], memory_bytes=2**30,
+                                regions=[[0, 2], [1]], memory_bytes=2**30,
                                 reason="Retain unresolved parity without altering degenerate solver columns.")
             payload = session.resources[entropy["resource"]]
             measured = json.loads(payload)["result"]
@@ -2047,10 +2122,26 @@ class DirectExperimentTest(unittest.TestCase):
             for row in measured["regions"][0]["states"][:2]:
                 self.assertIsNone(row["entropy_nats"])
                 self.assertEqual(row["status"], "diagnostic_only_parity_mixed")
-                self.assertAlmostEqual(row["schmidt_diagnostic"]["entropy_nats"], 0)
+                self.assertAlmostEqual(row["schmidt_diagnostic"]["entropy_nats"], expected)
+            compared = self.call('compare_measurements',
+                samples=[{'measurement': entropy['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
+                quantity='entropy_nats', comparison='region',
+                correspondence='Two cuts of the same pure parity-unresolved solver column.',
+                reason='Do not lose a nonzero diagnostic or turn it into a physical entropy.')
+            comparison = json.loads(session.resources[compared['resource']])['result']
+            for point in comparison['families'][0]['points']:
+                self.assertIsNone(point['value_nats'])
+                self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                self.assertAlmostEqual(point['diagnostic_value_nats'], expected)
+                self.assertEqual(point['diagnostic_source'], 'schmidt_diagnostic')
+            self.assertFalse(comparison['families'][0]['complete_selected_values'])
+            self.assertIsNone(comparison['families'][0]['observed_spread_nats'])
+            visible = self.call('read', resource=compared['resource'],
+                json_path=['result', 'families', 0, 'points', 0, 'diagnostic_value_nats'])
+            self.assertAlmostEqual(json.loads(visible['text']), expected)
             resolved = self.call('measure', plan=result['plan'], kind='entanglement', qs=[2],
                 regions=[[0, 2]], state_coefficients={
-                    'real': (np.array([[1., 1.], [1., -1.]])/np.sqrt(2)).tolist(),
+                    'real': rotation.tolist(),
                     'imaginary': np.zeros((2, 2)).tolist()}, memory_bytes=2**30,
                 reason='Explicitly recover the two parity eigenstates within the retained degenerate span.')
             self.assertEqual(resolved['status'], 'computed')

@@ -49,6 +49,45 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_charge_superpositions_remain_pure_without_a_parity_obstruction(self):
+        # Distinct N/Sz labels are not statistical mixing or, by themselves,
+        # the fermionic parity obstruction. The two fermion components below
+        # have different particle numbers but the same physical total parity.
+        expected = -.64*math.log(.64)-.36*math.log(.36)
+        for family in ('spin_half', 'hardcore_boson', 'spinless_fermion', 'spinful_fermion'):
+            with self.subTest(family=family):
+                doc = document(family)
+                doc['terms'], doc['domains'] = [], {}
+                model = interpret(doc)
+                dimensions = [model.spaces[s].dimension for s in model.assignment]
+                frame = np.zeros((model.dimension, 2), np.complex128)
+                excited = np.ravel_multi_index((1, 1, 0, 0), dimensions)
+                frame[0, 0], frame[excited, 1] = 1., 1.
+                coefficients = np.array([[.8], [.6j]], np.complex128)
+                selected, selection = obs.selected_states(ed_frame(doc, frame), 2, coefficients)
+                self.assertEqual(selection['state_kind'], 'explicit_coherent_combinations')
+                self.assertAlmostEqual(np.linalg.norm(selected.states[:, 0]), 1.)
+                native, = from_columns(doc, selected.states)
+                native_result = measured.entanglement(native, regions=[[0], [0, 1]], memory_bytes=MEMORY)
+                exact_result = obs.ordinary_entanglement(selected, [1], regions=[[0], [0, 1]])
+                compressed = SimpleNamespace(**vars(selected))
+                compressed.physical_indices = np.array([0, excited], np.int64)
+                compressed.states = selected.states[compressed.physical_indices]
+                sparse_result = obs.ordinary_entanglement(compressed, [1],
+                    regions=[[0], [0, 1]], memory_bytes=MEMORY)
+                self.assertNotEqual(native_result['parity']['status'], 'mixed')
+                for row, exact, sparse, value in zip(native_result['regions'], exact_result['regions'],
+                                                   sparse_result['regions'], (expected, 0.)):
+                    self.assertEqual(row['status'], 'computed')
+                    self.assertEqual(exact['states'][0]['status'], 'computed')
+                    self.assertEqual(sparse['states'][0]['status'], 'computed')
+                    self.assertAlmostEqual(row['entropy_nats'], value, places=12)
+                    self.assertAlmostEqual(exact['states'][0]['entropy_nats'], value, places=12)
+                    self.assertAlmostEqual(sparse['states'][0]['entropy_nats'], value, places=12)
+                # Tracing only the empty exterior leaves a pure state. An
+                # implicit dephasing/sector average would instead give S=h(.64).
+                self.assertGreater(expected, .65)
+
     def test_parity_amplitudes_and_physical_entropy_match_ed_near_pure_sectors(self):
         from tenpy.networks.mps import MPS
         rng = np.random.default_rng(21913)
@@ -630,8 +669,15 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             # numerical contractions, public persistence and readers are real;
             # this is not a claim that DMRG produced the injected state.
             column = np.zeros((16, 1), np.complex128)
-            column[0, 0], column[7, 0] = math.sqrt(1-(5e-5)**2), 5e-5j
+            column[0, 0], column[14, 0] = .8, .6j
             trial, = from_columns(worker.numerical_session.document, column)
+            expected = -.64*math.log(.64)-.36*math.log(.36)
+            diagnostic = trial.bond_entanglement()
+            self.assertAlmostEqual(diagnostic['entropy'][0], expected)
+            self.assertIn('no physical fermion-parity check', diagnostic['scope'])
+            summary = worker.numerical_session.runs[plan]['summary']
+            visible = call('read', resource=summary['resource'], json_path=['bond_entanglement', 'scope'])
+            self.assertEqual(json.loads(visible['text']), diagnostic['scope'])
             with patch.object(mps, 'load_result', return_value=trial):
                 ref = call('measure', plan=plan, kind='entanglement', regions=[[0], [0, 2]],
                     memory_bytes=MEMORY, reason='Physical versus diagnostic parity scope.')
@@ -639,6 +685,32 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             strict_data = json.loads(session.resources[ref['resource']])
             self.assertEqual(strict_data['result']['parity']['status'], 'mixed')
             self.assertIsNone(strict_data['result']['regions'][0]['entropy_nats'])
+            samples = [{'measurement': ref['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)]
+            options = dict(quantity='entropy_nats', comparison='region',
+                correspondence='Two regions of the same parity-unresolved pure state.',
+                reason='Preserve mathematical Schmidt diagnostics without physical entropy claims.')
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Comparison reads scalars only')):
+                comparison = call('compare_measurements', samples=samples, **options)
+            data = json.loads(session.resources[comparison['resource']])
+            visible = call('read', resource=comparison['resource'],
+                json_path=['result', 'families', 0, 'points', 0, 'diagnostic_value_nats'])
+            self.assertAlmostEqual(json.loads(visible['text']), expected)
+            points = [p for family in data['result']['families'] for p in family['points']]
+            for point in points:
+                self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                self.assertIsNone(point['value_nats'])
+                self.assertAlmostEqual(point['diagnostic_value_nats'], expected)
+                self.assertEqual(point['diagnostic_source'], 'schmidt_diagnostic')
+            # Preserve the exact older comparison layout, including its lost
+            # diagnostic. A fresh analysis of the same measurement recovers it.
+            import copy
+            old = copy.deepcopy(data)
+            for family in old['result']['families']:
+                for point in family['points']:
+                    point.pop('diagnostic_source')
+                    point['diagnostic_value_nats'] = None
+            old_ref = session.store('size-analyses/f0002.json', numerical.encoded(old))
+            session.ledger['size_analyses'].append(old_ref)
             call('analyze', observations='Injected mixed-parity measurement is diagnostic only.',
                 limitations='No solver accuracy claim from this consumer control.', next_questions='None for this control.')
             worker.checkpoint()
@@ -649,6 +721,19 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             later = Worker(root/'later', 'numerical-study', numerical_task=root/'later-input')
             selected = json.loads(later.numerical_session.resources['history/s0001/'+ref['resource']])
             self.assertEqual(selected['result'], strict_data['result'])
+            with patch.object(mps, 'load_result', side_effect=AssertionError('No native load from text history')):
+                replay = later.dispatch('numerical-study.compare_measurements',
+                    {**options, 'samples': [{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in samples]})
+                updated = json.loads(later.numerical_session.resources[replay['resource']])
+                for family in updated['result']['families']:
+                    for point in family['points']:
+                        self.assertIsNone(point['value_nats'])
+                        self.assertAlmostEqual(point['diagnostic_value_nats'], expected)
+                later.dispatch('numerical-study.analyze', {'observations': 'Retained pure-state diagnostics.',
+                    'limitations': 'No physical entropy claim.', 'next_questions': 'None in this regression.'})
+                later.checkpoint()
+                reopen_numerical(later.run_root, session.document)
+            self.assertEqual(reopened['files'][old_ref['resource']], numerical.encoded(old))
 
     def test_public_regions_tee_mes_action_and_retained_history(self):
         from autotqft.dshworker import Worker

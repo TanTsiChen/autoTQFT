@@ -536,8 +536,14 @@ method attribution; fresh analysis records methods in `source_frames`.
 Reality checks scale first-moment roundoff linearly with each local operator
 norm and second-moment roundoff with the corresponding pair of norms. The
 Fourier allowance has quadratic units; it cannot qualify a first moment.
-Admission counts the requested momentum records, copied requests and JSON
-serialization as well as the moment matrices. A text-only historical
+Memory estimation counts decoded source records, requested momentum records,
+copied requests and JSON serialization as well as the moment matrices. Estimate
+source decoding from retained bytes before decoding the records. The estimate
+serves concurrent-execution planning; a caller's smaller prior estimate does
+not refuse the analysis or change its scientific request. `memory_bytes` is an
+optional prior estimate on this tool; the returned `resource_estimate` separates
+it from the computed requirements and makes no claim that memory was granted.
+A text-only historical
 measurement links to its existing history container with its original resource
 identity, without materializing a state or repeating a solve.
 
@@ -1751,10 +1757,15 @@ must retain coverage and next-state/isolation checks independently of any
 supplied target q. A conditional q test still needs exterior levels and retains
 unfavorable or competing candidates.
 
-Memory estimates should provide a reasonably conservative upper estimate for
-assembly, iterative work, retained states and observations. Representative
-measurements check for missing allocations and excessive conservatism; they
-are not a requirement to predict exact peak RSS. Estimate time separately.
+Memory estimates describe the resources required by the chosen scientific
+calculation so concurrent tasks do not contend for the same memory and CPU.
+Include assembly, iterative work, retained states, decoded records, observations
+and simultaneous copies, with reasonable spare capacity. Avoid underestimation;
+accurately matching peak RSS is useful but not required. Representative checks
+find omitted allocations and need not precede every new size. These estimates
+are not budgets, cost-saving targets, scientific selection rules or execution
+limits. Actual physical capacity and explicit user restrictions remain separate.
+Estimate time separately.
 Maximize useful spectral
 size coverage independently of the more demanding EE/ES or modular state set.
 The present dimension/run/measurement allocations are execution controls, not
@@ -1777,16 +1788,17 @@ workers and runtime headroom. The following is a planning calculation; the
 current reference driver does not implement this resource planner.
 
 The numerical estimator's goal is an explainable, reasonably conservative
-upper bound for a declared configuration. Count the main allocations that
+estimate for concurrent execution, not a tight or certified bound. Count the main allocations that
 coexist in each stage, include solver/backend workspace and necessary copies,
 and add explicit runtime headroom. Increasing the retained/working-state
 count or a future DMRG bond dimension requires updating that estimate before
 growth. Fixed-workspace iterations taking longer do not by themselves justify
-continually increasing memory use. C consumes the estimate and observes costs;
-it does not infer numerical workspace requirements. Significant underestimates
-require correcting the estimator, configuration or implementation. Current
-workspace proxies still require this qualification; adjusting an empirical
-coefficient after one observed peak is insufficient evidence of an upper bound.
+continually increasing memory use. C consumes the estimate to arrange concurrent
+jobs; it does not infer numerical workspace requirements or decide scientific
+scope. Significant underestimates require correcting the estimator,
+configuration or implementation. An estimate being exceeded is not a reason to
+terminate the calculation. Do not turn estimate accuracy into an additional
+scientific or per-size execution gate.
 
 For an explicit complex128 CSR/CSC matrix with working dimension D, index
 width b_i bytes and nnz stored entries,
@@ -2036,6 +2048,23 @@ projection, parity dephasing, degenerate-subspace rotation or replacement
 eigensolve occurs. A subsequent sector-resolved state is a separate explicit
 analysis, never a silent rewrite of the retained solver frame. Opposite-parity
 degeneracies can otherwise produce convention-dependent pure-state entropies.
+
+Here "parity-mixed" means a pure vector with both even and odd components,
+not a statistical mixed state. Combining sector spectra or collecting their
+eigenvectors does not form a coherent superposition. GSD counting and a
+single-state TEE measurement require no such superposition; an explicitly
+selected MES basis search is a different operation, subject to the physical
+superselection requirements. Consumer negative controls may inject a
+parity-unresolved pure state without claiming that DMRG produced it.
+Native solver summaries also expose chain-prefix Schmidt diagnostics. Their
+scope explicitly records that no physical fermion-parity check occurs there;
+the physical entanglement measurement owns that qualification. These useful
+iteration diagnostics remain available and are not silently relabeled as
+qualified physical entropy.
+Entropy comparisons keep physical `value_nats` null and read the mathematical
+value from `schmidt_diagnostic`, recording that diagnostic source. Completed
+comparisons made by the older consumer retain their original null diagnostic;
+a fresh comparison can recover it from the unchanged measurement.
 
 An exactly zero Schmidt weight has null entanglement energy, explicitly meaning
 positive infinity. No clipping threshold is applied. Small normalization

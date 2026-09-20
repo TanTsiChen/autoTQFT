@@ -60,37 +60,26 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **486 executable files /222,213 lines**.
-`fe2d5cd3` replaces the standalone scalar completion protocol with the existing
-worker for ordinary F/R, full-family atlas/main-slice and global-empty queries.
-The explicit request fixes its quantifier; complete witnesses are transferred
-before cleanup. Six complete before/after returns preserve all scientific
-bytes. Their disposable costs are **87.19 /87.96 s**; one shared worker takes
-**24.23 s**. The full atlas/all-F/R/C8/quotient consumer takes **108.76 /88.08 s**
-on matched inputs, a single scoped comparison rather than a universal speedup.
-Native failure/progress controls, Fibonacci main-slice and 188 unchanged
-original-file reads pass. The cut removes **113 net executable lines**, no
-files. A stale diagnostic registry binding is corrected at `ff5ed635`;
-G0/G1 passes in **299.76 s**, RSS **2,735,767,552 bytes**, zero swaps.
-Compute and its observer are closed; the reused source/environment and compact
-comparison/failed-run evidence remain. See the
-[completion-worker qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#canonical-scalar-completion-worker--2026-09-20).
+The current census is **487 executable files /221,816 lines**.
+`ef3e0a25` replaces five duplicate matrix-qualification input generators with
+one test-only owner. Eight complete Rep(A4) presentations preserve all F/R
+coordinates and serialized bytes, including complex/non-diagonal gauges and
+label pullbacks. All eight full braided checks pass. Every original scientific
+test assertion remains; the canonical and independent checkers are unchanged.
+Actual hexagon, metric, coordinate-reader and persisted-C7 qualification pass;
+G0/G1 passes in **300.41 s**, peak RSS **2.74 GB**, zero swaps, on the reused
+frozen source. Compute and observer are closed. The cut removes **397
+net executable lines** and adds one shared test-support file; it is not whole
+P1-R closure or a category-search speedup.
 
-The preceding quotient retirement `f442e90e` remains qualified: four full
-families /fourteen complete presentations, complete membership and Aut(N)
-replay, original C8 premises and six unchanged original receipts. Its full
-comparison, 749-line /one-file cut and G0/G1 results remain in the
-[family-quotient report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-canonical-covered-family-quotient-operation--2026-09-20).
-
-The prior native one-shot verification transport retirement `5b9e99c5`
-remains qualified: eighteen complete scientific signatures and twenty original
-records preserve the shared-worker, matrix and coefficient-coordinate scopes.
-These units do not establish whole P1-R closure.
-
-The prior direct-membership support unification `6c6d1fa7` remains qualified:
-all 364 complete comparisons and eight public N/F presentations with C8 and
-quotient outcomes are preserved. Original DBs are unchanged; no closed model
-or R4 experiment is restarted.
+The cyclic-near-group review retains its active exactification, complete source
+equations, Cuntz construction and independent qualification. Their 9,579-line
+review denominator is not removable historical scaffolding. No Cuntz proof is
+replaced by an unqualified theorem shortcut; Z17 remains open and unstarted.
+Previously qualified completion, quotient, verification and direct-membership
+cuts remain closed; their detailed comparisons and original-result reads are
+in the [contraction report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+No closed model or original R4 experiment is restarted.
 
 The preceding S+h alias-chain retirement `c928b482` preserves direct primary
 and independent FP mathematics; source-only AnyonWiki intake `1f6bc662`

@@ -8163,3 +8163,58 @@ success/failure logs and focused controls. No original DB or other owner's
 resource was removed. The next nominated whole responsibility is the
 cyclic-near-group research/qualification chain; its 9,579 native core/driver/test
 lines require a retain/replace/retire review, not a size-based deletion.
+
+## Shared exact matrix qualification inputs — 2026-09-20
+
+Baseline `9ef7c744`; implementation `ef3e0a25`. Evidence:
+`WORK/theory-matrix-fixtures.pLs5Jc6K`.
+
+Five matrix hexagon, equivalence, persisted-C7, unitary and coordinate-fixture
+consumers now use one test-only exact gauge/presentation producer. This removes
+duplicate input formulas, not independent checks. The canonical verifier,
+DualBasis witness checker, persisted replay and every existing test assertion
+remain. Exact literals use the existing serializer with per-document value
+reuse; no coordinate, label pullback or multiplicity index is omitted.
+
+Eight complete Rep(A4) presentations cover identity, permutation, non-diagonal
+rational and complex gauges, each with identity and nontrivial object pullback.
+Every presentation has 123 F and 15 R entries. All 1,104 coordinate occurrences
+and complete serialized JSON bytes agree with the actual predecessor producers;
+all eight full braided checks pass. F-only inputs, full object relabeling and
+rational/algebraic literal controls also agree. The fixed warm
+build/serialize/write/read/full-verification comparison totals **0.6431 /0.4811
+s**. This single comparison is not a category-search or general solver speedup.
+
+The reused clean frozen source and qualified environment pass:
+
+| Actual consumer | Time | Peak RSS, bytes |
+| --- | ---: | ---: |
+| Matrix hexagon | 11.34 s | 1,519,566,848 |
+| Compatible-unitary witnesses | 15.64 s | 1,531,084,800 |
+| Python R-coordinate consumer | 208.78 s | 1,722,695,680 |
+| Persisted C7 replay | 215.66 s | 1,840,988,160 |
+| G0/G1, including matrix equivalence | 300.41 s | 2,743,386,112 |
+
+All exit successfully with zero swaps. Structural checks and scoped privacy
+review pass. Initial harness failures were missing local Python import setup,
+a missing configured-command keyword and a relative include resolved from the
+harness directory; corrected absolute harness arguments do not alter the tested
+source. Failure logs remain. No downstream category interface changes, so this
+does not assert a new receiving acceptance.
+
+Compute and its passive observer are closed. The 73,714-byte complete-cost
+comparison retains all eight full scientific inputs. After exact content
+comparison, its superseded 73,124-byte duplicate is removed; the earlier timing
+observations remain in the log. Source is Git-recoverable, no new checkout or
+environment was made, and original DBs are unchanged.
+
+The physical cut is **397 net executable lines**, with one additional shared
+support file, leaving **487 files /221,816 lines**. Whole P1-R still lacks
+187 files /101,816 lines of contraction against its agreed ceiling. This is
+not evidence that the closure pace is adequate. The intervening review retained
+the 9,579-line near-group mathematical/qualification responsibility: it serves
+current complete cyclic and noncyclic consumers, not only obsolete experiments.
+No unqualified theorem shortcut replaces its Cuntz checks; Z17 remains unresolved
+and unstarted. The next unit moves to canonical C4/C5 equation work, preserving
+the justified scalar specialization and all independent qualification. Do not
+restart closed proposer or R4 studies to manufacture alternating progress.

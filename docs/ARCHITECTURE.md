@@ -906,6 +906,15 @@ and per-call implementation/source-copy protocol are retired; qualified
 `7d122cf1` can read that historical protocol. Matrix and independent scalar
 mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
+Matrix qualification inputs share one test-only
+`jl/test_support/MatrixPresentationFixtures.jl` owner for exact F/R gauge
+transforms, object-label pullbacks and literal serialization. The hexagon,
+candidate-pair, persisted-C7, compatible-unitary and coordinate-intake controls
+consume it. It invokes no checker and grants no mathematical authority.
+Canonical equations, dual-basis witness checks and independent replayers remain
+separate; multiple copies of the same input formula were not independent
+assurance. Its per-document literal reuse changes no coordinate denominator.
+
 The matrix owner invokes the existing persisted C7 replayer. It returns the
 original pair/result/replay references and bytes, without a second identity or
 pair-disposition envelope. Recorded reads check their exact subject, positive

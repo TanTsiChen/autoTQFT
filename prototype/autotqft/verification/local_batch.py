@@ -1,11 +1,10 @@
-"""Exact standalone dependent, one-shot batch and persistent C1/C4/C5 verification.
+"""Exact dependent and batched C1/C4/C5 verification.
 
-The execution modes share source transport, parent checks and receipt assembly.
 Selected Python batches return ordinary item receipts without a native batch
-envelope. Native one-shot and persistent modes keep their distinct protocols,
-runtime accounting and failure policies, reusing only complete exact N-domain
-C1 work within a batch. No verdict is reused across batches. Independent C6/C7
-and release readers do not use this worker.
+envelope. All native batches use the canonical worker; a disposable call closes
+it after one request. Complete exact N-domain C1 work is reused only within one
+batch. Unexpected failures poison the operation without a successful prefix.
+No verdict is reused across batches. Independent C6/C7 do not use this worker.
 The archive-facing interfaces remain claim-scoped, not a new live search API.
 """
 
@@ -28,13 +27,12 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar as SCALAR
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification.closed_object import (
-    BATCH_SCHEMA, BATCH_SCOPE, CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
+    CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
+    CAMPAIGN_COMMAND_SCHEMA, CAMPAIGN_IMPLEMENTATION_SCHEMA,
     BATCH_PRIMARY_ROUTES as PRIMARY_ROUTE,
     SCIENTIFIC_COUNTER_FIELDS,
     BATCH_FALSE_FIELDS as _FALSE_BATCH_FIELDS,
-    BATCH_DIAGNOSTIC_FIELDS as _DIAGNOSTIC_FIELDS,
     CAMPAIGN_BOOLEAN_DIAGNOSTICS as _CAMPAIGN_BOOLEAN_DIAGNOSTICS,
-    BATCH_EVALUATION_FIELDS as _EVALUATION_FIELDS,
 )
 
 
@@ -103,19 +101,6 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-CAMPAIGN_COMMAND_SCHEMA = (
-    "scientific-local-verification-campaign-command@v1-candidate")
-
-
-CAMPAIGN_IMPLEMENTATION_SCHEMA = (
-    "scientific-local-verification-campaign-implementation@v1-candidate")
-
-
-CAMPAIGN_IMPLEMENTATION_AUTHORITY = (
-    "candidate_persistent_process_local_exact_batch_worker_no_independence_"
-    "no_set_no_identity_no_writer")
-
-
 _TELEMETRY_INTEGER_FIELDS = {
     "implementation_snapshot_count",
     "implementation_snapshot_elapsed_ns",
@@ -419,8 +404,8 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
             fresh_process, batch_evidence=None):
         """Assemble one dependent result after its caller validates the kernel.
 
-        Standalone, one-shot batch and persistent callers retain their own
-        validation, runtime and source-snapshot boundaries. Only dependent-R
+        Python and native callers retain their actual validation, runtime
+        and source-snapshot boundaries. Only dependent-R
         receipt/evidence assembly is shared; a batch never becomes fresh or
         independent, and no parent fusion predicate is recomputed here.
         """
@@ -550,9 +535,10 @@ def execute_braided_child_presentation(
                      SCALAR.selected_presentation(child_raw))
     if any(value is None for value in python_inputs):
         items = ((child_reference, child_raw),)
-        state = _common_execution_state(
-            "braided_child", items, "fusion_category", environment,
-            parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+        with LocalVerificationCampaignSession(environment=environment) as session:
+            state = session._state(
+                "braided_child", items, "fusion_category",
+                parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
         return _braided_executions_from_state(parent_execution, parent_state, items, state)[0]
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = snapshot_implementation(
@@ -583,7 +569,7 @@ def execute_braided_child_presentation(
 
 
 def snapshot_implementation(mode=None, *, python_exact=False):
-    if mode not in {None, "primary", "braided_child", "standalone_child"}:
+    if mode not in {None, "standalone_child"}:
         raise LocalVerificationBatchRejected("local-verification implementation mode is invalid")
     sources, rows = {}, []
     for relative in (*_COMPONENT_FILES, *(OBJECT.SCALAR_PYTHON_FILES if python_exact else ())):
@@ -596,63 +582,13 @@ def snapshot_implementation(mode=None, *, python_exact=False):
             raise LocalVerificationCampaignUnavailable(
                 "persistent local-verification component is unavailable") from exc
         sources[relative] = raw
-        reference = (OBJECT.component_reference(relative, raw, batch=True)
-                     if mode in {"primary", "braided_child"} else REFERENCE.source_component_reference(
-                         relative, raw, profile=("braided-child" if mode == "standalone_child"
-                                                       else "local-verification-campaign")))
+        reference = REFERENCE.source_component_reference(
+            relative, raw, profile=("braided-child" if mode == "standalone_child"
+                                    else "local-verification-campaign"))
         rows.append({"logical_name": relative, "artifact": reference})
     if mode == "standalone_child":
         return (*_child_implementation(rows), sources)
-    if mode is not None:
-        return (*OBJECT.batch_implementation(rows, mode), sources)
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-local-c1-c4-c5-persistent-worker@v1"),
-        "execution_modes": ["primary", "braided_child"],
-        "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
-        "components": rows,
-        "one_implementation_snapshot_per_worker": True,
-        "runtime_observations_per_worker": 1,
-        "one_runtime_observation_per_verifier_context": False,
-        "one_julia_process_per_worker": True,
-        "multiple_separately_bound_immutable_batches": True,
-        "fresh_process_per_batch": False,
-        "exact_n_domain_reuse_across_batches": False,
-        "complete_f_coordinates_checked_per_eligible_presentation": True,
-        "all_pentagons_checked_per_eligible_presentation": True,
-        "parent_nf_binding_checked_per_child": True,
-        "complete_r_and_both_hexagons_checked_per_eligible_child": True,
-        "unexpected_backend_failure_poisons_worker": True,
-        "untrusted_proposer_process_shared": False,
-        "independent_replay_shared": False,
-        "equivalence_shared": False,
-        "admission_shared": False,
-        "release_shared": False,
-        "writer_shared": False,
-        "product_shared": False,
-    }
-    implementation_id = (
-        "local-verification-campaign-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-local-verification-campaign-implementation@v1",
-            body,
-        ])))
-    document = {
-        "schema": CAMPAIGN_IMPLEMENTATION_SCHEMA,
-        "canonicalizer": CI.CANONICALIZER,
-        "digest_algorithm": CI.DIGEST_ALGORITHM,
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, CAMPAIGN_IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda item: item["artifact_id"])
-    return document, raw, reference, closure, sources
+    return (*OBJECT.campaign_implementation(rows), sources)
 
 
 def _validate_subject(reference, raw, label, *, error_type=LocalVerificationBatchRejected):
@@ -704,56 +640,6 @@ def _normalize_items(items, *, require_canonical_json=False):
     return tuple(normalized)
 
 
-def _implementation_failure_kernel(mode, profile, detail):
-    if mode == "primary":
-        return OBJECT.implementation_failure(profile, detail)
-    return child_implementation_failure(detail)
-
-
-def _failure_batch(
-        mode, items, profile, detail, *,
-        parent_raw=None, parent_receipt_raw=None,
-        kernel_launch_attempt_count=0, kernel_process_started_count=0):
-    results = [{
-        "item_id": reference["artifact_id"],
-        "subject_sha256": _sha256(raw),
-        "evaluation": {field: False for field in _EVALUATION_FIELDS},
-        "kernel": _implementation_failure_kernel(
-            mode, profile, detail),
-    } for reference, raw in items]
-    return {
-        "schema": BATCH_SCHEMA,
-        "scope": BATCH_SCOPE,
-        "mode": mode,
-        "item_ids": [row["item_id"] for row in results],
-        "item_count": len(results),
-        "result_count": len(results),
-        "results": results,
-        "parent_sha256": (
-            None if parent_raw is None else _sha256(parent_raw)),
-        "parent_receipt_sha256": (
-            None if parent_receipt_raw is None else
-            _sha256(parent_receipt_raw)),
-        "diagnostics": {
-            "kernel_process_launch_attempt_count":
-                kernel_launch_attempt_count,
-            "kernel_process_started_count": kernel_process_started_count,
-            "runtime_attestation_observation_count": 1,
-            "kernel_runtime_binding_validation_count": 0,
-            "exact_n_domain_count": 0,
-            "based_ring_evaluation_count": 0,
-            "fusion_presentation_evaluation_count": 0,
-            "braided_presentation_evaluation_count": 0,
-            "parent_load_count": 0,
-            "shared_process_local_batch": True,
-            "fresh_process_per_item": False,
-            "independent_replay_shared": False,
-            "validated_kernel_result_completed": False,
-        },
-        **{field: False for field in _FALSE_BATCH_FIELDS},
-    }
-
-
 def _write_snapshot(snapshot_root, sources):
     for relative in _JULIA_SNAPSHOT_FILES:
         suffix = relative.removeprefix("prototype/jl/")
@@ -763,18 +649,9 @@ def _write_snapshot(snapshot_root, sources):
             handle.write(sources[relative])
 
 
-def _launch_kernel_process(arguments, *, environment):
-    """One instrumentable launch point for the snapshotted batch kernel."""
-    return subprocess.run(
-        arguments,
-        cwd=_REPO, env=environment, check=False,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=None)
-
-
 def _write_request_files(root, mode, items, categorical_profile, *,
                          parent_raw=None, parent_receipt_raw=None, telemetry=None):
-    """Write the same complete request for either process-lifetime contract."""
+    """Write one complete immutable request for the canonical worker."""
     item_rows = []
     for ordinal, (reference, raw) in enumerate(items):
         path = os.path.join(root, "subject-%06d.spec.json" % ordinal)
@@ -810,85 +687,9 @@ def _write_request_files(root, mode, items, categorical_profile, *,
     return path
 
 
-def _run_kernel(
-        mode, items, categorical_profile, runtime, sources, environment,
-        *, parent_raw=None, parent_receipt_raw=None):
-    try:
-        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except PROCESS.ExactBackendProcessConfigurationError:
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the pinned exact local-verification batch runtime is unavailable",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=0,
-            kernel_process_started_count=0)
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-local-verification-batch-") as temporary:
-        request_path = _write_request_files(
-            temporary, mode, items, categorical_profile,
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "batch-kernel.json")
-        with open(runtime_path, "xb") as handle:
-            handle.write(CI.canonical_bytes(runtime))
-        snapshot_root = os.path.join(temporary, "jl")
-        _write_snapshot(snapshot_root, sources)
-        driver = os.path.join(
-            snapshot_root, "scientific_local_verification_driver.jl")
-        try:
-            completed = _launch_kernel_process(
-                resolved.command(driver, "batch", request_path, runtime_path, output_path),
-                environment=environment)
-        except OSError:
-            return _failure_batch(
-                mode, items, categorical_profile,
-                "the exact local-verification batch process could not start",
-                parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw,
-                kernel_launch_attempt_count=1,
-                kernel_process_started_count=0)
-        if completed.returncode != 0 or not os.path.isfile(output_path):
-            return _failure_batch(
-                mode, items, categorical_profile,
-                "the exact local-verification batch process did not emit a result",
-                parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw,
-                kernel_launch_attempt_count=1,
-                kernel_process_started_count=1)
-        with open(output_path, "rb") as handle:
-            raw = handle.read()
-    try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the exact local-verification batch result was not exact JSON",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=1,
-            kernel_process_started_count=1)
-    try:
-        # This means an accepted protocol completion, not merely that the OS
-        # process exited.  A zero-exit process with malformed output remains
-        # false after whole-batch poisoning below.
-        document["diagnostics"]["validated_kernel_result_completed"] = True
-        document["diagnostics"][
-            "runtime_attestation_observation_count"] = 1
-    except (KeyError, TypeError):
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the exact local-verification batch result was malformed",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=1,
-            kernel_process_started_count=1)
-    return document
-
-
 def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
-        parent_raw=None, parent_receipt_raw=None, persistent_worker=False):
+        parent_raw=None, parent_receipt_raw=None, persistent_worker=True):
     """Bind actual inputs and apply the shared whole-batch poison policy."""
     try:
         return OBJECT.validate_kernel_batch(
@@ -900,15 +701,6 @@ def validate_kernel_batch(
                                    _sha256(parent_receipt_raw)),
             persistent_worker=persistent_worker,
             child_validator=validate_braided_child_kernel)
-    except OBJECT.BatchProtocolRejected as exc:
-        if persistent_worker:
-            raise LocalVerificationBatchRejected(str(exc)) from exc
-        diagnostics = document["diagnostics"]
-        return _failure_batch(
-            mode, items, categorical_profile, str(exc),
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=diagnostics["kernel_process_launch_attempt_count"],
-            kernel_process_started_count=diagnostics["kernel_process_started_count"])
     except OBJECT.ClosedObjectRejected as exc:
         raise LocalVerificationBatchRejected(str(exc)) from exc
 
@@ -917,55 +709,6 @@ def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
     return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
-
-
-def _batch_reference(batch):
-    raw = CI.canonical_bytes(batch)
-    return REFERENCE.build(
-        "local-verification-batch-kernel-sha256-" + _sha256(raw),
-        BATCH_SCHEMA, raw), raw
-
-
-def _common_execution_state(
-        mode, items, categorical_profile, environment, *, parent=None):
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = snapshot_implementation(mode)
-    clean = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=sources["prototype/theory_boundary_registry.json"])
-    context = PRIMARY_CONTEXT if mode == "primary" else CHILD_CONTEXT
-    try:
-        runtime = RUNTIME.observe(
-            clean, observation_context=context,
-            operational_timeout_seconds=None, repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise LocalVerificationBatchUnavailable(
-            "the pinned exact local-verification batch runtime could not be "
-            "attested") from exc
-    parent_raw = None
-    parent_receipt_raw = None
-    if parent is not None:
-        parent_raw = parent["raw"]
-        parent_receipt_raw = parent["receipt_raw"]
-    emitted = _run_kernel(
-        mode, items, categorical_profile, runtime, sources, clean,
-        parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    batch = validate_kernel_batch(
-        emitted, mode, items, categorical_profile,
-        parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    batch_reference, batch_raw = _batch_reference(batch)
-    return {
-        "implementation": implementation,
-        "implementation_raw": implementation_raw,
-        "implementation_reference": implementation_reference,
-        "component_closure": component_closure,
-        "sources": sources,
-        "runtime_reference": runtime_reference,
-        "runtime_raw": runtime_raw,
-        "batch": batch,
-        "batch_reference": batch_reference,
-        "batch_raw": batch_raw,
-    }
 
 
 def _primary_executions_from_state(normalized, categorical_profile, state):
@@ -1038,10 +781,10 @@ def verify_one_proposal(
 
 def execute_primary_batch(
         items, categorical_profile="fusion_category", *, environment=None):
-    """Full ordinary Python N/F receipts, or one complete native batch.
+    """Full ordinary Python receipts, or one request in a disposable worker.
 
-    An explicitly requested persistent campaign retains its native protocol.
-    Selected Python work never fabricates a Julia batch envelope or counters.
+    Operational failure raises without returning a successful prefix. A native
+    result records its actual worker protocol, not a historical one-shot batch.
     """
     if categorical_profile not in OBJECT.PROPOSITION_PROFILES:
         raise LocalVerificationBatchRejected(
@@ -1053,8 +796,8 @@ def execute_primary_batch(
         return _python_batch(normalized, "F", lambda item:
             OBJECT.execute_closed_presentation(*item, categorical_profile,
                                               environment=environment))
-    state = _common_execution_state(
-        "primary", normalized, categorical_profile, environment)
+    with LocalVerificationCampaignSession(environment=environment) as session:
+        state = session._state("primary", normalized, categorical_profile)
     return _primary_executions_from_state(
         normalized, categorical_profile, state)
 
@@ -1071,9 +814,10 @@ def execute_braided_child_batch(
         return _python_batch(normalized, "R", lambda item:
             execute_braided_child_presentation(parent_execution, *item,
                                               environment=environment))
-    state = _common_execution_state(
-        "braided_child", normalized, "fusion_category", environment,
-        parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+    with LocalVerificationCampaignSession(environment=environment) as session:
+        state = session._state(
+            "braided_child", normalized, "fusion_category",
+            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
     return _braided_executions_from_state(
         parent_execution, parent_state, normalized, state)
 
@@ -1115,7 +859,7 @@ class LocalVerificationCampaignRejected(ValueError):
     """A request, worker response, or exact binding is malformed."""
 
 
-class LocalVerificationCampaignUnavailable(RuntimeError):
+class LocalVerificationCampaignUnavailable(LocalVerificationBatchUnavailable):
     """The configured persistent exact worker is operationally unavailable."""
 
 

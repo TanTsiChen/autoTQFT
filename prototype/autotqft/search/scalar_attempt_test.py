@@ -7,6 +7,7 @@ from dataclasses import replace
 import os
 import pickle
 import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -125,7 +126,7 @@ def counted_local_batch(action):
         batch.snapshot_implementation,
         batch._write_snapshot,
         batch.RUNTIME.observe,
-        batch._launch_kernel_process,
+        batch._launch_worker,
     )
 
     def snapshot(*arguments, **keywords):
@@ -145,13 +146,13 @@ def counted_local_batch(action):
         return originals[3](*arguments, **keywords)
 
     (batch.snapshot_implementation, batch._write_snapshot,
-     batch.RUNTIME.observe, batch._launch_kernel_process) = (
+     batch.RUNTIME.observe, batch._launch_worker) = (
         snapshot, write, runtime, launch)
     try:
         result = action()
     finally:
         (batch.snapshot_implementation, batch._write_snapshot,
-         batch.RUNTIME.observe, batch._launch_kernel_process) = originals
+         batch.RUNTIME.observe, batch._launch_worker) = originals
     return result, counts
 
 
@@ -277,9 +278,7 @@ def check_braided_search():
             return original(*args, **kwargs)
         with patch.object(ATTEMPT.ADAPTER, '_launch_worker', side_effect=launch), \
                 patch.object(ATTEMPT.LOCAL_BATCH, '_launch_worker',
-                             side_effect=AssertionError('selected Python search started a verifier worker')), \
-                patch.object(ATTEMPT.LOCAL_BATCH, '_launch_kernel_process',
-                             side_effect=AssertionError('selected Python search started a native batch')):
+                             side_effect=AssertionError('selected Python search started a verifier worker')):
             result = search('real')
         assert len(launches) == 1
         parent, child = result['selected']
@@ -384,6 +383,20 @@ def check_python():
         assert len(results) == 1 and results[0].receipt["body"]["outcome"] == "PROVED"
         assert counts == {"snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
         check_recorded_verifications(attempt, results, "fusion", base)
+        # Native failure cannot manufacture a verification or invalidate the
+        # independently completed producer archive. It remains the retry input.
+        def frozen_attempt():
+            return {os.path.relpath(os.path.join(root, name), base):
+                    Path(root, name).read_bytes()
+                    for root, _directories, names in os.walk(base) for name in names}
+        before_failure = frozen_attempt()
+        with patch.object(LOCAL.SCALAR, "selected_presentation", return_value=None), \
+                patch.object(LOCAL, "LocalVerificationCampaignSession",
+                    side_effect=LOCAL.LocalVerificationCampaignUnavailable("worker unavailable")):
+            reject(attempt.verify_many, "a failed worker as an archived proof",
+                   (LOCAL.LocalVerificationCampaignUnavailable,))
+        assert frozen_attempt() == before_failure
+        assert attempt.select_many()[0]["verification_state"] == "NOT_YET_VERIFIED"
         parent = results[0]
         def braided_driver(mode, raw, environment, *, launch_observer):
             assert mode == "braiding"

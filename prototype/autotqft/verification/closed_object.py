@@ -130,6 +130,19 @@ BATCH_IMPLEMENTATION_SCHEMA = "scientific-local-verification-batch-implementatio
 BATCH_IMPLEMENTATION_AUTHORITY = (
     "candidate_shared_process_local_batch_c1_exact_n_reuse_only_no_"
     "independence_no_set_no_writer")
+CAMPAIGN_COMMAND_SCHEMA = (
+    "scientific-local-verification-campaign-command@v1-candidate")
+
+
+CAMPAIGN_IMPLEMENTATION_SCHEMA = (
+    "scientific-local-verification-campaign-implementation@v1-candidate")
+
+
+CAMPAIGN_IMPLEMENTATION_AUTHORITY = (
+    "candidate_persistent_process_local_exact_batch_worker_no_independence_"
+    "no_set_no_identity_no_writer")
+
+
 BATCH_PRIMARY_ROUTES = {
     "scalar@v1": "shared-process-local-batch-exact-scalar-closed-object@v1",
     "multiplicity@v2": "shared-process-local-batch-exact-matrix-closed-object@v1",
@@ -157,8 +170,7 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _component_binding(relative, digest, *, batch=False):
-    namespace = "local-verification-batch" if batch else "closed-object"
+def _component_binding(relative, digest, *, namespace="closed-object"):
     logical_digest = _sha256(CI.canonical_bytes([
         "autotqft-" + namespace + "-component@v1", relative, digest]))
     suffix = relative.rsplit(".", 1)[-1]
@@ -180,7 +192,8 @@ def _component_binding(relative, digest, *, batch=False):
 
 def component_reference(relative, raw, *, batch=False):
     """Bind one actual source using the recorded ordinary or batch namespace."""
-    identity, schema, media = _component_binding(relative, _sha256(raw), batch=batch)
+    identity, schema, media = _component_binding(relative, _sha256(raw), namespace=(
+        "local-verification-batch" if batch else "closed-object"))
     return REFERENCE.build(identity, schema, raw, media_type=media)
 
 
@@ -300,15 +313,72 @@ def batch_implementation(rows, mode):
     return document, raw, reference, closure
 
 
+def campaign_implementation(rows):
+    """The canonical worker record, shared by production and recorded reads."""
+    rows = list(rows)
+    rows.sort(key=lambda row: row["logical_name"])
+    body = {
+        "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
+        "implementation_profile": (
+            "exact-local-c1-c4-c5-persistent-worker@v1"),
+        "execution_modes": ["primary", "braided_child"],
+        "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
+        "components": rows,
+        "one_implementation_snapshot_per_worker": True,
+        "runtime_observations_per_worker": 1,
+        "one_runtime_observation_per_verifier_context": False,
+        "one_julia_process_per_worker": True,
+        "multiple_separately_bound_immutable_batches": True,
+        "fresh_process_per_batch": False,
+        "exact_n_domain_reuse_across_batches": False,
+        "complete_f_coordinates_checked_per_eligible_presentation": True,
+        "all_pentagons_checked_per_eligible_presentation": True,
+        "parent_nf_binding_checked_per_child": True,
+        "complete_r_and_both_hexagons_checked_per_eligible_child": True,
+        "unexpected_backend_failure_poisons_worker": True,
+        "untrusted_proposer_process_shared": False,
+        "independent_replay_shared": False,
+        "equivalence_shared": False,
+        "admission_shared": False,
+        "release_shared": False,
+        "writer_shared": False,
+        "product_shared": False,
+    }
+    implementation_id = (
+        "local-verification-campaign-implementation-sha256-" +
+        _sha256(CI.canonical_bytes([
+            "autotqft-local-verification-campaign-implementation@v1",
+            body,
+        ])))
+    document = {
+        "schema": CAMPAIGN_IMPLEMENTATION_SCHEMA,
+        "canonicalizer": CI.CANONICALIZER,
+        "digest_algorithm": CI.DIGEST_ALGORITHM,
+        "implementation_id": implementation_id,
+        "body": body,
+    }
+    raw = CI.canonical_bytes(document)
+    reference = REFERENCE.build(
+        implementation_id, CAMPAIGN_IMPLEMENTATION_SCHEMA, raw)
+    closure = sorted(
+        [row["artifact"] for row in rows],
+        key=lambda item: item["artifact_id"])
+    return document, raw, reference, closure
+
+
 def loads_recorded_implementation(raw, *, scalar_only=None):
     """Check the recorded contract, not a fingerprint of today's source files."""
     document = CI.loads_canonical_document(raw, "closed-object implementation")
     body = document.get("body", {})
-    profiles = (*_IMPLEMENTATION_PROFILES.values(), "exact-local-primary-batch@v1")
+    profiles = (*_IMPLEMENTATION_PROFILES.values(), "exact-local-primary-batch@v1",
+                "exact-local-c1-c4-c5-persistent-worker@v1")
     if not isinstance(body, dict) or body.get("implementation_profile") not in profiles:
         raise ClosedObjectRejected("retained implementation profile is unknown")
     observed_scalar = body["implementation_profile"] == _IMPLEMENTATION_PROFILES[True]
     batch = body["implementation_profile"] == "exact-local-primary-batch@v1"
+    campaign = body["implementation_profile"] == "exact-local-c1-c4-c5-persistent-worker@v1"
+    namespace = ("local-verification-campaign" if campaign else
+                 "local-verification-batch" if batch else "closed-object")
     if scalar_only is not None and (type(scalar_only) is not bool or scalar_only != observed_scalar):
         raise ClosedObjectRejected("retained implementation uses a different verifier profile")
     rows = body.get("components")
@@ -326,11 +396,12 @@ def loads_recorded_implementation(raw, *, scalar_only=None):
         reference = REFERENCE.validate(row["artifact"])
         if (reference["artifact_id"] in identities or
                 (reference["artifact_id"], reference["artifact_schema"], reference["media_type"]) !=
-                _component_binding(name, reference["sha256"], batch=batch)):
+                _component_binding(name, reference["sha256"], namespace=namespace)):
             raise ClosedObjectRejected("retained implementation component binding changed")
         names.add(name)
         identities.add(reference["artifact_id"])
-    expected = (batch_implementation(rows, "primary") if batch else
+    expected = (campaign_implementation(rows) if campaign else
+                batch_implementation(rows, "primary") if batch else
                 _implementation_document(rows, scalar_only=observed_scalar))
     if expected[1] != raw:
         raise ClosedObjectRejected("retained implementation contract changed")
@@ -860,13 +931,17 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
             raise ClosedObjectRejected("batch evidence crossed its general-kernel input scope")
         batch = CI.loads_canonical_document(batch_raw, "closed-object batch evidence")
         bindings = tuple((row["item_id"], row["subject_sha256"]) for row in batch["results"])
-        validate_kernel_batch(batch, "primary", bindings, categorical_profile)
+        persistent = batch.get("schema") == CAMPAIGN_BATCH_SCHEMA
+        validate_kernel_batch(batch, "primary", bindings, categorical_profile,
+                              persistent_worker=persistent)
         matches = [row for row in batch["results"] if row["item_id"] == body["subject"]["artifact_id"]]
         if (len(matches) != 1 or matches[0]["subject_sha256"] != body["subject"]["sha256"] or
                 CI.canonical_bytes(matches[0]["kernel"]) != kernel_raw):
             raise ClosedObjectRejected("retained batch changed this subject or kernel")
         batch_reference = REFERENCE.build(
-            "local-verification-batch-kernel-sha256-" + _sha256(batch_raw), BATCH_SCHEMA, batch_raw)
+            ("local-verification-campaign-batch-sha256-" if persistent else
+             "local-verification-batch-kernel-sha256-") + _sha256(batch_raw),
+            batch["schema"], batch_raw)
     plan, trace = plan_and_trace(
         kernel, reference, coefficient_reference, batch_reference=batch_reference)
     expected = RECEIPT.build_primary(
@@ -1043,9 +1118,14 @@ def resolve_recorded_execution(receipt_raw, read_artifact):
     implementation = loads_recorded_implementation(implementation_raw)
     implementation_profile = implementation["body"]["implementation_profile"]
     scalar_only = implementation_profile == _IMPLEMENTATION_PROFILES[True]
-    batch_refs = [ref for ref in references.values() if ref["artifact_schema"] == BATCH_SCHEMA]
-    batch_implementation_used = implementation_profile == "exact-local-primary-batch@v1"
-    if len(batch_refs) != int(batch_implementation_used):
+    batch_schema = {
+        "exact-local-primary-batch@v1": BATCH_SCHEMA,
+        "exact-local-c1-c4-c5-persistent-worker@v1": CAMPAIGN_BATCH_SCHEMA,
+    }.get(implementation_profile)
+    batch_refs = [ref for ref in references.values()
+                  if ref["artifact_schema"] in {BATCH_SCHEMA, CAMPAIGN_BATCH_SCHEMA}]
+    if (len(batch_refs) != int(batch_schema is not None) or
+            any(ref["artifact_schema"] != batch_schema for ref in batch_refs)):
         raise ClosedObjectRejected("retained implementation and batch evidence disagree")
     batch_raw = artifacts[batch_refs[0]["artifact_id"]] if batch_refs else None
     validate_proof(receipt_raw, kernel_raw, kernel["categorical_profile"],

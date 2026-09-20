@@ -18,6 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+PR #54 review fixes at `65f0455f` are independently received. Main-slice
+single-proposal verification and the migrated braided-child suite pass their
+complete public checks; 109 shared controls, 36 DSH controls and original
+category/E2E reads pass on that clean head. Further route and retired-interface
+review identifies no additional reproducible regression in its checked scope.
+See the [review-fix receiving](docs/reports/theory-progress-receiving-2026-09-20.md#review-fix-receiving-at-65f0455f).
+The old numerical tests and uncommitted theory development remain separate.
+
 PR #54 receives qualified theory through `c08646a1` at merge `9980fae2`,
 preserving its published `c369fde5` history. All code, scripts and DSH match
 the qualified theory cutoff. On the combined source, 109 shared Python

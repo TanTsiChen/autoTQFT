@@ -1,6 +1,7 @@
 # Theory progress receiving — 2026-09-20
 
-Current PR #54 cutoff: theory `c08646a1`, received at `9980fae2`. The
+Current PR #54 cutoff: theory `c08646a1`, received at `9980fae2`, with
+[review fixes received at `65f0455f`](#review-fix-receiving-at-65f0455f). The
 [incremental qualification](#incremental-receiving-through-c08646a1) follows
 the original delivery and its unchanged scientific limitations below.
 
@@ -184,3 +185,55 @@ root. No credentials, local configuration or scientific run trees enter Git.
 The final publication commit changes documentation/coordination only relative
 to tested merge `9980fae2`; the native push hook checks G0/G1 at the actual
 publication head, with the remote identity and outcome recorded in PR #54.
+
+## Review-fix receiving at 65f0455f
+
+The numerical session supplied theory repair `65f0455f` on PR #54. This
+receiving review checks that exact clean head and retains its original commit.
+Its three-file scope contains one production dispatch addition and two
+test migrations/extensions; it includes no numerical implementation or old
+numerical-test update. The separate uncommitted theory refactor is not received.
+
+Both findings in the [review comment](https://github.com/TanTsiChen/autoTQFT/pull/54#issuecomment-5750948229)
+are resolved:
+
+- The public single-proposal verifier now dispatches main-slice F batches to
+  complete fusion verification, preserving the exact subject and refusing an
+  inappropriate parent execution.
+- The braided-child suite uses the canonical worker and campaign evidence
+  schema. Its injected worker failure retains visible stderr and produces no
+  successful result. Full parent-binding, C5 and evidence-reassembly controls
+  execute with the qualified exact runtime; no deleted wrapper is restored.
+
+| Receiving check | Result | Seconds |
+| --- | --- | ---: |
+| Main-slice public proposal chain | Fibonacci: two complete N/F presentations, single-proposal and batch verification, coverage and two-class quotient; wrong-parent control passes. | 91.34 |
+| Braided-child public executor | Positive parent consumption, complete N/F binding, C5-only verification, changed-F rejection, bad-R refutation, failed-worker progress and standalone/campaign evidence round-trips pass. | 36.62 |
+| Original category consumers | 12 complete inputs; 156 files /75,904,977 bytes and 13,732 pages unchanged; constructors and process creation forbidden. | 9.57 |
+| Shared Python consumers | All 109 controls pass. | 57.51 |
+| Original real-model E2E reopening | All 2,236 files /128,380,847 bytes unchanged; zero new solves or native state loads. | 1.54 |
+| TypeScript build | Pass. | 0.12 |
+| DSH composition and authentication controls | All 36 controls pass, including 18 actual-runtime composition tests with a scripted model. | 64.54 |
+
+Further review compares current callers with bindings removed by this PR
+across 315 Python files (139 modules with removed bindings); it finds no
+remaining imported or direct attribute references to those retired bindings.
+Manual review also checks the declared routes through request validation,
+archive reopening, single/batch verification and use of an archived F parent
+for R completion. No additional reproducible regression is identified within
+that reviewed scope. This static check is not a proof about every dynamic
+consumer or mathematical input.
+
+The earlier ten numerical memory-estimate test expectations remain a separate
+numerical follow-up. Passing these theory checks does not claim that the
+previous broader 317-test selection now passes. No new autonomous scientific
+model run, category novelty or phase conclusion follows from this receiving.
+
+The existing checkout and environments are reused. Scoped harnesses, complete
+logs and comparison summaries are retained at
+`WORK/theory-progress-receiving-4zwqpxgu/review-65f0455f`; historical-reopening
+outputs have the `review-65f0455f-history` prefix in its parent work root.
+All checks finish with a clean unchanged source. The compute and observer are
+closed. Final documentation/coordination changes preserve all executable bytes
+of `65f0455f`; the native publication gate and actual remote head are recorded
+with PR #54.

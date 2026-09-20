@@ -7442,3 +7442,61 @@ This is one complete protocol removal, still far from whole-repository P1-R.
 Next allocation is the declared P1-A complete-data/formula/floor comparison,
 not more repairs to the removed campaign. No new hash lock, source copy,
 subagent, remote change or receiving-owner acceptance is implied.
+
+## Generic complete verification and native identity launch — 2026-09-20
+
+`f95771b4` removes the finite-symmetry verifier facade: completion already
+owns family and proposal eligibility, while `closed_object` owns the complete
+scientific proof. Evidence now calls that verifier directly, joins the complete
+receipt and kernel to the same subject, and retains a typed negative or
+operational execution before rejecting it. A later identity failure can still
+leave its independently reopenable complete verification. Wrong subjects,
+malformed proofs and exception text alone remain nonresults. No constructor,
+mathematical predicate, independent checker or result schema is replaced.
+
+The scalar identity launcher now uses the existing configured Julia process
+owner, including its qualified package image and plain-runtime fallback.
+`f6b5cd3d` and `dc8e779f` preserve typed launch/deadline failures and target
+the deadline controls at the selected identity call rather than the package-
+image resolver. The first extended-suite attempt failed after **142.15 s**
+because its global subprocess mock intercepted that resolver; its log remains.
+A disposable short check also used a nonexistent presentation filename before
+the corrected `SPEC.json` check passed; no scientific computation ran in that
+failed diagnostic. Neither failure was a mathematical negative.
+
+The fixed workload supplies the two original rank-two witnesses from the
+closed direct-data study; it does not regenerate candidates or invoke a model.
+Frozen baseline `f17bfcf7` and `f95771b4` execute full verification, identity,
+complete-proof retention and compact-category publication. Every compact
+retained output agrees byte-for-byte: **26 files /86,328 bytes**. Both old and
+new outputs also reopen through the actual category-input exporter with
+subprocess launch forbidden. All **96 original study-input files** remain
+unchanged. Independent complete-proof output has its own producing bindings;
+it is not advertised as byte-identical to another execution.
+
+| Complete workload | Before seconds | After seconds |
+| --- | ---: | ---: |
+| First complete category | 16.6295 | 13.8776 |
+| Second complete category | 16.4233 | 13.9512 |
+| Whole comparison process | 33.30 | 28.12 |
+
+Peak RSS is **1,367,261,184 /1,454,538,752 bytes**, with zero swaps. This is
+one before/after observation on fixed inputs, not a universal or replicated
+speedup. Public category-input/handoff controls pass **58 tests in 6.467 s**
+(6.70 s process, RSS 145,588,224 bytes), including once-only verification,
+retention after identity failure, original reads and complete public export.
+Focused malformed-proof, bound-negative and launcher controls plus the source
+and gate inventories pass. Extended identity, TY and ordinary G0/G1 checks
+are in progress on immutable `dc8e779f`; they are not yet claimed passed.
+
+Evidence and success/failure logs are at `WORK/theory-complete-verifier-cut.i4iSxz`.
+The existing frozen source/environment is reused, with one actual compute
+window and one passive observer; no new source clone or database rewrite.
+Physical delta is **one file /74 executable lines removed**, leaving
+**501 /227,991**. Self-review: this is a valid small owner retirement, not
+material whole-repository completion. After qualification, allocation moves
+to the complete scalar two-parent C7 execution responsibility and its relation
+to existing SP2, not another launcher/helper tuning cycle. Matrix C7 and
+independent mathematical checks remain separate. The receiving owner remains
+at `bc66e577` with the five recorded theory scopes pending; sender tests do not
+close those obligations.

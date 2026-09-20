@@ -58,9 +58,17 @@ or accepts pending theory interface deliveries. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The combined-source census is **502 executable files /228,065 lines**:
-181 live-core /73,672, 320 claim-scoped /154,276 and one historical /117.
-PR #53 adds 1,622 lines across existing numerical/shared files; whole P1-R
+The current census is **501 executable files /227,991 lines**:
+180 live-core /73,572, 320 claim-scoped /154,302 and one historical /117.
+The generic complete-verifier cut through `dc8e779f` removes one redundant
+family facade and uses the existing configured native identity launcher.
+Two complete retained outputs remain byte-identical, all 96 original input
+files are unchanged, and 58 public-consumer tests pass. Extended native identity
+and ordinary-gate qualification are still running; the initial timeout-control
+failure and its correction remain recorded. This **one-file /74-line** net cut
+is not material whole-P1-R closure. See the
+[bounded comparison](docs/reports/theory-execution-owner-contraction-2026-09-15.md#generic-complete-verification-and-native-identity-launch--2026-09-20).
+PR #53 had added 1,622 lines across existing numerical/shared files; whole P1-R
 remains far above its physical target. The preceding external-campaign
 retirement at `1a4bccdb` had 502 files /226,443 lines. It removes the complete
 old export/chunk/retry/aggregate/T-report protocol and
@@ -143,7 +151,7 @@ owns the qualified controls and their limitations.
 
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close
-P1-R. All 32 open ledger tasks remain visible. The
+P1-R. All 33 open ledger tasks remain visible. The
 [architecture](docs/ARCHITECTURE.md#2-live-owners) owns current modules; the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
 owns their qualification chronology, failures and exact source deltas.

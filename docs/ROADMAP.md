@@ -54,6 +54,14 @@ A passed constructor control does not mean that the runtime search or a
 downstream consumer can use it. Full facts and closed experiments belong in
 [status](../STATUS.md), not an accumulating experiment queue here.
 
+The active goal is **whole-repository P1-A and P1-R implementation and
+closeout within the declared scientific scope**. It requires the complete
+advertised chain, necessary actual downstream acceptance, physical repository
+contraction and coherent current documentation. A finished local batch does
+not complete this goal. The broader scientific backlog stays visible without
+turning unrestricted enumeration, novelty or model superiority into release
+prerequisites.
+
 <a id="next-execution-sequence"></a>
 
 ### P0–P2 delivery sequence and acceptance
@@ -125,17 +133,28 @@ The active sequence is:
    its ordinary gate and temporary-material lifecycle are closed. Do not
    reschedule the retired protocol as another compatibility task.
 
-   **Next review the complete external candidate-to-verdict consumer**, paired
-   with the required P1-A receiving follow-through. Trace finite-decimal
-   candidate reconstruction, exact verification/classification, source
-   enumeration and round-trip reporting through their actual users. Separate
-   maintained scientific capabilities from obsolete experiment envelopes and
-   launch/report protocols before choosing a whole cut. Preserve exact source
-   assertions versus decimal compatibility, full selected denominators,
-   positive/negative/unresolved outcomes and required independent mathematics.
-   No entire external-DB campaign, new wrapper or default model run is implied.
-   This is not permission to delete by filename or count, or to replace one
-   obsolete protocol with a compatibility service.
+   The complete external candidate-to-verdict review retains the actual
+   high-precision reconstruction, native classification and full source accounting.
+   It retires the old low-precision producer and unreachable floating-only
+   match branch, and fixes silent omission of unresolved source names.
+   The complete selected rank-one-through-three comparison is qualified at
+   `7955128e`; its ordinary gate and storage closeout also pass. Leave this
+   bounded question closed. This is a modest cut, not material whole-P1-R
+   closure or a larger external-DB validation result.
+
+   **Next review the complete verification-execution/evidence responsibility**,
+   paired with required P1-A receiving. Trace the current complete-object,
+   persistent-batch and scalar/matrix pair consumers through source snapshots,
+   implementation records, kernel results, receipts and original-result reads.
+   Determine which operating records are necessary to each scientific claim
+   and which superseded or duplicated protocols can leave main as a whole.
+   Preserve complete equations, exact parent binding, typed nonresults,
+   independent mathematics and required original evidence. Do not reopen the
+   already qualified parent-scope/coordinate changes or declare stored-source
+   bytes obsolete without checking actual consumers and source recoverability.
+   A source move, a generic snapshot service or another small helper is not the
+   intended delivery. Keep justified native kernels; qualify any whole-consumer
+   Python cutover against complete output and measured cost before removal.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -186,11 +205,15 @@ The active sequence is:
    group/modules are not a universal validity gate. Ordered reads and shared
    pagination need actual consumer acceptance as operational improvements,
    not another mathematical premise. Do not narrow the general input contract
-   to older pilot examples to bypass these gaps. The scoped series over actual `cd240642`
+   to older pilot examples to bypass these gaps. The scoped series qualified over `cd240642`
    preserves the receiver's independently developed pagination budgets; use
    the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
    not a wholesale replacement of shared files. Sender-side lattice reads are
-   useful checks, not receiving-owner approval. Preserve all still-open deliveries in the
+   useful checks, not receiving-owner approval. The receiver has since advanced
+   to `04c828ea` for numerical resource admission and still explicitly lists all
+   five theory scopes as pending. Qualify the selected integration on its current
+   baseline; unrelated source evolution does not reopen closed theory experiments.
+   Preserve all still-open deliveries in the
    checkpoint; optional new data must not silently become a universal release
    gate or a physical-symmetry assertion.
 4. **Review mathematics, performance and Python–Julia ownership in the same

@@ -6720,3 +6720,92 @@ unchanged. **824 KiB** remains under `WORK/theory-category-contract.qHCwr6Rv`
 for complete comparisons, metrics, drivers and logs. No receiver depends on
 removed paths. This closes the work unit, not whole P1-A/P1-R or downstream
 owner acceptance.
+
+## Complete external candidate-to-verdict consumer — 2026-09-19
+
+The whole review follows current `db_verify_julia` export, high-precision
+candidate recognition, native exact classification, complete worker assignment
+and `db_roundtrip_julia` source comparison. These remain actual scientific
+consumers, not dead code because their files are flat or old. Source revision
+**`7955128e`** retires the unused low-precision `recognize`/`parse_category`
+producer and printing-only calibration entrypoint, plus the floating-only
+twist-match branch unreachable for schema-valid current modular results.
+The old heuristic remains recoverable at **`bab96eed`**. The maintained
+high-precision domain is unchanged; it is not claimed to dominate every old
+heuristic admission window. All five retained recognition function bodies are
+AST-identical apart from docstrings. Native mathematical kernels are unchanged.
+
+The review also fixes a real denominator defect: a valid classifier result
+without the external `__cat` filename convention was silently discarded.
+Every result now remains visible with its internal exact classification and
+profile evidence; unresolved source mapping has its own comparison disposition.
+Old modular tags still require re-verification. Numeric displays and the old
+report-tolerance field have no current matching authority. Only the admitted
+exact rational T-candidate comparison can produce the current match grade.
+No such grade establishes equality to finite-decimal source data, S-data or
+category equivalence, novelty, unitarizability or an external error.
+
+Old parser-specific negative controls now exercise the actual high-precision
+exporter. Malformed, duplicate and triply repeated F/R coordinates remain
+unrecognized; a later repeated row cannot restore an ambiguous entry. Failed
+high-precision admission cannot fabricate exact coordinates. Current unmatched
+source-name and historical classification controls retain every occurrence.
+Recognition, resource/timeout, classification, schema, boundary-registry and
+structural checks pass. Timeouts and operational failures remain nonresults.
+
+Both revisions run **all 50 source occurrences in seven rank-one-through-three
+rings** in the configured NumericCategories corpus, without a category cap.
+The complete export manifest has no omissions or export errors; the native
+worker accounts for every input with no operational residual or timeout.
+Every exported spec, manifest field, classification field and comparison-report
+field agrees over **219,896 normalized bytes**, omitting only elapsed times.
+All **236 original source files /241,058 bytes** are unchanged. Classifications
+are 29 pseudo-unitary modular, seven symmetric, six fusion-only, six
+nondegenerate braided nonunitary and two premodular occurrences. Comparison
+grades are 29 exact derived T-candidate matches, nine nonmodular, six
+fusion-only and six unresolved ribbon profiles. These are occurrences, not
+50 distinct categories or a full external-database census.
+
+The complete external path takes **9.09 /8.94 s**, peak RSS
+**923,926,528 /927,875,072 bytes**, zero swaps. These single paired observations
+establish no performance gain. Python still owns candidate parsing and
+accounting; native exact classification retains its justified role. No
+mathematical or language-kernel migration is claimed. The test-inclusive source
+delta is **156 lines /zero files removed**, leaving **512 files /230,649 lines**
+(180 live /72,206; 331 claim-scoped /158,326; one historical /117).
+
+Self-review: this corrects accounting and removes an obsolete predecessor, but
+is not material whole-repository closure. The next P1-R unit reviews complete
+verification execution and retained evidence across complete-object, persistent
+batch and scalar/matrix pair consumers. It must distinguish necessary exact
+evidence and original-read obligations from duplicated operating protocols;
+neither deleting mathematics nor making another generic snapshot layer is an
+acceptable substitute. P1-A still needs actual receiving-owner acceptance of
+the five pending deliveries. During this review its head advances from
+`cd240642` to numerical resource-admission commit `04c828ea`; its checkpoint
+still explicitly lists all five theory scopes as pending. The sender-qualified
+candidate over the earlier baseline is not current-owner acceptance. No model
+or old R4 campaign is restarted.
+
+The paired comparison reuses one immutable source and the existing qualified
+environment under `WORK/theory-external-candidate.roUAvnP4`, with independent
+outputs and temporary input cleanup.
+
+The first ordinary gate stops after **177.91 s** because the local comparison
+driver exported its external-corpus path to source-isolated identity tests.
+The existing firewall correctly refuses that ambient input. The completed
+driver is corrected to configure the source path only for external comparison
+and clear it for the ordinary gate; production source and tests are unchanged.
+The failure log and timing remain alongside the retry, not overwritten or
+reported as a scientific refutation.
+
+The corrected **full G0/G1 passes in 329.12 s**, peak RSS **2,752,413,696 bytes**,
+zero swaps, from unchanged frozen `7955128e`. All own compute and observer
+sessions are closed. After terminal, clean-tree and open-file checks, the
+**111-MiB** expanded source and three empty staging directories are removed.
+Both revisions remain reachable in Git; original sources/DBs and the reused
+qualified environment are unchanged, with no receiver dependency on removed
+paths. **724 KiB** remains for complete comparisons, drivers, metrics and both
+passing/failing logs. Focused structural checks, privacy self-tests and file
+review pass; all 267 checked local document file targets exist. The overall
+goal remains active; neither this unit nor its gate closes whole P1-A/P1-R.

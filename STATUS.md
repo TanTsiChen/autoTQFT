@@ -37,21 +37,28 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `3db0a7be` has **512 executable files /230,805 lines**:
-180 live-core /72,206, 331 claim-scoped /158,482 and one historical /117.
-The obsolete whole-ring-result and compact KB-grade contract consumer is
-retired, removing **2,286 executable lines /zero files**. All 22 retained
-contract function bodies, the shared NOCAT definitions and mathematical
-kernels remain unchanged. Current input/verdict controls and eleven damaged
-empty-proof variants pass. Complete before/after consumers preserve
-**497,115 public/L0 bytes** and **33,871 native category/proof bytes**; full
-F/R coverage and separate quotient checks pass. All 78 original category
-files and 5,880 historical data files remain unchanged. Original NOCAT
-dispositions stay **18 UNDER_REVIEW /6 INVALIDATED**, not newly admitted claims.
-Frozen **G0/G1 passes in 319.13 s**, peak RSS **2,755,854,336 bytes**, zero
-swaps. The worker, passive observer and expanded source/staging are closed;
-824 KiB of comparison/driver/log evidence remains, with actual source in Git.
-See the
+Current source `7955128e` has **512 executable files /230,649 lines**:
+180 live-core /72,206, 331 claim-scoped /158,326 and one historical /117.
+The external candidate-to-verdict review retires the old low-precision
+producer and unreachable floating-only T-match branch. Unresolved source
+names now remain in comparison results instead of being silently omitted.
+Current high-precision numeric-to-exact reconstruction and exact classification
+kernels remain.
+The complete selected rank-one-through-three consumer preserves **219,896
+comparison bytes** over seven rings and 50 source occurrences; all **236
+original files /241,058 bytes** remain unchanged. Whole-process costs are
+**9.09 /8.94 s**, not evidence of a speedup. The net cut is **156 executable
+lines /zero files**; it does not close P1-R or establish new category identities,
+exact decimal-source equality or external coverage beyond the selected window.
+Frozen **G0/G1 passes in 329.12 s**, peak RSS **2,752,413,696 bytes**, zero
+swaps. The worker/watcher and 111-MiB expanded source are closed; **724 KiB**
+of comparisons, drivers, metrics and passing/failing logs remains. See the
+[external consumer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-external-candidate-to-verdict-consumer--2026-09-19).
+
+The preceding whole-ring-result/compact KB-grade protocol retirement remains
+qualified at `3db0a7be` (2,286 executable lines removed). Current contracts,
+shared NOCAT premises, complete public/native comparisons and original bytes
+are preserved. Its G0/G1 and source/staging lifecycle are closed. See the
 [contract retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-whole-ring-structural-contracts--2026-09-19).
 The preceding debug reporting retirement remains qualified at `59da18c8`
 (eight files /1,786 lines); its source/staging cleanup is complete.

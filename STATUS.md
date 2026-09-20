@@ -37,22 +37,26 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `b8e5e14d` has **512 executable files /230,277 lines**:
-181 live-core /73,349, 330 claim-scoped /156,811 and one historical /117.
-`identity.presentation_pair` owns scalar/matrix C7 execution without a generic
-execution receipt or per-call source copies. Complete parent proofs, native
-mathematics, pair/result/replay and selected-partition semantics remain.
-All **383,519 scientific comparison bytes** agree before/after, without
-normalization, across six pair executions, ten standalone calls and the full
-selected result; both real object-to-C7 chains pass. Six produced evidence
-sets shrink from **9,061,541 to 413,316 bytes**, excluding separately required
-parent proof archives. Complete comparison costs are **272.63 /272.33 s**;
-no algorithmic speedup is claimed. The net cut is **372 executable lines
-/zero files**; owner movement/classification is not contraction. Frozen
-**G0/G1 passes in 315.07 s**, peak RSS **2,757,148,672 bytes**, zero swaps.
-The worker/watcher, 112-MiB expanded source and empty staging directories are
-closed; 856 KiB of original comparisons, drivers and passing/failing logs
-remains, with source recoverable in Git. See the
+Current source `c52bc73d` has **512 executable files /230,010 lines**:
+181 live-core /73,216, 330 claim-scoped /156,677 and one historical /117.
+The scoped-receipt cut removes unused independent/composite/state factories
+and the obsolete generic pair scope, not actual independent mathematics.
+All **99 supported receipt variants /347,803 bytes** and the complete public/L0
+output's **497,115 bytes** agree before/after without normalization. Current
+complete-ring results reopen with all 94/92 files unchanged; 262 original R4
+receipts and their evidence remain readable, with 15,974 original files
+unchanged. The old full R4 join remains qualified on its producing source;
+retired cohort/archive protocols are not restored. Complete F/R coverage,
+separate quotients and real zero-member R-domain controls pass.
+The net reduction is **267 executable lines /zero files**, not material
+whole-P1-R closure or a solver-speed improvement. Frozen **G0/G1 passes in
+324.61 s**, peak RSS **2,819,457,024 bytes**, zero swaps. The owned worker and
+observer are closed; the clean 110-MiB source copy and three empty staging
+directories are removed, with actual source recoverable in Git. See the
+[scoped-receipt qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retain-actual-receipt-consumers-retire-synthetic-only-protocols--2026-09-19).
+The preceding whole C7 execution cut at `b8e5e14d` remains qualified and closed,
+including its ordinary gate and source-copy cleanup; its complete comparison
+and original parent-proof obligations remain in the
 [C7 execution review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-c7-pair-evidence-without-per-call-source-copies--2026-09-19).
 
 The preceding external candidate review at `7955128e` keeps every unresolved

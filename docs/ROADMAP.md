@@ -151,18 +151,28 @@ The active sequence is:
    closed. This is a modest operating-protocol cut, not a
    mathematical speedup or whole-P1-R completion.
 
-   **Next review the whole scoped-verification contract against actual
-   consumers**, alongside required P1-A receiving. Primary/dependent object,
-   family/empty and quotient claims have current consumers. Independent,
-   composite-assurance/state receipt factories and the old generic pair scope
-   currently appear only in synthetic contract tests. Check dynamic and
-   original-artifact obligations before retiring those unused protocols and
-   exclusive tests. Preserve actual independent C6/C7 mathematics, complete
-   parent/profile/failure semantics and required original-result readers;
-   protocol metadata is not scientific independence. Do not replace these
-   cuts with a generic envelope/snapshot service, source moves or another
-   helper-only optimization. Keep justified native kernels; qualify any
-   whole-consumer Python cutover against complete outputs and measured costs.
+   The complete scoped-receipt review retires synthetic-only independent,
+   composite-assurance/state factories and the obsolete generic pair scope
+   at `c52bc73d`. Actual primary/dependent, family/empty/accounting and quotient
+   consumers keep their exact receipt bytes; actual independent C6/C7
+   mathematics remains separate. The full comparisons include current complete
+   ring outputs, public category readers and original R4 receipt/evidence
+   intake, not a revival of retired cohort/archive protocols.
+
+   **Next review the whole N-to-F / F-to-R completion dependency**, alongside
+   required P1-A receiving: Python preparation, native equation construction
+   and query selection, complete return accounting, then actual verification
+   and coverage consumers. Separate still-used mathematical routes and
+   independent reconstruction from unused experimental output/transport
+   protocols before selecting an entire cut or migration. In particular,
+   matrix-scheme and theorem-backed A4 code is not dead solely because its
+   direct callers are qualification tests. Choose a complete supported
+   workload before any performance launch; do not repeat closed discovery/lift
+   or R4 questions. Preserve every equation, zero stratum, quantifier, parent
+   and negative/nonterminal disposition. No replacement envelope/snapshot
+   service, arbitrary source merging or helper-only optimization. Keep
+   justified native kernels; qualify whole-consumer Python cutovers against
+   complete outputs and measured costs.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language

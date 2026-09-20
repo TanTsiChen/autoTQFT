@@ -6898,3 +6898,69 @@ protocol. Inspect their static, dynamic, original-artifact and gate obligations
 before retirement; retain the actual independent C6/C7 mathematics and all
 used parent/profile/failure semantics. Do not create another envelope service
 or rerun a closed model/R4 question.
+
+## Retain actual receipt consumers, retire synthetic-only protocols — 2026-09-19
+
+Baseline `e9deeff5`, candidate `c52bc73d`; qualification uses one reused source
+slot/environment and separate outputs at `WORK/theory-receipt-scope.WSgZJI6x`.
+The complete dependency review removes independent/composite-assurance/state
+receipt factories and the obsolete generic pair-receipt scope, their unused
+schema alternatives and exclusive tests. There is no replacement envelope.
+Actual primary/dependent objects, family coverage, empty loci, original family
+accounting and global quotients retain their existing bodies and consumers.
+Native mathematics, independent C6/C7, complete pair parents and failure
+semantics are unchanged. Metadata naming another implementation never was
+independent mathematical evidence.
+
+Qualification compares all **99 supported receipt variants /347,803 bytes**
+without normalization, across the six role/scope combinations, all nine
+outcomes and both applicable fresh-process settings. The complete original
+public/L0 consumer preserves **497,115 bytes** over six categories; all 78
+category files and 5,880 historical files remain unchanged. Current complete
+and recovered low-rank results reopen with native execution and current-source
+queries forbidden: all **94/92 files** are unchanged. Original R4 receipt
+intake accepts all **262 receipts**, validates their referenced evidence and
+preserves all **15,974 files**. Nine original family-accounting receipts confirm
+why that scope must remain. This is receipt/evidence intake, not a fresh
+re-execution of the old full R4 mathematical join or a new census.
+
+Four preliminary qualification-driver failures are retained: the first three
+selected retired whole-cohort, attempt and archive formats, respectively; the
+fourth assumed that primary archives used the same physical address layout as
+other receipts. The corrected driver selects the current complete-ring output
+and uses the actual primary reader. No compatibility layer, original-data
+migration or production-test weakening is introduced. Older experimental
+protocols remain reproducible at their qualified producing Git revisions.
+
+Whole read/contract comparisons take **11.37/11.30 s**, peak RSS
+**985,399,296/985,595,904 bytes**, zero swaps. Actual full F/R coverage, separate
+F/joint quotients and their refusal obligations pass in **51.75 s**, peak RSS
+**1,380,974,592 bytes**. The real zero-member R/domain path passes in **77.66 s**,
+peak RSS **2,018,099,200 bytes**. Both native runs have zero swaps. This unit
+does not claim a mathematical complexity or solver-speed improvement.
+
+The net cut is **267 executable lines /zero files**. The test-inclusive census
+is **512 /230,010**: 181 live /73,216, 330 claim-scoped /156,677 and one historical
+/117. Frozen **G0/G1 passes in 324.61 s**, peak RSS **2,819,457,024 bytes**, zero
+swaps. Source/gate/policy inventories, 20 privacy self-tests, current file
+review and 297 local document targets pass. Computation and its single passive
+observer are closed. Terminal, clean-tree, open-file and receiver-dependency
+checks precede removal of the 110-MiB expanded source and three empty staging
+directories. Both actual revisions remain Git-reachable; original DBs and the
+shared environment are unchanged. No receiver depends on the removed paths.
+Complete receipt comparisons, metrics, drivers and passing/failing logs retain
+600 KiB; no completed result is recopied into this unit.
+
+Self-review keeps whole P1-A/P1-R open. The source distribution is 119 native
+theory files /69,714 lines, 228 Python theory/shared files /92,191 lines,
+109 lattice/realization files /54,466 lines and 56 operations/integration files
+/13,639 lines. These are path-based review groups, not new ownership or lifecycle
+classes. Reaching 300 files /120,000 lines needs whole mathematical/consumer
+and coordinated other-owner work, not a sequence of small metadata cuts.
+Matrix-fusion polynomial reconstruction and the theorem-backed A4 certificate
+are not dead merely because their direct callers are qualification tests;
+their independent/scoped scientific obligations must be reviewed first.
+The actual receiving owner advanced to `116b1b83`; its checkpoint still leaves
+the same five theory interface deliveries pending. The separately qualified
+receiving candidate is not owner acceptance. No model/R4 restart, subagent,
+other-owner edit or remote operation occurs.

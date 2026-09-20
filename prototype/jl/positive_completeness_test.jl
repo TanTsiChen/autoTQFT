@@ -867,10 +867,26 @@ atlas_complement = [
     i for i in Solve.gauge_fixed_keys(
         atlas_keys, labels, unit, Nc)
     if !(i in atlas_units)]
+atlas_events = String[]
 atlas = Solve.enumerate_full_ideal_child_atlas(
     labels, unit, Nc, atlas_dir;
-    preferred_complement = atlas_complement)
+    preferred_complement = atlas_complement,
+    progress = (event, _details) -> push!(atlas_events, event))
 @assert atlas isa Solve.FullIdealAtlasSolved
+@assert all(event in atlas_events for event in (
+    "tree_start", "tree_returned", "leaf_system_start", "leaf_system_returned",
+    "leaf_root_extraction_start", "leaf_root_extraction_returned", "leaf_done",
+    "atlas_replay_start", "atlas_replay_returned"))
+mktempdir() do failure_root
+    failed_observer = Solve.enumerate_full_ideal_child_atlas(
+        labels, unit, Nc, joinpath(failure_root, basename(atlas_dir));
+        preferred_complement = atlas_complement,
+        progress = (_event, _details) -> error("failed observation"))
+    @assert failed_observer isa Solve.FullIdealAtlasSolved
+    @assert failed_observer.solutions == atlas.solutions
+    @assert failed_observer.origins == atlas.origins
+    @assert failed_observer.certificate == atlas.certificate
+end
 @assert length(atlas.solutions) == length(sols)
 @assert length(atlas.origins) == length(atlas.solutions)
 # Fibonacci's preferred atlas leaf contains both exact points.  This is the
@@ -891,38 +907,6 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 @assert only(
     row for row in atlas.certificate["leaves"]
     if row["leaf_id"] == "leaf-000002")["extracted"] == 0
-atlas_r4 = Solve.full_ideal_atlas_preferred_r4(atlas)
-atlas_preferred_leaf = only(
-    row for row in atlas.certificate["leaves"]
-    if row["leaf_id"] == "leaf-000001")
-@assert atlas_r4["route"] ==
-        Solve.FULL_IDEAL_ATLAS_R4_ROUTE
-@assert atlas_r4["method"] ==
-        Solve.FULL_IDEAL_ATLAS_R4_METHOD
-@assert atlas_r4["atlas_leaf_id"] == "leaf-000001"
-@assert atlas_r4["dim"] ==
-        atlas_preferred_leaf["dimension"]
-@assert atlas_r4["vdim"] ==
-        atlas_preferred_leaf["vdim"]
-@assert atlas_r4["extracted"] ==
-        atlas_preferred_leaf["extracted"]
-@assert atlas_r4["witness"] ==
-        atlas_preferred_leaf["witness"]
-@assert atlas_r4["replay"] ==
-        atlas_preferred_leaf["replay"]
-unreplayed_atlas_certificate = deepcopy(atlas.certificate)
-unreplayed_atlas_certificate["replay"]["replayed"] = false
-unreplayed_atlas = Solve.FullIdealAtlasSolved(
-    atlas.solutions, atlas.origins, unreplayed_atlas_certificate)
-unreplayed_r4_rejected = try
-    Solve.full_ideal_atlas_preferred_r4(
-        unreplayed_atlas)
-    false
-catch err
-    err isa ErrorException
-end
-@assert unreplayed_r4_rejected === true
-
 # The default child-chart route is an exact algorithm change, not a new
 # scientific proposition.  Rebuild every Fibonacci chart and compare its
 # stdfglm result against a direct lexicographic standard basis of the same

@@ -395,6 +395,10 @@ cf. docs/design/replayable-witnesses.md).  `vars`, `Z`, `O` supply the backend; 
 exact ring arithmetic.  Returns (U, gens) in deterministic loop order."""
 function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     U = Dict(k => vars[i] for (i, k) in enumerate(keys))
+    outputs = Dict((a, b) => [c for c in labels if Nc(a, b, c)]
+                   for a in labels for b in labels)
+    middles = Dict((a, c) => [b for b in labels if Nc(a, b, c)]
+                   for a in labels for c in labels)
     function F(a, b, c, d, e, f)
         (Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)) || return Z
         a == unit && return (e == b && f == d) ? O : Z
@@ -404,17 +408,20 @@ function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     end
     gens = typeof(Z)[]
     seen = Set{typeof(Z)}()
-    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
-        Nc(a, b, f) || continue
-        for g in labels
+    # Iterate the complete admissible fusion channels in their original label
+    # order. A missing f*c->g or b*l->k makes BOTH sides identically zero;
+    # a missing b*c->h makes that summand zero. No equation or nonzero term
+    # is dropped, and generator order (including the fixed rows) is unchanged.
+    for a in labels, b in labels, c in labels, d in labels, e in labels,
+        f in outputs[(a, b)]
+        for g in outputs[(f, c)]
             Nc(g, d, e) || continue
-            for k in labels
-                Nc(a, k, e) || continue
-                for l in labels
-                    Nc(c, d, l) || continue
+            for k in middles[(a, e)]
+                for l in outputs[(c, d)]
+                    Nc(b, l, k) || continue
                     lhs = F(f, c, d, e, g, l) * F(a, b, l, e, f, k)
                     rhs = Z
-                    for h in labels
+                    for h in outputs[(b, c)]
                         rhs += F(a, b, c, g, f, h) * F(a, h, d, e, g, k) * F(b, c, d, k, h, l)
                     end
                     res = lhs - rhs

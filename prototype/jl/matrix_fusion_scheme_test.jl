@@ -13,7 +13,7 @@ using .MatrixFusionScheme
 using .Verify
 using Nemo
 using Test
-import Singular
+import Singular, JSON
 
 const Q = Nemo.QQBarField()
 const FIXTURE = joinpath(
@@ -109,14 +109,14 @@ function all_zero(generators, values)
         for generator in generators)
 end
 
-@testset "multiplicity-free contraction embedding" begin
-    labels = ["1", "x"]
+@testset "multiplicity-free contraction embedding" for rank in 1:4,
+    row in JSON.parsefile(joinpath(@__DIR__, "../../rings/rings_rank$rank.json"))["replay"]["rings"],
+    labels in (string.(1:rank), reverse(string.(1:rank)))
+    # Compare the entire scalar ideal with the independent matrix contraction,
+    # including unit relocation in the ordered labels and all retained rings.
+    # This is equation generation, not a rank-four categorification search.
     unit = "1"
-    Nd = Dict(
-        ("1", "1", "1") => 1,
-        ("1", "x", "x") => 1,
-        ("x", "1", "x") => 1,
-        ("x", "x", "1") => 1)
+    Nd = Dict((string(r[1]), string(r[2]), string(r[3])) => Int(r[4]) for r in row["N"])
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     scalar_keys =
         Solve.pentagon_keys(labels, unit, Nc)
@@ -129,7 +129,7 @@ end
 
     ring, variables = Singular.polynomial_ring(
         Singular.QQ,
-        ["x$i" for i in eachindex(scalar_keys)])
+        ["x$i" for i in 1:max(length(scalar_keys), 1)])
     matrix_coordinates = Dict(
         matrix_keys[index] => variables[index]
         for index in eachindex(matrix_keys))

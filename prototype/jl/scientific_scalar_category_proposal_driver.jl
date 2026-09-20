@@ -119,7 +119,11 @@ function propose(mode, input_path, output_directory = nothing)
             error("fusion-atlas proposal route requires an output directory")
         atlas_Nc = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
         atlas = Solve.enumerate_full_ideal_child_atlas(
-            labels, unit, atlas_Nc, String(output_directory))
+            labels, unit, atlas_Nc, String(output_directory);
+            progress = (event, details) -> begin
+                println(stderr, "fusion_atlas: ", event, " ", details)
+                flush(stderr)
+            end)
         if atlas isa Solve.FullIdealAtlasSolved
             materialization_origins =
                 _producer_materialization_origins(atlas.origins)
@@ -132,16 +136,6 @@ function propose(mode, input_path, output_directory = nothing)
                         source, table,
                         Dict{NTuple{3,String},typeof(Solve.QQBAR(1))}()))
                 for (index, table) in enumerate(atlas.solutions)]
-            coverage = Solve.certify_full_ideal_child_atlas(
-                atlas,
-                Dict{String,Any}(
-                    "total" => length(atlas.solutions),
-                    # Producer-side placeholders deliberately prevent this
-                    # payload from becoming a C8 verdict.  The later exact
-                    # verifier supplies terminal object accounting.
-                    "proved" => 0,
-                    "disproved" => 0,
-                    "unresolved" => length(atlas.solutions)))
             # Retain the complete replayed algebraic atlas, but keep the
             # enclosing assertion unproved until every object receipt exists.
             if get(atlas.certificate, "trivial", false)

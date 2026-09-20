@@ -60,7 +60,20 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **493 executable files /225,420 lines**.
+The current candidate census is **487 executable files /223,536 lines**.
+The S+h N/FP alias-artifact producer/bridge and its exclusive expression kernel
+are retired locally: six executable files /1,866 net lines, plus a schema.
+Direct primary/independent FP mathematics and its source parsers remain.
+Focused controls pass; frozen whole-projection, actual assertion-consumer and
+ordinary-gate qualification is next, not yet claimed.
+The preceding source-only AnyonWiki correction is qualified at `1f6bc662`.
+All 353 numeric-reader results and all 2,745 source-record projections/replays
+agree with the baseline. Unsupported numeric tokens and invalid-but-parseable
+N no longer prevent occurrence accounting. Full integration takes 37.66 s
+and G0/G1 295.34 s with zero swaps; compute and observer are closed.
+That boundary fix removes only 18 lines and is not material whole P1-R.
+See the [source-intake qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#source-intake-without-numeric-category-assumptions--2026-09-20).
+
 The incremental exact-basis scheduler is removed in favor of the existing
 complete standard-basis path; M1-localized preparation, bounded unit-ideal
 probing, all certificate mathematics and native progress remain. Ten complete

@@ -1121,13 +1121,23 @@ The AnyonWiki source-record consumer carries original source/semantic bytes,
 all scoped raw fields and typed assertions/non-assertions directly. Source-local
 keys replace per-field/item binding digests, IDs and a second declaration
 partition. The primary and independent source projections remain distinct;
-the input-byte reference codec is still shared with exact N/FP derivation.
+primary exact multiplication-table parsing has one owner in `db_anyonwiki`.
+Source-only intake preserves integer N and raw tokens without float conversion,
+duality inference or rational recognition. Numeric candidate construction is a
+separate option; source interpretation does not assert mathematical validity.
 The owning operation checks the closed artifact map once, and independent
 source reconstruction checks every field and scientific item. Structural
 transport validation alone is not source correctness or semantic completeness.
 Producer source is not copied into every record or checked against today's
 checkout. Old generic native-profile experiments use their producing revision;
 original source captures, N/FP artifacts and completed data are not rewritten.
+The retired S+h experiment's N/FP intermediate-artifact producer, transport and
+exclusive expression kernel use qualified source `1f6bc662` or their producing
+revision. Current FP assertions go directly through `anyonwiki_fp_dimensions`
+and the separately implemented `anyonwiki_fp_dimensions_independent.jl`:
+page/CSV equality, based-ring axioms, exact Perron roots, symbolic source
+comparisons and strict decimal intervals remain. No replacement alias envelope
+or universal exact S+h source reader is implied.
 
 Complete N-fibre consumers reuse `verification.based_ring.check` for their
 common input axioms, with a bijective temporary label transport for the

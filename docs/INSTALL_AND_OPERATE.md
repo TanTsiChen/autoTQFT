@@ -412,8 +412,13 @@ not a source refutation. Current `anyonwiki-source-record@v1` values retain
 the complete scoped field/assertion projection without per-item hash graphs or
 producer-source copies. They are not verified categories. Historical generic
 native-profile records use source `2e9fbf26` or their own producing revision;
-do not rewrite them or remint their IDs against current code. Exact N/FP
-artifact references retain their existing byte format.
+do not rewrite them or remint their IDs against current code. Source-only
+intake does not run numeric S conversion, duality inference or bounded rational
+recognition. Default numeric candidate readers remain separate.
+Historical S+h N/FP alias artifacts use source `1f6bc662` or their producing
+revision; their dedicated producer/bridge and expression parser are retired.
+Their original bytes are not migrated. Current targeted FP checks use the
+direct primary/independent assertion command described below.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility

@@ -25,10 +25,6 @@ prototype/a4_neargroup_certificate_test.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory_test.py,claim-scoped
-prototype/anyonwiki_exact_based_ring_fp_derivation.py,claim-scoped
-prototype/anyonwiki_exact_based_ring_fp_derivation_independent.py,claim-scoped
-prototype/anyonwiki_exact_based_ring_fp_derivation_independent_test.py,claim-scoped
-prototype/anyonwiki_exact_based_ring_fp_derivation_test.py,claim-scoped
 prototype/anyonwiki_fp_dimensions.py,claim-scoped
 prototype/anyonwiki_fp_dimensions_integration_test.py,claim-scoped
 prototype/anyonwiki_fp_dimensions_test.py,claim-scoped
@@ -295,10 +291,8 @@ prototype/jl/a1_formula_check.jl,claim-scoped
 prototype/jl/a4_neargroup_certificate_replay.jl,claim-scoped
 prototype/jl/a4_neargroup_classification_test.jl,claim-scoped
 prototype/jl/algebraic_products.jl,live-core
-prototype/jl/anyonwiki_exact_based_ring_fp_derivation_independent.jl,claim-scoped
 prototype/jl/anyonwiki_fp_dimensions_independent.jl,claim-scoped
 prototype/jl/anyonwiki_fp_dimensions_independent_test.jl,claim-scoped
-prototype/jl/anyonwiki_sl2_exact_source_parse_independent.jl,claim-scoped
 prototype/jl/atlas_f_fixture_v3_driver.jl,claim-scoped
 prototype/jl/atlas_f_primary_artifact_driver.jl,live-core
 prototype/jl/atlas_independent_progress_test.jl,claim-scoped

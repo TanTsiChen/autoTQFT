@@ -7829,3 +7829,67 @@ is not whole P1-R or a universal speedup. Return to a complete remaining
 external assertion consumer, beginning with primary AnyonWiki intake/profile
 ownership; do not merge away independent interpretation or start another
 round of scheduler micro-tuning. The shared gate-rule decision remains pending.
+
+## Source intake without numeric category assumptions — 2026-09-20
+
+Frozen `397064cb` rejects source-universe construction when a fixture has an
+unrecognized qdim, an unrecognized S token, or exact N incompatible with a
+category unit. Its independent source reader still interprets all three. The
+primary incorrectly coupled occurrence accounting to numerical conversion,
+duality inference and rational-candidate construction.
+
+Qualified `1f6bc662` separates source-only reading from the unchanged default
+numeric-candidate entry. The two primary multiplication-table consumers use
+one exact integer decoder; independent interpretation is unchanged. Each
+adverse fixture retains all five occurrences and its exact N through distinct
+replay, while the default numeric reader still refuses it. This does not
+assert source truth or turn invalid N into a category.
+
+All **353 complete numeric-reader results** agree field by field, including
+IEEE values and exact rational candidates. The full streamed integration
+reconstructs **5,393 source items /2,745 occurrences**: 353 based rings, 989
+listed categories, 993 aggregate occurrences and 410 S/T rows. All independent
+replays, complete profile/raw-artifact aggregate comparisons, 11,367 assertion
+items, 2,470 absences and 993 metadata items agree. No source snapshot or
+completed DB is reminted. These are source interpretations, not category
+counts or complete external reproduction.
+
+Numeric reading takes **0.44 /0.44 s**; full integration **38.37 /37.66 s**,
+with candidate RSS **475,234,304 bytes**. Ordinary G0/G1 passes in **295.34 s**,
+RSS **2,740,699,136 bytes**, zero swaps. Recognition, source-universe, native
+profile adversarial and all three structural checks pass. Evidence remains at
+`WORK/theory-anyonwiki-intake-cut.EoZpRk`; compute and observer are closed and
+the one source/environment is reused. Net reduction is only **18 lines /zero
+files**, leaving **493 /225,402** at this source. This fixes a real scientific
+boundary but is not material whole P1-R or evidence of a general speedup.
+
+## Retire the obsolete S+h N/FP alias-artifact chain — 2026-09-20
+
+The previous S+h source-parser/validity campaign is already retired. Its
+remaining N/FP artifact producer, Python remint transport and native driver
+have no current consumer outside their exclusive tests. That driver is the
+only caller of the old S+h expression kernel, and only needs its serializer
+for the now-unused alias protocol. The actual FP assertion consumer calls
+the primary SymPy and independent Julia/Nemo mathematics directly. This is a
+whole obsolete experiment dependency, not a claim-scoped-name deletion.
+
+Retire the six executable files and their 147-line schema, without a replacement
+envelope or compatibility API. The original source is retained at `1f6bc662`;
+historical artifacts and DBs remain unchanged. Direct page/CSV interpretation,
+based-ring axioms, Perron roots, exact symbolic comparisons, strict decimal
+intervals and independent algorithms stay at their existing owners. Unit and
+nontrivial root/total, malformed-N and resource-failure controls remain there.
+The deferred S+h source-reader capability is not advertised as current.
+
+The frozen baseline compares complete mathematical projections for the six
+records of the existing targeted FP consumer plus `FR_1_1_0_1`. Both engines
+agree on every exact N, object root and total over **13,097 bytes**, in **6.15 s**.
+The actual six-record assertion consumer passes in **7.74 s**, preserving
+26 objects, six totals, 22 symbolic equalities, ten residuals and 64 decimal
+comparisons. Original protocol controls pass in **0.21 /18.55 s**. The external
+source remains clean at `a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc`.
+
+Current focused controls pass. Frozen candidate comparison and ordinary gate
+are still owed. Evidence is at `WORK/theory-fp-alias-retirement.vwzZFK`; the
+single source/environment is reused. The candidate net cut is **six executable
+files /1,866 lines**, leaving **487 /223,536**; this does not close whole P1-R.

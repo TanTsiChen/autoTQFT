@@ -74,10 +74,12 @@ def check_family(document, expected_count, expected_orbits, directory, *, enviro
         assert kernel["checks"][name] is True
     assert kernel["object_validity_recomputed"] is False
     assert kernel["global_quotient_computed"] is False
-    quotient = QUOTIENT.propose_scalar_fusion_quotient_candidate(execution, environment=environment)
-    proof = QUOTIENT.execute_scalar_fusion_global_quotient(execution, quotient, environment=environment)
+    proof = QUOTIENT.execute_scalar_fusion_global_quotient(execution, environment=environment)
     assert proof.receipt["body"]["outcome"] == "PROVED"
-    assert len(quotient["body"]["quotient_claim"]["orbits"]) == expected_orbits
+    quotient_id, = [key for key in proof.artifact_ids
+                    if key.startswith("scalar-fusion-global-quotient-kernel-sha256-")]
+    quotient = CI.loads_exact_json(proof.artifact_bytes(quotient_id).decode())
+    assert len(quotient["quotient"]["orbits"]) == expected_orbits
 
     # A normal return without a closed cover must still retain every proposal.
     # This is a synthetic control, not a claimed execution of another solver.

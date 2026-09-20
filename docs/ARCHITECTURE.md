@@ -844,17 +844,21 @@ Neither calculation certifies a category, merges it with its reverse, proves
 coverage or writes catalogue edges. Complete verification and SP2 identity
 still belong to their existing owners; original records are unchanged.
 F and joint F/R quotient endpoints check their distinct complete prerequisites,
-then share exact replay and receipt assembly; sharing execution does not turn
+then share canonical classification, full replay and receipt assembly; sharing execution does not turn
 a per-parent partition into global coverage.
 Their native graph proposal and edge replay each have one owner in
 `GaugeClasses`; F and joint coordinates, character matrices and signatures
 remain distinct. Replay reconstructs its algebra and complete action set,
 never accepting the proposal graph as proof.
-The native scalar quotient driver has an explicit untrusted `propose` command
-and separate replay commands; Python invokes them independently. F and joint
-replay share complete member intake, preserving their different domains,
-coordinates, duplicate checks and progress events. Sharing transport does not
-reuse proposal state or replace any coverage or verification premise.
+The native scalar quotient driver invokes this complete classify-and-replay
+operation once. The redundant standalone `propose` command and second external
+replay are retired. Python binds the original C8 premises and retains the exact
+claim in its existing evidence format; the claim record alone has no verdict.
+Fixed-label gauge classes, all ring automorphisms and every orbit-membership
+edge remain explicit. A final canonical identity cannot replace the check that
+every automorphism image lies in this supplied family up to gauge. Incomplete
+execution produces no quotient proof or nonexistence claim. Original completed
+records remain readable without recomputation or current-source locks.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. Nonempty coverage directly binds the original
@@ -930,7 +934,7 @@ to `backends.singular_progress`, also used by the passive display tools.
 Persistent source snapshots use the current component inventory when produced;
 recorded snapshots are read by their own components, not today's source paths.
 One-object proposal verification belongs to `verification.local_batch`;
-covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
+covered F and joint F/R quotients belong to `identity.scalar_quotient`,
 sharing the existing staged Julia input boundary but retaining their separate
 coverage premises. Consumers call these stage owners directly, without a
 compatibility facade or private cross-stage helper.

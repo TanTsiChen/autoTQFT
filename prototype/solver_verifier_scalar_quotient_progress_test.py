@@ -46,20 +46,21 @@ def check(mode, context, prefix, reconstruction):
     completed = subprocess.run(
         [julia, "--startup-file=no", "--history-file=no",
          "--project=" + project, os.path.join(
-             HERE, "jl", "scalar_" + mode + "_quotient_progress_test.jl")],
+             HERE, "jl", "scalar_quotient_test.jl"), mode],
         cwd=QUOTIENT._REPO, check=False,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert completed.returncode == 0, (
         completed.stdout + b"\n" + completed.stderr).decode("utf-8", "replace")
-    assert completed.stdout.decode("utf-8").endswith(
-        "scalar_" + mode + "_quotient_progress_test: PASS\n")
+    assert "scalar_" + mode + "_quotient_test: PASS\n" in completed.stdout.decode("utf-8")
     events = [
         CI.loads_exact_json(line[len(PREFIX):].decode("utf-8"))
         for line in completed.stderr.splitlines() if line.startswith(PREFIX)]
     assert events
     assert {event["lane"] for event in events} == {"scalar_" + mode + "_quotient"}
     assert {event["context"] for event in events} == {context}
-    assert {event["unit_kind"] for event in events} == {"QUOTIENT_WORK_ITEM"}
+    assert all(event["unit_kind"] == (
+        "EXACT_VALUE" if event["phase"] == "EXACT_SPEC_VALUE_RECONSTRUCTION"
+        else "QUOTIENT_WORK_ITEM") for event in events)
     phases = {event["phase"] for event in events}
     assert set(reconstruction).union({
         prefix + "_GAUGE_MATRIX", prefix + "_GAUGE_SIGNATURE",

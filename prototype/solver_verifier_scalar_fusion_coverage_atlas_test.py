@@ -1,7 +1,6 @@
 """Nontrivial scalar-F C8 and global-quotient integration on Vec(Z2)."""
 
 from autotqft.completion import contract as COMPLETION
-import copy
 import os
 import subprocess
 import tempfile
@@ -65,10 +64,12 @@ def main():
         "complete-exact-n-presentation@v1",
         domain_raw)
     observed_launches = set()
+    quotient_launches = []
     drivers = {
         "scientific_scalar_category_proposal_driver.jl",
         "scientific_scalar_braiding_count_candidate_driver.jl",
         "scientific_scalar_coverage_driver.jl",
+        "scientific_scalar_quotient_driver.jl",
     }
     start_process = subprocess.Popen
 
@@ -77,6 +78,8 @@ def main():
         if selected:
             assert kwargs["stderr"] is None, "ordinary native progress was discarded"
             observed_launches.update(selected)
+        if "scientific_scalar_quotient_driver.jl" in selected:
+            quotient_launches.append(command)
         return start_process(command, *args, **kwargs)
 
     with patch("subprocess.Popen", side_effect=observe_launch), tempfile.TemporaryDirectory(
@@ -161,13 +164,14 @@ def main():
         assert kernel["exact_equivalence_computed"] is False
         assert kernel["global_quotient_computed"] is False
 
-        quotient_candidate = QUOTIENT.propose_scalar_fusion_quotient_candidate(
+        quotient_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
             execution, environment=environment)
+        candidate_id, = [key for key in quotient_execution.artifact_ids
+                         if key.startswith("scalar-fusion-quotient-candidate-sha256-")]
+        quotient_candidate = QUOTIENT.loads_candidate(
+            "fusion", quotient_execution.artifact_bytes(candidate_id))
         assert quotient_candidate["body"]["scientific_verdict"] == "NONE"
         assert quotient_candidate["body"]["global_quotient_authority"] is False
-        quotient_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
-            execution, quotient_candidate,
-            environment=environment)
         quotient_receipt = quotient_execution.receipt
         RECEIPT.validate_scoped(quotient_receipt)
         quotient_body = quotient_receipt["body"]
@@ -202,24 +206,6 @@ def main():
             "pairwise_object_verification_invoked"] is False
         assert quotient_kernel["global_quotient_replayed"] is True
         assert quotient_kernel["category_identity_computed"] is False
-
-        # Keep the partition shape self-consistent while changing one exact
-        # Aut(N) membership. Structural validation must accept this as an
-        # untrusted candidate, and mathematical replay must refuse to prove it.
-        bad_quotient = copy.deepcopy(quotient_candidate)
-        bad_claim = bad_quotient["body"]["quotient_claim"]
-        assert len(bad_claim["gauge_classes"]) >= 2
-        edge = bad_claim["membership_witnesses"][0]
-        changed_target = 2 if edge["target_class"] == 1 else 1
-        edge["target_class"] = changed_target
-        edge["target"] = bad_claim["gauge_classes"][changed_target - 1][0]
-        bad_quotient["candidate_id"] = QUOTIENT.candidate_id("fusion",
-            bad_quotient["body"])
-        QUOTIENT.validate_candidate("fusion", bad_quotient)
-        bad_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
-            execution, bad_quotient,
-            environment=environment)
-        assert bad_execution.receipt["body"]["outcome"] == "UNRESOLVED"
 
         # The R lane consumes each already-proved F parent.  Each R child gets
         # a dependent C0/C5 receipt with no repeated pentagon, each fixed F
@@ -310,13 +296,10 @@ def main():
         resolved_global_braided_family = RECEIPT.SuppliedParents(
             "braided-fusion-category-validity@v1",
             global_braided_members)
-        joint_candidate = QUOTIENT.propose_scalar_braiding_quotient_candidate(
-            resolved_global_braided_family, r_coverage_groups, environment=environment)
         joint_execution = (
             QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,
                 r_coverage_groups,
-                joint_candidate,
                 environment=environment))
         with patch("subprocess.Popen", side_effect=AssertionError("partition read launched algebra")):
             partition = QUOTIENT.terminal_braiding_partition(
@@ -347,33 +330,14 @@ def main():
         assert joint_kernel["pairwise_object_verification_invoked"] is False
         assert joint_kernel["category_identity_computed"] is False
 
-        bad_joint = copy.deepcopy(joint_candidate)
-        bad_joint_claim = bad_joint["body"]["quotient_claim"]
-        assert len(bad_joint_claim["gauge_classes"]) >= 2
-        bad_joint_edge = bad_joint_claim["membership_witnesses"][0]
-        changed_joint_target = (
-            2 if bad_joint_edge["target_class"] == 1 else 1)
-        bad_joint_edge["target_class"] = changed_joint_target
-        bad_joint_edge["target"] = bad_joint_claim["gauge_classes"][
-            changed_joint_target - 1][0]
-        bad_joint["candidate_id"] = QUOTIENT.candidate_id("braiding",
-            bad_joint["body"])
-        QUOTIENT.validate_candidate("braiding", bad_joint)
-        bad_joint_execution = (
-            QUOTIENT.execute_scalar_braiding_global_quotient(
-                resolved_global_braided_family,
-                r_coverage_groups,
-                bad_joint,
-                environment=environment))
-        assert bad_joint_execution.receipt["body"]["outcome"] == (
-            "UNRESOLVED")
     assert observed_launches == drivers
+    assert len(quotient_launches) == 2 and all("propose" not in command for command in quotient_launches)
     print(
         "solver_verifier_scalar_fusion_coverage_atlas_test: Vec(Z2) "
         "full-ideal child atlas, all exact proposal parents, fresh C8 "
         "leaf/count/origin replay, separate exact F quotient, dependent "
         "C5-only R children, per-F exact R covers, separate global joint "
-        "F/R quotient, false-membership rejection, and no repeated object/"
+        "F/R quotient and no repeated object/"
         "coverage computation passed")
 
 

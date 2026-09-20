@@ -550,6 +550,29 @@ class DshWorkerTest(unittest.TestCase):
             self.assertIsNone(refused["complete_verification_root"])
             self.assertFalse(list(Path(root).rglob("RECEIPT.json")))
 
+    def test_malformed_selection_lists_do_not_become_deterministic_proposals(self):
+        from autotqft.search.programs import retained as RETAINED
+        for program in ("finite-symmetry", "symmetry", "extension", "stacking"):
+            fields = (("pairs", "subcategories", "product_subcategories") if program == "stacking"
+                      else ("matrix_codes", "parameter_codes", "point_ordinals", "parameters"))
+            requests = [{"id": i, "method": program + ".propose", "params": {
+                "slots": 1, field: value}} for i, (field, value) in enumerate(
+                    ((field, value) for field in fields for value in (None, "", {}, False)), 1)]
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root, \
+                    patch.object(RETAINED, "retained_roots", side_effect=AssertionError(
+                        "malformed selection must refuse before reading parents")):
+                replies = _serve(root, program, requests + [
+                    {"id": 100, "method": "ledger", "params": {}},
+                    {"id": 101, "method": "shutdown", "params": {}}])
+                for request in requests:
+                    self.assertIn("error", replies[request["id"]], request)
+                    self.assertEqual(replies[request["id"]]["error"]["data"]["class"], "invalid_request")
+                ledger = replies[100]["result"]
+                self.assertEqual(ledger["candidates"], [])
+                self.assertEqual(ledger["validations"], [])
+                self.assertEqual(len(ledger["errors"]), len(requests))
+                self.assertFalse((Path(root) / "candidates").exists())
+
     def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
         from autotqft.search.pointed_quadratic import V4
         from autotqft.search.programs import retained as RETAINED

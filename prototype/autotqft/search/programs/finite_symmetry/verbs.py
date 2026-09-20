@@ -171,7 +171,10 @@ def propose(params, worker, program):
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
     selections = [key for key in ("matrix_codes", "parameter_codes", "point_ordinals", "parameters")
-                  if params.get(key) is not None and params[key] != []]
+                  if key in params]
+    if any(type(params[key]) is not list for key in selections):
+        _refuse("invalid_request", "parameter selection fields must be explicit lists; omit them for deterministic enumeration")
+    selections = [key for key in selections if params[key]]
     if len(selections) > 1:
         _refuse("invalid_request", "supply only one parameter selection field")
     field = selections[0] if selections else "point_ordinals"

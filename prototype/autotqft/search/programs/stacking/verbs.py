@@ -126,8 +126,9 @@ def propose(params, worker, program):
     pairs = params.get("pairs")
     subcategories = params.get("subcategories")
     product_subcategories = params.get("product_subcategories")
-    if "product_subcategories" in params and product_subcategories is None:
-        _refuse("invalid_request", "product_subcategories must be an explicit list")
+    if any(key in params and type(params[key]) is not list
+           for key in ("pairs", "subcategories", "product_subcategories")):
+        _refuse("invalid_request", "selection fields must be explicit lists; omit them for deterministic pairs")
     if sum(key in params for key in ("pairs", "subcategories", "product_subcategories")) > 1:
         _refuse("invalid_request", "choose only one of pairs, subcategories or product_subcategories")
     selected_ids = None

@@ -37,11 +37,14 @@ peaks and reconnects waiting jobs through the existing harness. All 515 selected
 numerical tests and 18 composition controls pass. The follow-up launcher fix at
 `599556d4` passes 103 job/handoff tests and a real ED/DMRG agent with default
 capacity/thread selection and a one-byte prior. A fresh nine-role E2E on
-`f359dda8` completes, including a consequential construction-check continuation;
-all 2,236 original files reopen unchanged. It ends with an explicit research
-pause, not a failed numerical calculation or a phase verdict. See the handoff
-for exact source/test scopes; PR publication requires the normal exact-head
-G0/G1 hook and remote SHA verification, followed by numerical-session review.
+`f359dda8` completes as a targeted, constrained integration regression,
+including a consequential construction-check continuation; all 2,236 original
+files reopen unchanged. Its three solves and zero additional numerical rounds
+do not qualify autonomous size growth or TQFT identification. It ends with an
+operational research pause, not a phase verdict. Published `cfcd38ee` passes
+native G0/G1, remote SHA verification and unchanged-evidence reopening.
+See the handoff for exact source/test scopes. PR #53 remains open: merge waits
+for numerical-session independent review of the increment after `116b1b83`.
 The existing solve-slot accounting and handoff agreement are preserved.
 Its actual E2E and unchanged-evidence qualification, followed by those findings,
 are recorded [below](#full-chain-and-numerical-connection). Category iterations

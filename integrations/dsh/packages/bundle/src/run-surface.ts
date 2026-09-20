@@ -195,7 +195,8 @@ export function profileDrift(input: {
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
 /** C supplies attention times; only the existing numerical agent interprets outputs.
- * Polling never submits, reviews, collects, cancels or freezes scientific work.
+ * The harness retries unchanged waiting requests; it never selects new work,
+ * changes scientific settings, reviews, collects, cancels or freezes results.
  * A failed/interrupted agent turn returns with its accepted jobs unchanged.
  */
 export async function reviewNumericalJobs(

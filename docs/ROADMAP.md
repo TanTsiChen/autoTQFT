@@ -534,7 +534,7 @@ and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: close PR #53 follow-up findings | Numerical delivery `cb8d32c4` has [receiving at e58065db](reports/fullchain-numerical-consumer-receiving-2026-09-19.md), published at `116b1b83`: nested entropy diagnostics, decoded-source estimates, 386 actual controls, original E2E reopening and a real numerical-agent consumer (two analyses, zero solves). Derived solve-slot accounting and same-request retry remain qualified. | Review the exact published revision. Independent admission for lightweight correlation analysis is not required. Complete exact-head publication and numerical-session review of the [qualified resource-semantics receiving](reports/numerical-resource-semantics-handoff-2026-09-19.md): 515 numerical controls, 18 composition tests, 103 launcher/handoff controls, two actual numerical agents and a fresh nine-role E2E. Whole-calculation peaks, removal of estimate-as-limit refusals and same-request reconsideration of `PREPARED` work are implemented. Numerical-session review follows the [resource contract](design/numerical-input.md#local-resource-planning). Preserve original authors/evidence and the ledger prefix; theory remains separate. |
+| P0-1: close PR #53 follow-up findings | Numerical delivery `cb8d32c4` has [receiving at e58065db](reports/fullchain-numerical-consumer-receiving-2026-09-19.md), published at `116b1b83`: nested entropy diagnostics, decoded-source estimates, 386 actual controls, original E2E reopening and a real numerical-agent consumer (two analyses, zero solves). Derived solve-slot accounting and same-request retry remain qualified. | Review the exact published revision. Independent admission for lightweight correlation analysis is not required. Publication at `cfcd38ee` passes native G0/G1 and unchanged-evidence reopening. Await numerical-session independent review of the increment after `116b1b83` before merging the [qualified resource-semantics receiving](reports/numerical-resource-semantics-handoff-2026-09-19.md): 515 numerical controls, 18 composition tests, 103 launcher/handoff controls, two actual numerical agents and a fresh nine-role targeted integration regression. That constrained E2E does not qualify autonomous size growth or TQFT identification. Whole-calculation peaks, removal of estimate-as-limit refusals and same-request reconsideration of `PREPARED` work are implemented. Numerical-session review follows the [resource contract](design/numerical-input.md#local-resource-planning). Preserve original authors/evidence and the ledger prefix; theory remains separate. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
@@ -545,11 +545,11 @@ and a favorable candidate remain optional outcomes.
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-While numerical methods closes P0-1, full-chain continues independent
+While numerical methods reviews P0-1, full-chain continues independent
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step when the coherent repair is delivered. Use an explicitly
-selected baseline and avoid relying on the affected operations until repaired;
-the PR merge waits for their qualification, not unrelated construction research.
+selected tested baseline. PR #53 merge waits for numerical-session independent
+review of the published repair; separate construction research can continue.
 Existing open questions include the qubit candidate's
 fixed-support local-algebra claim and physical protection, and the S3 candidate's
 representation/correspondence after the general MPO repair. Let the lattice
@@ -557,8 +557,18 @@ proposer choose consequential research from the original evidence, retaining
 other justified mechanisms and all failed controls. A repeated known-model
 calibration does not close these capability objectives.
 
+The representative scientific E2E remains part of P1-3 and its P1-4 review.
+Use a scientific question about the candidate's low-energy order, rather than
+selecting observables to exercise a repaired tool. The numerical role chooses
+applicable topological diagnostics and useful size/method refinement from the
+evidence. Assess what those results support or exclude, including alternative
+TQFTs and insufficient evidence. A constrained regression or an operational
+pause does not close this scientific qualification; no universal measurement
+checklist or positive phase verdict is required.
+
 Selected public inputs and earlier numerical receiving retain their documented
-scopes; the new P0-1 findings remain open. Theory's S4 public construction,
+scopes; P0-1 implementation is qualified by full-chain tests, while its
+numerical-session independent review remains pending. Theory's S4 public construction,
 group/module context, complete products and retained-reader increments still
 need explicit receiving-owner acceptance.
 Review the public delta required by a concrete inquiry on a separate publication

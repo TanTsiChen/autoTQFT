@@ -117,23 +117,51 @@ resolves two threads per job, and preserves the one-byte policy prior. Its
 state loads forbidden. These are controlled small calculations, not production
 capacity defaults.
 
-The fresh full-chain E2E uses clean `f359dda8` independently of the later
-entrypoint correction. Its numerical role has completed unrestricted 2x2 ED
-and exact flux-free-sector ED on 2x3 and 3x3, with solved dimensions 256, 128 and
-1024. Ten measurements and seven analyses include five correlation/structure-
-factor analyses, local-region tests and entropy comparisons. It retains the
-larger runs' sector scope and separates an analytic complement from numerical
-full-space coverage. No thermodynamic extrapolation, TEE or S/T measurement is
-claimed. All nine actual role sessions complete in 5,556.004 seconds, including
-one automatically requested construction-check/feedback continuation. The
-numerical role makes one corrected invalid JSON-selector request; the other
-roles have no tool errors. The independent comparison retains finite support,
-insufficient data, competing explanations and analysis sensitivity separately.
+The fresh full-chain E2E on clean `f359dda8` is a **targeted, constrained
+integration regression** for the resource-semantics changes. It runs
+independently of the later entrypoint correction. Its task explicitly asks for
+finite low-energy, local-correlation and pure-state entropy evidence; it does
+not ask the numerical role to complete a representative autonomous TQFT
+identification study. The retained inputs and driver establish these limits:
+
+| Input or control | Actual scope |
+| --- | --- |
+| Category and lattice research | Known verified rank-four category calibration; a known construction is permitted. The lattice proposer selects the familiar toric-code Hamiltonian and labels its prior knowledge. |
+| Numerical question | Low-energy, local-correlation and pure-state entropy evidence; no target category or expected observable values supplied. |
+| Explicit numerical scope | `max_dimension=1024`, `max_cells=16`, `max_runs=3`; these constrain this regression, not ordinary scientific studies or production. |
+| Resource configuration | A 1 GiB numerical prior and a separate 2 GiB execution pool; the prior is not a refusal threshold. |
+| Continuations | `--max-rounds 0`, `--max-research-rounds 1`, `--max-check-rounds 2`: one numerical study, no additional numerical-study round, and one shared construction-research continuation. |
+
+The numerical role completes unrestricted 2x2 ED and exact flux-free-sector ED
+on 2x3 and 3x3, with solved dimensions 256, 128 and 1024. Ten measurements and
+seven analyses include five correlation/structure-factor analyses, local-region
+tests and ordinary entropy comparisons. The two larger spectra remain
+sector-only numerical evidence; an analytic complement is recorded separately.
+There is no DMRG in this nine-role episode. The two separate ED/DMRG agent
+regressions above must not be attributed to it. No thermodynamic extrapolation,
+TEE, MES, S/T or chiral-central-charge measurement is claimed.
+
+All nine actual role sessions complete in 5,556.004 seconds, including the
+automatically requested construction-check/feedback continuation. The numerical
+role makes one corrected invalid JSON-selector request; the other roles have
+no tool errors. The independent comparison retains finite support, insufficient
+data, competing explanations and analysis sensitivity separately.
 The construction check identifies a scalar-phase defect in a proposed logical-
 distance argument; the lattice proposer records its correction without claiming
 that the successor has already been independently checked. It then chooses
-`stop_kind=pause`, retaining the candidate and all evidence. This is an explicit
-operational research pause, not a resource failure or a negative phase verdict.
+`stop_kind=pause`, retaining the candidate and all evidence, with no construction
+continuation left. This is an operational pause within the configured scope,
+not evidence of unconstrained scientific completion or a negative phase verdict.
+
+This regression qualifies the exercised handoffs and repaired resource behavior.
+It does not establish autonomous selection of useful larger ED/DMRG sizes,
+converged topological observables, or a numerical identification of a low-energy
+TQFT. A representative scientific E2E remains separate work under the existing
+research loop: select observations that discriminate the remaining hypotheses,
+increase size or improve the method when scientifically useful, and preserve
+inapplicable measurements, refutations, alternatives and insufficient evidence.
+Neither correlation output nor a successful process closes that obligation;
+no fixed list of measurements or favorable phase result is prescribed.
 
 The whole completed episode reopens through the public readers with new solves
 and native-state loads forbidden. All 2,236 original files / 128,380,847 bytes
@@ -169,6 +197,27 @@ the source checkout. No other session's worktree or local records are cleaned
 as part of this receiving.
 
 ## Numerical-session review
+
+**Merge remains pending numerical-session independent review.** The available
+numerical receiving report covers `116b1b83`; it does not review the following
+increment through `cfcd38ee`:
+
+| Commit | Review subject |
+| --- | --- |
+| `f359dda8` | Requirement/capacity separation, numerical consumers and waiting-job continuation. |
+| `599556d4` | Default thread/capacity handling at public research entrypoints. |
+| `5addd6cf` | Qualification evidence, documentation and coordination records. |
+| `cfcd38ee` | Numerical boundary-registry alignment; no new numerical algorithm. |
+
+The full-chain closeout inspection found no additional actionable defect in
+the reviewed estimate/capacity, retained-source or continuation changes. It
+identified the misleading E2E scope wording corrected above and a stale harness
+comment about submission, corrected to describe same-request retry. This is
+full-chain review, not numerical-session acceptance. The clarification leaves
+scientific execution unchanged and retains the original test artifacts.
+Numerical-session review must name its reviewed commit and findings; passed
+full-chain tests and remote checks do not replace it. PR #53 remains open until
+that review is complete and any actionable findings are resolved.
 
 Review the existing owners rather than adding another resource framework:
 [numerical consumers](../../prototype/autotqft/realization/numerical_program.py),

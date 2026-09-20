@@ -550,13 +550,23 @@ result command below for a new source, and the existing closed-object reader
 for ordinary retained complete parent proofs.
 
 For a fresh matrix pair, build its proved-parent family with the existing family
-owner, call `solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
+owner, call `autotqft.identity.presentation_pair.execute_exact_matrix_presentation_pair`,
 then call that owner's `replay_matrix_pair_execution(execution, parent_artifacts,
 julia_bin=..., julia_project=...)`. The parent artifact mapping contains complete
 original proof bytes, not only positive receipt metadata. The return is one
 `{pair, result, replay}` reference record and the required artifact-byte mapping.
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
+
+Both scalar and matrix pair execution return `(record, artifacts)`, where
+`record` has the original `pair`, `kernel` and `runtime` references and
+`artifacts` contains their exact bytes plus both subjects and positive parent
+receipts. This is ordinary evidence, not another verification receipt or an
+execution capability. Retain the producing Git source and exact environment
+with the run; known-long native work uses an immutable qualified checkout.
+There are no per-pair source copies. Matrix replay still requires the complete
+original parent artifacts separately. Old generic C7 execution receipts remain
+readable at qualified `7d122cf1`; do not rewrite completed evidence.
 
 For a finite selected partition, call the same owner's
 `plan_matrix_partition(selected_subjects, pair_records, artifacts)`. Each selected
@@ -589,7 +599,7 @@ braiding and unrestricted equivalence. [Scientific premises](reports/z5-theorem-
 
 Graph controls run with `python -m autotqft.identity.selected_partition_test`.
 Real parent/C7/replay/selected-scope controls run with
-`python prototype/solver_verifier_equivalence_executor_test.py --selected-partition`
+`python -m autotqft.identity.presentation_pair_test --selected-partition`
 in the configured exact environment. Use a frozen safe copy and tmux for the
 known-long native controls; an unavailable runtime is not a skipped pass.
 

@@ -1,18 +1,17 @@
-"""One parent-receipt C7 owner for scalar and matrix pair propositions.
+"""Exact scalar/matrix pair decisions over two complete positive parents.
 
-The executor accepts two exact positive parents selected from checked inputs.
-Their positive one-object receipts are consumed as exact dependencies rather
-than replaying C1--C5 for every comparison.  The Julia kernel still parses and
-rebuilds both frozen presentations and performs the complete C7 relabel/gauge
-decision.  The resulting receipt proves or disproves one pair proposition
-only: it has no solution-family, global-quotient, category-identity,
-admission, writer, or product authority.
+The current identity owner returns the original pair, kernel and runtime bytes,
+not another generic verification receipt or a copy of its own source tree.
+Matrix certificate replay and finite selected partitions consume the existing
+pair/result/replay records and complete original parent evidence. Native scalar
+and matrix mathematics remain distinct.
 
-Scalar character-lattice and matrix full-gauge kernels retain distinct
-mathematics, failure meanings and proof domains. Their Python pair contract,
-source snapshot and receipt assembly share this owner. The standalone native
-oracle and persisted matrix certificate replayer remain separate; this is
-not general independent matrix assurance or a released identity algorithm.
+Run known-long native work from an immutable qualified checkout, retaining its
+actual Git source and environment with the run. This is the same caller-owned
+source lifecycle as other native exact drivers, not a per-candidate source lock.
+A pair decision gives no global quotient, category census, admission or product
+authority. Persisted replay is not algorithmically independent merely because
+it runs in a separate process.
 """
 
 import functools
@@ -26,7 +25,6 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
-from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as OBJECT
@@ -39,12 +37,7 @@ PAIR_AUTHORITY = (
 PAIR_CANONICALIZER = "autotqft-exact-json@v1"
 PAIR_DIGEST_ALGORITHM = "sha256"
 
-IMPLEMENTATION_SCHEMA = (
-    "scientific-pair-equivalence-executor-implementation@v1-candidate")
-IMPLEMENTATION_AUTHORITY = (
-    "candidate_exact_pair_executor_no_release_no_admission_no_writer")
-
-_HERE = os.path.dirname(os.path.abspath(__file__))
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _REPO = os.path.dirname(_HERE)
 _PAIR_SCHEMA_PATH = os.path.join(
     _HERE, "schemas",
@@ -59,62 +52,9 @@ _ACCEPTED_PARENT_PROFILES = {
         "braided-fusion-category-validity@v1",
     },
 }
-_PAIR_PROPOSITIONS = {
-    "fusion_category": (
-        "exact-fusion-category-presentation-equivalence@v1"),
-    "braided_fusion_category": (
-        "exact-braided-fusion-category-presentation-equivalence@v1"),
-}
 KERNEL_SCHEMA = "candidate-equivalence-kernel@v1"
 _TERMINAL_OUTCOMES = {"EQUIVALENT", "DISTINCT"}
 _OUTCOMES = _TERMINAL_OUTCOMES | {"INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID"}
-_JULIA_SNAPSHOT_FILES = (
-    'prototype/jl/candidate_equivalence_driver.jl',
-    'prototype/jl/scientific_exact_verifier_progress.jl',
-    'prototype/jl/exact_runtime_probe.jl',
-    'prototype/jl/src/Exact.jl',
-    'prototype/jl/src/CanonicalIdentity.jl',
-    'prototype/jl/src/Verify.jl',
-    'prototype/jl/src/ClosedScalar.jl',
-    'prototype/jl/src/SpecIO.jl',
-    'prototype/jl/src/CoefficientFields.jl',
-    'prototype/jl/src/GaugeClasses.jl',
-)
-_KERNEL_COMPONENT_FILES = (
-    'prototype/autotqft/evidence/category_contract.py',
-    'prototype/schemas/spec_v3.schema.json',
-    "prototype/autotqft/verification/environment.py",
-    'prototype/theory_boundary_registry.json',
-    'prototype/autotqft/backends/exact_runtime.py',
-    'prototype/autotqft/evidence/exact_json.py',
-    'prototype/schemas/exact_runtime_attestation_v1.schema.json',
-    'prototype/jl/candidate_equivalence_driver.jl',
-    'prototype/jl/scientific_exact_verifier_progress.jl',
-    'prototype/jl/exact_runtime_probe.jl',
-    'prototype/jl/Project.toml',
-    'prototype/jl/Manifest.toml',
-    'prototype/jl/src/Exact.jl',
-    'prototype/jl/src/CanonicalIdentity.jl',
-    'prototype/jl/src/Verify.jl',
-    'prototype/jl/src/ClosedScalar.jl',
-    'prototype/jl/src/SpecIO.jl',
-    'prototype/jl/src/CoefficientFields.jl',
-    'prototype/jl/src/GaugeClasses.jl',
-)
-
-
-_ADDITIONAL_COMPONENT_FILES = (
-    "prototype/solver_verifier_equivalence_executor.py",
-    "prototype/autotqft/backends/julia_process.py",
-    "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/autotqft/completion/contract.py",
-    "prototype/autotqft/verification/receipt.py",
-    "prototype/autotqft/evidence/reference.py",
-    "prototype/autotqft/evidence/exact_json.py",
-    "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-)
-_COMPONENT_FILES = tuple(sorted(set(
-    _KERNEL_COMPONENT_FILES + _ADDITIONAL_COMPONENT_FILES)))
 
 
 class PairEquivalenceRejected(ValueError):
@@ -256,16 +196,11 @@ def build_exact_presentation_pair(
     return validate_exact_presentation_pair(document)
 
 
-
-
-def pair_environment(implementation_snapshot=None):
+def pair_environment():
     """Use the existing pair-kernel firewall, shared with the matrix consumer."""
     environment = dict(os.environ)
     relative = "prototype/theory_boundary_registry.json"
-    if implementation_snapshot is None:
-        raw = open(os.path.join(_REPO, relative), "rb").read()
-    else:
-        raw = implementation_snapshot[relative]
+    raw = open(os.path.join(_REPO, relative), "rb").read()
     registry = CI.loads_exact_json(raw.decode("utf-8"))
     theory_controls = {
         control
@@ -279,12 +214,9 @@ def pair_environment(implementation_snapshot=None):
 
 def _run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation, *,
-        implementation_snapshot, environment=None,
-        proved_parent_pair_raw=None):
+        environment=None, proved_parent_pair_raw=None):
     environment = (
-        pair_environment(implementation_snapshot)
-        if environment is None else
-        dict(environment))
+        pair_environment() if environment is None else dict(environment))
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -314,12 +246,8 @@ def _run_kernel(
         }
     if not all(isinstance(raw, bytes) for raw in (candidate_raw, reference_raw)):
         raise ValueError("candidate-equivalence kernel requires frozen raw bytes")
-    if set(_JULIA_SNAPSHOT_FILES) - set(implementation_snapshot):
-        raise ValueError("candidate-equivalence Julia implementation snapshot is incomplete")
     inputs = {"candidate.spec.json": candidate_raw, "reference.spec.json": reference_raw,
-              "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
-              **{path.removeprefix("prototype/"): implementation_snapshot[path]
-                 for path in _JULIA_SNAPSHOT_FILES}}
+              "runtime-attestation.json": CI.canonical_bytes(runtime_attestation)}
     if proved_parent_pair_raw is not None:
         if not isinstance(proved_parent_pair_raw, bytes):
             raise ValueError("proved-parent pair context requires frozen exact bytes")
@@ -328,7 +256,7 @@ def _run_kernel(
         path = lambda name: os.path.join(temporary, name)
         output = path("kernel.json")
         command = PROCESS.JuliaProcessRuntime(julia, project).command(
-            path("jl/candidate_equivalence_driver.jl"), path("candidate.spec.json"),
+            os.path.join(_HERE, "jl/candidate_equivalence_driver.jl"), path("candidate.spec.json"),
             path("reference.spec.json"), profile, path("runtime-attestation.json"), output)
         if proved_parent_pair_raw is not None:
             command.append(path("proved-parent-pair.json"))
@@ -394,57 +322,6 @@ def _validate_kernel(kernel, profile):
         raise ValueError("nonterminal outcome carries a terminal proof kind")
 
 
-def _implementation_snapshot(*, matrix=False):
-    profile = "matrix-pair-equivalence" if matrix else "pair-equivalence"
-    raw_by_file = {}
-    rows = []
-    for relative in (_MATRIX_COMPONENT_FILES if matrix else _COMPONENT_FILES):
-        raw = open(os.path.join(_REPO, relative), "rb").read()
-        raw_by_file[relative] = raw
-        rows.append({
-            "logical_name": relative,
-            "artifact": REFERENCE.source_component_reference(relative, raw, profile=profile),
-        })
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": MATRIX_IMPLEMENTATION_AUTHORITY if matrix else IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "proved-parent-matrix-full-gauge-pair@v1" if matrix else
-            "proved-parent-scalar-character-lattice-pair@v1"),
-        "components": rows,
-        "object_receipt_consumption": (
-            "exact_positive_parent_dependencies_skip_repeated_c1_to_c5"),
-        "pair_execution": (
-            "exact_c0_pair_binding_then_complete_matrix_c7_decision" if matrix else
-            "exact_c0_pair_binding_then_complete_c7_decision"),
-        "global_quotient_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    if matrix:
-        body.update(standalone_full_verification_oracle_retained=True,
-                    independent_matrix_assurance_claimed=False)
-    implementation_id = (
-        profile + "-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-" + profile + "-implementation@v1", body])))
-    document = {
-        "schema": MATRIX_IMPLEMENTATION_SCHEMA if matrix else IMPLEMENTATION_SCHEMA,
-        "canonicalizer": PAIR_CANONICALIZER,
-        "digest_algorithm": PAIR_DIGEST_ALGORITHM,
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, document["schema"], raw)
-    component_closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda reference: reference["artifact_id"])
-    return document, raw, reference, component_closure, raw_by_file
-
-
 def _runtime_reference(attestation):
     raw = CI.canonical_bytes(attestation)
     return REFERENCE.build(
@@ -503,24 +380,6 @@ def _validate_parent_kernel(kernel, pair):
     return kernel
 
 
-def _receipt_outcome(kernel):
-    outcome = kernel["outcome"]
-    if outcome == "EQUIVALENT":
-        return "PROVED"
-    if outcome == "DISTINCT":
-        return "DISPROVED"
-    if outcome == "UNSUPPORTED":
-        return "UNSUPPORTED"
-    if outcome == "INPUT_INVALID" or kernel["proof_kind"] in {
-            "RUNTIME_FAILURE", "MISSING_KERNEL_ARTIFACT",
-            "IMPLEMENTATION_FAILURE", "EXACT_INPUT_CONTRACT_FAILURE"}:
-        # Both exact subjects already have positive parent receipts.  A later
-        # parse/input contradiction is therefore an implementation-chain
-        # failure, never a refutation of the equivalence proposition.
-        return "IMPLEMENTATION_FAILURE"
-    return "UNRESOLVED"
-
-
 def execute_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile, *, environment=None):
@@ -534,11 +393,7 @@ def execute_exact_presentation_pair(
     candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
     reference_raw = resolved_family.subject_bytes(ordered_ids[1])
 
-    (_implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot()
-    scientific_environment = (
-        pair_environment(implementation_snapshot)
-        if environment is None else dict(environment))
+    scientific_environment = pair_environment() if environment is None else dict(environment)
     try:
         runtime_attestation = RUNTIME.observe(
             scientific_environment,
@@ -553,115 +408,42 @@ def execute_exact_presentation_pair(
     kernel = _run_kernel(
         candidate_raw, reference_raw, categorical_profile,
         runtime_attestation,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment,
-        proved_parent_pair_raw=pair_raw)
+        environment=scientific_environment, proved_parent_pair_raw=pair_raw)
     _validate_parent_kernel(kernel, pair)
     return assemble_pair_evidence(
         resolved_family, pair,
         kernel_artifact=_kernel_reference(kernel),
-        runtime=(runtime_reference, runtime_raw),
-        implementation=(_implementation, implementation_raw,
-                        implementation_reference, component_closure,
-                        implementation_snapshot),
-        predicate_id="exact_pair_equivalence",
-        proposition_profile=_PAIR_PROPOSITIONS[categorical_profile],
-        verification_route_profile="exact-proved-parent-character-lattice-pair@v1",
-        outcome=_receipt_outcome(kernel))
+        runtime=(runtime_reference, runtime_raw))
 
 
-def assemble_pair_evidence(
-        resolved_family, pair, *, kernel_artifact, runtime, implementation,
-        predicate_id, proposition_profile, verification_route_profile, outcome):
-    """Collect one complete C7 result after its caller validates the kernel.
+def assemble_pair_evidence(resolved_family, pair, *, kernel_artifact, runtime):
+    """Return original pair/kernel/runtime references and their exact input bytes.
 
-    Scalar and matrix callers retain their own exact decision, outcome mapping,
-    runtime and implementation profiles. The shared container is frozen
-    evidence, not a verifier capability or authority to use its contents.
+    This is ordinary evidence data, not a serialized execution capability.
+    The caller checks the complete native kernel; readers still check its exact
+    subjects, positive parents and certificate. No new persistent format or
+    generic receipt is minted.
     """
     pair_raw = CI.canonical_bytes(pair)
+    pair_reference = REFERENCE.build(pair["pair_id"], PAIR_SCHEMA, pair_raw)
     kernel_reference, kernel_raw = kernel_artifact
     runtime_reference, runtime_raw = runtime
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = implementation
-    parent_references = [
-        row["parent_receipt"] for row in pair["body"]["members"]]
-    pair_reference = REFERENCE.build(
-        pair["pair_id"], PAIR_SCHEMA, pair_raw)
-    binding_evidence = sorted(
-        [
-            pair_reference,
-            *parent_references,
-        ],
-        key=lambda reference: reference["artifact_id"])
-    predicate_plan = [
-        {
-            "predicate_id": "frozen_parent_binding",
-            "cost_class": "C0_contract_bytes",
-            "depends_on": [],
-            "proposition": (
-                "exact-frozen-pair-and-positive-parent-binding@v1"),
-        },
-        {
-            "predicate_id": predicate_id,
-            "cost_class": "C7_identity_equivalence",
-            "depends_on": ["frozen_parent_binding"],
-            "proposition": proposition_profile,
-        },
-    ]
-    execution_trace = [
-        {
-            "predicate_id": "frozen_parent_binding",
-            "outcome": "PROVED",
-            "evidence_artifacts": binding_evidence,
-        },
-        {
-            "predicate_id": predicate_id,
-            "outcome": outcome,
-            "evidence_artifacts": [kernel_reference],
-        },
-    ]
-    parent_receipt_ids = sorted(
-        row["parent_receipt_id"] for row in pair["body"]["members"])
-    receipt = RECEIPT.build_equivalence_certificate_receipt(
-        verification_scope="exact_presentation_pair",
-        subject=pair_reference,
-        proposition_profile=proposition_profile,
-        verification_route_profile=verification_route_profile,
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        parent_receipt_ids=parent_receipt_ids,
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=outcome,
-        fresh_process=True)
-
-    bindings = [
-        (pair_reference, pair_raw),
-        (runtime_reference, runtime_raw),
-        (implementation_reference, implementation_raw),
-        (kernel_reference, kernel_raw),
-    ]
-    for row in pair["body"]["members"]:
-        subject_id = row["subject"]["artifact_id"]
+    bindings = [(pair_reference, pair_raw), kernel_artifact, runtime]
+    for member in pair["body"]["members"]:
+        key = member["subject"]["artifact_id"]
         bindings.extend((
-            (row["subject"], resolved_family.subject_bytes(subject_id)),
-            (row["parent_receipt"],
-             CI.canonical_bytes(resolved_family.parent_receipt(subject_id))),
+            (member["subject"], resolved_family.subject_bytes(key)),
+            (member["parent_receipt"], CI.canonical_bytes(resolved_family.parent_receipt(key))),
         ))
-    bindings.extend(
-        (row["artifact"], implementation_snapshot[row["logical_name"]])
-        for row in implementation["body"]["components"])
+    artifacts = {}
     for reference, raw in bindings:
         REFERENCE.validate(reference)
-        if REFERENCE.build(
-                reference["artifact_id"], reference["artifact_schema"], raw,
+        if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"], raw,
                 media_type=reference["media_type"]) != reference:
-            raise PairEquivalenceRejected(
-                "pair evidence bytes differ from their reference")
-    return ReceiptEvidence(
-        receipt, ((ref["artifact_id"], raw) for ref, raw in bindings))
+            raise PairEquivalenceRejected("pair evidence bytes differ from their reference")
+        if artifacts.setdefault(reference["artifact_id"], raw) != raw:
+            raise PairEquivalenceRejected("pair evidence assigns unequal bytes to one identity")
+    return dict(pair=pair_reference, kernel=kernel_reference, runtime=runtime_reference), artifacts
 
 
 # Matrix full-gauge decisions and their persisted certificate replay.
@@ -672,48 +454,7 @@ MATRIX_KERNEL_SCOPE = (
     "one_frozen_candidate_one_frozen_reference_only_"
     "no_global_quotient_no_census_no_rule_release")
 
-MATRIX_IMPLEMENTATION_SCHEMA = (
-    "scientific-matrix-pair-equivalence-executor-implementation@v1-candidate")
-MATRIX_IMPLEMENTATION_AUTHORITY = (
-    "candidate_exact_matrix_pair_executor_no_release_no_admission_no_writer")
-
 _MATRIX_DRIVER = "prototype/jl/matrix_equivalence_parent_receipt_driver.jl"
-_MATRIX_JULIA_SNAPSHOT_FILES = (
-    _MATRIX_DRIVER,
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/ClosedScalar.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
-    "prototype/jl/src/GaugeClasses.jl",
-    "prototype/jl/src/MatrixGaugeWitnessDualBasis.jl",
-    "prototype/jl/src/MatrixEquivalence.jl",
-    "prototype/jl/src/SparsePoly.jl",
-    "prototype/jl/src/Presolve.jl",
-    "prototype/jl/src/Toric.jl",
-    "prototype/jl/src/Witness.jl",
-    "prototype/jl/src/ChildCharts.jl",
-    "prototype/jl/src/Solve.jl",
-)
-_MATRIX_ADDITIONAL_COMPONENT_FILES = (
-    "prototype/solver_verifier_equivalence_executor.py",
-    "prototype/autotqft/backends/julia_process.py",
-    "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/autotqft/completion/contract.py",
-    "prototype/autotqft/verification/receipt.py",
-    "prototype/autotqft/evidence/reference.py",
-    "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/autotqft/backends/exact_runtime.py",
-    "prototype/autotqft/evidence/exact_json.py",
-    "prototype/schemas/exact_runtime_attestation_v1.schema.json",
-    "prototype/autotqft/verification/environment.py",
-    "prototype/theory_boundary_registry.json",
-    "prototype/jl/Project.toml",
-    "prototype/jl/Manifest.toml",
-)
-_MATRIX_COMPONENT_FILES = tuple(sorted(set(
-    _MATRIX_JULIA_SNAPSHOT_FILES + _MATRIX_ADDITIONAL_COMPONENT_FILES)))
 
 _MATRIX_TERMINAL_PROOFS = {
     "EQUIVALENT": {"EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"},
@@ -749,23 +490,6 @@ class MatrixPairEquivalenceRejected(ValueError):
 
 class MatrixPairEquivalenceUnavailable(RuntimeError):
     """The pinned exact matrix execution environment was unavailable."""
-
-
-
-
-
-
-
-@functools.lru_cache(maxsize=1)
-def _matrix_implementation_snapshot():
-    # Preserve the matrix owner's existing process-local snapshot lifetime.
-    return _implementation_snapshot(matrix=True)
-
-
-
-
-
-
 
 
 def _matrix_kernel_reference(kernel):
@@ -924,7 +648,7 @@ def validate_matrix_kernel(
 
 def _matrix_run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation,
-        pair_raw, *, implementation_snapshot, environment,
+        pair_raw, *, environment,
         coefficient_home_experiment=None):
     _coefficient_home_evidence(coefficient_home_experiment)
     julia = environment.get("JULIA_BIN", "").strip()
@@ -935,21 +659,15 @@ def _matrix_run_kernel(
             "RUNTIME_UNAVAILABLE",
             "the pinned Julia matrix runtime is unavailable",
             coefficient_home_experiment=coefficient_home_experiment)
-    missing = set(_MATRIX_JULIA_SNAPSHOT_FILES) - set(implementation_snapshot)
-    if missing:
-        raise MatrixPairEquivalenceRejected(
-            "matrix pair Julia implementation snapshot is incomplete")
     inputs = {"candidate.spec.json": candidate_raw, "reference.spec.json": reference_raw,
               "runtime.json": CI.canonical_bytes(runtime_attestation), "proved-parent-pair.json": pair_raw}
     if not all(isinstance(raw, bytes) for raw in inputs.values()):
         raise MatrixPairEquivalenceRejected("matrix pair kernel requires frozen exact bytes")
-    inputs.update({path.removeprefix("prototype/"): implementation_snapshot[path]
-                   for path in _MATRIX_JULIA_SNAPSHOT_FILES})
     with PROCESS.staged_julia_inputs(inputs, prefix="autotqft-matrix-parent-pair-") as temporary:
         path = lambda name: os.path.join(temporary, name)
         output_path = path("kernel.json")
         command = PROCESS.JuliaProcessRuntime(julia, project).command(
-            path(_MATRIX_DRIVER.removeprefix("prototype/")), path("candidate.spec.json"),
+            os.path.join(_REPO, _MATRIX_DRIVER), path("candidate.spec.json"),
             path("reference.spec.json"), profile, path("runtime.json"), output_path,
             path("proved-parent-pair.json"))
         if coefficient_home_experiment is not None:
@@ -989,16 +707,6 @@ def _matrix_run_kernel(
             coefficient_home_experiment=coefficient_home_experiment)
 
 
-def matrix_receipt_outcome(kernel):
-    if kernel["outcome"] == "EQUIVALENT":
-        return "PROVED"
-    if kernel["outcome"] == "DISTINCT":
-        return "DISPROVED"
-    if kernel["outcome"] == "UNSUPPORTED":
-        return "UNSUPPORTED"
-    return "UNRESOLVED"
-
-
 def execute_exact_matrix_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile, *, environment=None,
@@ -1015,11 +723,7 @@ def execute_exact_matrix_presentation_pair(
     candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
     reference_raw = resolved_family.subject_bytes(ordered_ids[1])
 
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _matrix_implementation_snapshot()
-    scientific_environment = (
-        pair_environment(implementation_snapshot)
-        if environment is None else dict(environment))
+    scientific_environment = pair_environment() if environment is None else dict(environment)
     try:
         runtime_attestation = RUNTIME.observe(
             scientific_environment,
@@ -1034,7 +738,6 @@ def execute_exact_matrix_presentation_pair(
     kernel = _matrix_run_kernel(
         candidate_raw, reference_raw, categorical_profile,
         runtime_attestation, pair_raw,
-        implementation_snapshot=implementation_snapshot,
         environment=scientific_environment,
         coefficient_home_experiment=coefficient_home_experiment)
     validate_matrix_kernel(
@@ -1043,14 +746,7 @@ def execute_exact_matrix_presentation_pair(
     return assemble_pair_evidence(
         resolved_family, pair,
         kernel_artifact=_matrix_kernel_reference(kernel),
-        runtime=(runtime_reference, runtime_raw),
-        implementation=(implementation, implementation_raw,
-                        implementation_reference, component_closure,
-                        implementation_snapshot),
-        predicate_id="exact_matrix_pair_equivalence",
-        proposition_profile=_MATRIX_PAIR_PROPOSITIONS[categorical_profile],
-        verification_route_profile="exact-proved-parent-matrix-full-gauge-pair@v1",
-        outcome=matrix_receipt_outcome(kernel))
+        runtime=(runtime_reference, runtime_raw))
 
 
 # Persisted C7 is a separate certificate check, not another decision algorithm.
@@ -1367,38 +1063,30 @@ def replay_matrix_pair_execution(execution, parent_artifacts, *, julia_bin, juli
     Callers may retain them through their evidence owner; no category-v2
     registry, selected-partition archive or permanent identity is minted here.
     """
-    if not isinstance(execution, ReceiptEvidence):
-        raise MatrixPairEquivalenceRejected("matrix pair needs its exact execution artifacts")
-    receipt = execution.receipt
-    RECEIPT.validate_scoped(receipt)
-    body = receipt["body"]
-    if (body["verification_scope"] != "exact_presentation_pair" or
-            body["verifier_role"] != "equivalence_certificate_exact_replay" or
-            body["proposition_profile"] != "exact-fusion-category-presentation-equivalence@v2-matrix-candidate" or
-            body["verification_route_profile"] != "exact-proved-parent-matrix-full-gauge-pair@v1"):
-        raise MatrixPairEquivalenceRejected("matrix execution left the qualified fusion-pair route")
+    if (not isinstance(execution, tuple) or len(execution) != 2 or
+            not isinstance(execution[0], dict) or set(execution[0]) != {"pair", "kernel", "runtime"} or
+            not isinstance(execution[1], dict)):
+        raise MatrixPairEquivalenceRejected("matrix pair requires its original execution data")
+    record, produced = execution
     artifacts = dict(parent_artifacts)
-    for key in execution.artifact_ids:
-        raw = execution.artifact_bytes(key)
+    for key, raw in produced.items():
         if artifacts.setdefault(key, raw) != raw:
             raise MatrixPairEquivalenceRejected("matrix pair and parent evidence disagree on an artifact")
-    pair_ref = body["subject"]
+    if (record["kernel"]["artifact_schema"] != MATRIX_KERNEL_SCHEMA or
+            record["runtime"]["artifact_schema"] != RUNTIME.SCHEMA):
+        raise MatrixPairEquivalenceRejected("matrix execution left its kernel/runtime profile")
+    _read_pair_artifact(record["runtime"], artifacts)
+    pair_ref = record["pair"]
     pair_raw = _read_pair_artifact(pair_ref, artifacts)
     pair = loads_exact_presentation_pair(pair_raw)
     if pair_ref != REFERENCE.build(pair["pair_id"], PAIR_SCHEMA, pair_raw):
         raise MatrixPairEquivalenceRejected("matrix execution changed its exact pair reference")
     parents = _resolve_matrix_pair_parents(pair, artifacts)
-    kernels = [ref for row in body["execution_trace"]
-        if row["predicate_id"] == "exact_matrix_pair_equivalence"
-        for ref in row["evidence_artifacts"] if ref["artifact_schema"] == MATRIX_KERNEL_SCHEMA]
-    if len(kernels) != 1:
-        raise MatrixPairEquivalenceRejected("matrix pair has no unique exact result")
-    kernel = CI.loads_canonical_document(_read_pair_artifact(kernels[0], artifacts))
+    kernel = CI.loads_canonical_document(_read_pair_artifact(record["kernel"], artifacts))
     subjects = tuple(parent.artifact_bytes(member["subject"]["artifact_id"])
         for parent, member in zip(parents, pair["body"]["members"]))
     validate_matrix_kernel(kernel, pair, *subjects)
-    if (kernel["outcome"] not in _MATRIX_TERMINAL_PROOFS or
-            body["outcome"] != matrix_receipt_outcome(kernel)):
+    if kernel["outcome"] not in _MATRIX_TERMINAL_PROOFS:
         raise MatrixPairEquivalenceRejected("matrix pair has no consistent terminal proof")
     projected = CI.copy_exact(kernel)
     for key in matrix_parent_evidence(pair):

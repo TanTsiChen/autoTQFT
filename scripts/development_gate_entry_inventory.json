@@ -279,7 +279,7 @@
       "entry_id": "g1-equivalence-executor",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_equivalence_executor_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/identity/presentation_pair_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "The parent-receipt C7 executor checks exact supplied positive parents once and the complete candidate-pair equivalence proposition. Exact bytes, finite membership, profile strength, immutable reads and nonterminal outcomes are preserved. Supplied members and a pair decision cannot infer C8 exhaustion, a global quotient or category identity; malformed, missing, duplicate and hidden-authority controls fail closed.",
       "owner": "qualification",

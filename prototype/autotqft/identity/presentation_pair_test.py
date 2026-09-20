@@ -5,21 +5,19 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import pickle
 import subprocess
 import sys
 import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
-from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_equivalence_executor as EXECUTOR
+from autotqft.identity import presentation_pair as EXECUTOR
 from autotqft.verification import closed_object as OBJECT
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def rejects(action, label):
@@ -201,38 +199,29 @@ def _remint_pair(pair, mutation):
 
 
 def exercise_evidence_assembly(execution, resolved):
-    """Complete result reconstruction does not rerun or strengthen its proof."""
-    assert isinstance(execution, ReceiptEvidence)
-    receipt = execution.receipt
-    body = receipt["body"]
-    read = lambda ref: execution.artifact_bytes(ref["artifact_id"])
-    pair = EXECUTOR.loads_exact_presentation_pair(read(body["subject"]))
-    implementation_raw = read(body["implementation"])
-    implementation = CI.loads_exact_json(implementation_raw.decode())
-    kernel_ref = body["execution_trace"][1]["evidence_artifacts"][0]
-    options = dict(
-        kernel_artifact=(kernel_ref, read(kernel_ref)),
-        runtime=(body["runtime_contract"], read(body["runtime_contract"])),
-        implementation=(implementation, implementation_raw, body["implementation"],
-            body["component_closure"], {row["logical_name"]: read(row["artifact"])
-                                      for row in implementation["body"]["components"]}),
-        predicate_id=body["predicate_plan"][1]["predicate_id"],
-        proposition_profile=body["proposition_profile"],
-        verification_route_profile=body["verification_route_profile"],
-        outcome=body["outcome"])
+    """Original exact evidence is ordinary data, not an execution capability."""
+    record, artifacts = execution
+    assert set(record) == {"pair", "kernel", "runtime"}
+    pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
+    options = {name: (record[key], artifacts[record[key]["artifact_id"]])
+               for name, key in (("kernel_artifact", "kernel"), ("runtime", "runtime"))}
     rebuilt = EXECUTOR.assemble_pair_evidence(resolved, pair, **options)
-    assert rebuilt.receipt == receipt and rebuilt.artifact_ids == execution.artifact_ids
-    assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key)
-               for key in execution.artifact_ids)
-    for field in ("kernel_artifact", "runtime"):
+    assert rebuilt == execution
+    expected = [*record.values(), *[ref for member in pair["body"]["members"]
+                                   for ref in (member["subject"], member["parent_receipt"])]]
+    assert set(artifacts) == {ref["artifact_id"] for ref in expected}
+    assert len(artifacts) == 7
+    for reference in expected:
+        assert REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
+            artifacts[reference["artifact_id"]], media_type=reference["media_type"]) == reference
+    for field in options:
         damaged = dict(options)
         damaged[field] = (options[field][0], options[field][1] + b" ")
         rejects(lambda: EXECUTOR.assemble_pair_evidence(resolved, pair, **damaged),
                 "mismatched " + field + " bytes")
-    receipt["body"]["outcome"] = "UNRESOLVED"
-    assert rebuilt.receipt == execution.receipt
-    rejects(lambda: copy.deepcopy(rebuilt), "copyable receipt evidence")
-    rejects(lambda: rebuilt.artifact_bytes("absent-artifact"), "missing evidence")
+    copied = copy.deepcopy(execution)
+    copied[0]["kernel"]["sha256"] = "0" * 64
+    assert rebuilt == execution and copied != execution
 
 
 def scalar_controls():
@@ -319,55 +308,26 @@ def scalar_controls():
             "braided_fusion_category")
         exercise_evidence_assembly(execution, resolved)
         exercise_evidence_assembly(execution, ambient)
-        assert third_ref["artifact_id"] not in execution.artifact_ids
-        assert third_receipt["receipt_id"] not in execution.artifact_ids
-        assert resolved.manifest_reference()["artifact_id"] not in execution.artifact_ids
-        receipt = execution.receipt
-        RECEIPT.validate_scoped(receipt)
-        body = receipt["body"]
-        assert body["verification_scope"] == "exact_presentation_pair"
-        assert body["outcome"] == "PROVED"
-        assert body["parent_receipt_ids"] == sorted(
+        assert third_ref["artifact_id"] not in execution[1]
+        assert third_receipt["receipt_id"] not in execution[1]
+        assert resolved.manifest_reference()["artifact_id"] not in execution[1]
+        record, artifacts = execution
+        retained_pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
+        assert sorted(row["parent_receipt_id"] for row in retained_pair["body"]["members"]) == sorted(
             receipt["receipt_id"] for receipt in parents)
-        assert [
-            item["cost_class"] for item in body["predicate_plan"]
-        ] == ["C0_contract_bytes", "C7_identity_equivalence"]
-        assert body["solver_invoked"] is False
-        assert body["search_authority"] is False
-        assert body["writer_authority"] is False
-        kernel_reference = body["execution_trace"][1][
-            "evidence_artifacts"][0]
-        kernel = CI.loads_exact_json(
-            execution.artifact_bytes(
-                kernel_reference["artifact_id"]).decode("utf-8"))
+        kernel = CI.loads_exact_json(artifacts[record["kernel"]["artifact_id"]])
         assert kernel["outcome"] == "EQUIVALENT"
         assert kernel["evidence"]["proved_parent_receipt_mode"] is True
         assert kernel["evidence"]["frozen_pair_id"] == pair["pair_id"]
         assert kernel["evidence"]["global_quotient_claimed"] is False
-        for reference in (
-                [body["subject"], body["runtime_contract"],
-                 body["implementation"]] +
-                body["component_closure"] +
-                body["execution_trace"][0]["evidence_artifacts"] +
-                body["execution_trace"][1]["evidence_artifacts"]):
-            raw = execution.artifact_bytes(reference["artifact_id"])
-            assert REFERENCE.build(
-                reference["artifact_id"], reference["artifact_schema"], raw,
-                media_type=reference["media_type"]) == reference
-        rejects(
-            lambda: pickle.dumps(execution),
-            "a serializable execution capability")
-        rejects(
-            lambda: copy.copy(execution),
-            "a copyable execution capability")
         exact_status = "exact parent-receipt C7 kernel"
     else:
         exact_status = "structural-only runtime-unavailable control"
 
     print(
-        "solver_verifier_equivalence_executor_test: canonical frozen pair, "
-        "profile-strength boundary, exact parent dependencies, C0-to-C7 "
-        "receipt, no quotient/identity/writer authority, and " +
+        "presentation_pair_test: canonical frozen pair, "
+        "profile-strength boundary, exact parent dependencies, original "
+        "kernel evidence, no quotient/identity/writer authority, and " +
         exact_status + " passed")
 
 
@@ -470,15 +430,14 @@ def exact_standalone_controls():
         ("n_only_nonisomorphic", _n_only_nonisomorphic(), "DISTINCT"),
         ("invalid_based_ring", invalid, "INPUT_INVALID"),
     )
-    *_, snapshot = EXECUTOR._implementation_snapshot()
-    environment = EXECUTOR.pair_environment(snapshot)
+    environment = EXECUTOR.pair_environment()
     runtime = EXECUTOR.RUNTIME.observe(environment,
         observation_context="candidate_equivalence_solver_process",
         operational_timeout_seconds=None, repo=EXECUTOR._REPO)
     for name, reference, outcome in cases:
         kernel = EXECUTOR._run_kernel(raw, CI.canonical_bytes(reference),
             "braided_fusion_category", runtime,
-            implementation_snapshot=snapshot, environment=environment)
+            environment=environment)
         EXECUTOR._validate_kernel(kernel, "braided_fusion_category")
         assert kernel["outcome"] == outcome, (name, kernel)
         if name == "n_only_nonisomorphic":
@@ -490,12 +449,12 @@ def exact_standalone_controls():
     mismatch = copy.deepcopy(runtime)
     mismatch["body"]["thread_environment"]["julia_threads"] += 1
     kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", mismatch,
-        implementation_snapshot=snapshot, environment=environment)
+        environment=environment)
     assert kernel["outcome"] == "INDETERMINATE"
     assert kernel["proof_kind"] == "IMPLEMENTATION_FAILURE"
     for changed, expected in (({}, "RUNTIME_UNAVAILABLE"), (environment, "RUNTIME_ATTESTATION_UNAVAILABLE")):
         kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", None,
-            implementation_snapshot=snapshot, environment=changed)
+            environment=changed)
         assert kernel["outcome"] == "INDETERMINATE" and kernel["proof_kind"] == expected
 
     observations = []
@@ -507,7 +466,7 @@ def exact_standalone_controls():
     with mock.patch.object(EXECUTOR.subprocess, "run", side_effect=capture):
         z2 = CI.canonical_bytes(_z2_spec())
         result = EXECUTOR._run_kernel(z2, z2, "braided_fusion_category", runtime,
-            implementation_snapshot=snapshot, environment=environment)
+            environment=environment)
     assert result["outcome"] == "EQUIVALENT"
     assert result["evidence"] == {
         "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
@@ -534,8 +493,6 @@ def exact_standalone_controls():
         assert {e["unit_kind"] for e in selected} == {kind}
     assert all(e[field] is False for e in events for field in
                ("scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
-    assert {"prototype/jl/scientific_exact_verifier_progress.jl",
-            "prototype/jl/src/CanonicalIdentity.jl"} <= set(snapshot)
     print("pair standalone controls: six full dispositions, invalid/runtime controls and real internal progress PASS")
 
 
@@ -549,16 +506,13 @@ def _exercise_progress_transport():
     def fake_run(argv, **kwargs):
         observed["argv"] = tuple(argv)
         observed["kwargs"] = dict(kwargs)
+        observed["staged"] = sorted(p.name for p in Path(kwargs["cwd"]).iterdir())
         return Completed()
 
     try:
         EXECUTOR.subprocess.run = fake_run
         kernel = EXECUTOR._matrix_run_kernel(
             b"{}", b"{}", "fusion_category", {}, b"{}",
-            implementation_snapshot={
-                relative: b"source"
-                for relative in EXECUTOR._MATRIX_JULIA_SNAPSHOT_FILES
-            },
             environment={
                 "JULIA_BIN": "/operational/fake-julia",
                 "JULIA_VERIFY_PROJECT": "/operational/fake-project",
@@ -571,15 +525,13 @@ def _exercise_progress_transport():
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
     assert observed["argv"][-1].endswith("proved-parent-pair.json")
+    assert observed["staged"] == ["candidate.spec.json", "proved-parent-pair.json", "reference.spec.json", "runtime.json"]
+    assert os.path.join(EXECUTOR._REPO, EXECUTOR._MATRIX_DRIVER) in observed["argv"]
 
     try:
         EXECUTOR.subprocess.run = fake_run
         experimental = EXECUTOR._matrix_run_kernel(
             b"{}", b"{}", "fusion_category", {}, b"{}",
-            implementation_snapshot={
-                relative: b"source"
-                for relative in EXECUTOR._MATRIX_JULIA_SNAPSHOT_FILES
-            },
             environment={
                 "JULIA_BIN": "/operational/fake-julia",
                 "JULIA_VERIFY_PROJECT": "/operational/fake-project",
@@ -623,25 +575,11 @@ def matrix_controls():
         "a4-matrix-presentation-a",
         "fusion_category")
     exercise_evidence_assembly(execution, resolved)
-    receipt = execution.receipt
-    RECEIPT.validate_scoped(receipt)
-    body = receipt["body"]
-    assert body["verification_scope"] == "exact_presentation_pair"
-    assert body["outcome"] == "PROVED"
-    assert body["parent_receipt_ids"] == sorted(
+    record, artifacts = execution
+    pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
+    assert sorted(row["parent_receipt_id"] for row in pair["body"]["members"]) == sorted(
         parent["receipt_id"] for parent in parents)
-    assert [
-        item["cost_class"] for item in body["predicate_plan"]
-    ] == ["C0_contract_bytes", "C7_identity_equivalence"]
-    assert body["solver_invoked"] is False
-    assert body["search_authority"] is False
-    assert body["writer_authority"] is False
-
-    kernel_reference = body["execution_trace"][1][
-        "evidence_artifacts"][0]
-    kernel = CI.loads_exact_json(
-        execution.artifact_bytes(
-            kernel_reference["artifact_id"]).decode("utf-8"))
+    kernel = CI.loads_exact_json(artifacts[record["kernel"]["artifact_id"]])
     assert kernel["outcome"] == "EQUIVALENT"
     assert kernel["proof_kind"] == (
         "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH")
@@ -666,17 +604,11 @@ def matrix_controls():
         "a4-matrix-presentation-b",
         "fusion_category")
     exercise_evidence_assembly(distinct_execution, distinct_resolved)
-    distinct_receipt = distinct_execution.receipt
-    RECEIPT.validate_scoped(distinct_receipt)
-    distinct_body = distinct_receipt["body"]
-    assert distinct_body["outcome"] == "DISPROVED"
-    assert distinct_body["parent_receipt_ids"] == sorted(
+    distinct_record, distinct_artifacts = distinct_execution
+    distinct_pair = EXECUTOR.loads_exact_presentation_pair(distinct_artifacts[distinct_record["pair"]["artifact_id"]])
+    assert sorted(row["parent_receipt_id"] for row in distinct_pair["body"]["members"]) == sorted(
         parent["receipt_id"] for parent in distinct_parents)
-    distinct_kernel_reference = distinct_body["execution_trace"][1][
-        "evidence_artifacts"][0]
-    distinct_kernel = CI.loads_exact_json(
-        distinct_execution.artifact_bytes(
-            distinct_kernel_reference["artifact_id"]).decode("utf-8"))
+    distinct_kernel = CI.loads_exact_json(distinct_artifacts[distinct_record["kernel"]["artifact_id"]])
     assert distinct_kernel["outcome"] == "DISTINCT"
     assert distinct_kernel["proof_kind"] == (
         "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION")
@@ -696,15 +628,8 @@ def matrix_controls():
         coefficient_home_experiment=(
             EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
     exercise_evidence_assembly(relative_execution, distinct_resolved)
-    relative_receipt = relative_execution.receipt
-    RECEIPT.validate_scoped(relative_receipt)
-    relative_body = relative_receipt["body"]
-    assert relative_body["outcome"] == distinct_body["outcome"]
-    relative_kernel_reference = relative_body["execution_trace"][1][
-        "evidence_artifacts"][0]
-    relative_kernel = CI.loads_exact_json(
-        relative_execution.artifact_bytes(
-            relative_kernel_reference["artifact_id"]).decode("utf-8"))
+    relative_record, relative_artifacts = relative_execution
+    relative_kernel = CI.loads_exact_json(relative_artifacts[relative_record["kernel"]["artifact_id"]])
     assert relative_kernel["outcome"] == distinct_kernel["outcome"]
     assert relative_kernel["proof_kind"] == distinct_kernel["proof_kind"]
     assert relative_kernel["evidence"][
@@ -768,20 +693,6 @@ def matrix_controls():
             coefficient_home_experiment="unknown-route"),
         "an unregistered coefficient-home experiment")
 
-    for reference in (
-            [body["subject"], body["runtime_contract"],
-             body["implementation"]] +
-            body["component_closure"] +
-            body["execution_trace"][0]["evidence_artifacts"] +
-            body["execution_trace"][1]["evidence_artifacts"]):
-        raw = execution.artifact_bytes(reference["artifact_id"])
-        assert REFERENCE.build(
-            reference["artifact_id"], reference["artifact_schema"], raw,
-            media_type=reference["media_type"]) == reference
-
-    rejects(lambda: pickle.dumps(execution), "a serializable execution")
-    rejects(lambda: copy.copy(execution), "a copyable execution")
-
     _, fusion_resolved, _ = _family(raw_a, raw_b, "fusion-category-validity@v1",
         prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
     rejects(
@@ -794,7 +705,7 @@ def matrix_controls():
 
     print(
         "matrix pair controls: exact frozen "
-        "matrix parents, in-process runtime attestation, C0-to-C7 receipt, "
+        "matrix parents, in-process runtime attestation, original C7 evidence, "
         "complete equivalent and all-isomorphism unit-ideal decisions, no "
         "repeated local validity, and no quotient/identity/writer authority "
         "passed")
@@ -815,14 +726,50 @@ def _actual_pair(parents, indexes):
     exercise_evidence_assembly(execution, selected)
     for member in members:
         if member["subject_reference"]["artifact_id"] not in keys:
-            assert member["subject_reference"]["artifact_id"] not in execution.artifact_ids
-            assert member["receipt"]["receipt_id"] not in execution.artifact_ids
+            assert member["subject_reference"]["artifact_id"] not in execution[1]
+            assert member["receipt"]["receipt_id"] not in execution[1]
     artifacts = {}
     for parent in parents:
         for key in parent.artifact_ids:
             raw = parent.artifact_bytes(key)
             assert artifacts.setdefault(key, raw) == raw
     return execution, artifacts
+
+
+def execution_input_controls(execution, parent_artifacts):
+    """Changed execution data must fail before the native certificate replay."""
+    record, produced = execution
+    bad = [(None, "non-execution"), (({k:v for k,v in record.items() if k != "runtime"}, produced),
+                                   "missing runtime reference")]
+    for field in ("pair", "kernel", "runtime"):
+        changed = copy.deepcopy(record)
+        changed[field]["sha256"] = "0" * 64
+        bad.append(((changed, produced), "changed " + field + " reference"))
+    for field in ("kernel", "runtime"):
+        changed = copy.deepcopy(record)
+        changed[field]["artifact_schema"] = "unqualified-profile"
+        bad.append(((changed, produced), "wrong " + field + " profile"))
+    missing = dict(produced)
+    missing.pop(record["runtime"]["artifact_id"])
+    bad.append(((record, missing), "missing runtime bytes"))
+    key = next(iter(parent_artifacts))
+    bad.append(((record, {**produced, key:parent_artifacts[key] + b" "}), "conflicting parent bytes"))
+    kernel = CI.loads_canonical_document(produced[record["kernel"]["artifact_id"]])
+    for mutation in (
+            lambda k: k.update(outcome="INDETERMINATE", proof_kind="RUNTIME_FAILURE", evidence={}),
+            lambda k: k["subjects"]["candidate"].__setitem__("sha256", "0" * 64),
+            lambda k: k["evidence"].__setitem__("frozen_pair_id", "unrelated-pair")):
+        changed = copy.deepcopy(kernel)
+        mutation(changed)
+        ref, raw = EXECUTOR._matrix_kernel_reference(changed)
+        bad.append((({**record, "kernel":ref}, {**produced, ref["artifact_id"]:raw}),
+                    "nonterminal or differently bound kernel"))
+    with mock.patch.object(EXECUTOR, "replay_proved_pair",
+            side_effect=AssertionError("invalid execution reached native certificate replay")):
+        for changed, label in bad:
+            rejects(lambda: EXECUTOR.replay_matrix_pair_execution(changed, parent_artifacts,
+                julia_bin="unused", julia_project="unused"), label)
+    assert len(bad) == 12
 
 
 def _contradictory_parent(execution):
@@ -909,6 +856,7 @@ def selected_partition_controls():
         records, artifacts, original_results = [], {}, []
         for indexes in ((0,1),(0,2)):
             execution, raw = _actual_pair(parents, indexes)
+            execution_input_controls(execution, raw)
             with mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("C7 repeated C4")):
                 record, complete = EXECUTOR.replay_matrix_pair_execution(execution, raw,
                     julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
@@ -973,6 +921,6 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--selected-partition"]:
         selected_partition_controls()
     elif sys.argv[1:]:
-        raise SystemExit("usage: solver_verifier_equivalence_executor_test.py [--standalone|--selected-partition]")
+        raise SystemExit("usage: presentation_pair_test.py [--standalone|--selected-partition]")
     else:
         main()

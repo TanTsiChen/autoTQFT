@@ -830,8 +830,16 @@ qualified `6dfc22b6`, and older empty envelopes use `8b73bce6`. Completed
 evidence is not rewritten and current-source equality is not a reading premise.
 The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
-The matrix pair owner consumes both complete original positive parents and
-invokes the existing persisted C7 replayer. It returns the
+`identity.presentation_pair` owns scalar and matrix pair execution. Both return
+the original pair, native kernel and runtime evidence with the two selected
+subjects and positive receipts. Native drivers run from the caller's immutable
+qualified checkout; actual Git source and environment are retained with the
+run, not copied into every pair. The redundant generic C7 execution receipt
+and per-call implementation/source-copy protocol are retired; qualified
+`7d122cf1` can read that historical protocol. Scalar and matrix mathematics
+remain distinct and unchanged. Complete parent proof closures are still
+required; a positive parent label alone is insufficient.
+The matrix owner invokes the existing persisted C7 replayer. It returns the
 original pair/result/replay references and bytes, without a second identity or
 pair-disposition envelope. Recorded reads check their exact subject, positive
 parent, profile and terminal-result joins, never current source or new algebra.

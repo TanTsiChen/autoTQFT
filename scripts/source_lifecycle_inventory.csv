@@ -82,6 +82,8 @@ prototype/autotqft/identity/domains.py,live-core
 prototype/autotqft/identity/independent_scalar.py,live-core
 prototype/autotqft/identity/independent_scalar_test.py,claim-scoped
 prototype/autotqft/identity/lattice.py,live-core
+prototype/autotqft/identity/presentation_pair.py,live-core
+prototype/autotqft/identity/presentation_pair_test.py,claim-scoped
 prototype/autotqft/identity/scalar_quotient.py,claim-scoped
 prototype/autotqft/identity/selected_partition.py,live-core
 prototype/autotqft/identity/selected_partition_test.py,claim-scoped
@@ -446,8 +448,6 @@ prototype/solver_verifier_complete_based_ring_isomorphism.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_independent.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_test.py,claim-scoped
 prototype/solver_verifier_contract_test.py,claim-scoped
-prototype/solver_verifier_equivalence_executor.py,claim-scoped
-prototype/solver_verifier_equivalence_executor_test.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison_independent.py,claim-scoped
 prototype/solver_verifier_exact_modular_datum_comparison_test.py,claim-scoped

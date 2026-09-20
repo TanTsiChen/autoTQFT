@@ -93,7 +93,7 @@ for t in fusion_rings_test.py \
          identity_domain_registry_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \
-         solver_verifier_equivalence_executor_test.py \
+         autotqft/identity/presentation_pair_test.py \
          autotqft/evidence/scalar_batch_test.py \
          theory_boundary_registry_test.py \
          numberfield_test.py \

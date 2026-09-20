@@ -7698,9 +7698,19 @@ parents' internal progress. Every mutated document is compared in full against
 the producing `6261f912` test and agrees exactly. The native classification
 constructor/replayer, original certificate and schema are unchanged.
 
-Focused boundary, source/gate inventories and complete mutation preservation
-pass. Actual native replay and ordinary qualification remain pending; static
-predicate removal is not a mathematical certificate. Net contraction is
-**two executable files /509 lines**, leaving **494 /225,954**. This finite cut
-preserves unique theorem-bound mathematics, not a general matrix quotient,
-and remains small relative to whole-repository P1-R.
+Focused boundary, source/gate inventories, citation bindings and complete
+mutation preservation pass. Frozen `4d9a8d50` passes actual native positive
+replay, all eleven refusals and both parents' internal progress in **18.54 s**,
+peak RSS **1,558,544,384 bytes**. Ordinary G0/G1 passes in **296.88 s**, RSS
+**2,757,296,128 bytes**; both have zero swaps. Evidence is at
+`WORK/theory-a4-declaration-cut.CNKFwj`. The sole source slot and qualified
+environment were reused; no extra checkout was created. Compute is terminal,
+the observer is closed and disposable mutation staging has been cleaned.
+
+Net contraction is **two executable files /509 lines**, leaving
+**494 /225,954** (180 live /73,410; 313 claim-scoped /152,427; one historical
+/117). This preserves unique theorem-bound mathematics, not a general matrix
+quotient. Self-review: whole P1-R remains far above its physical ceilings;
+removing wrappers alone cannot close it. Larger shared-policy retirement
+needs the existing human rule-evolution decision, while unique matrix C7,
+refinement and three-source independent mathematics remain retained.

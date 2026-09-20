@@ -63,8 +63,9 @@ Theory and numerical/full-chain publication heads remain separate.
 The current census is **494 executable files /225,954 lines**.
 The Rep(A4)-ring structural declaration mirror and exclusive progress wrapper
 are removed: two files /509 lines. Its original certificate, independent native
-mathematics and all eleven complete one-fault inputs are preserved; the
-replacement direct mathematical replay test still awaits frozen qualification.
+mathematics and all eleven complete one-fault inputs are preserved. Frozen
+`4d9a8d50` passes the direct full replay/refusal/progress test in 18.54 s and
+G0/G1 in 296.88 s, with zero swaps; compute and observer are closed.
 Main-slice F coverage is qualified at `6261f912` through actual
 proposal/archive/object/C8/quotient consumers: Fibonacci has two complete N/F
 and two classes; R3_002 has six complete N/F and three classes, exactly matching

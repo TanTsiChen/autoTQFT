@@ -8100,3 +8100,66 @@ quotient/verification transports to the full generic completion responsibility,
 where direct persistent F/R and single-shot full-family witness returns have
 different supported modes. Do not assume that one can replace the other or
 accept a slower broad startup solely to reduce source count.
+
+## Canonical scalar completion worker — 2026-09-20
+
+Baseline `f442e90e`; implementation `fe2d5cd3`; boundary-declaration correction
+`ff5ed635`. Evidence: `WORK/theory-completion-worker.z9OW8z`.
+
+One existing worker protocol now carries ordinary F/R, full-ideal atlas,
+main-slice and global-empty requests. The standalone native JSON-on-stdout
+protocol and overlapping diagnostic tests are retired. Python retains complete
+witness bytes before request cleanup; an unclosed main slice excludes scratch
+certificates. Full-family requests may share a process without changing their
+explicit quantifiers. Worker failure is operational, never an empty normal
+return. Original result readers retain their recorded source and evidence.
+
+Six fixed requests preserve every complete output, ten coordinate occurrences
+and all 3,495 witness bytes. Cold disposable completion takes **87.19 /87.96 s**;
+the new shared worker takes **24.23 s** for all six requests. These measure full
+completion and witness transfer, not a general solver speedup or independent
+downstream verification. The global-empty control has existing solutions and
+must not claim emptiness. Synthetic transport/refusal controls separately check
+complete NOCAT-file transfer, rejection of a fake proof, omitted unclosed-slice
+scratch, nonterminal partial-witness failure and preservation of prior returns.
+They pass in **4.49 s**, not as a mathematical emptiness proof.
+
+Actual Vec(Z2) atlas, all F/R objects, independent C8 and both quotient consumers
+pass using one proposer process in **88.08 s**, RSS **2,094,006,272 bytes**.
+Fibonacci main-slice, complete verification, C8 and quotient pass in **53.00 s**,
+RSS **2,239,004,672 bytes**. Native real-basis, 2-MiB buffered-output, failure,
+interrupt and all-mode controls pass in **104.14 s**. Persistent prelaunch,
+parent/archive, progress and operational-failure controls pass. Two original
+complete cohorts /188 files /1,600,711 bytes reopen unchanged with computation
+and current-source comparison forbidden.
+
+The first G0/G1 run stops at **150.04 s** on a stale registry reference to
+`AUTOTQFT_REPLAY_DEBUG` in the retired single-shot driver. Its first correction
+also exposes the missing C8/quotient drivers in the audited environment surface.
+`ff5ed635` names the surviving diagnostics and includes those actual surfaces;
+the focused registry test passes. No debug wrapper or retired protocol is
+restored, and no scientific control or gate-framework rule is removed.
+The matched original full atlas/all-F/R/C8/quotient consumer passes in
+**108.76 s**, RSS **2,070,036,480 bytes**, versus **88.08 s** with one shared
+proposer. The roughly 19% elapsed reduction is a single fixed-consumer
+comparison, not a universal or repeated-run performance claim; full science
+and all verification remain. Final G0/G1 passes on `ff5ed635` in **299.76 s**,
+RSS **2,735,767,552 bytes**, zero swaps. Structural checks, the ledger and scoped
+privacy review pass. No downstream category interface changed.
+
+The unit removes **113 net executable lines**, leaving **486 files /222,213
+lines**. This retires an entire duplicate protocol but is modest physical
+contraction. Self-review: stop completion/verification/quotient transport
+polishing after qualification; the next P1-R unit must remove a larger whole
+responsibility without deleting unique mathematics or independent checks.
+No new R4/model run, downstream-interface acceptance or remote publication is
+claimed. Whole P1-A/P1-R remains open.
+
+The sole compute and passive observer are closed. The same clean frozen source
+and qualified environment were reused throughout; ordinary test/staging trees
+cleaned up through their existing context managers. The work directory retains
+the fixed before/after outputs, all witness bytes, source-labelled commands,
+success/failure logs and focused controls. No original DB or other owner's
+resource was removed. The next nominated whole responsibility is the
+cyclic-near-group research/qualification chain; its 9,579 native core/driver/test
+lines require a retain/replace/retire review, not a size-based deletion.

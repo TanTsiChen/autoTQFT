@@ -60,24 +60,32 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **486 executable files /222,326 lines**.
-Frozen `f442e90e` retires the separate scalar quotient proposal and redundant
-external replay. One canonical operation retains complete membership replay,
-fixed-label gauge classes, every Aut(N) image and the original C8 premises.
-The cut removes **749 net executable lines /one file**. Four complete families
-preserve fourteen N/F or N/F/R presentations and all scientific outputs;
-six original records /128 files reopen unchanged without computation.
-Matched full quotient paths on identical C8 inputs take **63.27 /33.09 s**,
-about 48% less time for these four families, not a general solver speedup.
-G0/G1 passes in **301.78 s**, RSS **2,725,609,472 bytes**, zero swaps.
-Compute and observer are closed. Two disposable test trees and one identical
-comparison copy were removed; original proofs, complete data and logs remain.
-See the [family-quotient qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-canonical-covered-family-quotient-operation--2026-09-20).
+The current census is **486 executable files /222,213 lines**.
+`fe2d5cd3` replaces the standalone scalar completion protocol with the existing
+worker for ordinary F/R, full-family atlas/main-slice and global-empty queries.
+The explicit request fixes its quantifier; complete witnesses are transferred
+before cleanup. Six complete before/after returns preserve all scientific
+bytes. Their disposable costs are **87.19 /87.96 s**; one shared worker takes
+**24.23 s**. The full atlas/all-F/R/C8/quotient consumer takes **108.76 /88.08 s**
+on matched inputs, a single scoped comparison rather than a universal speedup.
+Native failure/progress controls, Fibonacci main-slice and 188 unchanged
+original-file reads pass. The cut removes **113 net executable lines**, no
+files. A stale diagnostic registry binding is corrected at `ff5ed635`;
+G0/G1 passes in **299.76 s**, RSS **2,735,767,552 bytes**, zero swaps.
+Compute and its observer are closed; the reused source/environment and compact
+comparison/failed-run evidence remain. See the
+[completion-worker qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#canonical-scalar-completion-worker--2026-09-20).
+
+The preceding quotient retirement `f442e90e` remains qualified: four full
+families /fourteen complete presentations, complete membership and Aut(N)
+replay, original C8 premises and six unchanged original receipts. Its full
+comparison, 749-line /one-file cut and G0/G1 results remain in the
+[family-quotient report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-canonical-covered-family-quotient-operation--2026-09-20).
 
 The prior native one-shot verification transport retirement `5b9e99c5`
 remains qualified: eighteen complete scientific signatures and twenty original
 records preserve the shared-worker, matrix and coefficient-coordinate scopes.
-Neither unit establishes whole P1-R closure.
+These units do not establish whole P1-R closure.
 
 The prior direct-membership support unification `6c6d1fa7` remains qualified:
 all 364 complete comparisons and eight public N/F presentations with C8 and

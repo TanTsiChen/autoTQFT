@@ -769,8 +769,9 @@ Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;
 reopening never invokes a solver or supplies validity authority.
 Their scalar F/R supervisors select the existing prepared executor with an
-explicit `full_domain` argument. Full-domain requests remain one-shot; a
-persistent session cannot silently change the query quantifier. Complete
+explicit `full_domain` argument. Ordinary and full-domain requests may share
+the same completion worker; the request, not process lifetime, fixes the query
+quantifier. All family witnesses leave the worker before request cleanup. Complete
 cohort traversal remains separate from stopping at one verified positive.
 `verification.receipt` owns primary/dependent object, family/empty/accounting
 and global-quotient receipts, `ReceiptEvidence` and the recorded-kernel join.
@@ -927,7 +928,12 @@ data is unchanged. The ordinary SP2 owner and independent C7 remain separate.
 
 The claim-scoped generic completion boundary is `completion.scalar`: exact
 N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty
-and full-domain requests. It owns both one-shot and persistent execution;
+and full-domain requests. One persistent worker protocol carries every mode;
+a disposable call uses it once and closes it. The standalone native result-on-
+stdout protocol is retired. Typed unsupported inputs remain distinct from
+worker failure; a crash or interruption cannot mint an empty normal return.
+The retained session-profile identifier describes transport, not coverage;
+the explicit request and independently checked proof fix scientific scope.
 the mixed flat proposal adapter and separate persistent campaign owner are
 retired, without compatibility facades. Native progress interpretation belongs
 to `backends.singular_progress`, also used by the passive display tools.
@@ -1551,15 +1557,18 @@ throttle them a second time. A paced callback still requires the kernel to
 reach it. Cyclic exact validation announces each bounded x block and its finite
 residual denominator before potentially long algebraic arithmetic.
 
-One native scalar proposer supports one-shot and persistent requests. Stdout
-is control-only; diagnostics and typed progress use stderr. Its finally block
+One native scalar completion worker supports ordinary F/R, atlas, main-slice
+and global-empty queries. Stdout is control-only; diagnostics and typed progress
+use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
 Before requests, the driver unwraps Julia's stderr context, drains queued Julia
 writes and sets a pipe endpoint to blocking through libuv. This prevents the
 reproduced native C short write without adding a spool or retry framework;
 the caller must drain the diagnostic pipe. Regular-file diagnostics keep their
-existing behavior. The persistent Python owner already writes to a regular
-log and does not change transport. An opaque native call with only entry/return
+existing behavior. The Python owner drains the regular worker log into the
+existing progress observer; disposable calls forward it to stderr, and archived
+attempts retain their request progress. Observer failure has no scientific
+effect. An opaque native call with only entry/return
 events still does not expose its internal completion percentage.
 
 Python owns process lifetime, one bounded response reader and optional exit

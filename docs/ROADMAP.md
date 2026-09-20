@@ -179,18 +179,29 @@ The active sequence is:
    The existing main-slice/empty-strata pilot closes that same selected
    R3_002 N/F domain in 34.87 s with both proofs replayed, six complete
    verified N/F and three exact classes. It is not public C8 integration or
-   a speedup ratio against the interrupted atlas. Next integrate/review the
-   **whole generic-completion certificate/route consumer**:
-   the witnessed main-slice/empty-strata route and mathematical cofactor
-   reduction, preserving the full-atlas fallback, from proposal through
-   actual C8 and quotient. Preserve all F/R strata, parent causality,
-   independent checks, complete output and affected original reads. Do not
-   substitute fake positive object accounting or a truncated atlas. Do not
-   restart the closed R4 join, repeat the same unqualified broad atlas, retire
-   unique mathematics merely because it is claim-scoped, or repeat closed
-   attempt/coverage/receipt cuts. Every cutover needs a complete scientific
-   differential and full-path cost; this 165-line cut, helper tuning and
-   relabelling cannot satisfy the physical P1-R goal.
+   a speedup ratio against the interrupted atlas. Preserve that result as a
+   supporting mathematical follow-through, not the automatic next priority.
+   Its eventual public integration must preserve the full-atlas fallback,
+   every F/R stratum, actual positive-object receipts, independent replay and
+   complete C8/quotient accounting; no fabricated positive count or truncated
+   atlas is permitted.
+
+   The immediate structural review must instead select a **material complete
+   responsibility**, identifying retained mathematics, the actual replacement
+   consumer and the predecessor implementation/protocol/tests removed together.
+   At this source, flat Python theory has 133 executable files /46,335 lines,
+   native drivers/tests have 77 /27,510 and native mathematical modules have
+   39 /40,187. These are review regions, not deletion lists or promised savings.
+   The Python bounded enumerator supports multiplicity above one, unlike the
+   current native L0 campaign; it cannot be discarded as a duplicate. Current
+   SAT proof normalization, matrix reconstruction and independent checks also
+   need their actual scientific obligations preserved. Do not reopen their
+   already qualified encoding cuts merely to repeat a test campaign.
+   A selected cut needs complete scientific comparisons and full-path cost;
+   moving those sources into packages alone does not satisfy P1-R. Do not
+   default back to small receipt/hash/helper tuning or new generic-algebra
+   trials because a large contraction has not yet been justified. Keep the
+   release-critical P1-A receiving work below active independently.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -257,7 +268,7 @@ The active sequence is:
    the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
    not a wholesale replacement of shared files. Sender-side lattice reads are
    useful checks, not receiving-owner approval. The receiver has since advanced
-   to `f359dda8` for numerical receiving and still explicitly lists all
+   to `5addd6cf` for numerical receiving and still explicitly lists all
    five theory scopes as pending. Qualify the selected integration on its current
    baseline; unrelated source evolution does not reopen closed theory experiments.
    Preserve all still-open deliveries in the

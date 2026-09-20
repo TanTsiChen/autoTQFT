@@ -6964,3 +6964,99 @@ The actual receiving owner advanced to `116b1b83`; its checkpoint still leaves
 the same five theory interface deliveries pending. The separately qualified
 receiving candidate is not owner acceptance. No model/R4 restart, subagent,
 other-owner edit or remote operation occurs.
+
+## Complete scalar braidings through inverse-eliminated characters — 2026-09-19
+
+Baseline `3cb927cb`, candidate `cf9ca734`; one reused immutable source slot
+and the existing qualified environment use independent outputs under
+`WORK/theory-hexagon-character.r6R4NIeS`. This unit changes the maintained
+F-to-R completion algorithm, not a category constructor, verifier, identity
+definition or completed database.
+
+The full equation builder already includes every `r_i*s_i=1`. For a complete
+unit-binomial system, the local substitution `s_i=r_i^-1` is a bijection on
+solutions. It turns each binomial into its exact integer-exponent character;
+a nonzero monomial is inconsistent on the torus. Sign orientation inverts
+both exponent row and constant. Only identical characters and `1=1` are
+removed: torsion exponents are not divided by their gcd, and conflicting
+constants are retained. The existing refinement-character extractor checks
+the Smith transformation and enumerates all diagonal roots. Its separate
+checker verifies all assignments, consistency and the exact count. Ordinary
+category checking and independent reconstruction of the original doubled
+hexagon system remain downstream; producer success is not their substitute.
+Non-binomial cases keep the generic exact basis/component route. A
+positive-dimensional or unresolved extraction is not an empty domain.
+
+The initial unreduced Smith proposal is rejected as a performance cutover:
+all ten complete outputs agree, but Z7 solve/check/coverage takes 4.02 s
+against 1.82 s for the baseline. This cold paired pilot has compilation and
+ordering effects; it is diagnostic evidence, not a general cost estimate.
+The inverse-eliminated proposal passes the same ten controls and is then
+implemented in the existing solver, without a second production framework.
+
+The complete production comparison covers cyclic orders 2, 3, 4, 5 and 7,
+V4, a semion parent, the selected twisted Z4 parent, an exact empty twisted-Z3
+domain and a non-rational Z3 gauge using a general embedded number field.
+Every parent passes full fusion verification, every returned child passes
+full braided verification, and every full point-count witness independently
+replays. All **52,036 comparison bytes** agree: exact complete R tables are
+sorted solely to compare solution order, and the original witness bytes are
+unchanged. Multiplicity, all coordinates and all solutions remain included;
+this is not a claim of unchanged producer return ordering or receipt IDs.
+
+Each production path runs four complete rounds per case. The following are
+medians of rounds two through four, including every returned category check
+and full coverage emission/replay, but not downstream identity or publication:
+
+| Complete fixed case | Before (s) | After (s) |
+| --- | --- | --- |
+| Z2 | 0.00125 | 0.00198 |
+| V4 | 0.03088 | 0.02618 |
+| Twisted Z4 | 0.03328 | 0.01866 |
+| Empty twisted Z3 | 0.00265 | 0.00330 |
+| Exact non-rational Z3 gauge | 0.01498 | 0.01119 |
+| Z5 | 0.16101 | 0.10462 |
+| Z7 | 1.65345 | 0.66282 |
+
+The entire cold comparison process takes **33.19/29.44 s**, peak RSS
+**1,909,080,064/1,765,572,608 bytes**, zero swaps. Z7 solve-only warm medians
+are **1.09641/0.09120 s**. Tiny cases can regress; these measurements do not
+justify a rank-based threshold or promise a universal search speedup.
+
+Full native positive-completeness controls pass in **56.42 s**, peak RSS
+**2,768,273,408 bytes**. They include all four Fib-product parents and their
+complete general-algebra braidings, zero-domain controls, independent coverage
+and failed-observer invariance. All **94 refinement assertions** pass in
+**23.81 s**, peak RSS **1,250,377,728 bytes**; both processes have zero swaps.
+The shared exact character mathematics and its original consumers remain.
+Frozen **G0/G1 passes in 319.48 s**, peak RSS **2,759,720,960 bytes**, zero
+swaps. The actual Python bounded-cohort consumer then completes all three
+rank-one/two ring inputs, **5 N/F and 9 N/F/R**, ordinary verification, exact
+parent accounting, SP2 identity and retention. Its **66,179 scientific
+comparison bytes** agree with the qualified scalar-retention baseline under
+the existing provenance/identity comparison convention; this is not raw
+receipt-byte identity. Fresh execution takes **37.701 s**; the whole driver
+takes **39.27 s**, peak RSS **2,213,511,168 bytes**, zero swaps. Three complete
+retained reads take **1.224 s** with subprocess, resume-binding and current
+identity-implementation checks forbidden. All **94 files /800,353 bytes**
+remain unchanged. This is whole-consumer compatibility evidence, not a
+historical end-to-end speedup comparison or a new recovery qualification.
+
+The owned computation and passive observer are closed. After terminal,
+clean-tree, open-file and receiver-dependency checks, the 112-MiB expanded
+source, eight empty staging directories and one duplicate local driver are
+removed. Necessary original/result comparisons, drivers, metrics and logs
+retain approximately 4.6 MiB. Both actual source revisions remain Git-reachable;
+the shared environment and existing DBs are unchanged. No receiver depends
+on the removed material. No model/R4 restart, other-owner edit, subagent or
+remote operation occurs.
+
+The test-inclusive source delta is **+114 executable lines /zero files**,
+giving **512 files /230,124 lines**. This is mathematical/performance progress,
+not P1-R contraction. The next whole-consumer review examines the L0
+enumeration control, persistence, replay and Python release boundary together
+(six current source/test files, 3,693 lines), retaining its three distinct
+enumeration algorithms and actual completed-result obligations. Static review
+does not yet justify deleting a kernel, removing an assurance boundary or
+claiming a Python cutover. The five actual receiving-owner acceptances and
+whole P1-A/P1-R remain open.

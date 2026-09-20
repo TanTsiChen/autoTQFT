@@ -37,22 +37,29 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `c52bc73d` has **512 executable files /230,010 lines**:
-181 live-core /73,216, 330 claim-scoped /156,677 and one historical /117.
-The scoped-receipt cut removes unused independent/composite/state factories
-and the obsolete generic pair scope, not actual independent mathematics.
-All **99 supported receipt variants /347,803 bytes** and the complete public/L0
-output's **497,115 bytes** agree before/after without normalization. Current
-complete-ring results reopen with all 94/92 files unchanged; 262 original R4
-receipts and their evidence remain readable, with 15,974 original files
-unchanged. The old full R4 join remains qualified on its producing source;
-retired cohort/archive protocols are not restored. Complete F/R coverage,
-separate quotients and real zero-member R-domain controls pass.
-The net reduction is **267 executable lines /zero files**, not material
-whole-P1-R closure or a solver-speed improvement. Frozen **G0/G1 passes in
-324.61 s**, peak RSS **2,819,457,024 bytes**, zero swaps. The owned worker and
-observer are closed; the clean 110-MiB source copy and three empty staging
-directories are removed, with actual source recoverable in Git. See the
+Current source `cf9ca734` has **512 executable files /230,124 lines**:
+181 live-core /73,216, 330 claim-scoped /156,791 and one historical /117.
+Complete unit-binomial hexagons now eliminate explicit inverse variables
+before exact character extraction. Generic algebra, full ordinary C4/C5 and
+independent original-system coverage remain. Ten complete before/after cases
+preserve **52,036 comparison bytes**; the real Python low-rank consumer retains
+**5 N/F and 9 N/F/R**, with **66,179 scientific comparison bytes** unchanged.
+All 94 original result files survive three read-only whole-result reopens.
+Warm Z7 solve/check/coverage improves **1.65345 to 0.66282 s**; tiny cases can
+regress, so this is not a universal speedup. Native positive-completeness,
+94 refinement assertions and frozen **G0/G1 (319.48 s)** pass. This mathematical
+unit adds **114 executable lines /zero files**, not P1-R contraction.
+The owned computation and observer are closed; the clean 112-MiB source copy,
+eight empty staging directories and one duplicate local driver are removed.
+Necessary evidence remains under the work-unit root and actual source is
+recoverable in Git. See the
+[complete hexagon qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-scalar-braidings-through-inverse-eliminated-characters--2026-09-19).
+
+The preceding scoped-receipt retirement at `c52bc73d` remains qualified:
+actual independent mathematics, full receipt/public comparisons, current
+complete-ring reads and all original R4 receipt/evidence bytes are preserved.
+Its gate and temporary-material cleanup are closed; retired cohort/archive
+protocols are not restored. See the
 [scoped-receipt qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retain-actual-receipt-consumers-retire-synthetic-only-protocols--2026-09-19).
 The preceding whole C7 execution cut at `b8e5e14d` remains qualified and closed,
 including its ordinary gate and source-copy cleanup; its complete comparison

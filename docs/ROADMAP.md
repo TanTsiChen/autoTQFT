@@ -184,20 +184,26 @@ The active sequence is:
    ring outputs, public category readers and original R4 receipt/evidence
    intake, not a revival of retired cohort/archive protocols.
 
-   **Next review the whole N-to-F / F-to-R completion dependency**, alongside
-   required P1-A receiving: Python preparation, native equation construction
-   and query selection, complete return accounting, then actual verification
-   and coverage consumers. Separate still-used mathematical routes and
-   independent reconstruction from unused experimental output/transport
-   protocols before selecting an entire cut or migration. In particular,
-   matrix-scheme and theorem-backed A4 code is not dead solely because its
-   direct callers are qualification tests. Choose a complete supported
-   workload before any performance launch; do not repeat closed discovery/lift
-   or R4 questions. Preserve every equation, zero stratum, quantifier, parent
-   and negative/nonterminal disposition. No replacement envelope/snapshot
-   service, arbitrary source merging or helper-only optimization. Keep
-   justified native kernels; qualify whole-consumer Python cutovers against
-   complete outputs and measured costs.
+   The complete F-to-R unit at `cf9ca734` qualifies inverse-eliminated exact
+   character extraction, while preserving generic algebra and independent
+   original-system coverage. Full ten-case and actual Python low-rank consumer
+   comparisons, native controls, G0/G1 and temporary-material cleanup pass.
+   Its measured Z7 improvement is not a universal speedup; its 114 added lines
+   earn no P1-R contraction credit.
+
+   **Next review the whole L0 enumeration control, persistence, replay and
+   Python release consumer**, alongside required P1-A receiving. The six
+   current source/test files total 3,693 lines; distinguish operating protocols
+   from the three still-used reference/partial/incremental mathematical routes.
+   Preserve complete prefix covers, accepted leaves, canonical outputs,
+   independent Python N/identity checking, actual release controls and original
+   completed-result reads. A whole-consumer cutover must remove its replaced
+   implementation after complete output/negative comparison and full-cost
+   measurement, not add a parallel framework. Static review is not migration
+   qualification. Matrix-scheme and theorem-backed A4 code elsewhere is not
+   dead solely because its direct callers are qualification tests. Do not
+   repeat closed discovery/lift, hexagon or R4 questions, weaken scientific
+   denominators, add replacement envelopes or substitute helper-only tuning.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language

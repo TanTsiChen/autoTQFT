@@ -60,18 +60,24 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /223,075 lines**.
-Frozen `5b9e99c5` retires the standalone native one-shot batch transport:
-disposable and persistent batches use the same canonical worker, with selected
-Python and specialized single-object/coefficient-coordinate paths preserved.
-The cut removes **339 net executable lines**. All eighteen complete scientific
-signatures agree, and twenty original records /96 files reopen unchanged
-without launching mathematics. Actual archived F/R, bounded campaign and
-matrix/coefficient-coordinate controls pass. G0/G1 passes in **299.13 s**,
-peak RSS **2,744,107,008 bytes**, zero swaps. Compute and observer are closed;
-only a byte-identical comparison copy was removed. Original data remain intact.
-This is one duplicate protocol retired, not a general speedup or P1-R closure.
-See the [worker-protocol qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-verification-worker-protocol--2026-09-20).
+The current census is **486 executable files /222,326 lines**.
+Frozen `f442e90e` retires the separate scalar quotient proposal and redundant
+external replay. One canonical operation retains complete membership replay,
+fixed-label gauge classes, every Aut(N) image and the original C8 premises.
+The cut removes **749 net executable lines /one file**. Four complete families
+preserve fourteen N/F or N/F/R presentations and all scientific outputs;
+six original records /128 files reopen unchanged without computation.
+Matched full quotient paths on identical C8 inputs take **63.27 /33.09 s**,
+about 48% less time for these four families, not a general solver speedup.
+G0/G1 passes in **301.78 s**, RSS **2,725,609,472 bytes**, zero swaps.
+Compute and observer are closed. Two disposable test trees and one identical
+comparison copy were removed; original proofs, complete data and logs remain.
+See the [family-quotient qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-canonical-covered-family-quotient-operation--2026-09-20).
+
+The prior native one-shot verification transport retirement `5b9e99c5`
+remains qualified: eighteen complete scientific signatures and twenty original
+records preserve the shared-worker, matrix and coefficient-coordinate scopes.
+Neither unit establishes whole P1-R closure.
 
 The prior direct-membership support unification `6c6d1fa7` remains qualified:
 all 364 complete comparisons and eight public N/F presentations with C8 and

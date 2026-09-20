@@ -8030,3 +8030,73 @@ family-quotient proposal/replay chain versus the qualified complete-identity
 owner. Review actual C8 and per-parent R premises, full orbit membership,
 negative controls and retained original joins before selecting a replacement;
 do not conflate identity with coverage or remove independent C7 mathematics.
+
+## One canonical covered-family quotient operation — 2026-09-20
+
+Against executable baseline `5b9e99c5`, implementation `f442e90e` retires
+the standalone scalar quotient proposal process, candidate handoff and second
+external replay. `GaugeClasses.classify_orbits` and its joint F/R counterpart
+already reconstruct and fully replay every membership relation. One canonical
+native invocation now owns this calculation; Python checks the original C8
+premises and retains the exact claim in the existing evidence format. No new
+schema, cache, source lock or compatibility facade is introduced.
+
+The scientific boundary is unchanged: every complete F or F/R presentation,
+fixed-label gauge classes, the complete ring-automorphism list, all membership
+edges, exact coefficient/zero-support domains and the final orbit partition.
+Joint F/R still requires every selected per-F R cover and its dependent child
+receipts. It does not recompute C4/C5 or C8. Canonical category identity alone
+does not establish that all automorphism images occur in a supplied family;
+the new negative control explicitly distinguishes these claims. Independent
+C7 and the underlying membership replay mathematics are unchanged.
+
+The two repeated native test entrypoints become one parameterized mathematical
+test. It retains the complete dense/support comparison, both F and F/R
+progress contracts, wrong/missing membership, merged orbits, incomplete and
+duplicate inputs, absent automorphism images and failing observers. Exact
+coefficient reconstruction is now observable in the same operation, using
+the existing `EXACT_VALUE` event kind. Failed or unresolved execution raises
+unavailability without a quotient proof or category nonexistence claim; the
+original complete C8 evidence stays unchanged.
+
+Four actual public families preserve **14 complete presentations** and all
+**16,613 bytes** of complete kernel/scientific comparison: Vec(Z2) has two F
+and four F/R presentations; Fibonacci has two F presentations; R3_002 has six.
+All **six original positive/nonpositive records /128 files** reopen unchanged
+with process launch forbidden. This includes the obsolete protocol's negative
+membership records; no completed record is reminted to the new implementation.
+
+The matched end-to-end quotient operations consume exactly the same original
+C8 evidence. Total cost is **63.27 /33.09 s**, peak RSS
+**1,399,963,648 /1,368,031,232 bytes**, with zero swaps: about **48% less time**
+for these four fixed families. This is not a general rank, solver or enumeration
+speedup. The broader actual producer/C8/quotient qualification costs
+**250.11 /207.50 s**, but the earlier run also exercised two retired external
+negative calls; those totals are not a matched speedup comparison. Original
+C8-premise, trivial F/R, terminal-accounting and failure controls pass in
+**36.83 s**, RSS **1,360,363,520 bytes**, zero swaps.
+
+The first external baseline script omitted its output directory and stopped
+after a successful F quotient in **41.73 s**. It was corrected without changing
+the baseline source. A Julia test ternary syntax error and the old event-kind
+expectation were also corrected; these are test failures, not mathematical
+counterexamples. Evidence and logs are in `WORK/theory-family-quotient.nsmM9H`.
+The existing clean source slot and qualified environment are reused. No model,
+R4 census, other-owner mutation or remote operation is introduced.
+
+G0/G1 passes in **301.78 s**, RSS **2,725,609,472 bytes**, zero swaps.
+Structural checks, privacy self-tests and scoped outbound review pass. This
+work unit is qualified; no downstream category interface is changed.
+Compute and its passive observer are terminal and closed. After exact retained-
+byte review, the two disposable public-test trees and identical 16,613-byte
+`after.json` are removed. All original proofs, source closures, complete data,
+comparisons and failure logs remain in the 4.5-MiB evidence directory. The
+temporary control trees can be regenerated; no original DB is deleted.
+
+The executable cut is **749 net lines /one file**, leaving **486 files
+/222,326 lines**.
+Whole P1-R remains far from its physical goal. The next review moves off the
+quotient/verification transports to the full generic completion responsibility,
+where direct persistent F/R and single-shot full-family witness returns have
+different supported modes. Do not assume that one can replace the other or
+accept a slower broad startup solely to reduce source count.

@@ -28,9 +28,10 @@ answer-blind, method-labelled proposal
 ```
 
 For the first braided search pilots, an output counts only when `N`, `F`, and
-`R` are all complete and the exact verifier is positive. LLM output is a
-proposal coordinate, not a substitute for solving or verifying category
-equations. Bounded enumeration/coverage and symmetry/structured construction
+`R` are all complete and the exact verifier is positive. An LLM is a proposal
+method, not a scientific coordinate or validity authority. A supplied complete
+exact witness needs no missing-data solve, but still requires full verification.
+Bounded enumeration/coverage and symmetry/structured construction
 remain scientifically coequal coordinates; symmetry is the first rapid-search
 route because it currently reaches complete data more cheaply. Both produce
 categories. Existing `category_coordinate` contract tags remain unchanged.
@@ -95,7 +96,7 @@ ledger retain the current work unit, not a second planning framework.
 | --- | --- | --- |
 | P0 | Receive the accepted shared baseline without losing theory changes | Preserve the qualified theory checkpoint and upstream history; resolve code and document conflicts by scientific semantics; qualify combined public consumers and the ordinary gate. Replay incoming task states through the existing writer. |
 | P1, runtime | Connect existing complete-proof retention and remove avoidable repeated construction | A later identity failure may leave an independently reopenable complete verification, never a false search success. Normal validation constructs once. No general resume/cache framework or completed-DB migration. |
-| P1-A, science | Execute a useful method-neutral structure/parameter or composition question | Select an actually supported complete constructor/identity domain and a strong deterministic floor. Give model/control arms the declared allowed information; account for complete verified distinct identities, failures, duplicates and whole-path cost. A neutral or unfavorable model result closes the experiment too. |
+| P1-A, science | Compare direct complete data, fully specified formulas/programs and structural proposals through one method-neutral chain | Select a bounded supported verification/identity domain and a strong deterministic floor. Keep supplied complete witnesses distinct from solving missing data. Account for all verified distinct identities, failures, repairs, duplicates and total cost. A neutral or unfavorable result closes the experiment too. |
 | P1-R, concurrent | Contract whole scientific consumers and migrate justified control/math ownership | Start with actual attempt/campaign/coverage/quotient and source-adapter dependencies. Preserve full positive/negative and affected historical-read obligations; remove superseded implementation/tests in the same accepted unit. Do not count classification or small unrelated edits as material contraction. |
 | P1, receiving | Deliver usable typed category and symmetry information | Preserve complete N/F versus N/F/R, basis/gauge, exact values, verification and identity scope. Qualify existing scalar automatic transport first; add matrix/fusion receiving only for an actual consumer. Full-chain owns shared integration. |
 | P1/P2, mathematical performance | Reduce the affected full mathematical workload | Review symmetry/selection rules, exact elimination, coefficient fields and contraction reuse. Preserve all original equations, strata and certificate premises. Compare complete downstream cost, including decoding, verification and retention. |
@@ -106,235 +107,101 @@ ledger retain the current work unit, not a second planning framework.
 
 ### Sustained execution and self-review
 
-The [shared integration](reports/theory-pr40-receiving-2026-09-15.md) preserves
-PR #40–#43, the later theory changes and the qualified local M3 reference.
-Finite ED P1 receiving does not close theory P1-A/P1-R. The newer fusion-basis
-output has its own published full-chain acceptance, recorded in [status](../STATUS.md).
-Closed structural, parameter, subcategory, composition and contrasting-braiding
-experiments retain
-their complete denominators and unfavorable model comparisons in
-[status](../STATUS.md) and the [structural report](reports/bounded-structural-selection-2026-09-13.md).
-The active sequence is:
+The current goal closes **both** the supported P1-A delivery and actual whole-
+repository P1-R. Preserve qualified science from the current baseline; do not
+spend each iteration requalifying unrelated closed experiments. Recent small
+receipt/read/hash repairs and repeated closeout reviews have not supplied the
+material architectural replacement needed for P1-R. Correct the allocation of
+work, not just its description.
 
-1. **Keep the qualified scientific baseline.** Complete N/F and parent-bound
-   R, exact verification, coverage/quotient, original result readers and
-   independent mathematics survive each cut. Closed runtime/source-envelope
-   retirements are recorded in the [execution report](reports/theory-execution-owner-contraction-2026-09-15.md),
-   not new experiments to rerun after every change. Completed data has no
-   new current-code lock. Generic local/API proposal transport remains.
-2. **Contract complete P1-R consumers.** Review a whole scientific
-   responsibility, its actual consumers and full cost. Remove superseded
-   implementation, exclusive schemas and tests in the same qualified unit;
-   keep complete positive/negative/unresolved outputs, exact parent causality,
-   all equations/strata, independent mathematics and necessary original reads.
-   The scalar execution/retention, C8/quotient, supplied-parent, independent
-   C6/C7, source-reference, old catalog and scalar-refinement cuts are closed.
-   Their full comparisons belong in the
-   [execution report](reports/theory-execution-owner-contraction-2026-09-15.md),
-   not a recurring queue of small follow-up optimizations.
-   Historical experiment protocols use qualified Git revisions; completed
-   evidence is neither rewritten nor locked to current code.
+Use the following finite sequence. A reproduced defect invalidating supported
+science takes precedence; otherwise finish a complete unit before selecting
+another. Shared receiving can proceed independently of theory implementation.
 
-   The qualified generic-witness, finite-symmetry, external-record,
-   complete C7 and receipt reviews retain their distinct mathematical and
-   independent-evidence obligations. The obsolete operating protocols are
-   retired; do not recreate them or schedule their closed experiments again.
-   Matrix-fusion reconstruction and theorem-backed A4 mathematics are not
-   dead merely because their direct callers are qualification tests.
+| Order | Complete work unit | Required result |
+| --- | --- | --- |
+| 1: P1-R | Retain/replace/retire one whole theory responsibility. Start with the legacy external-corpus export/classify/round-trip campaign and its actual consumers; distinguish its orchestration from still-needed source recognition, exact classification and independent comparison mathematics. | Name the continuing scientific owner, affected positive/negative/unresolved and source-occurrence obligations, and the complete predecessor/protocol/tests that leave main. Preserve unique mathematics and original DBs. A dependency review can refuse a proposed removal, but must identify the actual missing replacement; it does not justify returning to unrelated helper tuning. |
+| 2: P1-A | Compare direct complete-data category proposals, fully specified formula/program proposals and a strong deterministic floor on a new bounded supported question. | Reuse the current method-neutral execution, exact verifier, identity and evidence owners. Record full data completeness, distinct verified yield, every failure/repair/duplicate/unresolved result and total model plus downstream cost. Neutral or unfavorable results complete the study. |
+| 3: P1-R | Continue through remaining completion/verification/identity/evidence responsibilities and their claim-scoped consumers; coordinate full-chain/numerical responsibilities with their owners. | A finite retain/replace/retire assignment for each remaining cluster, actual predecessor removal and a fresh test-inclusive physical census. Prioritize substantial maintenance reduction. No classification-only closure, arbitrary file merge, weakened tests or second Python implementation left beside its predecessor. |
+| Same unit | Mathematics, performance and Python/native ownership. | Check all affected equations, strata, exact coefficient fields and certificate premises. Compare complete scientific outputs and end-to-end cost, not just a helper benchmark. Python owns control/evidence; justified native and independent kernels remain. Use the approximately 32-GB time-first budget. |
+| Independent receiving | Close the supported public S4 and selected-product read gaps, and separately receive optional group/modules, shared pagination and ordered-member reads. | Actual receiving-owner checks and accepting commit on its current baseline. The scoped candidate over `cd240642` is a delivery, not acceptance. Do not overwrite the owner's worktree, rerun constructors merely to read data, or narrow the advertised contract to older M3 examples. |
+| Final joint review | Qualify the supported scientific chain and whole-repository maintainability together. | Complete advertised profiles, affected original reads, useful public entrypoints, required receiving, physical P1-R ceilings and consistent current docs. Close temporary-material dependencies. Publication, API/product activation and DB admission remain separately authorized. |
 
-   The complete L0 campaign/release migration now removes its superseded
-   Julia control/CLI/fixture chain while retaining all three native
-   algorithms. Complete outputs, recovery/refusal/thread controls, actual
-   public multi-rank release and category consumers agree. Boundary-owner
-   follow-through is at `c69eaa54`; the final ordinary gate and storage
-   closeout pass. See the
-   [complete qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
+For the P1-A comparison, a complete witness may be an explicit exact table or
+a finite formula/program that expands every required N/F/R coordinate with no
+undetermined coefficients or unchosen branches. Expansion is not solving.
+If a proposal asks an algebra system to solve unknown pentagon/hexagon data,
+label it as a completion-assisted method and account for that cost; it is not
+a direct complete-data result. A missing R layer cannot enter a braided
+terminal. Complete exact verification is mandatory, but cheap small examples
+do not prove a general high-rank/multiplicity/field cost bound.
 
-   The whole generated-method review at `38fcdd0f` removes redundant
-   proof reads and mutable state mirrors without changing ordinary output
-   verification or original evidence. Complete scripted output, refusals,
-   revocation and old-root reading agree, with a measured whole-path gain.
-   Its net three-line cut is **not material P1-R contraction**. See the
-   [qualification](reports/method-development-loop-2026-09-17.md#13-one-complete-read-per-selected-method-result--2026-09-19).
-   Do not keep allocating isolated method-helper tuning or exposed model
-   questions after this work unit.
+Declare the new question, permitted inputs, representation conventions,
+allocation and deterministic floor before model use. Do not repeat the exposed
+Ising question or silently feed its answers to an ostensibly blind arm. Known
+category identities can qualify this method comparison; discovery or LLM
+superiority is not required. Infrastructure and authentication remain in the
+existing development-local contract. Do not create a new agent system,
+constructor family or result protocol just to run the study.
 
-   The complete three-source provenance/intake review at `05c9e6e2`
-   separates original source-byte authentication from scientific replay and
-   retires the old whole-registry producer. Complete source occurrences,
-   queries and independent outputs agree; current implementation hashes no
-   longer block reading unchanged data. This removes one file /994 lines,
-   not the full repository debt. See the
-   [boundary qualification](reports/theory-execution-owner-contraction-2026-09-15.md#read-original-source-pins-without-regenerating-the-registry--2026-09-19).
-   Do not restart closed source-pin or reference experiments, recapture the
-   online databases, or substitute isolated hash-helper tuning for another
-   complete scientific consumer.
+For each P1-R unit, briefly state the scientific input/output, current consumers,
+retained mathematical and independent checks, replacement owner, removable
+predecessor and validation scope **before coding**. Review static imports,
+dynamic/source-bound uses, active processes and relevant original results.
+Historical experiment protocols may use qualified producing Git revisions;
+they do not impose perpetual current-main compatibility. Deleting a protocol
+does not authorize deleting its completed data, unique mathematics or still-
+needed consumer. The remaining flat Python theory, native drivers/tests and
+native mathematical modules are review regions, not deletion quotas. In
+particular, the multiplicity-bearing Python enumerator, canonical-SAT proof
+normalization, matrix reconstruction and independent C6/C7 still have distinct
+scientific obligations.
 
-   The generic-completion review at `c004cdd1` retires unused native atlas
-   report assembly and qualifies admissible-channel equation generation.
-   Complete selected outputs agree, but whole-path timing does not improve.
-   The broader trial exposes a large R3_002 full-atlas certificate cost and
-   is explicitly nonterminal; see the
-   [complete scope and failure](reports/theory-execution-owner-contraction-2026-09-15.md#complete-fusion-channel-traversal-and-atlas-ownership--2026-09-20).
-   The existing main-slice/empty-strata pilot closes that same selected
-   R3_002 N/F domain in 34.87 s with both proofs replayed, six complete
-   verified N/F and three exact classes. It is not public C8 integration or
-   a speedup ratio against the interrupted atlas. Preserve that result as a
-   supporting mathematical follow-through, not the automatic next priority.
-   Its eventual public integration must preserve the full-atlas fallback,
-   every F/R stratum, actual positive-object receipts, independent replay and
-   complete C8/quotient accounting; no fabricated positive count or truncated
-   atlas is permitted.
+Qualification follows the affected proposition: complete fixed-workload and
+adverse controls for mathematical changes, actual affected consumers for
+control changes, and documentation checks for prose-only changes. Keep the
+ordinary G0/G1 gate at coherent implementation boundaries. Do not launch all
+historical or stronger assurance suites for every helper or prose edit.
+Closed L0, scalar-attempt/cohort, coverage/quotient, C6/C7, source-reference and
+refinement results remain in the [execution report](reports/theory-execution-owner-contraction-2026-09-15.md).
+Their recorded evidence is reusable; completed readers do not acquire current-
+source hash locks.
 
-   The immediate structural review must instead select a **material complete
-   responsibility**, identifying retained mathematics, the actual replacement
-   consumer and the predecessor implementation/protocol/tests removed together.
-   At this source, flat Python theory has 133 executable files /46,335 lines,
-   native drivers/tests have 77 /27,510 and native mathematical modules have
-   39 /40,187. These are review regions, not deletion lists or promised savings.
-   The Python bounded enumerator supports multiplicity above one, unlike the
-   current native L0 campaign; it cannot be discarded as a duplicate. Current
-   SAT proof normalization, matrix reconstruction and independent checks also
-   need their actual scientific obligations preserved. Do not reopen their
-   already qualified encoding cuts merely to repeat a test campaign.
-   A selected cut needs complete scientific comparisons and full-path cost;
-   moving those sources into packages alone does not satisfy P1-R. Do not
-   default back to small receipt/hash/helper tuning or new generic-algebra
-   trials because a large contraction has not yet been justified. Keep the
-   release-critical P1-A receiving work below active independently.
+Perform the [scientific-focus check](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+after each complete unit, before a heavy/model experiment or integration, and
+roughly hourly in a prolonged unit. Record only a changed decision or material
+result in the existing checkpoint/ledger. Ask:
 
-   Python owns control/evidence; a native or independent mathematical kernel
-   stays where its scientific or measured benefit is justified. A language
-   cutover compares complete affected output and full cost, then removes the
-   replaced implementation. Do not create a parallel framework.
-   The **300-file /120,000-line** whole-repository ceilings require material
-   contraction and coordinated other-owner delivery. Source moves,
-   classification, arbitrary file merging, compression, documentation edits
-   and weakened tests do not meet them.
-3. **Keep the reviewed P1-A consumer complete and usable.** The supported
-   program/skill-to-completion/verification/identity/retained/public-read review
-   closes the explicit-null-selection defect at `a10e93ef`: malformed requests
-   no longer become deterministic proposals. The eleven-family declaration
-   remains consistent with actual constructors; all valid proposal bytes and
-   ordinary category obligations survive. See the
-   [review and controls](reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
-   This is no new family census, model experiment or material P1-R contraction.
-   Return to the whole mathematical consumer above while necessary actual
-   receiving continues on the owner's baseline. Do not manufacture another
-   layer or reopen the corrected request merely to keep this line busy.
-   This review covers the advertised
-   category-proposer/search/verify/retain/consume path: supported profiles,
-   exact output completeness, identity scope, cost/launch behavior and actual
-   consumer needs. The family-advertisement, missing-candidate-ID and retry
-   summary failures, and the omission of non-completed runs from allocation,
-   are corrected; do not repeat them as experiments or reopen qualified
-   constructor and indicator-receiving questions.
-   The original-negative feedback repair is qualified at `0c1d11bd` with full
-   loop comparison and G0/G1. Matching exact outcomes are retained and reopened;
-   exception prose, wrong bindings and failed evidence cannot authorize a
-   counterexample. Feedback reads the original kernel without another verifier
-   call. Positive/negative, wrong-input, retention-failure and immutable-read
-   controls close that defect, not general model usefulness or receiver
-   acceptance. Do not rerun this controlled question as a model experiment.
-   Its downstream method report now shares the worker's typed classification
-   at `1072871c`. The complete scripted episode, proof immutability, attribution,
-   failed-attempt/cost controls and ordinary gate qualify the correction. Keep
-   reporting operational: it does not replay or mint scientific verdicts.
-   Selected intake now preserves deep/aliased run selection and, at
-   `d821ec61`, recorded launches with no readable terminal. Those selected
-   unknowns prevent a favorable incomplete allocation. Complete controls close
-   this defect without reminting manifests or claiming a host/model E2E.
-   Unavailable whole provider/research cost and launches leaving no record
-   remain explicit limits. Do not invent a supervisor, source lock, zero-cost
-   fallback or new run-record framework to fill them.
-   Select a genuinely new supported scientific question before another model
-   allocation. State permitted inputs, a strong deterministic floor and the
-   complete output/failure/duplicate/cost denominator. Neutral and unfavorable
-   comparisons close experiments too; neither novelty nor LLM superiority is
-   a release requirement. Do not rerun an exposed question or add a constructor
-   merely to keep workers busy. Broader metric/profile work needs an actual
-   consumer and a complete witness.
-   Distinguish producer qualification, actual full-chain receiving and
-   publication. Existing Ising receiving and the other owner's nine-role E2E
-   do not accept concurrent theory changes. Identify which pending public
-   deliveries are required for the declared release, then obtain their exact
-   receiving-owner acceptance. For the current advertised input domain, the
-   S4 and selected-product reading gaps are required fixes; optional S4
-   group/modules are not a universal validity gate. Ordered reads and shared
-   pagination need actual consumer acceptance as operational improvements,
-   not another mathematical premise. Do not narrow the general input contract
-   to older pilot examples to bypass these gaps. The scoped series qualified over `cd240642`
-   preserves the receiver's independently developed pagination budgets; use
-   the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
-   not a wholesale replacement of shared files. Sender-side lattice reads are
-   useful checks, not receiving-owner approval. The receiver has since advanced
-   to `5addd6cf` for numerical receiving and still explicitly lists all
-   five theory scopes as pending. Qualify the selected integration on its current
-   baseline; unrelated source evolution does not reopen closed theory experiments.
-   Preserve all still-open deliveries in the
-   checkpoint; optional new data must not silently become a universal release
-   gate or a physical-symmetry assertion.
-4. **Review mathematics, performance and Python–Julia ownership in the same
-   unit.** Prefer exact selection rules, integral elimination, coefficient-field
-   reduction and reused in-operation algebra. Preserve all equations, strata
-   and certificate premises; measure the complete affected workload through
-   verification, identity and retention. The qualified unit-kernel improvement
-   does not justify the slower rank-nine Python cutover. Keep the justified
-   native fallback and independent C6/C7. No generic proof cache,
-   partial-algebra resume, source lock or second language framework is needed.
-   The scalar quotient proposer now shares the existing internal GaugeClasses
-   observation path, qualified against complete output and failed observation.
-   Its C7 verifier remains separate. The scoped native diagnostic pipe repair
-   is qualified; opaque native inner calls remain a distinct observability
-   limitation, not a reason to repeat the closed transport tests.
-5. **Obtain actual downstream acceptance.** Deliver typed complete N/F versus
-   N/F/R, basis/gauge, identity and construction information; the receiving
-   owner records its accepting commit. Optional double-braiding and fixed S3
-   entry/output are accepted at `e7b62804`; construction group/modules at
-   `78dc9353`, all in PR #40. The newer [fusion-basis delivery](reports/theory-representation-basis-delivery-2026-09-15.md)
-   at `461230b2` is accepted at `fa732519` and published in PR #43.
-   Its coordination question is closed; actual construction usefulness remains
-   separate. Original-gauge child propagation and single-read
-   delivery `078a9226` are accepted at `b0e3035e`, also in PR #43; newer shared-pagination
-   delivery `4f2aa553` needs its own receiving record. Normalized D(S3)
-   delivery `f0538dbb` is separately accepted at `5541bf70` and published in PR #43; do not
-   reopen that coordination question or infer S4 acceptance from it.
-   Construction groups/modules are not physical
-   symmetry actions or independently proved fusion metrics.
-   For the next receiving unit, first close the reproduced public-S4 and
-   selected-product read gaps on the receiver's actual source. The earlier
-   scalar reference release remains qualified, but cannot stand in for these
-   advertised additions. Review optional S4 group/module enrichment with its
-   own scope; include shared pagination and ordered-member reads as separate
-   consumer/cost changes. Preserve original data and require the receiver's
-   accepting commit; do not copy over its active worktree or rerun constructors
-   merely to repair a read boundary.
-6. **Admit P2 for named open mathematics.** A rank/multiplicity/profile window
-   or source-native assertion needs its complete denominator and resource
-   rationale. Preserve the closed original ten-ring R4 join and selected R5
-   windows without default restarts; TY(C4)'s no-braiding theorem excludes a
-   new R search there. Z17 lacks its entire positive pentagon proof. Broader
-   enumeration, external union and novelty remain open, but do not gate useful
-   search. Repair real affected issues; remote mutation has separate authority.
-7. **Review release at a coherent checkpoint.** Check advertised profiles,
-   affected original reads, actual consumers, usable entrypoints and maintained
-   source/docs. Supported M3 readiness, whole P1-A/P1-R, receiving acceptance
-   and publication remain separate. API, trust/product/writer and DB activation
-   retain their own scope and human authority.
+- What executable scientific capability, correctness result or whole-cost
+  result changed?
+- Which complete predecessor responsibility actually disappeared, and what
+  are the net source/file and maintenance effects?
+- Are all asserted data/equations/strata and affected consumers preserved?
+- Is the next action the current P1-A/P1-R dependency, or another small local
+  repair/repeated qualification that should be deferred?
+- Does an owner acceptance remain outstanding, and what work can proceed
+  independently?
 
-Exact revisions, failures, measurements and completed units belong in the
-reports and ledger. The [periodic scientific-focus review](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-checks science, cost, physical reduction and the next dependency after complete
-units, before admitting a model/heavy experiment, and roughly hourly during a
-long unit. Update the existing checkpoint, not a second planning system.
+A review must change the next allocation when drift is found; writing another
+review is not a delivery. Planning and documentation changes count as neither
+new mathematical capability nor executable contraction.
 
-Known-long work uses persistent immutable source, internal progress and one
-passive watcher per tmux worker. Keep main available for development. Use the
-approximately 32-GB time-first budget with measured aggregate headroom; small
-controlled overruns are not scientific failure. Parallel work needs separate
-write roots and a useful independent question, not idle CPU. Other owners'
-worktrees stay separate; no supervisor or development subagent is added merely
-to fill capacity.
+Keep the wider backlog visible without automatically expanding this finite
+release: named bounded-enumeration improvements, source-native assertions and
+real issue repairs enter when they support a selected current consumer or
+claim. Preserve the closed ten-ring R4 join; selected R5 results are not a
+census. The R3_002 main-slice pilot still needs a separately justified complete
+public C8/quotient integration with every stratum and full-atlas fallback.
+General matrix GL/C7, additional physical structures, complete external union,
+Z17's entire positive pentagon proof and novelty remain genuine open science,
+not hidden first scalar-release prerequisites. Required S4/product receiving
+is not optional merely because those broader tasks are deferred.
+
+Known-long work uses a suitable reused immutable source/environment, fresh
+external outputs, real tmux compute, meaningful internal progress and one
+passive watcher per worker. Keep main available; never hot-patch a running
+source. Apply the existing storage lifecycle at closeout and preserve other
+owners' worktrees. No supervisor or unsolicited development subagent is added.
 
 ## Parallel category-to-lattice development
 

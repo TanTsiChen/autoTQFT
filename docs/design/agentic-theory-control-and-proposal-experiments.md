@@ -23,9 +23,12 @@ development is not split among agents merely to create concurrency.
 
 ## What the model may propose
 
-The preferred model output is compact and mechanically checkable:
+The model output is untrusted and mechanically checkable. Its useful role is
+measured rather than restricted in advance to constructor selection:
 
 - a point in a finite symmetry parameter space;
+- a complete exact N/F or N/F/R table;
+- a fully specified finite formula/program that emits every required entry;
 - a structured ansatz;
 - a candidate group/cohomology datum;
 - a suggested decomposition or solver heuristic; or
@@ -35,6 +38,22 @@ The model does not emit an authoritative category record, verifier verdict,
 identity, novelty statement, writer instruction, or release decision. If it
 emits `N/F/R`, those bytes are still untrusted proposal data and must satisfy
 the same completeness and exact verification boundary.
+
+A complete table or fully specified formula needs materialization, not a solve
+for missing F/R. Declare coefficient conventions, unit conventions and every
+required channel. No undetermined coefficients or unresolved branch choices
+may be hidden behind a complete-data label. If a generated program instead
+solves unknown coherence equations, label it completion-assisted and include
+that work in its cost. Use the existing presented-scalar/method-development
+and verification owners; this distinction needs no second result protocol.
+
+Compare direct tables, compact complete formulas/programs and a strong
+deterministic floor on a predeclared bounded supported question. Count every
+response, failure, repair, duplicate and unresolved output, with model and
+complete downstream costs separately visible. Small complete verification
+can be much cheaper than synthesis, but that is not a universal verifier cost
+bound. Validity, identity and novelty remain distinct. A neutral comparison
+can close the study; it does not justify another exposed-question rerun.
 
 ## Initial matched calibration
 

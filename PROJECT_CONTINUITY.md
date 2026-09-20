@@ -91,6 +91,13 @@ tick. Preserve the full remaining backlog. An inconclusive or unfavorable
 matched model result can complete an experiment; advance knowledge without
 requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
 
+The review must affect execution allocation. Repeatedly qualifying small
+receipt, hash or read helpers while whole responsibilities remain duplicated
+is drift even when every local check passes. Finish a material retain/replace/
+retire unit and remove its predecessor in the same delivery. Match test scope
+to the changed scientific proposition; do not rerun unrelated closed studies
+or stronger assurance campaigns after ordinary prose or control edits.
+
 ### Track concurrent theory development
 
 During full-chain development, follow the active category/TQFT worktree at
@@ -195,9 +202,14 @@ coordinates. Do not make “LLM lane” a third scientific coordinate or assign 
 a permanent share before measuring terminal verified yield, distinct identity
 yield, failure modes, and cost under the same downstream chain.
 
-An LLM is most useful for proposing compact structure, parameters, ansätze, or
-heuristics that deterministic code can complete. It must not be asked to
-certify its own proposal or to replace exact F/R construction.
+The useful role of an LLM is an experimental question, not a prior restriction
+to constructor parameters. It may propose structure, a complete exact N/F(/R)
+table, or a fully specified formula/program that emits every required entry.
+Materializing such a witness needs no missing-data solve. Compare those roles
+against strong deterministic methods using complete verified yield, failures,
+duplicates and total cost. Solving unknown coefficients is completion-assisted
+work and must be labelled and costed separately. The model never certifies its
+own output; every accepted category crosses the same full exact verifier.
 
 ### Separate existence, enumeration, and novelty
 

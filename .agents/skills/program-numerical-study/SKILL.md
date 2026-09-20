@@ -282,6 +282,11 @@ failed starts and expansions even when earlier returned pairs passed checks.
 An unresolved window, failed experiment or resource deferral does not prevent
 a separately justified next experiment. The agent chooses that follow-up;
 `guide` lists operations and attempts without choosing a research strategy.
+`describe.experiment_budget` and `guide.experiment_budget` distinguish committed
+solve slots from recorded preflight nonresults. A ready run or submitted job
+commits one slot, including while it waits for resources; runtime failures
+still count. An unavailable preflight consumes no solve slot. Reconnection,
+resubmission and collection of the same job never consume another slot.
 
 Use synchronous `run` only for bounded experiments. A tool timeout or cancelled
 request does not acknowledge that computation stopped, and plugin disposal
@@ -320,7 +325,11 @@ An unfinished C job also requires the same trusted connection. Inspect
 or repeat `submit` for that same plan to reconcile; never create a replacement
 because the acknowledgement was lost. A deferred `PREPARED` request is not
 queued; explicitly resubmit it later when resources permit. Do not spin on
-submission. Collection preserves the complete original output. Failed or
+submission. Keep the same task, plan, allocation and C connection while waiting;
+temporary occupation is not a reason by itself to shrink the physical study,
+lower precision, change methods or reject a candidate. A pending checkpoint
+retains this work for a later research turn. Collection preserves the complete
+original output. Failed or
 cancelled jobs remain operational nonresults and allow independent follow-ups.
 Collect every submitted job before freezing the research analysis.
 
@@ -348,6 +357,12 @@ service, solver resume, live parameter edit or reboot recovery. Missing review
 or exceeding memory/time estimates never independently justifies cancellation.
 An optional `wall_seconds` is a cost estimate and may be unknown. Small kernels
 may use fewer threads than their grant; assess actual cost and numerical output.
+Before treating a cost estimate as a reason to abandon an experiment, inspect
+its method and whole-job components and any comparable measured costs. Sampled
+RSS and partial progress are not full-path peak guarantees. Replan within the
+authorized allocation when justified, and retain an unresolved resource limit
+when no feasible next observation is available. Resource nonresults do not
+refute a physical candidate.
 
 ## Observe retained states and compare sizes
 

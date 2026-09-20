@@ -166,9 +166,9 @@ def submit_plan(session, key, allocation):
         return session.jobs[key].submit()
     if key in session.runs:
         raise ValueError("The selected plan has already run.")
-    if len(set(session.runs) | set(session.jobs)) >= session.policy["max_runs"]:
-        raise ValueError("The declared experiment count is exhausted.")
     document, request = session.plans[key]
+    if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
+        raise ValueError("The declared experiment count is exhausted.")
     experiment = {"document": document, "request": request}
     path = session.executor["path"]
     # The local index contains only accepted request identities. It neither

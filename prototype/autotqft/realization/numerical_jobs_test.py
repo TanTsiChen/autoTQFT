@@ -328,7 +328,7 @@ class JobsTest(unittest.TestCase):
 
     def test_deferred_job_reconnects_without_automatic_submission_or_changed_input(self):
         task = self.root / "requested-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         original = numerical.task_inputs(task)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}):
@@ -341,14 +341,22 @@ class JobsTest(unittest.TestCase):
         initial = self.worker("initial", planned, receipt)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 128 * MIB, "observed_at": 2.0}):
-            initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+            for _ in range(3):
+                waiting = initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+                self.assertEqual(waiting['job'], job)
+                self.assertEqual(waiting['last_observation']['reason'], 'waiting_for_resources')
         original_request = (job_root / "request.json").read_bytes()
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
         self.assertFalse((job_root / 'result.json').exists())
+        budget = initial.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
         self.assertIsNone(initial.dispatch('numerical-study.guide', {})['next'])
         with self.assertRaises(WorkerRefused):
             initial.dispatch('numerical-study.collect', {"plan": "p0001"})
-        fresh = self.worker("fresh", planned, receipt)
+        initial.checkpoint()
+        fresh = Worker(self.root / 'fresh', 'numerical-study', numerical_task=planned,
+                       numerical_execution=receipt, numerical_context=initial.run_root)
+        self.assertEqual(fresh.dispatch('numerical-study.describe', {})['experiment_budget'], budget)
         self.assertIsNone(fresh.dispatch('numerical-study.guide', {})['next'])
         self.assertFalse((job_root / 'dispatch.json').exists())
         self.assertFalse((job_root / 'reservation.json').exists())
@@ -449,6 +457,39 @@ class JobsTest(unittest.TestCase):
         result = self.finish(worker)
         self.assertEqual(result["attempts"], [{"plan": "p0001", "status": "unavailable"}])
         self.assertFalse(result["raw_arrays"])
+
+    def test_collected_preflight_refusal_preserves_the_only_solve_slot(self):
+        task, receipt = self.root / 'one-solve-task', self.root / 'one-solve-connection.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
+        worker = self.worker('refused-run', task, receipt)
+        p = worker.dispatch('numerical-study.plan', {'memory_bytes': 1, 'reason': 'Retain a preflight allocation refusal.'})
+        self.assertEqual(p['availability'], 'dense_memory_estimate_exceeds_allocation')
+        submitted = worker.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.job_ids.append(submitted['job'])
+        self.done(submitted['job'])
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'unavailable')
+        worker.checkpoint()
+        continued = Worker(self.root / 'continued-run', 'numerical-study', numerical_task=task,
+                           numerical_execution=receipt, numerical_context=worker.run_root)
+        budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs'], budget['preflight_nonresults']), (0, 1, 1))
+        p = continued.dispatch('numerical-study.plan', {'reason': 'The same model within its authorized allocation.'})
+        self.assertEqual(p['availability'], 'ready')
+        submitted = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.job_ids.append(submitted['job'])
+        self.done(submitted['job'])
+        repeated = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.assertEqual(repeated['job'], submitted['job'])
+        self.assertEqual(continued.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'computed')
+        budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
+        another = continued.dispatch('numerical-study.plan', {'reason': 'Do not exceed the authorized solve count.'})
+        with self.assertRaisesRegex(WorkerRefused, 'count'):
+            continued.dispatch('numerical-study.submit', {'plan': another['plan']})
+        retained = self.finish(continued)
+        self.assertEqual([r['status'] for r in retained['attempts']], ['unavailable', 'computed'])
+        self.assertEqual(len(list((self.pool.root / 'jobs').iterdir())), 2)
 
     def test_collected_producer_corruption_is_rejected(self):
         task, receipt, job = self.prepare()

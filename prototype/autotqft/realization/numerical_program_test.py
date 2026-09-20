@@ -1595,6 +1595,56 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertIsNone(second["next_offset"])
         self.assertEqual(first["text"] + second["text"], content)
 
+    def test_preflight_overestimates_do_not_spend_solve_slots_after_reconnection(self):
+        from autotqft.realization.study_handoff import reopen_numerical
+        memory = 256 * 2**20
+        task = self.root / 'one-solve-task'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1, 'memory_bytes': memory})
+        self.worker = Worker(self.root / 'preflight-run', 'numerical-study', numerical_task=task)
+        estimate = dense.storage_estimate
+        with patch.object(dense, 'storage_estimate', side_effect=lambda model: {
+                **estimate(model), 'estimated_peak_bytes': 2 * memory}), patch.object(dense, 'solve') as solve:
+            for _ in range(3):
+                p = self.call('plan', reason='Injected cost overestimate; no conclusion about the model.')
+                self.assertEqual(p['availability'], 'dense_memory_estimate_exceeds_allocation')
+                self.assertEqual(self.call('run', plan=p['plan'])['status'], 'unavailable')
+            solve.assert_not_called()
+        budget = self.call('describe')['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs'], budget['preflight_nonresults']), (0, 1, 3))
+        self.worker.checkpoint()
+        previous = self.worker.run_root
+        self.worker = Worker(self.root / 'replanned-run', 'numerical-study', numerical_task=task,
+                             numerical_context=previous)
+        self.assertEqual(self.call('guide')['experiment_budget'], budget)
+        p = self.call('plan', reason='Same model and allocation with the original estimator restored.')
+        self.assertEqual(p['availability'], 'ready')
+        self.assertEqual(self.call('run', plan=p['plan'])['status'], 'computed')
+        budget = self.call('describe')['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
+        p = self.call('plan', reason='A second actual solve still needs a new allocation.')
+        with self.assertRaisesRegex(WorkerRefused, 'budget'):
+            self.call('run', plan=p['plan'])
+        # Exhausting solves does not prevent retention of a further preflight nonresult.
+        p = self.call('plan', shape=[100, 100], reason='Retain an unavailable geometry without solving.')
+        self.assertEqual(self.call('run', plan=p['plan'])['status'], 'unavailable')
+        self.call('analyze', observations='Four preflight nonresults and one complete finite spectrum.',
+                  limitations='Resource refusals are not physical evidence.', next_questions='Independent finite-size evidence.')
+        self.worker.checkpoint()
+        retained = reopen_numerical(self.worker.run_root, self.worker.numerical_session.document)
+        self.assertEqual([r['status'] for r in retained['attempts']], ['unavailable'] * 3 + ['computed', 'unavailable'])
+
+    def test_zero_solve_budget_still_retains_preflight_nonresults(self):
+        task = self.root / 'no-solve-task'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 0})
+        self.worker = Worker(self.root / 'no-solve-run', 'numerical-study', numerical_task=task)
+        p = self.call('plan', memory_bytes=1, reason='Record an insufficient allocation without running.')
+        with patch.object(dense, 'solve') as solve:
+            self.assertEqual(self.call('run', plan=p['plan'])['status'], 'unavailable')
+            solve.assert_not_called()
+        p = self.call('plan', reason='A ready plan is not permission to compute with zero solve slots.')
+        with self.assertRaisesRegex(WorkerRefused, 'budget'):
+            self.call('run', plan=p['plan'])
+
     def test_inapplicable_budget_and_admitted_failures_remain_distinct(self):
         refused = self.call("plan", shape=[1000000, 1000000], reason="Budget refusal before expansion.")
         self.assertEqual(refused["availability"], "cell_budget_exceeded_before_expansion")

@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-18. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-19. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -22,11 +22,13 @@ Published main `a101ae999` includes PR #52's general MPO compilation, optional
 MPS variance, retained entropy comparisons and corrected measurement-source
 identity, precision and method attribution. Its tree equals reviewed head
 `b7d853e4`; all 278 final focused controls and remote privacy checks pass.
-The separately received correlation/cost increment is on the publication
-branch, with its actual E2E and unchanged-evidence qualification recorded
-[below](#full-chain-and-numerical-connection). Its alignment to this main
-changes no executable bytes. Category iterations and repository refactoring
-remain outside that publication.
+The separately received correlation/cost increment is published for review in
+PR #53 with received baseline `cd240642`; two follow-up consumer/allocation
+findings remain open. The scoped resource-admission follow-through below adds
+qualified solve-slot accounting and handoff documentation for review.
+Its actual E2E and unchanged-evidence qualification, followed by those findings,
+are recorded [below](#full-chain-and-numerical-connection). Category iterations
+and repository refactoring remain outside that publication.
 
 Earlier main `ea5ced44` includes PR #49's retained-MPS load accounting,
 PR #48's native stdout repair, PR #46's received method-development loop and
@@ -969,12 +971,13 @@ produces checked construction progress but selects no numerical candidate.
 
 Three context-bearing development sessions own theory, full-chain integration
 and numerical methods under the [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md).
-Full-chain owns lattice proposer research, shared numerical consumers,
-comparison/feedback and receiving. Numerical methods owns solvers, coverage,
-precision and measurements; C remains a small durable job/budget tool. The
-runtime numerical role chooses concrete experiments and analyses from its
-explicitly prepared inputs. Development-session context is not an undeclared
-scientific input.
+The agreement now makes producer/direct-consumer delivery, independent receiving
+and review-head identity explicit. Full-chain's main development objective
+remains lattice proposer research and method evolution. Numerical methods owns
+numerical semantics and their direct consumers; C remains a small durable
+job/budget tool. Runtime scientific roles retain their separate inputs and
+authority. The two PR #53 follow-ups below have numerical implementation and
+full-chain receiving owners; unrelated theory and lattice research can continue.
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
@@ -1403,9 +1406,33 @@ The lattice proposer develops a transport protocol, receives an independent
 check that leaves intrinsic self-exchange unsupported, narrows the principle
 and explicitly completes the bounded episode with the Hamiltonian unchanged.
 Guarded reopening preserves 2,105 original files and report bytes without new
-solves or native-state loads. PR53 carries this receiving update and its
-separate remote-head review; no concurrent theory or storage-maintenance work
-is imported. No new phase or universal reliability claim follows.
+solves or native-state loads. The update is published in PR #53 at `cd240642`,
+with no concurrent theory or storage-maintenance work imported. The
+[subsequent review of that same head](https://github.com/TanTsiChen/autoTQFT/pull/53#pullrequestreview-5257679159)
+identifies two open P2 issues: correlation source decoding occurs before
+adequate memory admission, and entropy comparison loses the retained nested
+mixed-parity MPS diagnostic. Numerical methods owns the coupled fixes and
+public-path controls; full-chain owns independent consumer/history receiving
+on their integrated head. This corrects the earlier no-actionable-findings
+conclusion; existing passing controls and E2E do not close these additional
+cases. The later review reports 241 of 246 tests passing, with the remainder
+encountering sandbox restrictions or a job timeout. PR #53 remains open and
+needs these corrections before merge. No new phase or universal reliability
+claim follows.
+
+The scoped [resource-admission follow-through](docs/reports/numerical-resource-admission-followthrough-2026-09-19.md)
+is qualified locally: preflight nonresults no longer consume solve slots;
+ready submitted jobs retain one slot while waiting, and reconnection,
+resubmission and collection reuse it. Runtime failures remain charged.
+`describe`/`guide` expose counts derived from original requests without rewriting
+history. Two bounded batches pass 9/9 and 34/34 tests (39 distinct controls),
+including actual C jobs and research/history consumers. Temporary occupation
+preserves the same request for explicit resubmission; C gains no scheduler.
+The numerical delivery at `cb8d32c4` remains separately awaiting receiving.
+Publication review additionally confirms that the default DSH
+`reviewNumericalJobs` loop excludes `PREPARED` jobs; automatic reconsideration
+remains open despite the qualified explicit resubmission path. This increment
+is prepared for review, with no new LLM E2E or estimate-accuracy claim.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

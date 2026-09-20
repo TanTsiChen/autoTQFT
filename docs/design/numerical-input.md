@@ -416,6 +416,23 @@ MPO/MPS environments and workspace. Adaptive choices can stay within declared
 maxima; unexpected use calls for checking the estimate or backend configuration.
 These estimates do not define numerical acceptance or process kill thresholds.
 
+Keep estimated peak demand, the authorized allocation and current free capacity
+distinct. Temporary occupation changes admission, not the frozen experiment's
+feasibility, size, precision or method. A feasible request may remain prepared
+until resources are available. Preserve its task and C connection for explicit
+resubmission; no failed scientific result follows from waiting.
+
+Accuracy matters in both directions: an underestimate can exhaust memory,
+while an overestimate can exclude useful experiments. Review the method's
+`resource_estimate`, the whole-job `execution_resource_estimate` and observed
+costs together. Retain the numerical dimensions, representation, precision and
+completed stages when calibrating against comparable measured runs. A sampled
+RSS peak can miss brief allocations, and an unfinished stage's low use does not
+establish the full path's peak. Review components and margins before concluding
+that a scientifically useful experiment is unaffordable. This is numerical
+method work within the existing allocation, not a C cost-learning service or
+permission to bypass resource authorization. Cost uncertainty remains explicit.
+
 `wall_seconds` is an optional elapsed-time estimate. Unknown cost may remain
 unknown. Comparable measured runs, with their dimensions, method, precision,
 hardware/runtime and parallel settings, provide evidence for later estimates;
@@ -675,7 +692,16 @@ upstream material. Informed history remains informed even with no new packet.
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space
 (the selected sector when one is explicitly supplied), and `max_runs` bounds
-the number of admitted experiments. They are not memory estimates. C separately
+the number of committed executable experiments. A ready plan commits one slot
+when `run` or `submit` is called; a submitted task waiting for resources retains
+that slot so concurrent submissions cannot overcommit the study. Repeated
+submission, reconnection and collection of the same task use no additional
+slot. A plan whose frozen preflight is unavailable can be recorded as a
+nonresult without using a solve slot, including when no solve slots remain.
+An attempt admitted as ready still counts if its execution later fails or
+returns unavailable. `describe.experiment_budget` and `guide.experiment_budget`
+derive these counts from the original plans, runs and jobs; historical records
+are not rewritten. These limits are not memory estimates. C separately
 reserves memory and CPU from its execution allocation; the numerical consumer
 estimates the complete planned adaptive path. A plan may choose new initial
 and maximum state counts without changing the Hamiltonian or freezing the

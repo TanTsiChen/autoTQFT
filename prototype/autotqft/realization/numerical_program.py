@@ -890,12 +890,29 @@ class Session:
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
 
+    def experiment_budget(self):
+        """Derive solve commitments from frozen requests, not outcome labels.
+
+        An unavailable preflight never enters a solver. A ready experiment
+        reserves one slot on run/submission, including while C awaits resources;
+        otherwise concurrent submissions could exceed the authorized count.
+        Runtime failures remain charged. Reconnection and collection reuse the
+        same slot without adding a mutable counter or rewriting old records.
+        """
+        selected = set(self.runs) | set(self.jobs)
+        committed = sum(self.plans[key][1]['availability'] == 'ready' for key in selected)
+        return {'max_runs': self.policy['max_runs'], 'committed_runs': committed,
+                'remaining_runs': max(0, self.policy['max_runs'] - committed),
+                'preflight_nonresults': len(selected) - committed,
+                'scope': 'Ready runs and submitted ready jobs each commit one solve slot, including waiting jobs and runtime failures. Preflight nonresults consume none; resubmission and collection reuse the same slot.'}
+
 
 @verb()
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     research = json.loads(session.resources.get('inputs/research.json', b'null'))
     return {"role": "numerical", "policy": deepcopy(session.policy),
+            "experiment_budget": session.experiment_budget(),
             "research": research_context(session.ledger['input_bindings'], session.history, research=research),
             'research_question': research['question'] if research else None,
             'research_resources': [{'resource': 'inputs/research.json', 'json_path': ['resources', name],
@@ -936,6 +953,7 @@ def describe(params, session):
 def guide(params, session):
     """Describe available operations without selecting the next experiment."""
     return {"next": None, "analysis_frozen": session.frozen,
+            "experiment_budget": session.experiment_budget(),
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
             "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "analyze_correlations", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
@@ -1228,9 +1246,9 @@ def run(params, session):
     key = params["plan"]
     if key not in session.plans or key in session.runs:
         raise ValueError("Unknown or already executed plan.")
-    if len(set(session.runs) | set(session.jobs)) >= session.policy["max_runs"]:
-        raise ValueError("The session's numerical run budget is exhausted.")
     document, request = session.plans[key]
+    if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
+        raise ValueError("The session's numerical run budget is exhausted.")
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
     partial = request["method"] in {"matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}

@@ -142,9 +142,17 @@ bindings and target-blind numerical inputs are checked. This is a fresh E2E on
 `f359dda8`; the later launcher fix is separately exercised on `599556d4` above.
 Do not describe the old episode as a fresh experiment on a subsequent commit.
 
-The publication candidate adds only qualification, documentation and task
-records after `599556d4`; numerical code and scientific-role instructions are
-unchanged. The normal Git pre-push hook runs G0/G1 on that exact clean commit.
+The first native publication gate at `5addd6cf` found stale numerical entries
+in the boundary registry: they still required the removed memory-refusal
+branches and had not registered the separate connection-capacity option. The
+registry now describes requirements, actual execution capacity and retained
+measurement scope consistently with the implementation. Stable entry IDs and
+unrelated theory boundaries are preserved; no gate is skipped or weakened.
+
+The publication candidate adds qualification, documentation, task records and
+these numerical boundary-registry corrections after `599556d4`; numerical code
+and scientific-role instructions are unchanged. The normal Git pre-push hook
+runs G0/G1 on that exact clean commit.
 The PR records its outcome, the remote SHA and the subsequent read-only E2E
 reopening on the published consumer. Numerical-session review remains a separate
 handoff; this update does not merge the PR or declare a new physical result.

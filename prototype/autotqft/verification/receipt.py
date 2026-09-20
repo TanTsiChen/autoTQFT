@@ -29,8 +29,7 @@ OUTCOMES = {
 _COST_CLASSES = (
     "C0_contract_bytes", "C1_based_ring", "C2_exact_necessary_invariants",
     "C3_local_blocks", "C4_global_coherence", "C5_child_profile",
-    "C6_independent_replay", "C7_identity_equivalence",
-    "C8_set_claims", "C9_state_release",
+    "C7_identity_equivalence", "C8_set_claims",
 )
 _COST_INDEX = {name: index for index, name in enumerate(_COST_CLASSES)}
 ROLE_SCOPES = {
@@ -40,24 +39,17 @@ ROLE_SCOPES = {
     # independent replay: the child receipt must name its parent dependency
     # and may check only the additional closed coordinates/proposition.
     "dependent_exact": {"one_closed_presentation"},
-    "independent_exact_replay": {"one_closed_presentation"},
-    "assurance_composite_exact_replay": {
-        "one_closed_presentation_assurance"},
     "set_certificate_exact_replay": {
         "declared_solution_family",
         "declared_empty_locus",
         "family_materialization_accounting",
     },
     "equivalence_certificate_exact_replay": {
-        "exact_presentation_pair",
         "global_presentation_quotient",
     },
-    "state_accounting_exact_replay": {"state_release_accounting"},
 }
 
 SCOPE_REQUIRED_CLASSES = {
-    "one_closed_presentation_assurance": {"C6_independent_replay"},
-    "exact_presentation_pair": {"C7_identity_equivalence"},
     "declared_solution_family": {"C8_set_claims"},
     "declared_empty_locus": {"C8_set_claims"},
     # A global quotient is not merely family accounting.  It must replay the
@@ -66,7 +58,6 @@ SCOPE_REQUIRED_CLASSES = {
     "global_presentation_quotient": {
         "C7_identity_equivalence", "C8_set_claims"},
     "family_materialization_accounting": {"C8_set_claims"},
-    "state_release_accounting": {"C9_state_release"},
 }
 
 SET_CERTIFICATE_SCOPES = {
@@ -75,20 +66,12 @@ SET_CERTIFICATE_SCOPES = {
     "family_materialization_accounting",
 }
 
-EQUIVALENCE_CERTIFICATE_SCOPES = {
-    "exact_presentation_pair",
-    "global_presentation_quotient",
-}
-
 SCOPE_MAX_CLASS = {
     "one_closed_presentation": "C5_child_profile",
-    "one_closed_presentation_assurance": "C6_independent_replay",
-    "exact_presentation_pair": "C7_identity_equivalence",
     "declared_solution_family": "C8_set_claims",
     "declared_empty_locus": "C8_set_claims",
     "global_presentation_quotient": "C8_set_claims",
     "family_materialization_accounting": "C8_set_claims",
-    "state_release_accounting": "C9_state_release",
 }
 
 _PROTOTYPE = Path(__file__).resolve().parents[2]
@@ -238,7 +221,7 @@ class SuppliedParents:
             body = receipt["body"]
             if (body["verification_scope"] != "one_closed_presentation" or
                     body["verifier_role"] not in {
-                        "primary_exact", "dependent_exact", "independent_exact_replay"} or
+                        "primary_exact", "dependent_exact"} or
                     body["outcome"] != "PROVED" or
                     body["proposition_profile"] != member_proposition_profile or
                     body["subject"] != subject):
@@ -356,18 +339,6 @@ def _validate_plan(plan, scope):
     if any(_COST_INDEX[item["cost_class"]] > maximum for item in plan):
         raise ReceiptRejected(
             "verification receipt crossed beyond its scoped execution class")
-    if scope == "one_closed_presentation_assurance" and any(
-            item["cost_class"] not in {
-                "C0_contract_bytes", "C6_independent_replay"}
-            for item in plan):
-        raise ReceiptRejected(
-            "assurance composition attempted to rerun category algebra")
-    if scope == "state_release_accounting" and any(
-            item["cost_class"] not in {
-                "C0_contract_bytes", "C9_state_release"}
-            for item in plan):
-        raise ReceiptRejected(
-            "state or release accounting attempted category algebra")
     required = SCOPE_REQUIRED_CLASSES.get(scope, set())
     present = {item["cost_class"] for item in plan}
     if not required.issubset(present):
@@ -421,52 +392,22 @@ def validate_scoped(document):
                     "parent receipt identities")
     _require_sorted(body["parent_implementation_ids"], lambda value: value,
                     "parent implementation identities")
-    if role == "independent_exact_replay":
-        if (len(body["parent_receipt_ids"]) != 1 or
-                len(body["parent_implementation_ids"]) !=
-                len(body["parent_receipt_ids"]) or
-                body["independent_from_parent"] is not True or
-                body["fresh_process"] is not True):
-            raise ReceiptRejected(
-                "independent replay lacks fresh parent implementation accounting")
-        if body["implementation"]["artifact_id"] in body[
-                "parent_implementation_ids"]:
-            raise ReceiptRejected(
-                "repeated implementation was presented as independent replay")
-    elif body["independent_from_parent"] is not False:
+    if body["independent_from_parent"] is not False:
         raise ReceiptRejected(
             "non-independent receipt asserted implementation independence")
-    elif role != "assurance_composite_exact_replay" and body[
-            "parent_implementation_ids"]:
+    if body["parent_implementation_ids"]:
         raise ReceiptRejected(
             "non-independent receipt retained an independence comparison")
-    if role == "assurance_composite_exact_replay" and len(body[
-            "parent_receipt_ids"]) < 2:
-        raise ReceiptRejected(
-            "assurance composite lacks two evidence paths")
-    if role == "assurance_composite_exact_replay" and len(
-            body["parent_implementation_ids"]) != len(
-                body["parent_receipt_ids"]):
-        raise ReceiptRejected(
-            "assurance composite omitted parent implementation accounting")
     if role == "primary_exact" and body["parent_receipt_ids"]:
         raise ReceiptRejected(
             "primary one-object receipt acquired parent receipt dependencies")
     if role == "dependent_exact" and not body["parent_receipt_ids"]:
         raise ReceiptRejected(
             "dependent one-object receipt lacks a parent receipt dependency")
-    if scope == "exact_presentation_pair" and len(
-            body["parent_receipt_ids"]) != 2:
-        raise ReceiptRejected(
-            "exact presentation-pair receipt does not bind exactly two parents")
     if scope in {"declared_solution_family", "global_presentation_quotient"} and not body[
             "parent_receipt_ids"]:
         raise ReceiptRejected(
             "nonempty family receipt lacks validated presentation parents")
-    if scope == "state_release_accounting" and not body[
-            "parent_receipt_ids"]:
-        raise ReceiptRejected(
-            "state accounting receipt lacks input receipt dependencies")
 
     _validate_plan(body["predicate_plan"], scope)
     _validate_trace(
@@ -498,11 +439,8 @@ def _build(
         verifier_role, verification_scope, subject, proposition_profile,
         verification_route_profile, runtime_contract, implementation,
         component_closure, parent_receipt_ids, predicate_plan,
-        execution_trace, outcome, fresh_process=False,
-        independent_from_parent=False, parent_implementation_ids=None):
+        execution_trace, outcome, fresh_process=False):
     """Build an explicitly selected role/scope; validate all its obligations."""
-    if parent_implementation_ids is None:
-        parent_implementation_ids = []
     body = {
         "authority": _AUTHORITY,
         "verifier_role": verifier_role,
@@ -514,7 +452,7 @@ def _build(
         "implementation": CI.copy_exact(implementation),
         "component_closure": CI.copy_exact(component_closure),
         "parent_receipt_ids": CI.copy_exact(parent_receipt_ids),
-        "parent_implementation_ids": CI.copy_exact(parent_implementation_ids),
+        "parent_implementation_ids": [],
         "predicate_plan": CI.copy_exact(predicate_plan),
         "execution_trace": CI.copy_exact(execution_trace),
         "outcome": outcome,
@@ -522,7 +460,7 @@ def _build(
         "reuse_collision_policy": (
             "sha256_address_hit_requires_exact_artifact_byte_comparison"),
         "fresh_process": fresh_process,
-        "independent_from_parent": independent_from_parent,
+        "independent_from_parent": False,
         "repeated_same_implementation_counts_as_independent": False,
         "unknown_coordinates_selected": False,
         "solver_invoked": False,
@@ -591,54 +529,6 @@ def build_dependent_object_receipt(
     )
 
 
-def build_independent_object_receipt(
-        subject, proposition_profile, verification_route_profile,
-        runtime_contract, implementation, component_closure,
-        primary_receipt_id, primary_implementation_id, predicate_plan,
-        execution_trace, outcome):
-    """Build one fresh-process replay by a distinct exact implementation."""
-    return _build(
-        verifier_role="independent_exact_replay",
-        verification_scope="one_closed_presentation",
-        subject=subject,
-        proposition_profile=proposition_profile,
-        verification_route_profile=verification_route_profile,
-        runtime_contract=runtime_contract,
-        implementation=implementation,
-        component_closure=component_closure,
-        parent_receipt_ids=[primary_receipt_id],
-        parent_implementation_ids=[primary_implementation_id],
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=outcome,
-        fresh_process=True,
-        independent_from_parent=True,
-    )
-
-
-def build_assurance_composite_receipt(
-        subject, proposition_profile, verification_route_profile,
-        runtime_contract, implementation, component_closure,
-        parent_receipt_ids, parent_implementation_ids, predicate_plan,
-        execution_trace, outcome):
-    """Compose independent receipts without rerunning category algebra."""
-    return _build(
-        verifier_role="assurance_composite_exact_replay",
-        verification_scope="one_closed_presentation_assurance",
-        subject=subject,
-        proposition_profile=proposition_profile,
-        verification_route_profile=verification_route_profile,
-        runtime_contract=runtime_contract,
-        implementation=implementation,
-        component_closure=component_closure,
-        parent_receipt_ids=parent_receipt_ids,
-        parent_implementation_ids=parent_implementation_ids,
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=outcome,
-    )
-
-
 def build_set_certificate_receipt(
         verification_scope, subject, proposition_profile,
         verification_route_profile, runtime_contract, implementation,
@@ -670,36 +560,13 @@ def build_equivalence_certificate_receipt(
         verification_route_profile, runtime_contract, implementation,
         component_closure, parent_receipt_ids, predicate_plan,
         execution_trace, outcome, fresh_process=False):
-    """Replay one exact pair or one frozen global quotient proposition."""
-    if verification_scope not in EQUIVALENCE_CERTIFICATE_SCOPES:
+    """Replay one frozen global quotient proposition, including its relation."""
+    if verification_scope != "global_presentation_quotient":
         raise ReceiptRejected(
             "equivalence-certificate entrypoint received a non-equivalence scope")
     return _build(
         verifier_role="equivalence_certificate_exact_replay",
         verification_scope=verification_scope,
-        subject=subject,
-        proposition_profile=proposition_profile,
-        verification_route_profile=verification_route_profile,
-        runtime_contract=runtime_contract,
-        implementation=implementation,
-        component_closure=component_closure,
-        parent_receipt_ids=parent_receipt_ids,
-        predicate_plan=predicate_plan,
-        execution_trace=execution_trace,
-        outcome=outcome,
-        fresh_process=fresh_process,
-    )
-
-
-def build_state_accounting_receipt(
-        subject, proposition_profile, verification_route_profile,
-        runtime_contract, implementation, component_closure,
-        parent_receipt_ids, predicate_plan, execution_trace, outcome,
-        fresh_process=False):
-    """Fold already-issued receipts without invoking category algebra."""
-    return _build(
-        verifier_role="state_accounting_exact_replay",
-        verification_scope="state_release_accounting",
         subject=subject,
         proposition_profile=proposition_profile,
         verification_route_profile=verification_route_profile,

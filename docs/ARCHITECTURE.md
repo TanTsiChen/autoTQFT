@@ -733,11 +733,18 @@ Their scalar F/R supervisors select the existing prepared executor with an
 explicit `full_domain` argument. Full-domain requests remain one-shot; a
 persistent session cannot silently change the query quantifier. Complete
 cohort traversal remains separate from stopping at one verified positive.
-`verification.receipt` owns the seven scoped receipt builders, `ReceiptEvidence`
-and the recorded-kernel join. Ordinary read/reference calls default to strict
+`verification.receipt` owns primary/dependent object, family/empty/accounting
+and global-quotient receipts, `ReceiptEvidence` and the recorded-kernel join.
+Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling
 explicitly. Recorded kernel bytes, outcome and reference must agree; a receipt
 container alone grants no mathematical authority.
+Unused independent/composite-assurance/state factories and the generic pair
+receipt protocol are retired. Independent C6/C7 mathematics retains its own
+qualified evidence; distinct implementation names or a fresh process are not
+its substitute. Exact pairs use `identity.presentation_pair` and complete
+original parent proofs. Original R4 family-accounting receipts remain readable;
+completed evidence is not reminted to match current source.
 
 `verification.local_batch` shares transport and evidence assembly across
 standalone, one-shot, persistent and dependent-object execution. Every eligible

@@ -428,7 +428,7 @@ class _ScalarCoverage:
             receipt_body = receipt["body"]
             if (receipt_body["verification_scope"] != "one_closed_presentation" or
                     receipt_body["verifier_role"] not in {
-                        "primary_exact", "dependent_exact", "independent_exact_replay"} or
+                        "primary_exact", "dependent_exact"} or
                     receipt_body["subject"] != ref or
                     receipt_body["proposition_profile"] != body["member_proposition_profile"] or
                     receipt_body["outcome"] != "PROVED"):

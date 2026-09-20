@@ -458,94 +458,14 @@ def main():
             refresh_reuse_key=True)
         RECEIPT.validate_scoped(input_disposition)
 
-    # Independent evidence must name a different implementation and a bound
-    # primary receipt. A repeated implementation cannot masquerade as E3.
-    subject, runtime, primary_impl, components, plan, trace = _receipt_inputs()
-    independent_impl = _reference(
-        "verifier-independent-v1", "validator-implementation@v1")
-    independent_arguments = {
-        "subject": subject,
-        "proposition_profile": "fusion-category-pentagon@v1",
-        "verification_route_profile": "julia-exact-independent@v1",
-        "runtime_contract": runtime,
-        "implementation": independent_impl,
-        "component_closure": components,
-        "primary_receipt_id": primary["receipt_id"],
-        "primary_implementation_id": primary_impl["artifact_id"],
-        "predicate_plan": plan,
-        "execution_trace": trace,
-        "outcome": "PROVED",
-    }
-    independent = RECEIPT.build_independent_object_receipt(**independent_arguments)
-    assert independent["body"]["fresh_process"] is True
-    RECEIPT.validate_scoped(independent)
-    rejects(
-        lambda: RECEIPT.validate_scoped(_remint(
-            independent,
-            lambda body: body.__setitem__("fresh_process", False),
-            refresh_reuse_key=True)),
-        "independent replay was not fresh-process")
-    rejects(
-        lambda: RECEIPT.build_independent_object_receipt(**{
-            **independent_arguments,
-            "verification_route_profile": "repeated-python-route@v1",
-            "implementation": primary_impl,
-        }),
-        "same implementation counted as independent")
-
-    assurance_plan = _predicate_chain([
-        ("contract", "C0_contract_bytes", "exact-assurance-contract@v1"),
-        ("independent_agreement", "C6_independent_replay", "exact-independent-agreement@v1"),
-    ])
-    assurance_trace = _positive_trace(assurance_plan, "assurance-", "exact-assurance-evidence@v1")
-    assurance_arguments = {
-        "subject": subject,
-        "proposition_profile": "fusion-category-pentagon-assurance@v1",
-        "verification_route_profile": "e3-composite@v1",
-        "runtime_contract": runtime,
-        "implementation": _reference(
-            "assurance-composer-v1", "validator-implementation@v1"),
-        "component_closure": components,
-        "parent_receipt_ids": sorted([
-            primary["receipt_id"], independent["receipt_id"]]),
-        "parent_implementation_ids": sorted([
-            primary_impl["artifact_id"], independent_impl["artifact_id"]]),
-        "predicate_plan": assurance_plan,
-        "execution_trace": assurance_trace,
-        "outcome": "PROVED",
-    }
-    assurance = RECEIPT.build_assurance_composite_receipt(**assurance_arguments)
-    RECEIPT.validate_scoped(assurance)
-    rejects(
-        lambda: RECEIPT.build_assurance_composite_receipt(**{
-            **assurance_arguments,
-            "verification_route_profile": "invalid-e3-composite@v1",
-            "implementation": _reference(
-                "invalid-assurance-composer-v1",
-                "validator-implementation@v1"),
-            "predicate_plan": [
-                assurance_plan[0],
-                {
-                    "predicate_id": "replayed_pentagon",
-                    "cost_class": "C4_global_coherence",
-                    "depends_on": ["contract"],
-                    "proposition": "exact-pentagon-validity@v1",
-                },
-                assurance_plan[1],
-            ],
-            "execution_trace": [
-                assurance_trace[0],
-                {
-                    "predicate_id": "replayed_pentagon",
-                    "outcome": "PROVED",
-                    "evidence_artifacts": [_reference(
-                        "invalid-assurance-pentagon",
-                        "exact-assurance-evidence@v1")],
-                },
-                assurance_trace[1],
-            ],
-        }),
-        "assurance composer reran category algebra")
+    # Receipt metadata cannot stand in for an independent mathematical proof.
+    # The actual C6/C7 kernels have their own qualified evidence contracts.
+    for field, value in (("independent_from_parent", True),
+            ("parent_implementation_ids", ["different-implementation"])):
+        rejects(lambda: RECEIPT.validate_scoped(_remint(primary,
+            lambda body: body.__setitem__(field, value), refresh_reuse_key=True)),
+            "ordinary receipt asserted independent assurance")
+    _, runtime, _, components, _, _ = _receipt_inputs()
 
     # Set and equivalence certifiers are separate entrypoints.  A family
     # coverage proof does not acquire pairwise-equivalence authority, while a
@@ -658,73 +578,40 @@ def main():
     rejects(
         lambda: RECEIPT.build_set_certificate_receipt(**{
             **family_arguments,
-            "verification_scope": "exact_presentation_pair",
+            "verification_scope": "global_presentation_quotient",
             "subject": _reference("wrong-set-subject"),
             "proposition_profile": "wrong-set-scope@v1",
             "verification_route_profile": "wrong-set-route@v1",
             "implementation": _reference("wrong-set-implementation"),
-            "parent_receipt_ids": sorted([
-                primary["receipt_id"], independent["receipt_id"]]),
+            "parent_receipt_ids": [primary["receipt_id"]],
             "execution_trace": _positive_trace(family_plan, "wrong-set-"),
         }),
         "set entrypoint accepted an equivalence scope")
 
-    pair_plan = _predicate_chain([
-        ("contract", "C0_contract_bytes", "exact-pair-contract@v1"),
-        ("pair_equivalence", "C7_identity_equivalence", "exact-presentation-equivalence@v1"),
+    quotient_plan = _predicate_chain([
+        ("contract", "C0_contract_bytes", "exact-quotient-contract@v1"),
+        ("equivalence", "C7_identity_equivalence", "exact-presentation-equivalence@v1"),
+        ("global_quotient", "C8_set_claims", "exact-global-presentation-quotient@v1"),
     ])
-    pair_parents = sorted([
-        primary["receipt_id"], independent["receipt_id"]])
-    pair_arguments = {
-        "verification_scope": "exact_presentation_pair",
-        "subject": _reference("frozen-pair", "exact-pair-manifest@v1"),
-        "proposition_profile": "exact-presentation-equivalence@v1",
-        "verification_route_profile": "exact-pair-replay@v1",
+    quotient_arguments = {
+        "verification_scope": "global_presentation_quotient",
+        "subject": _reference("frozen-quotient-family", "exact-family-manifest@v1"),
+        "proposition_profile": "global-presentation-quotient@v1",
+        "verification_route_profile": "exact-global-quotient-replay@v1",
         "runtime_contract": runtime,
         "implementation": _reference(
-            "pair-certifier-v1", "validator-implementation@v1"),
+            "quotient-certifier-v1", "validator-implementation@v1"),
         "component_closure": components,
-        "parent_receipt_ids": pair_parents,
-        "predicate_plan": pair_plan,
-        "execution_trace": _positive_trace(pair_plan, "pair-"),
+        "parent_receipt_ids": sorted([primary["receipt_id"], family["receipt_id"]]),
+        "predicate_plan": quotient_plan,
+        "execution_trace": _positive_trace(quotient_plan, "quotient-"),
         "outcome": "PROVED",
     }
-    pair = RECEIPT.build_equivalence_certificate_receipt(**pair_arguments)
-    RECEIPT.validate_scoped(pair)
-    rejects(
-        lambda: RECEIPT.build_equivalence_certificate_receipt(**{
-            **pair_arguments,
-            "subject": _reference("three-member-pair", "exact-pair-manifest@v1"),
-            "implementation": _reference("three-member-pair-certifier"),
-            "parent_receipt_ids": pair_parents + [family["receipt_id"]],
-            "execution_trace": _positive_trace(pair_plan, "three-pair-"),
-        }),
-        "pair equivalence did not bind exactly two parents")
-
-    quotient_plan = pair_plan + [
-        {
-            "predicate_id": "global_quotient",
-            "cost_class": "C8_set_claims",
-            "depends_on": ["pair_equivalence"],
-            "proposition": "exact-global-presentation-quotient@v1",
-        },
-    ]
-    quotient = RECEIPT.build_equivalence_certificate_receipt(**{
-            **pair_arguments,
-            "verification_scope": "global_presentation_quotient",
-            "subject": _reference(
-                "frozen-quotient-family", "exact-family-manifest@v1"),
-            "proposition_profile": "global-presentation-quotient@v1",
-            "verification_route_profile": "exact-global-quotient-replay@v1",
-            "implementation": _reference(
-                "quotient-certifier-v1", "validator-implementation@v1"),
-            "predicate_plan": quotient_plan,
-            "execution_trace": _positive_trace(quotient_plan, "quotient-"),
-        })
+    quotient = RECEIPT.build_equivalence_certificate_receipt(**quotient_arguments)
     RECEIPT.validate_scoped(quotient)
     rejects(
         lambda: RECEIPT.build_equivalence_certificate_receipt(**{
-            **pair_arguments,
+            **quotient_arguments,
             "verification_scope": "global_presentation_quotient",
             "subject": _reference(
                 "quotient-without-relation", "exact-family-manifest@v1"),
@@ -737,7 +624,7 @@ def main():
         "global quotient omitted C7 exact equivalence replay")
     rejects(
         lambda: RECEIPT.build_equivalence_certificate_receipt(**{
-            **pair_arguments,
+            **quotient_arguments,
             "verification_scope": "declared_solution_family",
             "subject": _reference("wrong-equivalence-subject"),
             "proposition_profile": "wrong-equivalence-scope@v1",
@@ -748,27 +635,6 @@ def main():
             "execution_trace": _positive_trace(family_plan, "wrong-equivalence-"),
         }),
         "equivalence entrypoint accepted a set scope")
-
-    state_plan = _predicate_chain([
-        ("contract", "C0_contract_bytes", "exact-state-contract@v1"),
-        ("replayed_based_ring", "C1_based_ring", "exact-based-ring-validity@v1"),
-        ("state_accounting", "C9_state_release", "exact-receipt-state-accounting@v1"),
-    ])
-    rejects(
-        lambda: RECEIPT.build_state_accounting_receipt(
-            subject=_reference("receipt-set", "receipt-set@v1"),
-            proposition_profile="receipt-state-accounting@v1",
-            verification_route_profile="state-fold@v1",
-            runtime_contract=runtime,
-            implementation=_reference(
-                "state-engine-v1", "state-implementation@v1"),
-            component_closure=components,
-            parent_receipt_ids=[primary["receipt_id"]],
-            predicate_plan=state_plan,
-            execution_trace=_positive_trace(
-                state_plan, "state-evidence-", "exact-state-evidence@v1"),
-            outcome="PROVED"),
-        "state layer reran category algebra")
 
     # Full-binding reuse is stable under exact identity and invalidated by a
     # changed subject, implementation, plan, route, runtime, or assurance path.
@@ -786,7 +652,7 @@ def main():
         "lossless complete-presentation accounting, path-free no-authority "
         "proposal bundles, separate closed-object/set/equivalence entrypoints, "
         "C7-before-C8 global quotient closure, cheap-exact scoped refutation, "
-        "full-binding reuse, and fresh true-independent replay controls passed")
+        "full-binding reuse and no metadata-only independence passed")
 
 
 if __name__ == "__main__":

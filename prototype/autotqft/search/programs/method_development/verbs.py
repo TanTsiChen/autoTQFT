@@ -474,7 +474,12 @@ def describe(params, worker, program):
         "loop": ["propose_method", "run_method (slots, parameters)", "validate (candidate_record_id)",
                  "feedback", "revise_method or conclude_method", "run_method again", "qualify_method",
                  "later session with an authorized method root: list_methods, apply_method, validate, feedback with method_root"],
-        "execution": capability,
+        # The backend describes its own caps; a proposer reads this run's effective
+        # ceilings, which are what the confined call actually receives. Two
+        # surfaces that disagree leave a careful proposer unable to tell which
+        # governs, as one did on 2026-09-20.
+        "execution": {**capability, "max_seconds": _max_seconds(),
+                      "max_output_bytes_per_file": max(CONFINED.MAX_OUTPUT_BYTES, _max_output_bytes())},
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
                    "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": _max_seconds(),

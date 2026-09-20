@@ -787,7 +787,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             worker = WORKER.Worker(Path(tmp) / "ceiling", PROGRAM)
             self.assertEqual(_call(worker, "describe", {})["limits"]["max_output_bytes"], VERBS.MAX_SPEC_BYTES)
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_OUTPUT_BYTES": str(16 * VERBS.MAX_SPEC_BYTES)}):
-                self.assertEqual(_call(worker, "describe", {})["limits"]["max_output_bytes"], 16 * VERBS.MAX_SPEC_BYTES)
+                described = _call(worker, "describe", {})
+                self.assertEqual(described["limits"]["max_output_bytes"], 16 * VERBS.MAX_SPEC_BYTES)
+                self.assertEqual(described["execution"]["max_output_bytes_per_file"], 16 * VERBS.MAX_SPEC_BYTES)
                 spec, problem = VERBS._decode_output(b'{"a":[' + b"1," * VERBS.MAX_SPEC_BYTES + b"1]}")
                 self.assertIsNone(problem)
                 self.assertEqual(len(spec["a"]), VERBS.MAX_SPEC_BYTES + 1)
@@ -858,8 +860,10 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 3}], "seconds": VERBS.MAX_SECONDS + 1},
                 "invalid_request"))
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_SECONDS": str(VERBS.MAX_SECONDS_CAP)}):
-                self.assertEqual(_call(worker, "describe", {})["limits"]["max_seconds_per_execution"],
-                                 VERBS.MAX_SECONDS_CAP)
+                described = _call(worker, "describe", {})
+                self.assertEqual(described["limits"]["max_seconds_per_execution"], VERBS.MAX_SECONDS_CAP)
+                # The execution block agrees with limits: one effective ceiling, not two surfaces.
+                self.assertEqual(described["execution"]["max_seconds"], VERBS.MAX_SECONDS_CAP)
                 run = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 3}],
                                                    "seconds": VERBS.MAX_SECONDS + 1})
                 self.assertEqual(run["experiments"][0]["classification"], "candidate_written")

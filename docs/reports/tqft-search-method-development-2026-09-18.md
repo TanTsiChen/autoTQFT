@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records fifteen accounted `method-development` sessions launched on
+This report records sixteen accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -549,6 +549,33 @@ was not restarted, because the two-prime criterion already identifies that
 category and the identity would only mint canonical distinctness for a
 group-theoretical object. Every `tmux` session was gone, as the continuity
 rule says to expect, and the audit preceded any replacement launch.
+
+## Session 15 stopped without a slot, and two defects it exposed
+
+Session 15 was briefed to read the source, statement, rationale and
+conclusion of session 14's `cyclic-equivariant-hexagon-elimination` before
+extending it. It called `describe` and `list_methods`, found that the method
+was not exposed, tried `feedback` on it across runs and received the verb's
+refusal verbatim, and stopped with zero of sixteen slots spent, saying "Your
+mathematical summary does not substitute for the source inspection you
+explicitly require before implementation." That was the right decision. The
+defect was in the brief: `list_methods` exposes only qualified methods from
+attached roots, and that method was never qualified because it emitted no
+candidate, so the read the brief required was impossible by design. Session
+16 carries the four artifacts verbatim inside the brief, as this project's own
+prior output, and asks for a new method that extends them.
+
+The same session reported a second discrepancy that was real: `describe`'s
+`limits` block showed 900 s, 16 MiB and rank 24 as declared, while its
+`execution` block showed 60 s and 4 MiB, and it could not tell which governed.
+The `execution` block was the confined backend describing its own default
+constants rather than this run's effective ceilings. Measured behaviour had
+already settled the question -- executions had run to 900.1 s before a
+`resource_stop` and 2 MB presentations had been emitted and verified -- and
+`describe` now reports the effective values in both blocks, with the backend
+reporting its cap. A proposer that refuses to guess which of two disagreeing
+surfaces governs is doing what the program asks of it; the program owes it one
+answer.
 
 ## Nonclaims
 

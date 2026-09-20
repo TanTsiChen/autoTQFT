@@ -286,7 +286,7 @@ def execution_capability():
         raise ValueError('Execution CPU capacity is unavailable.')
     return {"backend": "macos-seatbelt", "available": sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
             "network": "denied", "child_processes": "denied", "environment": "explicit_clean_allowlist",
-            "max_seconds": 60, "max_output_bytes_per_file": MAX_OUTPUT_BYTES,
+            "max_seconds": MAX_SECONDS, "max_output_bytes_per_file": MAX_OUTPUT_BYTES,
             "polled_resident_bytes": 2 * 1024**3,
             "threads": threads,
             "thread_allocation_source": "execution_grant" if raw is not None else "logical_cpu_capacity_hint",

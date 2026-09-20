@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Regression guard: operational resources never become scientific boundaries."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -11,47 +10,11 @@ from unittest.mock import patch
 
 import jsonschema
 
-import coverage_audit as CA
 import kac_backend
 import verify_parallel
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-
-
-def _dashboard_fresh_coverage():
-    spec = importlib.util.spec_from_file_location(
-        "coverage_dashboard_control", os.path.join(ROOT, "scripts", "dashboard.py"))
-    dashboard = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(dashboard)
-    good = {"green": True, "accounting_green": True,
-        "audited_scope_complete": False, "leaks_total": 0,
-        "deferred_total": 1, "sets": [{"deferred": 1}], "invariant": "control"}
-    bad = dict(good, green=False, accounting_green=False, leaks_total=1)
-    with tempfile.TemporaryDirectory() as temporary:
-        stale = Path(temporary) / "coverage.json"
-        stale.write_text(json.dumps(dict(good, audited_scope_complete=True)))
-        old = stale.read_bytes()
-        with patch.object(dashboard, "OUT_DIR", temporary):
-            for code, payload, expected in (
-                    (2, None, "UNAVAILABLE"), (0, None, "UNAVAILABLE"),
-                    (0, "{", "UNAVAILABLE"), (0, "{}", "UNAVAILABLE"),
-                    (0, "[]", "UNAVAILABLE"), (2, json.dumps(good), "UNAVAILABLE"),
-                    (0, json.dumps(good), "GREEN"), (1, json.dumps(bad), "RED")):
-                def run(command, **_kwargs):
-                    if payload is not None:
-                        Path(command[-1]).write_text(payload)
-                    return subprocess.CompletedProcess(command, code, stdout="", stderr="")
-                with patch.object(dashboard.subprocess, "run", run):
-                    result = dashboard.collect_coverage()
-                assert result["status"] == expected, (code, payload, result)
-                if expected in {"GREEN", "RED"}:
-                    assert result["audited_scope_complete"] is False
-                assert stale.read_bytes() == old
-            with patch.object(dashboard.subprocess, "run",
-                    side_effect=subprocess.TimeoutExpired("coverage", 120)):
-                assert dashboard.collect_coverage()["status"] == "UNAVAILABLE"
 
 
 def _parallel_result_accounting():
@@ -155,7 +118,6 @@ def _parallel_result_accounting():
 
 
 def main():
-    _dashboard_fresh_coverage()
     _parallel_result_accounting()
     # Every retained outer scientific watchdog has an explicit off state.
     assert kac_backend._watchdog_seconds(0) is None
@@ -173,25 +135,14 @@ def main():
     assert all(policy[key] is True for key in (
         "retry_may_raise_or_disable_limits", "closure_requires_zero_resource_exits",
         "algorithmic_controls_are_proposer_only", "exact_fallback_required_after_miss"))
-    # NO-LEAK accounting cannot be promoted into scientific completion while
-    # even one named obligation remains.
-    accounting = CA._summary([{"unaccounted": 0, "deferred": 1}])
-    assert accounting["accounting_green"]
-    assert not accounting["audited_scope_complete"]
-    closed = CA._summary([{"unaccounted": 0, "deferred": 0}])
-    assert closed["audited_scope_complete"]
-
     # Guard user-facing regressions that previously made an operational pass
     # sound terminal or installed an implicit 6 GiB kill threshold.
     verify_source = open(os.path.join(HERE, "verify_parallel.py")).read()
-    dashboard_source = open(os.path.join(
-        ROOT, "scripts", "dashboard.py")).read()
     assert "parallel classify COMPLETE" not in verify_source
-    assert "scientific_complete" not in dashboard_source
 
     print(
         "resource_semantics_test: watchdog-off, manifest policy, "
-        "and closure/accounting separation pass")
+        "and exact worker result accounting pass")
 
 
 if __name__ == "__main__":

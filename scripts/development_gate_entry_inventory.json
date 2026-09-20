@@ -415,17 +415,6 @@
       "owner": "compatibility"
     },
     {
-      "selector_id": "g0-kb-validity-events",
-      "gates": [
-        "G2",
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_validity_test.py\"",
-      "exact_proposition": "The mixed KB validity-event suite preserves append-only evidence binding, invalidation, and currently retained predecessor event behavior.",
-      "owner": "production"
-    },
-    {
       "selector_id": "g1-trace-form-independent-differential",
       "gates": [
         "G2"

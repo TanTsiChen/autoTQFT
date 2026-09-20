@@ -14,7 +14,6 @@ from unittest.mock import patch
 import sympy
 
 import characterize as CH
-import coverage_audit as CA
 import solver_verifier_exact_modular_datum_comparison as MODULAR_COMPARISON
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
@@ -154,91 +153,6 @@ def main():
         result = OB.VBR.check(spec)
         assert result["outcome"] == ("PROVED" if associative else "DISPROVED")
         assert result["predicate"] == (None if associative else "associativity")
-    # An engine-side radical count is valuable exact evidence, but it cannot
-    # enter the release-facing completeness lane before an independent replay.
-    assert not CA._hex_admitted(
-        {"certified": True, "trust": "engine"})
-    assert CA._hex_admitted(
-        {"certified": True, "trust": "theorem"})
-    assert CA._hex_admitted(
-        {"certified": True, "trust": "witnessed",
-         "replay": {"replayed": True}})
-    assert not CA._hex_admitted(
-        {"certified": True, "trust": "witnessed",
-         "replay": {"replayed": False}})
-
-    # Historical NOCAT schema/grade validity is not an independent replay of
-    # the certificate content and therefore cannot close current coverage.
-    assert not CA._nocat_admitted({}, {})
-    assert not CA._nocat_admitted(
-        {"classification": {"type": "no_categorification"}},
-        {"NOCAT:forged": {"evidence_validity": "VALID"}})
-
-    # Exhaustive accounting is necessary but not sufficient for scientific
-    # closure: a named timeout/capability wall remains an open obligation.
-    accounting_only = CA._summary([
-        {"unaccounted": 0, "deferred": 1},
-    ])
-    assert accounting_only["accounting_green"]
-    assert not accounting_only["audited_scope_complete"]
-    fully_closed = CA._summary([
-        {"unaccounted": 0, "deferred": 0},
-    ])
-    assert fully_closed["audited_scope_complete"]
-
-    # Prose cannot certify a ring or change the evidence denominator. Missing
-    # per-ring bindings are explicitly deferred, without rewriting the ledger.
-    for verdict in ("353/353 DEFINITIVE", "999999/353", "not a count", None):
-        rings = CA._union_ring_coverage({"count": 353, "verdict": verdict})
-        assert (rings["total"], rings["definitive"], rings["deferred"],
-                rings["unaccounted"]) == (353, 0, 353, 0)
-        assert CA._summary([rings])["accounting_green"]
-        assert not CA._summary([rings])["audited_scope_complete"]
-    assert CA._union_ring_coverage({"count": 353}) == rings
-    for invalid_count in (-1, True, "353"):
-        _assert_raises(ValueError, lambda: CA._union_ring_coverage(
-            {"count": invalid_count, "verdict": "353/353"}))
-
-    # A historical R-spine minted under the inverted relative R character is a
-    # named remint obligation, never current equivalence or coverage evidence.
-    # An entry also covered by a current F/R spine remains definitive.
-    entry_ids = {
-        "SOLVED:FR_2_1/current-f",
-        "SOLVED:FR_2_1/current-r",
-        "SOLVED:FR_2_1/stale-r",
-        "SOLVED:FR_2_1/both",
-        "SOLVED:FR_8_1_0_1/tail",
-        "SOLVED:FR_2_1/leak",
-    }
-    spines = [
-        {"level": "F", "members": [
-            "SOLVED:FR_2_1/current-f",
-            "SOLVED:FR_2_1/both",
-        ]},
-        {"level": "R",
-         "equivalence_ruleset": CA.JOINT_GAUGE_RULESET,
-         "members": ["SOLVED:FR_2_1/current-r"]},
-        {"level": "R", "equivalence_ruleset": "equivalence@v1",
-         "members": [
-             "SOLVED:FR_2_1/stale-r",
-             "SOLVED:FR_2_1/both",
-         ]},
-    ]
-    spine_coverage = CA._spine_coverage(entry_ids, spines)
-    assert spine_coverage["n_current"] == 2
-    assert spine_coverage["n_stale_r"] == 1
-    assert spine_coverage["covered"] == {
-        "SOLVED:FR_2_1/current-f",
-        "SOLVED:FR_2_1/current-r",
-        "SOLVED:FR_2_1/both",
-    }
-    assert spine_coverage["stale_r"] == {
-        "SOLVED:FR_2_1/stale-r"}
-    assert spine_coverage["rank8_tail"] == {
-        "SOLVED:FR_8_1_0_1/tail"}
-    assert spine_coverage["unaccounted"] == {
-        "SOLVED:FR_2_1/leak"}
-
     # The retired GH diagnostic once stopped after 20,000 relabelings.
     # Exercise both CURRENT exact comparison kernels through all 8! supplied
     # unit-preserving bijections, with the only match last. These synthetic

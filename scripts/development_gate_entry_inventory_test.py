@@ -91,7 +91,6 @@ def main():
     }
     assert selector_ids == {
         "g0-python-schema-contracts",
-        "g0-kb-validity-events",
         "g1-trace-form-independent-differential",
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",

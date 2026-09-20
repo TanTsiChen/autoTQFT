@@ -32,8 +32,9 @@ replays eighteen incoming task events without changing the local prefix.
 Earlier combined-source qualifications and optional-operator receiving remain
 in the [receiving report](docs/reports/theory-pr40-receiving-2026-09-15.md).
 Neither upstream numerical integration nor the separate storage cleanup closes
-P1-A/P1-R or accepts pending theory interface deliveries. The dashboard's
-coverage audit remains RED, not complete coverage. Theory and numerical/full-chain
+P1-A/P1-R or accepts pending theory interface deliveries. The retired debug
+coverage report remains historical accounting, not complete coverage or a
+current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
 Current source `22658cc2` has **520 executable files /234,877 lines**:

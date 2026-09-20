@@ -268,8 +268,6 @@ prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped
 prototype/classification_semantics_test.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
-prototype/coverage_audit.py,claim-scoped
-prototype/dashboard_semantics_test.py,claim-scoped
 prototype/db_anyonwiki.py,claim-scoped
 prototype/db_crosscheck.py,claim-scoped
 prototype/db_gannonhoehn.py,claim-scoped
@@ -423,9 +421,6 @@ prototype/jl/witness_replay.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped
-prototype/kb_index.py,claim-scoped
-prototype/kb_validity.py,claim-scoped
-prototype/kb_validity_test.py,claim-scoped
 prototype/lattice_contracts.py,claim-scoped
 prototype/lattice_contracts_test.py,claim-scoped
 prototype/lean/BasedRing.lean,claim-scoped
@@ -443,8 +438,6 @@ prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
-prototype/report_contracts.py,claim-scoped
-prototype/report_contracts_test.py,claim-scoped
 prototype/resource_semantics_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
@@ -488,7 +481,6 @@ scripts/analyze_singular_progress.py,live-core
 scripts/analyze_singular_progress_test.py,claim-scoped
 scripts/check_environment.py,live-core
 scripts/check_environment_test.py,claim-scoped
-scripts/dashboard.py,live-core
 scripts/development_gate_entry_inventory.py,live-core
 scripts/development_gate_entry_inventory_test.py,claim-scoped
 scripts/dsh_allocation_controller.py,live-core

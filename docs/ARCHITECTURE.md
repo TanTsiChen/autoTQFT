@@ -711,8 +711,8 @@ all returned siblings retained before any existential verification stop.
 The C4, coverage and quotient mathematical replay kernels remain at their current
 owners. The obsolete native `ring_result@v2` replay command and exclusive test
 use preserved pre-retirement source `eed34033`, not a compatibility wrapper in
-main. The structural result reader remains for the coverage audit; current
-causal archives use the reader for their recorded protocol, without current-code
+main. Historical result schemas remain with their structural contract controls;
+current causal archives use the reader for their recorded protocol, without current-code
 equality or an old producer in main.
 Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
@@ -1082,9 +1082,11 @@ Every executable source has one class in
 The gate rejects unclassified source and flat live Python owners. Dependency,
 initializer, `sys.path` and cross-stage private-call checks cover live
 `prototype/autotqft/`; the native include check covers its selected closure.
-Operational-script enforcement is not yet complete: the dashboard depends on
-the claim-scoped L0 publication/read owner. The two progress scripts now use
-the live backend telemetry owner. Remaining boundary gaps are not
+The obsolete debug dashboard and its validity/index/fixed-coverage reporting
+cluster are retired. The actual released L0 reader remains at its mathematical
+owner; current retained categories use their evidence owner. The two progress
+scripts use the live backend telemetry owner. This cut does not establish
+complete enforcement for every operational script. Remaining boundary gaps are not
 permission for new live-to-claim dependencies.
 
 Classification is not a reason to retain or delete code. Each physical cut maps

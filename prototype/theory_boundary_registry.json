@@ -1013,12 +1013,9 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "Legacy catalogue and validity-event addresses remain truncated. The current complete category chain uses full exact BR/SP2 envelopes, canonical saturated gauge lattices and retained method-labelled origins. Product activation and ADR 0023 migration remain deferred. Unconsumed product spine/event/origin prototypes are retired, not represented as a production subsystem.",
-      "current_scope": "The existing identity.spine owner supplies exact based-ring/F/R and recorded NOCAT identity designations, never validity by designation alone. Independent Python/SymPy and Julia/Nemo gauge-lattice mathematics, full parent envelopes and exact reference/collision checks remain. L0 release/canonical consumers retain complete recorded leaves, independent N validation and required fresh exhaustion replay. The nineteen-entry proposal registry and original database bytes are unchanged. Current scientific consumers no longer import the inactive KB product layer. Its product-specific document/event/origin validators and synthetic controls remain reproducible at their producing source; there is no tracked spine@v2 or validity-event@v2/v3 database to migrate. Historical short-ID KB readers remain. Consumed multi-origin product records, released profile/writer activation, complete migration accounting and their integration controls remain explicit M4 requirements. This retirement does not relax those future scientific obligations or create any writer authority.",
+      "current_scope": "The existing identity.spine owner supplies exact based-ring/F/R and recorded NOCAT identity designations, never validity by designation alone. Independent Python/SymPy and Julia/Nemo gauge-lattice mathematics, full parent envelopes and exact reference/collision checks remain. L0 release/canonical consumers retain complete recorded leaves, independent N validation and required fresh exhaustion replay. The nineteen-entry proposal registry and original database bytes are unchanged. Current scientific consumers no longer import the inactive KB product layer. Its product-specific document/event/origin validators and synthetic controls remain reproducible at their producing source; there is no tracked spine@v2 or validity-event@v2/v3 database to migrate. Historical short-ID KB folds and derived reporting use qualified Git revision 2f4b2097, not a current-main compatibility service. Consumed multi-origin product records, released profile/writer activation, complete migration accounting and their integration controls remain explicit M4 requirements. This retirement does not relax those future scientific obligations or create any writer authority.",
       "locations": [
         "prototype/jl/src/ScalarIdentity.jl",
-        "prototype/kb_validity.py",
-        "prototype/kb_validity_test.py",
-        "prototype/kb_index.py",
         "prototype/autotqft/evidence/exact_json.py",
         "prototype/autotqft/identity/lattice.py",
         "prototype/autotqft/evidence/exact_json_test.py",
@@ -1047,21 +1044,10 @@
         "prototype/autotqft/identity/spine_canonical_layout_test.py",
         "prototype/autotqft/evidence/reference.py",
         "prototype/category_l0_release.py",
-        "prototype/category_l0_release_test.py"
+        "prototype/category_l0_release_test.py",
+        "kb/README.md"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/kb_validity.py",
-          "token": "return \"EV-\" + _event_digest(body)[:24]"
-        },
-        {
-          "path": "prototype/kb_validity_test.py",
-          "token": "validity writer appended an ambiguous event ID"
-        },
-        {
-          "path": "prototype/kb_index.py",
-          "token": "spine_id TEXT PRIMARY KEY"
-        },
         {
           "path": "prototype/autotqft/evidence/exact_json.py",
           "token": "def compare_identity_for_write("
@@ -2263,22 +2249,12 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "Historical NOCAT compact grades bind producer-declared envelope fields and witness hashes but no current KB or spine consumer reconstructs and independently replays the certificate algebra. They cannot support theorem, completeness, identity, spine, current-view, or product authority.",
-      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED. There is no current native EMPTY ingest or short-spine mint command; coverage admission fails closed. The unused recertification, harvest, disabled ingest and legacy short-spine generation commands are retired; original assertions and manifest remain unchanged.",
+      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED. No current native EMPTY ingest, short-spine mint or historical-KB admission service remains. The obsolete recertification, harvest, disabled ingest, short-spine generation and debug validity/index/reporting group are retired. Original assertions, invalidations, counterexamples and manifests remain unchanged; the debug fold and accounting are qualified at Git revision 2f4b2097. Retirement does not close content replay or remint obligations.",
       "locations": [
-        "prototype/kb_validity.py",
-        "prototype/coverage_audit.py",
-        "docs/ROADMAP.md"
+        "docs/ROADMAP.md",
+        "kb/README.md"
       ],
-      "source_tokens": [
-        {
-          "path": "prototype/kb_validity.py",
-          "token": "def historical_nocat_disposition("
-        },
-        {
-          "path": "prototype/coverage_audit.py",
-          "token": "A successor must add a"
-        }
-      ],
+      "source_tokens": [],
       "controls": [],
       "miss_semantics": "A producer EMPTY, replay boolean, compact grade, schema pass, or witness digest match remains candidate evidence only. Missing consumer-side algebra replay yields NOCAT_NO_INDEPENDENT_REPLAY or UNDER_REVIEW and can never be interpreted as no categorification.",
       "terminal_verdict_allowed": false,
@@ -2294,18 +2270,12 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries. The unused assembler, short-spine fixture writer and wholly unavailable native ingest/log commands are retired without compatibility wrappers or a replacement writer. Current complete category verification, full identity and retained-result readers do not grant product admission or writer authority.",
-      "current_scope": "The retired assembler, historical braided-scope reader, short-spine fixture mutation, legacy short-spine generator and disabled native ingest commands remain available only at preserved source. No current short-spine generation or compatibility routing endpoint remains. Full-identity collision checks, historical KB validity folds and current retained category reads remain qualified independently of those writers. Historical edge diagnostics remain read-only and confer no admission authority. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
+      "current_scope": "The retired assembler, historical braided-scope reader, short-spine fixture mutation/generator and disabled native ingest commands remain available only at preserved source. The debug validity fold, SQLite builder and fixed coverage/dashboard consumers are likewise qualified at Git revision 2f4b2097, not current execution endpoints. Full-identity collision checks and current retained category reads remain qualified independently of those historical tools. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
       "locations": [
-        "prototype/kb_validity.py",
-        "prototype/kb_index.py",
-        "docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md"
+        "docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md",
+        "kb/README.md"
       ],
-      "source_tokens": [
-        {
-          "path": "prototype/kb_validity.py",
-          "token": "def status_for_entry("
-        }
-      ],
+      "source_tokens": [],
       "controls": [],
       "miss_semantics": "A schema pass, producer report, parsed log tag, missing validity event, filename role, routing allowlist hit, full-identity shape check, or precomputed spine row is never a category admission. Missing exact receipt, current-scope membership, equation replay, or full writer binding remains NOT_ESTABLISHED/compatibility-only and cannot enter product/current view.",
       "terminal_verdict_allowed": false,

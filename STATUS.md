@@ -33,8 +33,15 @@ complete finite calculations using peak simultaneous residency across stages.
 Lightweight correlation analysis runs directly; a separate admission check is
 not a release requirement. The [resource-semantics receiving](docs/reports/numerical-resource-semantics-handoff-2026-09-19.md)
 removes estimate-based solver/measurement refusals, composes selected calculation
-peaks and reconnects waiting jobs through the existing harness. Numerical and
-composition controls pass; actual E2E and publication checks are pending.
+peaks and reconnects waiting jobs through the existing harness. All 515 selected
+numerical tests and 18 composition controls pass. The follow-up launcher fix at
+`599556d4` passes 103 job/handoff tests and a real ED/DMRG agent with default
+capacity/thread selection and a one-byte prior. A fresh nine-role E2E on
+`f359dda8` completes, including a consequential construction-check continuation;
+all 2,236 original files reopen unchanged. It ends with an explicit research
+pause, not a failed numerical calculation or a phase verdict. See the handoff
+for exact source/test scopes; PR publication requires the normal exact-head
+G0/G1 hook and remote SHA verification, followed by numerical-session review.
 The existing solve-slot accounting and handoff agreement are preserved.
 Its actual E2E and unchanged-evidence qualification, followed by those findings,
 are recorded [below](#full-chain-and-numerical-connection). Category iterations
@@ -1448,12 +1455,13 @@ history. Two bounded batches pass 9/9 and 34/34 tests (39 distinct controls),
 including actual C jobs and research/history consumers. Temporary occupation
 preserves the same request for explicit resubmission; C gains no scheduler.
 The numerical delivery at `cb8d32c4` is integrated with these controls preserved.
-Publication review additionally confirms that the default DSH
-`reviewNumericalJobs` loop excludes `PREPARED` jobs; automatic reconsideration
-remains open despite the qualified explicit resubmission path. Broader
-whole-calculation estimation and removal of legacy estimate-based refusals are
-tracked by `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`. The source-accounting
-receipt does not close that task or claim a universal estimate bound.
+That publication review identified the default DSH loop's exclusion of
+`PREPARED` jobs. The subsequent [resource-semantics receiving](docs/reports/numerical-resource-semantics-handoff-2026-09-19.md)
+closes `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`: it reconsiders waiting requests,
+separates estimates from capacity, removes legacy estimate refusals and reports
+selected whole-calculation stage peaks. The earlier source-accounting receipt
+alone did not establish those changes. Neither receiving claims universal peak
+accuracy or a new resource-management framework.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

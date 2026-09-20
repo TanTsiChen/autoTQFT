@@ -16,6 +16,12 @@ solver estimates from later measurement residency. Prior PR #53 fixes and
 author history remain intact. Theory development is read-only and belongs in
 a separate PR; the observed concurrent theory head is `c69eaa54`.
 
+The implementation was followed by entrypoint and actual-agent qualification
+through 2026-09-20. Later read-only theory checkpoints observed `2e5e151a`
+and `c004cdd1`; none of that session's new source or coordination changes is
+imported here. The numerical owner's source remains at `116b1b83`, with its
+local reports and coordination edits preserved separately.
+
 The preceding review request to add independent correlation admission is
 withdrawn. Adding a second quota layer would repeat the underlying design
 error. Historical review reports and results keep their then-current claims.
@@ -99,15 +105,60 @@ replacement solves and state-array loads forbidden: all 69 original files
 remained unchanged. This is an operational calibration, not a new model discovery
 or proof of a bulk topological phase.
 
-The default-thread/capacity entrypoint fix passes all 30 numerical-job tests,
-including a real submitted solve with omitted connection capacity/threads and a
-one-byte policy prior. Full-chain E2E and final publication checks remain pending
-at this source checkpoint and will be recorded before publication.
+The default-thread/capacity entrypoint fix at `599556d4` passes all 30
+numerical-job tests and 73 study/handoff tests. This includes a real submitted
+solve with omitted connection capacity/threads and a one-byte policy prior.
+A second actual `gpt-6-astra` / `max` numerical agent runs through that corrected
+public research launcher on the clean fix commit. It completes 62 tool calls,
+both ED and finite DMRG, five measurements and four analyses in 463.653 seconds,
+with zero tool errors. The trusted connection keeps the pool's 1 GiB capacity,
+resolves two threads per job, and preserves the one-byte policy prior. Its
+55 original files / 3,893,292 bytes reopen unchanged, with new solves and native
+state loads forbidden. These are controlled small calculations, not production
+capacity defaults.
+
+The fresh full-chain E2E uses clean `f359dda8` independently of the later
+entrypoint correction. Its numerical role has completed unrestricted 2x2 ED
+and exact flux-free-sector ED on 2x3 and 3x3, with solved dimensions 256, 128 and
+1024. Ten measurements and seven analyses include five correlation/structure-
+factor analyses, local-region tests and entropy comparisons. It retains the
+larger runs' sector scope and separates an analytic complement from numerical
+full-space coverage. No thermodynamic extrapolation, TEE or S/T measurement is
+claimed. All nine actual role sessions complete in 5,556.004 seconds, including
+one automatically requested construction-check/feedback continuation. The
+numerical role makes one corrected invalid JSON-selector request; the other
+roles have no tool errors. The independent comparison retains finite support,
+insufficient data, competing explanations and analysis sensitivity separately.
+The construction check identifies a scalar-phase defect in a proposed logical-
+distance argument; the lattice proposer records its correction without claiming
+that the successor has already been independently checked. It then chooses
+`stop_kind=pause`, retaining the candidate and all evidence. This is an explicit
+operational research pause, not a resource failure or a negative phase verdict.
+
+The whole completed episode reopens through the public readers with new solves
+and native-state loads forbidden. All 2,236 original files / 128,380,847 bytes
+remain unchanged, the regenerated report is byte-identical, and all source/model
+bindings and target-blind numerical inputs are checked. This is a fresh E2E on
+`f359dda8`; the later launcher fix is separately exercised on `599556d4` above.
+Do not describe the old episode as a fresh experiment on a subsequent commit.
+
+The publication candidate adds only qualification, documentation and task
+records after `599556d4`; numerical code and scientific-role instructions are
+unchanged. The normal Git pre-push hook runs G0/G1 on that exact clean commit.
+The PR records its outcome, the remote SHA and the subsequent read-only E2E
+reopening on the published consumer. Numerical-session review remains a separate
+handoff; this update does not merge the PR or declare a new physical result.
 
 Local drivers, logs and failed attempts are retained under
 `WORK/fullchain-resource-semantics-wnKY3OrV`. Existing numerical and DSH runtimes
 are reused; no environment copies, credentials or machine-local configuration
 are part of this PR.
+
+The temporary entrypoint-fix checkout is removed after integration and after its
+workers finish. Its commit remains in Git; the existing runtimes are reused and
+the small drivers, logs, receipts and original scientific results remain outside
+the source checkout. No other session's worktree or local records are cleaned
+as part of this receiving.
 
 ## Numerical-session review
 
@@ -125,3 +176,19 @@ or evidence never becomes a phase verdict. Calibrate materially inaccurate
 components when actual work exposes them; precise peak prediction is not a
 separate release prerequisite. New numerical capabilities remain owned by the
 numerical session, with full-chain receiving public consumers and feedback.
+
+Review in this order:
+
+1. Trace the public research launcher, plan and submit boundary: prior estimates,
+   configured capacity, current availability and explicit restrictions have
+   different meanings. An omitted thread ceiling must remain valid.
+2. Check complete-calculation accounting using the actual representations and
+   stage lifetimes. Unknown history and unselected future work stay explicit;
+   released workspaces do not accumulate as resident storage.
+3. Check adaptive state-window coverage, saved-state identity and measurement
+   precision through the existing numerical owners. Removing a resource refusal
+   must not remove a physical or quality check.
+4. Check unchanged-request waiting, estimate correction and detached execution.
+   Do not restore per-analysis quotas or turn cost uncertainty into a physical
+   rejection. Frozen older drivers retain their recorded implementation;
+   completed evidence is not rewritten under the new semantics.

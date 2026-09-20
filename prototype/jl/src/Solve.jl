@@ -4849,17 +4849,20 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                  "(full-determinant saturation or primary decomposition would sharpen)")
 end
 
-"""Upgrade a witnessed main-slice R4 count to GLOBAL multiplicity-free gauge-orbit COVERAGE when
-every remaining gauge-pivot zero locus is replayably empty.
+"""Propose global multiplicity-free gauge-orbit coverage from a witnessed main-slice
+count and replayable emptiness of every remaining gauge-pivot zero locus.
 
 This is the fast path, not the general chart algorithm.  It proves that every nondegenerate
-pentagon solution is gauge-equivalent to a point in the enumerated main slice.  A surviving or
+pentagon solution meets the main slice, conditional on the returned points exhausting its
+replayed count. It does not verify those points or receive invented verifier accounting:
+the separate C8 consumer checks actual positive object receipts and exact point membership.
+A surviving or
 undecided pivot-zero locus returns an honest local-only record; it must later become a full-ideal
 child chart and is never inferred from a generator core.  Exact `Aut(N) ⋉ Gauge` quotient
 deduplication is a separate certificate and is required before overall catalogue completeness."""
-function certify_positive_coverage(
+function propose_positive_coverage(
         labels, unit, Nc, slice_cert::Dict{String,Any},
-        terminal_verifier::Dict{String,Any}, proofdir::String;
+        extracted::Int, proofdir::String;
         knife_db = (2, 3, 4, 6, 8), knife_s = (1, 2, 4, 8, 16),
         witness_smax::Int = 16, knife_only::Bool = true,
         strata_gauge::String = "m1_basis",
@@ -4875,23 +4878,15 @@ function certify_positive_coverage(
             "scope" => scope, "certified" => false,
             "route" => "main_slice_only", "reason" => reason)
     end
-    total = Int(get(terminal_verifier, "total", -1))
-    proved = Int(get(terminal_verifier, "proved", -1))
-    disproved = Int(get(terminal_verifier, "disproved", -1))
-    unresolved = Int(get(terminal_verifier, "unresolved", -1))
-    (total >= 0 && proved >= 0 && disproved >= 0 && unresolved >= 0 &&
-     total == proved + disproved + unresolved) ||
-        return local_only("invalid terminal-verifier accounting")
-    unresolved == 0 ||
-        return local_only("at least one extracted point lacks a terminal exact-verifier verdict")
+    extracted >= 0 || return local_only("invalid extracted-point count")
     get(slice_cert, "certified", false) ||
         return local_only("the main gauge slice is not count-certified")
-    Int(get(slice_cert, "extracted", -1)) == total ||
-        return local_only("the slice count is not bound to the verifier manifest")
+    Int(get(slice_cert, "extracted", -1)) == extracted ||
+        return local_only("the slice count differs from the materialized proposal count")
 
     keys = pentagon_keys(labels, unit, Nc)
     if isempty(keys)
-        get(slice_cert, "trust", "") == "theorem" && total == 1 ||
+        get(slice_cert, "trust", "") == "theorem" && extracted == 1 ||
             return local_only("the trivial-ring slice theorem did not match one extracted point")
         return Dict{String,Any}(
             "scope" => scope, "certified" => true, "route" => "trivial",

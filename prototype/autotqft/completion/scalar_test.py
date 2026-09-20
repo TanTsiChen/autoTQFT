@@ -38,11 +38,21 @@ def supplied_data_request_controls():
             "supplied-not-n-only", "complete-exact-n-presentation@v1", raw)
         with patch("subprocess.Popen", side_effect=AssertionError(
                 "invalid N-only request launched algebra")):
-            for options in ({}, {"full_domain": True}, {"empty_domain": True}):
+            for options in ({}, {"full_domain": True}, {"empty_domain": True},
+                            {"full_domain": True, "coverage_method": "main_slice"}):
                 _must_fail(lambda: ADAPTER.propose_scalar_fusion(
                     reference, raw, environment={}, **options),
                     ADAPTER.ProposalAdapterRejected)
-    print("scalar_completion: supplied F/F-R rejected in all three N-only query modes",
+    n_raw = CI.canonical_bytes(FIXTURE._vec_z2())
+    n_ref = REFERENCE.build("method-selection", "complete-exact-n-presentation@v1", n_raw)
+    with patch("subprocess.Popen", side_effect=AssertionError("bad method launched algebra")):
+        for method in (None, True, 1, [], {}, "", "auto", "main_slice"):
+            _must_fail(lambda: ADAPTER.propose_scalar_fusion(
+                n_ref, n_raw, coverage_method=method), ADAPTER.ProposalAdapterRejected)
+        for method in (None, True, 1, [], {}, "", "auto"):
+            _must_fail(lambda: ADAPTER.propose_scalar_fusion(
+                n_ref, n_raw, full_domain=True, coverage_method=method), ADAPTER.ProposalAdapterRejected)
+    print("scalar_completion: supplied F/F-R and invalid finite-domain method selections rejected",
           flush=True)
 
 
@@ -356,9 +366,9 @@ def main():
         assert telemetry["temporary_input_file_write_count"] == 3
         assert telemetry["temporary_output_file_read_count"] == 3
         assert telemetry["explicit_fsync_count"] == 0
-        _must_fail(
-            lambda: session.execute("fusion_atlas", n_raw),
-            ADAPTER.CausalProposalCampaignRejected)
+        for mode in ADAPTER.COVERAGE_MODES:
+            _must_fail(lambda: session.execute(mode, n_raw),
+                       ADAPTER.CausalProposalCampaignRejected)
 
         # An unexpected worker death is operational and poisons the session;
         # it is never converted into an empty proposal or scientific result.

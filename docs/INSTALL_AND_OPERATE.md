@@ -1063,6 +1063,17 @@ reader at `ad96207a`. Current attempts retain `request.json` and one original
 complete batch; no separate terminal graph is needed. Do not feed old protocol
 outputs to the new unfinished-run recovery path or rewrite them to fit it.
 
+For an explicit finite scalar F-domain request, the existing Python entrypoint
+`autotqft.search.scalar_attempt.supervise_scalar_fusion(..., full_domain=True)`
+defaults to the full-ideal atlas. Select `coverage_method="main_slice"` to
+request the witnessed main-slice plus all pivot-zero strata method. Both use
+the same archive-before-verification chain. Every returned point is retained;
+an unclosed cover returns no coverage certificate and proves neither emptiness
+nor exhaustion. A full-atlas fallback is a new explicit request, preserving
+the preceding batch, not an invisible retry or a current-code lock on old data.
+Actual object verification, C8 replay and any quotient remain separate calls.
+The new route's qualification status is recorded in the execution-owner report.
+
 ## DeepSeek Harness surface
 
 The proposal host is the external DeepSeek Harness (`dsh`), pinned by

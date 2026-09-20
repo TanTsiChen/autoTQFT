@@ -60,12 +60,17 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **497 executable files /226,562 lines**.
+The current census is **496 executable files /226,463 lines**.
+The main-slice F coverage method is being qualified through the actual
+proposal/archive/object/C8/quotient chain, replacing its test-only native
+fixture producer: one file /99 net lines removed. The existing full-atlas
+request remains separate; no new finite-domain result is yet claimed.
 The unused structural external-error dossier validator, schema and exclusive
 test are retired: two executable files /456 net lines. Source-native primary
 and independent mathematics, all original evidence, the three-database
 reference-input consumer and human-adjudication requirements remain.
 Focused boundary, reference-input and AnyonWiki adversarial controls pass;
+frozen `ac1cdcfc` G0/G1 passes in 305.56 s, RSS 2,896,789,504 bytes, zero swaps;
 there is no current external-error admission consumer.
 The scalar two-parent protocol cut at `ee7d0b56`, with explicit-zero N
 correction `d27cb69a`, removes two files /973 net executable lines. All eleven

@@ -25,6 +25,7 @@ class ScalarBatchRejected(ValueError):
 _MODES = {
     "scalar-pentagon-normal-return-batch@v1": "fusion",
     "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1": "fusion_atlas",
+    "scalar-pentagon-main-slice-normal-return-batch@v1": "fusion_main_slice",
     "scalar-hexagon-normal-return-batch@v1": "braiding",
     "scalar-hexagon-enumeration-normal-return-batch@v1": "braiding",
 }
@@ -78,10 +79,12 @@ def reconstruct(assignments):
                     proof["proposition_profile"] != "fusion-category-validity@v1"):
                 raise ScalarBatchRejected("R return changed its positive exact F receipt")
         output = unique(SCALAR.CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas"
+                        else SCALAR.CATEGORY_COVERAGE_OUTPUT_SCHEMA if mode == "fusion_main_slice"
                         else SCALAR.CATEGORY_OUTPUT_SCHEMA)
         witnesses = None
-        if mode == "fusion_atlas":
-            witnesses = {name: raw_by_id[FUSION.witness_artifact_id(name, digest)]
+        if mode in SCALAR.COVERAGE_MODES:
+            witnesses = {} if output["coverage_candidate_payload"] is None else {
+                         name: raw_by_id[FUSION.witness_artifact_id(name, digest)]
                          for name, _, digest in FUSION.witness_reference_rows(
                              output["coverage_candidate_payload"])}
         batch = SCALAR.complete_scalar_return({

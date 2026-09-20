@@ -42,6 +42,7 @@ DIRECT_REQUEST_FIELDS = {
     for route, query, target, profile, equivalence in (
         ("scalar-pentagon-normal-return-batch@v1", "find_one_presentation", "fusion", "nf", "no"),
         ("scalar-pentagon-full-ideal-atlas-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "fusion", "nf", "fusion"),
+        ("scalar-pentagon-main-slice-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "fusion", "nf", "fusion"),
         ("scalar-hexagon-normal-return-batch@v1", "complete_partial_presentation", "braided-fusion", "nfr", "no"),
         ("scalar-hexagon-enumeration-normal-return-batch@v1", "enumerate_declared_finite_solution_domain", "braided-fusion", "nfr", "joint-fr"),
         ("exact-scalar-hexagon-emptiness@v1", "propose_empty_domain_certificate", "braided-fusion", "nfr", "joint-fr"),

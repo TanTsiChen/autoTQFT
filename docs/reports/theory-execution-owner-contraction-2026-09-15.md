@@ -7621,9 +7621,12 @@ policy controls pass over their 3,848-record denominator in **0.31 s**, peak
 RSS **91,815,936 bytes**; this is not a fresh full external-source replay.
 The source-native AnyonWiki primary/independent/adversarial controls pass in
 **4.48 s**, RSS **87,490,560 bytes**. Both processes have zero swaps.
-Before evidence is at `WORK/theory-dossier-retirement.wmdBSw`; original
-fixtures are unmodified. The whole ordinary gate is checked at the resulting
-coherent source boundary, not by rerunning the closed complete-identity study.
+Evidence is at `WORK/theory-dossier-retirement.wmdBSw`; original fixtures are
+unmodified. Frozen `ac1cdcfc` repeats the focused reference and AnyonWiki
+consumers in **0.30 /2.11 s**, RSS **91,766,784 /87,097,344 bytes**. Ordinary
+G0/G1 passes in **305.56 s**, RSS **2,896,789,504 bytes**; all have zero swaps.
+The compute and observer are terminal/closed. No closed identity study or
+full external campaign is repeated. The source slot can now be reused.
 
 Net test-inclusive contraction is **two executable files /456 lines**,
 leaving **497 /226,562**: 180 live-core /73,409, 316 claim-scoped /153,036
@@ -7632,3 +7635,31 @@ not included in that reduction. Self-review: this removes a complete unused
 policy responsibility but is still a small cut relative to whole P1-R.
 It neither closes the external benchmark nor substitutes for an
 evidence-consuming, independently replayed and human-reviewed disposition.
+
+## Public main-slice coverage: work-unit boundary — 2026-09-20
+
+The selected question follows the already retained R3_002 pilot: can the
+existing main-slice count and complete pivot-zero emptiness proof reach the
+actual proposal/archive/object/C8/quotient consumer, without the large atlas
+proof or a test-only native producer? This is a finite method integration,
+not a new unrestricted census, braiding result or model experiment.
+
+The replacement uses the current scalar completion, attempt, archive and C8
+owners. It explicitly selects the main-slice method for a finite F-domain
+request; the old full-atlas method remains an explicit separate request.
+Returned coordinates are archived before object verification. A failed cover
+retains all returned coordinates without a certificate, not a fabricated
+empty or complete-family verdict. The native algebraic cover builder receives
+the actual proposal count instead of purported terminal-verifier counts.
+Actual positive receipts, point membership, every stratum and the global
+quotient remain the responsibility of their unchanged independent consumers.
+The test-only Fibonacci fixture driver and its parallel construction sequence
+are replaced by tests through those real public owners.
+
+Required qualification is the full Fibonacci chain, the selected original
+R3_002 six-point/three-orbit domain, positive-completeness and adverse controls,
+original full-atlas/ordinary proposal consumers, and ordinary G0/G1. Compare
+complete original coordinates and whole-path cost. The interrupted atlas
+remains nonterminal and cannot serve as a speedup denominator. This unit is
+not qualified until those actual consumers return; it does not close whole
+P1-R or change the supported P1-A release boundary.

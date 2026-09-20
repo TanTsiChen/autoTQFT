@@ -114,6 +114,7 @@ def validate_record(record):
         if route not in {
                 "scalar-pentagon-normal-return-batch@v1",
                 "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+                "scalar-pentagon-main-slice-normal-return-batch@v1",
                 "scalar-hexagon-normal-return-batch@v1",
                 "scalar-hexagon-enumeration-normal-return-batch@v1"}:
             raise ValueError("unsupported archived scalar route")
@@ -273,6 +274,8 @@ def _record_persistent_worker_exit(
 
 def _mode(request):
     route = request["body"]["solver_route_profile"]
+    if route == "scalar-pentagon-main-slice-normal-return-batch@v1":
+        return "fusion_main_slice"
     if route == "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1":
         return "fusion_atlas"
     return "fusion" if route == "scalar-pentagon-normal-return-batch@v1" else "braiding"
@@ -408,7 +411,7 @@ def summarize_verified_attempt(attempt, verifications, role):
         raise ScalarAttemptRejected("verified attempt or role is invalid")
     verifications = tuple(verifications)
     record = attempt.record
-    modes = {"fusion", "fusion_atlas"} if role == "fusion" else {"braiding"}
+    modes = {"fusion"} | ADAPTER.COVERAGE_MODES if role == "fusion" else {"braiding"}
     if _mode(record["body"]["request"]) not in modes:
         raise ScalarAttemptRejected("verified attempt role changed")
     if any(type(row) is not ArchivedScalarVerification
@@ -510,7 +513,7 @@ def reopen_recorded_verifications(summary, base_directory, role):
     state = _open_completed_attempt_state(
         base_directory, summary["attempt_id"], summary["batch_manifest_id"])
     proposal_ids = state["proposal_ids"]
-    modes = {"fusion", "fusion_atlas"} if role == "fusion" else {"braiding"}
+    modes = {"fusion"} | ADAPTER.COVERAGE_MODES if role == "fusion" else {"braiding"}
     if (_mode(state["request"]) not in modes or
             record_reference(state["record"]) != summary["attempt_record_reference"] or
             state["batch_state"]["root_reference"] != summary["proposal_bundle"] or
@@ -638,7 +641,7 @@ def reopen_braided_occurrences(occurrences):
         for key in ("fusion_verification", "braided_verification")])
     prepared = []
     for row, fusion, braided in zip(occurrences, checked[::2], checked[1::2]):
-        if (_mode(fusion["state"]["request"]) not in {"fusion", "fusion_atlas"} or
+        if (_mode(fusion["state"]["request"]) not in {"fusion"} | ADAPTER.COVERAGE_MODES or
                 _mode(braided["state"]["request"]) != "braiding"):
             raise ScalarAttemptRejected("identity intake requires an F/dependent-R pair")
         _positive_identity_receipt(fusion["receipt"], "F")
@@ -709,6 +712,7 @@ def _fusion_parent_binding(parent_verification):
     reopened, = reopen_archive_qualified_verifications([parent_verification])
     if parent_verification._route not in {
             "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-main-slice-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
         raise ScalarAttemptRejected("R producer parent is not an archived F verification")
     try:
@@ -796,6 +800,7 @@ def verify_many_archived_proposals(
     upstream_parent = None
     if route in {
             "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-main-slice-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
         if (
                 parent_verification is not None or
@@ -876,9 +881,9 @@ def _supervise_prepared(
                 prepared["mode"], prepared["driver_input_raw"],
                 dispatch_observer=launch_observer, progress_observer=progress_observer)
             witness_bytes = None
-        elif prepared["mode"] == "fusion_atlas":
+        elif prepared["mode"] in ADAPTER.COVERAGE_MODES:
             output, witness_bytes = ADAPTER.run_category_driver(
-                "fusion_atlas", prepared["driver_input_raw"], prepared["environment"],
+                prepared["mode"], prepared["driver_input_raw"], prepared["environment"],
                 launch_observer=launch_observer)
         else:
             output = ADAPTER.run_category_driver(
@@ -919,8 +924,9 @@ def _supervise_prepared(
 def supervise_scalar_fusion(
         n_reference, n_raw, *, base_directory, attempt_nonce,
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
-        source_mode="source_blind_discovery", proposal_session=None, full_domain=False):
-    """Archive one find-one F return or the explicitly requested complete atlas."""
+        source_mode="source_blind_discovery", proposal_session=None, full_domain=False,
+        coverage_method="full_atlas"):
+    """Archive one find-one F return or explicitly selected finite-domain method."""
     if type(full_domain) is not bool or (full_domain and proposal_session is not None):
         raise ScalarAttemptRejected(
             "full F-domain selection is Boolean and requires a one-shot producer")
@@ -932,7 +938,7 @@ def supervise_scalar_fusion(
             "ordinary scalar F requires the ordinary persistent session")
     prepared = ADAPTER.prepare_scalar_fusion(
         n_reference, n_raw, full_domain=full_domain,
-        environment=environment, source_mode=source_mode)
+        environment=environment, source_mode=source_mode, coverage_method=coverage_method)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, proposal_session=proposal_session)

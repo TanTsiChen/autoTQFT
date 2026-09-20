@@ -39,6 +39,9 @@ CATEGORY_OUTPUT_SCHEMA = (
     "scientific-scalar-category-proposal-output@v1-candidate")
 CATEGORY_ATLAS_OUTPUT_SCHEMA = (
     "scientific-scalar-fusion-atlas-proposal-output@v1-candidate")
+CATEGORY_COVERAGE_OUTPUT_SCHEMA = (
+    "scientific-scalar-fusion-coverage-proposal-output@v1-candidate")
+COVERAGE_MODES = {"fusion_atlas", "fusion_main_slice"}
 ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
@@ -50,6 +53,8 @@ _OUTPUT_AUTHORITY = (
     "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_no_writer")
 _ATLAS_OUTPUT_AUTHORITY = (
     "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer")
+_COVERAGE_OUTPUT_AUTHORITY = (
+    "untrusted_fusion_coverage_output_no_verdict_no_coverage_no_identity_no_writer")
 _OUTCOMES = {"COMPLETED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"}
 
 
@@ -91,10 +96,10 @@ def category_driver_command(environment, *arguments):
 
 
 def validate_category_output(output, mode, input_document):
-    """One exact scalar/atlas return contract for producers and archive replay."""
-    if mode not in {"fusion", "braiding", "fusion_atlas", "fusion_empty"}:
+    """One exact scalar return contract for producers and archive replay."""
+    if mode not in {"fusion", "braiding", "fusion_empty"} | COVERAGE_MODES:
         raise ProposalAdapterRejected("unknown scalar producer mode")
-    atlas = mode == "fusion_atlas"
+    family = mode in COVERAGE_MODES
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
         "raw_engine_candidates_seen", "complete_presentations",
@@ -103,16 +108,18 @@ def validate_category_output(output, mode, input_document):
         "category_identity_authority", "admission_authority",
         "writer_authority", "product_authority",
     }
-    if atlas:
+    if family:
         required.add("coverage_candidate_payload")
     if mode == "fusion_empty":
         required.add("empty_locus_proof")
     if (
             not isinstance(output, dict) or set(output) != required or
             output.get("schema") != (
-                CATEGORY_ATLAS_OUTPUT_SCHEMA if atlas else CATEGORY_OUTPUT_SCHEMA) or
+                CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else
+                CATEGORY_COVERAGE_OUTPUT_SCHEMA if family else CATEGORY_OUTPUT_SCHEMA) or
             output.get("authority") != (
-                _ATLAS_OUTPUT_AUTHORITY if atlas else _OUTPUT_AUTHORITY) or
+                _ATLAS_OUTPUT_AUTHORITY if mode == "fusion_atlas" else
+                _COVERAGE_OUTPUT_AUTHORITY if family else _OUTPUT_AUTHORITY) or
             output.get("mode") != mode or
             output.get("execution_outcome") not in _OUTCOMES or
             not isinstance(output.get("detail"), str) or
@@ -158,7 +165,7 @@ def validate_category_output(output, mode, input_document):
                 spec["multiplicity_free"] is not True):
             raise ProposalAdapterRejected(
                 "category-coordinate proposal changed its exact N parent")
-        if mode in {"fusion", "fusion_atlas", "fusion_empty"}:
+        if mode != "braiding":
             if spec["R"]:
                 raise ProposalAdapterRejected(
                     "fusion proposal unexpectedly selected R coordinates")
@@ -176,38 +183,41 @@ def validate_category_output(output, mode, input_document):
     return output
 
 
-def validate_atlas_output(output, input_document, witness_bytes):
-    validate_category_output(output, "fusion_atlas", input_document)
+def validate_family_output(mode, output, input_document, witness_bytes):
+    validate_category_output(output, mode, input_document)
     if output["execution_outcome"] != "COMPLETED":
         if output["coverage_candidate_payload"] is not None or witness_bytes:
             raise ProposalAdapterRejected(
-                "noncompleted full-atlas return retained set evidence")
+                "noncompleted finite-domain return retained set evidence")
         return output
     coverage = output["coverage_candidate_payload"]
+    if mode == "fusion_main_slice" and coverage is None and not witness_bytes:
+        # A normal return still retains every proposal when coverage is open.
+        return output
     if not isinstance(coverage, dict):
         raise ProposalAdapterRejected(
-            "completed full-atlas return omitted its coverage candidate payload")
+            "completed finite-domain return omitted its required coverage payload")
     try:
         expected_rows = F_COVERAGE.witness_reference_rows(coverage)
     except (KeyError, TypeError, ValueError) as exc:
         raise ProposalAdapterRejected(
-            "full-atlas coverage payload has invalid witness references") from exc
+            "finite-domain coverage payload has invalid witness references") from exc
     expected_names = {row[0] for row in expected_rows}
     if set(witness_bytes) != expected_names:
         raise ProposalAdapterRejected(
-            "full-atlas witness bytes differ from its complete manifest")
+            "finite-domain witness bytes differ from its complete manifest")
     for logical_name, _kind, digest in expected_rows:
         raw = witness_bytes[logical_name]
-        F_COVERAGE.validate_exact_json_bytes(raw, "full-atlas witness")
+        F_COVERAGE.validate_exact_json_bytes(raw, "finite-domain witness")
         if _sha256(raw) != digest:
             raise ProposalAdapterRejected(
-                "full-atlas witness bytes differ from their exact digest")
+                "finite-domain witness bytes differ from their exact digest")
     return output
 
 
 def run_category_driver(mode, input_raw, environment, *, launch_observer=None):
-    """Execute one scalar return, including all atlas witnesses when declared."""
-    with_witnesses = mode in {"fusion_atlas", "fusion_empty"}
+    """Execute one scalar return, including all completed coverage witnesses."""
+    with_witnesses = mode in COVERAGE_MODES | {"fusion_empty"}
     with tempfile.TemporaryDirectory(prefix="autotqft-category-proposals-") as temporary:
         input_path = os.path.join(temporary, "input.spec.json")
         witness_directory = os.path.join(
@@ -245,6 +255,10 @@ def run_category_driver(mode, input_raw, environment, *, launch_observer=None):
                 "category-coordinate proposal output is not exact JSON") from exc
         if not with_witnesses:
             return output
+        if mode == "fusion_main_slice" and output.get("coverage_candidate_payload") is None:
+            # Unclosed proof attempts are scratch, not completed certificates.
+            # The returned coordinate batch and its reason are still archived.
+            return output, {}
         witnesses = {}
         if os.path.isdir(witness_directory):
             for root, directories, files in os.walk(witness_directory):
@@ -254,7 +268,7 @@ def run_category_driver(mode, input_raw, environment, *, launch_observer=None):
                     relative = os.path.relpath(path, temporary).replace(os.sep, "/")
                     if relative in witnesses:
                         raise ProposalAdapterRejected(
-                            "full-atlas producer repeated a witness path")
+                            "finite-domain producer repeated a witness path")
                     with open(path, "rb") as handle:
                         witnesses[relative] = handle.read()
         return output, witnesses
@@ -273,18 +287,26 @@ def _prepared_scalar(request, mode, input_document, retained, environment):
 
 def prepare_scalar_fusion(
         n_reference, n_raw, *, full_domain=False, empty_domain=False, environment=None,
-        source_mode="source_blind_discovery"):
-    """Freeze an N-only F search or a declared full-ideal F domain, before launch."""
+        source_mode="source_blind_discovery", coverage_method="full_atlas"):
+    """Freeze F search, an explicit finite-domain method, or a global-empty query.
+
+    Main-slice failure grants no coverage and never drops its returned points.
+    Full-atlas fallback is a separately recorded request, not a hidden retry.
+    """
     if (type(full_domain) is not bool or type(empty_domain) is not bool or
             (full_domain and empty_domain)):
         raise ProposalAdapterRejected(
             "full_domain must declare one exact Boolean quantifier choice")
+    if (type(coverage_method) is not str or coverage_method not in {"full_atlas", "main_slice"} or
+            (coverage_method != "full_atlas" and not full_domain)):
+        raise ProposalAdapterRejected("coverage method requires an explicit finite F domain")
     input_document = exact_scalar_input(n_raw, "category N-only input")
     COMPLETION.validate_artifact_bytes(n_reference, n_raw, "category N-only input")
     if (input_document["indexing"] != "scalar@v1" or
             input_document["F"] or input_document["R"]):
         raise ProposalAdapterRejected("fusion proposal requires exact scalar N-only spec@v3")
     route = ("scalar-pentagon-global-empty-locus@v1" if empty_domain else
+             "scalar-pentagon-main-slice-normal-return-batch@v1" if full_domain and coverage_method == "main_slice" else
              "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1" if full_domain
              else "scalar-pentagon-normal-return-batch@v1")
     request = COMPLETION.build_request(
@@ -294,6 +316,7 @@ def prepare_scalar_fusion(
         solver_route_profile=route,
         source_mode=source_mode)
     return _prepared_scalar(request, "fusion_empty" if empty_domain else
+                            "fusion_main_slice" if full_domain and coverage_method == "main_slice" else
                             "fusion_atlas" if full_domain else "fusion",
                             input_document, [(n_reference, n_raw)], environment)
 
@@ -330,7 +353,7 @@ def prepare_scalar_braiding(
 def complete_scalar_return(prepared, output, witness_bytes=None):
     """Materialize one entire scalar return, preserving its declared quantifier.
 
-    Ordinary F/R, full-atlas and global F-empty outputs share assembly, not
+    Ordinary F/R, finite-domain and global F-empty outputs share assembly, not
     mathematical authority. No solver, verifier or archive is invoked here.
     """
     required = {
@@ -343,14 +366,14 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
     mode, request = prepared["mode"], prepared["request"]
     body = request["body"]
     certificates, retained_certificates, auxiliary = [], [], []
-    if (witness_bytes is not None or mode in {"fusion_atlas", "fusion_empty"}) and (
+    if (witness_bytes is not None or mode in COVERAGE_MODES | {"fusion_empty"}) and (
             not isinstance(witness_bytes, dict) or any(
                 not isinstance(name, str) or not isinstance(raw, bytes)
                 for name, raw in witness_bytes.items())):
         raise ProposalAdapterRejected("scalar witness closure is not an exact byte map")
-    if mode == "fusion_atlas":
-        certificates, retained_certificates, witnesses = atlas_evidence(
-            prepared["request"], output, prepared["input_document"], witness_bytes)
+    if mode in COVERAGE_MODES:
+        certificates, retained_certificates, witnesses = family_evidence(
+            mode, prepared["request"], output, prepared["input_document"], witness_bytes)
         auxiliary = [(row["artifact"], witness_bytes[row["logical_name"]]) for row in witnesses]
     else:
         validate_category_output(output, mode, prepared["input_document"])
@@ -400,7 +423,8 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
     output_reference = REFERENCE.build(
         ("category-atlas-producer-output-sha256-" if mode == "fusion_atlas" else
          "category-producer-output-sha256-") + _sha256(output_raw),
-        CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else CATEGORY_OUTPUT_SCHEMA,
+        CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else
+        CATEGORY_COVERAGE_OUTPUT_SCHEMA if mode == "fusion_main_slice" else CATEGORY_OUTPUT_SCHEMA,
         output_raw)
     return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
@@ -416,15 +440,15 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
         retained_auxiliary_bytes=auxiliary)
 
 
-def atlas_evidence(request, output, input_document, witness_bytes):
-    """Project the whole returned atlas and witnesses, without a coverage verdict.
+def family_evidence(mode, request, output, input_document, witness_bytes):
+    """Project the whole returned finite domain without a coverage verdict.
 
     Fresh materialization and archived-return reading share this operation.
     It neither runs algebra nor validates the truth of a candidate certificate.
     """
-    validate_atlas_output(output, input_document, witness_bytes)
+    validate_family_output(mode, output, input_document, witness_bytes)
     certificates, retained_certificates, witnesses = [], [], []
-    if output["execution_outcome"] == "COMPLETED":
+    if output["execution_outcome"] == "COMPLETED" and output["coverage_candidate_payload"] is not None:
         proposal_references = [
             COMPLETION.presentation_reference(
                 CI.canonical_bytes(row["spec"]),
@@ -456,17 +480,17 @@ def atlas_evidence(request, output, input_document, witness_bytes):
 
 def propose_scalar_fusion(
         n_reference, n_raw, *, full_domain=False, empty_domain=False,
-        environment=None, source_mode="source_blind_discovery"):
-    """Complete the selected find-one, full-atlas or global-empty F request.
+        environment=None, source_mode="source_blind_discovery", coverage_method="full_atlas"):
+    """Complete the selected find-one, finite-domain or global-empty F request.
 
     Retain every returned presentation and witness. An empty return alone is
-    not a nonexistence proof; an atlas is not yet independent C8 coverage.
+    not a nonexistence proof; a candidate is not yet independent C8 coverage.
     """
     prepared = prepare_scalar_fusion(
         n_reference, n_raw, full_domain=full_domain, empty_domain=empty_domain,
-        environment=environment, source_mode=source_mode)
+        environment=environment, source_mode=source_mode, coverage_method=coverage_method)
     returned = run_category_driver(prepared["mode"], n_raw, prepared["environment"])
-    output, witnesses = (returned if prepared["mode"] in {"fusion_atlas", "fusion_empty"}
+    output, witnesses = (returned if prepared["mode"] in COVERAGE_MODES | {"fusion_empty"}
                          else (returned, None))
     return complete_scalar_return(prepared, output, witnesses)
 

@@ -2,11 +2,10 @@
 
 """Proposal-only scalar category-coordinate solver for F or R children.
 
-The ``fusion_atlas`` mode is a distinct finite-domain producer.  It returns
-every materialized F table together with the untrusted full-ideal coverage
-candidate payload and writes every hash-bound leaf witness below an explicit
-output directory.  Neither the payload nor the witness files carry C8
-authority; the independent coverage executor must replay them later.
+Finite-domain modes select main-slice/empty-strata or full-ideal atlas evidence.
+Every materialized F table is returned, independently of certificate success.
+Neither a payload nor witness files carry C8 authority; actual positive object
+receipts and independent coverage replay are still required.
 """
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
@@ -17,6 +16,8 @@ using SHA
 const OUTPUT_SCHEMA = "scientific-scalar-category-proposal-output@v1-candidate"
 const ATLAS_OUTPUT_SCHEMA =
     "scientific-scalar-fusion-atlas-proposal-output@v1-candidate"
+const COVERAGE_OUTPUT_SCHEMA =
+    "scientific-scalar-fusion-coverage-proposal-output@v1-candidate"
 
 function _spec_document(source, Ftab, Rtab)
     Dict{String,Any}(
@@ -39,7 +40,8 @@ function _spec_document(source, Ftab, Rtab)
         "multiplicity_free" => true)
 end
 
-function _result(mode, outcome, detail, proposals, raw_count; empty_proof = nothing)
+function _result(mode, outcome, detail, proposals, raw_count;
+                 empty_proof = nothing, coverage = nothing)
     result = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
         "authority" =>
@@ -58,28 +60,14 @@ function _result(mode, outcome, detail, proposals, raw_count; empty_proof = noth
         "writer_authority" => false,
         "product_authority" => false)
     mode == "fusion_empty" && (result["empty_locus_proof"] = empty_proof)
+    if mode in ("fusion_atlas", "fusion_main_slice")
+        result["schema"] = mode == "fusion_atlas" ? ATLAS_OUTPUT_SCHEMA : COVERAGE_OUTPUT_SCHEMA
+        result["authority"] = mode == "fusion_atlas" ?
+            "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer" :
+            "untrusted_fusion_coverage_output_no_verdict_no_coverage_no_identity_no_writer"
+        result["coverage_candidate_payload"] = coverage
+    end
     result
-end
-
-function _atlas_result(outcome, detail, proposals, raw_count, coverage)
-    Dict{String,Any}(
-        "schema" => ATLAS_OUTPUT_SCHEMA,
-        "authority" =>
-            "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer",
-        "mode" => "fusion_atlas",
-        "execution_outcome" => outcome,
-        "detail" => detail,
-        "raw_engine_candidates_seen" => raw_count,
-        "complete_presentations" => proposals,
-        "coverage_candidate_payload" => coverage,
-        "scientific_verdict" => "NONE",
-        "solution_family_exhaustion_authority" => false,
-        "empty_locus_authority" => false,
-        "exact_equivalence_authority" => false,
-        "category_identity_authority" => false,
-        "admission_authority" => false,
-        "writer_authority" => false,
-        "product_authority" => false)
 end
 
 function _producer_materialization_origins(chart_origins)
@@ -160,19 +148,19 @@ function propose(mode, input_path, output_directory = nothing)
                         "untrusted producer candidate for a replayed full-ideal chart-tree cover",
                     "atlas" => certificate)
             end
-            return _atlas_result(
-                "COMPLETED",
+            return _result(
+                mode, "COMPLETED",
                 "the full-ideal atlas normal-return batch and all algebraic witness references were materialized without object verification or C8 authority",
-                proposals, length(atlas.solutions), coverage)
+                proposals, length(atlas.solutions); coverage = coverage)
         end
         atlas isa Solve.FullIdealAtlasUnresolved ||
             error("unknown full-ideal atlas outcome")
-        return _atlas_result(
-            "UNSUPPORTED",
+        return _result(
+            mode, "UNSUPPORTED",
             "the full-ideal atlas did not materialize a closed finite-domain batch: " *
                 atlas.reason,
-            Any[], 0, nothing)
-    elseif mode in ("fusion", "fusion_empty")
+            Any[], 0)
+    elseif mode in ("fusion", "fusion_empty", "fusion_main_slice")
         isempty(Ftab) && isempty(Rtab) ||
             throw(Solve.Verify.SpecificationInputError(
                 "fusion proposal route requires exact N-only input"))
@@ -216,6 +204,29 @@ function propose(mode, input_path, output_directory = nothing)
                         source, table,
                         Dict{NTuple{3,String},typeof(Solve.QQBAR(1))}()))
                 for (index, table) in enumerate(outcome.solutions)]
+            if mode == "fusion_main_slice"
+                output_directory isa AbstractString && !isempty(output_directory) ||
+                    error("main-slice proposal requires a witness directory")
+                mkpath(output_directory)
+                progress = (args...; details...) -> begin
+                    println(stderr, "fusion_main_slice: ", args, " ", (; details...))
+                    flush(stderr)
+                end
+                slice = Solve.pentagon_completeness(
+                    labels, unit, fusion_Nc, length(outcome.solutions);
+                    witness = joinpath(output_directory, "slice_vdim.json"),
+                    proof_context = outcome.proof_context, progress = progress)
+                coverage = Solve.propose_positive_coverage(
+                    labels, unit, fusion_Nc, slice, length(outcome.solutions),
+                    String(output_directory);
+                    proof_context = outcome.proof_context, progress = progress)
+                closed = get(coverage, "certified", false)
+                return _result(mode, "COMPLETED",
+                    closed ? "all main-slice proposals and an untrusted complete coverage candidate were materialized; object verification and C8 remain required" :
+                             "all main-slice proposals were retained without a coverage candidate: " * coverage["reason"] * "; a separate full-atlas request remains available",
+                    proposals, length(outcome.solutions);
+                    coverage = closed ? coverage : nothing)
+            end
             return _result(
                 mode, "COMPLETED",
                 "the normal-return scalar Pentagon batch was fully materialized without object verification",
@@ -271,15 +282,9 @@ function proposal_request(mode, input_path, output_directory = nothing)
     catch error
         if error isa Solve.Verify.SpecificationInputError ||
            error isa Solve.Verify.Exact.ExactInputError
-            mode == "fusion_atlas" ?
-                _atlas_result(
-                    "UNSUPPORTED",
-                    "the proposal input failed its exact scalar presentation contract",
-                    Any[], 0, nothing) :
-                _result(
-                    mode, "UNSUPPORTED",
-                    "the proposal input failed its exact scalar presentation contract",
-                    Any[], 0)
+            _result(mode, "UNSUPPORTED",
+                "the proposal input failed its exact scalar presentation contract",
+                Any[], 0)
         else
             rethrow()
         end
@@ -410,8 +415,8 @@ function main()
         "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
     mode, input_path = ARGS[1:2]
     output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
-    (mode in ("fusion_atlas", "fusion_empty")) == (output_directory !== nothing) ||
-        error("only fusion_atlas and fusion_empty accept an output directory")
+    (mode in ("fusion_atlas", "fusion_main_slice", "fusion_empty")) == (output_directory !== nothing) ||
+        error("only finite-domain and fusion-empty modes accept an output directory")
     Solve.C4_EXACT_GB_PROGRESS_IO[] = stderr
     Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
     # Reserve stdout for exactly one canonical science-result document.  Every
@@ -428,15 +433,9 @@ function main()
                     showerror(stderr, error, catch_backtrace())
                     println(stderr)
                 end
-                mode == "fusion_atlas" ?
-                    _atlas_result(
-                        "IMPLEMENTATION_FAILURE",
-                        "the scalar fusion-atlas proposal process did not close normally",
-                        Any[], 0, nothing) :
-                    _result(
-                        mode, "IMPLEMENTATION_FAILURE",
-                        "the scalar category proposal process did not close normally",
-                        Any[], 0)
+                _result(mode, "IMPLEMENTATION_FAILURE",
+                    "the scalar category proposal process did not close normally",
+                    Any[], 0)
             end
         end
     end

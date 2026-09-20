@@ -195,6 +195,37 @@ def legacy_exact(value):
 
 
 def group_controls():
+    # Independent full linear systems qualify the monomial-orbit reduction.
+    # vec(G*T-T*H)=(I tensor G-H^T tensor I)vec(T); no orbit/phase solver
+    # or supplied fusion multiplicity is used by this small exact oracle.
+    for kind,n in (("dihedral",3),("dihedral",4),("dicyclic",3),("a4",None),("affine",5)):
+        if kind == "a4":
+            labels,dims,images,field = REP._a4_generator_modules(n)
+            weights,rotation = None,None
+        else:
+            labels,dims,images,field,weights,rotation = REP._charge_modules(kind,n)
+        for column_major in (False,True):
+            maps,fusion = REP._generator_intertwiners(labels,dims,images,field,lambda *_:None,
+                weights,rotation,column_major=column_major)
+            for a,b,c in product(labels,repeat=3):
+                m,dc = dims[a]*dims[b],dims[c]
+                coordinates = (product(range(dc),range(m)) if column_major else
+                    ((j,i) for i,j in product(range(m),range(dc))))
+                charge = None if weights is None else [(x+y)%rotation for x in weights[a] for y in weights[b]]
+                allowed = [i+j*m for j,i in coordinates if charge is None or charge[i]==weights[c][j]]
+                expected = []
+                if allowed:
+                    equations = []
+                    for ga,gb,gc in zip(images[a],images[b],images[c]):
+                        tensor = S.kronecker_product(ga.to_Matrix(),gb.to_Matrix())
+                        equation = S.kronecker_product(S.eye(dc),tensor)-S.kronecker_product(gc.to_Matrix().T,S.eye(m))
+                        equations.append(REP.DM.from_Matrix(equation).convert_to(field))
+                    whole = REP.DM.vstack(*equations)
+                    reduced = whole.extract(list(range(whole.shape[0])),allowed)
+                    for vector in reduced.nullspace(divide_last=True).to_list():
+                        expected.append(REP.DM.from_dok({(v%m,v//m):x for v,x in zip(allowed,vector) if x},(m,dc),field))
+                assert fusion[a,b,c] == len(expected)
+                assert maps.get((a,b,c),[]) == expected
     # Independent dense tensor products/row flattening qualify structural-zero
     # omission over both rational and algebraic fields, with rectangular and
     # all-zero factors. Matrix layout is not a change of vector or fusion basis.

@@ -921,46 +921,47 @@ def symmetric_four(*, construction="representation", stage_observer=None, with_c
     return spec, data
 
 
-def _generator_modules(kind, parameter):
-    if kind == "a4":
-        if parameter is not None:
-            raise ValueError("A4 has no integer family parameter")
-        root = (-1+S.sqrt(3)*S.I)/2
-        field = S.QQ.algebraic_field(root)
-        labels = ["1","1p","1pp","3"]
-        raw = {a:[[[root**j]],[[1]]] for j,a in enumerate(labels[:3])}
-        raw["3"] = [[[0,0,1],[1,0,0],[0,1,0]],[[1,0,0],[0,-1,0],[0,0,-1]]]
-        order = 12
-    elif kind == "affine":
-        p = parameter
-        if type(p) is not int or p < 3 or any(p%d == 0 for d in range(2,isqrt(p)+1)):
-            raise ValueError("affine parameter must be an odd prime")
-        primitive = next(g for g in range(2,p) if len({pow(g,j,p) for j in range(p-1)}) == p-1)
-        root = S.exp(2*S.pi*S.I/(p-1))
-        field = S.QQ.algebraic_field(root)
-        labels = [f"x{j}" for j in range(p-1)]+["rho"]
-        raw = {a:[[[1]],[[root**j]]] for j,a in enumerate(labels[:-1])}
-        def action(multiplier, shift):
-            return [[int((multiplier*j+shift)%p == i)-int(shift%p == i)
-                     for j in range(1,p)] for i in range(1,p)]
-        raw["rho"] = [action(1,1),action(primitive,0)]
-        order = p*(p-1)
-    else:
-        raise ValueError("unsupported generator representation family")
+def _a4_generator_modules(parameter):
+    if parameter is not None:
+        raise ValueError("A4 has no integer family parameter")
+    root = (-1+S.sqrt(3)*S.I)/2
+    field = S.QQ.algebraic_field(root)
+    labels = ["1","1p","1pp","3"]
+    raw = {a:[[[root**j]],[[1]]] for j,a in enumerate(labels[:3])}
+    raw["3"] = [[[0,0,1],[1,0,0],[0,1,0]],[[1,0,0],[0,-1,0],[0,0,-1]]]
     images = {a:[_dm([[field.from_sympy(S.sympify(x)) for x in row] for row in rows],field)
                  for rows in raw[a]] for a in labels}
     dimensions = {a:images[a][0].shape[0] for a in labels}
-    assert sum(d*d for d in dimensions.values()) == order
+    assert sum(d*d for d in dimensions.values()) == 12
     for a,(g,h) in images.items():
         identity = _eye(dimensions[a],field)
-        if kind == "a4":
-            assert g.pow(3) == h.pow(2) == (g*h).pow(3) == identity
-        else:
-            assert g.pow(p) == h.pow(p-1) == identity and h*g*h.pow(p-2) == g.pow(primitive)
+        assert g.pow(3) == h.pow(2) == (g*h).pow(3) == identity
     return labels,dimensions,images,field
 
 
 def _charge_modules(kind,n):
+    if kind == "affine":
+        if type(n) is not int or n < 3 or any(n%d == 0 for d in range(2,isqrt(n)+1)):
+            raise ValueError("affine parameter must be an odd prime")
+        primitive = next(g for g in range(2,n) if len({pow(g,j,n) for j in range(n-1)}) == n-1)
+        root = S.exp(2*S.pi*S.I/(n-1))
+        field = S.QQ.algebraic_field(root)
+        omega = field.from_sympy(root)
+        labels = [f"x{j}" for j in range(n-1)]+["rho"]
+        weights = {a:([0] if a != "rho" else list(range(1,n))) for a in labels}
+        dimensions = {a:len(weights[a]) for a in labels}
+        images = {a:[DM.from_dok({(0,0):omega**j},(1,1),field)] for j,a in enumerate(labels[:-1])}
+        images["rho"] = [DM.from_dok({((x*pow(primitive,-1,n))%n-1,x-1):field.one
+                                      for x in range(1,n)},(n-1,n-1),field)]
+        # The omitted translation generator is diagonal in additive charge.
+        # H sends x to x/g, so H T H^-1 = T^g. No zeta_n field extension
+        # is needed: translation intertwining is exact charge equality below.
+        assert sum(d*d for d in dimensions.values()) == n*(n-1)
+        for a in labels:
+            h = images[a][0]
+            assert h.pow(n-1) == _eye(dimensions[a],field)
+            assert all((primitive*weights[a][i]-weights[a][j])%n == 0 for i,j in h.to_dok())
+        return labels,dimensions,images,field,weights,n
     if type(n) is not int or n < (3 if kind == 'dihedral' else 2):
         raise ValueError('invalid cyclic-normal-subgroup parameter')
     if kind=='dihedral':
@@ -1006,14 +1007,25 @@ def _charge_modules(kind,n):
 
 def _generator_intertwiners(labels, dimensions, images, field, observe,
                             weights=None, rotation=None, *, column_major=True):
-    # The two retained gauges order Hom variables differently. Keep that
-    # basis choice explicit while sharing all exact equations and checks.
+    # A monomial generator gives x_v = phase*x_u on each Hom coordinate.
+    # Connected components have one free value, or are zero when a cycle
+    # disagrees. This solves ALL generator equations without dense RREF.
+    # Normalizing the last coordinate of each component to one preserves the
+    # old RREF free-column convention in both retained variable orders.
+    def monomial(matrix):
+        entries = {j:(i,v) for (i,j),v in matrix.to_dok().items()}
+        if (matrix.shape[0] != matrix.shape[1] or len(entries) != matrix.shape[0] or
+                len(matrix.to_dok()) != len(entries) or len({i for i,_ in entries.values()}) != len(entries)):
+            raise ValueError("selected representation generators must be invertible monomial matrices")
+        return entries
+    actions = {a:[monomial(g) for g in images[a]] for a in labels}
     maps,fusion={},{}
     observe('INTERTWINERS',0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db=dimensions[a],dimensions[b]
         m=da*db
         tensor=[_kron(g,h) for g,h in zip(images[a],images[b])]
+        tensor_actions = [monomial(g) for g in tensor]
         tensor_weights=None if weights is None else [(x+y)%rotation for x in weights[a] for y in weights[b]]
         for c in labels:
             dc=dimensions[c]
@@ -1029,19 +1041,40 @@ def _generator_intertwiners(labels, dimensions, images, field, observe,
                 if not allowed:
                     fusion[a,b,c]=0
                     continue
-                rows=[]
-                for gab,gc in zip(tensor,images[c]):
-                    left,right=gab.to_list(),gc.to_list()
-                    for i,j in product(range(m),range(dc)):
-                        row=[field.zero]*(m*dc)
-                        for k in range(m):row[k+j*m]+=left[i][k]
-                        for l in range(dc):row[i+l*m]-=right[l][j]
-                        rows.append([row[column] for column in allowed])
-                nullspace=_dm(rows,field).nullspace(divide_last=True).to_list()
-                basis=[]
-                for vector in nullspace:
-                    entries=dict(zip(allowed,vector))
-                    basis.append(_dm([[entries.get(i+j*m,field.zero) for j in range(dc)] for i in range(m)],field))
+                graph,forced_zero = {v:[] for v in allowed},set()
+                for left,right in zip(tensor_actions,actions[c]):
+                    for u in allowed:
+                        j,i = divmod(u,m)
+                        row,x = left[i]
+                        col,y = right[j]
+                        v,phase = row+col*m,x/y
+                        if v not in graph:
+                            forced_zero.add(u)
+                        else:
+                            graph[u].append((v,phase))
+                            graph[v].append((u,field.one/phase))
+                order = {v:i for i,v in enumerate(allowed)}
+                visited,components = set(),[]
+                for seed in allowed:
+                    if seed in visited:
+                        continue
+                    values,pending,consistent = {seed:field.one},[seed],True
+                    while pending:
+                        u = pending.pop()
+                        consistent = consistent and u not in forced_zero
+                        for v,phase in graph[u]:
+                            expected = values[u]*phase
+                            if v not in values:
+                                values[v] = expected
+                                pending.append(v)
+                            elif values[v] != expected:
+                                consistent = False
+                    visited.update(values)
+                    if consistent:
+                        anchor = max(values,key=order.__getitem__)
+                        components.append((order[anchor],{v:x/values[anchor] for v,x in values.items()}))
+                basis = [DM.from_dok({(v%m,v//m):x for v,x in entries.items()},(m,dc),field)
+                         for _,entries in sorted(components)]
                 assert weights is None or all(t.to_list()[i][j]==field.zero
                     for t in basis for i,j in product(range(m),range(dc))
                     if tensor_weights[i]!=weights[c][j])
@@ -1070,9 +1103,9 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
         raise ValueError("representation name must be a nonempty string")
     observe = _observation(stage_observer)
     weights=None
-    if kind in ('dihedral','dicyclic'):
+    if kind in ('dihedral','dicyclic','affine'):
         labels,dimensions,images,field,weights,rotation=_charge_modules(kind,parameter)
-    else:labels,dimensions,images,field=_generator_modules(kind,parameter)
+    else:labels,dimensions,images,field=_a4_generator_modules(parameter)
     if name is None:
         name = ("Rep(A4)" if kind == "a4" else
                 f"Rep(Aff1(F{parameter}))" if kind == "affine" else
@@ -1101,7 +1134,8 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
         for i,j in product(range(da),range(db)):rows[j*da+i][i*db+j]=field.one
         return _dm(rows,field)
     spec=_complete(labels,dimensions,maps,fusion,field,braid,name+'-fusion-ring',
-        name+('-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,projections=matrix)
+        name+('-charge-orbit-CG-gauge' if kind == 'affine' else
+              '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,projections=matrix)
     spec['N'].sort()
     return spec
 

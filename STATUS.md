@@ -75,7 +75,7 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /222,823 lines**.
+The current census is **487 executable files /222,889 lines**.
 The complete presented-data intake replaces its scalar-only predecessor,
 shares coordinate validation and removes duplicate expected-key construction
 from successful worker intake. Complete primary N/F and N/F/R proofs reach
@@ -147,6 +147,27 @@ This unit consolidates
 execution ownership but adds **one executable file /273 lines** including its
 new capability and tests; it does not satisfy whole P1-R contraction. Formal
 receiving and the high-multiplicity mathematical-method study remain separate.
+
+The shared finite-group Hom constructor now solves exact monomial-coordinate
+orbit relations instead of assembling a dense linear system. Affine groups
+use additive charges over the same output field; all complete F/R data still
+cross the ordinary exact verifier. For the known rank-11, multiplicity-nine
+`Rep(Aff1(F11))`, one cold construction/proof/public-read path falls from
+**160.42 s to 20.04 s**; this is a selected complete-path measurement, not a
+general complexity bound or model result. The independent explicit splitting
+baseline takes 17.77 s. Complete supplied-gauge checks relate that baseline to
+the shared implementation at p=5,7,11; old-basis transport is separately checked
+at p=5,7. Seventeen complete non-affine outputs retain their original bytes,
+and an independent dense linear-system oracle checks every selected Hom basis.
+The [mathematical qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-charge-and-monomial-hom-reduction--2026-09-20)
+records full denominators, failures and costs. Focused native consumers and
+combined G0/G1 pass, the latter in **564.83 s**, peak RSS **2.72 GB**, zero swaps.
+Original higher-multiplicity consumers preserve 59 files and all 92 lattice
+pages without computation; compute and its observer are closed. This unit adds
+66 lines with no new file: it replaces a mathematical responsibility but is not a
+physical P1-R cut. No new-category, model-advantage or formal receiving claim
+follows; the substantive LLM method comparison and whole-owner contraction
+remain required.
 
 `b5835b88` replaces dense matrix-hexagon channel maps with direct supported
 contractions and one formula for both braiding orientations. Complete N/F

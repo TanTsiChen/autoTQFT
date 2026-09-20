@@ -1443,6 +1443,17 @@ Absent historical construction data remains absent.
 General mathematical constructors may admit more than the public verified
 window; construction alone does not widen verifier, identity or physical profiles.
 
+`completion.representations` owns the common exact monomial Hom solver for
+dihedral, dicyclic, A4 and affine representation constructors. It uses checked
+generator permutations and phases, with exact charge support where available,
+then complete tensor decomposition and the existing F/R construction. The
+dense generic Hom equation assembler is retired, not kept behind a fallback.
+The independent dense linear-system qualification remains in the existing
+multiplicity control. Affine inputs use additive-charge coordinates over
+Q(zeta_(p-1)); they intentionally have a new fusion gauge. Other retained
+generator gauges and complete outputs are unchanged. No new public family
+window, historical-data rewrite or second affine constructor is introduced.
+
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;
 repeat parameters remain representable. Structural N and exact double-braiding

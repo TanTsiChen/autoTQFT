@@ -8800,3 +8800,114 @@ execution wrappers or repeat exposed low-rank model controls. Shared-gate rule
 evolution still needs its separate explicit decision. No subagent, model run,
 new category database entry, other-owner mutation or remote action is part of
 this unit.
+
+## Exact charge and monomial Hom reduction — 2026-09-20
+
+Over `85786697`, the selected question is complete construction cost for known
+`Rep(Aff1(Fp))`, not new-category discovery, an LLM experiment or a census.
+`WORK/theory-affine-charge.K3MIuR/PLAN.md` declares the baseline, exact basis
+transport and full construction/proof/public-read denominator. The study reuses
+the sole source/environment in `WORK/theory-presented-matrix.bUN6fXpc`; runs
+have separate logs/outputs and source is never changed during execution.
+
+The independent explicit baseline splits the normal additive charges. Put
+n=p-1, choose primitive g mod p, and let omega be a primitive n-th root.
+The characters chi_j have multiplier omega^j; rho has charges x=1,...,p-1
+and multiplier x -> x/g. The mixed-character injections have diagonal
+omega^(-j log_g(x)); rho tensor rho -> chi_j has support (x,-x) with coefficient
+omega^(j log_g(x)). Its projection has inverse phase/n. The rho copies are
+indexed by r=2,...,p-1 with `e_z -> e_(rz) tensor e_((1-r)z)`, and transpose
+projections. Every charge/multiplier intertwiner and both whole decomposition
+identities are checked before complete F/R expansion. These are known
+near-group representation examples, consistent with
+[Evans and Gannon, section 3.4](https://arxiv.org/abs/1208.1500); the cost result
+concerns our implementation, not a new classification theorem.
+
+The live change does not add this as another affine-only constructor. Instead,
+the existing common generator Hom owner solves exact monomial-coordinate phase
+relations. Consistent connected components each contribute one basis vector;
+inconsistent cycles or forbidden-charge edges contribute none. The anchor
+normalization preserves the old ordered free-column convention. All generators,
+all charge equations and the complete tensor decomposition remain checked.
+Affine module coordinates change to charges without enlarging the output
+field Q(zeta_(p-1)); the dense generic Hom assembler and old affine module
+builder are removed. A4, dihedral and dicyclic retain their existing gauges.
+Canonical verification and the supplied-gauge checker are unchanged.
+
+Qualification is layered, with no sampled coherence checks:
+
+- The explicit baseline at p=3,5,7 yields complete positive N/F/R proofs;
+  six changed F/R presentations are exactly rejected. All nine proofs reopen;
+  positives reach public category input and negatives are refused. Run 01
+  passes in 15.22 s, peak RSS 1,733,935,104 bytes, zero swaps.
+- Fourier transport uses `T_(i,x)=zeta_p^(-ix)` and
+  `Tinv_(x,i)=(zeta_p^(ix)-1)/p`. Both inverses, the original translation and
+  multiplier actions, every summand, scalar isotypic block and zero cross-block
+  are checked. For p=5,7, the existing checker proves all 104/312 F blocks and
+  20/42 R blocks against the original dense-module output and rejects changed
+  gauges. Witness field Q(zeta_(p(p-1))) does not enlarge category output.
+  Python preparation takes 4.02 s; native run 03 takes 26.93 s. Run 02's
+  standalone Julia docstring/include error is retained, then corrected.
+- The new common solver agrees with an independent complete Kronecker-system
+  nullspace oracle on every triple for dihedral 3/4, dicyclic 3, A4 and affine
+  5, in both variable orders, including all zero channels. Larger affine
+  p=3,5,7,11 controls match the predecessor RREF basis on charge modules.
+  Seventeen complete non-affine N/F/R outputs are byte-identical: dihedral
+  n=3..13, dicyclic n=2..6 and A4. The first full Python control exposed a
+  helper-name collision with the retained Reynolds A4 constructor; renaming
+  the new generator helper fixes it without changing that independent route.
+- The explicit splitting and actual shared solver are also compared at
+  p=5,7,11. Every Hom block is transported over Q(zeta_(p-1)); full parent
+  verification and supplied-gauge checks prove 104/312/1,280 F blocks and
+  20/42/110 R blocks, with changed-gauge rejection. No gauge search occurs.
+  Preparation takes 6.92 s, native checks 35.67 s /peak RSS 2,170,814,464 bytes.
+  The `orbit-01/*-original.json` filename denotes the explicit baseline,
+  **not** a p=11 original-dense-basis C7 result. These claims must not be conflated.
+
+| One cold complete path | Construction | Full proof | Persist/public read | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Original dense-module p=7 | 3.059 s | 10.297 s | 0.030 s | 13.386 s |
+| Explicit splitting p=7 | 0.144 s | 10.272 s | 0.030 s | 10.446 s |
+| Original dense-module p=11 | 138.890 s | 21.476 s | 0.051 s | 160.417 s |
+| Explicit splitting p=11 | 2.317 s | 15.406 s | 0.046 s | 17.770 s |
+| New shared monomial solver p=11 | 4.316 s | 15.678 s | 0.047 s | 20.041 s |
+
+Both p=11 paths emit all 131 nonzero N entries, 12,520 F coordinates and 190 R
+coordinates, at rank 11 and maximum multiplicity nine, with maximum literal
+field degree four. The shared output is 623,998 bytes; original 675,210 bytes.
+Peak RSS is 1,761,099,776 /1,851,736,064 bytes respectively, zero swaps. The
+approximately eightfold full-path improvement is one selected cold observation,
+not a statistical or general complexity claim. Proof cost remains material.
+Do not attribute the faster separate explicit-formula result to the shared
+implementation. Transient proof stores are removed only after successful
+complete original reads; logs, complete inputs, exact transports and cost rows
+are retained. No established category DB is changed or duplicated.
+
+The affected native representation consumer passes in 23.02 s, peak RSS
+1,963,917,312 bytes, including complete affine-five verification. Its obsolete
+affine byte-hash expectation is replaced by exact complete emitter round-trip
+and mathematical checks; no successor current-code lock is added. Combined
+G0/G1 passes in run 05: **564.83 s**, peak RSS **2,715,189,248 bytes**, zero swaps,
+including all 18 method-loop controls. Original rank-seven/multiplicity-five
+N/F/R and rank-five/multiplicity-four N/F retain 59 files /1,579,864 bytes and
+92 lattice pages in 0.41 s, without computation. Compute and its one observer
+are closed. The one source/environment remains reusable; no new checkout was
+created for the study.
+
+Self-review: this unit improves the intended high-multiplicity mathematical
+path and replaces one shared dense-solve responsibility, but adds 66 executable
+lines with no file change. Census is 487 /222,889, not whole P1-R contraction.
+Next pursue a material whole-owner cut and the substantive LLM-assisted method
+study against this stronger baseline. Formal receiving and all 33 prerelease
+tasks remain required. No model, subagent, new DB, R4/Z17 restart, remote action
+or other-owner worktree change occurred. A read-only receiving check finds
+`65f0455f`'s single-proposal main-slice route correction missing locally; receive
+that focused fix next, preserving its controls through current owners rather
+than restoring the subsequently retired braided-child test/executor chain.
+
+All 487 executable files match the qualified frozen source. Lifecycle,
+gate-entry, validation-policy and append-only ledger checks pass (2,971 events,
+254 tasks, 33 open). The ten changed files pass the scoped privacy scan and
+20-case self-test; 298 relative document file links and `git diff --check`
+pass. Retained study material occupies about 3.2 MiB, without another source
+or database copy. No remote publication is performed.

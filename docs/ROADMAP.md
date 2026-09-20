@@ -182,11 +182,17 @@ closed controls, not P1-A completion. Generated matrix intake, local public
 proof consumption and scoped method reuse have a shared qualified primary/dependent
 evidence boundary. Selected matrix fusion comparison and combined qualification
 pass. Scoped case-study execution and its combined qualification also pass;
-formal receiving remains open. Meaningful high-multiplicity method research is
-the next scientific obligation.
+formal receiving remains open. The developer-authored affine charge/monomial
+study now provides a strong exact baseline and a shared mathematical reduction,
+including a complete rank-11/multiplicity-nine path. Its combined qualification
+passes; preserve that closed unit. Receive the single-proposal main-slice
+route correction from `65f0455f` without reviving the retired child executor,
+then alternate material whole-owner contraction with a substantive LLM-assisted
+mathematical-method question. Do not repeat the same known-family size test as
+a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 187 files /102,823 lines: preserving unique
+The current physical gap is still 187 files /102,889 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes

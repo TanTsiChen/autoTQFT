@@ -154,6 +154,29 @@ The resulting category presentation still crosses the common exact verifier
 and identity path. GAP is a proposal/materialization backend, not the validity
 authority.
 
+For the maintained monomial representation generators, complete Hom solving
+has an exact orbit reduction. If generator actions are
+`A e_i = a_i e_(P i)` and `C e_j = c_j e_(Q j)`, the intertwiner equation
+`A T = T C` is equivalent to
+`T_(P i,Q j) = (a_i/c_j) T_(i,j)` for every coordinate. A connected coordinate
+component has one free value when all cycle phases agree, and is zero
+otherwise. A relation to an excluded charge coordinate forces its entire
+component to zero. Monomial invertibility and all generator equations remain
+checked. Normalizing the last coordinate in each component preserves the
+previous ordered RREF free-column basis; a full independent linear-system
+oracle qualifies this replacement without using supplied multiplicities.
+
+For `Aff1(Fp)` with odd prime p, the normal additive subgroup splits rho into
+the nonzero charges. Multiplication permutes those charges transitively; the
+other simples are the p-1 quotient characters. Translation intertwining is
+therefore exact charge equality, while multiplier intertwining is the monomial
+relation above. Tensor splitting and F/R coefficients need only Q(zeta_(p-1)),
+not an enlarged field containing zeta_p. An explicit Fourier transport to the
+old module basis may use the larger field for its witness without imposing
+that field on output data. All tensor summands, coherence predicates and
+gauge-transport equations remain complete. This supplies known representation
+categories, not new-category discovery or arbitrary near-group classification.
+
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,

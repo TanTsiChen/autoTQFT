@@ -363,6 +363,7 @@ function _common_evidence_valid(evidence, isomorphism_count)
     get(evidence, "equivalence_ruleset", nothing) ==
         MatrixEquivalence.PAIR_RULESET || return false
     count = get(evidence, "based_ring_isomorphism_count", nothing)
+    isomorphism_count === nothing && return count === nothing
     _exact_nonnegative_integer(count) || return false
     count == isomorphism_count
 end
@@ -380,10 +381,11 @@ checker; it is not an implementation-independent verifier.
 """
 function _replay_equivalent(candidate, reference, evidence,
                             profile, isomorphisms; progress = nothing)
+    supplied = isomorphisms === nothing
     _has_exact_fields(evidence, _EQUIVALENT_EVIDENCE_FIELDS) ||
         return (false, Dict{String,Any}(),
                 "positive evidence has the wrong exact field set")
-    _common_evidence_valid(evidence, length(isomorphisms)) ||
+    _common_evidence_valid(evidence, supplied ? nothing : length(isomorphisms)) ||
         return (false, Dict{String,Any}(),
                 "positive evidence has inconsistent ring-isomorphism accounting")
     get(evidence, "mapping_direction", nothing) ==
@@ -416,7 +418,7 @@ function _replay_equivalent(candidate, reference, evidence,
     map_key === nothing &&
         return (false, Dict{String,Any}(),
                 "positive evidence label map has the wrong target domain")
-    map_key in Set(_map_key(sigma, candidate.labels)
+    supplied || map_key in Set(_map_key(sigma, candidate.labels)
                    for sigma in isomorphisms) ||
         return (false, Dict{String,Any}(),
                 "positive evidence map is not an exhausted based-ring isomorphism")
@@ -438,16 +440,18 @@ function _replay_equivalent(candidate, reference, evidence,
         return (false, Dict{String,Any}(),
                 "serialized target-basis gauge is malformed")
 
-    direct_ordinal = findfirst(
+    direct_ordinal = supplied ? nothing : findfirst(
         sigma -> MatrixEquivalence._sigma_fast_path(
             candidate, reference, sigma, braided),
         isomorphisms)
-    structured = direct_ordinal === nothing ?
+    structured = !supplied && direct_ordinal === nothing ?
         MatrixEquivalence._structured_permutation_pair_witness(
             candidate, reference, isomorphisms;
             braided = braided, progress = progress) :
         nothing
-    expected_route = if direct_ordinal !== nothing
+    expected_route = if supplied
+        ("SUPPLIED_EXACT_WITNESS_REPLAY", "EXACT_QQBAR")
+    elseif direct_ordinal !== nothing
         identity_gauge = MatrixEquivalence._full_gauge_dict(
             candidate, Dict{NTuple{3,String},Any}())
         direct_map_key = _map_key(
@@ -495,9 +499,10 @@ function _replay_equivalent(candidate, reference, evidence,
          "proof_replay_kind" =>
              "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
          "unit_fixing_based_ring_isomorphism_count_recomputed" =>
-             length(isomorphisms),
+             supplied ? nothing : length(isomorphisms),
          "witness_checker_ruleset" => replay[3]["ruleset"],
-         "implementation_independent" => false),
+         "implementation_independent" => false,
+         (supplied ? ["supplied_witness_only" => true] : Pair{String,Any}[])...),
      "")
 end
 
@@ -651,6 +656,14 @@ function _replay_terminal_loaded(
     outcome in _TERMINAL_OUTCOMES ||
         return (false, Dict{String,Any}(),
                 "serialized result is not terminal")
+    evidence = result["evidence"]
+    if outcome == "EQUIVALENT" && proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" &&
+            get(evidence, "witness_search_route", nothing) == "SUPPLIED_EXACT_WITNESS_REPLAY"
+        # One checked bijection and all F/R gauge equations suffice for a
+        # positive witness. Exhaustive map search remains mandatory below for negatives.
+        return _replay_equivalent(candidate, reference, evidence, profile, nothing;
+                                  progress = progress)
+    end
     MatrixEquivalence._emit_progress(
         progress, "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH", "PAIR",
         "candidate-reference", 1, 1, "STARTED")

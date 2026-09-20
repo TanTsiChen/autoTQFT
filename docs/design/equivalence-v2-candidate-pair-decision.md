@@ -152,12 +152,26 @@ isomorphism enumeration already used by the candidate-equivalence driver
 
 ## 4. Verdicts and certificates
 
+The proved-parent entry also accepts one supplied full exact `(sigma, U)`.
+The caller names which selected parent is the target; canonical unordered
+pair ordering may require inverting both the bijection and the corresponding
+gauge blocks. The existing dual-basis adapter checks the complete map, both
+fusion tensors, every invertible block including unit channels, and every
+requested F/R equation. A positive witness is existential evidence: exhaustive
+map enumeration, coefficient-home construction and gauge solving are not
+required to check it. The route is `SUPPLIED_EXACT_WITNESS_REPLAY` over exact
+QQBar arithmetic; `based_ring_isomorphism_count` is null (not zero or one).
+Persisted replay records `supplied_witness_only: true` and a null recomputed
+map count. A malformed or failed witness stays nonterminal and does not start
+a fallback search. It cannot refute equivalence or either complete parent.
+All negative branches below retain their complete map/certificate denominator.
+
 Per `sigma`, the ideal `I_sigma` is consistent over `QQbar` iff a gauge
 exists for that relabelling (Hilbert Nullstellensatz over the rational
 presentation; the adjoined `z` makes the coefficient field explicit and the
 Galois action permutes embeddings without changing consistency).
 
-- **EQUIVALENT** — terminal only with an EXTRACTED exact witness
+- **EQUIVALENT** — terminal only with a supplied or extracted exact witness
   `(sigma, U)` that the separate exact dual-label-basis adapter replays through
   the landed same-basis `verify_matrix_parent_gauge_witness` core
   (`:PROVED`). The adapter is independent of the witness search but shares the
@@ -220,9 +234,10 @@ The proved-parent persisted entry is deliberately narrower than resume.  Its
 exact pair and two positive receipt identities are byte-bound to the same
 presentations and requested profile; both presentations are still fully parsed
 and exact values reconstructed.  Only the already proved object predicates
-C1--C5 are skipped.  Based-ring pair search, route selection, positive-witness
-or all-map negative-certificate replay, and every other C7 obligation execute
-freshly.  A historical terminal pair or database is not eligible merely
+C1--C5 are skipped. A supplied positive witness receives the full exact
+check above, without unrelated exhaustive search. Search-generated results
+retain their existing route and map accounting; every negative still receives
+fresh exhaustive map and certificate replay. A historical terminal pair or database is not eligible merely
 because it contains the same presentation values.
 
 A multiplicity-free pair is decided by the same code path; the released
@@ -280,8 +295,9 @@ argument for each verdict, is
   one serialized terminal result against exact candidate, reference, and
   result bytes. It re-proves both requested parent profiles once for the whole
   replay, retains those exact loaded sides while replaying every declared
-  certificate, uses a separately written exhaustive unit-fixing ring-map
-  enumerator, replays the positive dual-label witness, and requires either an
+  certificate, replays the positive dual-label witness, and for searched
+  results uses a separately written exhaustive unit-fixing ring-map enumerator.
+  Supplied witnesses skip that exhaustive enumeration only. A negative requires either an
   empty map set or one engine-free unit-ideal identity for every exhausted map
   on a negative. Reusing the already proved sides removes repeated complete
   endpoint verification; certificate-local exact hashes plus the whole-call

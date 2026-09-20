@@ -463,7 +463,8 @@ def validate_matrix_kernel(
 def _matrix_run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation,
         pair_raw, *, environment,
-        coefficient_home_experiment=None, operational_timeout_seconds=None):
+        coefficient_home_experiment=None, operational_timeout_seconds=None,
+        supplied_witness=None):
     _coefficient_home_evidence(coefficient_home_experiment)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -475,6 +476,8 @@ def _matrix_run_kernel(
             coefficient_home_experiment=coefficient_home_experiment)
     inputs = {"candidate.spec.json": candidate_raw, "reference.spec.json": reference_raw,
               "runtime.json": CI.canonical_bytes(runtime_attestation), "proved-parent-pair.json": pair_raw}
+    if supplied_witness is not None:
+        inputs["supplied-witness.json"] = CI.canonical_bytes(supplied_witness)
     if not all(isinstance(raw, bytes) for raw in inputs.values()):
         raise MatrixPairEquivalenceRejected("matrix pair kernel requires frozen exact bytes")
     with PROCESS.staged_julia_inputs(inputs, prefix="autotqft-matrix-parent-pair-") as temporary:
@@ -486,6 +489,8 @@ def _matrix_run_kernel(
             path("proved-parent-pair.json"))
         if coefficient_home_experiment is not None:
             command.append(coefficient_home_experiment)
+        if supplied_witness is not None:
+            command.extend(("--witness", path("supplied-witness.json")))
         completed = subprocess.run(
             command,
             cwd=temporary,
@@ -526,8 +531,14 @@ def _matrix_run_kernel(
 def execute_exact_matrix_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile, *, environment=None,
-        coefficient_home_experiment=None, operational_timeout_seconds=None):
-    """Execute one complete matrix C7 proposition over proved parents."""
+        coefficient_home_experiment=None, operational_timeout_seconds=None,
+        supplied_witness=None):
+    """Execute one complete matrix C7 proposition over proved parents.
+
+    An optional full witness names its target artifact, target-to-source label
+    map and every target-basis gauge block. The native owner checks it directly;
+    failure is nonterminal, without a fallback search or distinctness claim.
+    """
     remaining = _remaining_time(operational_timeout_seconds)
     _coefficient_home_evidence(coefficient_home_experiment)
     pair = build_exact_presentation_pair(
@@ -537,6 +548,16 @@ def execute_exact_matrix_presentation_pair(
     ordered_ids = [
         row["subject"]["artifact_id"]
         for row in pair["body"]["members"]]
+    if supplied_witness is not None:
+        if (type(supplied_witness) is not dict or set(supplied_witness) != {
+                "target_artifact_id", "target_to_source_labels", "target_basis_gauge"} or
+                supplied_witness["target_artifact_id"] not in ordered_ids):
+            raise MatrixPairEquivalenceRejected("supplied witness must name one selected target and its full gauge")
+        supplied_witness = {
+            "target_side": "candidate" if supplied_witness["target_artifact_id"] == ordered_ids[0] else "reference",
+            "target_to_source_labels": supplied_witness["target_to_source_labels"],
+            "target_basis_gauge": supplied_witness["target_basis_gauge"],
+        }
     candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
     reference_raw = resolved_family.subject_bytes(ordered_ids[1])
 
@@ -557,7 +578,7 @@ def execute_exact_matrix_presentation_pair(
         runtime_attestation, pair_raw,
         environment=scientific_environment,
         coefficient_home_experiment=coefficient_home_experiment,
-        operational_timeout_seconds=remaining())
+        operational_timeout_seconds=remaining(), supplied_witness=supplied_witness)
     validate_matrix_kernel(
         kernel, pair, candidate_raw, reference_raw,
         coefficient_home_experiment=coefficient_home_experiment)
@@ -682,7 +703,10 @@ def loads_proved_parent_replay_receipt_artifact(raw):
         raise MatrixPairEquivalenceRejected("matrix replay changed its terminal proof")
     count = proof.get("unit_fixing_based_ring_isomorphism_count_recomputed")
     proposition = proof.get("closed_object_proposition_consumed_from_parent_receipts")
-    if type(count) is not int or count < 0 or proposition not in _PARENT_PROFILES[bindings["requested_profile"]]:
+    supplied = kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" and proof.get("supplied_witness_only") is True
+    valid_count = count is None if supplied else type(count) is int and count >= 0
+    if (not valid_count or
+            proposition not in _PARENT_PROFILES[bindings["requested_profile"]]):
         raise MatrixPairEquivalenceRejected("matrix replay has invalid parent or map accounting")
     expected = {"proof_replay_kind": _REPLAY_KINDS[kind],
                 "unit_fixing_based_ring_isomorphism_count_recomputed": count,
@@ -690,9 +714,11 @@ def loads_proved_parent_replay_receipt_artifact(raw):
                 "repeated_object_verification_skipped": True, "proved_parent_pair_validation_independent": False,
                 "closed_object_proposition_consumed_from_parent_receipts": proposition}
     if kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH":
-        if count < 1:
+        if not supplied and count < 1:
             raise MatrixPairEquivalenceRejected("matrix witness has no admissible label map")
         expected["witness_checker_ruleset"] = "equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"
+        if supplied:
+            expected["supplied_witness_only"] = True
     elif kind == "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION":
         if count != 0:
             raise MatrixPairEquivalenceRejected("based-ring exclusion retained admissible maps")
@@ -718,6 +744,11 @@ def validate_recorded_replay_join(pair, result, receipt, *, pair_reference, resu
     references = {"candidate": body["members"][0]["subject"],
                   "reference": body["members"][1]["subject"],
                   "serialized_result": result_reference, "proved_parent_pair": pair_reference}
+    supplied = receipt["proof_replay"].get("supplied_witness_only") is True
+    if supplied != (result["evidence"].get("witness_search_route") == "SUPPLIED_EXACT_WITNESS_REPLAY"):
+        raise MatrixPairEquivalenceRejected("recorded replay changed its supplied-witness scope")
+    if supplied and result["evidence"].get("based_ring_isomorphism_count") is not None:
+        raise MatrixPairEquivalenceRejected("a supplied witness does not exhaust label maps")
     if (pair_reference["artifact_id"] != pair["pair_id"] or
             pair_reference["artifact_schema"] != PAIR_SCHEMA or
             result_reference["artifact_schema"] != MATRIX_KERNEL_SCHEMA or
@@ -830,8 +861,9 @@ def _read_pair_artifact(reference, artifacts):
     return raw
 
 
-def _resolve_matrix_parent(member, artifacts):
-    if member["subject"]["artifact_schema"] not in {"complete-exact-nf-presentation@v1", "spec@v3"}:
+def _resolve_matrix_parent(member, artifacts, proposition="fusion-category-validity@v1"):
+    if member["subject"]["artifact_schema"] not in {
+            "complete-exact-nf-presentation@v1", "complete-exact-nfr-presentation@v1", "spec@v3"}:
         raise MatrixPairEquivalenceRejected("matrix selection requires its qualified complete v3 subject domain")
     parent = OBJECT.resolve_recorded_execution(
         _read_pair_artifact(member["parent_receipt"], artifacts),
@@ -840,7 +872,7 @@ def _resolve_matrix_parent(member, artifacts):
     if (RECEIPT.document_reference(receipt) != member["parent_receipt"] or
             receipt["body"]["subject"] != member["subject"] or
             receipt["body"]["outcome"] != "PROVED" or
-            receipt["body"]["proposition_profile"] != "fusion-category-validity@v1" or
+            receipt["body"]["proposition_profile"] != proposition or
             receipt["body"]["verification_route_profile"] != "exact-matrix-closed-object@v1"):
         raise MatrixPairEquivalenceRejected("matrix parent proves another complete proposition")
     loads_matrix_presentation_artifact(parent.artifact_bytes(member["subject"]["artifact_id"]), "spec@v3")
@@ -850,18 +882,20 @@ def _resolve_matrix_parent(member, artifacts):
 def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
     """Resolve both full original proofs, independent of an ambient member set."""
     body = pair["body"]
-    if (body["categorical_profile"] != "fusion_category" or
-            body["member_proposition_profile"] != "fusion-category-validity@v1"):
-        raise MatrixPairEquivalenceRejected("selected matrix evidence requires the qualified fusion-pair route")
+    profile = body["categorical_profile"]
+    if body["member_proposition_profile"] not in _ACCEPTED_PARENT_PROFILES[profile]:
+        raise MatrixPairEquivalenceRejected("selected matrix parents do not prove the requested profile")
     parents = []
     for member in body["members"]:
         if checked is None:
-            parent = _resolve_matrix_parent(member, artifacts)
+            parent = _resolve_matrix_parent(member, artifacts, body["member_proposition_profile"])
         else:
             parent = checked.get(member["subject"]["artifact_id"])
             if (parent is None or parent.receipt["body"]["subject"] != member["subject"] or
                     RECEIPT.document_reference(parent.receipt) != member["parent_receipt"]):
                 raise MatrixPairEquivalenceRejected("matrix pair changed an already checked selected parent")
+        if parent.receipt["body"]["proposition_profile"] != body["member_proposition_profile"]:
+            raise MatrixPairEquivalenceRejected("matrix parent and pair proposition disagree")
         parents.append(parent)
     return tuple(parents)
 

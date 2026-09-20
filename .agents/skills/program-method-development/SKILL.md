@@ -70,14 +70,22 @@ correctness of your method, or release.
    presentation evidence, not a distinct category or novelty. Feedback uses
    `complete_verified_identity_unresolved`; the worker must still separately
    check the experimental qualification rule.
-   When the question needs a comparison, `autotqft_method_development_compare_fusion`
+   When the question needs a comparison, `autotqft_method_development_compare_matrix`
    accepts exactly two `candidate_record_ids` from this run/program and an
-   explicit `seconds` budget. Both must already have complete positive matrix
-   N/F proofs. It consumes those proofs, then runs exact C7 and its certificate
+   explicit `categorical_profile` (`fusion_category` for N/F or
+   `braided_fusion_category` for N/F/R) and `seconds` budget. Both must already
+   have complete positive matrix proofs of that profile. It consumes those proofs, then runs exact C7 and its certificate
    check without repeating pentagons. `EQUIVALENT` or `DISTINCT` concerns only
-   that fusion pair; a timeout or unsupported pair remains `unresolved`.
-   Identical complete presentations need no C7 solve. This is not a braided
-   comparison, global identity, selected-domain census or novelty result.
+   that profile and pair; a timeout or unsupported pair remains `unresolved`.
+   If you know an exact basis transformation, supply `supplied_witness` with
+   `target_candidate_record_id`, `target_to_source_labels` and `target_basis_gauge`.
+   The map is a complete target-to-other-candidate label bijection; the gauge
+   contains every nonzero `a|b|c` fusion channel as an exact square matrix,
+   including identity unit blocks. The checker verifies every F (and requested R)
+   equation and invertibility without enumerating maps or solving for a gauge.
+   A failed supplied witness neither starts a search nor proves `DISTINCT`.
+   Identical complete presentations need no C7 solve and accept no supplied
+   witness. A selected pair result is not global identity, census or novelty.
    Feedback retains all pair attempts and costs. Do not request an exhaustive
    pair solve merely because two validity proofs exist; select comparisons
    needed by the scientific question and a suitable operational budget.

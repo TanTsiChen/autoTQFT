@@ -568,23 +568,38 @@ original proof bytes, not only positive receipt metadata. The return is one
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
 
-The method-development worker exposes this existing owner as `compare_fusion`:
+An optional `supplied_witness` argument names `target_artifact_id`,
+`target_to_source_labels` and `target_basis_gauge`. The target is one of the
+two selected subjects; every nonzero target fusion channel, including unit
+channels, has a complete square exact matrix. The native owner resolves
+canonical pair ordering, checks the unit-fixing based-ring map, invertibility
+and every F/R equation. It does not enumerate label maps, build a coefficient
+home or solve for a witness already supplied. Failure is nonterminal, never
+`DISTINCT`, and does not silently fall back to search. The retained positive
+result records no exhaustive map count; its exact witness is replayed normally.
+
+The method-development worker exposes this existing owner as `compare_matrix`:
 select two `candidate_record_ids` already carrying complete positive matrix
-N/F proofs in this program/run and supply an explicit positive `seconds` budget
-for C7 plus certificate replay. A budget stop, unavailable runtime, unsupported
+proofs in this program/run, an explicit `categorical_profile`
+(`fusion_category` for N/F or `braided_fusion_category` for N/F/R), and a
+positive `seconds` budget for C7 plus certificate replay. Optional
+`supplied_witness` uses `target_candidate_record_id` instead of the artifact
+identifier above. A budget stop, unavailable runtime, unsupported
 profile or failed certificate gives `unresolved`, not distinctness. Complete
-identical presentations need no new algebra. This interface does not forget R
+identical presentations need no new algebra and accept no supplied witness.
+This interface does not forget R
 implicitly: a braided proof is not an accepted fusion-only input here.
 
-Every attempt is in `worker/ledger.json` under `fusion_comparisons`, with
+Every attempt is in `worker/ledger.json` under `matrix_comparisons`, with
 its exact endpoints, stage and measured Python/native CPU and wall time.
-Feedback exposes the comparisons involving the selected method. Only new
-pair/kernel/runtime/result/replay bytes are written in `fusion-comparisons/`;
+Failed supplied requests remain recorded. Feedback exposes the comparisons
+involving the selected method. Only new
+pair/kernel/runtime/result/replay bytes are written in `matrix-comparisons/`;
 complete parent proofs remain at their original paths. The public
-`autotqft.search.programs.validate.read_fusion_comparison(run_root, entry)`
+`autotqft.search.programs.validate.read_matrix_comparison(run_root, entry)`
 checks terminal original evidence without another native run. An interrupted
-attempt is not automatically resumed. These finite fusion pair facts do not
-create a permanent category identity, braided equivalence, global partition,
+attempt is not automatically resumed. These selected profile-specific pair facts do not
+create a permanent category identity, global partition,
 new category terminal or novelty claim. The yield report accounts pair cost
 once per run, separately from candidate-validation CPU and method-version
 yield; the run manifest's historical validation-request summary still concerns

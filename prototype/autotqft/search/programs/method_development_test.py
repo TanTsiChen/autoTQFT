@@ -300,13 +300,13 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_fusion", "feedback",
+                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
                               "qualify_method", "conclude_method", "list_methods", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")
-            self.assertEqual(roles["compare_fusion"], "validate")
+            self.assertEqual(roles["compare_matrix"], "validate")
             described = replies[2]["result"]
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
@@ -542,8 +542,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     self.assertEqual(row["outcome_class"], "complete_verified_identity_unresolved")
                     if constructor.braided:
                         with patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("braided input reached fusion comparison")):
-                            pair = _call(worker, "compare_fusion", {
-                                "candidate_record_ids": [run["candidates"][0]["candidate_record_id"]]*2, "seconds":10})
+                            pair = _call(worker, "compare_matrix", {
+                                "candidate_record_ids": [run["candidates"][0]["candidate_record_id"]]*2,
+                                "categorical_profile":"fusion_category", "seconds":10})
                         self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
                     # One actual proof serves execution, public receiving and
                     # lattice navigation; no second matrix verification fixture.
@@ -681,7 +682,12 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native C7 and verifier are required; no scientific verdict")
-    def test_selected_matrix_fusion_comparison(self):
+    def test_selected_matrix_comparison(self):
+        for braided in (False, True):
+            with self.subTest(braided=braided):
+                self._selected_matrix_comparison(braided)
+
+    def _selected_matrix_comparison(self, braided):
         """Actual method outputs -> full proofs -> scoped C7/replay -> feedback.
 
         The second A4 presentation changes its two-dimensional fusion basis,
@@ -689,7 +695,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         These known data test the consumer, not a model discovery or census.
         """
         base = REPRESENTATIONS.alternating_four()
-        base["R"] = {}
+        if not braided:
+            base["R"] = {}
+        profile = "braided_fusion_category" if braided else "fusion_category"
         permuted = CI.copy_exact(base)
         permuted["cat"] += "-permuted-fusion-basis"
         permuted["F"] = {}
@@ -699,12 +707,19 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             indices = [str(3-int(i)) if space == ("3","3","3") else i for i, space in zip(indices, spaces)]
             permuted["F"]["|".join((a,b,c,d,e,f,*indices))] = value
         self.assertNotEqual(permuted["F"], base["F"])
+        permuted["R"] = {}
+        for key, value in base["R"].items():
+            a,b,c,i,j = key.split("|")
+            if (a,b,c) == ("3","3","3"):
+                i,j = str(3-int(i)), str(3-int(j))
+            permuted["R"]["|".join((a,b,c,i,j))] = value
         third = dict(schema="spec@v3", indexing="multiplicity@v2", ring="Z2", cat="rank-distinct",
             labels=["1","s"], unit="1", N=[["1","1","1",1],["1","s","s",1],["s","1","s",1],["s","s","1",1]],
-            F={"s|s|s|s|1|1|1|1|1|1":{"rat":[1,1]}}, R={}, unrecognised=[], multiplicity_free=True)
-        statement = dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE,
-            subject="Selected complete matrix fusion comparison controls",
-            assumptions=["Known complete A4 and Z2 fusion data in their stated bases"], theorem_dependencies=[])
+            F={"s|s|s|s|1|1|1|1|1|1":{"rat":[1,1]}},
+            R={"s|s|1|1|1":{"rat":[1,1]}} if braided else {}, unrecognised=[], multiplicity_free=True)
+        statement = dict(STATEMENT, output_profile=(VERBS.BRAIDED if braided else VERBS.FUSION).PRESENTATION_PROFILE,
+            subject="Selected complete matrix comparison controls",
+            assumptions=["Known complete A4 and Z2 data in their stated bases"], theorem_dependencies=[])
         source = "def construct(parameters):\n    return " + repr([base, permuted, third]) + "[parameters.get('k', 0)]"
         with tempfile.TemporaryDirectory(prefix="method-matrix-comparison-") as tmp:
             worker = WORKER.Worker(tmp, PROGRAM)
@@ -714,14 +729,17 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             keys = [c["candidate_record_id"] for c in run["candidates"]]
             originals = {p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}
             prior_validations = copy.deepcopy(worker.ledger["validations"])
+            request = {"candidate_record_ids":keys[:2], "categorical_profile":profile, "seconds":240}
             for params in ({}, {"candidate_record_ids":keys[:1], "seconds":10},
                            {"candidate_record_ids":[keys[0],"unknown"], "seconds":10},
                            *({"candidate_record_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
-                _refused(self, worker, "compare_fusion", params, "invalid_request")
+                _refused(self, worker, "compare_matrix", {"categorical_profile":profile, **params}, "invalid_request")
+            _refused(self, worker, "compare_matrix", {k:v for k,v in request.items() if k != "categorical_profile"}, "invalid_request")
+            _refused(self, worker, "compare_matrix", dict(request, categorical_profile="ribbon_category"), "invalid_request")
             with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("comparison repeated C4")), \
                     patch.object(PAIR, "execute_exact_matrix_presentation_pair", wraps=PAIR.execute_exact_matrix_presentation_pair) as decide:
-                equivalent = _call(worker, "compare_fusion", {"candidate_record_ids":keys[:2], "seconds":240})
-                distinct = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0],keys[2]], "seconds":240})
+                equivalent = _call(worker, "compare_matrix", request)
+                distinct = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
             self.assertEqual(decide.call_count, 2)
             for row, expected in ((equivalent,"EQUIVALENT"),(distinct,"DISTINCT")):
                 self.assertEqual(row["outcome"], expected, row)
@@ -733,15 +751,15 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     self.assertGreaterEqual(row[field], 0)
             with patch.object(subprocess, "Popen", side_effect=AssertionError("original read or reflexivity ran algebra")), \
                     patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")):
-                opened = VALIDATE.read_fusion_comparison(tmp, equivalent)
+                opened = VALIDATE.read_matrix_comparison(tmp, equivalent)
                 self.assertIn(opened["evidence"]["witness_search_route"],
                               {"DIRECT_EXACT_WITNESS_REPLAY", "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"})
-                self.assertEqual(VALIDATE.read_fusion_comparison(tmp, distinct)["proof_kind"],
+                self.assertEqual(VALIDATE.read_matrix_comparison(tmp, distinct)["proof_kind"],
                                  "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
-                same = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0]]*2, "seconds":10})
-                self.assertEqual(VALIDATE.read_fusion_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
+                same = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0]]*2))
+                self.assertEqual(VALIDATE.read_matrix_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
                 self.assertEqual(same["artifacts"], {})
-                self.assertFalse((Path(tmp)/"fusion-comparisons"/"0003").exists())
+                self.assertFalse((Path(tmp)/"matrix-comparisons"/"0003").exists())
                 for change in ("endpoint", "verdict", "proof", "profile"):
                     altered = copy.deepcopy(equivalent)
                     if change == "endpoint":
@@ -751,22 +769,50 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     elif change == "proof":
                         altered["record"]["replay"]["sha256"] = "0"*64
                     else:
-                        altered["categorical_profile"] = "braided_fusion_category"
+                        altered["categorical_profile"] = "fusion_category" if braided else "braided_fusion_category"
                     with self.assertRaises(ValueError, msg=change):
-                        VALIDATE.read_fusion_comparison(tmp, altered)
-                exhausted = _call(worker, "compare_fusion", {"candidate_record_ids":keys[:2], "seconds":1e-9})
+                        VALIDATE.read_matrix_comparison(tmp, altered)
+                exhausted = _call(worker, "compare_matrix", dict(request, seconds=1e-9))
                 self.assertEqual(exhausted["outcome"], "unresolved")
                 self.assertEqual(exhausted["reason"], "TimeoutError")
             # A proved C7 result whose certificate stage fails is still not an
             # accepted pair. Retain that exact attempt for a later scoped review.
             with patch.object(PAIR, "replay_matrix_pair_execution", side_effect=TimeoutError("controlled replay timeout")):
-                failed = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0],keys[2]], "seconds":240})
+                failed = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
             self.assertEqual((failed["outcome"], failed["kernel_outcome"], failed["stage"]),
                              ("unresolved", "DISTINCT", "certificate_replay"))
             self.assertIsNone(failed["record"])
             self.assertEqual(len(failed["artifacts"]), 3)
+            witness = {"target_candidate_record_id": keys[1],
+                "target_to_source_labels": {label:label for label in base["labels"]},
+                "target_basis_gauge": {"|".join((a,b,c)):
+                    [[{"rat":[int(i+j == n-1 if (a,b,c)==("3","3","3") else i==j),1]}
+                      for j in range(n)] for i in range(n)] for a,b,c,n in base["N"] if n}}
+            supplied = _call(worker, "compare_matrix", dict(request, supplied_witness=witness))
+            self.assertEqual(supplied["outcome"], "EQUIVALENT", supplied)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("supplied original read ran algebra")):
+                result = VALIDATE.read_matrix_comparison(tmp, supplied)
+            self.assertEqual(result["evidence"]["witness_search_route"], "SUPPLIED_EXACT_WITNESS_REPLAY")
+            self.assertIsNone(result["evidence"]["based_ring_isomorphism_count"])
+            # Reuse the pair owner's semantic forgery controls over these real
+            # worker proofs; do not construct another set of complete parents.
+            from autotqft.identity.presentation_pair_test import recorded_matrix_controls
+            parent_artifacts = {}
+            for ordinal in (1,2):
+                parent = CLOSED.reopen_closed_execution(Path(tmp)/"verification"/("%04d" % ordinal))
+                parent_artifacts.update({key:parent.artifact_bytes(key) for key in parent.artifact_ids})
+            parent_artifacts.update({key:(Path(tmp)/path).read_bytes() for key,path in supplied["artifacts"].items()})
+            self.assertEqual(recorded_matrix_controls(supplied["record"], parent_artifacts), 19)
+            wrong = CI.copy_exact(witness)
+            wrong["target_basis_gauge"]["3|3|3"][0] = wrong["target_basis_gauge"]["3|3|3"][1]
+            rejected = _call(worker, "compare_matrix", dict(request, supplied_witness=wrong))
+            self.assertEqual(rejected["outcome"], "unresolved", rejected)
+            self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
+            self.assertEqual(rejected["supplied_witness"], wrong)
+            identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
+            self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
-            self.assertEqual(len(feedback["fusion_comparisons"]), 5)
+            self.assertEqual(len(feedback["matrix_comparisons"]), 8)
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":3})
             self.assertEqual(worker.ledger["validations"], prior_validations)
             self.assertEqual({p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, originals)

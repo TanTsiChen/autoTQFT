@@ -616,6 +616,13 @@ def recorded_matrix_controls(record, artifacts):
     ]
     cases.extend(("replay", ("bindings", key, "sha256"), "0"*64)
         for key in ("candidate", "reference", "serialized_result", "proved_parent_pair"))
+    if original["replay"]["proof_replay"].get("supplied_witness_only") is True:
+        cases.extend([
+            ("result", ("evidence", "based_ring_isomorphism_count"), 1),
+            ("result", ("evidence", "witness_search_route"), "DIRECT_EXACT_WITNESS_REPLAY"),
+            ("replay", ("proof_replay", "supplied_witness_only"), False),
+            ("replay", ("proof_replay", "supplied_witness_only"), 1),
+        ])
     with mock.patch.object(subprocess, "run", side_effect=AssertionError("recorded read ran algebra")), \
             mock.patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
         for kind, path, value in cases:
@@ -629,12 +636,24 @@ def recorded_matrix_controls(record, artifacts):
                 record[kind]["artifact_schema"], raw)
             changed = {**record, kind:ref}
             changed_artifacts = {**artifacts, ref["artifact_id"]:raw}
+            if kind == "result":
+                # Keep the byte join consistent, so rejection must inspect
+                # the changed proposition rather than a stale result digest.
+                replay = copy.deepcopy(original["replay"])
+                replay["bindings"]["serialized_result"] = EXECUTOR._replay_binding(ref, "serialized_pair_result")
+                replay_raw = CI.canonical_bytes(replay)
+                replay_ref = REFERENCE.build("matrix-join-rebound-"+hashlib.sha256(replay_raw).hexdigest(),
+                    record["replay"]["artifact_schema"], replay_raw)
+                changed["replay"] = replay_ref
+                changed_artifacts[replay_ref["artifact_id"]] = replay_raw
             rejects(lambda: EXECUTOR.read_matrix_pair_evidence(changed, changed_artifacts), "changed exact pair/replay proposition")
         rejects(lambda: EXECUTOR.read_matrix_pair_evidence({k:v for k,v in record.items() if k != "result"}, artifacts), "missing pair result")
         # Pair claims still bind their actual endpoints and positive profile.
         for mutation in (
                 lambda body: body["members"][0].__setitem__("subject", body["members"][1]["subject"]),
-                lambda body: body.__setitem__("member_proposition_profile", "braided-fusion-category-validity@v1")):
+                lambda body: body.__setitem__("member_proposition_profile",
+                    "fusion-category-validity@v1" if body["member_proposition_profile"] == "braided-fusion-category-validity@v1"
+                    else "braided-fusion-category-validity@v1")):
             pair = _remint_pair(original["pair"], mutation)
             pair_raw = CI.canonical_bytes(pair)
             pair_ref = REFERENCE.build(pair["pair_id"], EXECUTOR.PAIR_SCHEMA, pair_raw)

@@ -928,14 +928,21 @@ and per-call implementation/source-copy protocol are retired; qualified
 `7d122cf1` can read that historical protocol. Matrix and independent scalar
 mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
-The method-development `compare_fusion` verb in `search.programs.validate`
-connects this owner to two complete presented matrix N/F candidates in the
-same run. It consumes original proofs and records one caller-budgeted C7 plus
+The method-development `compare_matrix` verb in `search.programs.validate`
+connects this owner to two complete presented matrix N/F or N/F/R candidates
+in the same run, with the requested profile explicit. It replaces the former
+fusion-only entry; there is no second braided-comparison pipeline.
+It consumes original proofs and records one caller-budgeted C7 plus
 certificate attempt, not another category-result format. Identical complete
 subjects need no native call. Original parent roots are referenced, not copied;
-only new pair artifacts are retained. `read_fusion_comparison` rejoins them
-through the same original proof and pair readers. Fusion pair facts stay
-separate from braided identities, terminal category yield and novelty.
+only new pair artifacts are retained. `read_matrix_comparison` rejoins them
+through the same original proof and pair readers. An optional complete exact
+label/basis witness uses the existing dual-basis checker for all F/R equations;
+it bypasses exhaustive map enumeration and gauge solving, not any equation or
+invertibility premise. Failure is nonterminal; all-map negative evidence is
+unchanged. Python owns selection/evidence and Julia owns the existing exact
+matrix check. Selected pair facts remain separate from global category
+identities, terminal category yield and novelty.
 Matrix qualification inputs share one test-only
 `jl/test_support/MatrixPresentationFixtures.jl` owner for exact F/R gauge
 transforms, object-label pullbacks and literal serialization. The hexagon,

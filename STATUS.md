@@ -75,7 +75,19 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **485 executable files /222,750 lines**.
+The current census is **485 executable files /223,047 lines**.
+The current matrix-comparison unit adds 297 executable lines and no files;
+it advances P1-A but is not physical P1-R contraction. The method worker now
+selects complete N/F or N/F/R explicitly through one `compare_matrix` entry.
+A supplied full exact label/basis witness is checked without map enumeration
+or gauge solving; failure stays unresolved and negative proofs keep their
+exhaustive requirements. Native controls and actual worker NF/NFR comparisons
+pass. The original rank-11/multiplicity-nine model proof also passes the public
+braided pair owner and original-evidence reader against its known reference,
+without repeating that model proof. Combined G0/G1 qualification passes in 810.94 s;
+formal downstream receiving and whole-repository P1-A/P1-R remain open.
+See the [selected-witness unit](docs/reports/theory-execution-owner-contraction-2026-09-15.md#selected-exact-matrix-witness-consumer--2026-09-20).
+
 The read-only operational watcher now owns persisted multi-window analysis as
 well as online observation. Shared prefix reading, native-stage analysis and
 rendering replace the separate analyzer and its exclusive test entry; all

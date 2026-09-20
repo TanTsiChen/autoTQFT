@@ -9051,3 +9051,82 @@ identity integration, formal receiving, all retained prerelease obligations
 and the whole physical P1-R target remain open. Next investigate a justified
 shared mathematical consumer improvement and larger whole-owner retirement,
 not another exposed model pilot or more observation wrappers.
+
+## Selected exact matrix witness consumer — 2026-09-20
+
+The existing pair owner accepts a full exact gauge on either selected parent,
+including a complete target-to-source bijection and every nonzero fusion
+channel. Canonical unordered-pair orientation is handled by exact inversion,
+not by assuming the label permutation or basis matrix is involutive. The
+existing dual-basis checker still checks the unit, both fusion tensors, all
+invertible gauge blocks and all requested F/R equations. An existential
+positive witness does not require exhaustive label-map enumeration, a common
+coefficient-field construction or Gröbner search. Its persisted route records
+a null exhaustive count, not a fictitious zero/one denominator. Malformed or
+failed witnesses stay nonterminal with no silent fallback search. Existing
+negative branches retain their complete map/certificate denominator.
+
+`compare_matrix` replaces the method worker's fusion-only entry. NF/NFR is an
+explicit request and must match both full original proofs; R is never silently
+forgotten. Both profiles share one comparison, retention, feedback and cost
+owner. Only new pair evidence is retained, not copies of parent closures.
+The original terminal reader runs no algebra and acquires no current-source
+lock. Supplied requests, including failures, remain in the worker ledger.
+Identical complete subjects use the existing reflexive result only without a
+supplied witness; the tool cannot claim it checked a witness it ignored.
+
+Qualification uses the existing reusable source/environment and one sequential
+tmux compute/observer in `WORK/theory-matrix-witness.0VJMbGjM`:
+
+- Native parent/supplied-witness controls: **151 assertions pass**, **68.47 s**.
+  They include non-self-inverse labels and non-diagonal basis changes in both
+  directions; oversized, missing, singular and nonunit gauge blocks; invalid
+  maps; changed R; poisoned exhaustive-map/field construction; and the old
+  exhaustive negative routes. The first test run failed on its replay test's
+  envelope/return-field assumptions, which were corrected before the pass.
+- Actual method worker NF and NFR: **16 comparison attempts pass** in
+  **357.498 s**, with complete parents, positive and negative pairs, supplied
+  and invalid gauges, budget/certificate failures, original reads and unchanged
+  original proof bytes. The shared semantic-forgery controls are subsequently
+  extended to the new supplied-witness receipt and both profiles.
+- The original rank-11/multiplicity-nine model proof is consumed unchanged by
+  the public braided-pair owner with the independently derived explicit
+  reference. All F/R witness equations pass; five new artifacts total only
+  **20,628 bytes**, without copying either original parent proof. All 28 model
+  proof files stay unchanged. This is the same known-category duplicate, not
+  a new model experiment, global identity or discovery.
+- That complete reference-proof/pair process takes **53.54 s**, peak RSS
+  **1,974,829,056 bytes**, zero swaps. Its final operational cost summary fails
+  because the experiment used the exact-JSON writer for float timings; the
+  complete proof/pair artifacts were already retained. Original reads and
+  19 semantic-forgery controls pass in **0.558 s** with subprocess execution
+  forbidden. Component wall times are unavailable, not zero. Only the summary
+  is recovered; no completed proof or pair is rerun or rewritten.
+- Existing selected NF partition passes in **99.58 s**, peak RSS
+  **1,924,022,272 bytes**. Combined G0/G1 passes in **810.94 s**, peak RSS
+  **2,730,786,816 bytes**, including all 18 method-loop tests in 506.831 s;
+  both have zero swaps. Final test-only strengthening rebinds changed result
+  bytes before testing semantic refusal (19 controls pass on the real original
+  pair), and checks old/new ledger cost fields together (seven tests pass).
+  These are the only two executable differences from the combined-gate source;
+  production bytes match. All original failures remain in runs 01/03; no new
+  model or rank census is launched.
+
+Lifecycle and existing gate-policy checks, scoped privacy and 339 relative
+documentation links pass. The standalone skill-format validator cannot run
+in the local interpreters because optional PyYAML is absent; the frontmatter
+is unchanged, and actual advertisement, program-schema and worker consumers
+pass. No dependency is installed just for that optional checker. The compute
+has ended normally; its passive observer is closed, and the same frozen
+source/environment remains reusable. Necessary proof, pair, logs and source
+patches are retained without new checkout or DB copies.
+
+Self-review: this is necessary selected high-multiplicity scientific consumer
+integration, with Python controlling selection/evidence and the qualified
+native exact kernel retained. It replaces the fusion-only interface, not the
+pair protocol or canonical verifier. **485 executable files /223,047 lines**
+means **+297 lines /zero files**, not physical P1-R contraction. Formal receiving
+is still needed from its actual owner. The next allocation must address an
+entire superseded responsibility rather than continue pair-wrapper polishing;
+all retained prerelease obligations and the whole-repository physical goal
+remain open.

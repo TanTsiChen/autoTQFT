@@ -253,8 +253,12 @@ def validate_candidate(params, worker, program):
             "identity_wall_budget_seconds": entry["identity_wall_budget_seconds"]}
 
 
-def _fusion_parent(run_root, candidate, validation):
-    """Read one selected candidate's full original NF proof, without algebra."""
+_MATRIX_PROPOSITIONS = {"fusion_category": "fusion-category-validity@v1",
+                        "braided_fusion_category": "braided-fusion-category-validity@v1"}
+
+
+def _matrix_parent(run_root, candidate, validation, profile):
+    """Read the selected complete NF or NFR proof; never silently discard R."""
     ordinal = validation.get("ordinal")
     relative = "verification/%04d" % ordinal if type(ordinal) is int and ordinal > 0 else None
     if (relative is None or validation.get("complete_verification_root") != relative or
@@ -268,30 +272,32 @@ def _fusion_parent(run_root, candidate, validation):
         raise ValueError("matrix comparison does not bind its original presented proof")
     body = opened["receipt"]["body"]
     spec = opened["source_parameter"]["body"]["spec"]
-    if (body["proposition_profile"] != "fusion-category-validity@v1" or
+    if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
             body["verification_route_profile"] != "exact-matrix-closed-object@v1" or
-            spec["indexing"] != "multiplicity@v2" or spec["R"]):
-        raise ValueError("selected comparison supports complete matrix NF only; no braided equivalence is implied")
+            spec["indexing"] != "multiplicity@v2" or
+            (profile == "fusion_category" and spec["R"])):
+        raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
     return opened["execution"]
 
 
-def read_fusion_comparison(run_root, entry):
+def read_matrix_comparison(run_root, entry):
     """Reopen a selected comparison from original worker parents and C7 bytes.
 
     This checks the original pair/result/replay, not today's source or fresh
     algebra. Parent proofs remain in their original roots; only the small new
     comparison artifacts are stored beside the worker ledger.
     """
-    if (entry.get("categorical_profile") != "fusion_category" or
+    profile = entry.get("categorical_profile")
+    if (type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             entry.get("global_identity_computed") is not False or entry.get("novelty_assessed") is not False):
-        raise ValueError("selected comparison changed its fusion-only scope")
+        raise ValueError("selected comparison changed its explicit matrix profile or scope")
     root = Path(run_root)
     ledger = json.loads(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")).read_bytes())
     artifacts, parents = {}, []
     for endpoint in entry["endpoints"]:
         validation, = (r for r in ledger["validations"] if r["ordinal"] == endpoint["validation_ordinal"])
         candidate, = (r for r in ledger["candidates"] if r["candidate_record_id"] == endpoint["candidate_record_id"])
-        parent = _fusion_parent(root, candidate, validation)
+        parent = _matrix_parent(root, candidate, validation, profile)
         parents.append(parent)
         for key in parent.artifact_ids:
             raw = parent.artifact_bytes(key)
@@ -302,10 +308,10 @@ def read_fusion_comparison(run_root, entry):
     subjects = [p.receipt["body"]["subject"] for p in parents]
     if entry.get("proof_kind") == "IDENTICAL_COMPLETE_PRESENTATION":
         if (subjects[0] != subjects[1] or entry.get("outcome") != "EQUIVALENT" or
-                entry.get("record") is not None):
+                entry.get("record") is not None or entry.get("supplied_witness") is not None):
             raise ValueError("identical-presentation comparison changed its complete subjects")
         return {"outcome": "EQUIVALENT", "proof_kind": "IDENTICAL_COMPLETE_PRESENTATION",
-                "categorical_profile": "fusion_category"}
+                "categorical_profile": profile}
     for key, path in entry["artifacts"].items():
         raw = Path(CANDIDATE.resolve_file(root, path)).read_bytes()
         if artifacts.setdefault(key, raw) != raw:
@@ -313,7 +319,8 @@ def read_fusion_comparison(run_root, entry):
     opened = PAIR.read_matrix_pair_evidence(entry["record"], artifacts)
     selected = {p.receipt["body"]["subject"]["artifact_id"]: RECEIPT.document_reference(p.receipt) for p in parents}
     actual = {m["subject"]["artifact_id"]: m["parent_receipt"] for m in opened["pair"]["body"]["members"]}
-    if (selected != actual or opened["result"]["outcome"] != entry.get("outcome") or
+    if (selected != actual or opened["pair"]["body"]["categorical_profile"] != profile or
+            opened["result"]["outcome"] != entry.get("outcome") or
             opened["result"]["proof_kind"] != entry.get("proof_kind")):
         raise ValueError("comparison summary differs from its exact selected pair")
     return opened["result"]
@@ -324,17 +331,30 @@ def read_fusion_comparison(run_root, entry):
     "properties": {
         "candidate_record_ids": {"type": "array", "minItems": 2, "maxItems": 2,
                                  "items": {"type": "string"}},
+        "categorical_profile": {"type": "string", "enum": list(_MATRIX_PROPOSITIONS)},
+        "supplied_witness": {"type": "object", "additionalProperties": False,
+            "properties": {"target_candidate_record_id": {"type": "string"},
+                           "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
+                           "target_basis_gauge": {"type": "object"}},
+            "required": ["target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"],
+            "description": "Optional full invertible gauge, including unit channels, from the named target to the other selected candidate. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
-    "required": ["candidate_record_ids", "seconds"],
+    "required": ["candidate_record_ids", "categorical_profile", "seconds"],
 })
-def compare_fusion(params, worker, program):
-    """Compare two already verified matrix NF candidates in this run; no braided/global identity, census or novelty claim."""
+def compare_matrix(params, worker, program):
+    """Compare two full proved NF or NFR presentations; no global identity or novelty claim."""
     from autotqft.dshworker import WorkerRefused
     ids, seconds = params.get("candidate_record_ids"), params.get("seconds")
+    profile, witness = params.get("categorical_profile"), params.get("supplied_witness")
     if (type(ids) is not list or len(ids) != 2 or any(type(key) is not str for key in ids) or
+            type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
-        raise WorkerRefused("invalid_request", "select two candidate record ids and a positive finite wall budget")
+        raise WorkerRefused("invalid_request", "select two candidate ids, an explicit NF/NFR profile and a positive finite wall budget")
+    if witness is not None and (type(witness) is not dict or set(witness) != {
+            "target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"} or
+            witness["target_candidate_record_id"] not in ids):
+        raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target candidates")
     selected = []
     for key in ids:
         candidate = next((r for r in worker.ledger["candidates"] if r["candidate_record_id"] == key), None)
@@ -342,19 +362,21 @@ def compare_fusion(params, worker, program):
             raise WorkerRefused("invalid_request", "comparison endpoint must belong to this program and run")
         outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])
         if outcome != "complete_verified_identity_unresolved":
-            raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix NF proofs")
+            raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix proofs")
         selected.append((candidate, validation))
-    comparisons = worker.ledger.setdefault("fusion_comparisons", [])
-    entry = {"ordinal": len(comparisons) + 1, "categorical_profile": "fusion_category",
+    comparisons = worker.ledger.setdefault("matrix_comparisons", [])
+    entry = {"ordinal": len(comparisons) + 1, "categorical_profile": profile,
              "endpoints": [{"candidate_record_id": c["candidate_record_id"], "validation_ordinal": v["ordinal"]}
                            for c, v in selected], "requested_seconds": seconds,
              "outcome": "unresolved", "stage": "parents", "record": None, "artifacts": {},
              "global_identity_computed": False, "novelty_assessed": False}
+    if witness is not None:
+        entry["supplied_witness"] = CI.copy_exact(witness)
     comparisons.append(entry)
     worker.checkpoint()
     started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
     artifacts = {}
-    directory = worker.run_root / "fusion-comparisons" / ("%04d" % entry["ordinal"])
+    directory = worker.run_root / "matrix-comparisons" / ("%04d" % entry["ordinal"])
 
     def retain(produced):
         directory.mkdir(parents=True, exist_ok=True)
@@ -376,7 +398,7 @@ def compare_fusion(params, worker, program):
         return value
 
     try:
-        parents = [_fusion_parent(worker.run_root, c, v) for c, v in selected]
+        parents = [_matrix_parent(worker.run_root, c, v, profile) for c, v in selected]
         for parent in parents:
             for key in parent.artifact_ids:
                 raw = parent.artifact_bytes(key)
@@ -386,13 +408,19 @@ def compare_fusion(params, worker, program):
                     "subject_bytes": p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
                     "receipt": p.receipt} for p in parents]
         if members[0]["subject_reference"] == members[1]["subject_reference"]:
+            if witness is not None:
+                raise ValueError("identical complete subjects need no supplied witness; no witness was checked")
             entry.update(outcome="EQUIVALENT", proof_kind="IDENTICAL_COMPLETE_PRESENTATION", stage="complete")
         else:
-            family = RECEIPT.SuppliedParents("fusion-category-validity@v1", members)
+            family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], members)
+            supplied = None if witness is None else {
+                "target_artifact_id": members[ids.index(witness["target_candidate_record_id"])]["subject_reference"]["artifact_id"],
+                "target_to_source_labels": witness["target_to_source_labels"],
+                "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"
             worker.checkpoint()
-            execution = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, "fusion_category",
-                operational_timeout_seconds=remaining())
+            execution = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
+                operational_timeout_seconds=remaining(), supplied_witness=supplied)
             retain(execution[1])
             entry["execution"] = execution[0]
             kernel = CI.loads_canonical_document(artifacts[execution[0]["kernel"]["artifact_id"]])

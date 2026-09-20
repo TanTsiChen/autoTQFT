@@ -14,7 +14,7 @@
   {"name": "revise_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "revise_method", "output_schema": {"type": "object"}},
   {"name": "run_method", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "run_method", "output_schema": {"type": "object"}},
   {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "validate", "output_schema": {"type": "object"}},
-  {"name": "compare_fusion", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "compare_fusion", "output_schema": {"type": "object"}},
+  {"name": "compare_matrix", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "compare_matrix", "output_schema": {"type": "object"}},
   {"name": "feedback", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "feedback", "output_schema": {"type": "object"}},
   {"name": "qualify_method", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "qualify_method", "output_schema": {"type": "object"}},
   {"name": "conclude_method", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "conclude_method", "output_schema": {"type": "object"}},

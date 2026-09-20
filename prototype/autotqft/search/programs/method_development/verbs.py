@@ -504,7 +504,7 @@ def describe(params, worker, program):
             "max_rank": 8,
         },
         "qualification_rule": QUALIFICATION_RULE,
-        "selected_equivalence": "compare_fusion selects two complete positive matrix NF candidates from this program/run and an explicit total seconds budget. It reuses original proofs, decides one fusion C7 pair and checks its certificate. EQUIVALENT/DISTINCT is scoped to those two fusion presentations only; unresolved or unsupported proves neither. No braided comparison, permanent category identity, global partition or novelty follows. Every attempt and total comparison cost stays in worker fusion_comparisons; feedback exposes the attempts involving this method.",
+        "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this program/run, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. It reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons and method feedback.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, and request experimental qualification only after a bound complete positive proof. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
@@ -1215,7 +1215,7 @@ def feedback(params, worker, program):
             "revoked": (None if reuse_of else version["revoked"]),
             "concluded": concluded, "versions_remaining": remaining,
             "counts": counts, "experiments": rows,
-            "fusion_comparisons": [pair for pair in worker.ledger.get("fusion_comparisons", [])
+            "matrix_comparisons": [pair for pair in worker.ledger.get("matrix_comparisons", [])
                 if any(endpoint["candidate_record_id"] in {r.get("candidate_record_id") for r in rows}
                        for endpoint in pair["endpoints"])],
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},

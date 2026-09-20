@@ -7961,3 +7961,72 @@ material whole-repository closure. The next unit examines the complete
 single/batch/persistent exact-verification protocol responsibility, preserving
 actual lifetime, source and coefficient-field differences. Do not repeat this closed
 comparison to seek a speedup or weaken independent mathematics for the census.
+
+## One native verification worker protocol — 2026-09-20
+
+Against executable baseline `6c6d1fa7`, source `5b9e99c5` retires the
+standalone native one-shot batch launcher,
+staging/result parser, failure-envelope producer and native `batch` entry.
+Disposable primary and dependent-R calls now send one immutable request to
+the existing canonical worker and close it. Persistent consumers use that
+same protocol for several requests. The intermediate native one-shot envelope
+and its campaign conversion disappear. Implementation-record construction and
+original primary-result reopening share the closed-object owner; no new
+receipt, schema, compatibility facade or general executor is introduced.
+
+The preserved boundary is complete scalar/matrix N/F or N/F/R, exact
+parent-dependent R, within-batch exact-N C1 reuse only, and per-presentation
+complete C4/C5. Source/runtime binding and native internal progress remain.
+The specialized single-input path retains narrow scalar compilation and
+optional exact matrix coefficient coordinates. Independent C6/C7 are not
+merged into this worker.
+
+A native initialization, process or shared-output failure now makes the entire
+disposable operation unavailable, like the persistent operation. It returns
+neither a positive prefix nor manufactured per-item failure receipts. Typed
+invalid/incomplete/unsupported mathematical inputs remain item-scoped. The
+actual archived-attempt control verifies that failed native verification
+leaves the complete producer archive byte-identical and `NOT_YET_VERIFIED`;
+no solver work is lost or category refutation inferred. Historical one-shot
+failure records remain readable, rather than being reminted into worker records.
+
+The frozen before/after consumers preserve all **18 complete scientific
+signatures /16,843 bytes**: full kernel documents and complete predicate
+outcomes, with only the test's explicitly enumerated single/native diagnostic
+wording pairs normalized. The tests check actual changed topology separately,
+including complete item bindings and exact evaluation counts. No scientific
+field is dropped merely because the protocol changes. All **20 original
+records /96 files** reopen unchanged with process launch and verification
+forbidden. Positive and nonpositive scalar/matrix results, native N/F/R,
+dependent R, malformed siblings, wrong parents, wrong counters, invalid
+runtime binding, early worker death and launch failure are exercised.
+
+Complete control cost is **84.64 /89.50 s**, peak RSS
+**1,602,846,720 /1,600,847,872 bytes**. The after suite includes additional
+original reads and current persistent-primary retention; this is not a
+matched speedup claim. Actual archived F/R attempt/search consumers pass in
+**60.10 s**; six bounded-campaign controls pass in **26.65 s**. The public
+matrix object and coefficient-coordinate controls pass in **59.90 s**.
+All have zero swaps. Ordinary G0/G1 passes in **299.13 s**, peak RSS
+**2,744,107,008 bytes**, zero swaps. Structural checks, privacy self-tests and
+scoped outgoing-content review also pass. This work unit is qualified.
+
+The first baseline launcher sourced the local environment from the wrong
+working directory and failed on the missing dependency path in **1.27 s**.
+It produced no native mathematical result; the corrected run uses the existing
+qualified environment, not another dependency copy. Evidence, original records,
+complete comparison and logs are in `WORK/theory-verifier-protocol.WjYSyW`.
+The existing clean source slot is reused; no model/R4 restart, other-owner edit
+or remote operation is involved. Compute and passive observer are closed after
+terminal/process checks. The byte-identical 16,843-byte `after.json` comparison
+copy is removed; its complete content survives in `before.json`. Original
+records and completed DBs are unchanged. Retained material totals 1.9 MiB;
+no expanded temporary test tree or additional source/environment copy remains.
+
+The executable cut is **339 net lines /zero files**, leaving
+**487 files /223,075 lines**. This is one whole duplicate protocol retired,
+not whole P1-R closure. The next ownership question is the complete scalar
+family-quotient proposal/replay chain versus the qualified complete-identity
+owner. Review actual C8 and per-parent R premises, full orbit membership,
+negative controls and retained original joins before selecting a replacement;
+do not conflate identity with coverage or remove independent C7 mathematics.

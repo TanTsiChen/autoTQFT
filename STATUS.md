@@ -60,16 +60,23 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /223,414 lines**.
-Frozen `6c6d1fa7` unifies direct-membership support discovery for sparse
-presolve and Singular, removing 122 net lines. All 364 complete candidate,
-witness and replay comparisons are byte-identical; full C4, eight complete
-public N/F presentations with C8/quotient outcomes, positive completeness and
-G0/G1 pass. The latter takes 300.24 s, RSS 2,756,984,832 bytes, zero swaps.
-This is a small mathematical-ownership cut, not a general speedup or whole
-P1-R closure. Its computation and observer are closed; temporary public test
-trees and identical comparison copies are removed, original DBs unchanged.
-See the [direct-membership qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-direct-membership-support-proposer--2026-09-20).
+The current census is **487 executable files /223,075 lines**.
+Frozen `5b9e99c5` retires the standalone native one-shot batch transport:
+disposable and persistent batches use the same canonical worker, with selected
+Python and specialized single-object/coefficient-coordinate paths preserved.
+The cut removes **339 net executable lines**. All eighteen complete scientific
+signatures agree, and twenty original records /96 files reopen unchanged
+without launching mathematics. Actual archived F/R, bounded campaign and
+matrix/coefficient-coordinate controls pass. G0/G1 passes in **299.13 s**,
+peak RSS **2,744,107,008 bytes**, zero swaps. Compute and observer are closed;
+only a byte-identical comparison copy was removed. Original data remain intact.
+This is one duplicate protocol retired, not a general speedup or P1-R closure.
+See the [worker-protocol qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-verification-worker-protocol--2026-09-20).
+
+The prior direct-membership support unification `6c6d1fa7` remains qualified:
+all 364 complete comparisons and eight public N/F presentations with C8 and
+quotient outcomes are preserved. Original DBs are unchanged; no closed model
+or R4 experiment is restarted.
 
 The preceding S+h alias-chain retirement `c928b482` preserves direct primary
 and independent FP mathematics; source-only AnyonWiki intake `1f6bc662`
@@ -691,8 +698,9 @@ existing batch-verification owner checks the same 64 complete objects in
 20.04 s, sharing only one N-domain C1 check. Every full kernel byte and
 predicate outcome agrees with the ordinary route. Its initial retained-reader
 refusal was subsequently resolved for one-shot primary batches: all 128
-original/fresh proofs reopen through the ordinary reader. Persistent and
-dependent batch retention remain separate scopes. See the
+original/fresh proofs reopen through the ordinary reader. The subsequent
+worker-protocol qualification also opens persistent-primary records there;
+dependent batch retention remains a separate scope. See the
 [completed receiving qualification](docs/reports/theory-control-owner-contraction-2026-09-11.md#primary-batch-production-and-retained-receiving).
 No new verifier or batch framework is needed for a supplied complete family.
 

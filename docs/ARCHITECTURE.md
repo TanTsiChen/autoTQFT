@@ -785,18 +785,25 @@ its substitute. Exact pairs use `identity.presentation_pair` and complete
 original parent proofs. Original R4 family-accounting receipts remain readable;
 completed evidence is not reminted to match current source.
 
-`verification.local_batch` shares transport and evidence assembly across
-standalone, one-shot, persistent and dependent-object execution. Every eligible
-candidate gets its required complete C4/C5 checks. One N check can serve the
-same exact N group within that operation; this is not a persistent proof cache.
-A poisoned batch cannot return a successful prefix. Persistence is execution
-reuse, not algorithmic independence.
-Both one-shot and persistent native verification resolve their executable,
-project and compatible package image through `backends.julia_process`.
-The selected complete R4 verification comparison retains the persistent
-protocol on measured whole-workload cost; automatic per-batch selection is
-not a universal replacement for a warm native worker. This does not change
-attempt lifetime, mathematical domains or recorded-result interpretation.
+`verification.local_batch` uses one canonical native worker protocol for both
+disposable and persistent batches. A disposable call sends one immutable
+request and closes the worker; a persistent consumer sends several. Selected
+Python inputs keep their ordinary exact receipts. The separate one-shot
+native batch launcher, its result producer and envelope conversion are retired.
+Each eligible presentation still receives its complete C4/C5 checks; only the
+same complete exact N domain within a batch can share C1. No proof cache crosses
+batches. A worker failure makes the operation unavailable, without a successful
+prefix or manufactured per-item verdicts; the completed proposal archive remains
+the retry input. Actual worker evidence is not relabelled as historical one-shot
+evidence. Original records remain read-only at `verification.closed_object`,
+which owns implementation reconstruction and receipt/evidence joining.
+
+The specialized single-object entry retains scalar cold specialization and
+optional matrix coefficient coordinates. All native execution uses
+`backends.julia_process`; persistent reuse is not algorithmic independence.
+Independent C6/C7 remain separate. This retirement changes neither attempt
+lifetime nor mathematical domains, and it does not make a disposable cold
+worker universally cheaper than a warm persistent one.
 
 `identity.spine` owns canonical N, complete unit-preserving tensor bijections
 (including its full automorphism group), invertible objects, adjoint structure

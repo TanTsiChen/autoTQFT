@@ -788,9 +788,14 @@ every rank (Dynkin or tadpole graphs; exactly two rings per rank, the A1
 full ring at level n-1 and the A1 adjoint ring at level 2n-1, nothing else)
 and left the residual 2 <= d_X <= sqrt 6 as an honest hole, its graph
 phase unfinished at 135,496 to 325,959 rooted graphs per rank. Session 20,
-on the frozen checkout `26516796`, is closing the d_X = 2 boundary (spectral
-radius exactly 2, a short classified graph list where both metaplectic
-families live) rank by rank and is in progress.
+on the frozen checkout `26516796`, closed the d_X = 2 boundary at every rank
+without a hole: four spectral-radius-2 graphs, three integral rings per rank,
+twenty of them character rings of dihedral or dicyclic groups and four (C4
+invertibles at odd rank) matched by no finite group and no standard family,
+each of which has more invertibles than its universal grading has elements
+and therefore a transparent invertible under any braiding. Session 21 is
+enumerating the next slab, spectral radius strictly between 2 and
+sqrt(2 + sqrt 5), and is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

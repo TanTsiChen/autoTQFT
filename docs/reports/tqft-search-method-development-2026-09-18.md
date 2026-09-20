@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty `method-development` sessions (nineteen accounted,
-session 20 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-one `method-development` sessions (twenty accounted,
+session 21 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -798,8 +798,71 @@ d = 2 generated ring this campaign knows -- both metaplectic families, the
 character rings of dihedral groups, near-group and Tambara-Yamagami rings
 with a dimension-2 object -- lives there. Session 20 was launched on the
 frozen checkout `26516796` (which carries the reader fix) to close that
-boundary rank by rank and to spend any remaining slots on the rank-17
-residual from its declared resume boundary. Its outcome is not yet recorded.
+boundary rank by rank.
+
+## Session 20: the d_X = 2 boundary is closed, and its one uncatalogued ring cannot braid
+
+Session 20 ran 1,764 s and closed the boundary d_X = 2 at every rank 17 to
+24 in under a second of confined time per rank, without a wall-clock hole.
+Its one method, `dimension-two-boundary-census`, declares the loop-inclusive
+classification of connected {0,1} graphs of spectral radius exactly 2 as a
+theorem dependency and generates the four members at each rank -- the cycle,
+the affine D tree, the path with a loop at both ends, and the fork-loop tree
+-- checks a positive exact 2-eigenvector, enumerates automorphisms, forces the
+chain fusion matrices by recurrence and checks associativity incrementally.
+The cycle and the two-loop path admit no unit root (every vertex has degree
+2, and the unit must be a leaf of X); the affine D tree and the fork-loop
+tree admit one unit-root orbit each. Three rings result at every rank, all
+integral with dimensions 1 and 2:
+
+- `D-C2xC2`, invertibles C2 x C2, D^2 = 4(n-3): the character ring of the
+  dihedral group of order 4(n-3) at every rank, a Deligne product of a
+  pointed C2 with a smaller dihedral character ring at even rank;
+- `D-C4`, invertibles C4, the same dimensions and D^2: the character ring of
+  the dicyclic group Dic_(n-3) at even rank, where n-3 is odd and the
+  abelianisation is C4, and matched by no finite group at odd rank; and
+- `L-C2`, invertibles C2, D^2 = 4n-6: the character ring of the dihedral
+  group of order 4n-6 at every rank.
+
+The comparison was done in code by full fusion-table equality and generator
+minimal polynomials against pointed, A1 full and adjoint, both metaplectic
+shapes, Tambara-Yamagami, near-group, Haagerup-Izumi and Deligne products,
+and against the faithful self-dual degree-2 subgroup classification for the
+character question; every standard-family count is zero at every rank. So
+the boundary contains twenty named character rings, all symmetric and none a
+target, and four rings the census could not name: `D-C4` at ranks 17, 19, 21
+and 23, with D^2 = 56, 64, 72 and 80. They are the first uncatalogued rings
+this campaign has produced, and a census produced them, not a construction.
+
+They are not targets either, for a reason that is a property of the ring.
+Each has four invertibles and a universal grading group of order two. Under
+any braiding the monodromy of an invertible with every object factors
+through the universal grading, so the invertibles map to characters of U;
+a map from C4 to the dual of C2 has a kernel, and a kernel element is
+transparent. The proposer ran that necessary elimination in its four
+remaining admitted executions and reported zero non-degenerate solutions and
+an S-rank bound of n-2 at each odd rank, without allocating the full F/R
+system; its verifier-cost estimates (15,094 to 40,516 F coordinates,
+0.6 M to 2.2 M pentagon predicates) show the categorification question would
+have been cheap to put to the verifier had a braiding been possible. The
+same mechanism closed the near-group rings of session 17 and the odd
+metaplectic lifts of session 14. Whether the odd-rank `D-C4` ring is the
+Grothendieck ring of any fusion category at all was not asked; ENO's
+criterion says any such category would be solvable, since D^2 has at most
+two prime divisors, so a positive answer would not change the campaign's
+conclusion.
+
+The brief's fallback, the rank-17 residual from session 19's resume
+boundary, was not run: the proposer looked for the residual method through
+`list_methods`, which exposes only qualified methods, and stopped with four
+slots unused. That is the session-15 lesson again (an unqualified prior
+method must be embedded in the brief), at a smaller cost.
+
+Session 21 was launched on the same checkout for the thinnest slab above 2:
+generator graphs of spectral radius strictly between 2 and sqrt(2 + sqrt 5),
+where the loopless members are classically classified (Brouwer-Neumaier,
+Cvetkovic-Doob-Gutman) and the loop-carrying members must be enumerated
+under the exact prune in Q(sqrt 5). Its outcome is not yet recorded.
 
 ## Nonclaims
 

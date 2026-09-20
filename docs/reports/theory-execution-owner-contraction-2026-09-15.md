@@ -6510,3 +6510,103 @@ is a synthetic v2 layout. These facts require actual dependency/original-record
 review, not deletion by a legacy label. No complete retirement is yet justified.
 The current status/roadmap chronology is shortened without changing backlog or
 scientific evidence; documentation reduction is not executable contraction.
+
+## Retire historical debug reporting as one consumer group — 2026-09-19
+
+The finite-symmetry retained/public review does not justify deleting its
+construction closure, exact proof/identity joins or original-result protocols.
+Actual v2 records remain, and v3 references the v2 schema definitions. The
+synthetic compatibility test alone is not a consumer inventory; historical
+constructor-replay experiments use their qualified producing revisions. No
+completed category or necessary independent mathematics is removed.
+
+The next whole-consumer cut at **`59da18c8`** retires the old debug KB
+validity writer/fold, derived SQLite index, fixed-union coverage audit and
+dashboard, plus the unused advisory-report validator and their exclusive
+tests. They form a historical reporting group, not the current category
+search/evidence service. Static imports, ordinary/selected gates, protocol
+references and active processes were reviewed. No live scientific package
+imports the retired group; the dashboard's live-to-claim L0 dependency is
+removed while the actual released L0 reader stays. Historical schemas,
+advisory observations and all original data remain; these are not new positive
+results, product admission, or a current writer.
+
+Frozen **`2f4b2097`** qualifies the retiring implementation before deletion:
+all **5,560** KB objects reopen, its six original invalidation events validate,
+and the derived SQLite index rebuilds in disposable storage. The historical
+NOCAT fold retains **18 UNDER_REVIEW /6 INVALIDATED**. The fixed report's
+**343 unaccounted /5,855 deferred** historical items remain open accounting,
+not made green by removing its tool or equated with the current task ledger.
+Both original advisory reports validate. Exclusive validity/collision,
+dashboard and seven advisory-report refusal controls pass at that source.
+Re-execution remains possible from Git; main need not maintain this closed
+operational protocol indefinitely.
+
+Both revisions exercise the current worker's actual complete retained-list
+path on six original public S4/module/selected-product records, and the
+released L0 reader on its complete rank-one-through-seven canon. Full
+**497,115-byte** output comparison agrees, including complete exact category
+payloads and public views. All **78 original category files /75,645,949 bytes**
+and **5,880 historical KB/proposal/ring files /54,217,548 bytes** are unchanged.
+The current retained read forbids process creation, recompletion and imports
+of the retired group. This checks current scientific independence from the
+debug tools; it is not receiving-owner acceptance of pending deliveries.
+
+The affected completeness suite retains every rank-three associativity
+control, formal unit-sector pentagon/hexagon check, exact decoder and complete
+8! modular-mapping control. Resource tests retain the actual
+partition/harvest/merge driver and all failure, timeout, malformed/foreign
+input and immutable-output checks. Only calls testing the removed report/UI
+protocol disappear. Both revisions pass the full current scalar F/R coverage
+and separate quotient suite with all refusal obligations.
+
+| Complete stage | Before seconds | After seconds |
+| --- | ---: | ---: |
+| Original-data and public reads | 9.84 | 7.98 |
+| Completeness semantics | 4.70 | 4.68 |
+| Resource/worker accounting | 0.22 | 0.20 |
+| Complete F/R coverage and quotient | 50.30 | 48.13 |
+
+The before read additionally runs the retiring historical fold/index/report;
+these timings are not a matched algorithmic speedup claim. Peak RSS across
+the selected stages is **1,382,563,840 /1,382,940,672 bytes**, zero swaps.
+No mathematical kernel, coefficient domain, equation set or Julia/Python
+scientific cutover changes in this retirement.
+
+The net executable reduction is **8 files /1,786 lines**: 1,304 implementation
+lines and 482 exclusive test lines. The new test-inclusive census is
+**512 /233,091** (180 live /73,156; 331 claim-scoped /159,818; one historical
+/117). Both whole-repository ceilings remain far unmet. Original L0/KB/proposal
+data and counterexamples are unchanged; source-history recovery replaces
+perpetual main-branch tool compatibility, not scientific evidence.
+
+Lifecycle, exact gate inventory, policy, boundary-registry, staged privacy and
+privacy self-tests pass. An initial registry edit incorrectly used README
+wording as source tokens; the existing check rejected it and the edit was
+corrected without weakening the check. Historical obligations keep document
+locations and open status, not fabricated executable controls. The two skill
+edits only replace retired command routing; their frontmatter is unchanged and
+was reviewed. The optional skill validator could not run because its PyYAML
+dependency is absent; no unrelated environment was modified to satisfy it.
+
+Frozen **`59da18c8` passes full G0/G1 in 312.42 s**, peak RSS
+**2,744,025,088 bytes**, zero swaps. This includes the complete retained
+finite-symmetry and actual worker/method controls and the ordinary native
+matrix-equivalence, based-ring and C4 aggregate. No new model call or old R4
+campaign is started. The receiving owner's `cd240642` source and its five
+unaccepted theory deliveries remain unchanged.
+
+After terminal, clean-tree and open-file checks, the **112 MiB** expanded
+source and three empty staging directories are removed. The compute session
+and sole observer are closed. Actual sources remain Git-reachable; original
+DBs and the shared environment are unchanged. The creator retains
+**636 KiB** under `WORK/theory-legacy-reporting.IJkAJN75`: complete comparisons,
+historical dispositions, before/after metrics, drivers and logs. No receiver
+depends on removed paths. File-link checks cover 308 local targets in changed
+documents; both skill frontmatters are byte-identical to the baseline.
+
+The next paired review covers the advertised P1-A public-input/receiving scope
+and the whole category evidence-contract boundary. In particular, current
+global-empty completion still consumes NOCAT definitions from the historical
+ring-result schema. That real dependency must survive any later protocol cut;
+age or lack of a producer alone is not a license to delete shared mathematics.

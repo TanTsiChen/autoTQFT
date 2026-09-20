@@ -109,17 +109,24 @@ The active sequence is:
    this correctness/operation-count unit adds source and is not contraction.
    Do not reopen the retired C4 selectors or closed R4 join.
 
-   **Next review the complete retained finite-symmetry consumer**:
-   construction/proposal closure, proof/identity join, original-result reading
-   and actual public consumption. Trace current dependencies and retained
-   original records before selecting a whole obsolete protocol for retirement.
-   In particular, distinguish current recorded-byte reads from the v2
-   constructor-replay path and its synthetic compatibility control; that test
-   alone does not establish a present scientific consumer. Preserve actual
-   completed-DB obligations and needed schemas; do not delete a referenced
-   schema or strip provenance merely because a newer format exists. If no
-   material retirement is justified, state that and move to the next complete
-   owner instead of manufacturing helper changes.
+   The retained finite-symmetry review finds no justified whole-protocol
+   retirement: current proof/identity joins are consumed, original v2 records
+   still exist, and v3 shares its schema definitions. Old constructor-replay
+   experiments use their qualified producing source; neither a synthetic
+   compatibility test nor a legacy label licenses deletion of completed data.
+   The separate obsolete debug validity/index/fixed-coverage/dashboard group
+   is retired at `59da18c8`; its original data and historical source remain.
+   Do not recreate those tools as a new status or admission framework.
+
+   **Next pair the supported-release P1-A review with the complete category
+   evidence-contract boundary.** Determine which advertised original public
+   inputs require the pending receiver changes and which enrichment is optional.
+   For P1-R, trace current scalar and structured consumers, historical
+   ring-result/KB validation, schema references and exact mathematical controls
+   before choosing an obsolete protocol to remove. Preserve any definitions
+   still used by current completion and all real counterexample/independent
+   obligations. This is a whole-consumer review, not permission to delete by
+   filename, move core mathematics, or substitute another small helper edit.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language

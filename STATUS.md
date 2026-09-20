@@ -37,10 +37,18 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `22658cc2` has **520 executable files /234,877 lines**:
-181 live-core /73,615, 338 claim-scoped /161,145 and one historical /117.
-The latest two units add **157 executable lines /zero files**. They repair
-accounting and remove redundant algebra, but do not contract the repository.
+Current source `59da18c8` has **512 executable files /233,091 lines**:
+180 live-core /73,156, 331 claim-scoped /159,818 and one historical /117.
+The complete historical debug validity/index/fixed-coverage/dashboard group
+and its exclusive advisory/report controls are retired: **8 files /1,786
+executable lines removed**. The actual L0 and complete-category evidence
+readers remain. Full before/after reads preserve **497,115 comparison bytes**,
+78 original category files and 5,880 historical data files. Original NOCAT
+dispositions remain **18 UNDER_REVIEW /6 INVALIDATED**, not newly admitted
+claims. Whole F/R coverage/quotient and affected semantic controls pass;
+frozen **G0/G1 passes in 312.42 s**, peak RSS **2,744,025,088 bytes**, zero swaps.
+The sole worker/watcher and expanded source/staging are closed. See the
+[retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-historical-debug-reporting-as-one-consumer-group--2026-09-19).
 
 P1-A intake now accounts for recorded one-shot launches before their terminal
 manifest. Missing or malformed terminal evidence remains an explicit unknown

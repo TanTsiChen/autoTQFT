@@ -130,7 +130,7 @@ not material whole-repository closure and does not justify more launcher tuning.
 
 | Order | Complete work unit | Required result |
 | --- | --- | --- |
-| 1: Mathematical consumer / P1-R | Integrate the existing main-slice/empty-strata F coverage method into the actual proposal/archive/object/C8/quotient chain; replace the test-only native fixture producer. The scalar two-parent and unused dossier protocol retirements are fully qualified; do not reopen them. | Qualify Fibonacci and the retained R3_002 six-point/three-orbit domain, original full-atlas consumers and adverse controls. Keep every returned point even when coverage stays open; do not invent positive verifier accounting. Full-atlas fallback remains a separately recorded explicit request. Preserve exact point membership, all strata, independent replay and whole-path cost; no new broad atlas, R4 or exposed model campaign. |
+| 1: Whole P1-R, selected responsibility | Retire the Rep(A4)-ring Python declaration mirror and exclusive progress wrapper; test the existing independent exact replay directly. The preceding main-slice public consumer, scalar two-parent and unused dossier protocol units are qualified; do not reopen them. | Preserve the exact classification construction, theorem premises, both complete matrix parents, original artifact/schema and all eleven one-fault inputs. Qualify full native refusals, positive replay and both parents' internal progress. Removing a structural mirror is not permission to retire unique mathematics or infer a general matrix quotient. |
 | 2: Whole P1-R | Continue finite retain/replace/retire units through the remaining completion/verification/identity/evidence and source-native external-assertion responsibilities; coordinate full-chain/numerical responsibilities with their owners. | Actual predecessor removal and a fresh test-inclusive census. Preserve independent source interpretation and unique mathematics. No classification-only closure, arbitrary file merge, weakened tests or second Python implementation left beside its predecessor. P1-A receives a new experiment only for a genuinely open supported question; the closed rank-two/Ising questions are not recurring work. |
 | Same unit | Mathematics, performance and Python/native ownership. | Check all affected equations, strata, exact coefficient fields and certificate premises. Compare complete scientific outputs and end-to-end cost, not just a helper benchmark. Python owns control/evidence; justified native and independent kernels remain. Use the approximately 32-GB time-first budget. |
 | Receiving, qualified | All five public S4/selected-product, optional group/modules, pagination and ordered-member scopes are accepted at `c5d8bdcf`, documented at `c369fde5`. | Preserve the twelve original inputs and actual receiving checks in the [owner report](reports/theory-progress-receiving-2026-09-20.md). Code/scripts/harness match the already received `f17bfcf7`; do not rerun constructors or a model to close this completed obligation. Qualify any later changed consumer at its actual scope. Publication and broader scientific usefulness remain separate. |
@@ -199,8 +199,10 @@ Keep the wider backlog visible without automatically expanding this finite
 release: named bounded-enumeration improvements, source-native assertions and
 real issue repairs enter when they support a selected current consumer or
 claim. Preserve the closed ten-ring R4 join; selected R5 results are not a
-census. The R3_002 main-slice pilot still needs a separately justified complete
-public C8/quotient integration with every stratum and full-atlas fallback.
+census. The R3_002 main-slice route now passes actual public C8/quotient
+consumers with every stratum; full-atlas fallback remains an explicit separate
+request. Preserve its six complete N/F and three classes without repeating the
+closed domain or treating an interrupted atlas as a speedup baseline.
 General matrix GL/C7, additional physical structures, complete external union,
 Z17's entire positive pentagon proof and novelty remain genuine open science,
 not hidden first scalar-release prerequisites. Required S4/product receiving

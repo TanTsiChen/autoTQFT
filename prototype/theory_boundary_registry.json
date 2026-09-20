@@ -666,7 +666,6 @@
         "prototype/jl/a4_neargroup_certificate_replay.jl",
         "prototype/matrix_fusion_scheme_artifact.py",
         "prototype/matrix_fusion_scheme_artifact_test.py",
-        "prototype/a4_neargroup_certificate.py",
         "prototype/a4_neargroup_certificate_test.py",
         "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
         "prototype/fixtures/a4_neargroup_classification_certificate.json",
@@ -727,12 +726,12 @@
           "token": "CERTIFICATE_PROVED"
         },
         {
-          "path": "prototype/a4_neargroup_certificate.py",
-          "token": "EXPECTED_CLASS_BINDINGS"
+          "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
+          "token": "EXPECTED_THEOREMS"
         },
         {
           "path": "prototype/a4_neargroup_certificate_test.py",
-          "token": "tamper controls passed"
+          "token": "A4_CERTIFICATE_PASS"
         },
         {
           "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
@@ -1950,7 +1949,7 @@
         },
         {
           "path": "prototype/a4_neargroup_certificate_test.py",
-          "token": "\"verified_distinct_lower_bound\"] = 1"
+          "token": "verified_distinct_lower_bound=1"
         },
         {
           "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",

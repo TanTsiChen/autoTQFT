@@ -7656,10 +7656,51 @@ quotient remain the responsibility of their unchanged independent consumers.
 The test-only Fibonacci fixture driver and its parallel construction sequence
 are replaced by tests through those real public owners.
 
-Required qualification is the full Fibonacci chain, the selected original
-R3_002 six-point/three-orbit domain, positive-completeness and adverse controls,
-original full-atlas/ordinary proposal consumers, and ordinary G0/G1. Compare
-complete original coordinates and whole-path cost. The interrupted atlas
-remains nonterminal and cannot serve as a speedup denominator. This unit is
-not qualified until those actual consumers return; it does not close whole
-P1-R or change the supported P1-A release boundary.
+Frozen `6261f912` qualifies the complete Fibonacci and R3_002 chains, with two
+N/F /two classes and six N/F /three classes respectively. All six original
+R3_002 complete documents agree exactly in solver order; both proof artifacts
+total **462,707 bytes**. The whole public path, including adverse and retained
+consumer controls, takes **51.69 s**, peak RSS **2,285,649,920 bytes**. The
+existing compressed original comparison is read selectively in memory, not
+expanded into a duplicate evidence tree, and remains byte-for-byte unchanged.
+
+Native positive-completeness passes in **46.71 s**, RSS **3,370,663,936 bytes**;
+the original full-atlas consumer in **141.08 s**, RSS **2,105,540,608 bytes**;
+ordinary/persistent proposals in **118.89 s**, RSS **2,235,449,344 bytes**.
+G0/G1 passes in **301.58 s**, RSS **2,785,329,152 bytes**. All have zero swaps.
+Evidence is at `WORK/theory-main-slice-public.vSCPQJ`; computation is terminal
+and its passive observer closed. One test-only native producer is removed,
+net **one executable file /99 lines**, leaving **496 /226,463** at this head.
+
+Two harness failures are retained: the old expanded-input path no longer
+existed (resolved by reading its existing archive), and an ambiguous kernel
+filename selector failed **after** the complete Fibonacci chain passed.
+The latter took 57.27 s including the post-pass harvesting failure; its log and
+complete candidate archive remain, without claiming all standalone proof
+files were harvested. Its passed mathematics is not rerun to repair logging.
+The R3_002 qualification includes full retained coverage and quotient kernels.
+The old 34.87-s native pilot and this public chain have different cost
+boundaries; the interrupted atlas is not a speedup denominator. No braiding,
+general rank census, whole P1-R closure or release-authority claim follows.
+
+Self-review: the finite mathematical question now reaches actual consumers,
+so allocation returns to whole-responsibility P1-R. No new exposed-model or
+R4 experiment is justified by this result.
+
+## Rep(A4)-ring certificate responsibility — 2026-09-20
+
+The Python certificate module duplicates declared structure and theorem
+metadata and is consumed only by its own tests. The separate progress test
+adds another launcher and fixed stdout digest. Both are retired together;
+the existing test instead exercises the independent native mathematical
+replay, including all eleven original one-fault inputs and both complete
+parents' internal progress. Every mutated document is compared in full against
+the producing `6261f912` test and agrees exactly. The native classification
+constructor/replayer, original certificate and schema are unchanged.
+
+Focused boundary, source/gate inventories and complete mutation preservation
+pass. Actual native replay and ordinary qualification remain pending; static
+predicate removal is not a mathematical certificate. Net contraction is
+**two executable files /509 lines**, leaving **494 /225,954**. This finite cut
+preserves unique theorem-bound mathematics, not a general matrix quotient,
+and remains small relative to whole-repository P1-R.

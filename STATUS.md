@@ -60,11 +60,18 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **496 executable files /226,463 lines**.
-The main-slice F coverage method is being qualified through the actual
-proposal/archive/object/C8/quotient chain, replacing its test-only native
-fixture producer: one file /99 net lines removed. The existing full-atlas
-request remains separate; no new finite-domain result is yet claimed.
+The current census is **494 executable files /225,954 lines**.
+The Rep(A4)-ring structural declaration mirror and exclusive progress wrapper
+are removed: two files /509 lines. Its original certificate, independent native
+mathematics and all eleven complete one-fault inputs are preserved; the
+replacement direct mathematical replay test still awaits frozen qualification.
+Main-slice F coverage is qualified at `6261f912` through actual
+proposal/archive/object/C8/quotient consumers: Fibonacci has two complete N/F
+and two classes; R3_002 has six complete N/F and three classes, exactly matching
+the original coordinates. The latter full public path takes 51.69 s with
+462,707 proof bytes. Original atlas/ordinary consumers and G0/G1 pass.
+The test-only native fixture producer is removed: one file /99 net lines.
+Full-atlas fallback remains a separate explicit request, not a hidden retry.
 The unused structural external-error dossier validator, schema and exclusive
 test are retired: two executable files /456 net lines. Source-native primary
 and independent mathematics, all original evidence, the three-database
@@ -110,10 +117,11 @@ The preceding generic-completion qualification at `c004cdd1` preserves all
 G0/G1 passing in 351.70 s. Its small cut did not close P1-R. A broader R3_002
 atlas trial is nonterminal after large proof expansion; its cost motivates
 the next mathematical certificate/route review, not a generic rank bound.
-An existing main-slice/empty-strata pilot closes that same selected N/F domain
-in 34.87 s: six complete verified N/F, three classes and both replayed proofs
-totaling 462,707 bytes. Public proposal/C8 integration remains pending;
-no braiding or speedup-ratio claim follows. No closed R4 join is restarted. See the
+The existing 34.87-s native main-slice/empty-strata pilot closes that selected
+N/F domain; its public proposal/C8/quotient integration is now qualified above.
+The timings have different operation boundaries, and the interrupted atlas
+is not a speedup denominator. No braiding claim follows or closed R4 join is
+restarted. See the
 [qualification and failure](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-fusion-channel-traversal-and-atlas-ownership--2026-09-20).
 
 The supported-proposer review at `a10e93ef` retains its eleven-family scope

@@ -1475,6 +1475,11 @@ replays remain mathematical capabilities; retired fixed A4/GAP/finite trial
 writers are not required to invoke them. GAP character/ring evidence does not
 verify F/R. Adoption of a general finite-group backend requires its own complete
 consumer study, not another language-branded fixed demonstration.
+The Rep(A4)-ring theorem certificate is checked by its independent native
+replayer, with both exact parents, theorem premises and exactly-once accounting.
+Python supplies the one-fault consumer test and exposes native progress; it no
+longer duplicates the declaration predicate or pins a stdout hash. The original
+proposal artifact and schema remain; this is not a general matrix-GL quotient.
 
 Approximate physical numerical work belongs to the numerical-methods owner
 and uses the separate binary64/complex128 policy. Exact algebra remains exact.

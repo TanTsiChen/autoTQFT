@@ -21,8 +21,6 @@ integrations/dsh/packages/bundle/tests/operator-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
 integrations/dsh/vitest.config.ts,claim-scoped
-prototype/a4_neargroup_certificate.py,claim-scoped
-prototype/a4_neargroup_certificate_progress_test.py,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py,claim-scoped

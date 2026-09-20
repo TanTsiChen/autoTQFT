@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import jsonschema
 
@@ -266,6 +266,22 @@ def _test_canon(release, states):
 
 
 def _campaign_controls():
+    for failed in (False, True):
+        worker = RELEASE._NativeSearch()
+        worker.process = Mock()
+        if failed:
+            worker.process.wait.side_effect = [subprocess.TimeoutExpired("refused operation", 5), -9]
+        else:
+            worker.process.wait.return_value = 0
+        worker.__exit__(ValueError if failed else None, None, None)
+        worker.process.terminate.assert_not_called()
+        if failed:
+            worker.process.kill.assert_called_once_with()
+            assert worker.process.wait.call_args_list[0].kwargs == {"timeout": 5}
+            assert worker.process.wait.call_args_list[1].kwargs == {}
+        else:
+            worker.process.kill.assert_not_called()
+            worker.process.wait.assert_called_once_with()
     snapshot = "0" * 40
     with tempfile.TemporaryDirectory(prefix="autotqft-l0-campaign-") as temporary, \
             RELEASE._NativeSearch() as native:

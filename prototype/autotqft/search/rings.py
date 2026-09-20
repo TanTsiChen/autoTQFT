@@ -1053,12 +1053,22 @@ class _NativeSearch:
             self.process.stdin.close()
         except BrokenPipeError:
             pass
-        if kind is not None and self.process.poll() is None:
-            self.process.terminate()
-        status = self.process.wait()
-        self.process.stdout.close()
-        if kind is None and status:
-            raise ValueError("L0 native kernel failed")
+        if kind is not None:
+            # Only an already-refused/aborted operation has a cleanup deadline.
+            # Let EOF unwind naturally; SIGTERM during Julia JIT shutdown can
+            # deadlock. The worker owns no persisted files or child processes.
+            try:
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+            finally:
+                self.process.stdout.close()
+        else:
+            status = self.process.wait()  # No deadline on successful science.
+            self.process.stdout.close()
+            if status:
+                raise ValueError("L0 native kernel failed")
 
     def _send(self, request):
         self.process.stdin.write(CI.canonical_bytes(request) + b"\n")

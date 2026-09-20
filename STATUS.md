@@ -29,12 +29,17 @@ of general autonomous size growth or TQFT identification.
 The separate theory-progress branch joins completed theory `e07d453d` onto
 that main, preserving both histories. It includes the supported category
 chain, original-evidence consumers and repository contraction through the
-closed complete-data/formula study. Receiving qualification of this combined
-source is in progress. Broader category-proposer usefulness, whole P1-R and
-product/database activation remain open. The independent theory worktree may
+closed complete-data/formula study. Receiving `c5d8bdcf` qualifies the shared category consumers, 36 harness controls
+and unchanged reopening of the original nine-role E2E. Its combined census is
+502 executable files /228,065 lines. Ten inherited numerical test expectations
+reproduce on published main and remain a separate numerical maintenance item;
+the [receiving report](docs/reports/theory-progress-receiving-2026-09-20.md)
+records exact validation and limits. Broader category-proposer usefulness,
+whole P1-R and product/database activation remain open. The independent theory worktree may
 continue beyond this fixed publication boundary.
 
-The external-campaign retirement leaves **502 executable files /226,443 lines**:
+At theory `1a4bccdb`, the external-campaign retirement left
+**502 executable files /226,443 lines**:
 181 live-core /73,249, 320 claim-scoped /153,077 and one historical /117.
 It removes the complete old export/chunk/retry/aggregate/T-report protocol and
 exclusive compatibility tests: **six files /1,116 executable lines**, with no
@@ -398,32 +403,23 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Fusion basis `461230b2` | `fa732519`, published in PR #43: 74 controls, 17 original exports, all 11 Rep(D3)/116 D(S3) channels, 221 files unchanged |
 | Original-gauge child propagation and single-read `078a9226` | `b0e3035e`, published in PR #43: both complete children, all 11 channels, actual task/worker reads, 65 files unchanged |
 | Normalized D(S3) fusion basis `f0538dbb` | `5541bf70`, published in PR #43: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
-| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Their separate receiving records remain pending |
-| Ordered retained-member reads, qualified at `fbc10199` | Sender-side public input/task checks pass; explicit full-chain acceptance remains pending |
+| S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Accepted at `c5d8bdcf` on published main `4dd16688`; original complete input, optional-data and page checks pass |
+| Ordered retained-member reads, qualified at `fbc10199` | Accepted at `c5d8bdcf`; original task/worker reads forbid reconstruction and process creation |
 
-Actual receiving source `cd240642` still rejects both original public S4
-outputs and the rank-eight selected product, while a Semion control reads.
-An isolated theory-owned receiving candidate fixes those input gaps at
-`71a79f48`; `2a5b537c` and `b0a2e2d9` receive the two existing reading
-optimizations while preserving the receiver's total-selection page budget.
-Six original categories, optional S4 modules and historical absence pass
-actual task/worker reads: complete exports, all resources and 13,552 pages
-agree, with 78 original files unchanged and reconstruction/processes forbidden.
-The [scoped receiving candidate](docs/reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19)
-records the exact delivery series, complete cost qualification and cleanup.
-This does not overwrite the other owner's worktree or accept all producer
-changes. All five receiving scopes still need explicit owner acceptance;
-candidate commits are not accepting commits or remote publication.
+The [theory-progress receiving](docs/reports/theory-progress-receiving-2026-09-20.md)
+closes all five pending input/read scopes on the PR #53 baseline. Twelve original
+categories, including the six earlier S4/Semion/selected-product subjects and
+six completed-study outputs, reach the actual lattice task/worker with complete
+exports and all supplied resource pages. All 156 original files remain unchanged.
+The isolated sender candidate and its matched cost comparison remain in the
+[original delivery report](docs/reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19).
 
-For the presently advertised general scalar-braided input domain, the S4
-and selected-product input gaps are release-critical: a reader limited to
-the older M3 examples does not meet that contract. Construction group/modules
-are optional enrichment, preserved and scoped when present, not a universal
-category-validity gate. Ordered member reading and shared pagination require
-consumer integration before their delivery is called complete, but are
-operational performance improvements, not new mathematical qualification
-requirements. These distinctions do not close any pending acceptance or
-silently narrow the supported input domain.
+The supported scalar-braided reader retains the original complete N/F/R, exact
+identity/proof bindings and optional construction data. Group/modules are
+construction context, not physical symmetry or a category-validity gate. Ordered
+reads and paging change operational cost, not mathematical qualification.
+Acceptance is scoped to the received interfaces; further producer changes and
+scientific construction usefulness require their own checks.
 
 Recorded receiving and publication do not themselves establish construction usefulness.
 The [basis delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md)

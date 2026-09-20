@@ -761,7 +761,16 @@ twos, four sqrt(15), D^2 = 4N = 120 -- a classified family the machine-local
 screen had omitted because it encoded only the odd metaplectic shape. The
 three-prime escape from the solvability criterion is necessary for novelty and
 not sufficient. One candidate is under standalone verification (95,786,272
-pentagon predicates) as a control at rank 22, not as a novelty claim.
+pentagon predicates) as a control at rank 22, not as a novelty claim; its
+pentagon phase ran at 69,861 predicates per second over Q(zeta_240), ten
+times the degree-8 rate, so cyclotomic degree does not govern verifier cost.
+Session 17 generated and excluded 426 standard members across nine families
+in code and then obstructed sixteen near-group-type rings by one argument
+(x in x*x makes the universal grading trivial, so every invertible is
+transparent), withdrawing without a candidate. Every non-degenerate result
+of the campaign except the A1 family is weakly integral; session 18 requires
+a simple object with irrational squared dimension, which excludes that whole
+world before solving.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

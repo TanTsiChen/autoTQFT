@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records seventeen accounted `method-development` sessions launched on
+This report records eighteen accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -619,6 +619,52 @@ The standalone verification of the first candidate is left running. A
 verified rank-22 modular category would be new to this repository and a
 sound control for the standalone path and the rank ceiling at that scale; it
 is not a new TQFT, and no receipt will make it one.
+
+## Session 17, a rate measurement, and the condition that excludes everything found so far
+
+The standalone verification of the first rank-22 candidate measured the
+verifier at 69,861 predicates per second over its first 902 s (63.0 M of
+95.8 M pentagon predicates) and about 21,700 per second over the next 906 s,
+on a presentation whose literals lie in Q(zeta_240), a field of degree 64. That
+is roughly ten times faster than the degree-8 run measured earlier, so
+cyclotomic degree is not what governs the rate; the count of distinct literal
+values, or the cost of multiplying roots of unity, is the better candidate,
+and the cost model in earlier briefs that capped field degree was wrong in
+its reasoning even where its conclusions were harmless. The pentagon phase
+completed in about 40 minutes.
+
+Session 17 asked for rank 17 to 24 with every family the proposer could name
+excluded by its own enumeration, and required that enumeration to be
+reported. It was: 426 standard members across nine families -- A1 full and
+adjoint, odd and even metaplectic, pointed profiles, A2 and B2 to level 5,
+untwisted doubles of all 312 group types of order at most 60 filtered by
+rank, and 276 Deligne pairs -- compared in code by rank, invertible count and
+exact minimal polynomials. The doubles surviving the rank filter are worth
+recording: two of order 8 and one of order 20 at rank 22, one of order 24 at
+rank 21, and the order-60 group at rank 22 with global dimension 3600, all
+integral and all group-theoretical, which is where an integral category with
+three prime divisors is expected to land.
+
+The session then spent all sixteen slots on one screen,
+`quadratic-extension-monodromy-screen`, over near-group-type rings with a
+group of invertibles and as many simple objects of quadratic-irrational
+dimension, on C9, C10, C11, C12, C3 x C3 and C6 x C2, and obstructed every
+one by the same argument: when x occurs in x*x the universal grading is
+trivial, an invertible's monodromy with every object factors through that
+grading, so every invertible is transparent and the S-matrix is singular. The
+argument is right and the class is closed by it, but the brief's list of
+other constructions went untouched and the method was withdrawn with no
+candidate. The next brief limits any one obstruction mechanism to two slots.
+
+The observation that shapes session 18 is that every non-degenerate category
+this campaign has produced except the A1 family has been WEAKLY INTEGRAL --
+every simple object's squared dimension an integer -- and weakly integral
+categories are conjecturally all weakly group-theoretical. Pointed, integral
+solvable, both metaplectic shapes and near-group rings are all weakly
+integral. Requiring one simple object with an irrational squared dimension
+excludes that whole world in a single line, checkable before any equation is
+solved, and leaves only quantum-group categories of some Lie type, which the
+proposer must generate and exclude by multiset, or an object on no list.
 
 ## Nonclaims
 

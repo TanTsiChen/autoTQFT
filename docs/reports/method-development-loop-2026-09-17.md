@@ -636,3 +636,86 @@ contraction. The next review covers three-source provenance/intake and its
 actual consumers, while required P1-A receiving remains pending. Read-only
 receiver observation at `f359dda8` still lists all five theory interface scopes
 as unaccepted; unrelated numerical changes do not accept this delivery.
+
+## 14. Full supported proposer review and explicit selection refusal — 2026-09-20
+
+The review follows the actual program/skill declarations through parameter
+selection, shared completion, complete exact verification, SP2 identity,
+original evidence and public category input. It reuses the qualified category
+and model experiments rather than allocating another exposed model question.
+The finite constructor registry and completion dispatch agree on all eleven
+advertised families:
+
+| Public family | Parameter denominator |
+| --- | ---: |
+| Pointed bicharacter V4 | 8 |
+| Pointed quadratic V4 | 32 |
+| Pointed quadratic Z2 x Z4 | 64 |
+| Pointed quadratic Z3 x Z3 | 27 |
+| Braided TY V4 | 64 |
+| Braided TY E3 | 896 |
+| Dihedral representations, rotation order 3 through 12 | 10 |
+| Fixed untwisted S3 double | 1 |
+| Two S4 tensor constructions | 2 |
+| A1/WZW levels 1 through 4 | 4 |
+| Fixed SO(5)2 | 1 |
+
+These are **1,109 parameter points**, not distinct categories, newly verified
+outputs or a complete family census. Every successful ordinary validation
+still requires complete N/F/R, the qualified verifier and identity. Whole
+products, full subcategories, direct tensor-closed product selections and
+generated methods use that same terminal boundary. Optional construction
+groups/modules and double-braiding information do not assert physical symmetry
+or a qualified ribbon/unitary/TQFT interpretation. The five already-recorded
+actual receiving scopes remain pending; this sender review does not accept
+them on the receiving owner's behalf.
+
+The review finds one concrete input-semantics defect. Explicit null selection
+fields could silently become omitted selections: for example,
+`stacking.propose(subcategories=null)` proposed a default whole product, while
+`finite-symmetry.propose(parameters=null)` proposed the first deterministic
+point. Ordinary category verification was not bypassed, but the request's
+method and failure accounting could be replaced by a different proposal.
+
+Local implementation `a10e93ef` rejects non-list selection fields at the two
+existing verb boundaries, before reading retained parents or writing a
+candidate. It introduces no schema, adapter, cache or second validation
+framework. Existing omitted/empty-list deterministic conventions and valid
+explicit choices are unchanged. The public worker retains invalid-request
+errors without creating candidate or validation rows.
+
+The new regression first fails on all four serving programs on the original
+implementation. After the correction, **60 malformed requests** (null, empty
+string, object and Boolean across the advertised selection fields) are typed
+refusals. All **35 worker tests pass in 3.422 s**; whole process **3.54 s**,
+peak RSS **129,318,912 bytes**, zero swaps. A separate differential loads the
+two original proposal functions from Git `cdeaf23f` against the unchanged
+shared dependencies. All responses, full ledger and candidate/parameter files
+for **75 valid proposal occurrences** agree over **213,443 bytes**, with no
+excluded fields. It covers every family and program alias, omitted/empty
+selection, repeated first/last source points and the three composition choices.
+Its **0.46 s** is qualification cost, not a claimed performance improvement.
+Mock permitted parents in that proposal-only differential are not new category
+proofs; ordinary complete verification remains separately qualified.
+
+Frozen `a10e93ef` passes the complete ordinary **G0/G1 in 354.45 s**, peak
+RSS **2,793,766,912 bytes**, zero swaps, including ordinary complete categories,
+method execution, matrix equivalence and native C4. This is a gate result,
+not a new scientific milestone or proof of general method usefulness.
+
+Evidence is in `WORK/theory-proposer-review.KDVLyPVD` (**448 KiB**): the
+differential and gate drivers, original passing controls, expected pre-fix
+failures and corrected/final logs. Temporary proposal trees are removed on
+exit. After the worker returned, its one passive observer closed; clean-source,
+open-file and receiver-dependency checks preceded removal of the **113-MiB**
+expanded Git checkout and empty staging directory. Both actual source commits
+remain Git-reachable, and the qualified environment was reused, not copied.
+No receiver depends on removed material. No model, old R4 computation,
+subagent, receiver edit, database rewrite or remote operation is involved.
+
+Self-review: the executable change adds **27 lines /zero files**, leaving
+**508 files /227,724 lines** (181 live /73,250; 326 claim-scoped /154,357;
+one historical /117). It fixes scientific request accounting, not mathematical
+capability or material P1-R contraction. The whole goal remains active. The
+next owned P1-R review concerns the whole generic-completion mathematical
+consumer, not another input helper or another replay of closed model questions.

@@ -37,20 +37,25 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `05c9e6e2` has **508 executable files /227,697 lines**:
-181 live-core /73,246, 326 claim-scoped /154,334 and one historical /117.
-The three-source environment boundary now checks original snapshot bytes
-without reminting its registry or locking data to current producer hashes.
-The old whole-registry producer and exclusive writer tests retire, removing
-**one executable file /994 lines**. Complete three-source science preserves
-all **3,848 occurrences /41,284,874 comparison bytes**; independent replay,
-typed unresolved records and original data remain. Source checking takes
-**0.72 s**, but complete scientific reference cost stays **81.97/81.48 s**:
-this is boundary/cost repair, not an algebraic speedup. Seven focused suites
-pass; frozen **G0/G1 passes in 351.93 s**, peak RSS 2,783,395,840 bytes,
-zero swaps. The initial archive setup failure is retained separately.
-Owned computation, watcher and temporary source copies are closed; 4.8 MiB
-of necessary evidence remains, with source recoverable in Git. See the
+Current source `a10e93ef` has **508 executable files /227,724 lines**:
+181 live-core /73,250, 326 claim-scoped /154,357 and one historical /117.
+The full supported-proposer review confirms the eleven-family advertisement
+and shared complete-category boundary, but finds and fixes null selections
+silently becoming default deterministic proposals. Sixty malformed requests
+now refuse before candidate creation. All 35 worker tests pass; the complete
+responses, ledger and parameter files for 75 valid proposal occurrences retain
+all 213,443 comparison bytes. The net **27-line increase is not P1-R
+contraction**, a new model result or a family census. Frozen **G0/G1 passes in
+354.45 s**, peak RSS 2,793,766,912 bytes, zero swaps. The worker/observer,
+113-MiB expanded source and empty staging are closed; 448 KiB of drivers/logs
+remains, with actual source recoverable in Git. See the
+[proposer review](docs/reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
+
+The preceding three-source boundary cut remains qualified: original snapshot
+authentication no longer remints a registry or demands current producer
+hashes. All 3,848 occurrences and complete independent scientific outputs
+remain; the one-file /994-line retirement and storage closeout are complete.
+Its full G0/G1 passes in 351.93 s. See the
 [source-pin qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#read-original-source-pins-without-regenerating-the-registry--2026-09-19).
 
 The generated-method whole-consumer review is closed: selected once-only

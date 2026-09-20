@@ -170,6 +170,18 @@ The active sequence is:
    online databases, or substitute isolated hash-helper tuning for another
    complete scientific consumer.
 
+   The next whole-owner review is the **generic-completion mathematical
+   consumer**: `completion.scalar` and its native proposal driver into
+   `Solve`/`ChildCharts`, complete verification/coverage and the affected
+   `GaugeClasses` quotient consumer. Review actual producer/kernel/control
+   responsibilities and duplicate equation or algebra materialization over
+   full positive and empty branches. Preserve generic completion coordinates,
+   all F/R strata and parent causality, independent checks and original R4
+   reads. Do not restart the closed R4 join, retire unique mathematics merely
+   because it is claim-scoped, or repeat closed attempt/coverage/receipt cuts.
+   A change needs a complete scientific differential and full-path cost;
+   helper tuning and relabelling cannot satisfy the physical P1-R goal.
+
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
    cutover compares complete affected output and full cost, then removes the
@@ -178,15 +190,17 @@ The active sequence is:
    contraction and coordinated other-owner delivery. Source moves,
    classification, arbitrary file merging, compression, documentation edits
    and weakened tests do not meet them.
-3. **Next, review the complete supported P1-A consumer.** Trace the actual
-   category-proposer program/skill advertisement through parameter selection,
-   completion, verification, identity, retention and public consumption for
-   every declared family; preserve unsupported/nonresult behavior. Review
-   actual costs and mathematical reuse on that same complete chain, not a
-   guessed new family or another exposed model question. If this reveals no
-   new defect, record that conclusion and select the next whole-owner P1-R
-   responsibility from actual dependencies; do not manufacture another layer.
-   Continue necessary actual receiving on the current owner baseline.
+3. **Keep the reviewed P1-A consumer complete and usable.** The supported
+   program/skill-to-completion/verification/identity/retained/public-read review
+   closes the explicit-null-selection defect at `a10e93ef`: malformed requests
+   no longer become deterministic proposals. The eleven-family declaration
+   remains consistent with actual constructors; all valid proposal bytes and
+   ordinary category obligations survive. See the
+   [review and controls](reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
+   This is no new family census, model experiment or material P1-R contraction.
+   Return to the whole mathematical consumer above while necessary actual
+   receiving continues on the owner's baseline. Do not manufacture another
+   layer or reopen the corrected request merely to keep this line busy.
    This review covers the advertised
    category-proposer/search/verify/retain/consume path: supported profiles,
    exact output completeness, identity scope, cost/launch behavior and actual

@@ -329,7 +329,7 @@ def main():
     solve_path = "prototype/jl/src/Solve.jl"
     solve_source = open(_repo_path(solve_path), encoding="utf-8").read()
     declared_strategies = {row["token"] for name in (
-        "c4_exact_fallback_and_probe_controls", "incremental_groebner_batch_size")
+        "c4_exact_fallback_and_probe_controls", "localized_exact_standard_basis")
         for row in entries_by_id[name]["source_tokens"] if row["path"] == solve_path}
     for strategy in _exact_strategy_coverage(solve_source, declared_strategies):
         try:

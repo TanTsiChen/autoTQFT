@@ -746,10 +746,15 @@ Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact
 cofactors and independent replay; a miss or timeout supplies no negative claim.
-The complete incremental standard-basis algorithm and its internal progress
-remain, alongside direct and M1-localized routes. Historical coverage-ordering
-and batch-8/4 `mstd` strategy branches use their producing Git revision; their
-retirement does not remove cofactor reconstruction or independent replay.
+Direct and M1-localized routes share complete standard-basis execution with
+native internal progress. `localized_m1_std` preserves every original
+M1-backed nonzero condition, inverse and reconstruction obligation before
+submitting the full localized ideal to Singular. The separate bounded
+unit-ideal subset probe retains its complete fallback. Experimental incremental
+batch scheduling and historical coverage-ordering / `mstd` branches use their
+producing Git revisions; retired names are refused rather than silently
+remapped. Their retirement does not remove cofactor reconstruction, any
+gauge-zero stratum or independent replay.
 The complete atlas/C8/quotient control uses the current causal archive owner.
 Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;

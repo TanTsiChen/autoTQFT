@@ -60,7 +60,12 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **493 executable files /225,876 lines**.
+The current census is **493 executable files /225,420 lines**.
+The incremental exact-basis scheduler is removed in favor of the existing
+complete standard-basis path; M1-localized preparation, bounded unit-ideal
+probing, all certificate mathematics and native progress remain. Ten complete
+ideals pass four routes and both input orders. The net cut is 456 lines;
+frozen public-chain before/after and ordinary-gate qualification are pending.
 Matrix pentagons now discharge checked strict-unit identities analytically
 while retaining their complete equation traversal/count. Independent free-F
 polynomial controls and actual multiplicity-two unit-input controls pass.

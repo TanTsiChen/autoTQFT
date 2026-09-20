@@ -1531,34 +1531,30 @@
       ]
     },
     {
-      "id": "incremental_groebner_batch_size",
+      "id": "localized_exact_standard_basis",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The exact incremental std route retains every pending generator for exact reduction, with deterministic term-count/input-ordinal ordering and production batches of 16. Localized v7 first transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then uses the same batch engine. It does not assume arbitrary coordinates nonzero or drop required strata. Historical v2-v6 ordering/mstd/batch experiments use their producing revision; their retired names are rejected, not silently remapped. The generic helper retains explicit batch parameters and its adaptive minimum.",
-      "current_scope": "incremental_std_v1: std/16; localized_m1_incremental_std_v7: complete M1 localized presentation followed by std/16. Generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096. The retired strategy portfolio and Z5/Z14 seed-slot runner are not current control surfaces; original experiments and budget-miss nonclaims remain historical evidence.",
+      "summary": "Localized-first execution transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then computes a full standard basis. It does not assume arbitrary coordinates nonzero or drop required strata. Experimental incremental batching is retired, not silently remapped. All complete ideals, native internal progress and independent certificate reconstruction remain.",
+      "current_scope": "localized_m1_std: complete M1 localized presentation followed by Singular std on the full ideal. The separate bounded unit-ideal subset probe retains its complete fallback and explicit budget; its selection size is not a coverage cap. Historical incremental/mstd/batch experiments and the Z5/Z14 seed-slot runner use their producing revisions.",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
       "source_tokens": [
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_MAX_BATCH = 4096"
+          "token": "const C4_SUBSET_PROBE_MAX_COUNT = 4096"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16"
+          "token": "const C4_SUBSET_PROBE_MIN_COUNT = 64"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "Every pending original generator is reduced exactly"
+          "token": "const C4_SUBSET_PROBE_GENERATORS_PER_VARIABLE = 16"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_std_v1"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "localized_m1_incremental_std_v7"
+          "token": "localized_m1_std"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1566,12 +1562,12 @@
         }
       ],
       "controls": [],
-      "miss_semantics": "There is no omitted tail: all nonzero remainders are eventually added. A computation failure remains unresolved.",
+      "miss_semantics": "The entire ideal is submitted. A computation failure remains unresolved; a failed bounded subset probe enters the complete fallback.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Do not set the batch size to infinity merely to remove a numerical constant. Preserve the termination proof and test batch-size invariance.",
+      "autonomous_db_action": "Preserve all localized premises and complete-input reconstruction. Compare exact full outputs and complete-path cost; do not infer a universal speedup from retirement of an experimental schedule.",
       "required_tests": [
-        "small and default batches generate the same ideal",
-        "the partition is complete and stable under storage-order changes",
+        "retained exact routes generate the same complete ideal under storage-order changes",
+        "localized and affine positive outputs agree with independently replayed completeness",
         "retired strategy names cannot silently select another algorithm",
         "a late indispensable generator is never dropped",
         "complete-input witness replay"

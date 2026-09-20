@@ -7772,3 +7772,40 @@ incremental exact-basis scheduling responsibility against the existing full
 standard-basis path, retaining complete ideals, unit reductions, independent
 certificate replay and native internal progress. Do not turn this successful
 small optimization into a recurring benchmark or restart closed R4/model work.
+
+## Complete basis execution without incremental scheduling — 2026-09-20
+
+The next whole-responsibility cut removes `_c4_incremental_std`, its batch
+selection/support scans and its exclusive scheduling assertions. Direct and
+localized inputs still enter the existing complete standard-basis owner.
+The new explicit `localized_m1_std` selection preserves the original
+M1-backed localization, inverse and reconstruction obligations. It does not
+discard zero strata or change admission. The independently checked membership,
+cofactor and completeness mathematics remain. Singular `std`/`slimgb`, native
+protocol output and the separate bounded unit-ideal probe with complete
+fallback remain. Old incremental strategy names are rejected rather than
+silently reinterpreted; completed original data are unchanged and historical
+schedules remain available from their producing source.
+
+All ten complete ideal controls, including every mathematical input of the
+old scheduling tests, pass four retained routes in both input orders. Late
+indispensable generators, duplicates, unit ideals and empty ideals are checked
+by exact mutual reduction and dimension equality. These small controls do not
+establish arbitrary large-input performance. The affected boundary registry,
+source lifecycle and ordinary-gate routing checks pass. The net executable
+cut is **456 lines /zero files**, leaving **493 /225,420**.
+
+Baseline frozen `06dff6a4` executes actual complete proposal/archive/object/
+C8/quotient consumers: Fibonacci gives two N/F and two classes in **58.558 s**;
+R3_002 gives six N/F and three classes in **52.313 s**. Final report encoding
+fails because the harness submits a floating elapsed time to exact JSON;
+the process ends at **111.23 s**, RSS **2,299,199,488 bytes**, zero swaps.
+Both scientific consumer checks had already passed. Read-only recovery
+initially confuses a hashed root filename with the public bundle ID; correcting
+that locator reopens all eight original complete proposals with subprocesses
+forbidden. No computation is repeated to repair either harness mistake.
+Neither failure is hidden or called a whole-run pass.
+
+Evidence is at `WORK/theory-exact-basis-cut.OAMbAt`. Candidate frozen full-path
+comparison and ordinary-gate qualification remain pending. This is one solver
+responsibility cut, not whole-P1-R closure or a universal performance result.

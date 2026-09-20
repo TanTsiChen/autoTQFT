@@ -1471,6 +1471,14 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+The canonical matrix hexagon contracts supported channel indices directly,
+without constructing dense block-diagonal braiding maps. Both orientations use
+one formula, with reversed arguments for inverse braiding. A right-hand row
+prefix is reused across that row's columns and then discarded. Complete F
+and its unit convention come from the checked fusion parent; exact N
+commutativity fixes the intermediate dimensions. Unit R values, every nonunit
+entry, invertibility, both hexagons and their full progress denominator remain
+mandatory. The scalar specialization and independent C6 algorithm are separate.
 The independent C6 batch driver owns input/parent/result accounting, not a
 second hexagon implementation. It uses the same independent F reconstruction
 and R predicates as standalone replay, retaining every occurrence and checking

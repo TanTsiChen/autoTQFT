@@ -60,17 +60,24 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /221,816 lines**.
-`ef3e0a25` replaces five duplicate matrix-qualification input generators with
-one test-only owner. Eight complete Rep(A4) presentations preserve all F/R
-coordinates and serialized bytes, including complex/non-diagonal gauges and
-label pullbacks. All eight full braided checks pass. Every original scientific
-test assertion remains; the canonical and independent checkers are unchanged.
-Actual hexagon, metric, coordinate-reader and persisted-C7 qualification pass;
-G0/G1 passes in **300.41 s**, peak RSS **2.74 GB**, zero swaps, on the reused
-frozen source. Compute and observer are closed. The cut removes **397
-net executable lines** and adds one shared test-support file; it is not whole
-P1-R closure or a category-search speedup.
+The current census is **487 executable files /221,743 lines**.
+`b5835b88` replaces dense matrix-hexagon channel maps with direct supported
+contractions and one formula for both braiding orientations. Complete N/F
+premises, every multiplicity index, R invertibility and all equation predicates
+remain. Ten complete presentations, 852 R mutation/missing-coordinate controls
+and 1,488 full residual comparisons agree with the predecessor. The residual
+controls include 1,142 nonzero values, not just valid categories. Complete-path
+timing is effectively unchanged; no search speedup is claimed. Matrix,
+progress, actual R receiving and persisted-C7 tests pass; G0/G1 passes in
+**306.91 s**, peak RSS **2.71 GB**, zero swaps, on the reused frozen source.
+Compute and observer are closed. The net cut is **73 executable lines**, no
+files.
+
+The preceding shared matrix-input owner `ef3e0a25` remains qualified: five
+duplicate producers retired, every scientific/adverse assertion and independent
+checker retained, eight complete byte comparisons and actual consumers passed.
+That 397-line cut with one added support file and the current equation cut are
+not whole P1-R closure.
 
 The cyclic-near-group review retains its active exactification, complete source
 equations, Cuntz construction and independent qualification. Their 9,579-line

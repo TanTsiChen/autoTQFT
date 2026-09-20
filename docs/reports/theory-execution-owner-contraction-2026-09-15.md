@@ -8218,3 +8218,67 @@ No unqualified theorem shortcut replaces its Cuntz checks; Z17 remains unresolve
 and unstarted. The next unit moves to canonical C4/C5 equation work, preserving
 the justified scalar specialization and all independent qualification. Do not
 restart closed proposer or R4 studies to manufacture alternating progress.
+
+## Direct matrix-hexagon contractions — 2026-09-20
+
+Baseline mathematics `ef3e0a25` /planning `40e70431`; implementation
+`b5835b88`. Evidence: `WORK/theory-hexagon-contraction.8OrKLxRD`.
+
+The two matrix hexagons use the same supported-channel contraction, with
+reversed arguments for inverse braiding. Six dense block-diagonal channel maps,
+their auxiliary path spaces and duplicate orientation code are retired. The
+right-hand F/R prefix is reused within one row, not cached between candidates.
+The original commutativity check proves the intermediate channel dimensions
+equal; the checked fusion parent supplies complete F and canonical unit values.
+Every external row/column and both orientations remain, in the same failure
+order. R completeness, unit consistency and invertibility are unchanged.
+Scalar and independent C6/C7 algorithms are untouched.
+
+Ten complete controls comprise the eight retained exact Rep(A4) gauge/pullback
+presentations and the existing rank-eight dihedral fixtures lifted to matrix
+indexing. Complete verdicts, details and progress denominators agree. All
+**852** additive, zero and missing-R-coordinate comparisons agree, including
+early failures. Observer exceptions leave verdicts unchanged. A new permanent
+complex nonorthogonal gauge control protects inverse/conjugate conventions.
+
+Separate coefficient-level controls compare **all 1,488 residuals**, including
+**1,142 nonzero residuals**: rank-two support with multiplicities 1--4, plus
+Rep(A4) support with deliberately distinct directed complex R blocks and
+arbitrary complete F coefficients. These are equation controls, not proposed
+valid categories. The actual predecessor dense equations are read from their
+Git revision and evaluated without early exits; exact residuals agree in every
+coordinate and orientation. Complete residual evidence remains in
+`all-residuals02.json`; the harness specifies all input coefficients.
+
+Five alternating, warmed full decode/fusion/hexagon trials per complete input
+give summed per-input medians **0.57255 /0.57142 s**. This is effectively
+unchanged complete cost. The two rank-eight hexagon-only measurements are
+about 21% and 26% faster, but they are not full-path or general speedups.
+Rational/complex gauge costs fluctuate around parity; no broad performance
+claim follows. The complete comparison costs **38.61 s**, peak RSS
+**2,064,007,168 bytes**, zero swaps. All-residual comparison costs **6.54 s**,
+peak RSS **1,309,196,288 bytes**, zero swaps.
+
+Focused matrix controls pass in **11.50 s**. Reused frozen-source qualification
+passes matrix controls **11.62 s**, exact progress **30.18 s**, the actual Python
+R-coordinate consumer **214.90 s** and persisted C7 **221.64 s**. G0/G1 passes
+in **306.91 s**, peak RSS **2,712,846,336 bytes**, zero swaps. All stages exit
+successfully. Structural checks, privacy self-tests and scoped review pass.
+No model, R4 or Z17 experiment, new source checkout, public data change or
+remote operation is introduced.
+
+Compute and observer are closed. The reused source is clean and its qualified
+environment is retained. The work directory holds about 1.1 MiB of complete
+residuals, full-cost observations, harnesses and logs. Its 301,384-byte initial
+residual file was removed only after all four arrays were checked exactly
+against the expanded 424,265-byte result. Original DBs are unchanged; no
+ordinary test trees remain in the frozen source.
+
+Net executable contraction is **73 lines /zero files**, leaving **487 files
+/221,743 lines**. The unit replaces an actual equation evaluation strategy
+using its channel structure, but is not material whole-repository closure.
+Self-review moves next to the complete Python validity/evidence boundary:
+closed objects and dependent R children have distinct propositions, but their
+control, recorded evidence and consumers must be reviewed as one responsibility.
+The existing canonical worker is already qualified; another transport facade
+or helper-only cleanup is not the next deliverable.

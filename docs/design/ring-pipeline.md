@@ -262,8 +262,12 @@ test use the preserved pre-retirement revision `eed34033`. They are not current
 entrypoints. The original four-file rank-one fixture remains unchanged; current
 completion rejects supplied F/F/R in N-only queries, and current scalar coverage
 tests independently exercise complete rank-one F/R validity, coverage, both
-quotients and their refusal controls. The structural `evidence.category_contract` reader remains
-for the existing coverage audit; it is not a replacement mathematical replay.
+quotients and their refusal controls. The obsolete structural ring-result and
+compact KB-grade reader is qualified at `ad954dd7`, not a current endpoint.
+`evidence.category_contract` retains the actual scalar/multiplicity input and
+verdict contracts plus NOCAT pivot/witness accounting. Shared NOCAT definitions
+in the ring-result schema remain necessary for current empty-domain proposals;
+their shape checks do not substitute for independent mathematical replay.
 
 ## Release boundary
 

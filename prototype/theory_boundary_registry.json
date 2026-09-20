@@ -1334,7 +1334,7 @@
       "semantic_class": "capability_boundary",
       "status": "active",
       "summary": "Global F coverage, F completeness, braided completeness, and the F-coverage route are explicit request controls. A run without the strict requests cannot support an enumerative claim.",
-      "current_scope": "Original ring results retain their explicit completeness requests and are read without current environment equality. Current completion uses typed query_kind requests; C8 coverage and global quotients are separate exact consumers. Rank one uses its exact empty-coordinate theorem.",
+      "current_scope": "Original ring results retain their explicit completeness requests; the obsolete whole-envelope reader is qualified at Git revision ad954dd7, not retained as a current compatibility endpoint. Current completion uses typed query_kind requests; C8 coverage and global quotients are separate exact consumers. Rank one uses its exact empty-coordinate theorem. Shared NOCAT proof definitions, pivot accounting and witness references remain at the current completion boundary, without product or no-completion authority from shape alone.",
       "locations": [
         "prototype/autotqft/completion/scalar.py",
         "prototype/autotqft/evidence/category_contract.py",
@@ -1354,7 +1354,7 @@
         },
         {
           "path": "prototype/autotqft/evidence/category_contract.py",
-          "token": "OK under the global F-completeness mode requires a certified quotient"
+          "token": "def nocat_proof_witnesses(proof):"
         },
         {
           "path": "prototype/autotqft/completion/scalar_test.py",

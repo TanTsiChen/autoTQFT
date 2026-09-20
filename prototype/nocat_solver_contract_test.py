@@ -180,16 +180,44 @@ def main():
     changed[refs[-1]["file"]] += b" "
     reject_empty(output, changed)
     reject_empty({**output, "empty_locus_proof": None}, witnesses)
-    for mutation in ("missing_stratum", "repeat_witness", "failed_replay", "wrong_scope"):
+    # Exercise the live empty-domain consumer, not a retired whole-ring
+    # reporting envelope. Counts cannot hide missing, repeated or overlapping
+    # pivot domains; an authentic byte binding does not repair false premises.
+    for mutation in ("missing_stratum", "repeat_witness", "failed_replay", "wrong_scope",
+                     "pivot_count", "m1_count", "duplicate_m1", "duplicate_stratum",
+                     "overlap", "failed_binding", "unsafe_path"):
         proof = copy.deepcopy(candidate["proof"])
+        strata = proof["strata"]
         if mutation == "missing_stratum":
-            proof["strata"]["strata"] = []
+            strata["strata"] = []
         elif mutation == "repeat_witness":
-            proof["strata"]["strata"][0]["witness"] = proof["slice"]["witness"]
+            strata["strata"][0]["witness"] = proof["slice"]["witness"]
         elif mutation == "failed_replay":
             proof["slice"]["replay"]["replayed"] = False
-        else:
+        elif mutation == "wrong_scope":
             proof["scope"] = "main_gauge_slice"
+        elif mutation == "pivot_count":
+            strata["pivots"] += 1
+        elif mutation == "m1_count":
+            strata["m1"] = []
+            strata["m1_pivots"] = 1
+            strata["pivots"] = 1 + strata["strata_pivots"]
+        elif mutation == "duplicate_m1":
+            strata["m1"] = [strata["strata"][0]["pivot"]] * 2
+            strata["m1_pivots"] = 2
+            strata["pivots"] = 2 + strata["strata_pivots"]
+        elif mutation == "duplicate_stratum":
+            strata["strata"].append(copy.deepcopy(strata["strata"][0]))
+            strata["strata_pivots"] += 1
+            strata["pivots"] += 1
+        elif mutation == "overlap":
+            strata["m1"].append(strata["strata"][0]["pivot"])
+            strata["m1_pivots"] += 1
+            strata["pivots"] += 1
+        elif mutation == "failed_binding":
+            proof["slice"]["replay"]["checks"]["binding_gens_sha256"] = False
+        else:
+            proof["slice"]["witness"]["file"] = "../outside.json"
         raw = json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()
         changed = {**witnesses, "nocat/empty_proof.json": raw}
         reminted = {**output, "empty_locus_proof": {

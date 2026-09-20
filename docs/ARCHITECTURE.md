@@ -711,9 +711,12 @@ all returned siblings retained before any existential verification stop.
 The C4, coverage and quotient mathematical replay kernels remain at their current
 owners. The obsolete native `ring_result@v2` replay command and exclusive test
 use preserved pre-retirement source `eed34033`, not a compatibility wrapper in
-main. Historical result schemas remain with their structural contract controls;
-current causal archives use the reader for their recorded protocol, without current-code
-equality or an old producer in main.
+main. The obsolete Python whole-ring-result/compact-grade reader and its
+exclusive controls use qualified source `ad954dd7`. Current causal archives
+use their recorded-protocol reader without current-code equality or an old
+producer in main. Actual scalar/multiplicity spec and verdict contracts remain
+in `evidence.category_contract`, together with the NOCAT pivot/witness checks
+and shared schema definitions consumed by current global-empty completion.
 Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact

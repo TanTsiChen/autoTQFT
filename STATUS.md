@@ -60,21 +60,22 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /223,536 lines**.
-The S+h N/FP alias-artifact producer/bridge and its exclusive expression kernel
-are retired locally: six executable files /1,866 net lines, plus a schema.
-Direct primary/independent FP mathematics and its source parsers remain.
-Frozen `c928b482` preserves all seven complete N/FP projections and all six
-selected actual assertion results byte-for-byte. Direct mathematical controls
-and G0/G1 pass, the latter in 293.90 s, RSS 2,738,552,832 bytes, zero swaps.
-No current category interface changes or general speedup are claimed.
-Compute and observer are closed; duplicate comparison copies are removed.
-The preceding source-only AnyonWiki correction is qualified at `1f6bc662`.
-All 353 numeric-reader results and all 2,745 source-record projections/replays
-agree with the baseline. Unsupported numeric tokens and invalid-but-parseable
-N no longer prevent occurrence accounting. Full integration takes 37.66 s
-and G0/G1 295.34 s with zero swaps; compute and observer are closed.
-That boundary fix removes only 18 lines and is not material whole P1-R.
+The current census is **487 executable files /223,414 lines**.
+Frozen `6c6d1fa7` unifies direct-membership support discovery for sparse
+presolve and Singular, removing 122 net lines. All 364 complete candidate,
+witness and replay comparisons are byte-identical; full C4, eight complete
+public N/F presentations with C8/quotient outcomes, positive completeness and
+G0/G1 pass. The latter takes 300.24 s, RSS 2,756,984,832 bytes, zero swaps.
+This is a small mathematical-ownership cut, not a general speedup or whole
+P1-R closure. Its computation and observer are closed; temporary public test
+trees and identical comparison copies are removed, original DBs unchanged.
+See the [direct-membership qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-direct-membership-support-proposer--2026-09-20).
+
+The preceding S+h alias-chain retirement `c928b482` preserves direct primary
+and independent FP mathematics; source-only AnyonWiki intake `1f6bc662`
+preserves all 353 numeric-reader results and 2,745 source-record projections.
+Unsupported numeric tokens and invalid-but-parseable N no longer prevent
+occurrence accounting. Both units remain qualified and closed.
 See the [source-intake qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#source-intake-without-numeric-category-assumptions--2026-09-20).
 
 Current qualified theory ownership is stage-shaped, not a collection of

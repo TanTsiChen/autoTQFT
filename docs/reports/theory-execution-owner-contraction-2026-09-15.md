@@ -7915,3 +7915,49 @@ FP consumer or its independence. Whole P1-R remains open. The next owned unit
 returns to generic completion-to-witness candidate discovery, with actual
 caller and full-certificate review before implementation. No closed R4 or
 model question is restarted, and no shared gate-rule change is inferred.
+
+## One direct-membership support proposer — 2026-09-20
+
+Baseline `c928b482` has the same executable source as `59f7fc27`;
+implementation `6c6d1fa7` removes the separate sparse Boolean recognizer and
+the two Singular support scans. One coefficient-free proposer now selects
+the same monomial or localized two-generator identity in both representations.
+Coordinatewise integer ceilings give the least admissible bubble power,
+replacing trial construction/division of every power. Exact coefficient
+division, full-generator identity checking and independent replay remain.
+No equation, stratum, general fallback or positive coverage obligation is cut.
+
+All **364 fixed cases** preserve the entire **175,895-byte** comparison of
+candidates, progress events, witness documents and independent replay results.
+This includes misses, competing supports, zero generators, nonunit pivots,
+nonsquarefree/nonmonomial bubbles and reordered generators. Retained controls
+also compare the exponent formula with exact polynomial division, forced
+powers, negative-exponent refusal, nonrational cyclotomic coefficients and a
+tampered cofactor. This does not make support recognition proof authority.
+
+The complete comparison takes **6.14 /6.15 s**; full C4 takes
+**59.54 /60.95 s**, including the additional controls. Actual public Fibonacci
+and R3 consumers preserve all **eight complete N/F presentations**, C8 coverage
+and exact quotient outcomes in **111.13 s**. Their original 205,492-byte
+archive is unchanged. Positive completeness passes in **46.56 s**. These
+complete measurements establish preservation, not a general runtime speedup.
+Ordinary G0/G1 passes in **300.24 s**, peak RSS **2,756,984,832 bytes**,
+zero swaps. All three structural checks, privacy self-tests and the scoped
+outbound review pass. The unit is qualified; no public category interface
+changes or new receiving obligation is inferred.
+
+Evidence and both launcher failures (argument shape and comparison-only
+serialization) remain in `WORK/theory-direct-membership-cut.lku7tF` (808 KiB).
+After terminal/process/dependency checks, two identical 175,895-byte comparison
+copies and two disposable public-test trees are removed. The complete direct
+comparison remains in `before.json`, and all eight complete presentations and
+C8/quotient outcomes remain in `public/comparison.json`; original proof data
+and DBs are unchanged. Compute and observer are closed.
+One existing clean source/environment is reused; no corpus/source copy,
+model trial, R4 campaign, other-owner edit or remote operation is introduced.
+The net executable cut is **122 lines /zero files**, leaving **487 /223,414**.
+Self-review: mathematical ownership is simpler, but this small cut is not
+material whole-repository closure. The next unit examines the complete
+single/batch/persistent exact-verification protocol responsibility, preserving
+actual lifetime, source and coefficient-field differences. Do not repeat this closed
+comparison to seek a speedup or weaken independent mathematics for the census.

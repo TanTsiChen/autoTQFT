@@ -68,6 +68,15 @@ records remain historical evidence; their producing revision is recoverable.
 A future released disposition needs a concrete evidence-consuming consumer
 and the separately authorized human decision, not another declaration wrapper.
 
+Generic completion uses one direct-membership support proposer in `Witness`
+for both sparse presolve and Singular input. Integer divisibility inequalities
+select a monomial or localized two-generator candidate and its least power.
+These direct patterns need neither a separate sparse Boolean recognizer nor
+a CAS trial-power ladder.
+Exact coefficient extraction and the complete polynomial identity remain at
+emission, followed by the independent sparse replayer. General bounded and
+unbounded algebra, complete strata and full positive coverage remain distinct.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

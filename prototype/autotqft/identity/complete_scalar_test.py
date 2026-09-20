@@ -195,6 +195,7 @@ def main():
     check_twentyfourth_backend()
     check_ninth_field_backend()
     check_original_gauge_consumers()
+    check_explicit_zero_n_batch()
     check_braided_batch_transport()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
@@ -636,6 +637,30 @@ def _check_complete_kernel_projection(spec_raw, kernel):
             changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
             _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
                 spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
+
+
+def check_explicit_zero_n_batch():
+    """Sparse and explicit-zero N share native context at both full profiles."""
+    from itertools import product
+    spec = CI.loads_source_json((FIXTURES / "scalar_refinement_z3_parent.spec.json").read_bytes())
+    dense = copy.deepcopy(spec)
+    entries = {tuple(row[:3]): row[3] for row in spec["N"]}
+    dense["N"] = [[*key, entries.get(key, 0)] for key in product(spec["labels"], repeat=3)]
+    for fusion_only in (False, True):
+        profile = "fusion_category" if fusion_only else "braided_fusion_category"
+        inputs = [dict(row, R={}) if fusion_only else row for row in (spec, dense)]
+        raws = [CI.canonical_bytes(row) for row in inputs]
+        for i, raw in enumerate(raws):
+            ref = REFERENCE.build("explicit-zero-N-%s-%d" % (profile, i), "spec@v3", raw)
+            assert OBJECT.execute_closed_presentation(ref, raw, profile,
+                scalar_only=not fusion_only).receipt["body"]["outcome"] == "PROVED"
+        expected = IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=fusion_only)
+        assert expected[0] == expected[1]
+        with patch.object(IDENTITY, "_python_kernel", return_value=None), \
+             patch.object(IDENTITY, "_run_native", wraps=IDENTITY._run_native) as native:
+            assert IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=fusion_only) == expected
+        assert native.call_count == 1
+    print("COMPLETE_EXPLICIT_ZERO_N_PASS profiles=2 positive_inputs=4", flush=True)
 
 
 def check_fusion_batch_transport(cases, subjects):

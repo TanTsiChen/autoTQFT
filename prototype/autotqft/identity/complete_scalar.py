@@ -703,7 +703,10 @@ def _validated_complete_spec(spec_raw, *, fusion_only=False):
             spec["unrecognised"] != []):
         raise CompleteScalarIdentityDisagreement(
             "complete scalar identity input is not canonical and complete")
-    return spec
+    # SP2 uses positive sparse N, while complete spec@v3 also permits explicit
+    # zero rows. Normalize only this parsed mathematical view after checking
+    # the original canonical bytes; never rewrite the supplied subject.
+    return dict(spec, N=[row for row in spec["N"] if row[3] != 0])
 
 
 def _identity_environment(environment):

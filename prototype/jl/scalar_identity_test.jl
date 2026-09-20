@@ -112,6 +112,15 @@ f_only = ScalarIdentity.fusion_identity(
     labels, "1", multiplicities, fusion, rows;
     progress=payload -> push!(fusion_events, (payload.phase, payload.state)))
 @assert f_only == fields["fusion_semantic_parent"]
+dense_N = Dict((a,b,c) => get(multiplicities, (a,b,c), 0)
+    for a in labels for b in labels for c in labels)
+@assert ScalarIdentity.scalar_orbit_batch([
+    (labels, "1", multiplicities, fusion, braiding),
+    (labels, "1", dense_N, fusion, braiding)]) == [fields, fields]
+@assert ScalarIdentity.scalar_orbit_batch([
+    (labels, "1", multiplicities, fusion, empty(braiding)),
+    (labels, "1", dense_N, fusion, empty(braiding))]; fusion_only=true) == [f_only, f_only]
+@assert length(dense_N) == length(labels)^3 && length(multiplicities) == 4
 f_events = Any[]
 f_presentations = [(labels, "1", multiplicities, fusion, empty(braiding)) for _ in 1:3]
 @assert ScalarIdentity.scalar_orbit_batch(f_presentations; fusion_only=true,

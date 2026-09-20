@@ -1557,8 +1557,11 @@ invariant evaluation. An error returns no result prefix.
 function scalar_orbit_batch(presentations; fusion_only=false, progress=nothing)
     fusion_only isa Bool || error("scalar identity profile must be explicit")
     isempty(presentations) && return Dict{String,Any}[]
-    labels, unit, Nd, _F, _R = first(presentations)
-    all(p -> p[1] == labels && p[2] == unit && p[3] == Nd, presentations) ||
+    labels, unit, raw_N, _F, _R = first(presentations)
+    # Omitted and explicit zero coefficients define the same labelled tensor.
+    Nd = Dict(key => value for (key, value) in raw_N if value != 0)
+    all(p -> p[1] == labels && p[2] == unit &&
+        Dict(key => value for (key, value) in p[3] if value != 0) == Nd, presentations) ||
         error("scalar identity batch changed its exact N domain")
     Nrows = Any[Any[a, b, c, value] for ((a, b, c), value) in Nd if value > 0]
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")

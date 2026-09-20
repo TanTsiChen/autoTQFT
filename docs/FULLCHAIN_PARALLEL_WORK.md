@@ -21,15 +21,18 @@ this work.
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
 | Theory | Category/symmetry proposal, exact completion, verification, identity, retained evidence, and their scientific/performance/refactoring work. | Complete typed category data and scoped evidence through public readers; no implicit physical TQFT interpretation. |
-| Full-chain integration | Frame research questions, organize F workflows, receive results, develop lattice proposal and G capabilities, comparison/feedback, and integrate shared consumers. | Checked physical inputs enter isolated numerical roles. The runtime numerical role selects sizes, methods and analyses from explicitly prepared inputs; development context is not an undeclared input. |
-| Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; minimal C job tools, execution backends, task budgets/lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
+| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
+| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/budget tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
 
 These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
 connections. Numerical methods owns reliable solver, spectral/subspace, error
-and measurement operations. A runtime numerical role selects concrete sizes,
-methods, allocations and analyses; this does not transfer the whole research
-framework to the numerical-methods development session.
+and measurement operations and their direct consumer semantics. A runtime
+numerical role selects concrete sizes, methods, allocations and analyses.
+The three development sessions do not determine the number of scientific
+agents or merge their context and checking boundaries. Development builds and
+qualifies those capabilities; it does not substitute its own research answers
+for the isolated scientific roles.
 
 The existing [input increment](reports/hypothesis-informed-research-2026-09-13.md)
 qualified explicit packets, immutable history and separate original/alternative
@@ -56,6 +59,14 @@ closed after its accepted handoff. It does not become a fourth permanent session
 and its closure does not retire execution capability. Full-chain integrates
 the connection of C/D to research workflows, shared consumers and historical
 readers. A separate task or checkout is used only for a bounded independent need.
+
+Receive a complete useful capability or repair, rather than integrating every
+intermediate commit. Numerical and theory development can continue while
+full-chain develops lattice proposer construction, feedback and method reuse
+on an explicitly selected usable baseline. A pending delivery blocks only
+work that requires it. Known defects retain their restrictions; an older
+acceptance does not make an affected operation safe. Receiving remains a
+bounded responsibility alongside lattice proposer research, not its replacement.
 
 For actual F studies, isolated numerical roles select concrete sizes and
 methods, schedule solves and perform initial analysis using permitted physical
@@ -102,6 +113,32 @@ the existing contract and writers; introduce a new version only when an actual
 contract change requires it, not for each refactor or handoff. Do not rewrite
 completed evidence to make a changed implementation appear compatible.
 
+### Producer and direct-consumer changes
+
+Assign a coupled change by its scientific meaning, not by file or directory.
+The producer owner includes affected direct readers, comparisons and retained
+history paths in the same delivery. For example, moving a measurement from a
+physical field into a diagnostic field requires its comparison consumer to
+retain the diagnostic without treating it as a physical result. A numerical
+owner may make that coordinated change in a shared module; full-chain reviews
+the integration rather than leaving the consumer half unassigned.
+
+Numerical methods leads changes to state identity, spectra, precision,
+measurement meaning and allocation. Full-chain leads changes to prepared role
+inputs, exposure, research-loop transitions, target/alternative interpretation
+and lattice proposer feedback. Category completeness, conventions, identity
+and mathematical TQFT interpretation require theory co-review. If one change
+crosses these meanings, agree its lead owner and affected consumers before
+editing; preserve other sessions' worktrees and avoid concurrent edits to the
+same coupled implementation.
+
+Sender controls exercise the changed public operation and its failure boundary,
+including affected direct consumers and historical records. Receiver controls
+exercise the cross-module handoff and consequential use of its result. An E2E
+episode checks composition but does not replace targeted checks for state
+selection, physical/diagnostic distinctions, decoding/allocation or retained
+evidence. Neither side's passing tests alone establish the other's acceptance.
+
 ## Starting and closing work
 
 Read AGENTS.md, this agreement and current status/roadmap. Identify the owning
@@ -113,12 +150,19 @@ remotely.
 
 Each handoff supplies:
 
-- the exact baseline and any necessary inherited dependency delta or snapshot;
-- its own changed files, implementation and proposed shared-consumer changes;
+- the scientific question or defect, lead owner and intended receiver;
+- the exact baseline and delivery commit, its branch, and any necessary
+  inherited dependency delta; identify uncommitted work separately;
+- its own changed files, changed semantics and affected direct/public consumers;
 - the scientific proposition, applicability, focused validation, retained
   failure evidence, limitations and evidence locations;
 - any live worker, source-path or runtime dependency that still needs the copy;
-- the intended receiving branch and relevant task events.
+- the intended receiving branch, outstanding decisions and next owner action.
+
+Use this list in the existing task, PR or handoff note; no new schema or
+per-commit report is required. A new or resumed session reads this agreement
+and the current status/roadmap before using a delivery. Updating one checkout
+does not update another session's context or checked-out files.
 
 Prefer focused commits on that baseline. For an uncommitted delivery,
 distinguish its owned delta from inherited dirty changes; `git diff HEAD`
@@ -140,6 +184,29 @@ ledger files verbatim or duplicating events. Sender and receiver synchronize
 their own task status at handoff closure. Subsequent work uses the accepted
 baseline, not an accumulating old delivery copy. Publication remains a
 separately authorized action.
+
+### Review and checkout identity
+
+At review start, record the PR/base and proposed head, the actual checkout HEAD
+and whether its working tree has changes. Obtain the remote PR head when
+available. If offline, name the cached commit and leave remote freshness
+unconfirmed. Compare the actual review source with the proposed revision before
+attributing a finding or test result to the PR. Uncommitted checks remain
+checks of that explicit delta, not of the remote commit.
+
+Git worktrees share objects and references, but have independent checked-out
+files. A push or fetch does not advance a sibling worktree's HEAD, especially
+a detached review snapshot. Reuse a suitable idle checkout for the selected
+revision; preserve active frozen computations and their source. If the PR head
+changes during review, state which commit the result covers and review the
+relevant intervening delta before declaring the new head checked.
+
+Record publication, receiving and review identities in the existing task/PR
+record. Retire an obsolete review copy after its consumers have ended, retaining
+required evidence and a restoration route for any source still needed under the
+[source lifetime rule](INSTALL_AND_OPERATE.md#safe-copy-rule).
+This requires no permanent review session, new controller or current-code lock
+on completed scientific results.
 
 ## PR scope boundary
 

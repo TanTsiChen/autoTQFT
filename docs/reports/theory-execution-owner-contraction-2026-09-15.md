@@ -7889,7 +7889,29 @@ The actual six-record assertion consumer passes in **7.74 s**, preserving
 comparisons. Original protocol controls pass in **0.21 /18.55 s**. The external
 source remains clean at `a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc`.
 
-Current focused controls pass. Frozen candidate comparison and ordinary gate
-are still owed. Evidence is at `WORK/theory-fp-alias-retirement.vwzZFK`; the
-single source/environment is reused. The candidate net cut is **six executable
-files /1,866 lines**, leaving **487 /223,536**; this does not close whole P1-R.
+Frozen `c928b482` preserves all seven complete mathematical projections exactly
+in **5.24 s**, RSS **736,051,200 bytes**. The actual six-record assertion
+consumer takes **7.48 s**, RSS **797,720,576 bytes**; its entire **21,394-byte**
+result is unchanged. This is not a universal speedup: the retained mathematical
+algorithms are unchanged, and the actual consumer cost is essentially stable.
+The direct primary/native controls pass in **0.21 /4.03 s**. Ordinary G0/G1
+passes in **293.90 s**, RSS **2,738,552,832 bytes**, zero swaps. Source-semantics,
+page inventory, language inventory and all three structural checks also pass.
+
+Evidence is at `WORK/theory-fp-alias-retirement.vwzZFK` (452 KiB), with the
+intake comparison at `WORK/theory-anyonwiki-intake-cut.EoZpRk` (2.2 MiB).
+Three identical after-comparison files, totalling 1,903,424 bytes, are removed
+after explicit full byte comparisons; all their exact contents remain in the
+corresponding before files, with both commands and outcome logs. Original DBs,
+source captures and historical evidence are unchanged. Compute and observer
+are closed; the same clean source/environment remains reusable.
+
+The net cut is **six executable files /1,866 lines**, leaving **487 /223,536**.
+STATUS also replaces 250 lines of repeated cut chronology with current
+responsibilities, linking here for the evidence; that is documentation
+maintenance, not another executable contraction. Self-review: a complete
+obsolete protocol dependency is removed without weakening the current exact
+FP consumer or its independence. Whole P1-R remains open. The next owned unit
+returns to generic completion-to-witness candidate discovery, with actual
+caller and full-certificate review before implementation. No closed R4 or
+model question is restarted, and no shared gate-rule change is inferred.

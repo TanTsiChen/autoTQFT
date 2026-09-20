@@ -793,9 +793,13 @@ without a hole: four spectral-radius-2 graphs, three integral rings per rank,
 twenty of them character rings of dihedral or dicyclic groups and four (C4
 invertibles at odd rank) matched by no finite group and no standard family,
 each of which has more invertibles than its universal grading has elements
-and therefore a transparent invertible under any braiding. Session 21 is
-enumerating the next slab, spectral radius strictly between 2 and
-sqrt(2 + sqrt 5), and is in progress.
+and therefore a transparent invertible under any braiding. Session 21 closed
+the slab 2 < d_X < sqrt(2 + sqrt 5) at every rank with no hole: 255 graphs,
+720 unit-root orbits, zero rings, because a one-generator ring needs a
+generator with simple spectrum and the trees just above radius 2 do not have
+one. Session 22 is enumerating the layered generator recursion directly
+instead of graphs, to close sqrt(2 + sqrt 5) <= d_X <= sqrt 6 and raise the
+bound toward the metaplectic spinor dimensions, and is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

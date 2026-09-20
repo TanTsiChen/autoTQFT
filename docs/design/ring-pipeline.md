@@ -3,7 +3,8 @@
 This document defines the bounded-enumeration path from a finite based-ring
 intent to retained verified presentations. Existing `category_coordinate`
 artifact identifiers keep their historical meaning. Most current implementations
-of this generic path remain claim-scoped in the flat prototype corpus; it is
+of this generic path remain claim-scoped: Python stage owners select and account
+for the work, while selected native kernels implement exact mathematics. It is
 not the first rapid-search critical path.
 
 Current priority is owned by [the roadmap](../ROADMAP.md). The scientific
@@ -91,6 +92,25 @@ For a braided profile, construct or solve the complete `R` domain and check
 both complete hexagons using the frozen convention. Raw hexagon roots are not
 catalog entries until paired with the exact verified `F` parent and deduplicated
 under the declared joint action.
+
+The scalar solver uses the existing exact character extractor when every
+nonzero hexagon generator is monomial or binomial. This is a local exact
+reduction: the complete system contains each `r_i*s_i=1`, so eliminating
+`s_i` identifies its solution set with nonzero `r_i` assignments. A binomial
+becomes one integer-exponent character with its exact embedded coefficient
+ratio; a nonzero monomial has no solution on that torus. Only identical
+characters and `1=1` disappear. Exponents are not divided by their gcd, and
+conflicting constants remain constraints.
+
+The shared Smith extractor enumerates all diagonal roots and checks the
+transformation, every assignment and the full character count. General
+non-binomial systems retain their exact Groebner/triangular route; unresolved
+extraction is not an empty set. These remain untrusted proposals. Ordinary
+full category verification and the independently reconstructed original
+hexagon point-count witness are still required by their respective claims.
+Progress reports system size, Smith entry/return, root and assignment counts,
+and replay entry/return; it is not a percentage for the opaque native Smith
+call. Failed observation cannot change the scientific output.
 
 ### Identity/equivalence
 
@@ -183,26 +203,16 @@ Do not persist partial Gröbner bases or infer that an interrupted solver state
 is valid. Completed retained databases are immutable scientific inputs and are
 outside attempt-resume policy.
 
-The rank-four v2 whole-ring recovery route consumes the frozen v1 cohort's
-ten-ring input denominator; it does not claim to execute that manifest's
-cohort-persistent proposer and global request-ordinal topology. Its proposers
-are per-ring, with ring-local ordinals. Every closed ring is deeply reopened,
-all C4/C5 checks run in a fresh shared verification session, and every surviving
-occurrence enters one atomic SP2 batch. Independent ring producer units change
-scheduling, not the required inputs or verified outputs. New final completion
-markers record this `execution_topology`. The field is optional only for
-historical reads: absence is not evidence of v1 topology conformance. Original
-manifests and completed results are not migrated, and no extra resume stage or
-route-validation framework is introduced.
-
-The frozen cohort executor and whole-ring recovery share the complete per-ring
-F-to-R verification flow and recorded archive-join check. Fresh recovery
-verification still runs every C4/C5 predicate and compares the entire result
-with the completed ring; it does not reload verifier state. The containing
-cohort or recovery campaign retains ownership of its full ring denominator,
-request-ordinal topology and final atomic identity batch. A completed-result
-read checks the recorded evidence without running algebra or matching today's
-producing source.
+`search.bounded_scalar.BoundedCohort` owns one cohort plan, one complete marker
+per ring and one final result. Fresh rings share one proposer and verifier;
+recovered rings run every C4/C5 predicate in the new verifier and compare the
+complete recorded result. All positive occurrences enter one atomic SP2 batch.
+The plan owns the complete ring denominator and conservative same-attempt
+reuse bindings. Old cohort-v1 and rank-four-resume-v2 protocols use their
+qualified producing revisions, not separate current executors. Original
+manifests and completed results are not migrated. A completed-result read
+checks its recorded evidence without running algebra or matching today's
+producing source; this is separate from attempt recovery.
 
 The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
 quarantine and ingestion loop are not a second recovery framework. Use the

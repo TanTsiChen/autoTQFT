@@ -3831,7 +3831,7 @@ function _hexagon_system(
         embedded_root, home.descriptor)
 end
 
-"""Extract every point of a complete exact refinement-character system.
+"""Extract every point of a complete exact character system.
 
 This is an untrusted producer. It uses a Smith transformation to diagonalize
 the full integer character matrix, enumerates every exact QQBar root of the
@@ -3844,7 +3844,7 @@ distinctness, and the final count before this function reports `SOLVED` or
 No character row is sampled or truncated. A positive-dimensional system or an
 addressability/library failure remains `UNRESOLVED`.
 """
-function solve_refinement_character_system(labels, equations)
+function solve_refinement_character_system(labels, equations; progress = nothing)
     A, constants, input_error =
         Verify._refinement_character_matrix(labels, equations)
     input_error === nothing ||
@@ -3855,6 +3855,9 @@ function solve_refinement_character_system(labels, equations)
                 "detail" => input_error[2]))
     nrows = Nemo.nrows(A)
     nvariables = Nemo.ncols(A)
+    _c4_emit_progress(progress, "character_smith_start", 1, nrows, 0, 0;
+                      variable_count = nvariables)
+    smith_started = time_ns()
     transformed = try
         Nemo.snf_with_transform(A)
     catch err
@@ -3866,6 +3869,9 @@ function solve_refinement_character_system(labels, equations)
                     "Smith transformation unavailable ($(nameof(typeof(err))))"))
     end
     D, U, V = transformed
+    _c4_emit_progress(progress, "character_smith_returned", 1, nrows, 0, 0;
+                      variable_count = nvariables,
+                      duration_nanoseconds = time_ns() - smith_started)
     U * A * V == D ||
         return (
             status = :UNRESOLVED,
@@ -3918,6 +3924,8 @@ function solve_refinement_character_system(labels, equations)
     invariants = BigInt[]
     root_lists = Vector{Vector{Nemo.QQBarFieldElem}}()
     Qx, z = Nemo.polynomial_ring(QQBAR, "z")
+    _c4_emit_progress(progress, "character_roots_start", 1, nrows, 0, 0;
+                      variable_count = nvariables)
     for i in 1:nvariables
         diagonal = BigInt(D[i, i])
         diagonal == 0 &&
@@ -3960,6 +3968,10 @@ function solve_refinement_character_system(labels, equations)
         sort!(roots_exact; lt = Nemo.is_less_root_order)
         push!(invariants, diagonal)
         push!(root_lists, roots_exact)
+        if i == nvariables || i % max(1, cld(nvariables, 20)) == 0
+            _c4_emit_progress(progress, "character_roots_progress", 1, nrows, 0, 0;
+                              processed_count = i, input_count = nvariables)
+        end
     end
     point_count = prod(invariants; init = BigInt(1))
     point_count <= typemax(Int) ||
@@ -3973,7 +3985,9 @@ function solve_refinement_character_system(labels, equations)
 
     solutions = Dict{String,Nemo.QQBarFieldElem}[]
     sizehint!(solutions, Int(point_count))
-    for roots_tuple in Iterators.product(root_lists...)
+    _c4_emit_progress(progress, "character_points_start", 1, nrows, 0, 0;
+                      input_count = Int(point_count))
+    for (index, roots_tuple) in enumerate(Iterators.product(root_lists...))
         solution = Dict{String,Nemo.QQBarFieldElem}()
         for j in 1:nvariables
             value = QQBAR(1)
@@ -3985,10 +3999,18 @@ function solve_refinement_character_system(labels, equations)
             solution[labels[j]] = value
         end
         push!(solutions, solution)
+        if index == point_count || index % max(1, cld(Int(point_count), 20)) == 0
+            _c4_emit_progress(progress, "character_points_progress", 1, nrows, 0, 0;
+                              processed_count = index, input_count = Int(point_count))
+        end
     end
+    _c4_emit_progress(progress, "character_verification_start", 1, nrows, 0, 0;
+                      candidate_count = length(solutions))
     replay =
         Verify.verify_refinement_character_solution_list(
             labels, equations, solutions)
+    _c4_emit_progress(progress, "character_verification_returned", 1, nrows, 0, 0;
+                      outcome = replay[1], candidate_count = length(solutions))
     replay[1] == :PROVED ||
         return (
             status = :UNRESOLVED,
@@ -4011,9 +4033,12 @@ end
 
 function solve_hexagon(
         labels, unit, Nd, Ftab;
-        cyclotomic_route_max_conductor = 60)
+        cyclotomic_route_max_conductor = 60,
+        progress = _c4_exact_gb_progress_sink("hexagon"))
     br = Verify.verify_based_ring(labels, unit, Nd)     # rung-0 gate (same trust boundary as pentagon)
     br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
+    _c4_emit_progress(progress, "system_start", 1, 0, 0, 0;
+                      simple_objects = length(labels))
     sys = _hexagon_system(
         labels, unit, Nd, Ftab;
         ordering = :lex,
@@ -4021,27 +4046,57 @@ function solve_hexagon(
             cyclotomic_route_max_conductor)
     sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
     R, vars, gens, m, rkeys, rational_only, K, embedded_root, _ = sys
+    _c4_emit_progress(progress, "system_returned", 1, length(gens), 0, 0;
+                      input_count = length(gens), variable_count = 2m)
+    conv = rational_only ? (c -> QQBAR(_qq(c))) :
+           (c -> CoefficientFields.embedded_value(K, embedded_root, K(c)))
 
-    # A Laurent-character contradiction is already an exact proof that the
-    # complete hexagon system is empty.  Use it before asking a generic
-    # Groebner engine to rediscover the same fact.  This solver result remains
-    # only a proposal: `hexagon_completeness` independently emits and replays
-    # the integer-relation witness before any database admission.
-    toric = try
-        Witness.hexagon_toric_analysis(
-            R, gens;
-            K = rational_only ? nothing : K)
-    catch
-        nothing
+    # Local exact reduction: _hexagon_system includes every r_i*s_i=1, so
+    # substitute s_i=r_i^-1 into every binomial. A nonzero monomial cannot
+    # vanish on this torus. Keep torsion exponents and conflicting constants;
+    # remove only exact duplicate or tautological characters. The existing
+    # Smith extractor checks every transformed row and its complete solution
+    # count. Full category verification and independently reconstructed
+    # hexagon_completeness remain separate downstream obligations.
+    terms = [(collect(Singular.exponent_vectors(g)),
+              collect(Singular.coefficients(g))) for g in gens]
+    if all(t -> length(t[1]) <= 2, terms)
+        any(t -> length(t[1]) == 1, terms) &&
+            return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]
+        names = ["r$i" for i in 1:m]
+        equations = NamedTuple[]
+        seen = Set()
+        for (powers, coefficients) in terms
+            row = BigInt.(powers[1]) - BigInt.(powers[2])
+            row = row[1:m] - row[m+1:2m]
+            constant = -conv(coefficients[2]) / conv(coefficients[1])
+            pivot = findfirst(!iszero, row)
+            if pivot === nothing
+                constant == 1 && continue
+            elseif row[pivot] < 0
+                row = -row
+                constant = inv(constant)
+            end
+            signature = (Tuple(row), constant)
+            signature in seen && continue
+            push!(seen, signature)
+            push!(equations, (
+                row = Dict(names[i] => row[i] for i in 1:m if row[i] != 0),
+                constant = constant))
+        end
+        isempty(equations) && return nothing  # positive-dimensional torus
+        _c4_emit_progress(progress, "character_solve_start", 1, length(equations), 0, 0;
+                          input_count = length(gens), variable_count = m)
+        character = solve_refinement_character_system(names, equations; progress = progress)
+        _c4_emit_progress(progress, "character_solve_returned", 1, length(equations), 0, 0;
+                          outcome = character.status, candidate_count = length(character.solutions))
+        character.status in (:SOLVED, :EMPTY) && return [
+            Dict(rkeys[i] => solution[names[i]] for i in 1:m)
+            for solution in character.solutions]
+        get(character.evidence, "dimension", 0) > 0 && return nothing
     end
-    toric !== nothing &&
-        toric.applicable &&
-        toric.dimension == -1 &&
-        return Dict{
-            NTuple{3,String},
-            Nemo.QQBarFieldElem}[]
 
-    exact_gb_progress = _c4_exact_gb_progress_sink("hexagon")
+    exact_gb_progress = progress
     _c4_emit_progress(
         exact_gb_progress, "ideal_start", 1, length(gens), 0, 0;
         added = length(gens), input_count = length(gens))
@@ -4086,11 +4141,6 @@ function solve_hexagon(
         length(gens), Singular.ngens(G), 0; dimension = dG)
     dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)
     dG == 0 || return nothing
-    conv = rational_only ? (c -> QQBAR(_qq(c))) :
-           (c -> begin
-                e = K(c)
-                CoefficientFields.embedded_value(K, embedded_root, e)
-            end)
     _c4_emit_progress(
         exact_gb_progress, "solution_extraction_start", 1,
         length(gens), Singular.ngens(G), 0; variable_count = 2m)

@@ -509,6 +509,66 @@ z2_braidings = Solve.solve_hexagon(
     z2_labels, z2_unit, z2_N, z2_F)
 @assert z2_braidings isa Vector
 @assert length(z2_braidings) == 2
+let events = String[]
+    observed = Solve.solve_hexagon(z2_labels, z2_unit, z2_N, z2_F;
+        progress = (event, _args...; _details...) -> push!(events, event))
+    @assert observed == z2_braidings
+    @assert all(event in events for event in (
+        "system_start", "system_returned", "character_smith_start",
+        "character_smith_returned", "character_roots_progress",
+        "character_points_progress", "character_verification_returned",
+        "character_solve_returned"))
+    @assert !("basis_start" in events)
+    @assert Solve.solve_hexagon(z2_labels, z2_unit, z2_N, z2_F;
+        progress = (_args...; _details...) -> error("failed observation")) == observed
+end
+
+# Exercise the inverse-eliminated character producer against full C4/C5 and
+# independent reconstruction of the original doubled-variable hexagon ideal.
+# These are fully checked finite presentations, not imported family claims.
+for (factors, twist, gauge, expected, conductor) in (
+        ([4], 2, false, 4, 60), ([2, 2], 0, false, 16, 60),
+        ([3], 1, false, 0, 60), ([3], 0, true, 3, 2))
+    elements = vec(collect(Iterators.product((0:n-1 for n in factors)...)))
+    group_labels = ["g$i" for i in eachindex(elements)]
+    group_index = Dict(element => i for (i, element) in enumerate(elements))
+    coordinates = Dict(zip(group_labels, elements))
+    add(a, b) = group_labels[group_index[Tuple(
+        mod(a[i] + b[i], factors[i]) for i in eachindex(factors))]]
+    group_N = Dict((group_labels[i], group_labels[j], add(a, b)) => 1
+        for (i, a) in enumerate(elements), (j, b) in enumerate(elements))
+    group_Nc(a, b, c) = get(group_N, (a, b, c), 0) > 0
+    theta(a, b) = gauge ? sqrt(Solve.QQBAR(2))^(
+        coordinates[a][1]^2 * coordinates[b][1]) : Solve.QQBAR(1)
+    zeta = Nemo.root_of_unity(Solve.QQBAR, first(factors))
+    group_F = Dict(key => begin
+        a, b, c, d, e, f = key
+        zeta^(twist * coordinates[a][1] * div(
+            coordinates[b][1] + coordinates[c][1], first(factors))) *
+            theta(a, b) * theta(e, c) / (theta(b, c) * theta(a, f))
+    end for key in Solve.pentagon_keys(group_labels, "g1", group_Nc))
+    name = "character_$(join(factors, '_'))_$(twist)_$(gauge)"
+    parent = joinpath(work, name * ".json")
+    Solve.emit_spec(group_labels, "g1", group_N, group_F, parent)
+    @assert Solve.Verify.verify_fusion_category(parent)[1] == :PROVED
+    events = String[]
+    braid = Solve.solve_hexagon(group_labels, "g1", group_N, group_F;
+        cyclotomic_route_max_conductor = conductor,
+        progress = (event, _args...; _details...) -> push!(events, event))
+    @assert braid isa Vector && length(braid) == expected
+    @assert !("basis_start" in events)
+    for (i, rtab) in enumerate(braid)
+        child = joinpath(work, name * "_$(i).json")
+        Solve.emit_spec(group_labels, "g1", group_N, group_F, child; rtab = rtab)
+        @assert Solve.Verify.verify_braided(child)[1] == :PROVED
+    end
+    certificate = Solve.hexagon_completeness(
+        group_labels, "g1", group_N, group_F, length(braid);
+        cyclotomic_route_max_conductor = conductor,
+        witness = joinpath(work, name * "_coverage.json"))
+    @assert certificate["certified"] && certificate["trust"] == "witnessed"
+    @assert certificate["replay"]["replayed"]
+end
 z2_hex_witness =
     joinpath(work, "vec_z2_hex_count.json")
 z2_hex_certificate = Solve.hexagon_completeness(
@@ -594,11 +654,15 @@ end
 # the exact embedded primitive field; the conductor route ceiling changes only
 # the selected representation, not the scientific domain.
 fib_general_F = first(sols)
+fib_hexagon_events = String[]
 fib_general_braidings = Solve.solve_hexagon(
     labels, unit, Nd, fib_general_F;
-    cyclotomic_route_max_conductor = 2)
+    cyclotomic_route_max_conductor = 2,
+    progress = (event, _args...; _details...) -> push!(fib_hexagon_events, event))
 @assert fib_general_braidings isa Vector
 @assert length(fib_general_braidings) == 2
+@assert "basis_start" in fib_hexagon_events
+@assert !("character_solve_start" in fib_hexagon_events)
 
 # Fib x Fib exposes the R4_006 extraction gap: the full hexagon ideal is
 # zero-dimensional but its lex basis need not be one regular chain. Exercise

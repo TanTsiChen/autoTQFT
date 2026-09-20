@@ -10,6 +10,7 @@ from autotqft.completion import scalar as ADAPTER
 from autotqft.evidence import exact_json as CI, reference as REFERENCE, scalar_batch as ARCHIVE
 from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.search import scalar_attempt as ATTEMPT
+from autotqft.verification import local_batch as VERIFICATION
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 from autotqft.verification.scalar_coverage_test import _premise_controls, _retained_controls, rejects
 
@@ -57,6 +58,16 @@ def check_family(document, expected_count, expected_orbits, directory, *, enviro
         rejects(lambda: COVERAGE.execute_family_coverage(
             **inputs, witness_bytes_by_logical_name=witnesses),
             "a coverage candidate before actual object verification")
+    first = batch.proposal_ids[0]
+    single = VERIFICATION.verify_one_proposal(batch, first, environment=environment)
+    assert single.receipt["body"]["outcome"] == "PROVED"
+    assert single.receipt["body"]["proposition_profile"] == "fusion-category-validity@v1"
+    assert single.receipt["body"]["subject"] == batch.proposal(first)[0]
+    with patch.object(VERIFICATION.OBJECT, "execute_closed_presentation",
+                      side_effect=AssertionError("wrong-parent F request reached verification")):
+        rejects(lambda: VERIFICATION.verify_one_proposal(
+            batch, first, parent_execution=single, environment=environment),
+            "a main-slice F proposal carrying a parent execution")
     verified = attempt.verify_many(environment=environment)
     assert all(row.execution.receipt["body"]["outcome"] == "PROVED" for row in verified)
     inputs["disposition_receipts_by_proposal_id"] = {

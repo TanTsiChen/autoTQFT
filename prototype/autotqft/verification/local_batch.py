@@ -760,6 +760,7 @@ def verify_one_proposal(
             raise LocalVerificationBatchRejected("proposal has the wrong direct verifier binding") from exc
     if route in {
             "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-main-slice-normal-return-batch@v1",
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
             "scalar-pentagon-global-empty-locus@v1"}:
         if parent_execution is not None:

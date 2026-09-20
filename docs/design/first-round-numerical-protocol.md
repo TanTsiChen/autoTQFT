@@ -34,8 +34,9 @@ The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is
 not complete by assertion. The finite MPS method has small-system ED
 qualification and shares public planning, execution, retained-state refinement
-and supported measurements. Actual C lifecycle and autonomous ED/DMRG research
-qualification remain pending; direct computation controls do not replace them.
+and supported measurements. Actual job lifecycle and autonomous research need
+their own evidence in addition to method correctness. Current qualification
+belongs in status and its linked receiving reports.
 
 For the project's 2+1D studies of intrinsic topological order, the default research
 order is small-system ED followed by DMRG extensions informed by that evidence.
@@ -398,6 +399,14 @@ every observable at every size. A proposed TQFT comparison states which measured
 predictions support it, which alternatives remain and which measurements are
 unavailable or inapplicable.
 
+Cross-size analysis of the exterior gap, internal splitting and candidate
+ground manifold takes priority over correlation-length estimation. A selected
+channel's correlation length is an optional diagnostic for a specific unresolved
+question, not a default measurement, a substitute for spectral scaling or a
+prerequisite for proceeding with it. TEE still needs justified physical length
+scales and region/size evidence; the current second-moment estimator is neither
+required for that assessment nor sufficient to establish its scale hierarchy.
+
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
 | Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. A supplied multiplicity can motivate a conditional request; it cannot establish completeness or justify dropping competing prefixes. |
@@ -504,6 +513,59 @@ both retain the physical parity assessment, using saved Schmidt values directly
 for canonical prefixes. This analysis lives in the existing derived-evidence
 and history path, with no new solver, measurement kernel or workflow controller.
 
+Retained onsite moments support a separate finite correlation analysis.
+`analyze_correlations` uses explicitly selected parity-even Hermitian operators
+and either one pure state or a normalized measured projector. For selected
+site count n and M(k)=sum_i exp(i k.r_i) O_i, it reports <M†M>/n and
+(<M†M>-|<M>|²)/n separately. Physical positions, including intracell offsets,
+come from the original geometry. Subtract the first selected position in exact
+geometry arithmetic before conversion to float64; report this relative-position
+convention and its reference factor. A common origin shift must not change the
+finite Fourier result. Reciprocal fractions specify k in the dual
+of the reference vectors. All selected pairs and onsite squares are required;
+missing products remain unavailable, and a selected subset is not silently
+promoted to a whole-lattice sum. The compact `correlation_operators` selector
+for `measure(kind="products")` expands to the same literal singles/pairs and
+uses their ordinary state loading, contraction and resource accounting.
+The analysis records the original ordered run/column coordinates, each source
+frame's separate method, precision and sector, and the selected state or projector.
+An ED union or MPS candidate span has no singular anchor source. These frame
+diagnostics do not constitute a combined error bound for a selected state.
+Completed older analyses retain their recorded single-source or frame-wide
+method attribution; fresh analysis records methods in `source_frames`.
+Reality checks scale first-moment roundoff linearly with each local operator
+norm and second-moment roundoff with the corresponding pair of norms. The
+Fourier allowance has quadratic units; it cannot qualify a first moment.
+This retained-data analysis is lightweight postprocessing within the complete
+finite calculation; run it directly without a separate quota or admission
+step. Its existing memory estimate counts decoded source records, requested
+momentum records, copied requests and JSON serialization as well as the moment matrices. Estimate
+source decoding from retained bytes before decoding the records. The estimate
+serves concurrent-execution planning; a caller's smaller prior estimate does
+not refuse the analysis or change its scientific request. `memory_bytes` is an
+optional prior estimate on this tool; the returned `resource_estimate` separates
+it from the computed requirements and makes no claim that memory was granted.
+A text-only historical
+measurement links to its existing history container with its original resource
+identity, without materializing a state or repeating a solve.
+
+An optional second-moment estimate uses S(Q) and the mean of S(Q±2*pi*b_i/L_i):
+xi_i = sqrt(S(Q)/S_neighbor-1)/(2 sin(pi/L_i) |b_i|), with dual vectors b_i
+defined without the 2*pi factor. Its direction is the reciprocal axis, and its
+length units follow the physical geometry. The caller declares the channel,
+peak and physical assumptions. Complete repeated support, a periodic axis
+with at least three cells, an allowed peak momentum and resolved positive
+factors are needed; zero constrained modes and negative ratios remain
+unresolved. Open boundaries still admit finite Fourier sums. No exponential
+decay fit, two-dimensional correlation-length certificate, automatic peak
+choice, bond convergence or thermodynamic scaling follows from this ratio.
+The arithmetic allowance describes finite-sum roundoff only; original state
+and measurement errors remain separate. See the ordinary
+[structure-factor definition](https://alps.comp-phys.org/documentation/intro/measuredef/)
+and the [finite second-moment convention](https://journals.aps.org/prb/supplemental/10.1103/PhysRevB.107.L180302/supplements.pdf);
+the directional geometry conversion and symmetric-neighbor choice are explicit
+in this implementation.
+
 Generic microscopic F/R extraction is outside the committed ED development
 and release scope. This limits the current general numerical estimator
 commitment. Complete category F/R data and physically justified, model-specific
@@ -609,12 +671,16 @@ full spectra and selected larger controls to qualify implementations. Ordinary
 jobs still check returned pairs, state precision and the coverage evidence
 needed by their scientific analysis, and record actual resource use.
 
-The optional numerical-policy `memory_bytes` ceiling applies to the declared
-research task. A low-energy solver suballocation must fit within it.
-`numerical_jobs.preview` combines explicit caller ceilings with the local C
-pool's read-only numeric resource view and proposes a policy for a fresh task.
-It leaves the original task intact and reports the supplied-instance preflight. The preview
-is not a reservation; submission checks current resources again.
+Numerical-policy and solver `memory_bytes` values are prior requirement
+estimates. They neither nest as spending limits nor stop compilation, adaptive
+window growth, state loading or measurement. A measurement prior is optional.
+`numerical_jobs.preview` separately combines caller-selected execution capacity
+with the C pool's numeric resource view. It preserves the original task and
+reports the supplied-instance estimate without reserving resources. Submission
+checks current capacity again; temporary contention keeps the same job pending.
+An estimate above configured capacity calls for requirement review, not a
+terminal scientific or operational rejection. Before dispatch, a justified
+correction can resubmit the same request; source/model/settings remain frozen.
 
 C's view follows its existing conservative admission arithmetic: outstanding
 reservations remain charged in full, including unknown jobs. This can
@@ -625,14 +691,18 @@ host identity or target information enters the preview.
 Each explicit plan retains its requested shape, proposed method, planning
 estimate and refusal reason. A cell-budget refusal precedes expansion and has
 no computed Hilbert-space dimension or claim of validity on that shape. Dense preflight includes exact-column assembly,
-full eigenvectors and validation workspace. If an otherwise preferred dense
-pilot exceeds memory and a low-energy route was explicitly enabled, the plan
-can request that route instead, retaining the reason. Matrix-free preflight
+full eigenvectors and validation workspace. A dense estimate alone does not
+change the selected method. The numerical agent can select a low-energy route
+when justified by the scientific request and physical execution capacity. Matrix-free preflight
 charges the requested state block and the larger standard recovery workspace,
 and enforces the partial/full-spectrum boundary before compilation. Actual pilot summaries can
 subsequently increase the initial window; that request is preflighted again.
-Compiled local storage, later window growth and observable costs have their
-own runtime checks. Estimates are proxies, not proven memory bounds.
+Compiled local storage, later window growth and observable costs update the
+requirements without estimate-based refusal. Explicit representation/count
+limits and scientific validity checks remain. Estimates are proxies, not proven
+memory bounds. A later measurement/analysis reports `resource_estimate.calculation`
+as the maximum of its stage and known source-solve peaks. This does not sum
+sequential work or invent an estimate for unselected future measurements.
 
 Requested sizes are not replaced with smaller geometry. Unavailable and
 uncomputed plans remain eligible for explicit `compare_sizes` accounting.
@@ -1697,10 +1767,18 @@ must retain coverage and next-state/isolation checks independently of any
 supplied target q. A conditional q test still needs exterior levels and retains
 unfavorable or competing candidates.
 
-Memory estimates should provide a reasonably conservative upper estimate for
-assembly, iterative work, retained states and observations. Representative
-measurements check for missing allocations and excessive conservatism; they
-are not a requirement to predict exact peak RSS. Estimate time separately.
+Memory estimates describe the complete chosen finite calculation, including
+selected measurements and postprocessing, so concurrent tasks do not contend
+for the same memory and CPU. Use the maximum simultaneously resident memory
+across assembly, solving, measurement and analysis, with reasonable spare
+capacity. Retained states and other live data count in the stages where they
+remain resident; released workspaces do not. Do not add sequential stage peaks.
+Avoid underestimation; accurately matching peak RSS is useful but not required.
+Representative checks
+find omitted allocations and need not precede every new size. These estimates
+are not budgets, cost-saving targets, scientific selection rules or execution
+limits. Actual physical capacity and explicit user restrictions remain separate.
+Estimate time separately.
 Maximize useful spectral
 size coverage independently of the more demanding EE/ES or modular state set.
 The present dimension/run/measurement allocations are execution controls, not
@@ -1716,23 +1794,24 @@ owns host observations, user allocations, concurrent work and measured-cost
 adaptation. Those are numerical/runtime responsibilities; the formulas below
 describe ED costs within that policy.
 
-A roughly 32 GB allocation is a reasonable starting budget for a numerical
-study, not a universal dimension or production limit. Record the budget in
-bytes, distinguish it from the host's total RAM, and include simultaneous
-workers and runtime headroom. The following is a planning calculation; the
-current reference driver does not implement this resource planner.
+The roughly 32 GB development scenario below illustrates resource estimation;
+it is not a default requirement or a production limit. Record actual execution
+capacity in bytes, distinguish it from total host RAM, and account for
+simultaneous workers and runtime headroom. These formulas inform numerical
+estimates, not a separate resource planner.
 
 The numerical estimator's goal is an explainable, reasonably conservative
-upper bound for a declared configuration. Count the main allocations that
+estimate for concurrent execution, not a tight or certified bound. Count the main allocations that
 coexist in each stage, include solver/backend workspace and necessary copies,
 and add explicit runtime headroom. Increasing the retained/working-state
 count or a future DMRG bond dimension requires updating that estimate before
 growth. Fixed-workspace iterations taking longer do not by themselves justify
-continually increasing memory use. C consumes the estimate and observes costs;
-it does not infer numerical workspace requirements. Significant underestimates
-require correcting the estimator, configuration or implementation. Current
-workspace proxies still require this qualification; adjusting an empirical
-coefficient after one observed peak is insufficient evidence of an upper bound.
+continually increasing memory use. C consumes the estimate to arrange concurrent
+jobs; it does not infer numerical workspace requirements or decide scientific
+scope. Significant underestimates require correcting the estimator,
+configuration or implementation. An estimate being exceeded is not a reason to
+terminate the calculation. Do not turn estimate accuracy into an additional
+scientific or per-size execution gate.
 
 For an explicit complex128 CSR/CSC matrix with working dimension D, index
 width b_i bytes and nnz stored entries,
@@ -1965,6 +2044,13 @@ both normalized weights, the minority-sector amplitude, the retained state
 tolerance and the parity assessment. A minority amplitude at or below that
 tolerance is numerically resolved; this is not an exact superselection proof
 or a separate bound on entropy error. Ungraded spaces have no such restriction.
+Native MPS measurements use double-precision QR factors of the two prefix
+parity components to obtain their norms directly, expanding one site tensor
+at a time. They use the same minority-amplitude criterion as ED. Nearly
+parallel MPS candidates may amplify a minority component when orthonormalized
+for MES: an inconclusive amplitude bound triggers a check of the actual native
+combination before it enters the objective. The bound alone does not refuse
+a valid combination, and no parity projection changes the supplied state.
 
 A parity-mixed column retains its original mathematical Schmidt calculation
 under `schmidt_diagnostic`, with `status=diagnostic_only_parity_mixed`; its
@@ -1975,6 +2061,23 @@ projection, parity dephasing, degenerate-subspace rotation or replacement
 eigensolve occurs. A subsequent sector-resolved state is a separate explicit
 analysis, never a silent rewrite of the retained solver frame. Opposite-parity
 degeneracies can otherwise produce convention-dependent pure-state entropies.
+
+Here "parity-mixed" means a pure vector with both even and odd components,
+not a statistical mixed state. Combining sector spectra or collecting their
+eigenvectors does not form a coherent superposition. GSD counting and a
+single-state TEE measurement require no such superposition; an explicitly
+selected MES basis search is a different operation, subject to the physical
+superselection requirements. Consumer negative controls may inject a
+parity-unresolved pure state without claiming that DMRG produced it.
+Native solver summaries also expose chain-prefix Schmidt diagnostics. Their
+scope explicitly records that no physical fermion-parity check occurs there;
+the physical entanglement measurement owns that qualification. These useful
+iteration diagnostics remain available and are not silently relabeled as
+qualified physical entropy.
+Entropy comparisons keep physical `value_nats` null and read the mathematical
+value from `schmidt_diagnostic`, recording that diagnostic source. Completed
+comparisons made by the older consumer retain their original null diagnostic;
+a fresh comparison can recover it from the unchanged measurement.
 
 An exactly zero Schmidt weight has null entanglement energy, explicitly meaning
 positive infinity. No clipping threshold is applied. Small normalization
@@ -2077,7 +2180,12 @@ against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
 
 `measure(kind="modular_s")` accepts two or three retained MES bases with
-oriented physical cycles. Two cuts return their raw overlap, Gram matrices
+oriented physical cycles. `boundary_cycle` gives the primitive winding along
+an entanglement boundary in the torus period-generator basis. For example, a
+strip restricted along x and wrapping y has cycle `[0,1]` or `[0,-1]`; the
+ordered pair `[[0,1],[-1,0]]` has the required intersection +1. The caller must
+justify the correspondence with the actual regions: an integer-cycle check
+does not verify the geometry. Two cuts return their raw overlap, Gram matrices
 and, where the anchor overlaps are nonzero, a phase-fixed representative.
 They leave `S` unset: independent label permutations and vacuum/Abelian-anchor
 identification remain unresolved. Phase fixing or matrix symmetry cannot

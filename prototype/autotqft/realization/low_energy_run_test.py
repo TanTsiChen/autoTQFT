@@ -98,7 +98,7 @@ class LowEnergyRunTest(unittest.TestCase):
             np.testing.assert_array_equal(reopened.states, result.states)
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
 
-    def test_standalone_solver_cannot_exceed_its_execution_memory_allocation(self):
+    def test_standalone_solver_reaches_native_work_with_a_different_prior_estimate(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root/'input.json').write_text(json.dumps(physical('square-fermion')))
@@ -107,10 +107,10 @@ class LowEnergyRunTest(unittest.TestCase):
                     '--options', str(root/'options.json'), '--output', str(root/'result')]
             with patch.object(sys, 'argv', argv), \
                  patch.dict(os.environ, {'AUTOTQFT_EXECUTION_MEMORY_BYTES': str(2**29)}), \
-                 patch.object(low, 'solve_iterative') as solve:
-                with self.assertRaisesRegex(ValueError, 'must fit the execution allocation'):
+                 patch.object(low, 'solve_iterative', side_effect=RuntimeError('selected solver reached')) as solve:
+                with self.assertRaisesRegex(RuntimeError, 'selected solver reached'):
                     run.main()
-                solve.assert_not_called()
+                solve.assert_called_once()
             self.assertFalse((root/'result').exists())
 
     def test_counted_terminal_subspace_retains_a_lower_gap_without_inventing_an_upper(self):
@@ -402,17 +402,19 @@ class LowEnergyRunTest(unittest.TestCase):
                 with self.subTest(kind=kind), self.assertRaises(ValueError):
                     run.reopen(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
 
-    def test_failed_attempt_reopens_and_budget_refuses_before_arrays(self):
+    def test_failed_attempt_reopens_independently_of_a_prior_estimate(self):
         result = solve_isolated(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
-            _, checked = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
-            self.assertEqual(checked["status"], "failed_attempt_reopened")
-            self.assertEqual(checked["returned_count"], 0)
-            with patch.object(np, "load", side_effect=AssertionError("must refuse first")):
-                with self.assertRaises(low.dense_reference.ReferenceUnavailable):
-                    run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=1)
+            before = {p.name: p.read_bytes() for p in root.iterdir()}
+            for hint in (1, 2**29):
+                with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('No replacement solve')):
+                    reopened, checked = run.reopen(root, expected_manifest_sha256=binding['sha256'], memory_bytes=hint)
+                self.assertEqual(checked['status'], 'failed_attempt_reopened')
+                self.assertEqual(checked['returned_count'], 0)
+                np.testing.assert_array_equal(reopened.states, result.states)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
 
 
     def test_requested_archive_preserves_native_counts_without_auxiliary_states(self):

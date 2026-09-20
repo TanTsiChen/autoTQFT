@@ -73,7 +73,7 @@ def _normalizer(dimensions, memory_bytes):
     # eviction only repeats work and never drops a Hamiltonian term.
     from functools import lru_cache
     entry = 2*2048*max(dimensions, default=1)**2
-    capacity = min(128, max(0, memory_bytes-RUNTIME_ALLOWANCE_BYTES)//(32*entry))
+    capacity = 128 if memory_bytes is None else min(128, max(0, memory_bytes-RUNTIME_ALLOWANCE_BYTES)//(32*entry))
     cached = lru_cache(maxsize=capacity)(_canonical_matrix)
 
     def normalize(matrix):
@@ -81,7 +81,7 @@ def _normalizer(dimensions, memory_bytes):
 
     def reserve(mandatory_bytes):
         nonlocal cached, capacity
-        available = min(capacity, max(0, memory_bytes-mandatory_bytes)//(32*entry))
+        available = capacity if memory_bytes is None else min(capacity, max(0, memory_bytes-mandatory_bytes)//(32*entry))
         if available < capacity:
             cached.cache_clear()
             capacity = available
@@ -165,19 +165,19 @@ def _compile(model, memory_bytes, observer, memory_peak=None):
                         product[axis] = product[axis] * local if axis in product else local
                     _add(following, coefficient, product, normalize)
             current = following
-            _compile_budget(terms, current, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+            _compile_estimate(terms, current, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         for key, coefficient in current.items():
             elements += _add(terms, coefficient, dict(key), normalize)
-        _compile_budget(terms, placement_cache, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+        _compile_estimate(terms, placement_cache, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
         if number % progress_stride == 0 or number == len(model.terms):
             _emit(observer, "operator_compile_terms", completed=number, total=len(model.terms),
                   tensor_terms=len(terms), elapsed_seconds=time.monotonic() - started)
     return terms
 
 
-def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
-    # Object-size proxy, checked during parity expansion rather than truncating
-    # the expansion. Native array/vector estimates are checked separately.
+def _compile_estimate(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
+    # Record complete exact-expansion requirements without treating the prior
+    # estimate as a limit. Native arrays/vectors are accounted for separately.
     if elements is None:
         elements = sum(sum(m.rows * m.cols for _, m in key) for key in terms)
     proxy = 2048 * (1 + elements + len(terms) + len(working))
@@ -185,18 +185,16 @@ def _compile_budget(terms, working, memory_bytes, memory_peak=None, *, elements=
         proxy += cache_reserve(proxy+RUNTIME_ALLOWANCE_BYTES)
     if memory_peak is not None:
         memory_peak[0] = max(memory_peak[0], proxy + RUNTIME_ALLOWANCE_BYTES)
-    if proxy + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-        raise ReferenceUnavailable("Exact local-product compilation exceeds its memory planning allocation.")
 
 
 def _hermiticity(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
     elements = sum(m.rows*m.cols for key in terms for _, m in key)
     normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
-    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+    _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key}, normalize)
-        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+        _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
     value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity', memory_peak)
@@ -229,8 +227,6 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
                     if memory_peak is not None:
                         memory_peak[0] = max(memory_peak[0], 1024*len(overlaps) + RUNTIME_ALLOWANCE_BYTES)
-                    if 1024 * len(overlaps) + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-                        raise ReferenceUnavailable("Exact local-overlap cache exceeds its planning allocation.")
                 inner *= overlaps[key]
                 if inner == 0:
                     break
@@ -247,11 +243,11 @@ def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
     difference = dict(terms)
     elements = sum(m.rows*m.cols for key in terms for _, m in key)
     normalize, cache_reserve = _normalizer(dimensions, memory_bytes)
-    _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+    _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     for key, coefficient in terms.items():
         _add(difference, -sp.conjugate(coefficient),
              {axis: matrix.conjugate() for axis, matrix in key}, normalize)
-        _compile_budget(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
+        _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return True
     return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero is True
@@ -366,7 +362,7 @@ def _diagonal_charge_evidence(self, local_values, *, kind):
             factors = dict(key)
             _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
             _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
-        _compile_budget(difference, self.exact_terms, self.memory_bytes, getattr(self, 'compilation_peak', None))
+        _compile_estimate(difference, self.exact_terms, self.memory_bytes, getattr(self, 'compilation_peak', None))
     if difference:
         raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
     checked.add(key_checked)
@@ -389,11 +385,11 @@ def _real_factor_products(terms, memory_bytes, memory_peak=None):
                 for phase, part in ((1, matrix.applyfunc(sp.re)),
                                     (sp.I, matrix.applyfunc(sp.im))):
                     _add(following, c*phase, {**dict(previous), axis: part})
-                    _compile_budget(following, result, memory_bytes, memory_peak)
+                    _compile_estimate(following, result, memory_bytes, memory_peak)
             current = following
         for product, c in current.items():
             _add(result, sp.simplify(sp.re(c)), dict(product))
-            _compile_budget(result, current, memory_bytes, memory_peak)
+            _compile_estimate(result, current, memory_bytes, memory_peak)
     return result
 
 
@@ -523,8 +519,6 @@ class ProductOperator(LinearOperator):
                 np.any(rows < 0) or np.any(rows >= self.shape[0]) or
                 np.any(rows[1:] <= rows[:-1])):
             raise ValueError('Use sorted unique int64 physical product indices.')
-        if RUNTIME_ALLOWANCE_BYTES+self.local_matrix_bytes+128*len(rows) > memory_bytes:
-            raise ReferenceUnavailable('Sparse row transition workspace exceeds its allocation.')
         for ordinal, (coefficient, factors, _) in enumerate(self.terms, 1):
             tables = []
             for axis, matrix in factors:
@@ -558,8 +552,6 @@ class ProductOperator(LinearOperator):
         """
         m = self.shape[0] if rows is None else len(rows)
         plan = self.sparse_storage_estimate(m, sector=sector)
-        if plan['estimated_peak_bytes'] > memory_bytes:
-            raise ReferenceUnavailable('Sparse assembly upper estimate exceeds its memory allocation.')
         full = rows is None
         rows = np.arange(m, dtype=np.int64) if full else np.asarray(rows)
         if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
@@ -661,9 +653,6 @@ class ProductOperator(LinearOperator):
         columns = vectors.shape[1]
         if columns == 0:
             return np.zeros_like(vectors)
-        if (RUNTIME_ALLOWANCE_BYTES + self.local_matrix_bytes + 16 * self.shape[0] * 6 * columns
-                + 128 * self.chunk_rows > self.memory_bytes):
-            raise ReferenceUnavailable("Matrix-free action workspace exceeds its planning allocation.")
         started = time.monotonic()
         self.calls += 1
         self.columns += columns
@@ -1044,7 +1033,7 @@ class Hamiltonian(ProductOperator):
                     factors = dict(key[:position])
                     factors[axis] = matrix-means[position]*sp.eye(matrix.rows)
                     _add(terms, coefficient*sp.prod(means[position+1:]), factors)
-                _compile_budget(list(self.exact_terms)+list(terms), {}, self.memory_bytes)
+                _compile_estimate(list(self.exact_terms)+list(terms), {}, self.memory_bytes)
             self._centered_action = Hamiltonian(self.model, terms,
                 {"status": "exact", "method": "real_scalar_trace_subtraction", "parent": self.hermiticity},
                 memory_bytes=self.memory_bytes, chunk_rows=self.chunk_rows, observer=self.observer)
@@ -1052,8 +1041,7 @@ class Hamiltonian(ProductOperator):
         if hasattr(self, '_sparse_matrix') and not hasattr(self._centered_action, '_sparse_matrix'):
             # Retain the original matrix for physical pair checks. Its storage
             # is already included in representation selection's double reserve.
-            remaining = self.memory_bytes-self.matrix_storage_bytes-self.local_matrix_bytes
-            self._centered_action._sparse_matrix, self._centered_action.assembly_cost = self._centered_action.sparse_matrix(memory_bytes=remaining)
+            self._centered_action._sparse_matrix, self._centered_action.assembly_cost = self._centered_action.sparse_matrix(memory_bytes=self.memory_bytes)
             self._centered_action.conversion_error += self._centered_action.assembly_cost['pairing_correction_frobenius']
         return self._centered_action, origin
 
@@ -1082,7 +1070,7 @@ def compile_operator(document, *, memory_bytes, chunk_rows=65536, observer=None)
 
     No Hermitian projection or eigensolve is performed. This is the same exact
     geometry, grading, local-product compiler and double-precision action kernel
-    as compile_hamiltonian, including its allocation checks.
+    as compile_hamiltonian, including its physical checks.
     """
     if type(chunk_rows) is not int or chunk_rows < 1:
         raise ValueError("chunk_rows must be a positive integer.")
@@ -1093,8 +1081,8 @@ def compile_operator(document, *, memory_bytes, chunk_rows=65536, observer=None)
 
 def exact_local_products(document, *, memory_bytes, observer=None, memory_peak=None):
     """Expose complete exact local products without allocating a global vector."""
-    if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
-        raise ReferenceUnavailable("Matrix-free compilation needs runtime and local workspace allocation.")
+    if memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes < 1):
+        raise ValueError("A supplied memory estimate must be a positive integer.")
     model = interpret(document)
     if model.dimension is None:
         raise ReferenceUnavailable("Infinite local space needs an explicit physical projection.")

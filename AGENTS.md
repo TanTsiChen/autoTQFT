@@ -50,6 +50,16 @@ in the existing checkpoint; it is not a separate framework or an agent role.
   requirement that every call use every core. Serial execution at small
   dimensions is normal; follow the [numerical threading rule](PROJECT_CONTINUITY.md#configure-numerical-threads-per-job)
   before diagnosing or changing parallelism.
+- Memory estimates predict requirements for concurrent execution, with
+  reasonable spare capacity and complete major allocations. Estimate the whole
+  finite calculation, including selected measurements and postprocessing, from
+  the peak simultaneously resident data and workspace across its stages; do not
+  sum sequential stage peaks. Lightweight correlation analysis needs no separate
+  resource quota or admission step. These estimates are not
+  budgets, scientific decision rules or request/process termination thresholds.
+  Exact peak prediction is useful, not required. Keep actual physical capacity
+  and explicit user restrictions distinct; follow the
+  [resource-estimation contract](docs/design/numerical-input.md#local-resource-planning).
 - Use established, widely used and maintained numerical libraries for ED
   eigensolvers; do not develop or extend a project-owned eigensolver algorithm
   or adopt an obscure or weakly maintained package for production. Thin calling

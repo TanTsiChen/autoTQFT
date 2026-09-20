@@ -107,8 +107,8 @@ with explicit `trunc_params.chi_max` and `max_sweeps`; supported native
 tolerances, mixer, local diagonalization and Lanczos settings appear in the
 tool schema. An optional `seed` selects a product start. Additive/parity sectors
 use the same physical charge definitions as ED; translation-sector MPS is not
-supported. Its feasibility uses tensor/workspace cost and the memory allocation,
-not ED's full-vector `max_dimension` ceiling. `auto` continues to select ED.
+supported. Its requirements use tensor/workspace estimates, independently of
+ED's full-vector `max_dimension` scope. `auto` continues to select ED.
 
 DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
@@ -169,6 +169,35 @@ their ED spectral meaning. Begin method choices
 from affordable ED or compatible retained evidence where available; a larger
 DMRG state does not independently establish a phase.
 
+`analyze_correlations` is lightweight postprocessing of one saved `products`
+measurement; execute it directly without a separate resource allocation or
+admission step. Select onsite `operators` (one `{factor_index, operator}` per
+site), `state: {state_index: 1}`
+for a pure column/candidate or `{q: 2}` for an actually measured ED prefix or
+resolved complete MPS span. Supply `momenta` as reciprocal-lattice fractions
+and `reason`. Optional `memory_bytes` is a prior memory-requirement estimate;
+omit it when no prior estimate is useful. It is not an execution limit.
+The returned estimate includes decoded source records, outputs and spare
+capacity for arranging concurrent tasks. A smaller prior estimate does not
+change the requested science. It retains raw and connected matrices, mean-field
+contributions and finite structure factors normalized by the selected site
+count. Missing first moments or pairs, including onsite squares, remain missing.
+To measure a complete selected support economically, `measure(kind="products")`
+accepts `correlation_operators` instead of a manually enumerated `products`
+list; the saved request contains every literal single and pair word.
+Analysis currently supports parity-even Hermitian onsite channels. Optional
+`second_moment: {peak: [...], axes: [...], channel: "connected", assumptions: "..."}`
+(or `channel: "raw"`) estimates finite directional second moments from the peak
+and both neighboring momenta. It requires repeated channel support and a valid
+periodic momentum grid. Zero/constrained modes, nonpositive ratios, masked
+supports or open axes leave the length unresolved. A computed conditional
+length does not establish exponential decay, transverse/bond convergence,
+absence of competing order or the scale hierarchy required for TEE.
+Prioritize cross-size gap, internal-splitting and candidate-manifold analysis
+over correlation-length estimation. Use the latter only for a specific useful
+diagnostic question; it is not a default measurement or a prerequisite for
+spectral scaling or TEE region/size assessment.
+
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.
 Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with
@@ -182,26 +211,44 @@ boundary families and requires `sector_sequence` for restricted states.
 State the physical region/state `correspondence`. Optional `tolerance` reports
 empirical agreement over all selected values, not an error bound or convergence
 certificate. Different bases or sectors can give different pure-state entropies.
+Parity-unresolved solver columns and MPS are still pure states. Their retained
+Schmidt diagnostics remain separate from physical fermionic entropy; a missing
+physical value is not a zero entropy or a negative phase result. This parity
+restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
 
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
 check; an enabled but inapplicable or unresolved check is a different outcome.
-A new plan can change this allocation within the study budget. Applicable
+A new plan can change these check settings within the authorized study. Applicable
 interval counts constrain spectral coverage; they do not choose physical GSD.
 
-`plan.memory_bytes` sets a smaller experiment ceiling within the research
-allocation, including for complete sector ED. It changes that plan's preflight
-and caps inherited iterative memory defaults without changing the study policy.
-An explicitly conflicting `low_energy.memory_bytes` is refused. Use the frozen
-estimate and solver ceiling to choose a compatible `submit` grant; the study's
-maximum need not be reserved for every experiment. C still owns job admission
-and observation. Memory estimates are not runtime kill thresholds.
-Connected plans also report `execution_resource_estimate`, which adds the
-separate C driver and supplied text-context allowance to the method's
-`resource_estimate`. Use the complete job estimate for its grant and observed
-job peak; the research agent's own process is outside that job.
+Estimate requirements for the complete finite calculation: H, geometry/size,
+ED/DMRG settings and selected measurements/postprocessing. Use the maximum
+simultaneously resident data and workspace across stages, plus headroom;
+sequential solving and analysis peaks do not add. Include states or process
+workspace that actually remain resident, and update the estimate as the work
+changes. Use it to arrange heavy tasks through C; routine lightweight analysis
+needs no separate quota. An estimate overrun alone does not justify stopping
+or refusing work. See the
+[resource contract](../../../docs/design/numerical-input.md#local-resource-planning).
+
+Connected plans report `execution_resource_estimate`, including the separate C
+driver and supplied text context. Later measurements/analyses report
+`resource_estimate.calculation`: the maximum of their stage and the known source
+solve estimates, not their sum. Unknown historical estimates stay unknown.
+Future observations that have not been selected are outside that cost scope.
+The separate research agent is outside the C job. Live process RSS may inform a
+later stage's resident baseline; released prior solve estimates are not added.
+
+`plan`, solver and measurement `memory_bytes` fields are prior estimates, not
+limits. Measurement and correlation estimates may be omitted. Small priors do
+not refuse contractions, shorten an adaptive spectral window or change the
+model. Explicit method, state-count, dimension and solve-count scopes still
+apply. ED/MPS overlap expands a full ket and uses the declared `max_dimension`;
+ordinary MPS contractions do not. Keep a failed/unsupported representation
+separate from a scientific conclusion or a lightweight correlation calculation.
 
 For a convergence study, `plan.quality_tolerance` can request a stricter
 positive threshold than the study requirement. It applies to that experiment's
@@ -247,8 +294,10 @@ across sectors. The operation loads no states, runs no solver and chooses no
 ground-manifold dimension. Optional `charge_label` compares all momenta within
 explicit fixed charges. Its result can be selected with `measure.sector_analysis`
 for local/products, entropy, TEE, MES and physical-action measurements. The
-measurement restores the selected columns from their original archives; no
-combined eigensolve or stronger coverage assertion is implied. Ordered
+measurement restores the selected columns from their original archives, without
+superposing or averaging them. Explicit coefficient selection and MES are
+separate basis operations; spectral comparisons alone do not require either.
+No combined eigensolve or stronger coverage assertion is implied. Ordered
 parameter paths/grids currently require individual retained frames.
 
 Compatible complete dense spectra can inform the initial low-energy count,
@@ -259,6 +308,11 @@ failed starts and expansions even when earlier returned pairs passed checks.
 An unresolved window, failed experiment or resource deferral does not prevent
 a separately justified next experiment. The agent chooses that follow-up;
 `guide` lists operations and attempts without choosing a research strategy.
+`describe.experiment_budget` and `guide.experiment_budget` distinguish committed
+solve slots from recorded preflight nonresults. A ready run or submitted job
+commits one slot, including while it waits for resources; runtime failures
+still count. An unavailable preflight consumes no solve slot. Reconnection,
+resubmission and collection of the same job never consume another slot.
 
 Use synchronous `run` only for bounded experiments. A tool timeout or cancelled
 request does not acknowledge that computation stopped, and plugin disposal
@@ -270,7 +324,11 @@ When `describe.persistent_experiments` is true, trusted preparation has connecte
 this research context to a local C pool. It has not selected any experiment.
 Use `submit` with a known `plan` and optional threads, memory, wall-time estimate
 and review interval. The submitted instance, solver options, source and job
-allocation are immutable. A subsequent experiment can make different choices.
+thread settings are immutable. Before dispatch, a `PREPARED` job may be
+resubmitted with a corrected `memory_bytes` requirement, supported by inspected
+cost evidence. This reuses the same frozen scientific request and records the
+revision; it does not grant more physical capacity. After dispatch the
+reservation is fixed. A subsequent experiment can make different choices.
 Use the job's recorded thread allocation. C sets each compute process's thread
 environment before numerical libraries load; changing the agent's environment
 does not resize a prepared job. See the
@@ -296,9 +354,17 @@ alone restores submitted job identities, not the complete research context.
 An unfinished C job also requires the same trusted connection. Inspect
 or repeat `submit` for that same plan to reconcile; never create a replacement
 because the acknowledgement was lost. A deferred `PREPARED` request is not
-queued; explicitly resubmit it later when resources permit. Do not spin on
-submission. Collection preserves the complete original output. Failed or
+queued. The existing harness retries it when resources were temporarily
+unavailable; a restored session can also repeat `submit`. Do not spin on
+submission. Keep the same task, plan and C connection while waiting;
+temporary occupation is not a reason by itself to shrink the physical study,
+lower precision, change methods or reject a candidate. A pending checkpoint
+retains this work for a later research turn. Collection preserves the complete
+original output. Failed or
 cancelled jobs remain operational nonresults and allow independent follow-ups.
+`memory_requirements_need_review` is a pending estimate/capacity question, not
+a terminal refusal. Inspect components and measured analogues, correct an
+overestimate when justified, or retain the task for a suitable execution host.
 Collect every submitted job before freezing the research analysis.
 
 Review initialization promptly after submission: read allocation, driver/stage
@@ -325,6 +391,12 @@ service, solver resume, live parameter edit or reboot recovery. Missing review
 or exceeding memory/time estimates never independently justifies cancellation.
 An optional `wall_seconds` is a cost estimate and may be unknown. Small kernels
 may use fewer threads than their grant; assess actual cost and numerical output.
+Before treating a cost estimate as a reason to abandon an experiment, inspect
+its method and whole-job components and any comparable measured costs. Sampled
+RSS and partial progress are not full-path peak guarantees. Arrange execution within the
+configured capacity and explicit restrictions, and retain an unresolved resource requirement
+when no feasible next observation is available. Resource nonresults do not
+refute a physical candidate.
 
 ## Observe retained states and compare sizes
 

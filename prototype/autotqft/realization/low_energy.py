@@ -2,7 +2,7 @@
 
 The lattice interpreter owns the physical action. Standard libraries supply eigensolvers;
 returned Ritz residuals never supply lowest-state or multiplicity coverage.
-The optional dense indexed guard has an explicit budget and scalability limit.
+The optional dense indexed reference is selected explicitly in the legacy small-system route.
 Matrix-free block stability is empirical and does not certify lowest indices.
 This consumer owns no job scheduler, target comparison, or numerical writer.
 """
@@ -98,8 +98,6 @@ def assemble(document, *, count, memory_bytes, max_iterations=200, observer=None
     _integer(memory_bytes, "memory_bytes")
     model = interpret(document)
     estimate = storage_estimate(model, count, max_iterations=max_iterations)
-    if estimate["estimated_peak_bytes"] > memory_bytes:
-        raise dense_reference.ReferenceUnavailable("Sparse assembly/solve estimate exceeds the granted numerical memory budget.")
     started = time.monotonic()
     basis = list(model.full_basis())
     positions = {state: i for i, state in enumerate(basis)}
@@ -189,12 +187,13 @@ def validate_pairs(matrix, energies, states, *, tolerance):
 
 
 def index_coverage(matrix, energies, quality, *, conversion_error, memory_bytes, observer=None):
-    """Compare every index to a separate budgeted LAPACK Hermitian calculation.
+    """Compare every index to a separately selected LAPACK Hermitian calculation.
 
     scientific-ref:SciPy_low_energy_algorithms@1.18.0
     EVR returns requested ascending indices with multiplicity. The comparison
     and roundoff allowance remain numerical diagnostics, never exact intervals.
-    Dense workspace limits applicability; unavailable checking stays unresolved.
+    The legacy zero value explicitly disables this optional dense reference.
+    Positive memory hints are estimates, not applicability thresholds.
     """
     _integer(memory_bytes, "coverage memory_bytes", 0)
     require_double_dtype(matrix.dtype, "Index-guard Hamiltonian")
@@ -205,11 +204,11 @@ def index_coverage(matrix, energies, quality, *, conversion_error, memory_bytes,
     dimension, count = matrix.shape[0], len(energies)
     required = 4 * 16 * dimension**2 + 16 * dimension * (count + 8)
     result = {"status": "unresolved", "method": "scipy.linalg.eigh_evr_indexed_eigenvalues",
-              "workspace_estimate_bytes": required, "workspace_budget_bytes": memory_bytes,
+              "workspace_estimate_bytes": required, "initial_estimate_bytes": memory_bytes,
               "checked_indices": [], "next_energy": None,
               "meaning": "floating-point index/multiplicity check; no rigorous interval certificate"}
-    if required > memory_bytes:
-        return {**result, "reason": "index_guard_workspace_unavailable"}
+    if memory_bytes == 0:
+        return {**result, 'reason': 'index_check_not_requested'}
     started = time.monotonic()
     _observe(observer, "index_guard_start", dimension=dimension, requested=count)
     # One extra eigenvalue observes a possibly cut boundary cluster. It carries
@@ -277,7 +276,8 @@ class LowEnergyResult:
 def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspace_tolerance=1e-5, observer=None):
     """Complete standard Hermitian ED within an explicitly selected sector."""
     from autotqft.realization import conserved_sectors
-    _integer(memory_bytes, 'memory_bytes')
+    if memory_bytes is not None:
+        _integer(memory_bytes, 'memory_bytes')
     _positive(tolerance, 'tolerance')
     _positive(subspace_tolerance, 'subspace_tolerance')
     document = prepare_numerical_input(document)
@@ -287,8 +287,6 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
     n = operator.shape[0]
     estimate = (operator.assembly_cost['estimated_peak_bytes'] + operator.parent.local_matrix_bytes +
                 16*(12*n*n+16*n) + (32*len(operator.physical_indices)*n if 'translation' in sector else 0))
-    if estimate > memory_bytes:
-        raise dense_reference.ReferenceUnavailable('Complete sector ED exceeds its dense workspace allocation.')
     _observe(observer, 'eigensolve_start', representation='dense', kernel='scipy_eigh', dimension=n, requested=n)
     matrix = operator.matrix.toarray()
     origin = float(np.mean(matrix.diagonal().real))
@@ -308,7 +306,7 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
              returned_count=n, dtype=v.dtype.name, elapsed_seconds=time.monotonic()-started)
     return LowEnergyResult(parent.model, operator, e, operator.physical_states(v), quality,
         {'method': 'scipy.linalg.eigh_complete_sector', 'operator': operator.statistics(),
-         'estimate': {'estimated_peak_bytes': estimate}, 'memory_budget_bytes': memory_bytes,
+         'estimate': {'estimated_peak_bytes': estimate}, 'initial_estimate_bytes': memory_bytes,
          'wall_seconds': time.monotonic()-started, 'native_energy_shift': origin}, [],
         {'status': 'complete_selected_sector', 'requested_count': n, 'max_count': n,
          'subspace_tolerance': subspace_tolerance,
@@ -477,27 +475,12 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
     assembly_seconds = time.monotonic() - started
     while True:
         estimate = storage_estimate(model, count, nnz=matrix.nnz, max_iterations=max_iterations)
-        if estimate["estimated_peak_bytes"] > memory_bytes:
-            if previous is None:
-                raise dense_reference.ReferenceUnavailable("Low-energy block estimate exceeds the numerical allocation.")
-            previous.window.update(status="unresolved", reason="window_growth_memory_unavailable", next_count=count)
-            previous.attempts.append({"requested_count": count, "status": "resource_refused", "estimate": estimate})
-            previous.costs["total_seconds"] = time.monotonic() - started
-            return previous
         call_started = time.monotonic()
         method = "scipy.sparse.linalg.lobpcg_block"
         # SciPy otherwise silently falls back to dense eigh when 5k > D.
-        # Expose and budget that distinct small-problem method before calling it.
+        # Expose and estimate that distinct small-problem method before calling it.
         small_dense = 5 * count > model.dimension
         dense_workspace = 4 * 16 * model.dimension**2 + 16 * model.dimension * count
-        if small_dense and dense_workspace + estimate["sparse_bytes"] + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-            if previous is None:
-                raise dense_reference.ReferenceUnavailable("Small-problem indexed eigensolve exceeds the numerical allocation.")
-            previous.window.update(status="unresolved", reason="small_problem_workspace_unavailable", next_count=count)
-            previous.attempts.append({"requested_count": count, "status": "resource_refused",
-                                      "dense_workspace_estimate_bytes": dense_workspace})
-            previous.costs["total_seconds"] = time.monotonic() - started
-            return previous
         _observe(observer, "eigensolve_start", dimension=model.dimension, requested=count, small_dense=small_dense)
         native_failure = None
         with warnings.catch_warnings(record=True) as caught:
@@ -557,11 +540,10 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
             return LowEnergyResult(model, matrix, energies, states, quality,
                 {"method": method, "assembly_seconds": assembly_seconds, "total_seconds": time.monotonic() - started},
                 attempts, {"status": "unresolved", "reason": "eigensolver_quality_failed", "max_count": max_count})
-        # Coverage storage and persistent states must both fit the allocation.
-        guard_budget = min(coverage_memory_bytes,
-                           max(0, memory_bytes - estimate["sparse_bytes"] - estimate["returned_state_bytes"] - RUNTIME_ALLOWANCE_BYTES))
+        # The selected reference has its own estimate, not a remaining balance.
+        guard_hint = coverage_memory_bytes
         guard = index_coverage(matrix, energies, quality, conversion_error=conversion,
-                               memory_bytes=guard_budget, observer=observer)
+                               memory_bytes=guard_hint, observer=observer)
         guard["algorithm_independent_of_eigenvectors"] = not small_dense
         quality.update(index_guard=guard, coefficient_conversion_frobenius_error_estimate=conversion)
         if guard["status"] == "passed":
@@ -573,7 +555,7 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
         attempts.append(attempt)
         result = LowEnergyResult(model, matrix, energies, states, quality,
             {"method": method, "assembly_seconds": assembly_seconds, "total_seconds": time.monotonic() - started,
-             "memory_budget_bytes": memory_bytes, "estimate": estimate}, attempts,
+             "initial_estimate_bytes": memory_bytes, "estimate": estimate}, attempts,
             {"status": "unresolved", "max_count": max_count, "exterior_levels": exterior_levels,
              "requested_count": count, "full_physical_dimension": model.dimension})
         if guard["status"] != "passed":
@@ -800,8 +782,6 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
             reference_plan = pauli_reference.reference_plan(
                 pauli_reference.rational_pauli_terms(operator.exact_terms), len(operator.dimensions))
             reference = {'status': 'planned', **pauli_reference.storage_estimate(reference_plan)}
-            if reference['estimated_peak_bytes'] > memory_bytes//4:
-                reference = {'status': 'outside_optional_allocation', 'storage_bytes': 0, 'estimated_peak_bytes': 0}
         except dense_reference.ReferenceUnavailable:
             pass
     centered = None
@@ -859,7 +839,7 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
             'memory_bytes': memory_bytes,
             'reason': 'explicit_representation' if representation != 'auto' else
                       'sparse_assembly_and_native_workspace_fit' if peak <= memory_bytes else
-                      'sparse_upper_estimate_exceeds_allocation'}
+                      'matrix_free_preferred_under_initial_estimate'}
 
 
 def _finite_diagnostic(values):
@@ -1364,8 +1344,6 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),
         local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
-    if estimate["estimated_peak_bytes"] > memory_bytes:
-        raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
     representation_started = time.monotonic()
     if sector is None:
         representation_choice = representation_plan(operator, representation=representation,
@@ -1373,8 +1351,6 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance,
             preconditioner=preconditioner, count_max_sectors=count_max_sectors, exterior_levels=exterior_levels)
         if representation_choice['selected'] == 'sparse':
-            if representation_choice['sparse_peak_upper_estimate'] > memory_bytes:
-                raise dense_reference.ReferenceUnavailable('Sparse representation and native workspace exceed the allocation.')
             operator.materialize()
     else:
         representation_choice = representation_plan(operator.parent, representation=representation,
@@ -1401,17 +1377,16 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     reference_record = {"status": "not_requested", "minimum_dimension": 4096,
                         "max_block_dimension": 256, "max_sectors": 4096,
                         "iterative_application": preconditioner,
-                        "budget_fraction": "1/4", "maximum_remainder_over_smallest_reference_term": "1/16"}
+                        "maximum_remainder_over_smallest_reference_term": "1/16"}
     if (sector is None and dimension >= reference_record["minimum_dimension"]
             and ((preconditioner == "auto")
                  or (counts is not None and not counts['intervals']))):
         from autotqft.realization import pauli_reference
         reference_started = time.monotonic()
-        reference_budget = min(memory_bytes//4, memory_bytes-estimate["estimated_peak_bytes"]-
-                               16*dimension*(4*working_size(initial_count)+2))
+        reference_hint = memory_bytes
         try:
             reference_preconditioner = pauli_reference.prepare(document, dtype=operator.dtype,
-                memory_bytes=reference_budget, observer=observer,
+                memory_bytes=reference_hint, observer=observer,
                 max_block_dimension=reference_record["max_block_dimension"],
                 max_sectors=reference_record["max_sectors"])
             reference_bytes = reference_preconditioner.storage_bytes
@@ -1424,7 +1399,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             reference_record.update(status="numerical_failure", reason=str(exc))
             _observe(observer, "reference_preconditioner_failure", dimension=dimension,
                      status="numerical_failure")
-        reference_record.update(seconds=time.monotonic()-reference_started, memory_bytes=reference_budget)
+        reference_record.update(seconds=time.monotonic()-reference_started, memory_bytes=reference_hint)
     if counts is not None and reference_preconditioner is not None and not counts['intervals']:
         from autotqft.realization import pauli_block_counts
         block_counts = pauli_block_counts.interval_counts(reference_preconditioner,
@@ -1462,18 +1437,9 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             # Jumping directly to the ceiling would discard its last chance
             # to obtain a checked expansion reference for other prefixes.
             preferred = previous_width
-        # Preserve the existing growth ladder: narrow blocks can cut a nearby
-        # cluster and cost more despite having fewer requested columns. Admit
-        # the broader start only when its complete workspace fits; otherwise
-        # try the count floor, then retain the configured diagnostic start.
-        for candidate in dict.fromkeys((preferred, required, initial_count)):
-            candidate_estimate = window_estimate(candidate,
-                chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
-                max_iterations=max_iterations, working_count=working_size(candidate),
-                reference_bytes=reference_bytes, dtype=operator.dtype)
-            if candidate_estimate["estimated_peak_bytes"] <= memory_bytes:
-                count = candidate
-                break
+        # The count evidence selects the scientific start; a prior resource
+        # estimate must not narrow that window.
+        count = preferred
         initial_allocation.update(effective_count=count, counted_floor=counted_floor,
                                   preferred_count=preferred,
                                   reason=("exact_count_with_reserved_comparison_width" if reserve_comparison
@@ -1773,7 +1739,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             boundary_residual=result.quality["residuals"][q-1], conversion=operator.conversion_error,
             seed=probe_seed, max_degree=2*max_iterations, tolerance=tolerance,
             failure_probability=spectral_window.PROBE_FAILURE_BUDGET/max_count,
-            observer=observer, workspace_available=probe_estimate["estimated_peak_bytes"] <= memory_bytes)
+            observer=observer)
         complement_attempts.append({"role": "complement_search", "method": outcome["method"],
             "seed": probe_seed, "status": outcome["status"], "estimate": probe_estimate,
             "evidence": outcome,
@@ -1804,13 +1770,6 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             previous_count=len(previous.energies) if previous is not None else 0,
             chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes, max_iterations=max_iterations,
             working_count=working_size(count), reference_bytes=reference_bytes, dtype=operator.dtype)
-        if estimate["estimated_peak_bytes"] > memory_bytes:
-            if previous is None:
-                raise dense_reference.ReferenceUnavailable("Compiled matrix-free block exceeds the numerical allocation.")
-            attempts.append({"requested_count": count, "working_count": working_size(count),
-                             "status": "resource_refused", "estimate": estimate})
-            previous.window["next_count"] = count
-            return physical_result(finish(previous, "unresolved", "window_growth_memory_unavailable"))
         # Optional comparisons and retries must not consume another round's
         # random stream. Preserve the single-kernel historical seed schedule.
         frame_seed = seed + round_index * independent_starts
@@ -1823,7 +1782,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "native_solver": "slepc", "native_status": attempt["native"]["status"],
              "preconditioner_policy": preconditioner,
              "compilation_seconds": compilation_seconds, "representation_seconds": representation_seconds,
-             "representation_choice": representation_choice, "memory_budget_bytes": memory_bytes}, attempts,
+             "representation_choice": representation_choice, "initial_estimate_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
              "minimum_count": minimum_count,
              "complement_rule": spectral_window.POLYNOMIAL_METHOD,

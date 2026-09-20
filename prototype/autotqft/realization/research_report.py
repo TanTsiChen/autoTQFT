@@ -24,7 +24,7 @@ def text(value):
 
 
 def link(path, label, base):
-    return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), base), safe='/.-_')+')'
+    return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), Path(base).resolve()), safe='/.-_')+')'
 
 
 def table(headers, rows):
@@ -74,7 +74,7 @@ def numerical_report(run, *, base):
         link(data/('inputs/model.md' if (data/'inputs/model.md').is_file() else 'inputs/model.json'),
              'Physical numerical definition', base)+'; '+
         link(run/'numerical/analysis.json', 'Original frozen numerical analysis', base)+'.\n']
-    for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Measurement and size comparisons'), ('sector_analyses', 'Sector analyses')]:
+    for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Measurement and size analyses'), ('sector_analyses', 'Sector analyses')]:
         selected = study.get(field, [])
         if selected:
             result.append('#### '+heading+'\n')
@@ -85,6 +85,20 @@ def numerical_report(run, *, base):
                 result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
                     ': retained entropy comparison, '+text(request['comparison'])+', quantity '+
                     text(request['quantity'])+', selected pure-state samples '+text(request['samples'])+
+                    ', outcome '+text(value['result']['status'])+'.\n')
+                continue
+            if field == 'size_analyses' and 'measurement' in request:
+                measurement_path = run/'numerical'/request['measurement']
+                if not measurement_path.is_file() and request['measurement'].startswith('history/'):
+                    # Text-only history exposes virtual resources backed by
+                    # this retained container, not standalone state files.
+                    measurement_path = data/'inputs/history.json'
+                result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
+                    ': retained correlation analysis, measurement '+
+                    link(measurement_path, request['measurement'], base)+
+                    ', state '+text(request['state'])+', onsite operators '+text(request['operators'])+
+                    ', reciprocal fractions '+text(request['momenta'])+
+                    (', conditional second moments '+text(request['second_moment']) if 'second_moment' in request else '')+
                     ', outcome '+text(value['result']['status'])+'.\n')
                 continue
             result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+': '+

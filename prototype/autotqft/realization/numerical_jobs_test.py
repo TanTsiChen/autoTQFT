@@ -236,9 +236,9 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(len(result["attempts"]), 1)
         self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
         self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
-        with self.assertRaisesRegex(ValueError, "exceeds the granted"):
-            jobs.prepare(planned, self.pool.root, self.root / "too-small.json", threads=1,
-                         memory_bytes=128 * MIB, wall_seconds=20)
+        revised = self.root / 'different-capacity.json'
+        jobs.prepare(planned, self.pool.root, revised, threads=1, memory_bytes=128*MIB, wall_seconds=20)
+        self.assertEqual(json.loads(revised.read_bytes())['allocation']['memory_bytes'], 128*MIB)
 
     def test_full_host_memory_preserves_planning_but_does_not_admit(self):
         task = self.root / "requested-task"
@@ -328,7 +328,7 @@ class JobsTest(unittest.TestCase):
 
     def test_deferred_job_reconnects_without_automatic_submission_or_changed_input(self):
         task = self.root / "requested-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         original = numerical.task_inputs(task)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}):
@@ -341,14 +341,22 @@ class JobsTest(unittest.TestCase):
         initial = self.worker("initial", planned, receipt)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 128 * MIB, "observed_at": 2.0}):
-            initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+            for _ in range(3):
+                waiting = initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+                self.assertEqual(waiting['job'], job)
+                self.assertEqual(waiting['last_observation']['reason'], 'waiting_for_resources')
         original_request = (job_root / "request.json").read_bytes()
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
         self.assertFalse((job_root / 'result.json').exists())
+        budget = initial.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
         self.assertIsNone(initial.dispatch('numerical-study.guide', {})['next'])
         with self.assertRaises(WorkerRefused):
             initial.dispatch('numerical-study.collect', {"plan": "p0001"})
-        fresh = self.worker("fresh", planned, receipt)
+        initial.checkpoint()
+        fresh = Worker(self.root / 'fresh', 'numerical-study', numerical_task=planned,
+                       numerical_execution=receipt, numerical_context=initial.run_root)
+        self.assertEqual(fresh.dispatch('numerical-study.describe', {})['experiment_budget'], budget)
         self.assertIsNone(fresh.dispatch('numerical-study.guide', {})['next'])
         self.assertFalse((job_root / 'dispatch.json').exists())
         self.assertFalse((job_root / 'reservation.json').exists())
@@ -407,7 +415,7 @@ class JobsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.worker("wrong-stage", task, receipt)
 
-    def test_connected_dense_plan_uses_job_memory_and_refuses_an_undersized_grant(self):
+    def test_connected_dense_plan_reserves_the_complete_calculation_estimate(self):
         task = self.root / "budget-task"
         numerical.prepare_task(self.source, task, POLICY)
         receipt = self.root / "budget-connection.json"
@@ -419,16 +427,53 @@ class JobsTest(unittest.TestCase):
         self.assertGreater(estimate, 1)
         self.assertGreater(whole, estimate)
         self.assertLess(whole, 256*MIB)
-        with self.assertRaises(WorkerRefused):
-            worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": estimate})
-        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
-        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": whole})
+        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"]})
+        self.assertEqual(launched['allocation']['memory_bytes'], whole)
         self.job_ids.append(launched["job"])
         self.done(launched["job"])
         observed = worker.dispatch("numerical-study.inspect", {"plan": plan["plan"]})
-        self.assertFalse(observed["last_observation"]["budget_exceeded"]["memory_bytes"])
+        self.assertFalse(observed["last_observation"]["estimate_exceeded"]["memory_bytes"])
         worker.dispatch("numerical-study.collect", {"plan": plan["plan"]})
         self.assertEqual(self.finish(worker)["attempts"], [{"plan": plan["plan"], "status": "computed"}])
+
+    def test_default_connection_keeps_capacity_separate_from_prior_and_resolves_threads(self):
+        task, receipt = self.root/'default-task', self.root/'default-connection.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'memory_bytes': 1})
+        jobs.prepare(task, self.pool.root, receipt)
+        self.assertEqual(json.loads(receipt.read_bytes())['allocation']['memory_bytes'], 512*MIB)
+        worker = self.worker('default-run', task, receipt)
+        plan = worker.dispatch('numerical-study.plan', {'reason': 'Execute the fixed small model with default resource selection.'})
+        self.assertEqual(plan['availability'], 'ready')
+        submitted = worker.dispatch('numerical-study.submit', {'plan': plan['plan']})
+        self.job_ids.append(submitted['job'])
+        self.assertGreater(submitted['allocation']['threads'], 0)
+        self.assertLessEqual(submitted['allocation']['threads'], 2)
+        self.assertGreater(submitted['allocation']['memory_bytes'], 1)
+        self.assertEqual(worker.numerical_session.policy['memory_bytes'], 1)
+        self.done(submitted['job'])
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': plan['plan']})['status'], 'computed')
+        self.assertEqual(self.finish(worker)['attempts'], [{'plan': plan['plan'], 'status': 'computed'}])
+
+    def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
+        from contextlib import redirect_stdout
+        import io
+        from autotqft.realization import research_loop
+        policy = self.root/'policy.json'
+        policy.write_bytes(numerical.encoded({**POLICY, 'memory_bytes': 1}))
+        original = policy.read_bytes()
+        base = ['research-loop', '--initial', '--category-root', 'retained-category',
+                '--proposal-run', 'retained-proposal', '--revision', 'r0001', '--check', 'retained-check',
+                '--policy', str(policy), '--max-rounds', '0', '--output', str(self.root/'loop'),
+                '--pool', str(self.pool.root), '--review-after-seconds', '30']
+        for flags, capacity in (([], None), (['--memory-capacity-bytes', str(256*MIB)], 256*MIB)):
+            with patch('sys.argv', base+flags), redirect_stdout(io.StringIO()), \
+                    patch.object(research_loop, 'preflight', return_value={'status': 'ready'}), \
+                    patch.object(research_loop, 'make_launcher', wraps=research_loop.make_launcher) as launcher, \
+                    patch.object(research_loop, 'run_loop', return_value={'status': 'allocation_paused'}) as loop:
+                self.assertEqual(research_loop.main(), 0)
+                self.assertEqual(launcher.call_args.kwargs['memory_bytes'], capacity)
+                self.assertEqual(loop.call_args.kwargs['policy']['memory_bytes'], 1)
+        self.assertEqual(policy.read_bytes(), original)
 
     def test_job_cost_retains_method_scope_and_accounts_for_supplied_history(self):
         request = {'resource_estimate': {'estimated_peak_bytes': 350*MIB}}
@@ -449,6 +494,39 @@ class JobsTest(unittest.TestCase):
         result = self.finish(worker)
         self.assertEqual(result["attempts"], [{"plan": "p0001", "status": "unavailable"}])
         self.assertFalse(result["raw_arrays"])
+
+    def test_collected_preflight_refusal_preserves_the_only_solve_slot(self):
+        task, receipt = self.root / 'one-solve-task', self.root / 'one-solve-connection.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
+        worker = self.worker('refused-run', task, receipt)
+        p = worker.dispatch('numerical-study.plan', {'shape': [100, 100], 'reason': 'Retain an out-of-scope geometry without expansion.'})
+        self.assertEqual(p['availability'], 'cell_budget_exceeded_before_expansion')
+        submitted = worker.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.job_ids.append(submitted['job'])
+        self.done(submitted['job'])
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'unavailable')
+        worker.checkpoint()
+        continued = Worker(self.root / 'continued-run', 'numerical-study', numerical_task=task,
+                           numerical_execution=receipt, numerical_context=worker.run_root)
+        budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs'], budget['preflight_nonresults']), (0, 1, 1))
+        p = continued.dispatch('numerical-study.plan', {'reason': 'The same model within its authorized allocation.'})
+        self.assertEqual(p['availability'], 'ready')
+        submitted = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.job_ids.append(submitted['job'])
+        self.done(submitted['job'])
+        repeated = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        self.assertEqual(repeated['job'], submitted['job'])
+        self.assertEqual(continued.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'computed')
+        budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
+        self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
+        another = continued.dispatch('numerical-study.plan', {'reason': 'Do not exceed the authorized solve count.'})
+        with self.assertRaisesRegex(WorkerRefused, 'count'):
+            continued.dispatch('numerical-study.submit', {'plan': another['plan']})
+        retained = self.finish(continued)
+        self.assertEqual([r['status'] for r in retained['attempts']], ['unavailable', 'computed'])
+        self.assertEqual(len(list((self.pool.root / 'jobs').iterdir())), 2)
 
     def test_collected_producer_corruption_is_rejected(self):
         task, receipt, job = self.prepare()
@@ -635,8 +713,7 @@ class DirectJobsTest(unittest.TestCase):
         sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*2}], 'label': [1]}
         original = self.call('plan', method='dense', sector=sector)
         self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
-        with self.assertRaisesRegex(WorkerRefused, 'research memory'):
-            self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)
+        self.assertEqual(self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)['availability'], 'ready')
         selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
         self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
         self.assertEqual(selected['solver_options']['tolerance'], 1e-10)

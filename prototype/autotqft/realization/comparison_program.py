@@ -355,6 +355,8 @@ def compare_quantity(params, session):
         study = read_numerical(size_matches[0])
         if 'samples' in study['request']:
             raise ValueError('An entropy comparison is not ED spectral evidence for a closed-surface dimension.')
+        if 'measurement' in study['request']:
+            raise ValueError('A correlation analysis is not ED spectral evidence for a closed-surface dimension.')
         dependencies = {"size_analysis": size_matches[0]}
         points, family, identities = [], None, set()
         union_refs = study.get('source_sector_analyses')

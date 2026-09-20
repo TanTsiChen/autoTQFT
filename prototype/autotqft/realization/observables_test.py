@@ -4,6 +4,7 @@ from dataclasses import replace
 import math
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 import numpy as np
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
@@ -26,6 +27,217 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_structure_factors_are_invariant_under_large_exact_origin_shifts(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        document = _document(1, [])
+        document['instance']['shape'] = [3]
+        state = np.zeros((8, 1), np.float64)
+        state[[0, 7], 0] = 1/math.sqrt(2)
+        operators = [{'factor_index': i, 'operator': 'Z'} for i in range(3)]
+        products = obs.correlation_products(operators)
+        answers = []
+        for origin in (0, 10**16, -10**20):
+            document['lattice']['origin'] = [origin]
+            model = interpret(document)
+            measurement = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+                'result': obs.product_diagnostics(SimpleNamespace(model=model, states=state), [1],
+                                                  products=products, memory_bytes=2**28)}
+            answer = obs.correlation_analysis(model, measurement, operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [1/3], [.173]])
+            self.assertEqual(answer['status'], 'computed')
+            answers.append(answer['structure_factors'])
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(answers[0], answers[2])
+        self.assertAlmostEqual(answers[0][0]['raw'], 3., places=14)
+        self.assertAlmostEqual(answers[0][1]['raw'], 0., places=14)
+
+    def test_complex_hermitian_moments_scale_with_their_own_operator_degree(self):
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        document = _document(1, [])
+        document['instance']['shape'] = [3]
+        rng = np.random.default_rng(2891)
+        column = rng.normal(size=(8, 1))+1j*rng.normal(size=(8, 1))
+        column /= np.linalg.norm(column)
+        operators = [{'factor_index': i, 'operator': 'scaled_y'} for i in range(3)]
+        products = obs.correlation_products(operators)
+        baseline = None
+        for numerator, denominator in ((1, 1), (1, 10**6), (-10**6, 1)):
+            scale = numerator/denominator
+            document['local_spaces']['Q']['operators']['scaled_y'] = {'matrix': [
+                [0, {'complex': [0, {'rational': [-numerator, denominator]}]}],
+                [{'complex': [0, {'rational': [numerator, denominator]}]}, 0]]}
+            model = interpret(document)
+            measurement = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+                'result': obs.product_diagnostics(SimpleNamespace(model=model, states=column), [1],
+                                                  products=products, memory_bytes=2**28)}
+            answer = obs.correlation_analysis(model, measurement, operators=operators,
+                state={'state_index': 1}, momenta=[[0.], [.173]])
+            self.assertEqual(answer['status'], 'computed')
+            self.assertTrue(all(row['status'] == 'computed' for row in answer['structure_factors']))
+            if baseline is None:
+                baseline = answer
+            np.testing.assert_allclose(np.asarray(answer['means']['real'])/scale,
+                                       baseline['means']['real'], atol=3e-15)
+            for found, reference in zip(answer['structure_factors'], baseline['structure_factors']):
+                for field in ('raw', 'connected', 'mean_field'):
+                    self.assertAlmostEqual(found[field]/scale**2, reference[field], places=13)
+            broken = deepcopy(measurement)
+            broken['result']['products'][0]['prefixes'][0]['column_expectations']['imaginary'][0] += 1e-5*abs(scale)
+            self.assertEqual(obs.correlation_analysis(model, broken, operators=operators,
+                state={'state_index': 1}, momenta=[[0.]])['reason'], 'inconsistent_even_hermitian_moments')
+
+    def test_ordered_product_reuse_preserves_budget_and_full_matrix_elements(self):
+        from types import SimpleNamespace
+        from autotqft.realization import matrix_free
+        model = interpret(two_spins())
+        states = np.linalg.qr(np.random.default_rng(4851).normal(size=(4, 4)))[0]
+        frame = SimpleNamespace(model=model, states=states)
+        z = {'factor_index': 0, 'operator': 'Z'}
+        x = {'factor_index': 0, 'operator': 'X'}
+        products = [{'operators': word, 'connected_split': 1}
+                    for word in ([z, z], [z, x], [x, z], [x, x])]
+        allocation = obs.storage_estimate(model, [1, 4], 'products', frame_bytes=states.nbytes,
+                                          products=products)['estimated_peak_bytes']
+        with patch.object(matrix_free, 'compile_operator', wraps=matrix_free.compile_operator) as compiler:
+            answer = obs.product_diagnostics(frame, [1, 4], products=products, memory_bytes=allocation)
+        self.assertEqual(compiler.call_count, 6)
+        with patch.object(obs, 'product_cache_capacity', return_value=0):
+            uncached = obs.product_diagnostics(frame, [1, 4], products=products, memory_bytes=allocation)
+        self.assertEqual(answer, uncached)
+        local = {'Z': np.diag([1., -1.]), 'X': np.array([[0., 1.], [1., 0.]])}
+        for row, product in zip(answer['products'], products):
+            a, b = (np.kron(local[o['operator']], np.eye(2)) for o in product['operators'])
+            np.testing.assert_allclose(obs.matrix_from_record(row['prefixes'][1]['projected_matrix']),
+                                       states.T @ a @ b @ states, atol=2e-15)
+
+    def test_structure_factors_match_full_operators_in_all_finite_spaces(self):
+        from types import SimpleNamespace
+        from autotqft.realization.conserved_sectors_test import model_for
+        rng = np.random.default_rng(27811)
+        for family in ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half', 'spin'):
+            with self.subTest(family=family):
+                document, _ = model_for(family, twice_spin=4)
+                model = interpret(document)
+                name = 'y' if family == 'spin' or family.startswith('spin_') else 'nu' if family == 'spinful_fermion' else 'n'
+                operators = [{'factor_index': i, 'operator': name} for i in range(len(model.assignment))]
+                states = np.linalg.qr(rng.normal(size=(model.dimension, 2))+1j*rng.normal(size=(model.dimension, 2)))[0]
+                frame = SimpleNamespace(model=model, states=states)
+                products = obs.correlation_products(operators)
+                measured = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+                    'result': obs.product_diagnostics(frame, [1, 2], products=products, memory_bytes=2**29)}
+                full = []
+                for chosen in range(len(operators)):
+                    matrix = np.ones((1, 1), np.complex128)
+                    for i, s in enumerate(model.assignment):
+                        local = np.asarray(model.spaces[s].matrix(name), np.complex128) if i == chosen else np.eye(model.spaces[s].dimension)
+                        matrix = np.kron(matrix, local)
+                    full.append(matrix)
+                fractions = [0.173]*model.geometry.dimension
+                k = 2*np.pi*np.linalg.solve(np.asarray(model.geometry.vectors, np.float64), fractions)
+                positions = [np.asarray(model.geometry.position(*f), np.float64) for f in model.geometry.factors]
+                fourier = sum(np.exp(1j*np.dot(k, r))*m for r, m in zip(positions, full))
+                for state, selected in (({'state_index': 2}, states[:, 1:2]), ({'q': 2}, states)):
+                    answer = obs.correlation_analysis(model, measured, operators=operators, state=state, momenta=[fractions])
+                    row, = answer['structure_factors']
+                    norm = len(operators)*selected.shape[1]
+                    raw = np.linalg.norm(fourier @ selected, 'fro')**2/norm
+                    mean = np.trace(selected.conj().T @ fourier @ selected)/selected.shape[1]
+                    self.assertAlmostEqual(row['raw'], raw, places=12)
+                    self.assertAlmostEqual(row['connected'], raw-abs(mean)**2/len(operators), places=12)
+                    self.assertEqual(row['status'], 'computed')
+
+    def test_second_moment_is_conditional_and_not_an_exponential_length(self):
+        from itertools import product
+        from autotqft.realization.ed_qualification import _document
+        doc = _document(1, [])
+        doc['instance']['shape'] = [8]
+        doc['lattice']['vectors'] = [[2]]
+        model = interpret(doc)
+        operators = [{'factor_index': i, 'operator': 'Z'} for i in range(8)]
+        words = obs.correlation_products(operators)
+        # Exact classical Ising-ring trace, independent of the quantum product
+        # implementation. Its zero-field covariance supplies an analytic
+        # second-moment reference, not a quantum ground-state benchmark.
+        configurations = np.asarray(list(product((-1., 1.), repeat=8)), np.float64)
+        coupling = .4
+        weights = np.exp(coupling*np.sum(configurations*np.roll(configurations, -1, axis=1), axis=1))
+        weights /= np.sum(weights)
+        values = [np.sum(weights*np.prod(configurations[:, [o['factor_index'] for o in p['operators']]], axis=1)) for p in words]
+        measured = {'status': 'computed', 'method': 'finite_mps', 'request': {'kind': 'products', 'products': words},
+                    'result': {'expectations': obs.matrix_record(np.asarray(values, np.float64)[:, None])}}
+        options = dict(operators=operators, state={'state_index': 1}, momenta=[[0.], [.125]],
+                       second_moment={'peak': [0.], 'axes': [0], 'channel': 'connected',
+                           'assumptions': 'A complete uniform periodic Ising-ring covariance and a smooth zero-momentum peak.'})
+        answer = obs.correlation_analysis(model, measured, **options)
+        length, = answer['second_moments']
+        t = math.tanh(coupling)
+        self.assertAlmostEqual(length['xi'], 2*math.sqrt(t)/(1-t), places=12)
+        self.assertGreater(abs(length['xi']+2/math.log(t)), .05)
+        self.assertEqual(length['status'], 'conditional_finite_estimate')
+        self.assertIsNone(answer['thermodynamic_correlation_length'])
+        # OBC still permits a finite Fourier sum, but not this periodic ratio.
+        doc['instance']['periodic'] = [False]
+        open_result = obs.correlation_analysis(interpret(doc), measured, **options)
+        self.assertEqual(open_result['structure_factors'][0]['status'], 'computed')
+        self.assertIsNone(open_result['second_moments'][0]['xi'])
+        options['operators'] = operators[:-1]
+        masked = obs.correlation_analysis(model, measured, **options)
+        self.assertIsNone(masked['second_moments'][0]['xi'])
+        options['operators'] = operators
+        options['second_moment']['peak'] = [.1]
+        self.assertEqual(obs.correlation_analysis(model, measured, **options)['second_moments'][0]['reason'],
+                         'peak_not_on_finite_periodic_momentum_grid')
+
+    def test_correlation_projector_charge_constraints_and_incomplete_moments(self):
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        doc = _document(1, [])
+        doc['instance']['shape'] = [4]
+        model = interpret(doc)
+        operators = [{'factor_index': i, 'operator': 'Z'} for i in range(4)]
+        states = np.eye(16, dtype=np.float64)[:, [5, 10]]  # two Neel product states
+        products = obs.correlation_products(operators)
+        measured = {'status': 'computed', 'request': {'kind': 'products', 'products': products},
+            'result': obs.product_diagnostics(SimpleNamespace(model=model, states=states), [1, 2], products=products, memory_bytes=2**29)}
+        options = dict(operators=operators, momenta=[[0.], [.5]], second_moment={'peak': [0.], 'axes': [0],
+            'channel': 'connected', 'assumptions': 'Test a proposed zero-momentum channel; retain the fixed-charge obstruction.'})
+        pure = obs.correlation_analysis(model, measured, state={'state_index': 1}, **options)
+        ensemble = obs.correlation_analysis(model, measured, state={'q': 2}, **options)
+        self.assertEqual(pure['structure_factors'][1]['raw'], 4.)
+        self.assertEqual(pure['structure_factors'][1]['connected'], 0.)
+        self.assertEqual(ensemble['structure_factors'][1]['connected'], 4.)
+        self.assertIsNone(ensemble['second_moments'][0]['xi'])
+        self.assertIn('not_resolved_positive', ensemble['second_moments'][0]['reason'])
+        broken = deepcopy(measured)
+        broken['result']['products'] = broken['result']['products'][:-1]
+        incomplete = obs.correlation_analysis(model, broken, state={'q': 2}, **options)
+        self.assertEqual(incomplete['status'], 'unavailable')
+        self.assertEqual(incomplete['missing_products'], [products[-1]])
+        broken = deepcopy(measured)
+        broken['result']['products'][4]['prefixes'][-1]['mean_over_subspace']['imaginary'] = .01
+        self.assertEqual(obs.correlation_analysis(model, broken, state={'q': 2}, **options)['reason'],
+                         'inconsistent_even_hermitian_moments')
+        # Reversing words is allowed only because these selected onsite
+        # channels are even, Hermitian and on distinct factors.
+        reverse = deepcopy(measured)
+        for row in reverse['result']['products']:
+            row['operators'].reverse()
+        self.assertEqual(obs.correlation_analysis(model, reverse, state={'q': 2}, **options)['structure_factors'],
+                         ensemble['structure_factors'])
+        from autotqft.lattice.operators import standard_local_space
+        fermion = deepcopy(doc)
+        fermion['local_spaces']['Q'] = standard_local_space('spinless_fermion')
+        fermion['local_spaces']['Q']['operators']['majorana'] = {'matrix': [[0, 1], [1, 0]]}
+        for name in ('majorana', 'a'):
+            with self.assertRaisesRegex(ValueError, 'Hermitian and parity even'):
+                obs.correlation_analysis(interpret(fermion), measured,
+                    **{**options, 'operators': [{'factor_index': 0, 'operator': name}], 'state': {'q': 2}})
+
     def test_compressed_schmidt_reorders_unequal_graded_local_spaces(self):
         from itertools import product
         from types import SimpleNamespace
@@ -99,8 +311,9 @@ class ObservablesTest(unittest.TestCase):
                 self.assertAlmostEqual(small['leakage_frobenius'], large['leakage_frobenius'], places=13)
                 self.assertGreater(small['leakage_frobenius'], .1)
                 np.testing.assert_array_equal(full[rows], states)
-                with self.assertRaises(ReferenceUnavailable):
-                    obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=1)
+                changed_small, destination_small = obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=1)
+                np.testing.assert_array_equal(changed_small, changed)
+                np.testing.assert_array_equal(destination_small, destination)
 
     def test_compressed_spatial_action_keeps_fermion_exchange_sign_without_ambient_allocation(self):
         from autotqft.realization.ed_size_controls import translated_chain

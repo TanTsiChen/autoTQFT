@@ -252,8 +252,11 @@ class TopologicalObservablesTest(unittest.TestCase):
             independent = np.array([(functional.value_gradient(x+step*e)[0]-
                                      functional.value_gradient(x-step*e)[0])/(2*step) for e in np.eye(6)])
             np.testing.assert_allclose(gradient, independent, atol=2e-9)
-        with self.assertRaises(ReferenceUnavailable):
-            topo.PurityFunctional(result, 3, [0, 2], memory_bytes=128*2**20)
+        underestimated = topo.PurityFunctional(result, 3, [0, 2], memory_bytes=1)
+        a, da = functional.value_gradient(x)
+        b, db = underestimated.value_gradient(x)
+        self.assertAlmostEqual(a, b, places=13)
+        np.testing.assert_allclose(da, db, atol=1e-13)
 
     def test_mes_search_recovers_physical_minima_after_complex_basis_rotation(self):
         rng = np.random.default_rng(91303)

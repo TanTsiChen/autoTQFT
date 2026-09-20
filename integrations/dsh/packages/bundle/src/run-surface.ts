@@ -195,7 +195,8 @@ export function profileDrift(input: {
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
 /** C supplies attention times; only the existing numerical agent interprets outputs.
- * Polling never submits, reviews, collects, cancels or freezes scientific work.
+ * The harness retries unchanged waiting requests; it never selects new work,
+ * changes scientific settings, reviews, collects, cancels or freezes results.
  * A failed/interrupted agent turn returns with its accepted jobs unchanged.
  */
 export async function reviewNumericalJobs(
@@ -214,10 +215,18 @@ export async function reviewNumericalJobs(
       job => (job as { collection: unknown }).collection === null)) return
     const view = await call('numerical-study.inspect', {}) as { jobs: Record<string, {
       computation_collected: boolean
-      last_observation: { state: string }
+      last_observation: { state: string; reason?: string }
       review: { next_review_at: number | null; interval_seconds: number; kind: string | null }
     }> }
-    const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected && job.last_observation.state !== 'PREPARED')
+    // Retry the already-authorized frozen request without another model call.
+    // C remains a job tool; it does not gain a queue or scientific policy.
+    for (const [plan, job] of Object.entries(view.jobs)) {
+      if (!job.computation_collected && job.last_observation.state === 'PREPARED'
+        && ['waiting_for_resources', 'host_observation_unavailable'].includes(job.last_observation.reason ?? '')) {
+        view.jobs[plan] = await call('numerical-study.submit', { plan }) as typeof job
+      }
+    }
+    const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected)
     if (pending.length === 0) return
     const due: string[] = []
     let delay = 30_000 // Observe terminal transitions even before a long review interval expires.
@@ -231,7 +240,7 @@ export async function reviewNumericalJobs(
       } else delay = Math.min(delay, at - now())
     }
     if (due.length > 0) {
-      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect current allocation, startup and every new numerical progress page. Evaluate the actual diagnostics and record a review with the inspected evidence and next interval; use a short interval until numerical initialization is confirmed. For terminal jobs, collect the original output and assess numerical quality and remaining research questions. Time or memory estimates are review cues, not cancellation thresholds. Choose subsequent science yourself; do not freeze merely because a job finished.`)
+      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same plan with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
       if (!completed) return
     } else await sleep(delay)
   }

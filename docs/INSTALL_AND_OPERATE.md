@@ -1876,7 +1876,11 @@ all values and the receipt outside Git. The receipt contains a local pool path
 and the submitted job identities; tools receive
 neither a selectable path nor arbitrary stage code. Other roles do not inherit this configuration. The compute driver
 receives only its required environment, without provider credentials.
-Memory is the estimated peak reservation, not an RSS kill limit. Optional
+Memory is an estimate of peak requirements used to arrange concurrent jobs.
+Include reasonable spare capacity and avoid missing major allocations. Matching
+the exact RSS peak is useful but is not required. Call this a memory estimate,
+not a budget: it is not a scientific selection rule or an execution threshold.
+Keep the host's actual capacity and explicit user restrictions separate. Optional
 `--wall-seconds` records an estimated elapsed time; omit it when unknown.
 Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion

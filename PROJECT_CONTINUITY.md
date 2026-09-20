@@ -356,6 +356,20 @@ Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
 
+Use **memory estimate** for predicted numerical memory requirements. Its sole
+purpose, together with thread requirements, is to arrange concurrent tasks
+without resource contention. Cover the complete finite calculation, including
+selected postprocessing, using peak simultaneous residency across stages rather
+than adding sequential peaks. Lightweight correlation analysis runs directly;
+it needs no separate quota or admission step. Include reasonable spare capacity;
+do not knowingly underestimate. Exact peak prediction
+is useful but not necessary. Do not turn this estimate into a budget, a cost-
+saving objective, a scientific decision rule or a request/process termination
+threshold. Correct underestimated requirements and arrange the required work.
+Only actual physical capacity and explicit user restrictions constrain resource
+availability. Keep those facts distinct in code, tests and documentation; see
+the [resource-estimation contract](docs/design/numerical-input.md#local-resource-planning).
+
 Retire clearly superseded, reproducible development experiments owned by the
 active workflow without asking for permission at every iteration. A short note
 in the existing task record is enough; neither a complete run nor a separate
@@ -444,13 +458,15 @@ when it preserves those boundaries. Assess added structure by its effect on
 research capability and cost, not by the number of fields, stages or reports.
 
 Repository development coordination differs from the scientific agent runtime.
-The latter uses separate category-proposal, lattice-proposal, blind numerical
-and target-aware analysis roles. Numerical planning and initial analysis must
-not receive target data or inherit target-aware context, files, skills or
-retrieval access. Deterministic contracts and dispatch connect these roles;
+The latter uses separate category-proposal, lattice-proposal, numerical
+and target-aware comparison roles. Numerical planning and initial analysis
+withhold target answers by default; a selected research question may receive
+explicitly supplied hypotheses under the numerical input contract. Preserve
+declared exposure and never inherit arbitrary target-aware context, files,
+skills or retrieval access. Deterministic contracts and dispatch connect these roles;
 no scientific main agent is required. A human-operation assistant may provide
-oversight without forwarding its full context. Freeze blind outputs before
-target-aware comparison/reanalysis, and keep record retention and stronger
+oversight without forwarding its full context. Freeze numerical outputs before
+separate target-aware comparison/reanalysis, and keep record retention and stronger
 scientific admission separate from any proposer's approval. Allocation of
 candidate priorities is distinct from ownership of numerical methods/analysis.
 One contributor may implement and test several stages. Preserve their module

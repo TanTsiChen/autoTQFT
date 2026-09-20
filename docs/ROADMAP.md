@@ -118,6 +118,13 @@ Use the following finite sequence. A reproduced defect invalidating supported
 science takes precedence; otherwise finish a complete unit before selecting
 another. Shared receiving can proceed independently of theory implementation.
 
+The unit-boundary read now observes published main `4dd16688` (PR #53), with
+49 commits not yet received by theory main. Before the next source refactor,
+review and receive that numerical/full-chain baseline without replacing local
+theory work, replay incoming task events through the ledger writer and qualify
+the affected shared consumers. The existing `1a4bccdb` study remains evidence
+for its producing source, not qualification of the as-yet-unmerged head.
+
 | Order | Complete work unit | Required result |
 | --- | --- | --- |
 | 1: P1-R | Review and contract the whole ordinary complete-N/F/R verification -> exact identity -> retention consumer, including its Python/native launch and result protocols. The direct-data study is closed; its per-category stage timings are the fixed workload, not a reason for another model run. | Preserve complete scientific predicates, exact identities, independent assurance and original-result reads. Identify the continuing owner and retire replaced drivers/protocols/tests in the same unit. Reuse existing exact/batch mechanisms; do not build another framework or substitute a small field/hash helper patch for material contraction. Measure the complete path and retain a qualified fallback wherever its domain is still needed. |

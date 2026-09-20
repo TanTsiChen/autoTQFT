@@ -113,29 +113,49 @@ def main():
             raise AssertionError(
                 "unpaired twist block was silently ignored")
 
-    # Numeric-category parsers retain malformed and duplicate/matrix rows as
-    # explicit incomplete-input evidence. They never let dict overwrite choose
-    # one displayed scalar and continue as a complete category.
+    # The current exact-candidate exporter retains malformed and duplicate
+    # source rows, not just the retired lower-precision presentation parser.
+    # A later repeated row may never restore a previously ambiguous entry.
     with tempfile.TemporaryDirectory() as td:
-        ring = os.path.join(td, "FR_1_1_0_1")
+        ring = os.path.join(td, "data", "NumericCategories", "FR_1_1_0_1")
         cat = os.path.join(ring, "cat_1_1_1")
         os.makedirs(cat)
         with open(os.path.join(
                 ring, "FR_1_1_0_1_structconst.txt"), "w") as fh:
             fh.write("1 1 1\n")
-        pent = os.path.join(cat, "1_1_1_pentsol.txt")
-        with open(pent, "w") as fh:
-            fh.write("1 1\n")
-        _spec, unrec = DNC.parse_category(ring, cat)
-        assert any(x.startswith("MALFORMED_F_ROW") for x in unrec)
-
-        with open(pent, "w") as fh:
-            fh.write("1 1 1 1 1 1 1 0\n")
-            fh.write("1 1 1 1 1 1 1 0\n")
-        spec, unrec = DNC.parse_category(ring, cat)
-        assert any(
-            x.startswith("DUPLICATE_OR_MATRIX_F") for x in unrec)
-        assert "1|1|1|1|1|1" not in spec["f_symbols"]
+        filenames = {"F": "1_1_1_pentsol.txt", "R": "1_1_1_hexsol.txt"}
+        valid_rows = {"F": "1 1 1 1 1 1 1 0\n", "R": "1 1 1 1 0\n"}
+        with mock.patch.object(AW, "corpus_dir", return_value=td):
+            for field in ("F", "R"):
+                for kind in ("malformed", "duplicate", "repeated"):
+                    for layer, filename in filenames.items():
+                        text = valid_rows[layer]
+                        if layer == field:
+                            text = ("1 1\n" if kind == "malformed" else
+                                    text * (2 if kind == "duplicate" else 3))
+                        with open(os.path.join(cat, filename), "w") as handle:
+                            handle.write(text)
+                    output = os.path.join(td, field + "-" + kind + ".json")
+                    result = DVJ.export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                    with open(output) as handle:
+                        spec = json.load(handle)
+                    prefix = ("MALFORMED_" + field + "_ROW" if kind == "malformed"
+                              else "DUPLICATE_OR_MATRIX_" + field)
+                    assert any(value.startswith(prefix) for value in spec["unrecognised"])
+                    assert not spec[field] and result["unrecognised"] > 0
+                    if kind != "malformed":
+                        assert spec["multiplicity_free"] is False
+            for layer, filename in filenames.items():
+                with open(os.path.join(cat, filename), "w") as handle:
+                    handle.write(valid_rows[layer])
+            with mock.patch.object(DNC, "recognize_minpoly_hp", return_value=None):
+                output = os.path.join(td, "unrecognised.json")
+                result = DVJ.export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                with open(output) as handle:
+                    spec = json.load(handle)
+                assert not spec["F"] and not spec["R"]
+                assert spec["unrecognised"] == ["F[1|1|1|1|1|1]", "R[1|1|1]"]
+                assert result["unrecognised"] == 2
 
     # A user-requested corpus cap is a diagnostic selection and is bound into
     # a source-enumeration manifest. Export failures are retained in that
@@ -254,6 +274,11 @@ def main():
                 "twist_h_by_label_exact": {"1": "0"},
                 "gauss_phase_exact": "0", "central_charge_mod_8_exact": "0",
             } for ring in rings}}
+        verdicts["results"]["complete-category.json"] = dict(
+            verdicts["results"]["FR_1_MATCH__cat_1.json"])
+        verdicts["results"]["FR_1_MATCH__cat_legacy.json"] = {
+            "verdict": "UMTC", "detail": "twist_h=[0.0]", "time": 0.0,
+            "twist_h": [0.0]}
         verdict_path = os.path.join(td, "verdicts.json")
         with open(verdict_path, "w", encoding="utf-8") as target:
             json.dump(verdicts, target)
@@ -266,6 +291,13 @@ def main():
             RJ.EXTERNAL_TWIST_CANDIDATE_MATCH,
             RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH,
         ]
+        # Every valid classifier row survives. A non-source key cannot turn
+        # into a missing occurrence, nor can a historical numeric display
+        # acquire current exact modular comparison authority.
+        assert compared["complete-category.json"]["grade"] == RJ.EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED
+        assert compared["complete-category.json"]["classifier"] == "MTC_pseudounitary"
+        assert compared["complete-category.json"]["twist_h_exact"] == ["0"]
+        assert compared["FR_1_MATCH__cat_legacy.json"]["grade"] == "LEGACY_CLASSIFICATION_REVERIFY"
         report_path = os.path.join(td, "comparison.json")
         RJ.write_report(compared, report_path)
         with open(report_path, "rb") as handle:

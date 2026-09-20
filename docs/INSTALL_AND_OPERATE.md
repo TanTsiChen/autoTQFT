@@ -975,6 +975,13 @@ its `verdicts.json`. The extra `db_closed_loop.py` wrapper is retired. The
 comparison report must use a fresh filename; existing reports are not
 overwritten. This compares exact derived T with admitted rational candidates
 from source decimals, not exact source identity, S, or category equivalence.
+Every classifier occurrence is retained, including an explicitly unresolved
+source mapping for keys outside the external categorification naming convention.
+Historical unqualified modular tags remain review-required; numeric displays
+cannot authorize a current match. The obsolete low-precision proposer and
+printing-only whole-ring entry use Git revision `bab96eed`, not another
+maintained calibration path. The current high-precision proposal windows and
+native exact verifier remain.
 For explicit classifier concurrency, call `db_verify_julia.export_phase` and
 the existing `verify_parallel.py` command with its `jobs` argument before
 the same comparison. Both forms require a fresh external work root and the

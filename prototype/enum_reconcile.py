@@ -18,7 +18,6 @@ import sys
 
 import category_l0_release as CANON
 import db_anyonwiki as AW
-import db_numeric_categories as DNC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 

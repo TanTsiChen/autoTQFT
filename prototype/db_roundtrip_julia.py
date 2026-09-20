@@ -25,13 +25,14 @@ Per-cat grade (the classifier tag + a `roundtrip` evidence field):
                         candidate from an external decimal twist row
   EXTERNAL_TWIST_CANDIDATE_MISMATCH
                         exact derived T fingerprint has no external candidate match
-  LEGACY_NUMERIC_TWIST_MATCH / _MISMATCH
-                        old artifact lacks exact phases; tolerance comparison only
   VERIFIED_NO_EXTERNAL_TWIST_DATA
                         modular object but the ring lists no twist rows
   EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
                         source twist rows exist, but at least one has no admitted
                         exact candidate and therefore a mismatch cannot be decided
+  EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED
+                        classifier occurrence has no external category key;
+                        it stays in the denominator with its internal result
   NOT_MODULAR           classified below modular (symmetric / pre-modular) -> no S/T to round-trip
   NOT_BRAIDED           classified as fusion-only -> no braiding, no twist
   NOT_RIBBON            a self-consistent braided presentation outside the current ribbon profile
@@ -56,12 +57,10 @@ import db_anyonwiki as AW
 from autotqft.evidence import category_contract as DBS
 import classification_semantics as CS
 
-TOL = 1e-4                                                   # < min gap between distinct p/q twists (q<=60)
 _TWH = re.compile(r"twist_h=\[([^\]]*)\]")
 EXTERNAL_TWIST_CANDIDATE_MATCH = "EXTERNAL_TWIST_CANDIDATE_MATCH"
 EXTERNAL_TWIST_CANDIDATE_MISMATCH = "EXTERNAL_TWIST_CANDIDATE_MISMATCH"
-LEGACY_NUMERIC_TWIST_MATCH = "LEGACY_NUMERIC_TWIST_MATCH"
-LEGACY_NUMERIC_TWIST_MISMATCH = "LEGACY_NUMERIC_TWIST_MISMATCH"
+EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED = "EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED"
 VERIFIED_NO_EXTERNAL_TWIST_DATA = "VERIFIED_NO_EXTERNAL_TWIST_DATA"
 EXTERNAL_TWIST_RECOGNITION_UNRESOLVED = "EXTERNAL_TWIST_RECOGNITION_UNRESOLVED"
 
@@ -119,15 +118,6 @@ def _twist_fp_exact(v):
     return _canon_exact(tw) if tw is not None else None
 
 
-def _match(our, db_fps):
-    """Legacy tolerance matcher."""
-    for fp in db_fps:
-        cand = _canon(fp)
-        if len(cand) == len(our) and all(abs(a - b) < TOL for a, b in zip(our, cand)):
-            return True
-    return False
-
-
 def _db_candidate_fps(record):
     """Exact keys over admitted rational candidates, not external-source values."""
     return [_canon_exact(row)
@@ -150,10 +140,6 @@ def _db_fps_for(ring, root, cache):
         rec = AW.parse_ring(frdir)
         fps = {
             "exact_candidates": _db_candidate_fps(rec),
-            # Preserve the historical five-decimal display fingerprint when
-            # reading old results; it is never an exact identity predicate.
-            "legacy_numeric": [tuple(sorted(round(float(h) % 1, 5) for h in row))
-                for block in rec.get("twist_blocks", []) for row in block if row is not None],
             "n_source_rows": rec.get("n_twist_rows", 0),
             "unadmitted_rows": rec.get("twist_candidate_errors", []),
             "source_error": None,
@@ -161,7 +147,6 @@ def _db_fps_for(ring, root, cache):
     except Exception as exc:                                # noqa: BLE001
         fps = {
             "exact_candidates": [],
-            "legacy_numeric": [],
             "n_source_rows": 0,
             "unadmitted_rows": [],
             "source_error": "%s: %s" % (type(exc).__name__, exc),
@@ -175,8 +160,6 @@ def roundtrip(verdicts_path, root):
     cache = {}
     out = OrderedDict()
     for spec_file in sorted(verdicts):
-        if "__cat" not in spec_file:                        # skip any non-categorification key (e.g. schema)
-            continue
         v = verdicts[spec_file]
         asserted = v.get("verdict", "")
         verdict, detail = CS.effective_verdict(v), v.get("detail", "")
@@ -185,13 +168,23 @@ def roundtrip(verdicts_path, root):
         if verdict != asserted:
             rec["asserted_classifier"] = asserted
         rec.update(CS.explicit_profile_evidence(v))
+        if "__cat" not in spec_file:
+            # The checked results map contains occurrences, not metadata keys.
+            # A missing external naming/mapping convention must not erase one.
+            rec["grade"] = EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED
+            rec["detail"] = "no external categorification occurrence is recorded in this result key"
+            out[spec_file] = rec
+            continue
         if verdict in _MODULAR:
+            # Every current modular verdict requires exact structured phases
+            # at the consumed contract boundary. Legacy tags needing review
+            # remain below; no floating fingerprint can authorize a match.
             our_exact = _twist_fp_exact(v)
             our_numeric = _twist_fp(v)
             db_fps = _db_fps_for(ring, root, cache)
-            if our_exact is None and our_numeric is None:
+            if our_exact is None:
                 rec["grade"] = "ERROR"
-                rec["detail"] = "modular verdict but no structured twist fingerprint"
+                rec["detail"] = "modular verdict but no exact structured twist fingerprint"
             elif db_fps["source_error"]:
                 rec["grade"] = EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
                 rec["detail"] = "external twist source could not be parsed"
@@ -210,25 +203,17 @@ def roundtrip(verdicts_path, root):
                     "claim_scope": "no external T-fingerprint row to compare",
                 }
             else:
-                if our_exact is not None:
-                    matched = our_exact in db_fps["exact_candidates"]
-                    method = "exact equality to an admitted rational candidate from a finite-decimal T row"
-                else:
-                    matched = _match(our_numeric, db_fps["legacy_numeric"])
-                    method = "legacy numeric T-multiset tolerance %g" % TOL
+                matched = our_exact in db_fps["exact_candidates"]
+                method = "exact equality to an admitted rational candidate from a finite-decimal T row"
                 if matched:
-                    rec["grade"] = (
-                        EXTERNAL_TWIST_CANDIDATE_MATCH if our_exact is not None
-                        else LEGACY_NUMERIC_TWIST_MATCH)
+                    rec["grade"] = EXTERNAL_TWIST_CANDIDATE_MATCH
                 elif db_fps["unadmitted_rows"]:
                     rec["grade"] = EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
                     rec["detail"] = (
                         "no admitted candidate matched, but unadmitted source rows "
                         "prevent a complete external comparison")
                 else:
-                    rec["grade"] = (
-                        EXTERNAL_TWIST_CANDIDATE_MISMATCH if our_exact is not None
-                        else LEGACY_NUMERIC_TWIST_MISMATCH)
+                    rec["grade"] = EXTERNAL_TWIST_CANDIDATE_MISMATCH
                 rec["roundtrip"] = {
                     "our_twist_fp_exact": (
                         [str(x) for x in our_exact] if our_exact is not None else None),
@@ -279,7 +264,8 @@ def summarize(out):
 def write_report(out, path):
     with open(path, "x") as fh:
         json.dump({"schema": "DBRoundtripJulia@v1",
-                   "legacy_numeric_tolerance": TOL,
+                   # Historical report metadata, not an active comparison.
+                   "legacy_numeric_tolerance": 1e-4,
                    "evidence_boundary": {
                        "compared": "exact derived T fingerprint vs admitted rational candidates",
                        "not_proved": [

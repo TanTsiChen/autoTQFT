@@ -2111,8 +2111,8 @@
       "id": "external_numeric_minpoly_recognition_windows",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "External finite-decimal exact-candidate recognition uses bounded polynomial degree, height, PSLQ steps, precision, and a root-of-unity denominator search. The older recognizer has a smaller degree/height and phase-denominator window.",
-      "current_scope": "HP degree rungs 1-8,9-10,11-12,13-16 with height/step caps; root-of-unity q<=1000; legacy maxdeg=8, maxcoeff=1e7, phase denominator 2520",
+      "summary": "External finite-decimal exact-candidate recognition uses bounded polynomial degree, height, PSLQ steps, precision, and a root-of-unity denominator search. The obsolete lower-precision proposer and its printing-only consumer use qualified historical source bab96eed.",
+      "current_scope": "HP degree rungs 1-8,9-10,11-12,13-16 with height/step caps; root-of-unity q<=1000. No claim that these declared windows recover every algebraic source value or every proposal of the retired heuristic.",
       "locations": [
         "prototype/db_numeric_categories.py"
       ],
@@ -2127,11 +2127,7 @@
         },
         {
           "path": "prototype/db_numeric_categories.py",
-          "token": "def recognize(re_s, im_s, maxdeg=8, tol=None)"
-        },
-        {
-          "path": "prototype/db_numeric_categories.py",
-          "token": "limit_denominator(2520)"
+          "token": "def recognize_minpoly_hp(re_s, im_s, maxdeg=16, dps=None)"
         }
       ],
       "controls": [],
@@ -2178,8 +2174,8 @@
       "id": "external_numeric_validation_tolerances",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "Kac-Peterson, source cross-check, intake, and historical round-trip lanes use finite precision and tolerances. The GH numerical report producer and unused approximate helpers are retired; their recorded results keep their original diagnostic scope.",
-      "current_scope": "Kac-Peterson tolerance 1e-30; other legacy comparisons range around 1e-4 to 1e-9; no numerical comparison acquires exact source or category authority",
+      "summary": "Kac-Peterson, source cross-check and intake use finite precision and declared tolerances. Current T corroboration compares exact derived phases with admitted decimal-source candidates, not exact source values. The GH numerical report producer and obsolete approximate matching branches are retired; original reports retain their diagnostic scope.",
+      "current_scope": "Kac-Peterson tolerance 1e-30; numerical cross-check/intake comparisons retain their declared tolerances. The current round-trip consumer uses exact derived T against admitted rational candidates; its old floating-match branch is retired. Historical tolerance metadata and numeric displays grant no exact source or category authority.",
       "locations": [
         "prototype/kac_peterson.py",
         "prototype/db_crosscheck.py",

@@ -294,7 +294,6 @@ prototype/fusion_rings_test.py,claim-scoped
 prototype/gen_kac_reference.py,claim-scoped
 prototype/gen_lean_cert.py,claim-scoped
 prototype/gen_lean_cert_test.py,claim-scoped
-prototype/gen_sources_manifest.py,claim-scoped
 prototype/ghy_current_semantic_support_capture.py,claim-scoped
 prototype/ghy_current_semantic_support_capture_test.py,claim-scoped
 prototype/ghy_online_capture.py,claim-scoped

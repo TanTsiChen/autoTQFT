@@ -59,7 +59,11 @@ source .autotqft/env.validation.local
 
 The check authenticates configured bytes and replays the validation-derived
 Kac artifact. Missing inputs produce an unavailable environment, not a source
-or category verdict.
+or category verdict. The source-byte check reads the existing registry: it
+does not regenerate three source universes, compare recorded producer hashes
+with current code, or rewrite a completed source pin. Full occurrence/mapping
+replay and independent scientific checks remain separately available through
+the source-specific universe consumers.
 
 ## Capture boundary
 
@@ -82,15 +86,21 @@ from the frozen capture; it is not an external-error verdict.
 
 1. Copy the exact external bytes to the new data workspace.
 2. Set the six source paths for that machine.
-3. From the repository revision that owns the pin, run:
+3. With the recorded pin and its retained contracts, run:
 
    ```sh
-   "$AUTOTQFT_PYTHON" prototype/gen_sources_manifest.py --check
-   "$AUTOTQFT_PYTHON" prototype/gen_kac_reference.py --check-derived-v1
+   "$AUTOTQFT_PYTHON" prototype/source_universe.py --check-sources
+   "$AUTOTQFT_PYTHON" prototype/gen_kac_reference.py --check-derived-v1 \
+     --source-input "$KAC_SOURCE_CAPTURE" --output "$KAC_VALIDATION_DERIVED"
    ```
 
 Do not run a write command to make migration pass. If bytes differ, create a
 new versioned acquisition/query identity and review it explicitly.
+The old whole-registry generator is retired from current main; its producing
+revisions remain recoverable in Git. A new acquisition is an explicitly
+reviewed scientific work unit, not an environment-repair command. Historical
+producer identities and replay summaries in the original manifest remain
+unchanged; checking its bytes does not reauthorize those scientific claims.
 
 ## Portable tree identity
 

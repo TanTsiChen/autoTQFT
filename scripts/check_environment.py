@@ -540,8 +540,8 @@ def check_external_sources(report, env):
     manifest_check = _command(
         [
             sys.executable,
-            os.path.join(REPO, "prototype", "gen_sources_manifest.py"),
-            "--check",
+            os.path.join(REPO, "prototype", "source_universe.py"),
+            "--check-sources",
         ],
         cwd=REPO,
         env=env,

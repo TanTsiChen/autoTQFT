@@ -49,6 +49,15 @@ comparison owners, not the retired mixed-layer corroboration oracle. Its old
 reference file remains readable by the historical audit; catalogue matches do
 not establish category identity, novelty or an assurance upgrade.
 
+The three-source environment boundary is read-only. `source_universe`
+authenticates the selected source bytes and retained contracts through the
+source-specific snapshot readers; portable tree identity belongs to
+`evidence.files`. It does not regenerate a manifest or compare historical
+producer hashes to current code. Source-local occurrence generation, exact
+mapping, independent replay and validation-derived Kac reconstruction remain
+separate scientific consumers. The original registry is not reminted during
+refactoring; its retired producer is recoverable in Git.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

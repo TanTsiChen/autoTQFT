@@ -135,6 +135,11 @@ Source `.autotqft/env.local` for ordinary and blind work. That file clears
 external-source variables. Enable external validation only through a separate
 machine-local environment whose inputs match `sources/manifest.json`; see
 [the source guide](../sources/README.md).
+The `external` profile checks recorded snapshot bytes and separately replays
+the Kac validation-derived artifact. It does not regenerate source universes
+or require the current implementation to equal a historical producer hash.
+Full source accounting and independent exact comparisons are scientific work
+units, not implicit environment setup.
 
 For a bounded scientific regression without all-source qualification, use the
 [targeted FP comparison](../sources/README.md#targeted-fp-scientific-comparison)

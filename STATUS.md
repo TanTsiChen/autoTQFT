@@ -795,11 +795,13 @@ invertibles at odd rank) matched by no finite group and no standard family,
 each of which has more invertibles than its universal grading has elements
 and therefore a transparent invertible under any braiding. Session 21 closed
 the slab 2 < d_X < sqrt(2 + sqrt 5) at every rank with no hole: 255 graphs,
-720 unit-root orbits, zero rings, because a one-generator ring needs a
-generator with simple spectrum and the trees just above radius 2 do not have
-one. Session 22 is enumerating the layered generator recursion directly
-instead of graphs, to close sqrt(2 + sqrt 5) <= d_X <= sqrt 6 and raise the
-bound toward the metaplectic spinor dimensions, and is in progress.
+720 unit-root orbits, zero rings. (An earlier reading here, that a
+one-generator ring forces simple spectrum on the generator's fusion matrix,
+was wrong: fusion generation does not imply that the polynomials in X span
+the ring, and the odd metaplectic spinor is a counterexample the session-22
+proposer produced in code.) Session 22 is working the slab
+sqrt(2 + sqrt 5) <= d_X <= sqrt 6 rank by rank under sound necessary
+conditions and is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

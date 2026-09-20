@@ -60,12 +60,20 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **499 executable files /227,018 lines**.
+The current census is **497 executable files /226,562 lines**.
+The unused structural external-error dossier validator, schema and exclusive
+test are retired: two executable files /456 net lines. Source-native primary
+and independent mathematics, all original evidence, the three-database
+reference-input consumer and human-adjudication requirements remain.
+Focused boundary, reference-input and AnyonWiki adversarial controls pass;
+there is no current external-error admission consumer.
 The scalar two-parent protocol cut at `ee7d0b56`, with explicit-zero N
 correction `d27cb69a`, removes two files /973 net executable lines. All eleven
 fixed pair decisions agree with the old native route; their comparison times
-sum to **146.522 /25.777 s**. Full qualification is still running; this is not
-a universal speedup or whole-repository closeout. Original input proofs remain
+sum to **146.522 /25.777 s**. Full qualification is terminal: extended complete
+identity, matrix consumers, explicit-zero controls and ordinary G0/G1 pass.
+Final G0/G1 takes **301.61 s**, RSS **2,763,603,968 bytes**, zero swaps. This
+is not a universal speedup or whole-repository closeout. Original input proofs remain
 unchanged. The existing complete SP2 owner now handles N/F batches as well as
 N/F/R, without a replacement pair wrapper. Matrix and independent C7 remain.
 The preceding qualified census was **501 /227,991**:

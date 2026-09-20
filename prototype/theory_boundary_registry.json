@@ -423,10 +423,9 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "The frozen GHY source universe still contains 21 source-field-absent records and one source-parse conflict. Historical proposal evidence authenticates 20 WZW coordinates, one broken locator, and the Lee--Yang 6 != 8 cardinality contradiction, but none has comparison-mapping, source-correction, external-error, product, or writer authority. The completed proposal generators are retired; any disposition now requires an explicit human decision and the minimum consumed successor action.",
-      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The generic external-error dossier validator still requires a strong exact grade and CONFIRMED human review, but no current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
+      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The unused structural dossier validator and grade/review Boolean are retired: declared checker names, artifact hashes and review strings never resolved or replayed evidence. No current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
       "locations": [
         "prototype/source_universe_ghy_online.py",
-        "prototype/external_error_dossier.py",
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
@@ -437,10 +436,6 @@
         {
           "path": "prototype/source_universe_ghy_online.py",
           "token": "SOURCE_PARSE_UNRESOLVED"
-        },
-        {
-          "path": "prototype/external_error_dossier.py",
-          "token": "REVIEW_STATES = {\"PENDING\", \"CONFIRMED\", \"REJECTED\"}"
         }
       ],
       "controls": [],
@@ -449,8 +444,8 @@
       "autonomous_db_action": "Keep all 22 source records unresolved. Release a validation-derived WZW mapping only after its scientific rule is explicitly approved and encoded in a consumed successor action; retain broken locators without inference and route exact source conflicts through independently replayed, authenticated human-confirmed external-error admission.",
       "required_tests": [
         "every frozen unresolved record remains present exactly once with unchanged source parse state",
-        "generic external-error validation rejects missing exact evidence and nonhuman or nonconfirmed review",
-        "the dossier-only grade/review predicate is never treated as admission or external-error evidence",
+        "source records and pending declarations have no external-error or admission authority",
+        "historical diagnostic observations preserve their actual outcomes rather than a prose refutation grade",
         "a future mapping or error disposition binds and replays the immutable historical evidence through a minimum consumed successor"
       ]
     },
@@ -2196,7 +2191,7 @@
       "required_tests": [
         "precision escalation stability",
         "ambiguous numeric matches remain unresolved",
-        "external-error schema requires an exact theorem residual and independent replay"
+        "external-error admission needs consumed exact evidence and independent replay, not declared schema fields"
       ]
     },
     {
@@ -2206,7 +2201,7 @@
       "summary": "The retired convention-sweep producer incorrectly promoted ERROR and INPUT_INCOMPLETE to violations. Its preserved four-category fixture contains 32 named observations: 16 DISPROVED, eight INPUT_INCOMPLETE and eight ERROR. Neither its prose grade nor even a fully disproved finite transform list proves exhaustive interpretation coverage.",
       "current_scope": "original eight-variant observations and legacy grades remain historical only; no current producer regenerates that grade and complete relevant interpretation coverage remains open",
       "locations": [
-        "prototype/external_error_dossier_test.py",
+        "prototype/theory_boundary_registry_test.py",
         "prototype/fixtures/convention_sweep_FR_7_1_2_12.json",
         "prototype/fixtures/refutation_dossiers.json",
         "docs/ROADMAP.md",
@@ -2225,9 +2220,9 @@
       "controls": [],
       "miss_semantics": "Failure of all eight variants is a named finite diagnostic result only. It cannot establish source error, convention-independent inconsistency, object identity, or exhaustive interpretation coverage.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Do not promote or regenerate the legacy grade. For each current mismatch, bind the source/version/object and prove that the complete relevant convention, gauge, normalization, orientation, parsing, and entity-mapping space has been handled by theorem-backed translation or an independently replayed exhaustive certificate under external-error-dossier@v2.",
+      "autonomous_db_action": "Do not promote or regenerate the legacy grade. For each current mismatch, bind the source/version/object and prove that the complete relevant convention, gauge, normalization, orientation, parsing, and entity-mapping space has been handled by theorem-backed translation or an independently replayed exhaustive certificate. Actual source/proof consumption and human adjudication remain required; a structural dossier or review string is not admission.",
       "required_tests": [
-        "the eight-variant report cannot satisfy the v2 external-error dossier by itself",
+        "the eight-variant report retains all 16 DISPROVED, eight INPUT_INCOMPLETE and eight ERROR observations without promoting its legacy grade",
         "missing, failed, or unmodelled convention branches remain explicit unresolved obligations",
         "a passing alternative interpretation retracts the mismatch without mutating source bytes",
         "historical legacy grades are excluded from current release-facing external-error claims"

@@ -58,6 +58,16 @@ mapping, independent replay and validation-derived Kac reconstruction remain
 separate scientific consumers. The original registry is not reminted during
 refactoring; its retired producer is recoverable in Git.
 
+External-error admission is not implemented by a generic dossier predicate.
+The old structural validator, schema and exclusive tests are retired; they
+checked declared grades, checker names and review strings without resolving
+source bytes, replaying proofs or authenticating a review. Actual source-native
+intake, independent mathematical comparison and the finite three-database
+reference-input consumer remain. Original pending dossiers and diagnostic
+records remain historical evidence; their producing revision is recoverable.
+A future released disposition needs a concrete evidence-consuming consumer
+and the separately authorized human decision, not another declaration wrapper.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

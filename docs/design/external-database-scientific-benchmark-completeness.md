@@ -127,7 +127,11 @@ auditable evidence and must not be collapsed into category uniqueness.
 An external database must never be rejected because a parser failed, a
 floating approximation disagreed, a budget expired, or an implementation did
 not support a case. An exact contradiction becomes an external-error claim only
-after the repository's dossier and human-review procedure succeeds.
+after concrete source/proof consumption, independent replay and the authorized
+human-review procedure succeed. The retired generic dossier validator only
+checked declared fields and is not an admission implementation. Original
+pending dossiers remain evidence at their producing revisions; no currently
+implemented consumer assigns them a released external-error disposition.
 
 ## 5. Required causal separation
 

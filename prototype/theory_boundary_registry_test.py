@@ -466,6 +466,30 @@ def main():
         encoding="utf-8").read()
     assert "Build every query record without exactifying or dropping any point." in kac_text
 
+    # Historical diagnostic bytes are still readable, but their old prose
+    # grades do not establish source error. This is a current scientific
+    # boundary, not a test of the retired dossier-only admission predicate.
+    def recorded(name):
+        with open(os.path.join(HERE, "fixtures", name), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    legacy = recorded("convention_sweep_FR_7_1_2_12.json")
+    outcomes = collections.Counter(verdict for row in legacy["cats"].values()
+                                   for verdict in row["variants"].values())
+    assert outcomes == {"DISPROVED": 16, "INPUT_INCOMPLETE": 8, "ERROR": 8}
+    for ring, size in (("6_1_0_6", 32), ("7_1_2_12", 4)):
+        numerical = recorded("corpus_finding_fr_" + ring + ".json")
+        assert numerical["ring"] == "FR_" + ring
+        assert len(numerical["rows"]) == len({row["cat"] for row in numerical["rows"]}) == size
+        assert numerical["precision_dps"] == 30
+    gh = recorded("gh_s_level.json")
+    assert len(gh["rows"]) == gh["aggregate"]["n_rows"] == len({row["id"] for row in gh["rows"]}) == 85
+    grades = recorded("gh_one_by_one_grades.json")
+    assert len(grades["rows"]) == sum(grades["aggregate"].values()) == 476
+    for name in ("finite_external_convention_variant_sweep", "ghy_residual_adjudication_boundary"):
+        assert entries_by_id[name]["terminal_verdict_allowed"] is False
+        assert entries_by_id[name]["status"] == "open_gap"
+
     print(
         "theory boundary registry: OK "
         "(%d entries, %d classified Julia controls, "

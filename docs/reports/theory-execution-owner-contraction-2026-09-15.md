@@ -7505,3 +7505,130 @@ to existing SP2, not another launcher/helper tuning cycle. Matrix C7 and
 independent mathematical checks remain separate. The receiving owner remains
 at `bc66e577` with the five recorded theory scopes pending; sender tests do not
 close those obligations.
+
+## Retire the scalar pair protocol into complete SP2 — 2026-09-20
+
+`ee7d0b56` removes the standalone scalar two-parent executor, its native
+driver and exclusive receipt-chain test. Static/dynamic review finds no
+production caller: the search consumer already uses complete SP2 identity.
+The current pair contract and matrix execution/replay remain; independent
+C7 and based-ring mathematics are unchanged. Historical scalar pair results
+use qualified producing source `dc8e779f`, not a new compatibility wrapper.
+Original completed data are not rewritten.
+
+The existing ordered scalar-identity batch now accepts an explicit N/F-only
+profile as well as complete N/F/R. It shares exact labelled-N context within
+one call, evaluates every occurrence in order, preserves duplicate occurrences
+and publishes no partial prefix after failure. Fusion-only inputs require
+empty R; forgetting braiding is an explicit projection of already verified
+complete inputs, not silent truncation of a braided claim. Full canonical
+identities, not merely their hashes, determine the comparison. Existing
+individual braided identity envelopes are unchanged. Python retains the
+qualified rational/phase domain; native exact arithmetic remains the fallback.
+
+The fixed before/after comparison uses actual positive primary proofs for
+eleven pairs: F gauge and relabelling equality, different cocycles, different
+based rings, zero-support equality, braided relabelling, opposite braidings,
+forgetting braiding, and three algebraic-field comparisons. All decisions
+agree with the old native pair protocol; original pair bindings also agree.
+All **468 original input files** remain unchanged. The eight fusion-profile
+(including forgetful projections) and three braided-profile cases are
+individual comparisons, not a family census
+or independent algorithmic assurance.
+
+Summed comparison work is **146.522 /25.777 seconds**. The after process is
+**26.29 s**, peak RSS **1,450,459,136 bytes**, zero swaps. This is one fixed
+sequence, not a replicated or universal speedup. It measures complete pair
+comparison/evidence assembly after reopening the same positive parents; the
+old whole-process parent-production time is not used as a speedup denominator.
+
+On immutable `ee7d0b56`, native identity passes in **7.21 s**, RSS
+**1,368,899,584 bytes**; extended complete-identity qualification passes in
+**1,154.23 s**, RSS **8,951,136,256 bytes**. The latter includes eight complete
+N/F cases, a nine-occurrence native/Python batch, exact phase/rational and
+algebraic fields, every output identity, malformed input/transport, incomplete
+final members, repeated occurrences and observer failure. Matrix pair and
+selected-partition consumers pass in **78.86 /104.72 s**, RSS
+**2,035,286,016 /1,971,912,704 bytes**. The bounded consumer passes in
+**26.62 s**, RSS **93,356,032 bytes**. Ordinary G0/G1 passes in **301.78 s**,
+RSS **2,751,709,184 bytes**. All these processes have zero swaps.
+
+A same-unit input review reproduces a real defect: sparse N and N with
+explicit zero coefficients represent the same fusion tensor, but native batch
+context comparison rejected their mixture, and the Python identity route
+rejected the dense representation. Both were operational refusals, not false
+acceptance. Correction `d27cb69a` checks original canonical bytes first, then
+normalizes only the in-memory mathematical N view in each existing backend.
+Four fully verified N/F and N/F/R inputs agree across native and Python,
+sharing one exact-N context per profile; original inputs are unchanged.
+Final qualification on immutable `0e689757` is terminal: the four complete
+explicit-zero controls pass in **14.52 s**, RSS **1,451,507,712 bytes**;
+native identity passes in **6.26 s**, RSS **1,359,511,552 bytes**; ordinary
+G0/G1 passes in **301.61 s**, RSS **2,763,603,968 bytes**. All have zero swaps.
+The already passed extended suite is not repeated for this correction.
+
+The retained failed harness attempts are explicit: an invalid scalar-only
+option for N/F, a duplicate-byte two-parent input refused before comparison,
+and a missing required launcher argument after all eleven after comparisons
+had passed. The duplicate-input control uses a fresh name-only copy, retaining
+both originals; the first ten baseline pairs are not recomputed. Neither
+failure changed a mathematical predicate or became a negative category claim.
+The pre-correction zero-N failures also remain in the evidence directory.
+
+Evidence, complete parent proofs, exact comparisons and all logs are at
+`WORK/theory-scalar-pair-cut.V2Ommc`. The prior clean source slot and qualified
+environment are reused; each running source stays immutable, with one actual
+compute window and one passive observer. Qualification is terminal and its
+observer is closed. No model, new R4 task, source clone,
+other-owner edit or remote write occurs. Test-inclusive reduction from
+`a36e14ea` is **two files /973 lines**, leaving **499 /227,018**. Actual
+five-scope receiving is now separately closed at `c5d8bdcf`, recorded in the
+[receiving-owner report](theory-progress-receiving-2026-09-20.md); the earlier
+pending statements retain their historical dates, not current authority.
+
+Self-review: one redundant complete protocol is gone and retained mathematics
+passes, but this is not whole-repository P1-R closure. Existing primary and
+persistent-batch readers really consume their recorded implementation closure;
+deleting it as if it were the retired scalar pair wrapper would be unsound.
+Do not reopen closed model/R4 questions or spend another unit on scalar pair
+launcher tuning. The next selected responsibility is the unused external-error
+dossier structural predicate, schema and exclusive tests, not source-native
+mathematics or the three-database reference-input consumer.
+
+## Retire the unused structural external-error dossier — 2026-09-20
+
+Static consumer and contract review at `0e689757` finds that the generic
+dossier validator is called only by its exclusive test. Its grade/review
+predicate checks declarations, checker names, hash syntax and human-review
+strings; it does not resolve source/proof bytes or replay evidence. A bounded
+before control confirms that synthetic declared fields satisfy the predicate
+without any actual artifacts or review event. The old docstring already
+limits it to a dossier-only precondition: this is not a newly discovered
+automatic-admission defect. No current admission consumer exists.
+
+The validator, unused JSON schema and exclusive test are removed together,
+without a successor wrapper. No mathematical algorithm is removed. Current
+source-native primary/independent interpretation, the real three-database
+reference-input consumer, original pending dossiers and all diagnostic
+fixtures remain. Producing source is recoverable at `0e689757`.
+The existing boundary regression now preserves the original 32 convention
+outcomes (16 DISPROVED, eight INPUT_INCOMPLETE, eight ERROR), both numerical
+corpora, 85 Gannon--Hoenn S-level observations and 476 historical grades.
+Their existence does not confer source-error or release authority.
+
+Focused boundary and source/gate inventory checks pass. The existing reference
+policy controls pass over their 3,848-record denominator in **0.31 s**, peak
+RSS **91,815,936 bytes**; this is not a fresh full external-source replay.
+The source-native AnyonWiki primary/independent/adversarial controls pass in
+**4.48 s**, RSS **87,490,560 bytes**. Both processes have zero swaps.
+Before evidence is at `WORK/theory-dossier-retirement.wmdBSw`; original
+fixtures are unmodified. The whole ordinary gate is checked at the resulting
+coherent source boundary, not by rerunning the closed complete-identity study.
+
+Net test-inclusive contraction is **two executable files /456 lines**,
+leaving **497 /226,562**: 180 live-core /73,409, 316 claim-scoped /153,036
+and one historical /117. The schema is an additional nonexecutable deletion,
+not included in that reduction. Self-review: this removes a complete unused
+policy responsibility but is still a small cut relative to whole P1-R.
+It neither closes the external benchmark nor substitutes for an
+evidence-consuming, independently replayed and human-reviewed disposition.

@@ -115,8 +115,6 @@ def estimate(results, *, orders, superpositions=False):
 
 def _allocation(results, orders, memory_bytes, *, superpositions=False):
     cost = estimate(results, orders=orders, superpositions=superpositions)
-    if cost['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('MPS measurement rank/workspace estimate exceeds its allocation.')
     return cost
 
 
@@ -325,7 +323,7 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
     obs.selected_products(model, products)
     q = len(results)
     record_allowance = (len(products)+1)*(2048+2048*q*q)
-    allocation = memory_bytes-record_allowance
+    allocation = memory_bytes
     cost = _allocation(results, [], allocation)
     gram = _gram([r.state for r in results], observer=observer)
     norms = np.diag(gram).real
@@ -602,8 +600,6 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
         raise ValueError('Supply either a physical permutation or an explicit circuit.')
     operations = operations if operations is not None else [{'factor_permutation': order}]
     cost = action_estimate(results, operations)
-    if cost['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('The complete MPS physical circuit exceeds its memory allocation.')
     sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
     prepared = [_physical_action(r, operations, tolerance, observer) for r in results]
     if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):

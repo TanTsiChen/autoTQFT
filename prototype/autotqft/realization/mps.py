@@ -115,8 +115,6 @@ def _neutral_products(products, sites):
                 estimated += sum(part.nbytes for part in components.values())
             parts.append(cache[key])
         estimated += math.prod(len(p) for p in parts)*64*(len(parts)+1)
-        if estimated > products.memory_bytes:
-            raise ReferenceUnavailable('Native charge-component expansion exceeds the compiler allocation.')
         products.charge_component_bytes = estimated - RUNTIME_ALLOWANCE_BYTES
         for combination in itertools.product(*parts):
             delta = info.make_valid([sum(part[0][j] for part in combination)
@@ -251,12 +249,7 @@ def compile_mpo(document, *, memory_bytes, charges=None, observer=None, orthogon
         _emit(observer, 'mpo_graph_return', tensor_terms=len(terms), local_operators=operator_count,
               maximum_bond=max(bonds), grid_entries=grids, occupied_grid_entries=sum(occupied),
               estimated_peak_bytes=products.mpo_compile_peak_bytes,
-              allocation_bytes=memory_bytes, elapsed_seconds=time.monotonic()-stage)
-        if products.mpo_compile_peak_bytes > memory_bytes:
-            raise ReferenceUnavailable(f'MPO construction estimates {products.mpo_compile_peak_bytes} bytes, '
-                f'exceeding the {memory_bytes}-byte compiler allocation '
-                f'({len(terms)} tensor terms, {operator_count} site-local operators, '
-                f'maximum graph bond {max(bonds)}, {sum(occupied)}/{grids} occupied local grid entries).')
+              initial_estimate_bytes=memory_bytes, elapsed_seconds=time.monotonic()-stage)
         _emit(observer, 'mpo_build_start', maximum_bond=max(bonds), estimated_peak_bytes=products.mpo_compile_peak_bytes)
         stage = time.monotonic()
         mpo = graph.build_MPO()
@@ -308,7 +301,7 @@ def energy_variance(result, *, memory_bytes, observer=None):
     _check_state(state, result.model)
     resident = state_bytes(state)
     sector = result.diagnostics.get('sector')
-    products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes-resident,
+    products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes,
         charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
     mpo = native.H_MPO
     item = np.dtype(np.result_type(state.dtype, mpo.dtype)).itemsize
@@ -334,9 +327,6 @@ def energy_variance(result, *, memory_bytes, observer=None):
         'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
         'scalar_dtype': np.dtype(np.result_type(state.dtype, mpo.dtype)).name,
         'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
-    if estimate['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable(f"Native energy variance estimates {estimate['estimated_peak_bytes']} bytes, "
-                                   f"exceeding the {memory_bytes}-byte measurement allocation.")
     start = time.monotonic()
     _emit(observer, 'mps_variance_start', estimated_peak_bytes=estimate['estimated_peak_bytes'])
     try:
@@ -559,7 +549,7 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         'bond_dimensions_upper_bound': bonds, 'mpo_bond_dimensions': mpo_bonds,
         'local_workspaces': local, 'scalar_dtype': products.dtype.name,
         'planned_bond_cap': cap, 'lanczos_cached_vectors': min(steps, cache),
-        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start and explicit orthogonality references, final energy/overlaps/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Additional states/measurements require their own allocation.'}
+        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start and explicit orthogonality references, final energy/overlaps/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Selected measurements extend the same finite calculation; combine sequential stage peaks by maximum.'}
 
 
 def storage_estimate(document, *, options, memory_bytes, sector=None, initial=None, observer=None, orthogonal_to=()):
@@ -631,16 +621,12 @@ def product_expectations(results, products, *, memory_bytes):
         require_double_dtype(state.dtype, 'MPS expectation state')
     dtype = np.result_type(*(state.dtype for state in states))
     costs = [_measurement_cost(states, dtype)]
-    if costs[0]['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('MPS expectation workspace exceeds the measurement allocation.')
     measured = {}
     for name, operands in products.items():
         compiled, terms = _prepare_word(results[0], operands, memory_bytes)
         compiler = max(compiled.compilation_peak[0]-128*2**20,
                        getattr(compiled, 'charge_component_bytes', 0))
         cost = _measurement_cost(states, np.result_type(dtype, compiled.dtype), compiler)
-        if cost['estimated_peak_bytes'] > memory_bytes:
-            raise ReferenceUnavailable('MPS ordered-word contraction exceeds the measurement allocation.')
         measured[name] = [sum((coefficient*(state.expectation_value_term(term, autoJW=False)
                              if term else 1.0) for coefficient, term in terms), 0.0) for state in states]
         if not np.all(np.isfinite(measured[name])):
@@ -702,8 +688,6 @@ def operator_matrix(results, operands, *, memory_bytes, observer=None, norms=Non
             'compiler_workspace_bytes': compiler, 'contraction_workspace_bytes': workspace,
             'scalar_dtype': dtype.name,
             'scope': 'One compiled physical word and sequential native MPS cross environments; no full ket or intermediate subspace projection.'}
-    if cost['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('Native MPS operator matrix exceeds the measurement allocation.')
     started = time.monotonic()
     _emit(observer, 'mps_operator_start', total=q*q)
     try:
@@ -967,8 +951,8 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
     from autotqft.realization.observables import matrix_record
 
     estimate = ed_overlap_estimate(result, reference, qs)
-    if memory_bytes is None or estimate['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('The full-ket ED/MPS overlap exceeds its memory allocation.')
+    if estimate['full_dimension'] > np.iinfo(np.intp).max // np.dtype(np.complex128).itemsize:
+        raise ReferenceUnavailable('The full physical MPS ket is not addressable; use a tensor contraction route.')
     tensor = result.state.get_theta(0, result.state.L)
     labels = ['vL']+[f'p{i}' for i in range(result.state.L)]+['vR']
     vector = tensor.transpose(labels).to_ndarray().reshape(-1)
@@ -1017,7 +1001,7 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     native engine. Approximate references and finite bonds can bias the result;
     this is not a lowest-index or ground-manifold completeness certificate.
 
-    ``memory_bytes`` is a planning allocation, never a task kill threshold.
+    ``memory_bytes`` is an optional prior estimate, never an execution limit.
     Complete-path and native RAM estimates are returned as diagnostics; the
     caller owns admission. This method does not own C or a research policy.
     """

@@ -34,6 +34,9 @@ from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 POSITIVE_INT = {"type": "integer", "minimum": 1}
+MEMORY_ESTIMATE = {**POSITIVE_INT, 'description':
+    'Optional prior memory-requirement estimate in bytes, not an execution limit or remaining allowance. '
+    'Selected work returns its own requirements. Execution capacity is handled separately for persistent jobs.'}
 # Keep even JSON-escaped pages below the pinned host's 50,000-byte spill limit.
 # The full resource is retained; next_offset exposes the continuation.
 PAGE_CHARACTERS = 8000
@@ -92,15 +95,13 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
 
 
 def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=(), observer=None):
-    """Select one method and initial allocation before solving this instance."""
+    """Select a method and estimate requirements for the scientific request."""
     model = interpret(document)
     dimension = model.dimension
     if method == 'dmrg':
         if mps_options is None or not jsonschema.Draft202012Validator(MPS_OPTIONS_SCHEMA).is_valid(mps_options):
             raise ValueError('DMRG requires explicit supported native MPS options, including bond cap and sweeps.')
         memory = numeric_policy.get('memory_bytes')
-        if memory is None:
-            raise ValueError('DMRG planning needs an explicit research memory allocation.')
         options = {'options': deepcopy(mps_options), 'memory_bytes': memory,
                    'sector': deepcopy(sector), 'seed': seed}
         result = {'method': 'finite_mps', 'dimension': dimension, 'sector': deepcopy(sector),
@@ -110,8 +111,6 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
             estimate = mps.storage_estimate(document, initial=initial, orthogonal_to=orthogonal_to, observer=observer,
                 **{k: v for k, v in options.items() if k != 'seed'})
             result['resource_estimate'] = estimate
-            if estimate['estimated_peak_bytes'] > memory:
-                result['availability'] = 'mps_memory_estimate_exceeds_allocation'
         except ImportError:
             result['availability'] = 'optional_mps_runtime_unavailable'
         except dense_reference.ReferenceUnavailable as exc:
@@ -128,8 +127,6 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     if sector is not None:
         from autotqft.realization import conserved_sectors, matrix_free
         memory = memory or (configured or {}).get('memory_bytes')
-        if memory is None:
-            raise ValueError('Sector planning requires an explicit memory allocation.')
         try:
             parent = matrix_free.compile_hamiltonian(document, memory_bytes=memory)
             if 'translation' in sector:
@@ -157,19 +154,14 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                                    'tolerance': numeric_policy['quality_tolerance'],
                                    'subspace_tolerance': subspace_tolerance},
                 'resource_estimate': {'estimated_peak_bytes': estimate}}
-            if estimate > memory:
-                result['availability'] = 'dense_sector_memory_estimate_exceeds_allocation'
             return result
         dense_request = {"method": "complete_dense_reference", "subspace_tolerance": subspace_tolerance}
-        if memory is None or dimension is None:
+        if dimension is None:
             return dense_request
         from autotqft.realization.dense_reference import storage_estimate
         dense_estimate = storage_estimate(model)
         dense_request["resource_estimate"] = dense_estimate
-        if dense_estimate["estimated_peak_bytes"] <= memory:
-            return dense_request
-        if configured is None:
-            return {**dense_request, "availability": "dense_memory_estimate_exceeds_allocation"}
+        return dense_request
     options = {**LOW_ENERGY_DEFAULTS, **configured}
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
@@ -213,9 +205,6 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
               "incompatible_pilots": len(pilots) - len(compatible)}
     if sector_info is not None:
         result.update(sector_info)
-    if dense_estimate is not None:
-        result.update(method_selection_reason="dense_pilot_memory_unavailable",
-                      dense_resource_estimate=dense_estimate)
     if "minimum_count" in configured:
         result["configured_minimum_count"] = configured["minimum_count"]
     if planning["status"] == "unresolved":
@@ -252,8 +241,6 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
             estimate['sector_representation'] = sector_storage
         result.update(resource_estimate=estimate,
                       resource_scope="complete configured adaptive path: native recovery, retained widths, reference/count setup and complement checks; observables checked separately")
-        if estimate["estimated_peak_bytes"] > options["memory_bytes"]:
-            result["availability"] = "adaptive_window_memory_estimate_exceeds_allocation"
     return result
 
 
@@ -261,7 +248,7 @@ POLICY = {"type": "object", "additionalProperties": False,
           "required": ["max_dimension", "max_cells", "max_runs", "quality_tolerance"],
           "properties": {"max_dimension": POSITIVE_INT, "max_cells": POSITIVE_INT,
                          "max_runs": {"type": "integer", "minimum": 0},
-                         "memory_bytes": POSITIVE_INT,
+                         "memory_bytes": MEMORY_ESTIMATE,
                          "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
                          "low_energy": LOW_ENERGY_SCHEMA}}
 
@@ -428,7 +415,7 @@ def validate_policy(policy):
         raise ValueError("first_round execution is retired; use individual plans, measure and compare_sizes. Historical results remain readable.")
     jsonschema.Draft202012Validator(POLICY).validate(policy)
     if "memory_bytes" in policy and type(policy["memory_bytes"]) is not int:
-        raise ValueError("Memory preflight requires an integer allocation.")
+        raise ValueError("A supplied memory estimate must be an integer.")
     if not math.isfinite(policy["quality_tolerance"]):
         raise ValueError("Quality tolerance must be finite.")
     if "low_energy" in policy:
@@ -441,8 +428,6 @@ def validate_policy(policy):
         for name in ("subspace_tolerance", "ratio_limit"):
             if not math.isfinite(options[name]):
                 raise ValueError(f"Low-energy {name} must be finite.")
-        if "memory_bytes" in policy and options["memory_bytes"] > policy["memory_bytes"]:
-            raise ValueError("The solver memory allocation exceeds the study allocation.")
 
 
 def read_result(record, read, physical, request=None):
@@ -815,7 +800,6 @@ class Session:
         # Process-local allocation history, not retained numerical states or a
         # research checkpoint. Fresh/C analysis workers start with no solver
         # workspace, even when they consume original completed archives.
-        self.workspace_reserve = {}
         self.frozen = False
         self.ledger = {"input_bindings": {}, "plans": [], "runs": [], "analysis": None}
         self.executor = None
@@ -968,7 +952,7 @@ def execution_job(session, plan=None):
     raise ValueError("Select one submitted plan for this operation.")
 
 
-@verb({"plan": TEXT, "threads": POSITIVE_INT, "memory_bytes": POSITIVE_INT,
+@verb({"plan": TEXT, "threads": POSITIVE_INT, "memory_bytes": MEMORY_ESTIMATE,
        "wall_seconds": {"type": "number", "exclusiveMinimum": 0},
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}})
 def submit(params, session):
@@ -1088,7 +1072,7 @@ def normalize_instance(base, instance, max_cells):
        "initial_plan": TEXT,
        "orthogonal_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "sector": SECTOR_SCHEMA,
-       "memory_bytes": POSITIVE_INT,
+       "memory_bytes": MEMORY_ESTIMATE,
        "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
@@ -1162,26 +1146,14 @@ def _plan_instance(params, session):
             raise ValueError('The experiment quality tolerance may only tighten the study requirement.')
         effective['quality_tolerance'] = record['quality_tolerance'] = quality
     if 'memory_bytes' in params:
-        memory = params['memory_bytes']
-        if memory > effective.get('memory_bytes', memory):
-            raise ValueError('The experiment allocation exceeds the research memory ceiling.')
+        memory = params.get('memory_bytes')
         effective['memory_bytes'] = record['memory_bytes'] = memory
         if 'low_energy' in effective and 'low_energy' not in params:
-            # An inherited native ceiling must fit the explicitly smaller
-            # experiment. An explicit conflicting native request is rejected
-            # by the ordinary policy validator below, never silently changed.
-            effective['low_energy']['memory_bytes'] = min(effective['low_energy']['memory_bytes'], memory)
+            effective['low_energy']['memory_bytes'] = memory
     validate_policy(effective)
     if availability == "ready":
         initial = None
         constraints = []
-        # Count all simultaneous retained inputs before loading any native MPS.
-        sources = ([params['initial_plan']] if 'initial_plan' in params else []) + params.get('orthogonal_plans', [])
-        if sources:
-            from autotqft.realization.mps import RUNTIME_ALLOWANCE_BYTES
-            required = RUNTIME_ALLOWANCE_BYTES + sum(mps_source(session, p)[2] for p in sources)
-            if effective.get('memory_bytes') is None or required > effective['memory_bytes']:
-                raise dense_reference.ReferenceUnavailable('The retained MPS inputs exceed their combined load allocation.')
         if 'initial_plan' in params:
             initial = retained_mps(session, params['initial_plan'], effective.get('memory_bytes'))
             source = experiment(session, params['initial_plan']).record
@@ -1248,7 +1220,7 @@ def run(params, session):
         raise ValueError("Unknown or already executed plan.")
     document, request = session.plans[key]
     if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
-        raise ValueError("The session's numerical run budget is exhausted.")
+        raise ValueError("The session's authorized solve count is exhausted.")
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
     partial = request["method"] in {"matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}
@@ -1328,16 +1300,6 @@ def run(params, session):
             # diagnostics or paths to the model as physical counterevidence.
             log_failure()
             record.update(status="implementation_failure", reason="Finite reference execution failed; inspect the trusted worker log.")
-        costs = record.get("costs", {})
-        estimate = costs.get("estimate", request.get("resource_estimate", {}))
-        if estimate:
-            # Released native/array buffers may remain resident. Repeated
-            # equal-sized allocations share the reserve; different dimensions
-            # or scalar/native kernels retain separate conservative allowances.
-            dtype = estimate.get("vector_dtype", "complex128_dense_upper")
-            shape = (request["method"], request["dimension"], dtype, costs.get("native_solver"))
-            workspace = max(costs.get("maximum_executed_estimate_bytes", 0), estimate["estimated_peak_bytes"]) - estimate.get('runtime_allowance_bytes', 128*2**20)
-            session.workspace_reserve[shape] = max(session.workspace_reserve.get(shape, 0), workspace)
     _progress_line("numerical " + key + ": " + record["status"])
     ref = session.store(prefix + "record.json", encoded(record))
     session.runs[key] = {**record, **ref}
@@ -1423,14 +1385,42 @@ def mps_source(session, plan):
     return selected, summary, 3*retained
 
 
+def resident_overhead(session, runtime_bytes):
+    """Count the live worker once, not the sum of previous solver estimates."""
+    catalogue = sum(len(raw) for raw in session.resources.values())
+    try:
+        import psutil
+        resident = int(psutil.Process().memory_info().rss)
+    except Exception:
+        resident = None
+    return {'resident_catalogue_bytes': catalogue, 'observed_worker_rss_bytes': resident,
+            'resident_overhead_bytes': max(catalogue, (resident or 0)-runtime_bytes)}
+
+
+def calculation_estimate(session, estimate, plans):
+    """Extend source solves with a selected later stage, without adding peaks."""
+    stages = []
+    for key in dict.fromkeys(plans):
+        selected = experiment(session, key)
+        requirement = selected.request.get('execution_resource_estimate') or selected.request.get('resource_estimate') or {}
+        stages.append({'plan': key, 'estimated_peak_bytes': requirement.get('estimated_peak_bytes')})
+    estimate['calculation'] = {
+        'estimated_peak_bytes': max([estimate['estimated_peak_bytes']] +
+            [s['estimated_peak_bytes'] for s in stages if s['estimated_peak_bytes'] is not None]),
+        'source_solve_estimates': stages,
+        'source_estimates_complete': all(s['estimated_peak_bytes'] is not None for s in stages),
+        'aggregation': 'maximum_of_sequential_stage_peaks',
+        'scope': 'Source solves followed by this selected measurement/analysis, including its live retained inputs. '
+                 'Unknown historical source estimates remain unknown. Concurrent jobs are accounted for by the executor; '
+                 'this is not an observed peak or execution limit.'}
+
+
 def retained_mps(session, plan, memory_bytes):
-    """Load a declared variational result under its retained-state allocation."""
+    """Load a bound variational result; a prior estimate is not a load limit."""
     from autotqft.realization import mps
     from autotqft.realization.study_handoff import read_file
-    selected, _, load_bytes = mps_source(session, plan)
+    selected, _, _ = mps_source(session, plan)
     record = selected.record
-    if memory_bytes is None or mps.RUNTIME_ALLOWANCE_BYTES + load_bytes > memory_bytes:
-        raise dense_reference.ReferenceUnavailable('The retained MPS load exceeds its memory allocation.')
     read_file(selected.root, record['arrays']['resource'], record['arrays'], check_only=True)
     result = mps.load_result(selected.root / record['arrays']['resource'])
     if result.model.document != selected.document or result.diagnostics.get('sector') != selected.request.get('sector'):
@@ -1554,8 +1544,8 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
        "periods": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'oneOf': [
            {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
        "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
-       "memory_bytes": POSITIVE_INT, "reason": TEXT},
-      ("kind", "memory_bytes", "reason"))
+       "memory_bytes": MEMORY_ESTIMATE, "reason": TEXT},
+      ("kind", "reason"))
 def measure(params, session):
     """Measure retained states with exactly one source selector.
 
@@ -1570,9 +1560,6 @@ def measure(params, session):
     if 'correlation_operators' in params:
         if params['kind'] != 'products' or 'products' in params:
             raise ValueError('Use correlation_operators only as the compact selector for products.')
-        expansion = 2048*len(params['correlation_operators'])**2 + sum(len(raw) for raw in session.resources.values())
-        if expansion > min(params['memory_bytes'], session.policy.get('memory_bytes', params['memory_bytes'])):
-            raise ValueError('The complete correlation-selector expansion exceeds the observation allocation; choose a support or allocation that covers it.')
         params = deepcopy(params)
         params['products'] = obs.correlation_products(params.pop('correlation_operators'))
     request = deepcopy(params)
@@ -1647,9 +1634,7 @@ def measure(params, session):
         if (len(model.document['instance']['shape']) != 2 or not all(model.document['instance']['periodic']) or
                 cycle[0][0]*cycle[1][1]-cycle[0][1]*cycle[1][0] != 1):
             raise ValueError('Declare an oriented unimodular cycle action on a two-dimensional torus.')
-    budget = params["memory_bytes"]
-    if budget > session.policy.get("memory_bytes", budget):
-        raise ValueError("The observation allocation exceeds the research memory allocation.")
+    memory_hint = params.get("memory_bytes")
     path_sources, path_evidence = _transport_sources(params, session, model) if kind == 'transport' else (None, None)
     grid = None
     if kind == 'chern':
@@ -1663,20 +1648,18 @@ def measure(params, session):
     coordinate_count = sector_basis.get('physical_coordinate_count', summary['dimension']) if sector_basis else None
     estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes,
         coordinate_count=coordinate_count,
-        sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=budget, **options)
+        sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=memory_hint, **options)
     if kind == 'mes':
         estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
     if 'generator_product' in params:
         # Every possible vacuum retains several q-by-q arrays and JSON values.
         estimate['estimated_peak_bytes'] += 2048*qs[0]**3
-    estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
-    estimate["estimated_peak_bytes"] += estimate["resident_catalogue_bytes"]
-    estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
-    estimate["estimated_peak_bytes"] += estimate["prior_solver_workspace_bytes"]
+    estimate.update(resident_overhead(session, estimate.get("runtime_allowance_bytes", 128*2**20)))
+    estimate["estimated_peak_bytes"] += estimate["resident_overhead_bytes"]
     source = experiment_reference(key, {k: record[k] for k in ("resource", "sha256", "byte_count")})
     output = {"request": request, "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
-              "resource_estimate": {**estimate, "allocated_bytes": budget},
+              "resource_estimate": {**estimate, "initial_estimate_bytes": memory_hint},
               "spectral_evidence_reference": experiment_reference(key, record["prefixes"]),
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
     if path_sources:
@@ -1686,28 +1669,28 @@ def measure(params, session):
         output.update(source_sector_analysis=sector_source['reference'],
                       source_sectors=sector_source['sources'], sector_levels=sector_source['levels'],
                       sector_prefix_evidence=sector_source['prefixes'])
-    if estimate["estimated_peak_bytes"] > budget:
-        output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")
-    else:
-        coefficients = None
-        if kind == 'transport' and 'state_coefficients' in params:
-            coefficients = obs.matrix_from_record(params['state_coefficients'])
-            if coefficients.shape != (qs[0], qs[0]) or np.linalg.norm(coefficients.conj().T @ coefficients-np.eye(qs[0]), 'fro') > 1e-9:
-                raise ValueError('Transport coefficients must be a complete unitary change of initial basis; no truncation or orthogonalization.')
-        try:
-            if kind == 'transport':
-                measured = _transport_measurement(params, session, model, path_evidence, coefficients)
-                output.update(status='computed', result=measured)
-            elif kind == 'chern':
-                measured = _chern_measurement(params, session, path_evidence, grid)
-                output.update(status='computed', result=measured)
-            else:
-                _measure_frame(params, session, model, qs, budget, options, output, sector_source=sector_source, mes=mes)
-        except dense_reference.ReferenceUnavailable as exc:
-            output.update(status="unavailable", reason=str(exc))
-        except Exception:
-            log_failure()
-            output.update(status="implementation_failure", reason="Observation failed; inspect the trusted worker log.")
+    coefficients = None
+    if kind == 'transport' and 'state_coefficients' in params:
+        coefficients = obs.matrix_from_record(params['state_coefficients'])
+        if coefficients.shape != (qs[0], qs[0]) or np.linalg.norm(coefficients.conj().T @ coefficients-np.eye(qs[0]), 'fro') > 1e-9:
+            raise ValueError('Transport coefficients must be a complete unitary change of initial basis; no truncation or orthogonalization.')
+    try:
+        if kind == 'transport':
+            measured = _transport_measurement(params, session, model, path_evidence, coefficients)
+            output.update(status='computed', result=measured)
+        elif kind == 'chern':
+            measured = _chern_measurement(params, session, path_evidence, grid)
+            output.update(status='computed', result=measured)
+        else:
+            _measure_frame(params, session, model, qs, memory_hint, options, output, sector_source=sector_source, mes=mes)
+    except dense_reference.ReferenceUnavailable as exc:
+        output.update(status="unavailable", reason=str(exc))
+    except Exception:
+        log_failure()
+        output.update(status="implementation_failure", reason="Observation failed; inspect the trusted worker log.")
+    calculation_estimate(session, output['resource_estimate'],
+        sector_source['loaded_plans'] if sector_source is not None else
+        [item['plan'] for item in path_sources] if path_sources else [key])
     ref = session.store("measurements/m%04d.json" % (len(session.ledger.get("measurements", [])) + 1), encoded(output))
     session.ledger.setdefault("measurements", []).append(ref)
     return {**ref, "status": output["status"], "request": request,
@@ -1770,9 +1753,7 @@ def _mps_contractions(params, session, request, mes):
     _mps_measurement_request(params)
     if params['kind'] == 'ed_overlap':
         return _mps_ed_overlap(params, session)
-    budget, kind = params['memory_bytes'], params['kind']
-    if budget > session.policy.get('memory_bytes', budget):
-        raise ValueError('The observation exceeds the research memory allocation.')
+    memory_hint, kind = params.get('memory_bytes'), params['kind']
     keys = params.get('candidate_plans', [params['plan']] + ([params['other_plan']] if kind == 'mps_comparison' else []))
     metadata = [mps_source(session, key) for key in keys]
     if any(row[0].document != metadata[0][0].document or
@@ -1787,51 +1768,49 @@ def _mps_contractions(params, session, request, mes):
             {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
             'state_reference': experiment_reference(key, record['arrays']),
             'summary_reference': experiment_reference(key, record['summary'])})
-    overhead = sum(len(raw) for raw in session.resources.values()) + sum(session.workspace_reserve.values())
+    overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES)['resident_overhead_bytes']
     estimate = {'estimated_peak_bytes': mps.RUNTIME_ALLOWANCE_BYTES + sum(row[2] for row in metadata) + overhead,
                 'retained_load_bytes': sum(row[2] for row in metadata), 'resident_overhead_bytes': overhead,
-                'allocated_bytes': budget}
+                'initial_estimate_bytes': memory_hint}
     output = {'method': 'finite_mps', 'request': request,
               'source_trials': sources, 'input_bindings': deepcopy(session.ledger['input_bindings']),
               'resource_estimate': estimate,
               'scope': 'Selected finite variational state contractions and trial comparisons; no ground-space, gap or phase certificate.'}
     if 'plan' in request:
         output['source_run'] = sources[0]['source_run']
-    if estimate['estimated_peak_bytes'] <= budget:
-        try:
-            results = [retained_mps(session, key, budget) for key in keys]
-            if kind == 'energy_variance':
-                measured = mps.energy_variance(results[0], memory_bytes=budget-overhead,
-                    observer=lambda event: numerical_progress(params['plan'], event))
-                estimate['contractions'] = [measured['resource_estimate']]
-                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
-                    measured['resource_estimate']['estimated_peak_bytes']+overhead)
-                output.update(status='computed', result=measured)
-            elif (kind in {'tee', 'mes', 'mapping_class', 'entanglement'}
-                    or kind == 'products' and 'candidate_plans' in params):
-                measured = _mps_topology(params, results, budget-overhead, mes=mes)
-                estimate['contractions'] = [measured['resource_estimate']]
-                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
-                    measured['resource_estimate']['estimated_peak_bytes']+overhead)
-                if 'source_measurements' in measured:
-                    output['source_measurements'] = measured.pop('source_measurements')
-                output.update(status='computed', result=measured)
-            else:
-                _mps_basic_contractions(params, results, metadata, estimate, output, budget, overhead)
-        except dense_reference.ReferenceUnavailable as exc:
-            output.update(status='unavailable', reason=str(exc))
-        except Exception:
-            log_failure()
-            output.update(status='implementation_failure', reason='MPS observation failed; inspect the trusted worker log.')
-    if 'status' not in output:
-        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
+    try:
+        results = [retained_mps(session, key, memory_hint) for key in keys]
+        if kind == 'energy_variance':
+            measured = mps.energy_variance(results[0], memory_bytes=memory_hint,
+                observer=lambda event: numerical_progress(params['plan'], event))
+            estimate['contractions'] = [measured['resource_estimate']]
+            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
+                measured['resource_estimate']['estimated_peak_bytes']+overhead)
+            output.update(status='computed', result=measured)
+        elif (kind in {'tee', 'mes', 'mapping_class', 'entanglement'}
+                or kind == 'products' and 'candidate_plans' in params):
+            measured = _mps_topology(params, results, memory_hint, mes=mes)
+            estimate['contractions'] = [measured['resource_estimate']]
+            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'],
+                measured['resource_estimate']['estimated_peak_bytes']+overhead)
+            if 'source_measurements' in measured:
+                output['source_measurements'] = measured.pop('source_measurements')
+            output.update(status='computed', result=measured)
+        else:
+            _mps_basic_contractions(params, results, metadata, estimate, output, memory_hint, overhead)
+    except dense_reference.ReferenceUnavailable as exc:
+        output.update(status='unavailable', reason=str(exc))
+    except Exception:
+        log_failure()
+        output.update(status='implementation_failure', reason='MPS observation failed; inspect the trusted worker log.')
+    calculation_estimate(session, estimate, keys)
     ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'status': output['status'], 'request': request, 'resource_estimate': estimate,
             **{k: output[k] for k in ('source_run', 'source_trials') if k in output}}
 
 
-def _mps_basic_contractions(params, results, metadata, estimate, output, budget, overhead):
+def _mps_basic_contractions(params, results, metadata, estimate, output, memory_hint, overhead):
     from autotqft.realization import mps, observables
     kind = params['kind']
     words = {str(i): item['operators'] for i, item in enumerate(params.get('products', []))}
@@ -1840,7 +1819,7 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
     # Diagnostic histories and the caller's text/workspace remain resident.
     statistics = sum(row[1]['costs']['estimate']['native_statistics_bytes'] for row in metadata)
     estimate['retained_statistics_bytes'] = statistics
-    allocation = budget-overhead-statistics
+    allocation = memory_hint
     if kind == 'mps_comparison':
         measured = mps.compare_results(results, observables=words,
             energy_tolerance=params['energy_tolerance'], observable_tolerance=params['observable_tolerance'],
@@ -1857,12 +1836,12 @@ def _mps_basic_contractions(params, results, metadata, estimate, output, budget,
 
 
 
-def _mps_topology(params, results, budget, *, mes=None):
+def _mps_topology(params, results, memory_hint, *, mes=None):
     """Representation-specific contractions behind the existing measure verb."""
     from autotqft.realization import mps_observables as native, observables as obs, topological_observables as topo
     kind = params['kind']
     observer = lambda event: numerical_progress(params['plan'], event)
-    common = {'memory_bytes': budget, 'observer': observer}
+    common = {'memory_bytes': memory_hint, 'observer': observer}
     model = results[0].model
     torus = len(model.geometry.shape) == 2 and all(model.geometry.periodic)
     if ('boundary_cycle' in params or kind in {'modular_s', 'mapping_class'}) and not torus:
@@ -1905,12 +1884,10 @@ def _mps_topology(params, results, budget, *, mes=None):
 
 
 def _mps_ed_overlap(params, session):
-    """Compare one retained MPS with an original ED frame under a full-ket budget."""
+    """Compare retained MPS/ED states within the declared full-vector scope."""
     from autotqft.realization import mps
     from autotqft.realization.study_handoff import read_file
-    budget = params['memory_bytes']
-    if budget > session.policy.get('memory_bytes', budget):
-        raise ValueError('The observation exceeds the research memory allocation.')
+    memory_hint = params.get('memory_bytes')
     selected, _, load_bytes = mps_source(session, params['plan'])
     reference = experiment(session, params['other_plan'])
     if (reference.request['method'] == 'finite_mps' or reference.record is None or
@@ -1929,42 +1906,43 @@ def _mps_ed_overlap(params, session):
         if key == params['other_plan']:
             row['spectral_evidence_reference'] = experiment_reference(key, record['prefixes'])
         sources.append(row)
-    overhead = sum(len(raw) for raw in session.resources.values()) + sum(session.workspace_reserve.values())
+    overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES)['resident_overhead_bytes']
     loaded = load_bytes + 3*_retained_frame_bytes(session, params['other_plan'])
     estimate = {'estimated_peak_bytes': mps.RUNTIME_ALLOWANCE_BYTES+loaded+overhead,
-                'retained_load_bytes': loaded, 'resident_overhead_bytes': overhead, 'allocated_bytes': budget}
+                'retained_load_bytes': loaded, 'resident_overhead_bytes': overhead, 'initial_estimate_bytes': memory_hint}
     output = {'method': 'finite_mps', 'request': deepcopy(params), 'source_run': sources[0]['source_run'],
               'source_trials': sources[:1], 'reference_ed': sources[1],
               'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
               'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
-    if estimate['estimated_peak_bytes'] <= budget:
-        try:
-            state = retained_mps(session, params['plan'], budget)
-            frame = retained_frame(session, params['other_plan'], budget)
-            contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
-            estimate['contraction'] = contraction
-            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)
-            if estimate['estimated_peak_bytes'] <= budget:
-                measured = mps.ed_overlap(state, frame, qs=params['qs'], memory_bytes=budget-overhead)
-                output.update(status='computed', result=measured)
-        except dense_reference.ReferenceUnavailable as exc:
-            output.update(status='unavailable', reason=str(exc))
-        except Exception:
-            log_failure()
-            output.update(status='implementation_failure', reason='ED/MPS comparison failed; inspect the trusted worker log.')
-    if 'status' not in output:
-        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
+    try:
+        if interpret(selected.document).dimension > session.policy['max_dimension']:
+            raise dense_reference.ReferenceUnavailable(
+                'ED/MPS overlap expands a full vector beyond the declared max_dimension; '
+                'select a larger explicit scope or a tensor contraction method.')
+        state = retained_mps(session, params['plan'], memory_hint)
+        frame = retained_frame(session, params['other_plan'], memory_hint)
+        contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
+        estimate['contraction'] = contraction
+        estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)
+        measured = mps.ed_overlap(state, frame, qs=params['qs'], memory_bytes=memory_hint)
+        output.update(status='computed', result=measured)
+    except dense_reference.ReferenceUnavailable as exc:
+        output.update(status='unavailable', reason=str(exc))
+    except Exception:
+        log_failure()
+        output.update(status='implementation_failure', reason='ED/MPS comparison failed; inspect the trusted worker log.')
+    calculation_estimate(session, estimate, [params['plan'], params['other_plan']])
     ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'status': output['status'], 'request': deepcopy(params),
             'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
 
 
-def _measure_frame(params, session, model, qs, budget, options, output, *, sector_source=None, mes=None):
+def _measure_frame(params, session, model, qs, memory_hint, options, output, *, sector_source=None, mes=None):
     from autotqft.realization import observables as obs
     key, kind = params['plan'], params['kind']
-    result = (_sector_measurement_frame(sector_source, session, budget) if sector_source is not None else
-              retained_frame(session, key, budget))
+    result = (_sector_measurement_frame(sector_source, session, memory_hint) if sector_source is not None else
+              retained_frame(session, key, memory_hint))
     measured_counts = qs
     if 'state_coefficients' in params:
         coefficients = obs.matrix_from_record(params['state_coefficients'])
@@ -1975,10 +1953,10 @@ def _measure_frame(params, session, model, qs, budget, options, output, *, secto
         from autotqft.realization import topological_observables as topo
         if kind == 'tee':
             measured = topo.tee(result, measured_counts[0], regions=options['regions'],
-                construction=params['construction'], memory_bytes=budget)
+                construction=params['construction'], memory_bytes=memory_hint)
         elif kind == 'mes':
             measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
-                memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
+                memory_bytes=memory_hint, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
             if 'boundary_cycle' in params:
                 measured['boundary_cycle'] = params['boundary_cycle']
         else:
@@ -1992,12 +1970,12 @@ def _measure_frame(params, session, model, qs, budget, options, output, *, secto
                 states = states @ bases[0]
             indices = getattr(result, 'physical_indices', None)
             if indices is None:
-                changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
+                changed = obs.unitary_action(model, states, operations, memory_bytes=memory_hint)
             else:
                 changed, transformed_indices = obs.compressed_unitary_action(
-                    model, states, indices, operations, memory_bytes=budget)
+                    model, states, indices, operations, memory_bytes=memory_hint)
                 (states, changed), _ = obs.align_physical_frames(
-                    [states, changed], [indices, transformed_indices], memory_bytes=budget)
+                    [states, changed], [indices, transformed_indices], memory_bytes=memory_hint)
             measured = topo.mapping_class_matrix(states, changed)
             measured['action_convention'] = ACTION_CONVENTION
             measured.update(declared_mapping_class=params['mapping_class'],
@@ -2010,7 +1988,7 @@ def _measure_frame(params, session, model, qs, budget, options, output, *, secto
         estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
                      'products': obs.product_diagnostics}[kind]
         if kind in {'products', 'entanglement', 'local', 'local_regions'}:
-            options['memory_bytes'] = budget
+            options['memory_bytes'] = memory_hint
         output.update(status='computed', result=estimator(result, measured_counts, **options))
 
 
@@ -2109,13 +2087,13 @@ def _chern_sources(params, session, model):
                         [documents[0][j]['instance']['parameters'][names[1]] for j in range(ny)]]}
 
 
-def _parameter_frames(plans, q, session, budget):
+def _parameter_frames(plans, q, session, memory_hint):
     """Load one full archive at a time and retain only selected columns."""
     frames, indices = [], None
     for ordinal, p in enumerate(plans):
         numerical_progress(p, {'phase': 'transport_frame_start', 'completed': ordinal, 'total': len(plans), 'columns': q})
         try:
-            result = retained_frame(session, p, budget)
+            result = retained_frame(session, p, memory_hint)
             current = getattr(result, 'physical_indices', None)
             if ordinal == 0:
                 indices = None if current is None else current.copy()
@@ -2133,7 +2111,7 @@ def _parameter_frames(plans, q, session, budget):
 
 def _chern_measurement(params, session, evidence, grid):
     from autotqft.realization import matrix_free, topological_observables as topo
-    budget, q, tolerance = params['memory_bytes'], params['qs'][0], params.get('tolerance', 1e-7)
+    memory_hint, q, tolerance = params.get('memory_bytes'), params['qs'][0], params.get('tolerance', 1e-7)
     nx, ny = grid['shape']
     boundaries = []
     for axis, length in ((0, ny), (1, nx)):
@@ -2145,7 +2123,7 @@ def _chern_measurement(params, session, evidence, grid):
             observer = lambda event: numerical_progress(params['plan'], event)
             numerical_progress(params['plan'], {'phase': 'chern_boundary_start', 'completed': len(boundaries), 'total': nx+ny})
             try:
-                operator = matrix_free.compile_hamiltonian(document, memory_bytes=budget, observer=observer)
+                operator = matrix_free.compile_hamiltonian(document, memory_bytes=memory_hint, observer=observer)
                 checked = operator.check_same_action(shifted)
                 del operator
             except Exception:
@@ -2154,7 +2132,7 @@ def _chern_measurement(params, session, evidence, grid):
             boundaries.append({'axis': axis, 'point': point, **checked})
             numerical_progress(params['plan'], {'phase': 'chern_boundary_return', 'completed': len(boundaries), 'total': nx+ny})
     plans = [p for row in params['grid_plans'] for p in row]
-    frames, _ = _parameter_frames(plans, q, session, budget)
+    frames, _ = _parameter_frames(plans, q, session, memory_hint)
     value = topo.chern_grid([frames[i*ny:(i+1)*ny] for i in range(nx)], tolerance=tolerance,
                            observer=lambda event: numerical_progress(params['plan'], event))
     value.update(sampled_evidence=evidence,
@@ -2170,8 +2148,8 @@ def _chern_measurement(params, session, evidence, grid):
 
 def _transport_measurement(params, session, model, evidence, coefficients):
     from autotqft.realization import observables as obs, topological_observables as topo
-    q, budget, tolerance = params['qs'][0], params['memory_bytes'], params.get('tolerance', 1e-7)
-    frames, indices = _parameter_frames(params['path_plans'], q, session, budget)
+    q, memory_hint, tolerance = params['qs'][0], params.get('memory_bytes'), params.get('tolerance', 1e-7)
+    frames, indices = _parameter_frames(params['path_plans'], q, session, memory_hint)
     if coefficients is not None:
         frames[0] = frames[0] @ coefficients
     endpoint = None
@@ -2179,12 +2157,12 @@ def _transport_measurement(params, session, model, evidence, coefficients):
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                       if 'matrix' in step else step for step in params['action']]
         if indices is None:
-            endpoint = obs.unitary_action(model, frames[-1], operations, memory_bytes=budget)
+            endpoint = obs.unitary_action(model, frames[-1], operations, memory_bytes=memory_hint)
         else:
             endpoint, transformed_indices = obs.compressed_unitary_action(
-                model, frames[-1], indices, operations, memory_bytes=budget)
+                model, frames[-1], indices, operations, memory_bytes=memory_hint)
             aligned, _ = obs.align_physical_frames([*frames, endpoint],
-                [indices]*len(frames)+[transformed_indices], memory_bytes=budget)
+                [indices]*len(frames)+[transformed_indices], memory_bytes=memory_hint)
             frames, endpoint = aligned[:-1], aligned[-1]
     gaps = [(point['gap_assessment'] or {}).get('gap_lower_estimate') for point in evidence]
     measured = topo.parallel_transport(frames, endpoint_image=endpoint, tolerance=tolerance,
@@ -2394,6 +2372,7 @@ def analyze_correlations(params, session):
                   'scope': 'memory requirements with spare capacity for concurrent execution; not an execution limit',
                   'request_storage_bytes_upper': request_storage, 'output_storage_bytes_upper': output_storage},
               'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    calculation_estimate(session, output['resource_estimate'], [row['plan'] for row in context['source_frames']])
     ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
     session.ledger.setdefault('size_analyses', []).append(ref)
     return {**ref, 'status': result['status'], 'reason': result.get('reason'),
@@ -2439,18 +2418,16 @@ def _mes_overlap(params, request, session, mes):
     """Interferometry of saved small matrices; no state load or contraction."""
     from autotqft.realization import observables as obs, topological_observables as topo, mps_observables as native
     bases, cycles, refs, _, metrics = mes
-    budget, tolerance = params['memory_bytes'], params.get('tolerance', 1e-7)
-    if budget > session.policy.get('memory_bytes', budget):
-        raise ValueError('The observation allocation exceeds the research memory allocation.')
+    memory_hint, tolerance = params.get('memory_bytes'), params.get('tolerance', 1e-7)
     selected = experiment(session, params['plan'])
     document = selected.document
     if len(document['instance']['shape']) != 2 or not all(document['instance']['periodic']):
         raise ValueError('A modular interpretation requires a two-dimensional periodic geometry.')
-    peak = (128*2**20 + sum(len(raw) for raw in session.resources.values()) +
-            sum(session.workspace_reserve.values()) + 8192*sum(b.size for b in bases))
+    peak = (128*2**20 + resident_overhead(session, 128*2**20)['resident_overhead_bytes'] +
+            8192*sum(b.size for b in bases))
     output = {'request': request, 'source_measurements': refs,
               'input_bindings': deepcopy(session.ledger['input_bindings']),
-              'resource_estimate': {'estimated_peak_bytes': peak, 'allocated_bytes': budget,
+              'resource_estimate': {'estimated_peak_bytes': peak, 'initial_estimate_bytes': memory_hint,
                   'retained_state_load_bytes': 0, 'scope': 'Retained coefficient/metric matrices and interpreter allowance.'},
               'scope': 'Finite MES overlap in original saved coordinates; physical interpretation remains conditional.'}
     if selected.request['method'] == 'finite_mps':
@@ -2470,9 +2447,7 @@ def _mes_overlap(params, request, session, mes):
         output['source_run'] = experiment_reference(params['plan'],
             {k: selected.record[k] for k in ('resource', 'sha256', 'byte_count')})
         output['spectral_evidence_reference'] = experiment_reference(params['plan'], selected.record['prefixes'])
-    if peak > budget:
-        output.update(status='unavailable', reason='observation_memory_estimate_exceeds_allocation')
-    elif output.get('method') == 'finite_mps' and any(g is None for g in metrics):
+    if output.get('method') == 'finite_mps' and any(g is None for g in metrics):
         output.update(status='unavailable', reason='retained_MES_candidate_metric_not_recorded')
     else:
         try:
@@ -2493,6 +2468,8 @@ def _mes_overlap(params, request, session, mes):
         except Exception:
             log_failure()
             output.update(status='implementation_failure', reason='MES overlap failed; inspect the trusted worker log.')
+    calculation_estimate(session, output['resource_estimate'],
+        params.get('candidate_plans', [r['plan'] for r in output.get('source_sectors', [])] or [params['plan']]))
     ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'request': request, 'status': output['status'], 'resource_estimate': output['resource_estimate']}
@@ -3046,9 +3023,9 @@ def _sector_measurement_frame(source, session, memory_bytes):
 
 @verb({'plans': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'charge_label': {'type': 'array', 'items': {'type': 'integer'}},
-       'qs': COUNTS, 'memory_bytes': POSITIVE_INT,
+       'qs': COUNTS, 'memory_bytes': MEMORY_ESTIMATE,
        'subspace_tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
-       'reason': TEXT}, ('plans', 'qs', 'memory_bytes', 'reason'))
+       'reason': TEXT}, ('plans', 'qs', 'reason'))
 def compare_sectors(params, session):
     """Combine retained sectors of one Hamiltonian, preserving every coverage gap.
 
@@ -3060,9 +3037,7 @@ def compare_sectors(params, session):
     """
     from autotqft.realization import conserved_sectors
     session.mutable()
-    budget = params['memory_bytes']
-    if budget > session.policy.get('memory_bytes', budget):
-        raise ValueError('The comparison allocation exceeds the research memory allocation.')
+    memory_hint = params.get('memory_bytes')
     known = evidence_sources(session.ledger, session.history)
     def read(ref):
         return _read_evidence(session, ref)
@@ -3070,17 +3045,17 @@ def compare_sectors(params, session):
     model = interpret(document)
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     catalogue = sum(len(raw) for raw in session.resources.values())
-    prior = sum(session.workspace_reserve.values())
-    retained = catalogue+prior+16*source_bytes
+    baseline = resident_overhead(session, 128*2**20)
+    retained = baseline['resident_overhead_bytes']+16*source_bytes
     result = conserved_sectors.combine_spectra(dimensions, charges, entries, qs=params['qs'],
-        memory_bytes=budget-retained, subspace_tolerance=params.get('subspace_tolerance', 1e-7),
+        memory_bytes=memory_hint, subspace_tolerance=params.get('subspace_tolerance', 1e-7),
         model=document, translation_axes=entries[0].get('translation_axes'), charge_label=params.get('charge_label'))
     estimate = result['resource_estimate']
-    estimate.update(resident_catalogue_bytes=catalogue, prior_solver_workspace_bytes=prior,
-                    parsed_source_upper_estimate_bytes=16*source_bytes)
+    estimate.update(**baseline, parsed_source_upper_estimate_bytes=16*source_bytes)
     estimate['estimated_peak_bytes'] += retained
     output = {'request': deepcopy(params), 'sources': sources, 'source_spectra': spectra, 'result': result,
               'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    calculation_estimate(session, estimate, params['plans'])
     ref = session.store('sector-analyses/s%04d.json' % (len(session.ledger.get('sector_analyses', []))+1), encoded(output))
     session.ledger.setdefault('sector_analyses', []).append(ref)
     return {**ref, 'status': result['status'], 'lowest_indices_checked': result['lowest_indices_checked'],
@@ -3443,7 +3418,7 @@ def main():
     for name in ("max-dimension", "max-cells", "max-runs"):
         parser.add_argument("--" + name, type=int, required=True)
     parser.add_argument("--quality-tolerance", type=float, required=True)
-    parser.add_argument("--memory-bytes", type=int, help="Optional research memory allocation, including dense preflight.")
+    parser.add_argument("--memory-bytes", type=int, help="Optional prior memory requirement estimate, including dense preflight; not a limit.")
     parser.add_argument("--low-energy-options", help="Default low-energy allocations; individual experiments may select their method and options.")
     parser.add_argument("--research", help="Explicit JSON question and typed text resources; hypotheses remain separate from the physical model.")
     args = parser.parse_args()

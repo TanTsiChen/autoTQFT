@@ -136,8 +136,8 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
     for name, value in (("max_sectors", max_sectors), ("requested_count", requested_count)):
         if type(value) is not int or value < 1:
             raise ValueError(name + " must be a positive integer.")
-    if type(memory_bytes) is not int or memory_bytes <= RUNTIME_ALLOWANCE_BYTES:
-        raise ValueError("Counting requires a positive workspace allocation above runtime overhead.")
+    if type(memory_bytes) is not int or memory_bytes < 1:
+        raise ValueError("A supplied memory estimate must be a positive integer.")
     if reference_coefficient_floor is not None and (
             type(reference_coefficient_floor) not in (int, Fraction) or reference_coefficient_floor < 0):
         raise ValueError("A reference coefficient floor must be a nonnegative exact rational.")
@@ -192,8 +192,6 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
         result.update(dimension=model.dimension, reference_rank=rank, total_sectors=sectors,
                       sector_multiplicity=multiplicity, estimated_workspace_bytes=estimate,
                       reference_terms=len(reference), perturbation_terms=len(remainder))
-        if estimate > memory_bytes:
-            raise ReferenceUnavailable("Complete commuting-reference histogram exceeds its workspace allocation.")
         denominator = math.lcm(*(c.denominator for _, c in characters))
         integer_characters = [(mask, int(c * denominator)) for mask, c in characters]
         histogram = Counter()

@@ -342,8 +342,11 @@ class PauliCountTest(unittest.TestCase):
             self.assertEqual(result["intervals"], [])
         result = count.interval_counts(physical("edge-qubits"), memory_bytes=count.RUNTIME_ALLOWANCE_BYTES+20000,
                                        max_sectors=256, requested_count=8)
-        self.assertEqual(result["status"], "unavailable")
-        self.assertEqual(result["counted_sectors"], 0)
+        reference = count.interval_counts(physical("edge-qubits"), memory_bytes=MEMORY,
+                                          max_sectors=256, requested_count=8)
+        self.assertEqual(result['counted_sectors'], reference['counted_sectors'])
+        self.assertGreater(result['counted_sectors'], 0)
+        self.assertEqual(result['intervals'], reference['intervals'])
         with self.assertRaises(ValueError):
             count.interval_counts(doc, memory_bytes=MEMORY, max_sectors=256, requested_count=model.dimension+1)
 

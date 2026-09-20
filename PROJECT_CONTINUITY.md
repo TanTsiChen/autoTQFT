@@ -358,8 +358,11 @@ anonymous background tasks merely because cores are idle.
 
 Use **memory estimate** for predicted numerical memory requirements. Its sole
 purpose, together with thread requirements, is to arrange concurrent tasks
-without resource contention. Include the main simultaneous allocations and
-reasonable spare capacity; do not knowingly underestimate. Exact peak prediction
+without resource contention. Cover the complete finite calculation, including
+selected postprocessing, using peak simultaneous residency across stages rather
+than adding sequential peaks. Lightweight correlation analysis runs directly;
+it needs no separate quota or admission step. Include reasonable spare capacity;
+do not knowingly underestimate. Exact peak prediction
 is useful but not necessary. Do not turn this estimate into a budget, a cost-
 saving objective, a scientific decision rule or a request/process termination
 threshold. Correct underestimated requirements and arrange the required work.

@@ -536,8 +536,10 @@ method attribution; fresh analysis records methods in `source_frames`.
 Reality checks scale first-moment roundoff linearly with each local operator
 norm and second-moment roundoff with the corresponding pair of norms. The
 Fourier allowance has quadratic units; it cannot qualify a first moment.
-Memory estimation counts decoded source records, requested momentum records,
-copied requests and JSON serialization as well as the moment matrices. Estimate
+This retained-data analysis is lightweight postprocessing within the complete
+finite calculation; run it directly without a separate quota or admission
+step. Its existing memory estimate counts decoded source records, requested
+momentum records, copied requests and JSON serialization as well as the moment matrices. Estimate
 source decoding from retained bytes before decoding the records. The estimate
 serves concurrent-execution planning; a caller's smaller prior estimate does
 not refuse the analysis or change its scientific request. `memory_bytes` is an
@@ -669,12 +671,16 @@ full spectra and selected larger controls to qualify implementations. Ordinary
 jobs still check returned pairs, state precision and the coverage evidence
 needed by their scientific analysis, and record actual resource use.
 
-The optional numerical-policy `memory_bytes` ceiling applies to the declared
-research task. A low-energy solver suballocation must fit within it.
-`numerical_jobs.preview` combines explicit caller ceilings with the local C
-pool's read-only numeric resource view and proposes a policy for a fresh task.
-It leaves the original task intact and reports the supplied-instance preflight. The preview
-is not a reservation; submission checks current resources again.
+Numerical-policy and solver `memory_bytes` values are prior requirement
+estimates. They neither nest as spending limits nor stop compilation, adaptive
+window growth, state loading or measurement. A measurement prior is optional.
+`numerical_jobs.preview` separately combines caller-selected execution capacity
+with the C pool's numeric resource view. It preserves the original task and
+reports the supplied-instance estimate without reserving resources. Submission
+checks current capacity again; temporary contention keeps the same job pending.
+An estimate above configured capacity calls for requirement review, not a
+terminal scientific or operational rejection. Before dispatch, a justified
+correction can resubmit the same request; source/model/settings remain frozen.
 
 C's view follows its existing conservative admission arithmetic: outstanding
 reservations remain charged in full, including unknown jobs. This can
@@ -685,14 +691,18 @@ host identity or target information enters the preview.
 Each explicit plan retains its requested shape, proposed method, planning
 estimate and refusal reason. A cell-budget refusal precedes expansion and has
 no computed Hilbert-space dimension or claim of validity on that shape. Dense preflight includes exact-column assembly,
-full eigenvectors and validation workspace. If an otherwise preferred dense
-pilot exceeds memory and a low-energy route was explicitly enabled, the plan
-can request that route instead, retaining the reason. Matrix-free preflight
+full eigenvectors and validation workspace. A dense estimate alone does not
+change the selected method. The numerical agent can select a low-energy route
+when justified by the scientific request and physical execution capacity. Matrix-free preflight
 charges the requested state block and the larger standard recovery workspace,
 and enforces the partial/full-spectrum boundary before compilation. Actual pilot summaries can
 subsequently increase the initial window; that request is preflighted again.
-Compiled local storage, later window growth and observable costs have their
-own runtime checks. Estimates are proxies, not proven memory bounds.
+Compiled local storage, later window growth and observable costs update the
+requirements without estimate-based refusal. Explicit representation/count
+limits and scientific validity checks remain. Estimates are proxies, not proven
+memory bounds. A later measurement/analysis reports `resource_estimate.calculation`
+as the maximum of its stage and known source-solve peaks. This does not sum
+sequential work or invent an estimate for unselected future measurements.
 
 Requested sizes are not replaced with smaller geometry. Unavailable and
 uncomputed plans remain eligible for explicit `compare_sizes` accounting.
@@ -1757,11 +1767,14 @@ must retain coverage and next-state/isolation checks independently of any
 supplied target q. A conditional q test still needs exterior levels and retains
 unfavorable or competing candidates.
 
-Memory estimates describe the resources required by the chosen scientific
-calculation so concurrent tasks do not contend for the same memory and CPU.
-Include assembly, iterative work, retained states, decoded records, observations
-and simultaneous copies, with reasonable spare capacity. Avoid underestimation;
-accurately matching peak RSS is useful but not required. Representative checks
+Memory estimates describe the complete chosen finite calculation, including
+selected measurements and postprocessing, so concurrent tasks do not contend
+for the same memory and CPU. Use the maximum simultaneously resident memory
+across assembly, solving, measurement and analysis, with reasonable spare
+capacity. Retained states and other live data count in the stages where they
+remain resident; released workspaces do not. Do not add sequential stage peaks.
+Avoid underestimation; accurately matching peak RSS is useful but not required.
+Representative checks
 find omitted allocations and need not precede every new size. These estimates
 are not budgets, cost-saving targets, scientific selection rules or execution
 limits. Actual physical capacity and explicit user restrictions remain separate.
@@ -1781,11 +1794,11 @@ owns host observations, user allocations, concurrent work and measured-cost
 adaptation. Those are numerical/runtime responsibilities; the formulas below
 describe ED costs within that policy.
 
-A roughly 32 GB allocation is a reasonable starting budget for a numerical
-study, not a universal dimension or production limit. Record the budget in
-bytes, distinguish it from the host's total RAM, and include simultaneous
-workers and runtime headroom. The following is a planning calculation; the
-current reference driver does not implement this resource planner.
+The roughly 32 GB development scenario below illustrates resource estimation;
+it is not a default requirement or a production limit. Record actual execution
+capacity in bytes, distinguish it from total host RAM, and account for
+simultaneous workers and runtime headroom. These formulas inform numerical
+estimates, not a separate resource planner.
 
 The numerical estimator's goal is an explainable, reasonably conservative
 estimate for concurrent execution, not a tight or certified bound. Count the main allocations that

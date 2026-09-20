@@ -236,9 +236,9 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(len(result["attempts"]), 1)
         self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
         self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
-        with self.assertRaisesRegex(ValueError, "exceeds the granted"):
-            jobs.prepare(planned, self.pool.root, self.root / "too-small.json", threads=1,
-                         memory_bytes=128 * MIB, wall_seconds=20)
+        revised = self.root / 'different-capacity.json'
+        jobs.prepare(planned, self.pool.root, revised, threads=1, memory_bytes=128*MIB, wall_seconds=20)
+        self.assertEqual(json.loads(revised.read_bytes())['allocation']['memory_bytes'], 128*MIB)
 
     def test_full_host_memory_preserves_planning_but_does_not_admit(self):
         task = self.root / "requested-task"
@@ -415,7 +415,7 @@ class JobsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.worker("wrong-stage", task, receipt)
 
-    def test_connected_dense_plan_uses_job_memory_and_refuses_an_undersized_grant(self):
+    def test_connected_dense_plan_reserves_the_complete_calculation_estimate(self):
         task = self.root / "budget-task"
         numerical.prepare_task(self.source, task, POLICY)
         receipt = self.root / "budget-connection.json"
@@ -427,14 +427,12 @@ class JobsTest(unittest.TestCase):
         self.assertGreater(estimate, 1)
         self.assertGreater(whole, estimate)
         self.assertLess(whole, 256*MIB)
-        with self.assertRaises(WorkerRefused):
-            worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": estimate})
-        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
-        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"], "memory_bytes": whole})
+        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"]})
+        self.assertEqual(launched['allocation']['memory_bytes'], whole)
         self.job_ids.append(launched["job"])
         self.done(launched["job"])
         observed = worker.dispatch("numerical-study.inspect", {"plan": plan["plan"]})
-        self.assertFalse(observed["last_observation"]["budget_exceeded"]["memory_bytes"])
+        self.assertFalse(observed["last_observation"]["estimate_exceeded"]["memory_bytes"])
         worker.dispatch("numerical-study.collect", {"plan": plan["plan"]})
         self.assertEqual(self.finish(worker)["attempts"], [{"plan": plan["plan"], "status": "computed"}])
 
@@ -463,8 +461,8 @@ class JobsTest(unittest.TestCase):
         numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
         worker = self.worker('refused-run', task, receipt)
-        p = worker.dispatch('numerical-study.plan', {'memory_bytes': 1, 'reason': 'Retain a preflight allocation refusal.'})
-        self.assertEqual(p['availability'], 'dense_memory_estimate_exceeds_allocation')
+        p = worker.dispatch('numerical-study.plan', {'shape': [100, 100], 'reason': 'Retain an out-of-scope geometry without expansion.'})
+        self.assertEqual(p['availability'], 'cell_budget_exceeded_before_expansion')
         submitted = worker.dispatch('numerical-study.submit', {'plan': p['plan']})
         self.job_ids.append(submitted['job'])
         self.done(submitted['job'])
@@ -676,8 +674,7 @@ class DirectJobsTest(unittest.TestCase):
         sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*2}], 'label': [1]}
         original = self.call('plan', method='dense', sector=sector)
         self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
-        with self.assertRaisesRegex(WorkerRefused, 'research memory'):
-            self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)
+        self.assertEqual(self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)['availability'], 'ready')
         selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
         self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
         self.assertEqual(selected['solver_options']['tolerance'], 1e-10)

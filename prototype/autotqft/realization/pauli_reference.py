@@ -344,8 +344,6 @@ class ReferenceInverse(LinearOperator):
         sectors, size = plan['sectors'], plan['block_dimension']
         estimate = storage_estimate(plan)
         self.storage_bytes = estimate['storage_bytes']
-        if estimate['estimated_peak_bytes'] > memory_bytes:
-            raise ReferenceUnavailable("Complete reference eigenbases exceed their workspace allocation.")
         started = time.monotonic()
         self.clifford = CliffordTransform(self.n, plan['circuit'])
         self.vectors = np.empty((sectors, size, size), dtype=np.complex128)

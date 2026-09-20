@@ -454,10 +454,12 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(result['status'], 'computed')
         self.assertEqual(len(loaded), 12)
         self.assertEqual(result['resource_estimate']['loaded_frame_bytes'], numerical._retained_frame_bytes(session, p))
-        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Preflight before allocation')):
-            denied = self.call('measure', **{**default, 'memory_bytes': 1024})
-        self.assertEqual(denied['status'], 'unavailable')
-        self.assertEqual(len(json.loads(session.resources[denied['resource']])['source_path']), 12)
+        with patch.object(numerical, 'retained_frame', side_effect=load):
+            small = self.call('measure', **{**default, 'memory_bytes': 1})
+        self.assertEqual(small['status'], 'computed')
+        self.assertEqual(len(loaded), 24)
+        self.assertEqual(json.loads(session.resources[small['resource']])['result'],
+                         json.loads(session.resources[result['resource']])['result'])
 
     def test_read_selects_bound_scientific_fields_without_scanning_native_history(self):
         planned = self.call('plan', shape=[1, 1], reason='Read complete selected result fields.')
@@ -689,6 +691,41 @@ class NumericalProgramTest(unittest.TestCase):
 
     def call(self, verb, **params):
         return self.worker.dispatch("numerical-study." + verb, params)
+
+    def test_estimates_do_not_refuse_dense_states_or_lightweight_measurements(self):
+        session = self.worker.numerical_session
+        values = []
+        for hint in (1, 2**30):
+            plan = self.call('plan', memory_bytes=hint, reason='The same finite scientific request.')
+            self.assertEqual(plan['availability'], 'ready')
+            self.assertEqual(plan['method'], 'complete_dense_reference')
+            result = self.call('run', plan=plan['plan'])
+            self.assertEqual(result['status'], 'computed')
+            values.append(json.loads(session.resources[session.runs[plan['plan']]['summary']['resource']])['energies'])
+        np.testing.assert_array_equal(*values)
+        retained = session.root/session.runs[plan['plan']]['arrays']['resource']
+        original = retained.read_bytes()
+        model = numerical.interpret(session.document)
+        space = model.spaces[model.assignment[0]]
+        number = next(k for k in space.definitions if np.array_equal(np.asarray(space.matrix(k), np.complex128), np.diag([0., 1.])))
+        channels = [{'factor_index': i, 'operator': number} for i in (0, 1)]
+        outputs = []
+        with patch.object(dense, 'solve', side_effect=AssertionError('Reuse original states')):
+            for supplied in ({}, {'memory_bytes': 1}):
+                measured = self.call('measure', plan=plan['plan'], kind='products', qs=[1],
+                    correlation_operators=channels, reason='Measure a selected finite state.', **supplied)
+                self.assertEqual(measured['status'], 'computed')
+                report = self.call('analyze_correlations', measurement=measured['resource'],
+                    operators=channels, state={'state_index': 1}, momenta=[[0, 0], [0.5, 0]],
+                    reason='Use retained moments directly.', **supplied)
+                outputs.append(json.loads(session.resources[report['resource']])['result'])
+                estimate = measured['resource_estimate']
+                combined = estimate['calculation']
+                self.assertEqual(combined['estimated_peak_bytes'], max(estimate['estimated_peak_bytes'],
+                    plan['resource_estimate']['estimated_peak_bytes']))
+                self.assertTrue(combined['source_estimates_complete'])
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(retained.read_bytes(), original)
 
     def test_retained_correlations_keep_selection_geometry_and_text_history(self):
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
@@ -988,8 +1025,10 @@ class NumericalProgramTest(unittest.TestCase):
         plan = self.call('plan', shape=[2, 1], reason='Small complete reference for retained entropy analysis.')['plan']
         self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
         refs = [self.call('measure', plan=plan, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
-                         memory_bytes=budget, reason='Retain an available and a refused entropy request.')
-                for budget in (2**28, 1)]
+                         reason='Retain an available entropy request.')]
+        with patch.object(numerical, '_measure_frame', side_effect=dense.ReferenceUnavailable('Unsupported contraction')):
+            refs.append(self.call('measure', plan=plan, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
+                                  reason='Retain a method limitation without fabricating an entropy.'))
         samples = [{'measurement': refs[0]['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)]
         options = dict(quantity='entropy_nats', correspondence='Same saved pure column; explicitly different regions.',
                        tolerance=1e-8, reason='Finite region dependence, without a scaling fit.')
@@ -1329,10 +1368,11 @@ class NumericalProgramTest(unittest.TestCase):
             state_coefficients={'real': [[1/np.sqrt(2)], [0]], 'imaginary': [[0], [sign/np.sqrt(2)]]},
             memory_bytes=2**28, reason='Different relative phases define different physical states.')
             for sign in (1, -1)]
-        refused = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
-            state_coefficients={'real': matrix, 'imaginary': [[0], [0]]}, memory_bytes=1,
-            reason='A refused contraction still retains the intended physical state.')
-            for matrix in ([[1], [0]], [[0], [1]])]
+        with patch.object(numerical, '_measure_frame', side_effect=dense.ReferenceUnavailable('Unsupported contraction')):
+            refused = [self.call('measure', plan=plans[0], kind='entanglement', qs=[2], regions=[[0]],
+                state_coefficients={'real': matrix, 'imaginary': [[0], [0]]}, memory_bytes=1,
+                reason='A refused contraction still retains the intended physical state.')
+                for matrix in ([[1], [0]], [[0], [1]])]
         self.assertTrue(all(m['status'] == 'computed' for m in measured+complex_states))
         self.assertTrue(all(m['status'] == 'unavailable' for m in refused))
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')):
@@ -1546,9 +1586,10 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(measured["status"], "computed")
         estimate = measured["resource_estimate"]
         self.assertEqual(estimate["loaded_frame_bytes"], frame_bytes)
-        incremental = estimate["estimated_peak_bytes"] - estimate["prior_solver_workspace_bytes"] - estimate["resident_catalogue_bytes"]
+        incremental = estimate['estimated_peak_bytes'] - estimate['resident_overhead_bytes']
         self.assertLess(incremental, old_estimate)
-        self.assertGreater(estimate["prior_solver_workspace_bytes"], 0)
+        self.assertNotIn('prior_solver_workspace_bytes', estimate)
+        self.assertGreaterEqual(estimate['calculation']['estimated_peak_bytes'], estimate['estimated_peak_bytes'])
 
     def test_snapshot_and_pagination_preserve_complete_input(self):
         session = self.worker.numerical_session
@@ -1579,7 +1620,7 @@ class NumericalProgramTest(unittest.TestCase):
             session = self.worker.numerical_session
             self.assertEqual(session.ledger, original.numerical_session.ledger)
             self.assertEqual(session.plans, original.numerical_session.plans)
-            self.assertFalse(session.workspace_reserve)
+            self.assertFalse(hasattr(session, 'workspace_reserve'))
             self.assertFalse(any(k.endswith(".npz") for k in session.resources))
             observed = self.call("measure", plan=done["plan"], kind="entanglement", qs=[1], regions=[[0]],
                                  memory_bytes=2**29, reason="A new observation of the original frame.")
@@ -1668,18 +1709,16 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertIsNone(second["next_offset"])
         self.assertEqual(first["text"] + second["text"], content)
 
-    def test_preflight_overestimates_do_not_spend_solve_slots_after_reconnection(self):
+    def test_out_of_scope_preflight_does_not_spend_solve_slots_after_reconnection(self):
         from autotqft.realization.study_handoff import reopen_numerical
         memory = 256 * 2**20
         task = self.root / 'one-solve-task'
         numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1, 'memory_bytes': memory})
         self.worker = Worker(self.root / 'preflight-run', 'numerical-study', numerical_task=task)
-        estimate = dense.storage_estimate
-        with patch.object(dense, 'storage_estimate', side_effect=lambda model: {
-                **estimate(model), 'estimated_peak_bytes': 2 * memory}), patch.object(dense, 'solve') as solve:
+        with patch.object(dense, 'solve') as solve:
             for _ in range(3):
-                p = self.call('plan', reason='Injected cost overestimate; no conclusion about the model.')
-                self.assertEqual(p['availability'], 'dense_memory_estimate_exceeds_allocation')
+                p = self.call('plan', shape=[100, 100], reason='Outside the explicitly selected geometry scope.')
+                self.assertEqual(p['availability'], 'cell_budget_exceeded_before_expansion')
                 self.assertEqual(self.call('run', plan=p['plan'])['status'], 'unavailable')
             solve.assert_not_called()
         budget = self.call('describe')['experiment_budget']
@@ -1695,7 +1734,7 @@ class NumericalProgramTest(unittest.TestCase):
         budget = self.call('describe')['experiment_budget']
         self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
         p = self.call('plan', reason='A second actual solve still needs a new allocation.')
-        with self.assertRaisesRegex(WorkerRefused, 'budget'):
+        with self.assertRaisesRegex(WorkerRefused, 'count'):
             self.call('run', plan=p['plan'])
         # Exhausting solves does not prevent retention of a further preflight nonresult.
         p = self.call('plan', shape=[100, 100], reason='Retain an unavailable geometry without solving.')
@@ -1710,12 +1749,12 @@ class NumericalProgramTest(unittest.TestCase):
         task = self.root / 'no-solve-task'
         numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 0})
         self.worker = Worker(self.root / 'no-solve-run', 'numerical-study', numerical_task=task)
-        p = self.call('plan', memory_bytes=1, reason='Record an insufficient allocation without running.')
+        p = self.call('plan', shape=[100, 100], reason='Record an out-of-scope geometry without running.')
         with patch.object(dense, 'solve') as solve:
             self.assertEqual(self.call('run', plan=p['plan'])['status'], 'unavailable')
             solve.assert_not_called()
         p = self.call('plan', reason='A ready plan is not permission to compute with zero solve slots.')
-        with self.assertRaisesRegex(WorkerRefused, 'budget'):
+        with self.assertRaisesRegex(WorkerRefused, 'count'):
             self.call('run', plan=p['plan'])
 
     def test_inapplicable_budget_and_admitted_failures_remain_distinct(self):
@@ -1730,7 +1769,7 @@ class NumericalProgramTest(unittest.TestCase):
                 result = self.call("run", plan=plan["plan"])
             self.assertEqual(result["status"], status)
         plan = self.call("plan", reason="Over session budget.")
-        with self.assertRaisesRegex(WorkerRefused, "budget"):
+        with self.assertRaisesRegex(WorkerRefused, "count"):
             self.call("run", plan=plan["plan"])
         self.call("analyze", observations="All three attempts failed for separate reasons.",
                   limitations="No computed spectrum.", next_questions="Resolve the respective consumer failures.")
@@ -2826,7 +2865,7 @@ class HistoricalFrameTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call(next_worker, 'run', plan='history/s0001/p0001')
             new = self.call(next_worker, 'plan', reason='Zero computation allocation must also refuse a new solve.')
-            with self.assertRaisesRegex(WorkerRefused, 'budget is exhausted'):
+            with self.assertRaisesRegex(WorkerRefused, 'count is exhausted'):
                 self.call(next_worker, 'run', plan=new['plan'])
             self.call(next_worker, 'compare_sizes', plans=['history/s0001/p0001', 'history/s0001/p0002'],
                       qs=[1], reason='Reinspect supplied spectra without state arrays.')

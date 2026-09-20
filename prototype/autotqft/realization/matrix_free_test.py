@@ -106,8 +106,8 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(normalizer(matrix), expected)
         self.assertEqual(reserve(budget-1), 0)
         self.assertEqual(normalizer(matrix), expected)
-        with self.assertRaises(dense.ReferenceUnavailable):
-            mf.compile_hamiltonian(document, memory_bytes=mf.RUNTIME_ALLOWANCE_BYTES)
+        underestimated = mf.compile_hamiltonian(document, memory_bytes=1)
+        np.testing.assert_allclose(underestimated @ np.eye(underestimated.shape[0]), reference.matrix, atol=1e-13)
 
     def test_real_sum_of_complex_off_diagonal_terms_matches_full_diagonalization(self):
         rng = np.random.default_rng(1294)
@@ -369,9 +369,8 @@ class MatrixFreeTest(unittest.TestCase):
         smaller = low.representation_plan(operator, memory_bytes=budget, **options)
         self.assertEqual(smaller['selected'], 'matrix_free')
         self.assertFalse(hasattr(operator, '_sparse_matrix'))
-        with patch.object(np, 'arange', side_effect=AssertionError('No physical indices before preflight')):
-            with self.assertRaises(dense.ReferenceUnavailable):
-                operator.sparse_matrix(memory_bytes=budget)
+        matrix, _ = operator.sparse_matrix(memory_bytes=1)
+        np.testing.assert_allclose(matrix.toarray(), operator @ np.eye(operator.shape[0]), atol=1e-13)
 
     def test_conjugate_rational_phase_collisions_are_exactly_real_hermitian(self):
         from autotqft.lattice.operators import standard_local_space
@@ -643,7 +642,7 @@ class MatrixFreeTest(unittest.TestCase):
 
     def test_incremental_compiler_storage_matches_full_counts_through_cancellation(self):
         from dataclasses import replace
-        original = mf._compile_budget
+        original = mf._compile_estimate
         counts = []
         def checked(terms, working, memory_bytes, memory_peak=None, *, elements=None, cache_reserve=None):
             reference = sum(m.rows*m.cols for key in terms for _, m in key)
@@ -654,7 +653,7 @@ class MatrixFreeTest(unittest.TestCase):
             model = interpret(physical(name))
             model = replace(model, terms=model.terms+tuple(
                 replace(term, coefficient=-term.coefficient) for term in model.terms))
-            with patch.object(mf, '_compile_budget', checked):
+            with patch.object(mf, '_compile_estimate', checked):
                 self.assertEqual(mf._compile(model, MEMORY, None), {})
             self.assertEqual(counts[-1], 0)
         self.assertGreater(max(counts), 0)
@@ -846,9 +845,8 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(result.states.shape, (256, 0))
         self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
         self.assertEqual(result.window["reason"], "native_requested_count_incomplete")
-        self.assertEqual(result.attempts[-1]["status"], "resource_refused")
-        self.assertEqual([row["status"] for row in result.attempts],
-                         ["failed_returned_pair_checks", "failed_returned_pair_checks", "resource_refused"])
+        self.assertTrue(all(row["status"] == "failed_returned_pair_checks" for row in result.attempts))
+        self.assertGreater(result.attempts[-1]["requested_count"], 2)
         json.dumps(result.summary(), allow_nan=False)
 
     def test_requested_minimum_window_exposes_competing_perturbed_manifold(self):
@@ -880,28 +878,29 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(result.attempts[0]["returned_energy_diagnostic"]["real"], [None, None])
         json.dumps(result.summary(), allow_nan=False)
 
-    def test_growth_resource_failure_preserves_previous_states(self):
+    def test_growth_estimate_changes_preserve_requested_native_states(self):
+        reference = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         original = low.iterative_storage_estimate
-        def limited(model, count, **kwargs):
+        def revised(model, count, **kwargs):
             estimate = original(model, count, **kwargs)
             if count > 2:
                 estimate["estimated_peak_bytes"] = MEMORY + 1
             return estimate
-        with patch.object(low, "iterative_storage_estimate", side_effect=limited):
+        with patch.object(low, "iterative_storage_estimate", side_effect=revised):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
-        self.assertEqual(result.states.shape, (256, 2))
-        self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
-        self.assertEqual(result.attempts[-1]["requested_count"], 4)
+        np.testing.assert_allclose(result.energies, reference.energies, atol=1e-10)
+        self.assertEqual(result.states.shape, reference.states.shape)
+        self.assertEqual(result.window, reference.window)
+        self.assertTrue(all(a['status'] != 'resource_refused' for a in result.attempts))
 
     def test_window_limit_single_block_and_preallocation_refusals(self):
+        self.assertGreater(len(low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1}).energies), 0)
         result = low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "max_count": 4})
         self.assertEqual(result.window["status"], "unresolved")
         result = solve_isolated(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
         self.assertEqual(result.window["status"], "unresolved")
         with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must refuse before native allocation")):
-            with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(physical("ordinary-boson"), **OPTIONS)
             with self.assertRaises(dense.ReferenceUnavailable):
@@ -985,10 +984,13 @@ class MatrixFreeTest(unittest.TestCase):
         operator = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
         estimate = low.iterative_storage_estimate(operator.model, 4, working_count=4,
             max_iterations=800, dtype=operator.dtype, local_matrix_bytes=operator.local_matrix_bytes)
-        with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("No unallocated solve")):
-            with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4,
-                    "memory_bytes": estimate["estimated_peak_bytes"]-1})
+        result = low.solve_iterative(doc, **{**OPTIONS, 'initial_count': 4, 'max_count': 4,
+                                            'memory_bytes': 1})
+        reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        self.assertEqual(len(result.energies), 4)
+        np.testing.assert_allclose(result.energies, reference.energies[:4], atol=1e-8)
+        self.assertGreater(estimate['estimated_peak_bytes'], 1)
+        with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('No solve for invalid options')):
             for padding in (0, 8, True, -1, 1.5):
                 with self.assertRaises(TypeError):
                     low.solve_iterative(doc, **OPTIONS, block_padding=padding)

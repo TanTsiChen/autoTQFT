@@ -201,8 +201,8 @@ class ReferenceTest(unittest.TestCase):
         a = ref.ReferenceInverse(plan, dtype=np.complex128, memory_bytes=2**29)
         b = ref.ReferenceInverse(plan, dtype=np.complex128, memory_bytes=2**29, observer=broken)
         np.testing.assert_array_equal(a @ np.eye(4), b @ np.eye(4))
-        with self.assertRaises(ReferenceUnavailable):
-            ref.ReferenceInverse(plan, dtype=np.complex128, memory_bytes=1)
+        c = ref.ReferenceInverse(plan, dtype=np.complex128, memory_bytes=1)
+        np.testing.assert_array_equal(a @ np.eye(4), c @ np.eye(4))
 
     def test_cached_permutations_are_in_the_reference_allocation(self):
         terms = {(0, 3):Fraction(1), (4, 0):Fraction(1, 3), (0, 4):Fraction(1, 2)}
@@ -211,11 +211,9 @@ class ReferenceTest(unittest.TestCase):
         self.assertGreater(inverse.clifford.storage_bytes, 0)
         self.assertEqual(inverse.storage_bytes, inverse.vectors.nbytes+inverse.weights.nbytes
                          +inverse.clifford.storage_bytes)
-        budget = inverse.storage_bytes+ref.RUNTIME_ALLOWANCE_BYTES
-        with patch.object(ref, 'CliffordTransform', side_effect=AssertionError('Refusal must precede allocation')) as constructor:
-            constructor.storage_estimate.return_value = inverse.clifford.storage_bytes
-            with self.assertRaises(ReferenceUnavailable):
-                ref.ReferenceInverse(plan, dtype=np.float64, memory_bytes=budget)
+        underestimated = ref.ReferenceInverse(plan, dtype=np.float64, memory_bytes=1)
+        np.testing.assert_allclose(inverse @ np.eye(8), underestimated @ np.eye(8), atol=1e-12)
+        self.assertEqual(underestimated.storage_bytes, inverse.storage_bytes)
 
 
 if __name__ == '__main__':

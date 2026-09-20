@@ -71,8 +71,7 @@ class SectorSpectrumUnionTest(unittest.TestCase):
             wrong = deepcopy(good); wrong[0]['summary']['basis']['sector'][field] = value
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'dimension accounting'):
                 self.combined(wrong)
-        with self.assertRaises(ReferenceUnavailable):
-            self.combined(good, memory_bytes=2**20)
+        self.assertEqual(self.combined(good, memory_bytes=1)['prefixes'], self.combined(good)['prefixes'])
 
     def test_full_partition_count_does_not_resolve_directions_below_state_precision(self):
         entries = [self.entry(0, [5.]), self.entry(1, [-3., 2.]), self.entry(2, [-3.+1e-10])]
@@ -468,8 +467,10 @@ class ConservedSectorsTest(unittest.TestCase):
         self.assertEqual(len(partitioned['sectors'][(1, 2)]), 9)
         chosen = sectors.select(operator, charges, [1, 2], memory_bytes=2**30)
         np.testing.assert_array_equal(chosen['sectors'][(1, 2)], partitioned['sectors'][(1, 2)])
-        with self.assertRaisesRegex(ReferenceUnavailable, 'memory'):
-            sectors.partition(operator, charges, memory_bytes=128*2**20)
+        small = sectors.partition(operator, charges, memory_bytes=1)
+        self.assertEqual(small['accounted_dimension'], 64)
+        for label, indices in partitioned['sectors'].items():
+            np.testing.assert_array_equal(small['sectors'][label], indices)
 
     def test_direct_sector_generation_does_not_allocate_the_unreduced_space(self):
         import math

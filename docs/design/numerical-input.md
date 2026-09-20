@@ -90,15 +90,31 @@ Real symmetric Hamiltonians use real double eigensolves; complex Hermitian
 Hamiltonians use complex double eigensolves. Numerical precision is a numerical
 method invariant, not an optional field in the physical lattice contract.
 
-Resource requirements are estimates for arranging concurrent work on a host.
-Their sole purpose is to anticipate memory use and CPU occupancy so independent
-tasks do not contend for the same resources. Call them **memory estimates** and
-**thread requirements**, not budgets, spending limits or a management policy.
-Scientific requirements determine the calculation. Its memory estimate must
-include the major simultaneous allocations and reasonable spare capacity;
-underestimation defeats this purpose. A close prediction of peak RSS is useful
-but is not required. Do not require a same-size calibration or an exact bound
-before carrying out a scientific calculation.
+Estimate **resource requirements** for a complete finite calculation: its
+Hamiltonian, lattice geometry and size, ED/DMRG method and settings, and selected
+measurements and postprocessing. Scientific requirements determine that work.
+The estimates help arrange concurrent tasks without memory or CPU contention.
+Call the components **memory estimates** and **thread requirements**, not
+budgets, spending limits or a management policy.
+
+The memory estimate is `max(stage_live_bytes) + headroom`. Each stage counts
+the data and workspaces actually resident together, including retained states,
+Hamiltonians, process overhead, decoded inputs and output construction where
+they coexist. Assembly, solving, measurement and postprocessing usually run
+in sequence: their separate peaks must not be added. Released solver workspace
+does not coexist with later correlation analysis, but data or workspaces still
+held by a live process do. Count genuinely overlapping workers together.
+Estimate elapsed time separately; sequential durations can add even when their
+memory peaks do not. Reasonable spare capacity covers uncertainty. A close
+prediction of peak RSS is useful, not required; neither exact bounds nor
+same-size calibration are prerequisites for computation.
+
+Heavy work such as ED/DMRG uses this complete-task estimate at the existing
+execution boundary. Ordinary correlation and structure-factor postprocessing
+is lightweight work within the calculation: execute it directly without a
+separate resource quota, submission or admission decision. Its costs belong
+in the overall estimate and observed usage. This does not require a stage
+scheduler, per-tool limits or a remaining-resource balance.
 
 An estimate is neither permission to use memory nor an execution limit. An
 estimate being exceeded does not justify refusing or terminating a calculation,
@@ -152,8 +168,9 @@ The intended control loop is:
    ED estimates cover the complete configured adaptive window for CSR, matrix-free
    and selected-sector actions, including standard recovery, retained native
    widths and auxiliary checks. Estimating only the initial block omits the
-   larger request's requirements. Include subsequent measurement requirements
-   when those calculations are selected.
+   larger request's requirements. Include selected subsequent measurements and
+   postprocessing using the same stage-lifetime rule, and revise the estimate
+   when the scientific task changes.
 4. **Select and update numerical work.** The numerical policy chooses useful
    shapes and solver settings from the scientific question and actual physical
    capacity. Scientific effort and elapsed time may inform whether another
@@ -163,8 +180,9 @@ The intended control loop is:
    A temporary admission wait alone does not select DMRG. Refresh observations
    before expensive growth;
    coordinate simultaneous jobs so they cannot all claim the same headroom.
-   At supported iteration/sweep checkpoints, record pressure and yield, defer
-   growth or resume later as appropriate. Preserve completed work and original
+   Record observed pressure at supported iteration/sweep checkpoints without
+   treating an estimate overrun as a stop instruction. Explicit intervention
+   uses the existing job-control boundary. Preserve completed work and original
    requests; a smaller run does not fulfill an unavailable larger one.
 5. **Assess achieved quality separately.** Resource feasibility is not numerical
    convergence, spectral completeness or scientific adequacy. Retain actual
@@ -179,8 +197,24 @@ owns the explicit-H and low-energy-window requirements.
 Connected plans distinguish the method's `resource_estimate` from the
 `execution_resource_estimate` for one complete C job. The latter includes the
 separate driver and supplied text-context allowance, and is the estimate to
-compare with C's process-group peak and grant. Native binary state inputs stay
+compare with C's process-group observations and configured capacity. Native binary state inputs stay
 within method accounting. The separate research agent is outside that job.
+Each selected subsequent measurement or analysis reports
+`resource_estimate.calculation`, taking the maximum of its live stage and the
+known original source-solve peaks. It includes simultaneously loaded sources;
+unknown historical estimates remain unknown. No cost is inferred for unselected
+future observations. The current process baseline can use observed RSS, with a
+catalogue/runtime fallback; it does not accumulate past theoretical solver
+workspaces. Optional `memory_bytes` hints in these tools are not quotas.
+
+C retains the scientific request while an estimate above its configured study
+capacity is reviewed (`PREPARED`, `memory_requirements_need_review`). Before
+dispatch, `submit(plan, memory_bytes=...)` can correct that estimate using the
+same job; revisions are recorded separately from the original request bytes.
+After dispatch its reservation stays fixed. Temporary contention leaves the
+same request pending and the existing harness retries it. These are reservation
+and concurrency controls, not OS-enforced RSS limits or a new scheduler.
+
 These explicit planning margins do not create runtime termination thresholds;
 historical plans keep their original cost scope. The
 [native/job cost qualification](../reports/numerical-native-job-cost-2026-09-17.md)
@@ -207,7 +241,14 @@ preserve. Audit those call sites against actual capacity and their callers;
 do not rename an estimate as a physical limit or add estimator-refusal tests.
 The retained-correlation consumer computes its own source/output estimate and
 does not refuse an analysis because a supplied prior estimate was smaller.
-Its optional `memory_bytes` argument records that prior estimate only.
+Its optional `memory_bytes` argument records that prior estimate only; omitting
+it is valid. This lightweight path needs no new capacity-admission check.
+The connected `execution_resource_estimate` currently covers the submitted
+solver job and its driver/context, not a composed estimate of all later
+interactive measurements. Numerical methods owns that remaining estimate
+composition and the legacy refusal cleanup; full-chain owns its agent consumers.
+Keep the existing job interface and correct its accounting rather than adding
+a resource manager for each measurement or analysis.
 
 At the 2026-09-08 source review, these mechanisms are available in separate
 places, but the adaptive loop above is not connected to the current worker:
@@ -220,9 +261,9 @@ places, but the adaptive loop above is not connected to the current worker:
   and [feasibility estimator](https://github.com/liangdonghu/autoTQFT/blob/24acc8ccd0fd9921d3e36d7e6fe5e3f1fb6f513d/lattice_numerics/harness/src/campaign/Feasibility.jl#L347).
   The probe's capacity hints use `Sys.total_memory()` and `Sys.CPU_THREADS`,
   alongside software checks; they do not measure current available RAM/load.
-  The estimator accepts an available-memory budget and supports vector/state
+  The estimator accepts an available-memory input and supports vector/state
   storage floors, explicit estimates, safety factors and measured calibration.
-  Connecting these requires a truthful available-budget input, not relabelling
+  Connecting these requires truthful available-capacity input, not relabelling
   total memory as currently available memory.
 - Xiao's `xiao_update` branch at `956ebb0e8d8de92c768cc77672266b8925722469` accepts an explicit
   [Dmax and builds a ramp](https://github.com/TanTsiChen/autoTQFT/blob/956ebb0e8d8de92c768cc77672266b8925722469/lattice_numerics/dmrg/DMRG_toric_code/dmrg_toric_code.jl#L32).
@@ -256,7 +297,8 @@ does not grant either target-aware session authority to perform a candidate's
 blind planning or initial analysis with its development context.
 
 The numerical agent plans and revises scientific work from physical inputs,
-explicit hypotheses and original numerical evidence. C is a small job tool: it records a concrete request and budget,
+explicit hypotheses and original numerical evidence. C is a small job tool:
+it records a concrete request, estimated requirements and execution resources,
 admits and launches that job, exposes execution/logs and collects its outputs.
 An ordinary numerical driver owns the job's declared scientific dependencies;
 an existing batch backend can own dependencies between separate jobs. C does
@@ -322,7 +364,7 @@ Numerical execution must expose progress inspection and supported job controls
 to the numerical agent. It can assess running work and request an
 intervention. Supervision is optional for continued execution, not an omitted
 capability. With no connection or response, the accepted plan continues
-under its existing budget and stopping rules; it never waits for the agent
+under its existing authorization and stopping rules; it never waits for the agent
 to renew permission. Receiving a valid intervention changes the plan explicitly.
 
 Expose bounded logs and consistent progress/diagnostic snapshots with the job,

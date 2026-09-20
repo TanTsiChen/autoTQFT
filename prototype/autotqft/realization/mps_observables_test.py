@@ -331,9 +331,9 @@ class MPSObservableControls(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 mps.operator_matrix(results, word, memory_bytes=MEMORY, observer=events.append)
         self.assertEqual([e['phase'] for e in events], ['mps_operator_start', 'mps_operator_failure'])
-        with patch.object(MPSEnvironment, '__init__', side_effect=AssertionError('Plan before contraction')):
-            with self.assertRaises(ReferenceUnavailable):
-                mps.operator_matrix(results, word, memory_bytes=1000)
+        tiny, _ = mps.operator_matrix(results, word, memory_bytes=1)
+        ordinary, _ = mps.operator_matrix(results, word, memory_bytes=MEMORY)
+        np.testing.assert_allclose(tiny, ordinary, atol=1e-13)
         native = MPS.get_theta
         def bounded(state, i, n=2, **kwargs):
             if n > 2:
@@ -475,9 +475,9 @@ class MPSObservableControls(unittest.TestCase):
         doc = document('spin_half')
         columns = np.eye(16, dtype=np.float64)[:, :2]
         results = from_columns(doc, columns)
-        with patch('tenpy.networks.mps.MPS.copy', side_effect=AssertionError('No copy before planning')):
-            with self.assertRaises(ReferenceUnavailable):
-                measured.entanglement(results[0], regions=[[0, 2]], memory_bytes=1000)
+        tiny = measured.entanglement(results[0], regions=[[0, 2]], memory_bytes=1)
+        ordinary = measured.entanglement(results[0], regions=[[0, 2]], memory_bytes=MEMORY)
+        self.assertEqual(tiny['regions'], ordinary['regions'])
         with self.assertRaises(ReferenceUnavailable):
             measured.PurityFunctional([results[0], results[0]], [0, 1], memory_bytes=MEMORY)
         with self.assertRaises(ValueError):

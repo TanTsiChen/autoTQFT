@@ -78,6 +78,25 @@ class ExecutionTest(unittest.TestCase):
     def work(self, job):
         return self.pool._job(job) / "work"
 
+    def test_revised_requirements_reuse_the_frozen_waiting_request(self):
+        job = self.prepare(memory=2*1024*MIB)
+        original = (self.pool._job(job)/'request.json').read_bytes()
+        view = self.pool.submit(job)
+        self.assertEqual(view['last_observation']['state'], 'PREPARED')
+        self.assertEqual(view['last_observation']['reason'], 'memory_requirements_need_review')
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        self.pool.submit(job, memory_bytes=256*MIB)
+        terminal = self.done(job)
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(terminal['allocation']['memory_bytes'], 256*MIB)
+        self.assertEqual(terminal['initial_memory_estimate_bytes'], 2*1024*MIB)
+        self.assertEqual((self.pool._job(job)/'request.json').read_bytes(), original)
+        self.assertEqual(self.work(job).joinpath('answer').read_text(), 'ok')
+        dispatch = execution._read(self.pool._job(job)/'dispatch.json')
+        self.assertEqual(len(dispatch['memory_estimate_revisions']), 1)
+        with self.assertRaisesRegex(ValueError, 'before dispatch'):
+            self.pool.submit(job, memory_bytes=512*MIB)
+
     def intervene(self, job, action, identity=None):
         view = self.pool.inspect(job, log_bytes=0)
         return self.pool.control(job, control_id=identity or uuid.uuid4().hex, action=action,
@@ -314,7 +333,7 @@ Path('answer').write_text('provider-independent')
 
     def test_memory_reservation_and_fresh_host_headroom_are_independent(self):
         job = self.prepare(memory=1025 * MIB)
-        self.assertEqual(self.pool.submit(job)["last_observation"]["state"], "RESOURCE_REFUSED")
+        self.assertEqual(self.pool.submit(job)["last_observation"]["state"], "PREPARED")
         second = self.prepare()
         with patch.object(execution, "host_headroom", return_value={"threads": 8, "available_memory_bytes": 1,
                                                                   "observed_at": time.time()}):
@@ -407,7 +426,7 @@ Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in 
             job = self.prepare(threads=None)
         request = self.pool.prepared(job)['specification']
         self.assertEqual(request['threads'], 2)
-        self.assertEqual(request['thread_selection']['policy'], 'available_pool_budget')
+        self.assertEqual(request['thread_selection']['policy'], 'available_pool_capacity')
         self.assertFalse((self.pool._job(job)/'reservation.json').exists())
         # A preview did not acquire the advertised resources.
         with patch.object(execution, 'host_headroom', return_value={
@@ -458,6 +477,8 @@ Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in 
                            "a=np.diag(np.arange(8,dtype=np.float64))\n"
                            "Path('answer').write_bytes(np.linalg.eigvalsh(a).tobytes())", threads=2)
         root = self.pool._job(job)
+        request = execution._read(root/'request.json')
+        execution._write(root/'reservation.json', {k: request[k] for k in ('threads', 'memory_bytes')})
         execution._write(root/'dispatch.json', {'request': execution._binding(root/'request.json')})
         with patch.object(execution, '_cpu_sample', side_effect=OSError('Synthetic CPU observer failure')):
             execution._drive(self.pool.root, job)
@@ -677,10 +698,10 @@ Path('checked').touch()
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
         result = self.pool.collect(job)['result']
         self.assertEqual([r['id'] for r in result['stages']], ['solve', 'check'])
-        self.assertEqual(result['budget_exceeded'], {'memory_bytes': True, 'wall_seconds': True})
+        self.assertEqual(result['estimate_exceeded'], {'memory_bytes': True, 'wall_seconds': True})
         self.assertEqual(result['request'], request)
         self.assertTrue(result['processes_stopped'])
-        self.assertEqual(self.pool.inspect(job)['budget_policy'], 'planning_only')
+        self.assertEqual(self.pool.inspect(job)['estimate_policy'], 'requirements_only')
 
     def test_review_reminder_does_not_require_an_agent_to_keep_computing(self):
         job = self.prepare("""from pathlib import Path
@@ -758,6 +779,8 @@ Path('answer').touch()
                            "a=np.diag(np.arange(8,dtype=np.float64))\n"
                            "Path('answer').write_bytes(np.linalg.eigvalsh(a).tobytes())", threads=2)
         root = self.pool._job(job)
+        request = execution._read(root/'request.json')
+        execution._write(root/'reservation.json', {k: request[k] for k in ('threads', 'memory_bytes')})
         execution._write(root/'dispatch.json', {'request': execution._binding(root/'request.json')})
         original = execution._write
         def fail_observation(path, value, **kwargs):
@@ -771,7 +794,7 @@ Path('answer').touch()
         self.assertEqual(result['state'], 'SUCCEEDED')
         self.assertIsNone(result['processes_stopped'])
         self.assertIsNone(result['sampled_peak_rss_bytes'])
-        self.assertIsNone(result['budget_exceeded']['memory_bytes'])
+        self.assertIsNone(result['estimate_exceeded']['memory_bytes'])
         self.assertGreater(result['stages'][0]['incomplete_memory_samples'], 0)
         self.assertGreater(result['observation_write_failures'], 0)
         self.assertEqual((root/'work/answer').read_bytes(), np.arange(8,dtype=np.float64).tobytes())

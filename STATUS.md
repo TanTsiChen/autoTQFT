@@ -27,8 +27,14 @@ commit `e58065db` accepts the numerical follow-up through `cb8d32c4`, with
 [independent combined-source receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md):
 entropy diagnostics and decoded-source requirement accounting passing affected
 controls, historical E2E reopening and an actual numerical-agent consumer test.
-Actual-capacity admission and automatic
-waiting-job continuation remain open; receiving is not blanket merge readiness.
+The receiving head was published as `116b1b83`. The
+[resource contract](docs/design/numerical-input.md#local-resource-planning) covers
+complete finite calculations using peak simultaneous residency across stages.
+Lightweight correlation analysis runs directly; a separate admission check is
+not a release requirement. The [resource-semantics receiving](docs/reports/numerical-resource-semantics-handoff-2026-09-19.md)
+removes estimate-based solver/measurement refusals, composes selected calculation
+peaks and reconnects waiting jobs through the existing harness. Numerical and
+composition controls pass; actual E2E and publication checks are pending.
 The existing solve-slot accounting and handoff agreement are preserved.
 Its actual E2E and unchanged-evidence qualification, followed by those findings,
 are recorded [below](#full-chain-and-numerical-connection). Category iterations
@@ -1413,20 +1419,19 @@ Guarded reopening preserves 2,105 original files and report bytes without new
 solves or native-state loads. The update is published in PR #53 at `cd240642`,
 with no concurrent theory or storage-maintenance work imported. The
 [subsequent review of that same head](https://github.com/TanTsiChen/autoTQFT/pull/53#pullrequestreview-5257679159)
-identified two further issues: correlation source decoding occurs before
-adequate memory admission, and entropy comparison loses the retained nested
-mixed-parity MPS diagnostic. Numerical methods owns the coupled fixes and
-public-path controls; full-chain owns independent consumer/history receiving
-on their integrated head. This corrects the earlier no-actionable-findings
-conclusion; existing passing controls and E2E do not close these additional
-cases. The later review reports 241 of 246 tests passing, with the remainder
-encountering sandbox restrictions or a job timeout. Numerical commits
+led to corrected accounting for decoded correlation records and preserved
+nested mixed-parity MPS diagnostics in entropy comparisons. The earlier request
+for independent pre-decoding capacity admission is withdrawn: ordinary
+correlation/structure-factor analysis is lightweight postprocessing within the
+whole calculation, not a separately managed job. Historical reviews retain
+their original conclusions; the current resource contract owns this boundary.
+Numerical commits
 `c3f19340`/`0ecea99c`, recorded by `cb8d32c4`, now have independent
 [receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md):
 386 actual controls pass, the nested diagnostic survives comparison/history,
 native MPS summaries state their diagnostic scope, and correlation estimates
-include decoded records. The prior-estimate argument is distinct from actual
-capacity; complete pre-decoding capacity admission remains unfinished. The
+include decoded records. The optional prior estimate does not refuse analysis;
+no new correlation admission gate is pending. The
 original nine-role E2E reopens without changing any of its 2,105 files.
 On clean receiving `e58065db`, a real `gpt-6-astra`/`max` numerical role completes
 34 tool calls and two retained-data analyses in 195.653 seconds with zero new
@@ -1446,9 +1451,9 @@ The numerical delivery at `cb8d32c4` is integrated with these controls preserved
 Publication review additionally confirms that the default DSH
 `reviewNumericalJobs` loop excludes `PREPARED` jobs; automatic reconsideration
 remains open despite the qualified explicit resubmission path. Broader
-estimate/capacity separation is tracked by
-`T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`; the source-accounting receipt does
-not close that task or claim a universal estimate bound.
+whole-calculation estimation and removal of legacy estimate-based refusals are
+tracked by `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION`. The source-accounting
+receipt does not close that task or claim a universal estimate bound.
 
 The [measurement necessity correction](docs/reports/numerical-measurement-reuse-2026-09-18.md)
 at `79e9d0d6` also qualifies locally: basic MPS admission separates loading and

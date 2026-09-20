@@ -311,8 +311,9 @@ class ObservablesTest(unittest.TestCase):
                 self.assertAlmostEqual(small['leakage_frobenius'], large['leakage_frobenius'], places=13)
                 self.assertGreater(small['leakage_frobenius'], .1)
                 np.testing.assert_array_equal(full[rows], states)
-                with self.assertRaises(ReferenceUnavailable):
-                    obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=1)
+                changed_small, destination_small = obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=1)
+                np.testing.assert_array_equal(changed_small, changed)
+                np.testing.assert_array_equal(destination_small, destination)
 
     def test_compressed_spatial_action_keeps_fermion_exchange_sign_without_ambient_allocation(self):
         from autotqft.realization.ed_size_controls import translated_chain

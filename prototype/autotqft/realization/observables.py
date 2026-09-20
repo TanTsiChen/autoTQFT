@@ -133,8 +133,8 @@ def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes)
     from scipy import sparse
     from scipy.sparse.csgraph import connected_components
     from autotqft.realization.dense_reference import ReferenceUnavailable
-    if type(memory_bytes) is not int or memory_bytes < 1:
-        raise ValueError('Supply a positive compressed-measurement memory allocation.')
+    if memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes < 1):
+        raise ValueError('A supplied memory estimate must be a positive integer.')
     states = double_array(states, 'Compressed physical state columns')
     indices = np.asarray(indices)
     region = selected_regions(model, [region])[0]['factor_indices']
@@ -149,8 +149,6 @@ def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes)
     indices = indices.astype(np.int64, copy=False)
     m, q = states.shape
     estimate = 128*2**20 + _compressed_index_bytes(m, q)
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Compressed Schmidt indexing exceeds its memory allocation.')
     complement = [i for i in range(len(dimensions)) if i not in region]
     parities = [model.spaces[s].parities for s in model.assignment]
     mapped, signs = _reordered_indices(dimensions, parities, indices, list(region)+complement)
@@ -166,8 +164,6 @@ def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes)
     elements = sum(int(a)*int(b) for a, b in zip(left_sizes, right_sizes))
     # Output blocks plus one block's contractions/layout and native SVD work.
     estimate += 16*(q+12)*elements
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Compressed Schmidt blocks exceed their memory allocation.')
     positions = np.empty(vertices, np.int64)
     for sizes, offset in ((left_sizes, 0), (right_sizes, len(left))):
         length = int(sum(sizes))
@@ -225,8 +221,6 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
             # Check before dense unitarity multiplication or graded state copies.
             largest, gate_bytes = max(largest, matrix.nbytes), gate_bytes+matrix.nbytes
             estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
-            if estimate > memory_bytes:
-                raise ReferenceUnavailable('Physical circuit upper estimate exceeds its memory allocation.')
             parity = np.array([1], np.int8)
             for i in region:
                 parity = np.kron(parity, np.asarray(parities[i], np.int8))
@@ -237,8 +231,6 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
         else:
             raise ValueError('Declare a factor permutation or one explicit local unitary matrix per circuit step.')
     estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Physical circuit upper estimate exceeds its memory allocation.')
     changed = states.copy()
     for kind, support, matrix in parsed:
         if kind == 'permutation':
@@ -331,8 +323,6 @@ def compressed_unitary_action(model, states, indices, operations, *, memory_byte
             raise ValueError('A physical factor permutation must preserve the declared local spaces.')
         orders.append(order)
     estimate = 128*2**20+_compressed_index_bytes(len(indices), states.shape[1])
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Compressed spatial-action upper estimate exceeds its allocation.')
     rows, changed = indices.astype(np.int64, copy=True), states.copy()
     for order in orders:
         destinations, signs = factor_permutation_indices(model, rows, order)
@@ -362,8 +352,6 @@ def align_physical_frames(frames, indices, *, memory_bytes):
     indices = [rows.astype(np.int64, copy=False) for rows in indices]
     rows_upper = sum(len(i) for i in indices)
     estimate = 128*2**20+rows_upper*(64+32*sum(f.shape[1] for f in frames))
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Physical coordinate union exceeds the alignment allocation.')
     union = np.unique(np.concatenate(indices))
     result = []
     for frame, rows in zip(frames, indices):
@@ -511,8 +499,8 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
             if 'translation' in sector:
                 from autotqft.realization.translation_sectors import diagonal_selection
                 sector = diagonal_selection(sector, dimensions)
-            if type(memory_bytes) is not int or memory_bytes < 1:
-                raise ValueError('Charge-aware measurement estimates need a counting allocation.')
+            if memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes < 1):
+                raise ValueError('A supplied memory estimate must be a positive integer.')
             from autotqft.realization.dense_reference import ReferenceUnavailable
             try:
                 shapes = [schmidt_dimensions(dimensions, sector, cut['factor_indices'], memory_bytes=memory_bytes)
@@ -924,8 +912,6 @@ def region_density_matrices(result, count, region, *, memory_bytes):
     estimate = 128*2**20 + 16*6*m*count + 16*(count*count+8)*d*d
     if indices is not None:
         estimate += m*(1024+32*len(dimensions)+64*count)
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Region transition density matrices exceed their memory allocation.')
     if indices is None:
         columns = states[:, None, :] if len(region) == len(dimensions) else subsystem_columns(model, states, region)
         return np.einsum('acn,bcm->mnab', columns, columns.conj(), optimize=True)
@@ -976,8 +962,6 @@ def region_distinguishability(result, candidates, *, regions, memory_bytes):
     cuts = selected_regions(result.model, regions, require_exterior=False)
     estimate = storage_estimate(result.model, candidates, 'local_regions', frame_bytes=states.nbytes,
         regions=regions, coordinate_count=states.shape[0] if getattr(result, 'physical_indices', None) is not None else None)
-    if estimate['estimated_peak_bytes'] > memory_bytes:
-        raise ReferenceUnavailable('Bounded-region local algebra exceeds its memory allocation.')
     records = []
     for cut in cuts:
         region = cut['factor_indices']
@@ -1203,8 +1187,6 @@ def ordinary_entanglement(result, candidates, *, regions=None, memory_bytes=None
         if coordinates is None:
             columns = subsystem_columns(model, result.states[:, :q], indices)
         else:
-            if memory_bytes is None:
-                raise ValueError('Compressed entropy measurements need an explicit memory allocation.')
             blocks, coordinate_info = compressed_subsystem_blocks(model, result.states[:, :q], coordinates,
                                                                   indices, memory_bytes=memory_bytes)
         states = []

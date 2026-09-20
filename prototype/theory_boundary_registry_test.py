@@ -157,7 +157,15 @@ def ambiguous_public_bound(content, relative):
         for line in content.splitlines(keepends=True):
             offsets.append(offsets[-1]+len(line))
         for token in tokenize.generate_tokens(io.StringIO(content).readline):
-            if token.type == tokenize.STRING and ast.literal_eval(token.string) in allowed:
+            if token.type != tokenize.STRING:
+                continue
+            try:
+                literal = ast.literal_eval(token.string)
+            except ValueError:
+                # An f-string is not a literal and never names a registered bound;
+                # any ambiguous match inside it stays visible to the check below.
+                continue
+            if literal in allowed:
                 spans.append((offsets[token.start[0]-1]+token.start[1],
                               offsets[token.end[0]-1]+token.end[1]))
     return next((match for match in AMBIGUOUS_PUBLIC_BOUND.finditer(content)

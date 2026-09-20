@@ -888,6 +888,11 @@ covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
 sharing the existing staged Julia input boundary but retaining their separate
 coverage premises. Consumers call these stage owners directly, without a
 compatibility facade or private cross-stage helper.
+The native `Solve`/`ChildCharts` kernel retains full equations, zero strata,
+determinant localization and independent witness replay. Pentagon generation
+uses ordered admissible channels without changing its nonzero generator
+stream. The proposal driver forwards existing atlas stages to stderr; it does
+not assemble a terminal object verdict or project a legacy whole-ring report.
 The dependent-R parent check also binds the original completion request's exact
 F occurrence and positive receipt. Equal N/F values under another receipt do
 not replace that request parent. Direct requests, causal coverage and survivor

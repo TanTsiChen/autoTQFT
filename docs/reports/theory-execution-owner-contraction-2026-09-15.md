@@ -7255,3 +7255,133 @@ drivers/static audit and successful/failed logs. Decompressing the comparison
 reproduces its original full digest; no duplicate uncompressed payload remains.
 All 344 reviewed local document file targets pass. This closes one work unit,
 not the active whole-repository P1-A/P1-R goal.
+
+## Complete fusion-channel traversal and atlas ownership — 2026-09-20
+
+Baseline `259d9e10`; implementation `c004cdd1`. The review follows
+`completion.scalar` through its native proposer, `Solve`/`ChildCharts`,
+ordinary verification, coverage and both exact quotients. Persistent proposal
+snapshots still have actual attempt/cohort consumers; they are not removed by
+assuming all hashes are obsolete. Python control/evidence and the native exact
+algebra boundary remain unchanged. No second implementation or framework is
+introduced.
+
+The atlas producer called a terminal-accounting assembler and immediately
+overwrote its result. That whole unused assembler retires. The separate
+preferred-leaf projection into the old whole-ring R4 report also retires with
+its exclusive projection tests: it has no current scientific consumer. The
+complete chart tree, determinant-open ideals, every leaf witness, exact
+point counts, independent replay, ordinary positive object receipts and
+actual C8/quotient consumers remain. This is not removal of the main-slice
+coverage algorithm or of the generic completion coordinate.
+
+The backend-generic pentagon generator now traverses ordered admissible
+fusion channels. Missing `f*c -> g` or `b*l -> k` makes both sides identically
+zero; missing `b*c -> h` makes that summand zero. These are identities of the
+full symbolic equation, not tests on selected solutions. Nonzero residues,
+their order, deduplication and every gauge-fixing generator are unchanged.
+Both Singular emission and engine-free witness reconstruction use this
+existing generator; their separate arithmetic and replay obligations remain.
+The independent matrix-contraction test now compares the complete ideals
+for every retained rank-1--4 ring, also with reversed labels/unit position.
+
+The atlas driver also failed to pass through its existing internal progress
+callback. It now reports chart construction, algebra/extraction, proof and
+replay stages on stderr. No new logger, supervisor or scientific envelope is
+added. The full Fibonacci control observes the required internal events;
+an observer that always throws preserves every solution, origin and complete
+certificate. This fixes this driver boundary, not every opaque native inner
+operation.
+
+Qualification:
+
+- All **34 ordered-input cases /28,334 generators** equal the producing
+  revision, including generator order and fixed rows. Warm generation totals
+  are **0.89225/0.64191 s** in the first observation and
+  **0.53563/0.55257 s** in the repeat: no stable generation speedup is
+  established. Expanded controls also preserve all **256 arbitrary two-label
+  fusion supports** and both selected label orders of noncommutative Vec(S3).
+  The complete expanded check takes **11.51 s**, RSS **1,280,131,072 bytes**,
+  zero swaps. Its first environment-only failure used a clone-relative depot;
+  sourcing the reused environment from its owning checkout fixes that setup
+  without reinstalling packages or altering the scientific test.
+- The complete selected differential preserves **82 files /1,112,548 bytes**,
+  without field exclusions or normalization. It contains every rank-1--4
+  generator stream, all seven rank-1--3 direct proposal returns, and four
+  full-atlas/F-verification/R-completion/R-verification/R-coverage/F-quotient/
+  joint-quotient cases: **9 N/F and 25 N/F/R**. It does not claim a complete
+  rank-three atlas census. Ordered-file digest:
+  `eb9cec7fdc482ebfd11964dec11c9c6f2d0e9eb4d9fab7f75701d1381db53f2b`.
+- Complete cold comparison costs **47.40/48.14 s**, RSS
+  **3,150,381,056/3,212,296,192 bytes**, zero swaps. There is no demonstrated
+  whole-path speedup. Full native positive-completeness and matrix-fusion
+  suites pass in **59.00/24.01 s**, RSS **2,852,782,080/2,422,407,168 bytes**.
+- Two original complete low-rank cohorts reopen without subprocesses or
+  current-code/resume checks. All **188 files /1,600,711 bytes** stay unchanged;
+  the complete read takes **1.21 s**, RSS **92,160,000 bytes**, zero swaps.
+  No original R4 computation or fresh ten-ring join is claimed.
+- All three focused Python consumers pass: one-shot/persistent scalar
+  proposal **122.45 s**, full atlas C8/quotient **145.80 s**, and witnessed
+  main-slice/empty-strata C8 **46.45 s**. Native buffered output, interruption,
+  failed observers, missing/forged coverage and wrong quotient memberships
+  remain explicit controls, not omitted work.
+- Frozen ordinary **G0/G1 passes in 351.70 s**, RSS **2,795,044,864 bytes**,
+  zero swaps. Both owned computation sessions and their passive observers
+  are terminal and closed; no replacement computation is launched.
+
+The initial broader comparison is explicitly **nonterminal**, not a passing
+run. Its R3_002 full-atlas first-leaf proof expands to **1,354,625,508 bytes**;
+after **205.17 s**, peak RSS **21,878,325,248 bytes**, zero swaps, the owned
+test is interrupted. A process sample shows substantial string allocation
+and garbage collection during proof handling, not evidence of a hang or a
+mathematical negative. The test lacked the driver's internal callback above.
+The stopped run's logs/sample and exact input/source remain recoverable; the
+unqualified large intermediate is removed after process/open-file checks.
+The revised complete comparison declares its smaller atlas denominator
+explicitly and retains all direct returns and full rank-four equations.
+
+One bounded follow-through tests the **existing**, unchanged witnessed
+main-slice/empty-strata route on precisely the same R3_002 input. All six
+complete N/F presentations equal the direct-return baseline and individually
+pass ordinary F verification. The slice point count and the entire one-pivot
+zero stratum independently replay; global nondegenerate gauge-orbit coverage
+and all quotient memberships close with **three F classes /three Aut(N)
+orbits**. There is no omitted stratum or fabricated positive accounting.
+The whole pilot takes **34.87 s**, RSS **1,655,750,656 bytes**, zero swaps;
+its slice/stratum proofs are **460,846/1,861 bytes**. Nine retained files total
+480,274 bytes. The worker and its passive observer end normally. It shares
+the clean frozen source with the gate but uses a separate output root.
+
+This is selected N/F mathematical completion, **not public proposal/C8
+integration, braiding completion or novelty**. The original atlas run did not
+finish, so no complete-path acceleration factor can be computed. Nevertheless,
+the result establishes a concrete lower-cost existing mathematical route,
+not merely a proposed serialization fix. Next integrate/review that whole
+certificate/route consumer with an honest untrusted proposal boundary and
+full-atlas fallback where needed. Retain all strata, proper object/coverage
+separation, independent replay and complete output/cost comparison. Do not
+fabricate positive accounting, weaken C8 or repeat the broad atlas for another
+timing. This does not reopen the closed R4 join or block symmetry search.
+
+Current physical reduction is **165 lines /zero files**, leaving **508 files
+/227,559 lines**: 181 live /73,250, 326 claim-scoped /154,192 and one historical
+/117. This is a scoped mathematical/obsolete-protocol cut, not material
+whole-repository P1-R closure. The five actual receiving-owner acceptances
+remain pending at the subsequently observed owner `5addd6cf`. No other
+worktree, original DB, model allocation or remote is changed.
+`WORK/theory-generic-completion.AArmxtMH` retains the drivers, passing/failing
+logs and process sample. Its one lossless **205,492-byte** archive preserves
+all **91 selected comparison/pilot files /1,592,822 bytes**, checked against
+every original member and the complete comparison digest before removing
+the duplicate expanded result trees and empty staging directory. The clean
+113-MiB source at `c004cdd1` is retained temporarily for the next fixed-input
+baseline comparison, not as another permanent source archive. Actual source
+is Git-recoverable and the qualified environment is reused; no downstream
+receiver depends on the removed test paths.
+
+Work-unit self-review: the previous user-facing status turn did not advance
+implementation. The completed controls above close this unit, not whole
+P1-A/P1-R. Small cuts and unrelated follow-up qualification must not replace
+material whole-consumer retirement. Supported P1-A receiving remains an
+independent priority; a new model allocation needs a genuinely new scientific
+question, not a reason to keep this unit running.

@@ -170,17 +170,27 @@ The active sequence is:
    online databases, or substitute isolated hash-helper tuning for another
    complete scientific consumer.
 
-   The next whole-owner review is the **generic-completion mathematical
-   consumer**: `completion.scalar` and its native proposal driver into
-   `Solve`/`ChildCharts`, complete verification/coverage and the affected
-   `GaugeClasses` quotient consumer. Review actual producer/kernel/control
-   responsibilities and duplicate equation or algebra materialization over
-   full positive and empty branches. Preserve generic completion coordinates,
-   all F/R strata and parent causality, independent checks and original R4
-   reads. Do not restart the closed R4 join, retire unique mathematics merely
-   because it is claim-scoped, or repeat closed attempt/coverage/receipt cuts.
-   A change needs a complete scientific differential and full-path cost;
-   helper tuning and relabelling cannot satisfy the physical P1-R goal.
+   The generic-completion review at `c004cdd1` retires unused native atlas
+   report assembly and qualifies admissible-channel equation generation.
+   Complete selected outputs agree, but whole-path timing does not improve.
+   The broader trial exposes a large R3_002 full-atlas certificate cost and
+   is explicitly nonterminal; see the
+   [complete scope and failure](reports/theory-execution-owner-contraction-2026-09-15.md#complete-fusion-channel-traversal-and-atlas-ownership--2026-09-20).
+   The existing main-slice/empty-strata pilot closes that same selected
+   R3_002 N/F domain in 34.87 s with both proofs replayed, six complete
+   verified N/F and three exact classes. It is not public C8 integration or
+   a speedup ratio against the interrupted atlas. Next integrate/review the
+   **whole generic-completion certificate/route consumer**:
+   the witnessed main-slice/empty-strata route and mathematical cofactor
+   reduction, preserving the full-atlas fallback, from proposal through
+   actual C8 and quotient. Preserve all F/R strata, parent causality,
+   independent checks, complete output and affected original reads. Do not
+   substitute fake positive object accounting or a truncated atlas. Do not
+   restart the closed R4 join, repeat the same unqualified broad atlas, retire
+   unique mathematics merely because it is claim-scoped, or repeat closed
+   attempt/coverage/receipt cuts. Every cutover needs a complete scientific
+   differential and full-path cost; this 165-line cut, helper tuning and
+   relabelling cannot satisfy the physical P1-R goal.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language

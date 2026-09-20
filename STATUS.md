@@ -37,18 +37,29 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `a10e93ef` has **508 executable files /227,724 lines**:
-181 live-core /73,250, 326 claim-scoped /154,357 and one historical /117.
-The full supported-proposer review confirms the eleven-family advertisement
-and shared complete-category boundary, but finds and fixes null selections
-silently becoming default deterministic proposals. Sixty malformed requests
-now refuse before candidate creation. All 35 worker tests pass; the complete
-responses, ledger and parameter files for 75 valid proposal occurrences retain
-all 213,443 comparison bytes. The net **27-line increase is not P1-R
-contraction**, a new model result or a family census. Frozen **G0/G1 passes in
-354.45 s**, peak RSS 2,793,766,912 bytes, zero swaps. The worker/observer,
-113-MiB expanded source and empty staging are closed; 448 KiB of drivers/logs
-remains, with actual source recoverable in Git. See the
+Current source `c004cdd1` has **508 executable files /227,559 lines**:
+181 live-core /73,250, 326 claim-scoped /154,192 and one historical /117.
+The generic-completion review removes unused atlas report assembly and
+traverses complete admissible fusion channels. All 28,334 ordered generator
+occurrences and 82 selected complete output files /1,112,548 bytes agree.
+Whole comparison cost is 47.40/48.14 s: no full-path speedup is demonstrated.
+All five native/Python completeness/proposal/C8 controls and two original
+complete-cohort reads pass. Frozen G0/G1 passes in 351.70 s with peak RSS
+2,795,044,864 bytes and zero swaps; its compute and observer are closed.
+The **165-line /zero-file** cut does not close whole P1-R. A broader R3_002
+atlas trial is nonterminal after large proof expansion; its cost motivates
+the next mathematical certificate/route review, not a generic rank bound.
+An existing main-slice/empty-strata pilot closes that same selected N/F domain
+in 34.87 s: six complete verified N/F, three classes and both replayed proofs
+totaling 462,707 bytes. Public proposal/C8 integration remains pending;
+no braiding or speedup-ratio claim follows. No closed R4 join is restarted. See the
+[qualification and failure](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-fusion-channel-traversal-and-atlas-ownership--2026-09-20).
+
+The supported-proposer review at `a10e93ef` retains its eleven-family scope
+and shared complete-category boundary. Sixty malformed selections now refuse
+instead of silently becoming deterministic proposals; all 35 worker tests
+and 213,443 valid-comparison bytes pass. This is not a model result or family
+census. Its qualification and storage closeout remain in the
 [proposer review](docs/reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
 
 The preceding three-source boundary cut remains qualified: original snapshot

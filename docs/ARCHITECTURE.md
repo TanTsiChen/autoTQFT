@@ -1023,14 +1023,19 @@ tables, every full identity preimage and native mathematical independence
 remain. Neither language rechecks an unchanged table for each identity or
 uses its data binding as a current-code lock or mathematical proof.
 
-The legacy external scalar file classifier uses the native
+Supplied external scalar candidates use the native
 `Verify.verify_modular_batch` kernel with at most one process-local proved
 fusion parent. Exact labels/unit/N/F equality permits reusing only that lower
 rung; every file is parsed and every applicable R/classification predicate is
 checked anew. A different presentation starts a fresh fusion proof. Native
-stage observations cannot affect results; the existing Python controller owns
-partitioning, watchdog/nonresult accounting and the source-occurrence join.
-No serialized proof cache or new execution framework is involved.
+stage observations cannot affect results. The automatic corpus exporter,
+chunk/retry scheduler, historical-tag compatibility layer and T-only round-trip
+report protocol are retired together; their producing Git revision preserves
+old experiments. High-precision source recognition, lossless occurrence intake,
+exact classification and independent modular-datum comparison remain distinct
+owners. Current search candidates use the ordinary local-batch verification
+and retention path. No replacement scheduler, serialized proof cache or new
+execution framework is introduced.
 
 `verification.coordinates` shares exact matrix decoding and native replay
 transport. Its complete coordinate schemas do not require identity envelopes.

@@ -135,6 +135,16 @@ def unit_coherence_controls(spec):
 
 
 def main():
+    # Resource stops leave a scientific obligation unresolved, even when a
+    # historical campaign requests a bounded proposer before exact fallback.
+    with open(os.path.join(_HERE, "campaigns", "c4_nocat_v2.json")) as handle:
+        policy = json.load(handle)["execution"]["resource_policy"]
+    assert policy["resource_exit"] == "UNRESOLVED"
+    assert all(policy[key] is False for key in (
+        "time_is_hard_constraint", "memory_is_hard_constraint"))
+    assert all(policy[key] is True for key in (
+        "retry_may_raise_or_disable_limits", "closure_requires_zero_resource_exits",
+        "algorithmic_controls_are_proposer_only", "exact_fallback_required_after_miss"))
     negative_cli_controls()
     # Canonical exact decoders hand off values, not expression strings to
     # reparse. Both profiles retain their whole legacy outcome and evidence.

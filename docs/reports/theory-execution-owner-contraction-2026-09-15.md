@@ -7385,3 +7385,48 @@ P1-A/P1-R. Small cuts and unrelated follow-up qualification must not replace
 material whole-consumer retirement. Supported P1-A receiving remains an
 independent priority; a new model allocation needs a genuinely new scientific
 question, not a reason to keep this unit running.
+
+## Legacy external corpus campaign retirement — 2026-09-20
+
+This unit retires the complete phase-0 automatic export/classify/round-trip
+protocol, not source recognition or exact category mathematics. Static Python
+imports, dynamic launch sites, current commands and active processes were
+reviewed. Only its dedicated tests used the old report/tag interpreter.
+No current search consumer or active worker requires the retired campaign.
+
+Removed together: `db_verify_julia.py`, `verify_parallel.py`,
+`db_roundtrip_julia.py`, `classification_semantics.py` and its test,
+`resource_semantics_test.py`, and their exclusive test/report controls.
+Qualified Git revision `762995f1` retains the old protocol. Completed DBs,
+source bytes and historical reports are not edited or migrated.
+
+Continuing scientific responsibilities are explicit:
+
+- `export_spec`, `db_numeric_categories` and `db_anyonwiki` retain high-precision
+  untrusted algebraic recognition, all raw rows and typed incomplete inputs.
+- Native `Verify.verify_modular_batch` and `jl/verify_batch.jl` retain complete
+  exact supplied-category classification and proved-parent reuse.
+- Current search verification/retention remains at its existing stage owners.
+  Source-universe/reference preparation retains every occurrence; exact modular
+  datum comparison and its independent replay remain separate from diagnostic
+  numerical source cross-checking.
+- The historical T-only report compared admitted rational candidates, not exact
+  decimal-source identity or category equivalence. The stronger selected S/T
+  comparator does not retroactively qualify that old report.
+- The still-relevant NOCAT resource policy moves to the existing completeness
+  regression; Kac watchdog behavior remains covered at its actual owner.
+  Only controls for the deleted chunk/retry/report protocol leave the gate.
+
+Focused recognition, Kac, completeness, exact modular comparison, source-universe,
+three-source reference and boundary-registry tests pass. The latter source
+controls retain all 3,848 occurrences. Lifecycle, gate-entry and applicability
+checks pass. Mathematical owners above are unchanged; no speedup is claimed.
+A fixed five-category native comparison and coherent frozen G0/G1 are the
+remaining qualification for this unit, not a new external census.
+
+Physical delta: **six executable files /1,116 lines removed**, leaving
+**502 /226,443** (181 live /73,249; 320 claim-scoped /153,077; historical /117).
+This is one complete protocol removal, still far from whole-repository P1-R.
+Next allocation is the declared P1-A complete-data/formula/floor comparison,
+not more repairs to the removed campaign. No new hash lock, source copy,
+subagent, remote change or receiving-owner acceptance is implied.

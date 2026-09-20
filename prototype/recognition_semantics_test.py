@@ -7,8 +7,7 @@ roundoff imaginary parts must never change the proposed algebraic object.
 import db_numeric_categories as DNC
 import db_anyonwiki as AW
 import db_crosscheck as DX
-import db_roundtrip_julia as RJ
-import db_verify_julia as DVJ
+import export_spec
 import gen_kac_reference as GKR
 import kac_peterson as KP
 import st_intake as STI
@@ -133,7 +132,7 @@ def main():
                         with open(os.path.join(cat, filename), "w") as handle:
                             handle.write(text)
                     output = os.path.join(td, field + "-" + kind + ".json")
-                    result = DVJ.export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                    result = export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
                     with open(output) as handle:
                         spec = json.load(handle)
                     prefix = ("MALFORMED_" + field + "_ROW" if kind == "malformed"
@@ -147,170 +146,12 @@ def main():
                     handle.write(valid_rows[layer])
             with mock.patch.object(DNC, "recognize_minpoly_hp", return_value=None):
                 output = os.path.join(td, "unrecognised.json")
-                result = DVJ.export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                result = export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
                 with open(output) as handle:
                     spec = json.load(handle)
                 assert not spec["F"] and not spec["R"]
                 assert spec["unrecognised"] == ["F[1|1|1|1|1|1]", "R[1|1|1]"]
                 assert result["unrecognised"] == 2
-
-    # A user-requested corpus cap is a diagnostic selection and is bound into
-    # a source-enumeration manifest. Export failures are retained in that
-    # manifest and fail the phase closed.
-    with tempfile.TemporaryDirectory() as td:
-        root = os.path.join(td, "source")
-        nc = os.path.join(
-            root, "data", "NumericCategories", "FR_1_1_0_1")
-        os.makedirs(os.path.join(root, "data", "FusionRings"))
-        os.makedirs(os.path.join(nc, "cat_1"))
-        os.makedirs(os.path.join(nc, "cat_2"))
-        original_root = DVJ.AW.corpus_dir
-        original_export = DVJ.export_spec.export
-        DVJ.AW.corpus_dir = lambda: root
-        try:
-            def fake_export(_ring, out, cat):
-                with open(out, "w") as fh:
-                    json.dump({"source_cat": cat}, fh)
-                return {"unrecognised": 0}
-
-            DVJ.export_spec.export = fake_export
-            batch = os.path.join(td, "batch")
-            manifest = DVJ.export_phase(1, 1, batch, cap_cats=1)
-            assert manifest["counts"] == {
-                "rings": 1,
-                "source_categorifications": 2,
-                "exported": 1,
-                "not_selected": 1,
-                "export_errors": 0,
-            }
-            assert manifest["selection"]["scope_complete"] is False
-            with open(os.path.join(
-                    batch, "source_enumeration.json")) as fh:
-                assert json.load(fh) == manifest
-
-            def fail_export(*_args, **_kwargs):
-                raise ValueError("forced export failure")
-
-            DVJ.export_spec.export = fail_export
-            failed_batch = os.path.join(td, "failed")
-            try:
-                DVJ.export_phase(1, 1, failed_batch)
-            except RuntimeError as exc:
-                assert "failed export" in str(exc)
-            else:
-                raise AssertionError(
-                    "source export failure did not fail closed")
-            with open(os.path.join(
-                    failed_batch, "source_enumeration.json")) as fh:
-                failed = json.load(fh)
-            assert failed["counts"]["export_errors"] == 2
-            assert failed["selection"]["scope_complete"] is False
-        finally:
-            DVJ.AW.corpus_dir = original_root
-            DVJ.export_spec.export = original_export
-
-    # Equal cardinality is insufficient: a different occurrence cannot fill
-    # the selected source position. This tests the actual report consumer.
-    with tempfile.TemporaryDirectory() as td:
-        selected = "FR_1_1_0_1/cat_1"
-        manifest = {"selection": {"scope_complete": True},
-            "counts": {"exported": 1},
-            "rows": [{"source_id": selected, "status": "EXPORTED"}]}
-        with open(os.path.join(td, "source_enumeration.json"), "w") as handle:
-            json.dump(manifest, handle)
-        verdicts = os.path.join(td, "verdicts.json")
-        for filename, complete in ((selected.replace("/", "__") + ".json", True),
-                ("foreign.json", False)):
-            with open(verdicts, "w") as handle:
-                json.dump({"schema": "verdicts@v1", "results": {filename:
-                    {"verdict": "UNRESOLVED", "detail": "control", "time": 0}}}, handle)
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
-                assert DVJ.aggregate(verdicts) == {"UNRESOLVED": 1}
-            assert ("full selected-source capability envelope" in output.getvalue()) == complete
-
-    # Source parse failure and source-row recognition failure are both
-    # unresolved external comparisons.  Neither may be collapsed into the
-    # scientifically stronger statement that the source contains no T data.
-    with tempfile.TemporaryDirectory() as td:
-        fr_root = os.path.join(td, "data", "FusionRings")
-        os.makedirs(fr_root)
-
-        def make_rank_one(name, twist=None):
-            ring = os.path.join(fr_root, name)
-            os.makedirs(ring)
-            with open(os.path.join(ring, "qdims.csv"), "w") as fh:
-                fh.write("1,1\n")
-            with open(os.path.join(ring, "multtab.csv"), "w") as fh:
-                fh.write("1,1,1,1\n")
-            if twist is not None:
-                with open(os.path.join(ring, "smat_1.csv"), "w") as fh:
-                    fh.write("1\n")
-                with open(
-                        os.path.join(ring, "twistfactors_1.csv"), "w") as fh:
-                    fh.write(twist + "\n")
-
-        make_rank_one(
-            "FR_1_UNADMITTED",
-            "1.414213562373095048801688724209698")
-        make_rank_one("FR_1_NO_T")
-        os.makedirs(os.path.join(fr_root, "FR_1_BROKEN"))
-
-        make_rank_one("FR_1_MATCH", "0")
-        make_rank_one("FR_1_MISMATCH", "0.5")
-        # Exercise the actual annex comparison consumer, not the deleted
-        # matcher of a disabled KB writer. These rows test comparison routing;
-        # they do not assert category validity or source-error authority.
-        rings = ("FR_1_UNADMITTED", "FR_1_BROKEN", "FR_1_NO_T",
-                 "FR_1_MATCH", "FR_1_MISMATCH")
-        verdicts = {"schema": "verdicts@v1", "results": {
-            ring + "__cat_1.json": {
-                "verdict": "MTC_pseudounitary", "detail": "routing control",
-                "time": 0.0, "rank": 1, "pseudo_unitary": True,
-                "unitarizability": "UNRESOLVED", "twist_h_exact": ["0"],
-                "twist_h_by_label_exact": {"1": "0"},
-                "gauss_phase_exact": "0", "central_charge_mod_8_exact": "0",
-            } for ring in rings}}
-        verdicts["results"]["complete-category.json"] = dict(
-            verdicts["results"]["FR_1_MATCH__cat_1.json"])
-        verdicts["results"]["FR_1_MATCH__cat_legacy.json"] = {
-            "verdict": "UMTC", "detail": "twist_h=[0.0]", "time": 0.0,
-            "twist_h": [0.0]}
-        verdict_path = os.path.join(td, "verdicts.json")
-        with open(verdict_path, "w", encoding="utf-8") as target:
-            json.dump(verdicts, target)
-        compared = RJ.roundtrip(verdict_path, td)
-        assert set(compared) == set(verdicts["results"])
-        assert [compared[ring + "__cat_1.json"]["grade"] for ring in rings] == [
-            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
-            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
-            RJ.VERIFIED_NO_EXTERNAL_TWIST_DATA,
-            RJ.EXTERNAL_TWIST_CANDIDATE_MATCH,
-            RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH,
-        ]
-        # Every valid classifier row survives. A non-source key cannot turn
-        # into a missing occurrence, nor can a historical numeric display
-        # acquire current exact modular comparison authority.
-        assert compared["complete-category.json"]["grade"] == RJ.EXTERNAL_SOURCE_OCCURRENCE_UNRESOLVED
-        assert compared["complete-category.json"]["classifier"] == "MTC_pseudounitary"
-        assert compared["complete-category.json"]["twist_h_exact"] == ["0"]
-        assert compared["FR_1_MATCH__cat_legacy.json"]["grade"] == "LEGACY_CLASSIFICATION_REVERIFY"
-        report_path = os.path.join(td, "comparison.json")
-        RJ.write_report(compared, report_path)
-        with open(report_path, "rb") as handle:
-            original_report = handle.read()
-        assert json.loads(original_report)["results"] == compared
-        alias = os.path.join(td, "comparison-link.json")
-        os.symlink(report_path, alias)
-        for existing in (report_path, alias):
-            try:
-                RJ.write_report({}, existing)
-            except FileExistsError:
-                pass
-            else:
-                raise AssertionError("completed comparison report was overwritten")
-        with open(report_path, "rb") as handle:
-            assert handle.read() == original_report
 
     # Corpus-wide S/T calibration accounts for every source ring and checks
     # every S block, not merely the first block of each successfully parsed

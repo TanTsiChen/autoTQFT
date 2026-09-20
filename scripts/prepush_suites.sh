@@ -88,7 +88,6 @@ for t in fusion_rings_test.py \
          matrix_fusion_scheme_artifact_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
-         resource_semantics_test.py \
          autotqft/evidence/exact_json_test.py \
          identity_domain_registry_test.py \
          based_ring_canonical_sat_test.py \

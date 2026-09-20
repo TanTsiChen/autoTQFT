@@ -226,16 +226,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-resource-nonverdict-semantics",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"resource_semantics_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "Time, memory, worker, and route exhaustion remain operational outcomes and cannot create scientific acceptance, refutation, or completeness.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-proposal-canonical-identity",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",

@@ -37,16 +37,20 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `c004cdd1` has **508 executable files /227,559 lines**:
-181 live-core /73,250, 326 claim-scoped /154,192 and one historical /117.
-The generic-completion review removes unused atlas report assembly and
-traverses complete admissible fusion channels. All 28,334 ordered generator
-occurrences and 82 selected complete output files /1,112,548 bytes agree.
-Whole comparison cost is 47.40/48.14 s: no full-path speedup is demonstrated.
-All five native/Python completeness/proposal/C8 controls and two original
-complete-cohort reads pass. Frozen G0/G1 passes in 351.70 s with peak RSS
-2,795,044,864 bytes and zero swaps; its compute and observer are closed.
-The **165-line /zero-file** cut does not close whole P1-R. A broader R3_002
+The external-campaign retirement leaves **502 executable files /226,443 lines**:
+181 live-core /73,249, 320 claim-scoped /153,077 and one historical /117.
+It removes the complete old export/chunk/retry/aggregate/T-report protocol and
+exclusive compatibility tests: **six files /1,116 executable lines**, with no
+replacement framework. Source recognition, occurrence accounting, native exact
+classification and independent modular-datum comparison remain. Focused
+recognition, resource policy, completeness, exact comparison, source-universe
+and structural controls pass. The fixed complete native comparison and final
+G0/G1 qualification are pending; earlier gate passes are not relabelled.
+See the [retirement scope](docs/reports/theory-execution-owner-contraction-2026-09-15.md#legacy-external-corpus-campaign-retirement--2026-09-20).
+
+The preceding generic-completion qualification at `c004cdd1` preserves all
+28,334 generator occurrences and 82 selected complete output files, with
+G0/G1 passing in 351.70 s. Its small cut did not close P1-R. A broader R3_002
 atlas trial is nonterminal after large proof expansion; its cost motivates
 the next mathematical certificate/route review, not a generic rank bound.
 An existing main-slice/empty-strata pilot closes that same selected N/F domain

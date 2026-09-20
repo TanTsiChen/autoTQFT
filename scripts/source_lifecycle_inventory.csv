@@ -267,16 +267,12 @@ prototype/based_ring_exact_structure_test.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
-prototype/classification_semantics.py,claim-scoped
-prototype/classification_semantics_test.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/db_anyonwiki.py,claim-scoped
 prototype/db_crosscheck.py,claim-scoped
 prototype/db_gannonhoehn.py,claim-scoped
 prototype/db_numeric_categories.py,claim-scoped
-prototype/db_roundtrip_julia.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
-prototype/db_verify_julia.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
@@ -436,7 +432,6 @@ prototype/numberfield_test.py,claim-scoped
 prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
-prototype/resource_semantics_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_causal_product_modular_projection_independent.py,claim-scoped
@@ -472,7 +467,6 @@ prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
-prototype/verify_parallel.py,claim-scoped
 scripts/analyze_singular_progress.py,live-core
 scripts/analyze_singular_progress_test.py,claim-scoped
 scripts/check_environment.py,live-core

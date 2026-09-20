@@ -984,23 +984,31 @@ Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
 
-For the scoped AnyonWiki shipped-F/R calibration, use the retained
-`db_verify_julia.py` exporter/classifier and then `db_roundtrip_julia.py` on
-its `verdicts.json`. The extra `db_closed_loop.py` wrapper is retired. The
-comparison report must use a fresh filename; existing reports are not
-overwritten. This compares exact derived T with admitted rational candidates
-from source decimals, not exact source identity, S, or category equivalence.
-Every classifier occurrence is retained, including an explicitly unresolved
-source mapping for keys outside the external categorification naming convention.
-Historical unqualified modular tags remain review-required; numeric displays
-cannot authorize a current match. The obsolete low-precision proposer and
-printing-only whole-ring entry use Git revision `bab96eed`, not another
-maintained calibration path. The current high-precision proposal windows and
-native exact verifier remain.
-For explicit classifier concurrency, call `db_verify_julia.export_phase` and
-the existing `verify_parallel.py` command with its `jobs` argument before
-the same comparison. Both forms require a fresh external work root and the
-same known-long admission rules; no new workflow or resume format is added.
+For a selected AnyonWiki shipped-F/R candidate, use
+`prototype/export_spec.py <ring-id> <fresh-spec.json> <cat-id>` with explicit
+source identifiers. Its high-precision recognizer proposes exact algebraic
+values; it does not prove equality with the decimal source. An N-only export
+or any unrecognized F/R entry is not a complete category. For complete supplied
+specs, the native `prototype/jl/verify_batch.jl <spec-dir> <fresh-verdicts.json>
+--write-once` checks every input with the existing exact classifier. The input
+directory must contain only the selected specs, not manifests or old outputs.
+Use the configured Julia project, fresh external outputs and the same
+known-long admission rules. A classifier result alone is not current search
+retention, category identity or an external-source-error claim.
+
+Current external work uses source-native occurrence accounting and the
+claim-selected exact modular-datum comparison; numerical `db_crosscheck.py`
+and `st_intake.py` remain diagnostic only. Complete search candidates use
+`autotqft.verification.local_batch` and the retained-evidence boundary. Do not
+substitute a T fingerprint for an exact S/T comparison or category equivalence.
+
+The old automatic corpus export/chunk/retry/aggregate/round-trip campaign and
+its historical classification-tag interpreter are retired as one protocol.
+Revision `762995f1` preserves that campaign and its qualified controls; old
+reports and completed databases are unchanged. Its comparison meant exact
+derived T versus admitted rational candidates, not exact decimal-source
+identity, S, or category equivalence. Replaying that historical report requires
+its producing source, not a permanent compatibility layer on current main.
 
 The multiplicity-free L0 algorithms use one Python command,
 `python -m autotqft.search.rings` with `PYTHONPATH=prototype` and the configured

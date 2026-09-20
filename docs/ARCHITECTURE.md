@@ -214,12 +214,20 @@ after public category verification; it owns no coherence verifier. Its scalar
 ordering and output encoding reuse the public `backends.exact_algebraic` owner,
 preserving reduced number-field coordinates. Conditional TEE comparison uses
 the same exact scalar domain before converting the logarithm to binary64.
+`category_input` also consumes existing complete primary-proof roots through
+`verification.closed_object.reopen_closed_execution`. Exact matrix N/F and
+N/F/R remain distinct; the original receipt is not converted to a scalar
+identity terminal. A bare proof carries no invented construction provenance.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
-recorded outcomes. Category validation exposes immediate same-run identity
-feedback; the handoff owns no verifier or identity algorithm. The public cyclic
-N/F reader is delivered; broader matrix/F-only lattice receiving and
-external-native input adapters remain consumer work.
+recorded outcomes. Supplied/generated full presentations with positive proof
+and unresolved identity need an exact candidate/spec/profile join; readiness
+for construction input is separate from identity-terminal counts. Category
+validation exposes immediate same-run identity feedback; the handoff owns no
+verifier or identity algorithm. Ordered scalar/matrix block navigation shares
+one fusion-basis implementation and preserves all coordinates and unit deltas.
+The public cyclic N/F provenance-aware reader remains separate; its richer
+source-orbit receiving and external-native adapters still need consumer work.
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
 `numerical_input.prepare_numerical_input` transports the existing v2 definition
@@ -779,6 +787,11 @@ Ordinary read/reference calls default to strict
 primary scope; a consumer of other declared roles must request scoped handling
 explicitly. Recorded kernel bytes, outcome and reference must agree; a receipt
 container alone grants no mathematical authority.
+Primary assembly uses that same evidence store, not a second collision table.
+The dependent F-parent receiver delegates the complete recorded kernel, trace,
+implementation and batch join to `closed_object.resolve_recorded_execution`,
+then checks its positive fusion scope, empty R and exact request occurrence.
+It does not recompute C1/C4 or accept a positive label over a negative kernel.
 Unused independent/composite-assurance/state factories and the generic pair
 receipt protocol are retired. Independent C6/C7 mathematics retains its own
 qualified evidence; distinct implementation names or a fresh process are not
@@ -798,6 +811,10 @@ prefix or manufactured per-item verdicts; the completed proposal archive remains
 the retry input. Actual worker evidence is not relabelled as historical one-shot
 evidence. Original records remain read-only at `verification.closed_object`,
 which owns implementation reconstruction and receipt/evidence joining.
+One implementation-record builder serves the current object/child/worker
+profiles and the retained primary-batch reader. The unused historical
+one-shot child producer and its broken standalone test entry are retired;
+current batch tests retain its scientific and evidence assertions.
 
 The specialized single-object entry retains scalar cold specialization and
 optional matrix coefficient coordinates. All native execution uses
@@ -1248,6 +1265,12 @@ coordinates: bounded enumeration/coverage | symmetry/structured construction
 methods: deterministic | LLM | GAP | literature-informed | human | other
 ```
 
+Complementary coordinates do not imply equal development priority. Symmetry
+plus LLM category proposal and candidate-specific method research for high-rank/
+multiplicity inputs drives P1-A; bounded enumeration supports explicit finite
+questions and controls. The [roadmap](ROADMAP.md#next-execution-sequence) owns
+whole-repository P1-A/P1-R delivery order, not the number of current constructors.
+
 Immutable contracts retain their existing `category` and `symmetry`
 coordinate identifiers. Both coordinates produce categories; neither exhausts
 the other. Every accepted slot uses the same full materialization, verification,
@@ -1291,6 +1314,14 @@ nonexistence. Positive complete-category and identity boundaries are unchanged.
 The method program's public `candidate_outcome` function supplies one rule to
 feedback, qualification/reuse and the yield report. Reporting maps its typed
 classes to columns without parsing prose, re-verifying or granting a verdict.
+Complete positive matrix proofs with unresolved identity have their own outcome
+class and report column; they never increase identity-terminal yield. Handoff
+and method qualification share `evidence.finite_symmetry.inspect_presented_proof`
+for the exact candidate/profile/proof join, without constructor replay or public
+N-derived enrichment. Method qualification additionally binds the frozen
+version, input, candidate and receipt; it controls experimental availability,
+not validity beyond the verified output. Every reused output is fully verified,
+and later blocking evidence revokes availability without rewriting prior proofs.
 
 The public program bindings share mathematical owners:
 
@@ -1300,7 +1331,7 @@ The public program bindings share mathematical owners:
 | `symmetry` | A1 WZW levels 1–4 and fixed SO(5) odd-metaplectic input |
 | `extension` | Pointed quadratic Z/2 × Z/4 |
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
-| `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar output crosses ordinary validation |
+| `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar/matrix N/F or N/F/R output crosses ordinary validation |
 | `free-exploration` | Union of supported constructors; new program suggestions remain quarantined |
 | `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
 
@@ -1329,13 +1360,27 @@ have no ID and remain failed proposals, never implicit validation targets.
 
 The method-development verbs freeze a proposed method and use the existing
 `realization.lattice_research` confined execution backend. The
-`search.presented_scalar` binding in the common completion table copies the
-emitted complete N/F/R and its method/input provenance without proving it.
+`search.presented` owner binds complete supplied scalar/matrix N/F or N/F/R
+and its method/input provenance without proving it. The generated-method worker
+selects the statement's explicit complete N/F or N/F/R profile; the existing
+scalar contract and parameter bytes remain supported without a duplicate owner.
+The shared completion and
+closed-object path retains a full matrix validity proof; absent qualified
+identity it returns an identity-stage nonresult, never
+a fabricated SP2 or GL class. Complete coordinate accounting shares the existing
+category-contract owner: admissible unique keys plus exact block-dimension
+counts avoid a second full expected-coordinate set. Only rejected bounded scalar
+outputs build missing/extra examples; successful worker intake validates once
+at parameter construction. This is not a coherence proof.
 Typed feedback, revision and worker-evaluated operational qualification never
 install generated code in trusted source or change the tool roster. Later
 reuse requires an explicitly allowed earlier method root and fresh input;
 each new output crosses the complete verifier and identity owners again.
 Qualification is experimental availability, not a theorem about the method.
+A complete bound positive N/F or N/F/R proof suffices without resolved identity;
+the worker additionally checks the exact version, input and declared profile.
+Matrix public reads/local lattice consumers work; selected identity,
+native-backend research and formal downstream acceptance remain unfinished.
 The worker ledger alone owns mutable method status and conclusions. Frozen
 versions, rationales, experiments and qualification evidence remain distinct;
 the unused mutable method/index/conclusion mirrors are retired. Applying a
@@ -1343,6 +1388,17 @@ named version selects it before reading proofs and uses one complete public
 inspection per retained root. Listing checks every version, and every new
 request freshly checks its selected evidence without a persistent cache.
 See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
+
+The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+defines the next extension beyond generated complete matrix N/F(/R): isolated
+experimental patches and selected exact-backend execution through these same
+owners. Those execution extensions need implementation/qualification and are
+not current permissions.
+Research code may propose or test a verifier change but cannot replace trusted
+acceptance. Qualified candidate evidence and reviewed source adoption remain
+separate. Scalar specializations and genuinely independent mathematics stay;
+duplicate execution/evidence implementations should not grow a second matrix
+stack.
 
 The eleven finite families are V4 sign bicharacters; pointed quadratic V4,
 Z/2 × Z/4 and Z/3 × Z/3; braided TY(V4) and TY((Z/2)^3);

@@ -302,11 +302,11 @@ def _exercise_retention(execution):
 def _exercise_recorded_implementation():
     rows = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))
             for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
-    document, raw, _, _ = EXECUTOR._implementation_document(rows)
+    document, raw, _, _ = EXECUTOR.implementation_document(rows)
     assert EXECUTOR.loads_recorded_implementation(raw) == document
     assert EXECUTOR.loads_recorded_implementation(raw, scalar_only=False) == document
     rejects(lambda: EXECUTOR.loads_recorded_implementation(raw, scalar_only=True), "matrix/scalar profile switch")
-    scalar_raw = EXECUTOR._implementation_document(rows, scalar_only=True)[1]
+    scalar_raw = EXECUTOR.implementation_document(rows, "exact-spec-v3-scalar-braided-closed-object@v1")[1]
     assert EXECUTOR.loads_recorded_implementation(scalar_raw)["body"]["implementation_profile"] != document["body"]["implementation_profile"]
     rejects(lambda: EXECUTOR.loads_recorded_implementation(scalar_raw, scalar_only=False), "scalar/matrix profile switch")
     for field, value in (("authority", "different"), ("solver_invoked", True),
@@ -319,13 +319,30 @@ def _exercise_recorded_implementation():
     for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
         changed = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))]
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR._implementation_document(changed)[1]), "noncanonical component name")
+            EXECUTOR.implementation_document(changed)[1]), "noncanonical component name")
     for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
                     [dict(rows[0], artifact=dict(rows[0]["artifact"], media_type="application/json"))],
                     [dict(rows[0], artifact=dict(rows[0]["artifact"], sha256="0" * 64))]):
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR._implementation_document(changed)[1]), "malformed component closure")
+            EXECUTOR.implementation_document(changed)[1]), "malformed component closure")
     rejects(lambda: EXECUTOR.loads_recorded_implementation(raw + b"\n"), "noncanonical bytes")
+    for profile, namespace, primary in (
+            ("exact-local-primary-batch@v1", "local-verification-batch", True),
+            ("exact-local-c1-c4-c5-persistent-worker@v1", "local-verification-campaign", True),
+            ("exact-parent-bound-scalar-or-matrix-braided-child@v1", "braided-child", False)):
+        components = [dict(logical_name=row["logical_name"], artifact=REFERENCE.source_component_reference(
+            row["logical_name"], b"source", profile=namespace)) for row in reversed(rows)]
+        document, raw, reference, closure = EXECUTOR.implementation_document(components, profile)
+        assert reference == REFERENCE.build(document["implementation_id"], document["schema"], raw)
+        assert closure == sorted((row["artifact"] for row in components), key=lambda ref: ref["artifact_id"])
+        assert document["body"]["components"] == sorted(components, key=lambda row: row["logical_name"])
+        if primary:
+            assert EXECUTOR.loads_recorded_implementation(raw) == document
+        else:
+            rejects(lambda: EXECUTOR.loads_recorded_implementation(raw), "dependent record as primary proof")
+    rejects(lambda: EXECUTOR.implementation_document(rows, "unknown@v1"), "unknown implementation profile")
+    rejects(lambda: EXECUTOR.implementation_document(rows, "exact-local-parent-dependent-braided-batch@v1"),
+            "retired one-shot child implementation producer")
 
 
 def _exercise_matrix_cli():

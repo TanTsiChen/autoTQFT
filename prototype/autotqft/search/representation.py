@@ -124,6 +124,7 @@ class RepresentationConstructor:
                 "prototype/autotqft/search/representation.py",
                 "prototype/autotqft/completion/representations.py",
                 "prototype/autotqft/backends/exact_algebraic.py",
+                "prototype/autotqft/evidence/category_contract.py",
                 "prototype/autotqft/verification/scalar_spec.py"):
             raw = (_REPO / relative).read_bytes()
             component = REFERENCE.build(

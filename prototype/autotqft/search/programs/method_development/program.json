@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Autonomous method development: the proposer states a construction method (subject, assumptions, theorem dependencies, input domain, intended benefit) with a Python implementation, executes it inside the confined worker backend on declared inputs, sends every complete emitted scalar N/F/R presentation through the unchanged completion, qualified exact verifier, identity and evidence owners via the presented-scalar passthrough family, reads typed diagnostics, revises or concludes, and asks the worker to qualify one exact version for its declared experimental domain. A qualified version becomes available only in a later session launched with an explicitly authorized method root, where apply_method runs the unchanged bytes on fresh inputs and every output is validated again. Generated code never enters trusted source, the verifiers, retained evidence or the tool roster.",
+ "description": "Method development through one confined Python execution and complete presented-data consumer: declare a method and exact N/F or N/F/R profile, emit scalar or matrix data, validate every candidate through the canonical exact verifier, read original proof/identity diagnostics and revise or conclude. A bound complete positive proof can support experimental method availability even with unresolved identity; it grants no distinct-category or method-theorem claim. Qualification binds the exact version, input and output profile and is withdrawn on later blocking evidence. Authorized later sessions apply unchanged frozen bytes to fresh inputs and validate each output again. No generated code enters trusted source, verifier, retained evidence or tool roster; selected native-backend research is not implemented here.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "propose_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "propose_method", "output_schema": {"type": "object"}},
@@ -24,7 +24,7 @@
  "skill": ".agents/skills/program-method-development/SKILL.md",
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "scalar-N/F/R",
+ "output_profile": "matrix-N/F/R",
  "theorem_dependencies": ["each proposed method declares its own theorem dependencies in its statement; the program adds none", "complete coordinate accounting and ordinary exact pentagon/hexagon verification remain mandatory for every emitted presentation"],
  "constructor_state": "exists"
 }

@@ -47,10 +47,6 @@ CHILD_ROUTE = (
 CHILD_KERNEL_SCHEMA = "scientific-braided-child-kernel@v1-candidate"
 CHILD_KERNEL_SCOPE = (
     "one_complete_r_child_bound_to_one_proved_fusion_parent_no_fusion_replay")
-CHILD_IMPLEMENTATION_SCHEMA = (
-    "scientific-braided-child-implementation@v1-candidate")
-CHILD_IMPLEMENTATION_AUTHORITY = (
-    "candidate_parent_dependent_exact_braided_child_no_solver_no_writer")
 CHILD_PARENT_PROPOSITION_PROFILE = "fusion-category-validity@v1"
 CHILD_PROPOSITION_PROFILE = "braided-fusion-category-validity@v1"
 CHILD_VERIFICATION_ROUTE_PROFILE = (
@@ -165,34 +161,24 @@ def validate_fusion_parent(parent_execution, *, request_inputs=None):
     if not isinstance(parent_execution, OBJECT.ClosedObjectExecution):
         raise BraidedChildRejected(
             "braided child requires a process-local fusion-parent execution")
-    receipt = parent_execution.receipt
     try:
-        RECEIPT.validate_scoped(receipt)
-    except (TypeError, ValueError) as exc:
+        # ReceiptEvidence is a byte container, not a positive-proof capability.
+        # The primary owner joins the full recorded kernel, trace, source and
+        # any batch accounting once. This does not rerun fusion predicates.
+        parent_execution = OBJECT.resolve_recorded_execution(
+            parent_execution.artifact_bytes(parent_execution.receipt["receipt_id"]),
+            lambda ref: parent_execution.artifact_bytes(ref["artifact_id"]))
+    except (TypeError, ValueError, KeyError) as exc:
         raise BraidedChildRejected(
-            "braided-child fusion-parent receipt is invalid") from exc
+            "braided-child fusion-parent proof is invalid") from exc
+    receipt = parent_execution.receipt
     body = receipt["body"]
-    if (
-            body["verifier_role"] != "primary_exact" or
-            body["verification_scope"] != "one_closed_presentation" or
-            body["proposition_profile"] != CHILD_PARENT_PROPOSITION_PROFILE or
+    if (body["proposition_profile"] != CHILD_PARENT_PROPOSITION_PROFILE or
             body["outcome"] != "PROVED"):
         raise BraidedChildRejected(
             "braided child requires one exact positive fusion-category parent")
-    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     receipt_raw = parent_execution.artifact_bytes(receipt["receipt_id"])
-    _validate_subject(
-        receipt_reference, receipt_raw, "fusion-parent receipt",
-        error_type=BraidedChildRejected)
-    for reference in RECEIPT.artifact_references(receipt).values():
-        try:
-            raw = parent_execution.artifact_bytes(reference["artifact_id"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise BraidedChildRejected(
-                "fusion-parent execution omits receipt evidence") from exc
-        _validate_subject(
-            reference, raw, "fusion-parent receipt evidence",
-            error_type=BraidedChildRejected)
+    receipt_reference = REFERENCE.build(receipt["receipt_id"], RECEIPT.SCHEMA, receipt_raw)
     parent_reference = body["subject"]
     parent_raw = parent_execution.artifact_bytes(
         parent_reference["artifact_id"])
@@ -210,44 +196,6 @@ def validate_fusion_parent(parent_execution, *, request_inputs=None):
     return (
         receipt, receipt_reference, receipt_raw,
         parent_reference, parent_raw)
-
-def _child_implementation(rows):
-    rows = sorted(rows, key=lambda row: row["logical_name"])
-    body = {
-        "authority": CHILD_IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-parent-bound-scalar-or-matrix-braided-child@v1"),
-        "components": rows,
-        "positive_fusion_parent_receipt_consumed": True,
-        "fusion_validity_recomputed": False,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "solution_family_exhaustion_authority": False,
-        "equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    implementation_id = (
-        "braided-child-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-braided-child-implementation@v1", body])))
-    document = {
-        "schema": CHILD_IMPLEMENTATION_SCHEMA,
-        "canonicalizer": "autotqft-exact-json@v1",
-        "digest_algorithm": "sha256",
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, CHILD_IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda reference: reference["artifact_id"])
-    return document, raw, reference, closure
 
 def child_implementation_failure(detail):
     return {
@@ -586,9 +534,9 @@ def snapshot_implementation(mode=None, *, python_exact=False):
             relative, raw, profile=("braided-child" if mode == "standalone_child"
                                     else "local-verification-campaign"))
         rows.append({"logical_name": relative, "artifact": reference})
-    if mode == "standalone_child":
-        return (*_child_implementation(rows), sources)
-    return (*OBJECT.campaign_implementation(rows), sources)
+    profile = ("exact-parent-bound-scalar-or-matrix-braided-child@v1" if mode == "standalone_child"
+               else "exact-local-c1-c4-c5-persistent-worker@v1")
+    return (*OBJECT.implementation_document(rows, profile), sources)
 
 
 def _validate_subject(reference, raw, label, *, error_type=LocalVerificationBatchRejected):

@@ -201,8 +201,8 @@ prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
-prototype/autotqft/search/presented_scalar.py,live-core
-prototype/autotqft/search/presented_scalar_test.py,claim-scoped
+prototype/autotqft/search/presented.py,live-core
+prototype/autotqft/search/presented_test.py,claim-scoped
 prototype/autotqft/search/programs/__init__.py,live-core
 prototype/autotqft/search/programs/extension/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/__init__.py,live-core
@@ -419,7 +419,6 @@ prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
-prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_causal_product_modular_projection_independent.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_independent.py,claim-scoped

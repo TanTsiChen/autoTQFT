@@ -1,8 +1,11 @@
-# LLM proposal experiments and control boundary
+# LLM category proposal and method-research boundary
 
 This document defines how an LLM may participate in theory proposal and how
-its contribution is measured. It does not require a multi-agent topology and
-does not give a model scientific authority.
+its contribution is measured, including authorized candidate-specific program
+research. This is the policy owner, not a claim that every execution capability
+is implemented. It requires neither a new multi-agent topology nor model
+authority over scientific acceptance. Current capability is in
+[status](../../STATUS.md#rapid-llm-compatible-symmetry-lane).
 
 ## Decision
 
@@ -10,12 +13,16 @@ Coupled theory development and scientific review remain in the context-bearing
 theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
 An LLM is one replaceable proposal method. The historical standalone S1/S2
 controls use the local zero-tool response contract. The current DSH search
-surface is a separately labelled tools-on method: the model may select exact
-parameters and invoke only the allowed proposal/validation tools. Both use the
-same completion, verification, identity and evidence owners. Local versus API
+surface is a separately labelled tools-on method, including confined generated
+scalar constructions. The target policy also permits scoped mathematical case
+studies, as defined below; implementing and qualifying their matrix intake and
+backend access remains required. All methods use the same completion,
+verification, identity and evidence owners. Local versus API
 transport is separate from this experimental distinction; API deployment is
 not a prerequisite for the bounded developer release. Neither runtime grants
-the model repository-development authority.
+the model authority to edit shared main, trusted acceptance or another session.
+An explicitly authorized experimental work area is different from shared
+repository-development authority.
 
 Delegation is reserved for a small independent module, exact-byte audit, or
 separate external reproduction with frozen inputs and outputs. Coupled theory
@@ -44,8 +51,8 @@ for missing F/R. Declare coefficient conventions, unit conventions and every
 required channel. No undetermined coefficients or unresolved branch choices
 may be hidden behind a complete-data label. If a generated program instead
 solves unknown coherence equations, label it completion-assisted and include
-that work in its cost. Use the existing presented-scalar/method-development
-and verification owners; this distinction needs no second result protocol.
+that work in its cost. Extend the existing method-development intake and shared
+scalar/matrix scientific owners; this distinction needs no second result protocol.
 
 Compare direct tables, compact complete formulas/programs and a strong
 deterministic floor on a predeclared bounded supported question. Count every
@@ -66,6 +73,83 @@ permanent method share. Its tools-on episode cost must not be presented as
 the minimum cost of one tool-free complete-data response. Do not rerun this
 exposed question after a refactor or turn literal data into a new constructor
 family solely because its proposal method differs.
+
+## Candidate-specific method research
+
+The purpose is to construct and verify scientifically useful structured
+categories, especially at high rank or multiplicity, not to enlarge a global
+ring census. Begin with a named question, permitted inputs and code area,
+available exact backends, resources and expected evidence. A candidate that
+already has a suitable affordable method needs no compulsory optimization
+study. Related candidates should reuse qualified mathematics.
+
+Within that authorization the category research agent may read allowed theory
+source and literature, write or patch experimental construction/completion code,
+propose exact coordinate changes and proof reductions, run selected existing
+mathematical backends, inspect failures and revise its method without asking
+for approval at every iteration. It may stop its own obsolete case-study runs
+after retaining necessary outcomes, not other owners' jobs. Each running
+experiment uses fixed actual source and inputs; do not hot-patch it. Reuse
+source/environment bases and existing execution mechanisms rather than making
+a fresh whole checkout or framework for every proposal.
+
+Research writes stay in the authorized experimental work area. Trusted source,
+canonical acceptance predicates, recorded outcomes, completed DBs, credentials,
+other sessions and shared environments are outside that write scope. Backend
+access must use the qualified execution boundary; this policy does not permit
+arbitrary host-shell execution or bypass the current confinement. Expanding
+input exposure, backend access, shared dependencies or resource authority needs
+the responsible owner's acceptance. Open literature-informed research is valid;
+only a claim of source-blind comparison requires the corresponding answer
+firewall. Code and fixtures must not leak held-out answers into that comparison.
+
+Keep three states distinct:
+
+1. **Experimental availability:** an untrusted program may be tried or reused
+   within the authorized study. One success does not prove its domain correct.
+2. **Candidate evidence:** each output crosses the qualified exact verification
+   path; identity, coverage, physical applicability and novelty remain separate.
+3. **Trusted implementation:** the theory development session reviews the
+   mathematical conditions, tests, full cost and affected consumers before
+   integrating a replacement. No separate reviewer agent is required.
+
+An experimental verifier or certificate generator is allowed, but it cannot
+approve its own output as a scientific terminal. Adoption requires mathematical
+justification for the selected domain, complete positive/adverse comparisons
+where feasible and qualification of the checker or reduction. It need not wait
+for an infeasible old algorithm to finish the largest instance; nor do a few
+matching samples establish a general theorem. Accepted certificates must cover
+all required predicates and their actual premises.
+
+An ansatz used to find a witness may deliberately restrict the search. It need
+not exhaust the original solution space. Claiming nonexistence, exhaustive
+coverage or replacing omitted verification equations requires the stronger
+appropriate proof. Exact basis transport must carry the metric/convention
+changes it induces. A smaller coefficient field or RSS figure alone is not
+a full-path performance result.
+
+Use the approximately 32-GB time-first development policy with measured
+aggregate headroom, finite concurrency and meaningful internal progress. Avoid
+naive recomputation to minimize memory; measure construction, transformations,
+verification, identity and output costs together. Resource outcomes are not
+mathematical negatives. Retain recoverable actual source, inputs, results,
+costs and failures material to the conclusions, not every temporary checkout
+or transfer copy. Use the existing task/checkpoint and result owners; do not add
+current-code hash locks, permanent experiment compatibility or an approval
+framework.
+
+The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
+through explicit profiles, while retaining the existing scalar contract. It
+uses confined Python with no child processes. Complete matrix proofs survive
+unresolved identity and can support experimental method availability when the
+worker binds the exact candidate, version, input and declared output profile.
+They do not count as distinct categories or prove the method's domain. Authorized
+later sessions verify every new output completely; later counterexamples or
+contract failures revoke availability while prior valid proofs remain intact.
+Local public/lattice consumption is qualified, not formal full-chain acceptance.
+Experimental patches using selected native backends, selected matrix identity,
+formal receiving and scientific usefulness remain unfinished. This
+policy alone changes no execution permissions, verifier or recorded result.
 
 ## Initial matched calibration
 
@@ -237,19 +321,13 @@ ideas. Only downstream terminal outcomes affect scientific yield.
 
 ## Feedback boundary
 
-The first calibration has zero feedback rounds. Later feedback is a separate
-experiment because verifier failures can leak answers, bias the method
-comparison, and create adaptive overfitting to a finite stratum.
-
-If feedback is tested later, freeze:
-
-- which failure class is returned;
-- the round and token budgets;
-- whether exact residuals are hidden or summarized;
-- accounting for every intermediate proposal; and
-- a held-out source-blind evaluation stratum.
-
-No feedback policy may let the proposer bypass exact completion or verification.
+The original zero-feedback calibrations retain that scope. Current method
+research may use typed failures, exact failing channels/residuals and measured
+stage costs through the existing feedback owner. Declare allowed information,
+resources and method comparison before a study, retain intermediate outcomes,
+and distinguish adaptive exploration from a held-out evaluation. Do not impose
+a new blind benchmark on every exploratory case or call an exposed case blind.
+Feedback cannot change the scientific question or trusted acceptance silently.
 
 ## Source and authority firewall
 
@@ -279,17 +357,19 @@ The controlling workflow may:
 - compare methods after the denominator closes.
 
 It may not substitute its own answer for a missing real-model response and call
-the result an LLM observation. It may not let a proposer modify verifier code,
-choose its own success definition after seeing outcomes, or write product
-state.
+the result an LLM observation. A category research agent may modify an
+experimental verifier under the policy above, not its trusted acceptance path,
+success definition after seeing outcomes, or product state.
 
-## Acceptance before a broader LLM role
+## Qualification and allocation
 
-A broader or persistent role is considered only after at least one real
-matched calibration and one held-out source-blind stratum show useful distinct
-verified yield at acceptable cost. A later API deployment separately qualifies
-the fixed model arm through its direct API contract; the first local scientific
-developer release does not require an API key or claim API qualification.
+Research permissions require a qualified execution boundary and a concrete
+scientific question, not prior proof that the LLM already outperforms a small
+deterministic control. Measure its usefulness against a strong structure-aware
+baseline, retain neutral/negative results and adjust allocation from evidence.
+Closed scalar calibrations do not qualify matrix research, establish discovery,
+or finish whole-repository P1-A/P1-R. A later API deployment separately
+qualifies its transport; local research does not require that deployment.
 
 If extra orchestration does not improve the scientific experiment, keep the
 direct bounded call. A model-invocation framework is not a scientific

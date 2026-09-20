@@ -54,10 +54,21 @@ Mechanical enumerators, symmetry constructors, LLMs, GAP, literature-derived
 heuristics, and humans may submit proposals. They are untrusted and
 method-labelled. Search coordinate and proposal method remain orthogonal.
 
-The first rapid search uses small symmetry parameters that deterministic code
-can expand into complete exact category data. Generic category-coordinate
-search uses based-ring enumeration and symbolic solving. Both eventually enter
-the same verification and identity boundary.
+Symmetry plus LLM category proposal is the primary development route, including
+structured high-rank/multiplicity constructions and candidate-specific method
+research. The target accepts complete data, exact generators and ansatze needing
+local completion; it is not limited to selecting existing family parameters.
+Generated-method execution accepts explicit complete scalar/matrix N/F or
+N/F/R and remains confined. Public complete-proof reads and local lattice
+consumers preserve unresolved identity and physical nonpredictions. They do not
+supply category identity or formal full-chain acceptance. Experimental
+matrix-method availability separately checks a complete positive proof bound
+to the exact method version, input and output profile; later counterexamples
+withdraw availability without invalidating prior correct category proofs.
+Fresh-session outputs require full verification again. Selected identity,
+formal receiving and native-backend research remain open.
+Bounded enumeration supplies controls and explicit finite questions. Both
+coordinates enter the same verification and identity owners.
 
 Constructor availability and campaign activation are separate. In
 particular, the current pointed `Z/2 x Z/4` constructor has one complete

@@ -196,6 +196,17 @@ class DshYieldReportTest(unittest.TestCase):
                     self.assertEqual((row["experiments"], row["candidates"], row["failed_executions"]), (3, 2, 1))
                     self.assertEqual((row["validation_cpu_seconds"], row["verifier_cpu_seconds"]), (2.5, 0.5))
                     self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
+            for status in ("unsupported", "unresolved"):
+                ledger["validations"][0] = dict(original, outcome=status, stage="identity",
+                                                verification_proved=True, verification_outcome="PROVED")
+                raw = json.dumps(ledger).encode()
+                (run / "worker" / "ledger.json").write_bytes(raw)
+                checked = module.method_report([run / module.MANIFEST])
+                row = next(r for r in checked if r["ruleset"] == "dsh-generated-method@v1:m@v1")
+                self.assertEqual((row["complete_verified_identity_unresolved"], row["terminal_positive"],
+                                  row["distinct_identities"], row["counterexamples"]), (1, 0, 0, 0))
+                self.assertEqual(sum(row[c] for c in module.OUTCOME_COLUMNS), row["candidates"])
+                self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
             ledger["validations"][0] = original
             # A missing or invalid parent/child/diagnostic measurement must
             # not give a method an apparently free validation or diagnosis.
@@ -242,7 +253,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual((reused["terminal_positive"], reused["distinct_identities"], reused["runs"]), (1, 1, 1))
         self.assertEqual(reused["version_id"], v2["version_id"])
         table = module.render_methods(rows)
-        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 2 | 0 | 1 | 1 |", table)
+        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 2 | 0 | 0 | 1 | 1 |", table)
         # A second run with a different implementation under the same name and number stays a separate row.
         with tempfile.TemporaryDirectory() as root:
             for run_name, version_id in (("one", "c" * 64), ("two", "d" * 64)):

@@ -823,8 +823,10 @@ environment and `PYTHONPATH=prototype`:
 ```
 
 Set `AUTOTQFT_RETAINED_CATEGORY` to one finite-symmetry retained-result
-directory supported by the public reader, not a campaign parent, arbitrary
-N/F/R file or external database record. Output parents must already exist and
+directory or a complete positive primary-verification directory containing
+`RECEIPT.json`, not a campaign parent, arbitrary N/F/R file or unqualified
+external record. The primary-proof route supports scalar/matrix N/F and N/F/R
+without claiming identity or inventing construction provenance. Output parents must already exist and
 output files must be fresh. The CLI rejects output inside the retained root,
 including through a directory symlink. Omitting `--output` writes to stdout.
 Keep outputs outside the checkout and retain the original evidence root. Both
@@ -848,6 +850,9 @@ proof retention is checked against the same single real verification call,
 invalid destinations and a later identity failure. Exporting an already
 retained v3 result starts no native process or constructor; v2 keeps its
 historical constructor replay and reports unretained construction artifacts.
+Complete primary-proof reads also start no native process or constructor.
+Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
+missing unit coordinates are Kronecker identities. Fusion-only input carries no R.
 
 For v3, `export_category_input(root)["construction_context"]` supplies the small
 index. Pass a reference from its `recorded_construction.references` to
@@ -1135,6 +1140,23 @@ admitted method experiment charges one proposal slot, including failures;
 every complete output still needs ordinary validation. The interactive e2e
 keys `method-development-natural`, `method-development-injected` (a labelled
 controlled failure) and `method-development-reuse` exercise this scoped loop.
+The statement may select `complete-exact-nf-presentation@v1` or
+`complete-exact-nfr-presentation@v1` for scalar or matrix `spec@v3` output.
+The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
+profiles use the method's explicit `max_rank` and existing output/literal limits.
+Emit matrix dicts directly; the bundled coordinate kit remains scalar.
+All execution remains confined Python with no child processes. Full matrix
+proofs are retained even when identity is unsupported. The separate
+`qualify_method` operation can make that exact version experimentally available
+after reopening the complete proof and binding its candidate, input and declared
+output profile. Identity remains unresolved and does not count as a distinct
+search terminal. Later counterexamples revoke availability; every reused output
+requires full verification. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+also calls for experimental program patches and selected exact backends;
+those and broader public receiving require implementation and qualification.
+Changing permissions or bypassing confinement is not an operational substitute.
+Do not infer new commands, native access or trusted-verifier write authority
+from the roadmap. Existing credentials and environments remain unchanged.
 Validation reports `verification_outcome`, `verification_receipt_id` and
 `complete_verification_root` only from the fresh attempt's reopened execution.
 Method feedback's optional `diagnose` reads its original first failure; it
@@ -1143,7 +1165,9 @@ for bound negative evidence. Older experiments lacking that evidence remain
 readable on their producing revision, without invented attachments or a new run.
 The method-yield report uses the same typed outcome classifier as feedback and
 qualification; it reports recorded outcomes without replaying or granting a
-verdict. Missing typed evidence does not become a counterexample from prose.
+verdict. Its `complete_verified_identity_unresolved` column keeps complete
+proofs separate from identity-terminal yield and distinctness. Missing typed
+evidence does not become a counterexample from prose.
 Diagnostic CPU measures recorded feedback work, including historical verifier
 re-runs where applicable; current feedback reads the original evidence.
 `--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
@@ -1223,6 +1247,15 @@ invalid or inconsistent input. A same-run duplicate remains a usable known
 target. This command does not launch category verification, a model or numerics.
 The [input design](design/category-proposal-input.md#category-program-output-to-a-proposal-task)
 specifies the source joins and the interpretation's limited mathematical scope.
+
+For a supplied/generated matrix candidate with a complete retained positive
+proof but unresolved identity, select its ordinal from
+`complete_category_input_ordinals`. The existing `positive_validation_ordinals`
+still lists identity terminals only. Add `--allow-uninterpreted` for construction
+research when the selected physical profile returns an explicit nonprediction;
+the present built-in profiles require scalar N/F/R. This does not declare the
+matrix category modular, identify its center, qualify the generating method or
+count a new distinct category. Failed or incomplete proofs remain unusable.
 
 ### Local Codex login for model tests
 

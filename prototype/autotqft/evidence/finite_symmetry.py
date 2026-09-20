@@ -2,10 +2,11 @@
 """Retain one complete, exactly verified finite-symmetry category.
 
 The input is one method-labelled, untrusted symmetry-parameter candidate.
-Completion deterministically materializes a complete scalar N/F/R
-presentation. The qualified closed-object verifier proves that presentation;
-the shared scalar identity kernel computes SP2. This module checks their
-bindings and retains the complete proposal artifact closure atomically.
+Completion materializes complete N/F or N/F/R; qualified closed-object
+verification can retain either proof. The compact category terminal currently
+requires scalar N/F/R with exact SP2 identity; other proved profiles remain
+identity-unsupported, not distinct search results. This module checks the
+bindings and retains the terminal's complete proposal closure atomically.
 Reopening v3 checks recorded evidence, not today's constructor or fresh algebra.
 Historical v2 lacks those bytes and retains its original reconstruction check.
 
@@ -33,10 +34,11 @@ from referencing import Registry, Resource
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
-from autotqft.evidence import files as EVIDENCE_FILES
+from autotqft.evidence import files as EVIDENCE_FILES, category_contract as SPEC_CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import candidate as CANDIDATE
+from autotqft.search.presented import SCALAR, FUSION, BRAIDED
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
@@ -363,6 +365,8 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
         COMPLETION_CONTRACT.validate_bundle(bundle, request)
         inputs = request["body"]["input_artifacts"]
         constructor = source["family"]["constructor"]
+        presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+        braided = presentation_profile == COMPLETION.BRAIDED_PRESENTATION_PROFILE
         candidate_reference = _reference(
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"])
@@ -372,16 +376,19 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 inputs[3]["artifact_schema"] != constructor.RULESET_SCHEMA):
             _reject("finite-symmetry recorded inputs changed")
         expected_request = COMPLETION_CONTRACT.build_request(
-            "braided-fusion-category-validity@v1",
-            COMPLETION.BRAIDED_PRESENTATION_PROFILE, inputs,
+            "braided-fusion-category-validity@v1" if braided else "fusion-category-validity@v1",
+            presentation_profile, inputs,
             source["parameter_reference"], source["family"]["route"],
             "no-equivalence-claim@v1", "source_blind_discovery")
         if request != expected_request:
             _reject("finite-symmetry recorded request changed")
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        SPEC.validate_complete(spec)
+        if constructor in (COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
+            SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
+        else:
+            SPEC.validate_complete(spec)
         proposal_reference = COMPLETION_CONTRACT.presentation_reference(
-            spec_raw, COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+            spec_raw, presentation_profile)
         proposal_rows = bundle["body"]["proposals"]
         accounting = bundle["body"]["materialization_accounting"]
         if (
@@ -397,7 +404,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 proposal_rows[0]["verification_state"] != "NOT_YET_VERIFIED" or
                 proposal_rows[0]["coordinate_closure"] !=
                     "solver_asserted_complete_unverified" or
-                spec["indexing"] != "scalar@v1" or spec["unrecognised"] or
+                spec["unrecognised"] or
                 CI.canonical_bytes(spec) != spec_raw):
             _reject("finite-symmetry completion changed its exact contract")
         origin_id, = proposal_rows[0]["origin_ids"]
@@ -427,7 +434,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 body["constructor_route"] != source["family"]["route"] or
                 body["spec"] != spec or body["scientific_verdict"] != "NONE" or
                 body["coordinate_closure"] !=
-                    "complete-exact-nfr-materialized-unverified"):
+                    "complete-exact-%s-materialized-unverified" % ("nfr" if braided else "nf")):
             _reject("finite-symmetry recorded construction join changed")
         request_reference = COMPLETION_CONTRACT.document_reference(request)
         bundle_reference = COMPLETION_CONTRACT.bundle_reference(bundle, request)
@@ -674,6 +681,35 @@ def _read_retained_result(output_directory):
     return result, result_raw, candidate_raw, parameter_raw, spec_raw
 
 
+def inspect_presented_proof(output_directory, candidate_raw, *, parameter_root):
+    """Join a supplied complete presentation to its original positive proof.
+
+    This reads recorded bytes, not a constructor or fresh algebra. A different
+    construction family returns None: its proposal needs its own construction
+    join. A positive proof supplies neither category identity nor a method
+    theorem; callers separately bind their experiment/version/receipt records.
+    """
+    candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
+    _, parameter, _ = CANDIDATE.load_parameter_candidate(candidate, root=parameter_root)
+    constructor = next((p for p in (SCALAR, FUSION, BRAIDED)
+                        if p.PARAMETER_SCHEMA == parameter.get("schema")), None)
+    if constructor is None:
+        return None
+    execution = CLOSED.reopen_closed_execution(output_directory)
+    receipt = execution.receipt
+    proof, body = receipt["body"], parameter["body"]
+    profile = "braided_fusion_category" if constructor.braided else "fusion_category"
+    if proof["outcome"] != "PROVED":
+        _reject("presented candidate requires a complete positive proof")
+    if (body.get("requested_output") != constructor.PRESENTATION_PROFILE or
+            proof["subject"]["artifact_schema"] != constructor.PRESENTATION_PROFILE or
+            proof["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile] or
+            execution.artifact_bytes(proof["subject"]["artifact_id"]) != CI.canonical_bytes(body.get("spec"))):
+        _reject("Presented candidate and complete proof do not bind the same data and profile.")
+    return {"source_candidate": candidate, "source_parameter": parameter,
+            "receipt": receipt, "receipt_reference": RECEIPT.document_reference(receipt)}
+
+
 def inspect_retained_result(output_directory, reopened=None):
     """Validate and expose one complete recorded result in a single read.
 
@@ -815,11 +851,11 @@ def _fresh_target(path, repo):
     return target
 
 
-def _proved_proof(reference, receipt_raw, kernel_raw):
-    """Require the complete generic proof for this retained scalar subject."""
+def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True):
+    """Require the complete generic proof for this exact presentation/profile."""
     try:
         proof = CLOSED.validate_proof(
-            receipt_raw, kernel_raw, "braided_fusion_category", scalar_only=True)
+            receipt_raw, kernel_raw, categorical_profile, scalar_only=scalar_only)
     except (KeyError, TypeError, UnicodeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected("complete verification proof is invalid") from exc
     body = proof["receipt"]["body"]
@@ -838,14 +874,19 @@ def _production_verify(batch, proposal_id, reference, environment):
     subject, raw = batch.proposal(proposal_id)
     if subject != reference:
         _reject("complete verification subject differs from the resolved proposal")
+    categorical_profile = {value: key for key, value in CLOSED.PROPOSITION_PROFILES.items()}[
+        batch.request["body"]["target_profile"]]
+    scalar_only = (categorical_profile == "braided_fusion_category" and
+                   CI.loads_canonical_document(raw)["indexing"] == "scalar@v1")
     execution = CLOSED.execute_closed_presentation(
-        subject, raw, "braided_fusion_category", environment=environment, scalar_only=True)
+        subject, raw, categorical_profile, environment=environment, scalar_only=scalar_only)
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
         _reject("complete verifier returned an untyped execution")
     receipt = execution.receipt
     kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
     try:
-        proof = _proved_proof(reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel))
+        proof = _proved_proof(reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel),
+                              categorical_profile=categorical_profile, scalar_only=scalar_only)
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         if exc.receipt_outcome is not None:
             exc.execution = execution
@@ -874,7 +915,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         _reject("category and complete verification outputs must be separate")
     source = _load_source(source_candidate_file, source_root)
     resolved = _observed(
-        "EXACT_COMPLETION", "deterministic complete N/F/R materialization",
+        "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
         _resolve, source)
     staging = Path(tempfile.mkdtemp(
         prefix=".autotqft-finite-symmetry-v3-",
@@ -905,6 +946,12 @@ def run_real(source_candidate_file, *, source_root, output_directory,
             _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
                       CLOSED.persist_closed_execution, execution, proof_target)
         stage = "identity"
+        if (resolved["spec"]["indexing"] != "scalar@v1" or
+                resolved["request"]["body"]["presentation_profile"] != COMPLETION.BRAIDED_PRESENTATION_PROFILE):
+            # The complete proof is retained above. Do not relabel a fusion
+            # proof as braided, invent a GL class, or count it as a distinct
+            # search terminal. General matrix receiving is a separate consumer.
+            _reject("retained identity terminal for this complete presentation profile is unsupported")
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
             IDENTITY.compute_complete_scalar_braided_identity_kernel,

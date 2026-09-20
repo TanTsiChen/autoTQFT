@@ -27,34 +27,32 @@ coordinate = category | symmetry
 method     = deterministic | LLM | GAP | literature | human | other
 ```
 
-No method receives validity, identity, novelty, writer, or release authority.
+No proposal method receives validity, identity, novelty, trusted-result writer
+or release authority. Authorized experimental code edits are distinct from
+those authorities.
+The goal is whole-repository P1-A/P1-R closeout, with symmetry plus LLM category
+proposal and mathematical method research focused on nontrivial high-rank/
+multiplicity inputs. Completed scalar controls and individual case studies are
+not that goal. See the [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+for experimental code, backend and trusted-adoption boundaries.
 
 ## Dependency graph
 
 ```text
-stage-shaped live vertical (M0, closed)
+qualified existing constructors, exact kernels and retained controls
         |
-        +--> symmetry calibration (S1) --> source-blind stratum (S2)
-        |                                  --> non-pointed question audit
+        +--> complete generated/supplied matrix N/F(/R) consumer
+        |       --> authorized method research / selected exact backends
+        |       --> named structured scientific question
+        |       --> complete proof, scoped identity and actual receiving
         |
-        +--> scientific implementation audit --> contraction/kernel differential
-        |                                      (P1-R, concurrent)
-        |
-        +--> Z5 selected exact partition
-        |
-        +--> Z14 exact context qualification --> complete F / verifier cost
-        |
-        +--> qualified category constructions / selected experiments (C1)
-        |
-        +--> R4 generic exact-method research (parallel; feeds completion methods)
+        +--> whole-responsibility contraction and measured language cutovers
+                --> other-owner acceptance --> whole-repository P1-R closeout
 
-external raw assertions --> scoped exact checks --> proofs / counterexamples
-                                      |
-                                      +--> kernel/refactor controls
-
-Selected complete-record reproduction is separate from assertion checks.
-Full external-union closure and product activation remain later work;
-they do not gate S1, P1-R, Z5, or R4.
+Mathematical/performance studies accompany both branches.
+Bounded enumeration and source-native external checks support selected claims.
+Closed S1/S2, R4 and near-group results are controls, not automatic rerun jobs.
+Full external-union closure and product activation remain separate.
 ```
 
 Independent frozen computations may overlap these packages. Core development
@@ -621,9 +619,9 @@ promoted into a checkpoint.
 
 ## C1 — broader category-coordinate development
 
-Use observations from R4 and symmetry work to improve category proposals and
-exact solving, without requiring generic R4 completion before an independently
-supported construction or experiment:
+This is supporting work for a named finite question, not the main high-rank
+discovery program. Use observations from R4 and structured construction to
+improve necessary candidate-local solving and explicit coverage methods:
 
 - apply proved algebraic structure before CAS invocation;
 - preserve complete intent/attempt/normal-return accounting;
@@ -648,8 +646,13 @@ the scientific question, weaken verification or hot-patch a running task.
 ## Performance rule
 
 Every optimization freezes a scientific projection before implementation.
-Acceptance requires exact output/accounting equality, focused mutations, and a
-measured benefit on the target workload. Observability is part of the
+Acceptance requires equivalent complete scientific output/accounting, focused
+mutations and a measured benefit on the target workload. A changed gauge or
+field needs exact transport, not an inappropriate byte-equality demand.
+Where the old largest-instance calculation is infeasible, qualify the reduction
+mathematically and through complete feasible positive/adverse controls; samples
+alone prove no general equivalence. Keep measured partial-stage improvements
+distinct from whole-instance results. Observability is part of the
 experiment: phase data should identify the bottleneck before a full expensive
 run is repeated.
 

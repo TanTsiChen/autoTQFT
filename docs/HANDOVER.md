@@ -34,10 +34,12 @@ Category coordinates and symmetry coordinates are search lanes. LLM, GAP,
 deterministic constructors, literature, and humans are proposal methods. A
 method never validates its own output.
 
-The first rapid path uses LLM-compatible finite-symmetry parameters because a
-small parameter can often be completed cheaply to full exact data. “Rapid”
-does not weaken the terminal requirement: a retained braided category still
-needs complete exact `N/F/R`, exact verification, and identity accounting.
+The development focus is symmetry plus LLM category proposal for nontrivial
+high-rank/multiplicity problems, including complete generators and isolated
+mathematical method research. Small finite-symmetry controls are not the final
+objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
+or theory-only cut is not completion. “Rapid” never weakens complete N/F or
+N/F/R verification and the declared identity scope.
 
 There are two qualified result profiles, not two verification frameworks:
 scalar braided finite-symmetry results and supplied-source cyclic matrix
@@ -48,6 +50,16 @@ assembly scripts, and never infer a broader identity or novelty claim.
 Fresh Z5 verification uses that public cyclic result. Its former dedicated
 producer is retired; historical results and general C7/partition consumers
 remain at their existing read and proposition boundaries.
+
+Complete primary proofs also have a public construction-input route for exact
+scalar/matrix N/F and N/F/R. It preserves the original receipt and complete
+coordinates, reports unresolved identity and does not invent construction
+provenance or physical predictions. This is not a third identity profile.
+Presented-worker proof joins and local lattice consumers are tested. The same
+evidence-owner join supports experimental matrix-method availability and
+fresh-session reuse, without granting identity or a method theorem. Later
+counterexamples revoke availability; each new output is fully verified.
+Formal full-chain acceptance and selected identity remain roadmap tasks.
 
 ## Current code map
 
@@ -76,6 +88,12 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
+Use the [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+to distinguish intended isolated research permissions from implemented tools
+and trusted-source adoption. Generated complete matrix intake is implemented
+through the existing worker, including scoped method reuse; identity/formal
+receiving and native-backend case-study
+execution remain unfinished, not enabled by a documentation update.
 Existing long computations do not block disjoint development and must not be
 stopped or multiplied without reviewing their scientific value, terminal
 output, and resource cost.

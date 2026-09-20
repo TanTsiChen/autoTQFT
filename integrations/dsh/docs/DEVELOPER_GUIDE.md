@@ -262,7 +262,7 @@ Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
 the `free-exploration` manifest itself (`describe`, `propose_program`).
 `method-development` (`programs/method_development/`) is constructor-backed
-through the presented-scalar passthrough family: its `run_method` and
+through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,
 `validate` wraps the shared verb and then reconciles (revokes) affected
 qualifications in the same request, and every artifact of a method lives under
@@ -283,6 +283,11 @@ retained result is inspected once per qualification pass; no checked result
 is cached across requests. Operational method state has one owner in
 `worker/ledger.json`; frozen source, rationale, experiments and qualification
 evidence remain separate, not redundant mutable status files.
+The statement selects complete scalar/matrix N/F or N/F/R; successful intake
+does not construct a second expected-coordinate set. Missing-coordinate
+examples remain available for rejected bounded scalar outputs. Full matrix
+proofs and negative feedback use the existing exact owners. Identity and public
+receiving are not implied; proof-only outputs do not yet qualify for reuse.
 
 ### 4.1 Adding a program
 
@@ -421,8 +426,8 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 |---|---|---|
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
 | generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
-| presented-scalar family: complete contract, refusals, real vertical and DISPROVED counterexample | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_scalar_test.py` (with `PYTHONPATH=prototype`) | G1 entry |
-| method development: confined execution, revision, qualification, scoped reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry |
+| untrusted presented scalar/matrix profiles: complete accounting, refusals, scalar identity and matrix proof retention | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_test.py` (with `PYTHONPATH=prototype`) | G1 entry; matrix proof alone does not establish identity or a method theorem |
+| method development: confined execution, scalar/matrix qualification, fresh-session reuse, full revalidation, counterexample revocation and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry; runtime availability uses original bound complete evidence, not self-approval |
 | operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
 | operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |

@@ -1,4 +1,4 @@
-"""Deterministically complete finite-symmetry parameters to exact N/F/R.
+"""Deterministically complete structured parameters to exact N/F or N/F/R.
 
 Inputs remain untrusted, method-labelled theory-candidate envelopes.  This
 module materializes complete exact presentations and content-bound proposal
@@ -14,13 +14,13 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as CONTRACT
-from autotqft.evidence import reference as REFERENCE
+from autotqft.evidence import reference as REFERENCE, category_contract as SPEC_CONTRACT
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
-from autotqft.search import presented_scalar as PRESENTED_SCALAR
+from autotqft.search.presented import SCALAR as PRESENTED_SCALAR, FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4
@@ -39,7 +39,7 @@ class FiniteSymmetryCompletionUnavailable(RuntimeError):
 
 
 
-# The finite scalar completion capability has one source of route/constructor
+# The structured completion capability has one source of route/constructor
 # truth. Public program subsets and verifier domains refer to these bindings;
 # this table neither loads plugins nor confers any scientific authority.
 FAMILIES = MappingProxyType({
@@ -90,6 +90,12 @@ FAMILIES = MappingProxyType({
         (PRESENTED_SCALAR, "presented scalar",
          lambda p: "method-" + p["body"]["method"]["version_id"][:16],
          "one complete scalar presentation emitted by an untrusted generated method was bound verbatim as one complete unverified exact N/F/R presentation; the passthrough constructor proves nothing"),
+        (PRESENTED_FUSION, "presented fusion",
+         lambda p: "method-" + p["body"]["method"]["version_id"][:16],
+         "one untrusted complete scalar or matrix N/F presentation was bound unchanged; no braiding, category validity or identity claim"),
+        (PRESENTED_BRAIDED, "presented braided",
+         lambda p: "method-" + p["body"]["method"]["version_id"][:16],
+         "one untrusted complete scalar or matrix N/F/R presentation was bound unchanged; no category validity or identity claim"),
     )
 })
 
@@ -101,7 +107,7 @@ def complete_candidate(
     Supply a source root OR frozen parameter bytes. The shared boundary fully
     validates either input and loads its exact bytes once. Unsupported
     families are refused before construction; no arbitrary constructor callback
-    crosses this boundary. All proposal methods reach the same full N/F/R.
+    crosses this boundary. All methods preserve their declared complete profile.
     """
     if not isinstance(candidate_raw, bytes):
         raise FiniteSymmetryCompletionRejected(
@@ -113,6 +119,8 @@ def complete_candidate(
         raise FiniteSymmetryCompletionRejected(
             "candidate has no supported finite-symmetry parameter schema") from exc
     constructor, label = family["constructor"], family["label"]
+    presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", BRAIDED_PRESENTATION_PROFILE)
+    braided = presentation_profile == BRAIDED_PRESENTATION_PROFILE
     if CI.canonical_bytes(candidate) != candidate_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " proposal envelope is not canonical")
@@ -146,8 +154,8 @@ def complete_candidate(
         else constructor.stratum_reference())
     ruleset_reference, ruleset_raw = constructor.ruleset_reference()
     request = CONTRACT.build_request(
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
+        target_profile="braided-fusion-category-validity@v1" if braided else "fusion-category-validity@v1",
+        presentation_profile=presentation_profile,
         input_artifacts=[
             candidate_reference, parameter_reference,
             stratum_reference, ruleset_reference,
@@ -172,10 +180,13 @@ def complete_candidate(
         construction_raw)
     spec = construction["body"]["spec"]
     try:
-        SPEC.validate_complete(spec)
+        if constructor in (PRESENTED_FUSION, PRESENTED_BRAIDED):
+            SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
+        else:
+            SPEC.validate_complete(spec)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionRejected(
-            label + " constructor emitted invalid exact N/F/R") from exc
+            label + " constructor emitted invalid complete exact presentation") from exc
     rows = [{
         "origin_id": (
             candidate["candidate_record_id"] + "/" +
@@ -188,7 +199,7 @@ def complete_candidate(
             lane="symmetry_coordinates",
             route=constructor.CONSTRUCTOR_ROUTE,
             source_mode=source_mode,
-            presentation_profile=BRAIDED_PRESENTATION_PROFILE,
+            presentation_profile=presentation_profile,
             input_artifacts=[
                 candidate_reference, parameter_reference,
                 stratum_reference, ruleset_reference,

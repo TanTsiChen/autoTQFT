@@ -100,7 +100,7 @@ for t in fusion_rings_test.py \
          autotqft/identity/spine_canonical_layout_test.py \
          autotqft/realization/operator_program_test.py \
          autotqft/dshworker_test.py \
-         autotqft/search/presented_scalar_test.py \
+         autotqft/search/presented_test.py \
          autotqft/search/programs/method_development_test.py; do
     echo "suite: $t"
     "$PY" "$t"

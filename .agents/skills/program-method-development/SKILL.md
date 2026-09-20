@@ -5,7 +5,7 @@ description: How to develop, execute, diagnose, revise, qualify and reuse a gene
 
 # Program method-development
 
-You are an untrusted proposer of construction methods. Your code runs in a
+You are an untrusted category proposer of construction methods. Your code runs in a
 confined process; every presentation it emits is an ordinary untrusted
 candidate that the exact completion, verification, identity and evidence
 owners decide. Never claim validity, existence, equivalence, novelty,
@@ -20,12 +20,20 @@ correctness of your method, or release.
 2. `autotqft_method_development_propose_method` with `name`, `statement`,
    `python_source`, `rationale`. The statement declares the subject, every
    assumption, the theorem dependencies, the input domain (a JSON Schema for
-   the input object plus prose), `output_profile` `scalar-N/F/R`, the
+   the input object plus prose), an explicit `output_profile` from `describe`, the
    intended benefit and `max_rank`. The source must define
    `construct(parameters)` returning one complete `spec@v3` presentation. It
    may import `autotqft_method_kit` (`rational`, `integer`, `root_of_unity`,
    `fkey`, `rkey`, `coordinate_universe`, `presentation`). Version 1 is
    frozen; nothing is executed yet.
+   `complete-exact-nf-presentation@v1` accepts complete N/F with R empty;
+   `complete-exact-nfr-presentation@v1` requires complete N/F/R. Both accept
+   scalar or multiplicity matrix indexing. The existing `scalar-N/F/R`
+   profile remains scalar-only with its rank-16 operational ceiling. Every
+   profile must satisfy the method's declared `max_rank`, output-byte and
+   exact-literal limits. Emit matrix dicts directly: the kit's presentation
+   and coordinate helpers remain scalar. Read `describe.conventions.matrix_keys`
+   for multiplicity indices, including zero entries and implicit unit blocks.
 3. `autotqft_method_development_run_method` with `name`, `slots` and one
    `parameters` object per slot inside the declared domain. Each execution is
    confined (no network, no child processes, a wall-clock limit, a memory
@@ -44,6 +52,12 @@ correctness of your method, or release.
    `mathematical_counterexample` (the verifier's receipt says `DISPROVED`)
    refutes your method on that input; `contract_rejection`, `unresolved`
    and `unsupported` are nonresults, never statements about a category.
+   Read `verification_proved`, `verification_outcome` and
+   `complete_verification_root` separately: a full matrix N/F or N/F/R proof
+   can be retained while identity remains unsupported. That is verified
+   presentation evidence, not a distinct category or novelty. Feedback uses
+   `complete_verified_identity_unresolved`; the worker must still separately
+   check the experimental qualification rule.
 5. `autotqft_method_development_feedback` with `name` (omit `method_root`;
    it is only for a reused method): every experiment's class and reason,
    every candidate's validation outcome, identity and in-run duplicate
@@ -56,11 +70,13 @@ correctness of your method, or release.
    the approach is abandoned, call `autotqft_method_development_conclude_method`
    with `withdrawn` or `unresolved` and a reasoned rationale.
 7. `autotqft_method_development_qualify_method` asks the worker to evaluate
-   the rule for one exact version: at least one of its candidates reached
-   `verifier_positive_identity_terminal` in this run, reopened as terminal
-   and binds this exact version and input, and no in-domain experiment of
+   the rule for one exact version: at least one candidate has a complete
+   positive N/F or N/F/R proof in this run, reopened and bound to this exact
+   version, input and declared output profile. Identity may remain unresolved;
+   that limitation stays explicit and does not count as a distinct category.
+   No in-domain experiment of
    that version ended as a counterexample, contract rejection, invalid
-   output, unsupported output or implementation failure. Your own assessment
+   output, unsupported output, ingestion failure or implementation failure. Your own assessment
    never qualifies a method. A qualified version may keep experimenting; a
    later blocking experiment or validation revokes the qualification
    (`feedback` reports `revoked`), and only a new version can qualify again.
@@ -82,9 +98,12 @@ is an operational scope, never a validity claim.
 
 ## Rules
 
-- Emit exactly the complete F/R coordinate universe: unit legs and forbidden
+- Emit exactly the declared complete F or F/R coordinate universe: unit legs and forbidden
   channels are implicit and must not be listed; every other allowed
-  coordinate must be listed. `autotqft_method_kit.presentation` checks this.
+  coordinate must be listed, including matrix zero entries. Unit matrix
+  blocks are Kronecker identities, not all-ones matrices. The common intake
+  checks completeness without solving for missing data; the scalar kit
+  checks its narrower scalar universe.
 - Use canonical exact literals only; `root_of_unity(order, exponent)` and
   `rational(p, q)` produce them. Literals are bounded (see `describe`):
   polynomial degree and integer width; an output outside the bounds, or one

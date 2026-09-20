@@ -35,7 +35,8 @@ METHOD_RULESETS = ("dsh-generated-method@v1", "dsh-reused-generated-method@v1")
 # Column names are report vocabulary, not a second outcome classifier.
 OUTCOME_COLUMN = {"terminal_complete_verified_identity": "terminal_positive",
                   "mathematical_counterexample": "counterexamples", "contract_rejection": "contract_rejections"}
-OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections", "unsupported", "unresolved", "not_validated")
+OUTCOME_COLUMNS = ("terminal_positive", "complete_verified_identity_unresolved", "counterexamples",
+                   "contract_rejections", "unsupported", "unresolved", "not_validated")
 
 
 def find_manifests(roots):

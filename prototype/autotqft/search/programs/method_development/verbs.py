@@ -5,7 +5,7 @@ The loop this program hosts:
     propose_method (statement + assumptions + Python source)
       -> run_method: confined, budgeted execution on declared inputs
       -> validate (the shared verb): completion, qualified exact verifier,
-         identity, retained evidence through the presented-scalar family
+         identity disposition, retained evidence through complete presented profiles
       -> feedback: typed diagnostics per experiment and candidate
       -> revise_method / conclude_method: reasoned revision, retry or stop
       -> qualify_method: the worker checks the rule for a declared domain
@@ -40,7 +40,7 @@ from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.completion import contract as COMPLETION
 from autotqft.realization import lattice_research as CONFINED
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import presented_scalar as PRESENTED
+from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
@@ -69,10 +69,12 @@ DEFAULT_SECONDS = 30
 STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-_RETAINED_ROOT = re.compile(r"^validations/[0-9]{4}$")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _KIT_SHA256 = hashlib.sha256(_KIT_SOURCE.encode("utf-8")).hexdigest()
 _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
+_PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
+                  FUSION.PRESENTATION_PROFILE: FUSION,
+                  BRAIDED.PRESENTATION_PROFILE: BRAIDED}
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
@@ -85,7 +87,8 @@ EXPERIMENT_CLASSES = ("candidate_written", "unsupported_input", "execution_unava
 # ledger. `mathematical_counterexample` is reserved for a verifier receipt that
 # says DISPROVED; `contract_rejection` is every other typed exact rejection
 # (completion refusal, INPUT_INVALID, integrity failure) and is a nonresult.
-OUTCOME_CLASSES = ("terminal_complete_verified_identity", "mathematical_counterexample", "contract_rejection",
+OUTCOME_CLASSES = ("terminal_complete_verified_identity", "complete_verified_identity_unresolved",
+                   "mathematical_counterexample", "contract_rejection",
                    "unsupported", "unresolved", "not_validated")
 _BLOCKING_EXPERIMENTS = ("implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
 _LIMITING_EXPERIMENTS = ("unsupported_input", "resource_stop", "execution_unavailable")
@@ -118,16 +121,17 @@ STATEMENT_SCHEMA = {
                          "required": ["description", "parameter_schema"],
                          "properties": {"description": {"type": "string", "minLength": 1, "maxLength": 2000},
                                         "parameter_schema": {"type": "object"}}},
-        "output_profile": {"const": "scalar-N/F/R"},
+        "output_profile": {"enum": list(_PRESENTATIONS)},
         "intended_benefit": {"type": "string", "minLength": 1, "maxLength": 2000},
-        "max_rank": {"type": "integer", "minimum": 1, "maximum": PRESENTED.MAX_RANK},
+        "max_rank": {"type": "integer", "minimum": 1},
     },
 }
 
 CONVENTIONS = {
-    "presentation": "spec@v3 with indexing scalar@v1 and multiplicity_free true: labels (distinct strings without '|'), unit, N as rows [a, b, c, 1] for every nonzero fusion multiplicity (multiplicity-free only), F and R tables, ring and cat strings, unrecognised [].",
+    "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity can support experimental method availability after the worker checks the qualification rule; it is not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
     "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs are implicit 1 and must not be listed.",
+    "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Unit F/R blocks are implicit Kronecker identities, not all-ones blocks. Omit them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly; kit presentation/fkey/rkey remain scalar helpers.",
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
@@ -284,6 +288,9 @@ def _statement(statement):
         jsonschema.Draft202012Validator(STATEMENT_SCHEMA).validate(statement)
     except jsonschema.ValidationError as exc:
         _refuse("invalid_request", "statement is invalid: " + exc.message[:300])
+    constructor = _PRESENTATIONS[statement["output_profile"]]
+    if constructor.MAX_RANK is not None and statement["max_rank"] > constructor.MAX_RANK:
+        _refuse("invalid_request", "statement exceeds the scalar profile's rank ceiling")
     schema = statement["input_domain"]["parameter_schema"]
     try:
         _check_schema(schema, 0, [0])
@@ -394,13 +401,15 @@ def _concluded(method):
 
 # ---- describe -------------------------------------------------------------
 
-QUALIFICATION_RULE = ("The worker qualifies one exact version for its declared domain when at least one candidate of "
-                      "that version reached verifier_positive_identity_terminal in this run, reopened by the evidence "
-                      "owner and bound to this exact version and input, and no in-domain experiment of that version "
+QUALIFICATION_RULE = ("The worker qualifies one exact version for experimental availability in its declared domain when "
+                      "at least one candidate of that version has a complete positive N/F or N/F/R proof in this run, "
+                      "reopened by the evidence owner and bound to this exact version, input and declared output profile. "
+                      "Identity may remain unresolved; this grants no distinct-category or method-theorem claim. "
+                      "No in-domain experiment of that version may have "
                       "ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, "
                       "implementation failure or ingestion failure. Resource stops, unavailable execution, "
                       "unsupported inputs and unresolved validations are recorded as limitations. A later in-domain "
-                      "experiment of the same version that blocks the rule revokes the qualification. A proposer's own "
+                      "experiment of the same version that blocks the rule revokes the qualification. A category proposer's own "
                       "claim never qualifies a method.")
 
 
@@ -421,7 +430,8 @@ def describe(params, worker, program):
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
                    "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": MAX_SECONDS,
-                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": PRESENTED.MAX_RANK,
+                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
+                   "output_profiles": list(_PRESENTATIONS),
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": MAX_SPEC_BYTES,
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
@@ -437,7 +447,7 @@ def describe(params, worker, program):
         },
         "qualification_rule": QUALIFICATION_RULE,
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
-        "how": "Read the skill. Propose one method with a complete statement and source, run it on one or two in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, and request qualification only after a terminal complete verified identity. Never claim validity, novelty or release.",
+        "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, and request experimental qualification only after a bound complete positive proof. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
 
 
@@ -447,7 +457,7 @@ def describe(params, worker, program):
     "type": "object",
     "properties": {
         "name": {"type": "string", "description": "Method name: lowercase words joined by hyphens, new in this run."},
-        "statement": {"type": "object", "description": "The method statement (see describe.statement_template): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, output_profile 'scalar-N/F/R', intended_benefit, max_rank."},
+        "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, explicit complete N/F or N/F/R output_profile, intended_benefit, max_rank."},
         "python_source": {"type": "string", "description": "Python source defining construct(parameters) -> spec@v3 dict; may import autotqft_method_kit."},
         "rationale": {"type": "string", "description": "Why this method could yield distinct complete verified identities and how the assumptions justify the construction."},
     },
@@ -594,7 +604,8 @@ def _literal_bounds(spec):
         if not isinstance(entries, dict):
             continue
         for key, literal in entries.items():
-            if len(key) > 6 * (MAX_LABEL_CHARS + 1):
+            index_space = 4 * (MAX_LITERAL_BITS + 1) if spec.get("indexing") == "multiplicity@v2" else 0
+            if len(key) > 6 * (MAX_LABEL_CHARS + 1) + index_space:
                 return "an %s key exceeds the label bounds" % table
             if type(literal) is not dict:
                 continue
@@ -611,8 +622,8 @@ def _literal_bounds(spec):
     return None
 
 
-def _shape(spec, statement):
-    """Structural diagnostics of an emitted presentation before any candidate exists.
+def _output_bounds(spec, statement):
+    """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
     so that neither the coordinate enumeration nor the exact-literal algebra
@@ -625,9 +636,13 @@ def _shape(spec, statement):
     rank = len(labels)
     if rank > statement["max_rank"]:
         return "unsupported_output", "rank %d exceeds the method's declared max_rank %d" % (rank, statement["max_rank"]), None
-    if rank > PRESENTED.MAX_RANK:
+    constructor = _PRESENTATIONS[statement["output_profile"]]
+    if constructor.MAX_RANK is not None and rank > constructor.MAX_RANK:
         return "unsupported_output", "rank %d exceeds the family ceiling %d" % (rank, PRESENTED.MAX_RANK), None
-    for name, bound in (("N", rank ** 3), ("F", rank ** 6), ("R", rank ** 3)):
+    bounds = (("N", rank ** 3),)
+    if spec.get("indexing") == "scalar@v1":
+        bounds += (("F", rank ** 6), ("R", rank ** 3))
+    for name, bound in bounds:
         table = spec.get(name)
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
@@ -637,11 +652,16 @@ def _shape(spec, statement):
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
         return "invalid_output", "presentation carries a local filesystem path; nothing personal enters a candidate", None
-    diagnostics = {}
+    return None, None, None
+
+
+def _scalar_diagnostics(spec):
+    """Missing/extra examples on a rejected bounded scalar output only."""
     try:
         universe = SPEC.coordinate_universe(spec)
-    except SPEC.CompleteScalarSpecRejected as exc:
-        return "invalid_output", "presentation fails spec@v3 structure: " + str(exc), None
+    except SPEC.CompleteScalarSpecRejected:
+        return None
+    diagnostics = {}
     for name in ("F", "R"):
         given = set(spec[name]) if isinstance(spec.get(name), dict) else set()
         missing = sorted(set(universe[name]) - given)
@@ -649,9 +669,7 @@ def _shape(spec, statement):
         if missing or extra:
             diagnostics[name] = {"missing_count": len(missing), "missing_examples": missing[:8],
                                  "unexpected_count": len(extra), "unexpected_examples": extra[:8]}
-    if diagnostics:
-        return "invalid_output", "presentation does not carry exactly the complete F/R coordinate universe", diagnostics
-    return None, None, None
+    return diagnostics
 
 
 def _seconds(params):
@@ -705,18 +723,26 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
     (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
-    cls, reason, diagnostics = _shape(spec, statement)
+    cls, reason, diagnostics = _output_bounds(spec, statement)
     if cls is not None:
         record.update(classification=cls, reason=reason)
         if diagnostics:
             record["coordinate_diagnostics"] = diagnostics
         return
-    parameter = PRESENTED.build_parameter(provenance, record["input"], spec)
+    constructor = _PRESENTATIONS[statement["output_profile"]]
+    try:
+        parameter = constructor.build_parameter(provenance, record["input"], spec)
+    except ValueError as exc:
+        record.update(classification="invalid_output", reason=str(exc)[:500])
+        diagnostics = _scalar_diagnostics(spec) if constructor is PRESENTED else None
+        if diagnostics:
+            record["coordinate_diagnostics"] = diagnostics
+        return
     candidate_ordinal = len(worker.ledger["candidates"]) + 1
     stem = "%04d" % candidate_ordinal
     (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
     envelope = CANDIDATE.build_parameter_candidate(
-        os.fspath(candidates_root), stem + "-parameter.json", PRESENTED.PARAMETER_SCHEMA,
+        os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
         "symmetry_coordinate", "untrusted_worker", ruleset)
     (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
     candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
@@ -836,7 +862,7 @@ def run_method(params, worker, program):
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
             "validated": False, "revoked_qualifications": revoked,
-            "next": "validate each candidate_record_id, then read feedback; a candidate is not verified until validate returns verifier_positive_identity_terminal"}
+            "next": "validate each candidate_record_id, then read feedback; complete validity requires the original positive proof, separately from identity and experimental method availability"}
 
 
 # ---- outcome classes and the qualification rule ---------------------------
@@ -848,27 +874,49 @@ def _validations_by_candidate(validations):
     return grouped
 
 
-def _reopen_bound(root_dir, expected_method, expected_input, expected_result_id):
-    """Reopen one retained root through the evidence owner and check that it binds this exact method version and input."""
-    inspected = BRIDGE.inspect_retained_result(root_dir)
-    result = inspected["result"]
-    if result["result_id"] != expected_result_id:
-        raise ValueError("retained root did not reopen as the recorded terminal result")
-    parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
-    if parameter.get("schema") != PRESENTED.PARAMETER_SCHEMA:
-        raise ValueError("retained result is not a presented-scalar candidate")
+def _reopen_bound(run_root, record, validation, expected_method, constructor):
+    """Bind original complete evidence to this experiment, version and profile."""
+    ordinal = validation.get("ordinal")
+    if (type(ordinal) is not int or ordinal < 1 or
+            validation.get("candidate_record_id") != record.get("candidate_record_id")):
+        raise ValueError("validation does not bind this experiment's candidate and ordinal")
+    terminal = validation["outcome"] == "verifier_positive_identity_terminal"
+    relative = "%s/%04d" % ("validations" if terminal else "verification", ordinal)
+    root_key = "retained_root" if terminal else "complete_verification_root"
+    if validation.get(root_key) != relative:
+        raise ValueError("retained root does not bind the validation ordinal")
+    CANDIDATE.resolve_file(run_root, relative + ("/RESULT.json" if terminal else "/RECEIPT.json"))
+    if terminal:
+        inspected = BRIDGE.inspect_retained_result(run_root / relative)
+        result = inspected["result"]
+        result_id, expected_id = result["result_id"], validation.get("retained_root_reference")
+        candidate = CI.loads_canonical_document(inspected["source_candidate_raw"], "retained source candidate")
+        parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
+        identity = result["body"]["braided_category_identity"]["id"]
+    else:
+        candidate_raw = Path(CANDIDATE.resolve_file(run_root, record.get("artifact"))).read_bytes()
+        inspected = BRIDGE.inspect_presented_proof(
+            run_root / relative, candidate_raw, parameter_root=run_root / "candidates")
+        if inspected is None:
+            raise ValueError("complete proof is not bound to a presented candidate")
+        candidate, parameter = inspected["source_candidate"], inspected["source_parameter"]
+        result_id, expected_id = inspected["receipt_reference"]["artifact_id"], validation.get("verification_receipt_id")
+        identity = None
+    if result_id != expected_id or candidate["candidate_record_id"] != record["candidate_record_id"]:
+        raise ValueError("retained evidence differs from the recorded candidate or receipt")
     body = parameter["body"]
-    if (body.get("method") != expected_method or
-            CI.canonical_bytes(body.get("input_parameters")) != CI.canonical_bytes(expected_input)):
-        raise ValueError("retained result binds a different method version or input")
-    return {"result_id": result["result_id"],
-            "braided_category_identity_id": result["body"]["braided_category_identity"]["id"]}
+    if (parameter.get("schema") != constructor.PARAMETER_SCHEMA or
+            body.get("requested_output") != constructor.PRESENTATION_PROFILE or
+            body.get("method") != expected_method or
+            CI.canonical_bytes(body.get("input_parameters")) != CI.canonical_bytes(record["input"])):
+        raise ValueError("retained evidence binds a different method version, input or output profile")
+    return {"retained_root": relative, "result_id": result_id, "identity_id": identity}
 
 
-def _rule(experiments, validations_by_candidate, expected_method, reopen):
+def _rule(experiments, validations_by_candidate, reopen):
     """The qualification rule over the experiments of one exact version (own experiments only).
 
-    ``reopen(retained_root, input, result_id)`` returns the reopened summary or
+    ``reopen(experiment, validation)`` returns the reopened summary or
     raises.  Returns (qualified inputs, limitations, blockers).
     """
     qualified_inputs, limitations, blockers = [], [], []
@@ -880,12 +928,9 @@ def _rule(experiments, validations_by_candidate, expected_method, reopen):
             blockers.append("%s ended as %s on an in-domain input" % (record["reference"], cls))
         elif cls == "candidate_written":
             outcome, validation = candidate_outcome(validations_by_candidate.get(record.get("candidate_record_id"), []))
-            if outcome == "terminal_complete_verified_identity":
-                retained_root = validation.get("retained_root")
+            if outcome in {"terminal_complete_verified_identity", "complete_verified_identity_unresolved"}:
                 try:
-                    if type(retained_root) is not str or not _RETAINED_ROOT.match(retained_root):
-                        raise ValueError("retained root reference is not validations/NNNN")
-                    reopened = reopen(retained_root, record["input"], validation.get("retained_root_reference"))
+                    reopened = reopen(record, validation)
                 except Exception as exc:  # unreadable evidence blocks; it is never a verdict
                     blockers.append("%s retained root could not be reopened as bound evidence (%s)"
                                     % (record["reference"], type(exc).__name__))
@@ -893,8 +938,10 @@ def _rule(experiments, validations_by_candidate, expected_method, reopen):
                 qualified_inputs.append({
                     "experiment": record["reference"], "input": record["input"],
                     "candidate_record_id": record["candidate_record_id"], "validation_ordinal": validation.get("ordinal"),
-                    "retained_root": retained_root, "result_id": reopened["result_id"],
-                    "identity_id": reopened.get("braided_category_identity_id")})
+                    **reopened})
+                if outcome == "complete_verified_identity_unresolved":
+                    limitations.append({"experiment": record["reference"], "class": outcome,
+                                        "reason": "Complete validity is proved; identity and distinctness remain unresolved."})
             elif outcome in _BLOCKING_OUTCOMES:
                 blockers.append("%s is a %s on an in-domain input" % (record["reference"], outcome.replace("_", " ")))
             else:
@@ -903,8 +950,7 @@ def _rule(experiments, validations_by_candidate, expected_method, reopen):
         else:
             blockers.append("%s has no typed class" % record.get("reference"))
     if not qualified_inputs:
-        blockers.append("no candidate of this version reached verifier_positive_identity_terminal in this run")
-    del expected_method
+        blockers.append("no candidate of this version has a bound complete positive proof in this run")
     return qualified_inputs, limitations, blockers
 
 
@@ -916,11 +962,14 @@ def _qualification_rule(worker, method, version):
     expected_method = _method_provenance(method["name"], version["version_id"], version["source_sha256"],
                                          version["statement_sha256"], "generated-method")
 
-    def reopen(retained_root, input_parameters, result_id):
-        return _reopen_bound(worker.run_root / retained_root, expected_method, input_parameters, result_id)
+    statement = _read_json(_version_directory(worker, version) / "STATEMENT.json")
+
+    def reopen(record, validation):
+        return _reopen_bound(worker.run_root, record, validation, expected_method,
+                             _PRESENTATIONS[statement["output_profile"]])
 
     return _rule(_own_experiments(_state(worker), method["name"], version["version"]),
-                 _validations_by_candidate(worker.ledger["validations"]), expected_method, reopen)
+                 _validations_by_candidate(worker.ledger["validations"]), reopen)
 
 
 def _reconcile(worker):
@@ -983,14 +1032,16 @@ def _diagnose(worker, record, validation):
     cpu0 = time.process_time()
     try:
         raw = CI.canonical_bytes(json.loads(spec_path.read_text(encoding="utf-8")))
-        reference = COMPLETION.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
         if row["complete_verification_root"] != "verification/%04d" % validation["ordinal"]:
             raise ValueError("verification root differs from the selected attempt")
         execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
         receipt = execution.receipt
         body = receipt["body"]
+        profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
+                   CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
+        reference = COMPLETION.presentation_reference(raw, profile)
         if (receipt["receipt_id"] != row["verification_receipt_id"] or body["subject"] != reference or
-                body["proposition_profile"] != "braided-fusion-category-validity@v1" or
+                profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
                 body["outcome"] != "DISPROVED"):
             raise ValueError("original negative evidence differs from this candidate")
         kernel_ids = {item["artifact_id"] for trace in body["execution_trace"]
@@ -1228,20 +1279,21 @@ def _check_root_version(root, method_dir, version_dir):
     expected_method = _method_provenance(record["name"], record["version_id"], record["source_sha256"],
                                          record["statement_sha256"], "generated-method")
 
-    def reopen(retained_root, input_parameters, result_id):
-        return _reopen_bound(root / retained_root, expected_method, input_parameters, result_id)
+    def reopen(experiment, validation):
+        return _reopen_bound(root, experiment, validation, expected_method,
+                             _PRESENTATIONS[statement["output_profile"]])
 
     experiments = [e for e in state.get("experiments", [])
                    if e.get("name") == record["name"] and e.get("version") == number and e.get("reuse_of") is None]
     qualified_inputs, limitations, blockers = _rule(
-        experiments, _validations_by_candidate(ledger.get("validations", [])), expected_method, reopen)
+        experiments, _validations_by_candidate(ledger.get("validations", [])), reopen)
     if blockers:
         raise ValueError("the recorded experiments no longer satisfy the rule: " + "; ".join(blockers)[:400])
     recomputed = {(q["experiment"], q["result_id"], q["identity_id"], q["retained_root"]) for q in qualified_inputs}
     for qualified in record["qualified_inputs"]:
         key = (qualified.get("experiment"), qualified.get("result_id"), qualified.get("identity_id"), qualified.get("retained_root"))
         if key not in recomputed:
-            raise ValueError("a recorded qualified input is not among the bound terminal results")
+            raise ValueError("a recorded qualified input is not among the bound complete proofs")
     return {"record": record, "statement": statement, "source_raw": source_raw, "program_raw": program_raw,
             "qualified_inputs": qualified_inputs, "limitations": limitations,
             "qualification_sha256": _sha256(qualification_raw)}

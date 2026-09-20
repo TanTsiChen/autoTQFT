@@ -13,6 +13,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from autotqft.evidence.exact_json import canonical_bytes
+from autotqft.evidence.finite_symmetry import inspect_presented_proof
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
@@ -104,6 +105,27 @@ def inspect_category_run(run_root):
                 "status": "not_computed", "prior_validation_ordinals": [],
                 "novelty_assessed": False,
             }
+            if row.get("verification_proved") is True:
+                relative = "verification/%04d" % ordinal
+                if (row["outcome"] not in {"unsupported", "unresolved"} or
+                        row.get("complete_verification_root") != relative or
+                        row.get("verification_outcome") != "PROVED"):
+                    raise ValueError("A saved complete proof must bind this validation attempt.")
+                _read(root, relative + "/RECEIPT.json")
+                for match in matches:
+                    inspected = inspect_presented_proof(
+                        root / relative, _read(root, match.get("artifact")), parameter_root=root / "candidates")
+                    if inspected is None:
+                        # Other constructors need their own recorded construction
+                        # join. A positive ledger field alone cannot supply it.
+                        break
+                    if (inspected["source_candidate"]["candidate_record_id"] != row["candidate_record_id"] or
+                            inspected["receipt_reference"]["artifact_id"] != row.get("verification_receipt_id")):
+                        raise ValueError("The saved candidate/proof differs from this validation's receipt.")
+                else:
+                    view.update(complete_verification_root=relative,
+                                retained_result_reference=inspected["receipt_reference"],
+                                complete_category_input_ready=True)
         outcomes.append(view)
     accounting = None
     if (root / "autotqft-dsh-run.json").exists():
@@ -126,6 +148,8 @@ def inspect_category_run(run_root):
         "errors": [{k: e[k] for k in ("method", "class", "reason") if k in e}
                    for e in ledger["errors"]],
         "positive_validation_ordinals": [r["ordinal"] for r in outcomes if r["outcome"] == POSITIVE],
+        "complete_category_input_ordinals": [r["ordinal"] for r in outcomes
+                                            if r["outcome"] == POSITIVE or r.get("complete_category_input_ready")],
         "limits": ["Retained evidence, not a worker status, establishes complete category validity.",
                    "Identity comparisons are scoped to this run, not global novelty.",
                    "Category validity does not supply a physical interpretation or lattice realization."],
@@ -137,17 +161,17 @@ def select_category(*, category_run=None, validation=None, category_root=None):
 
     Both routes use the public complete-category reader. A retained archive
     does not invent search accounting, global novelty or physical validity.
-    A recorded nonpositive validation returns no target root.
+    A validation without a bound complete positive proof returns no target root.
     """
     if category_root is not None:
         if category_run is not None or validation is not None:
             raise ValueError("Select a retained category or a worker validation, not both.")
         root = Path(category_root).resolve(strict=True)
         category = export_category_input(root)
-        identity = category["retained_result"]["body"]["braided_category_identity"]
+        identity = category["retained_result"]["body"].get("braided_category_identity")
         return {"source_scope": "explicit_retained_category",
                 "retained_result_reference": category["retained_result_reference"],
-                "identity": {k: identity[k] for k in ("id", "domain")},
+                "identity": {k: identity[k] for k in ("id", "domain")} if identity else None,
                 "limits": ["No category-worker outcomes or novelty assessment are supplied.",
                            "Complete category validity does not establish physical interpretation or realization."]}, root
     if category_run is None:
@@ -156,7 +180,9 @@ def select_category(*, category_run=None, validation=None, category_root=None):
     if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
         raise ValueError("Select a recorded category validation explicitly.")
     selected = category["validations"][validation - 1]
-    root = Path(category_run) / selected["retained_root"] if selected["outcome"] == POSITIVE else None
+    relative = (selected.get("retained_root") if selected["outcome"] == POSITIVE else
+                selected.get("complete_verification_root") if selected.get("complete_category_input_ready") else None)
+    root = Path(category_run) / relative if relative else None
     return category, root
 
 
@@ -166,17 +192,14 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=PR
     root = Path(run_root).resolve(strict=True)
     if Path(output).resolve().is_relative_to(root):
         raise ValueError("The task output must be outside the source category run.")
-    feedback = inspect_category_run(root)
-    if type(validation) is not int or not 1 <= validation <= len(feedback["validations"]):
-        raise ValueError("Select an existing validation ordinal explicitly.")
-    selected = feedback["validations"][validation - 1]
+    feedback, selected_root = select_category(category_run=root, validation=validation)
     summary = {"selected_validation": validation, "category_feedback": feedback,
                "task_created": False}
-    if selected["outcome"] != POSITIVE:
+    if selected_root is None:
         return {**summary, "status": "category_not_ready", "interpretation": None}
     try:
         manifest = prepare_lattice_task(
-            output, category_root=root / selected["retained_root"], brief=brief,
+            output, category_root=selected_root, brief=brief,
             interpretation_profile=profile if interpretation is None else None,
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),

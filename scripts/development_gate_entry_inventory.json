@@ -349,7 +349,7 @@
       "entry_id": "g1-presented-scalar-family",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"autotqft/search/presented_scalar_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/search/presented_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "The presented-scalar passthrough family binds one complete scalar presentation emitted by an untrusted generated method with its method provenance and exact input, refuses structural invalidity and ranks above its declared ceiling before any candidate exists, and routes a bound presentation through the unchanged completion, qualified exact verifier, identity and retention owners so that a presented semion reaches a retained identity and a wrong associator is a DISPROVED verifier rejection.",
       "owner": "production",

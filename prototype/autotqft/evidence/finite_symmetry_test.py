@@ -218,8 +218,16 @@ def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
         RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
+    # This retained terminal proves N/F/R and scalar SP2, not arbitrary
+    # completion. A fusion-only constructor must not enter its schema.
+    braided_families = {
+        name for name, binding in COMPLETION.FAMILIES.items()
+        if getattr(binding["constructor"], "PRESENTATION_PROFILE",
+                   COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+        == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    }
     assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
+               ["parameter_schema"]["enum"]) == braided_families
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0

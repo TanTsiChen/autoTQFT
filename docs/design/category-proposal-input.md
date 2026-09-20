@@ -9,14 +9,17 @@ not a newly registered scientific contract or an admission record.
 
 ## Supported input and public boundary
 
-`autotqft.realization.category_input.export_category_input(retained_root)`
-calls `autotqft.evidence.finite_symmetry.inspect_retained_result` directly for
-one complete recorded-result check. It accepts the complete scalar braided results
-supported by that reader, including its v2 and v3 storage formats. No category
-name, selected target, proposal method or two-record allowlist is used by the
-exporter. The reader's existing domain restrictions still apply.
+`autotqft.realization.category_input.export_category_input(retained_root)` uses
+the existing reader for the selected archive: finite-symmetry v2/v3 results use
+`autotqft.evidence.finite_symmetry.inspect_retained_result`; complete primary
+verification roots containing `RECEIPT.json` use
+`autotqft.verification.closed_object.reopen_closed_execution`. The latter must
+prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
+partial or unresolved verification cannot supply a category input. No category
+name, proposal method or selected-record allowlist determines acceptance.
 
-The call checks recorded complete-presentation, proof and identity joins. It
+The call checks recorded complete-presentation and proof joins, and the scoped
+identity where the original archive contains one. It
 does not execute a fresh category verifier. Missing or changed evidence
 causes the read to fail; it never produces a negative category verdict or a
 partial successful export. The original retained root is read-only; the CLI
@@ -27,21 +30,28 @@ V2 can require its exact producing checkout when archived constructor/ruleset
 bytes are absent. Do not advertise a current-code replay failure as a category
 refutation or manufacture a complete v3 archive from hashes alone.
 
+A complete primary proof remains useful when category identity is unresolved.
+Its export preserves the original receipt, reports `identity_status=not_computed`
+and supplies no invented source candidate, construction provenance, distinctness
+or novelty. Complete fusion N/F is a construction input, not a braided target
+or an identification of its center. Validity, identity and physical
+interpretation remain separate; none requires reminting the original archive.
+
 The exported JSON contains:
 
 | Field | Content and purpose |
 | --- | --- |
-| `retained_result_reference` | Existing path-free binding to the original terminal bytes. |
-| `retained_result` | Full original result document, including the scoped braided identity, constructor route, proof references and recorded artifact inventory. |
-| `source_candidate` | Full original candidate, preserving method labels and declared origin. |
-| `source_parameter` | Full exact construction parameter; no reduction to a family name. |
-| `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
-| `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
+| `retained_result_reference` | Existing path-free binding to the original result or complete primary receipt bytes. |
+| `retained_result` | The original result document or primary receipt, not a newly fabricated terminal. Identity and construction data remain present only where originally recorded. |
+| `source_candidate` | Full original candidate, preserving method labels and origin; `null` for a bare primary proof that does not retain this provenance. |
+| `source_parameter` | Full exact construction parameter; `null` when not recorded, never an inferred family name. |
+| `complete_presentation` | All original N/F or N/F/R data and presentation metadata, including every multiplicity index and exact algebraic-root choice. |
+| `presentation_summary` | Complete N/F versus N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
 | `construction_context` | A subject-bound index: the N-derived invertible-object group, adjoint subcategory and universal grading, optional checked abelian all-label coordinates, and original construction references. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
-The JSON view embeds the three category input documents losslessly. The
+The JSON view embeds the available original category input documents losslessly. The
 Markdown view includes a concise summary and the same complete JSON, so its
 readable claims can be checked against the actual input. Original references
 bind original bytes, not Markdown or newly pretty-printed JSON. Keep the
@@ -71,9 +81,13 @@ or ruleset, and completed evidence is never changed.
 checks for an ordered batch, sharing one fresh terminal and directory check.
 Repeated references retain their occurrences; any unavailable or changed
 member rejects the call. There is no retained cache or new evidence format.
-The exporter uses it for stratum/construction data, and task assembly uses it
-for the complete resource list. Original bytes, complete category input and
-the separate proof/identity qualification are unchanged.
+The exporter uses it for stratum/construction data. Task assembly uses
+`category_input.read_category_artifacts`, which selects this reader or the
+existing primary-proof reader and checks exact membership of each requested
+reference. For a primary proof, the task stages the original complete
+presentation and receipt, indexed through the same `construction-context.json`.
+It does not invent construction artifacts or claim every nested reference is
+staged. Original bytes and separate proof/identity qualification are unchanged.
 
 The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
@@ -304,12 +318,12 @@ requires a unit-preserving bijection. A subgroup or grading cannot inherit
 this predicate. Additional relation kinds need a concrete scientific use and
 qualification; there is no universal registry or implicit passed status.
 
-A subsequent fusion-only input uses its own qualified public reader and is
-explicitly assigned a construction-input role. A unitary fusion category A can
+A fusion-only input uses its qualified public archive reader or the complete
+primary-proof route and is assigned a construction-input role. A unitary fusion category A can
 inform a string-net construction with bulk excitations Z(A); equivalence to a
 specified target braided category is a separate obligation. See
 [Hu, Geer and Wu](https://arxiv.org/abs/1502.03433). Do not fabricate braiding or
-finite-symmetry parameters to fit the scalar exporter.
+finite-symmetry parameters to fit a different archive profile.
 
 Physical-structure witnesses supply premises to `tqft_interpretation`, which
 owns conditional predictions. Fusion-space metrics do not specify microscopic
@@ -413,11 +427,13 @@ map is checked against every N coefficient before exposing an
 does not assert a grading, categorical action, microscopic symmetry or a
 positive metric. The `inspect` CLI renders the same complete input as JSON.
 
-This theory delivery does not add matrix/NF acceptance to this scalar exporter,
-select a physical interpretation, or automatically stage a lattice task.
-Receiving requires an explicit full-chain consumer and affected tests. Other
-matrix profiles and external-native records still need compatible public
-read boundaries. Do not coerce them into finite-symmetry parameters. In particular,
+The cyclic source-orbit archive keeps its own provenance-aware reader. Its
+`verification` child can separately supply a complete primary N/F input through
+the general exporter, but that bare proof does not carry the surrounding cyclic
+source orbit or construction metadata. Receiving the richer archive remains an
+explicit full-chain integration; it is not implied by primary-proof support.
+External-native records likewise need their qualified provenance-aware read
+boundary. Do not coerce them into finite-symmetry parameters. In particular,
 external field validation alone must not become complete N/F/R qualification,
 and an imported record must retain its external provenance. These interfaces
 can be added independently of high-rank category production; no new discovery
@@ -434,6 +450,15 @@ errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
 The worker ledger remains an operational snapshot, not category validity or a
 guarantee that a still-running producer has finished.
 
+For supplied/generated complete presentations, it also checks a retained
+positive primary proof against the exact candidate payload and N/F or N/F/R
+profile, even if identity ended unsupported or unresolved. It exposes these
+through `complete_category_input_ordinals`, while
+`positive_validation_ordinals` still counts only existing identity terminals.
+The original worker outcome and `identity_comparison=not_computed` remain.
+Other constructor families need their recorded construction join; a positive
+ledger flag alone cannot authorize this route.
+
 The category `validate` tool also returns `identity_comparison` immediately:
 `first_observed`, `duplicate` or `not_computed`, with earlier matching validation
 ordinals and the explicit same-run/domain scope. The category proposer can act
@@ -446,7 +471,7 @@ the existing lattice-task writer and the selected interpretation profile:
 | Result | Consequence |
 | --- | --- |
 | `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
-| `category_not_ready` | The selected validation is unresolved, unsupported or rejected; preserve that outcome and create no task. |
+| `category_not_ready` | No complete positive category input is bound to the selected validation; preserve the rejection/nonresult and create no task. Identity-only failure does not discard a separately bound complete proof. |
 | `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
 | Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
 
@@ -457,6 +482,17 @@ eigensolver. The same `lattice_task` API also accepts an explicit
 `interpretation_profile` for direct retained-root use; a supplied interpretation
 file and automatic profile cannot be selected together. See the
 [operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
+
+The current built-in physical profiles require scalar N/F/R. For matrix or
+fusion-only input they report `unsupported`, not a realization obstruction.
+Explicit `allow_uninterpreted=True` permits construction research with that
+nonprediction retained; separately supplied interpretations must bind the same
+complete subject and state their own scientific scope. Matrix `category_data`
+navigation preserves ordered fusion bases, all exact entries including zeros,
+and strict-unit Kronecker blocks; asking for R of N/F reports that no braiding
+was supplied. Operator inventory and target comparisons preserve this same
+validity/identity/interpretation separation. Sender tests do not substitute for
+the full-chain owner's accepting commit.
 
 ## Proposal and assembly consumer
 

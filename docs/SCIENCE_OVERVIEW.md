@@ -107,16 +107,19 @@ For the first braided pilots, a positive terminal requires complete exact
 model response, or numerical seed remains a proposal until deterministic code
 completes the asserted profile and the exact verifier accepts it.
 
-This strict terminal boundary is compatible with fast iteration. The first
-rapid path selects symmetry families in which a compact parameter can be
-completed cheaply to a whole category presentation. Invalid proposals should
-fail early; valid proposals still cross the full exact boundary.
+This strict terminal boundary is compatible with nonexhaustive discovery.
+The scientific focus is symmetry/structured construction with an LLM category
+proposer, including high rank and fusion multiplicity greater than one.
+Low-rank known examples calibrate the mathematics; they are not the final
+discovery objective. A compact exact construction or a useful restricted
+ansatz can reach a complete witness without enumerating all rings or solutions.
+Rank and multiplicity alone imply neither difficulty nor novelty.
 
 ## Two search coordinates
 
 The project uses two complementary coordinates.
 
-### Category coordinate
+### Bounded-enumeration/coverage coordinate
 
 Enumerate based rings inside a declared finite rank/multiplicity window, solve
 their categorical equations, verify every complete output, and quotient the
@@ -126,16 +129,17 @@ expensive quickly.
 
 ### Symmetry coordinate
 
-Choose a frozen family and parameter manifest, construct its exact categorical
-data from representation-theoretic or other structural input, and verify every
-selected member. This reaches structured high-rank examples directly and can
-preserve construction lineage, but its completeness is only family-relative.
+Propose a structured construction, exact formula/program or a point in a
+declared family. Construct complete data and verify the selected output.
+Structure may reduce a difficult completion to a smaller exact problem;
+parameter search alone is not the definition of this coordinate. Coverage,
+if claimed, remains relative to the declared family and assumptions.
 
-Neither coordinate is subordinate to the other. They meet at exact category
-identity/equivalence. The symmetry coordinate is implemented first in the
-rapid loop because it currently reaches complete data more cheaply; the
-category coordinate remains essential for unbiased finite-window search and
-algorithmic discovery.
+The coordinates have complementary claims, not equal current resource
+priority. Symmetry plus LLM method research is the primary development focus.
+Bounded enumeration remains useful for controls, local problems and explicit
+coverage questions. Both meet at exact category identity/equivalence; finding
+one category does not require classifying the surrounding domain.
 
 ## Proposal methods
 
@@ -143,10 +147,15 @@ Deterministic enumeration, an LLM, GAP, literature-informed heuristics, and a
 human are replaceable proposal methods inside either coordinate. Proposal
 origin is retained for evaluation but is not consumed as validity evidence.
 
-An LLM is expected to be most useful for compact parameters, structured
-ansätze, decompositions, or heuristics. It does not remove the need to compute
-complete `F/R`. Its allocation is learned from terminal verified and distinct
-identity yield, cost, and failure classes; no permanent percentage is assumed.
+An LLM may propose complete data, compact exact generators, structured ansatze,
+mathematical reductions or experimental algorithms. Its usefulness is an
+empirical question, not an assumed advantage or a fixed parameter-only role.
+It does not remove the complete-data/proof obligations. Candidate-specific
+method research can improve completion and verification through justified
+structure, field/gauge choice or certificates. Experimental code cannot certify
+itself; see the [research boundary](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research).
+Its allocation follows complete verified and distinct-identity yield, cost and
+failures; no permanent percentage is assumed.
 Before assigning model slots, measure the deterministic orbit and cheap-
 invariant floor. A finite family whose deterministic arm already saturates the
 slot-level identity-yield ceiling is a control, not an informative LLM

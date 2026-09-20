@@ -49,9 +49,14 @@ lane are both scientific search coordinates. “Category” names their common
 output, not just enumeration. Existing `category_coordinate` artifact tags
 retain their historical meaning; no artifact rename is implied. LLM,
 deterministic, GAP-backed, literature-informed, and human proposals are
-replaceable methods inside those lanes; none is a validity authority. The
-first rapid-search implementation prioritizes LLM-compatible symmetry
-parameters because they can be completed cheaply to full exact category data.
+replaceable methods inside those lanes; none is a validity authority.
+The development focus is symmetry/structured construction with an LLM category
+proposer, including high-rank and multiplicity-bearing categories. Low-rank
+examples calibrate the tools, not the discovery objective. The target research
+loop accepts complete data, exact formulas/programs and structured ansatze,
+with candidate-specific mathematical improvements to completion and verification.
+General generated matrix intake and expanded case-study execution remain open
+implementation work; existing constructors do not imply those capabilities.
 Only complete verifier-positive categories count as positive scientific
 outputs. Proposal/failure records and incomplete attempts remain separately
 labelled diagnostic evidence, never category results.
@@ -80,6 +85,11 @@ enforced scientific-package/kernel boundaries and remaining operational gaps
 are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
 classification is not retention or refactor-completion evidence. Scalar and
 matrix verification now share execution and receipt reopening. The public
+construction-input reader also accepts complete primary scalar/matrix N/F and
+N/F/R proofs without inventing identity or physical predictions. A bound complete
+proof can qualify experimental method reuse even with unresolved identity;
+every fresh output still requires full verification. Formal downstream
+acceptance remains a separate task. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity
 or finish physical contraction of the legacy corpus. It replaces the old
@@ -96,6 +106,9 @@ vertical, unresolved scientific claims, and retained long computations.
 [docs/ROADMAP.md](docs/ROADMAP.md) alone owns the ordered remaining work and
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
+The goal remains whole-repository P1-A/P1-R implementation, qualification,
+integration and closeout. A scalar pilot, high-multiplicity case study or local
+refactor is an intermediate result, not completion of either whole goal.
 
 The [first theory developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 records bounded local M3 readiness for the complete scalar braided reference

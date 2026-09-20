@@ -78,6 +78,7 @@ _JULIA_SNAPSHOT_FILES = (
 SCALAR_PYTHON_FILES = (
     "prototype/autotqft/verification/scalar.py",
     "prototype/autotqft/verification/scalar_spec.py",
+    "prototype/autotqft/evidence/category_contract.py",
     "prototype/autotqft/verification/based_ring.py",
     "prototype/autotqft/backends/exact_algebraic.py",
 )
@@ -208,150 +209,77 @@ def _implementation_snapshot(*, scalar_only=False, python_exact=False):
             "logical_name": relative,
             "artifact": component_reference(relative, raw),
         })
-    return (*_implementation_document(rows, scalar_only=scalar_only), raw_by_file)
+    return (*implementation_document(rows, _IMPLEMENTATION_PROFILES[scalar_only]), raw_by_file)
 
 
-def _implementation_document(rows, *, scalar_only=False):
-    """The same recorded v1 contract serves production and persisted replay."""
-    rows = list(rows)
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": _IMPLEMENTATION_PROFILES[scalar_only],
-        "components": rows,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "solution_family_exhaustion_authority": False,
-        "equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    implementation_id = (
-        "closed-object-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-closed-object-implementation@v1", body])))
+def implementation_document(rows, profile="exact-spec-v3-scalar-or-multiplicity-closed-object@v1"):
+    """Assemble the existing exact-verifier implementation records in one owner.
+
+    Profiles retain their distinct primary/dependent and process semantics.
+    This only binds supplied source rows; it neither chooses a verifier nor
+    compares a saved implementation with today's code. Historical batch bytes
+    remain readable without reviving the retired one-shot executor.
+    """
+    body = {field: False for field in (
+        "unknown_coordinates_selected", "solver_invoked", "solution_family_exhaustion_authority",
+        "equivalence_authority", "global_quotient_authority", "category_identity_authority",
+        "admission_authority", "writer_authority", "product_authority")}
+    if profile in _IMPLEMENTATION_PROFILES.values():
+        namespace, schema = "closed-object", IMPLEMENTATION_SCHEMA
+        body["authority"] = IMPLEMENTATION_AUTHORITY
+    elif profile == "exact-parent-bound-scalar-or-matrix-braided-child@v1":
+        namespace, schema = "braided-child", "scientific-braided-child-implementation@v1-candidate"
+        body.update(authority="candidate_parent_dependent_exact_braided_child_no_solver_no_writer",
+                    positive_fusion_parent_receipt_consumed=True, fusion_validity_recomputed=False)
+    elif profile == "exact-local-primary-batch@v1":
+        namespace, schema = "local-verification-batch", BATCH_IMPLEMENTATION_SCHEMA
+        body.update(authority=BATCH_IMPLEMENTATION_AUTHORITY,
+            execution_mode="primary",
+            one_implementation_snapshot_per_batch=True, one_runtime_observation_per_batch=True,
+            one_julia_kernel_process_per_batch=True, shared_process_local_batch=True,
+            fresh_process_per_item=False, independent_replay_shared=False,
+            exact_n_domain_based_ring_reuse_only=True,
+            complete_f_coordinates_checked_per_c1_positive_presentation=True,
+            rigidity_checked_per_coordinate_complete_presentation=True,
+            all_associator_determinants_checked_per_rigid_presentation=True,
+            all_pentagons_checked_after_positive_earlier_predicates=True,
+            parent_nf_binding_checked_per_contract_eligible_child=False,
+            complete_r_and_nondegeneracy_checked_per_parent_bound_child=False,
+            all_hexagons_checked_after_positive_earlier_predicates=False)
+    elif profile == "exact-local-c1-c4-c5-persistent-worker@v1":
+        namespace, schema = "local-verification-campaign", CAMPAIGN_IMPLEMENTATION_SCHEMA
+        body = {
+            "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
+            "execution_modes": ["primary", "braided_child"],
+            "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
+            "one_implementation_snapshot_per_worker": True,
+            "runtime_observations_per_worker": 1,
+            "one_runtime_observation_per_verifier_context": False,
+            "one_julia_process_per_worker": True,
+            "multiple_separately_bound_immutable_batches": True,
+            "fresh_process_per_batch": False,
+            "exact_n_domain_reuse_across_batches": False,
+            "complete_f_coordinates_checked_per_eligible_presentation": True,
+            "all_pentagons_checked_per_eligible_presentation": True,
+            "parent_nf_binding_checked_per_child": True,
+            "complete_r_and_both_hexagons_checked_per_eligible_child": True,
+            "unexpected_backend_failure_poisons_worker": True,
+            "untrusted_proposer_process_shared": False,
+            "independent_replay_shared": False,
+            "equivalence_shared": False,
+            "admission_shared": False,
+            "release_shared": False,
+            "writer_shared": False,
+            "product_shared": False,
+        }
+    else:
+        raise ClosedObjectRejected("unknown exact-verifier implementation profile")
+    rows = sorted(rows, key=lambda row: row["logical_name"])
+    body.update(implementation_profile=profile, components=rows)
+    implementation_id = namespace + "-implementation-sha256-" + _sha256(CI.canonical_bytes([
+        "autotqft-" + namespace + "-implementation@v1", body]))
     document = {
-        "schema": IMPLEMENTATION_SCHEMA,
-        "canonicalizer": "autotqft-exact-json@v1",
-        "digest_algorithm": "sha256",
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda reference: reference["artifact_id"])
-    return document, raw, reference, closure
-
-
-def batch_implementation(rows, mode):
-    """The existing batch implementation record, shared by producer and reader."""
-    if mode not in {"primary", "braided_child"}:
-        raise ClosedObjectRejected("local batch implementation mode is invalid")
-    rows = list(rows)
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": BATCH_IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-local-primary-batch@v1" if mode == "primary" else
-            "exact-local-parent-dependent-braided-batch@v1"),
-        "execution_mode": mode,
-        "components": rows,
-        "one_implementation_snapshot_per_batch": True,
-        "one_runtime_observation_per_batch": True,
-        "one_julia_kernel_process_per_batch": True,
-        "shared_process_local_batch": True,
-        "fresh_process_per_item": False,
-        "exact_n_domain_based_ring_reuse_only": mode == "primary",
-        "complete_f_coordinates_checked_per_c1_positive_presentation": (
-            mode == "primary"),
-        "rigidity_checked_per_coordinate_complete_presentation": (
-            mode == "primary"),
-        "all_associator_determinants_checked_per_rigid_presentation": (
-            mode == "primary"),
-        "all_pentagons_checked_after_positive_earlier_predicates": (
-            mode == "primary"),
-        "parent_nf_binding_checked_per_contract_eligible_child": (
-            mode == "braided_child"),
-        "complete_r_and_nondegeneracy_checked_per_parent_bound_child": (
-            mode == "braided_child"),
-        "all_hexagons_checked_after_positive_earlier_predicates": (
-            mode == "braided_child"),
-        "independent_replay_shared": False,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "solution_family_exhaustion_authority": False,
-        "equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    implementation_id = (
-        "local-verification-batch-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-local-verification-batch-implementation@v1", body])))
-    document = {
-        "schema": BATCH_IMPLEMENTATION_SCHEMA,
-        "canonicalizer": "autotqft-exact-json@v1",
-        "digest_algorithm": "sha256",
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, BATCH_IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda item: item["artifact_id"])
-    return document, raw, reference, closure
-
-
-def campaign_implementation(rows):
-    """The canonical worker record, shared by production and recorded reads."""
-    rows = list(rows)
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-local-c1-c4-c5-persistent-worker@v1"),
-        "execution_modes": ["primary", "braided_child"],
-        "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
-        "components": rows,
-        "one_implementation_snapshot_per_worker": True,
-        "runtime_observations_per_worker": 1,
-        "one_runtime_observation_per_verifier_context": False,
-        "one_julia_process_per_worker": True,
-        "multiple_separately_bound_immutable_batches": True,
-        "fresh_process_per_batch": False,
-        "exact_n_domain_reuse_across_batches": False,
-        "complete_f_coordinates_checked_per_eligible_presentation": True,
-        "all_pentagons_checked_per_eligible_presentation": True,
-        "parent_nf_binding_checked_per_child": True,
-        "complete_r_and_both_hexagons_checked_per_eligible_child": True,
-        "unexpected_backend_failure_poisons_worker": True,
-        "untrusted_proposer_process_shared": False,
-        "independent_replay_shared": False,
-        "equivalence_shared": False,
-        "admission_shared": False,
-        "release_shared": False,
-        "writer_shared": False,
-        "product_shared": False,
-    }
-    implementation_id = (
-        "local-verification-campaign-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-local-verification-campaign-implementation@v1",
-            body,
-        ])))
-    document = {
-        "schema": CAMPAIGN_IMPLEMENTATION_SCHEMA,
+        "schema": schema,
         "canonicalizer": CI.CANONICALIZER,
         "digest_algorithm": CI.DIGEST_ALGORITHM,
         "implementation_id": implementation_id,
@@ -359,7 +287,7 @@ def campaign_implementation(rows):
     }
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build(
-        implementation_id, CAMPAIGN_IMPLEMENTATION_SCHEMA, raw)
+        implementation_id, schema, raw)
     closure = sorted(
         [row["artifact"] for row in rows],
         key=lambda item: item["artifact_id"])
@@ -400,9 +328,7 @@ def loads_recorded_implementation(raw, *, scalar_only=None):
             raise ClosedObjectRejected("retained implementation component binding changed")
         names.add(name)
         identities.add(reference["artifact_id"])
-    expected = (campaign_implementation(rows) if campaign else
-                batch_implementation(rows, "primary") if batch else
-                _implementation_document(rows, scalar_only=observed_scalar))
+    expected = implementation_document(rows, body["implementation_profile"])
     if expected[1] != raw:
         raise ClosedObjectRejected("retained implementation contract changed")
     return document
@@ -956,22 +882,13 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
             "kernel_raw": kernel_raw, "kernel_reference": reference}
 
 
-def _add_artifact(store, reference, raw):
-    artifact_id = reference["artifact_id"]
-    prior = store.get(artifact_id)
-    if prior is not None and prior != raw:
-        raise ClosedObjectRejected(
-            "closed-object artifact identity collision has unequal bytes")
-    store[artifact_id] = raw
-
-
 class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
     """Primary-scoped receipt evidence and complete-kernel assembly."""
 
     __slots__ = ()
 
-    def __init__(self, receipt_raw, artifact_bytes):
-        super().__init__(receipt_raw, artifact_bytes.items(), primary_only=True)
+    def __init__(self, receipt_raw, artifact_bytes, *additional_artifacts):
+        super().__init__(receipt_raw, artifact_bytes.items(), *additional_artifacts, primary_only=True)
 
     @classmethod
     def from_validated_kernel(
@@ -1009,12 +926,11 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
             bindings.append(coefficient_evidence)
         if batch_evidence is not None:
             bindings.append(batch_evidence)
-        artifacts = {}
-        for reference, raw in bindings:
-            _add_artifact(artifacts, reference, raw)
-        receipt_raw = CI.canonical_bytes(receipt)
-        _add_artifact(artifacts, RECEIPT.document_reference(receipt), receipt_raw)
-        return cls(receipt_raw, artifacts)
+        # The receipt evidence owner retains every binding and checks unequal
+        # address aliases, including the receipt itself. Do not shadow it with
+        # a second local artifact store or discard duplicate bindings in a dict.
+        return cls(CI.canonical_bytes(receipt), {},
+                   ((reference["artifact_id"], raw) for reference, raw in bindings))
 
 
 def execute_closed_presentation(
@@ -1106,7 +1022,7 @@ def resolve_recorded_execution(receipt_raw, read_artifact):
         if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
                 raw, media_type=reference["media_type"]) != reference:
             raise ClosedObjectRejected("retained artifact bytes changed")
-        _add_artifact(artifacts, reference, raw)
+        artifacts[reference["artifact_id"]] = raw
     kernel_references = [reference for reference in references.values()
                          if reference["artifact_schema"] == KERNEL_SCHEMA]
     if len(kernel_references) != 1:

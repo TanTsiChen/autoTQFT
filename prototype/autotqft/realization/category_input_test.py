@@ -162,6 +162,35 @@ class FusionGroupMapTest(unittest.TestCase):
             self.assertFalse(empty['admissible'])
             self.assertIsNone(empty['value'])
 
+    def test_complete_matrix_navigation_preserves_indices_zeros_and_unit_blocks(self):
+        # Navigation only: the actual-worker test qualifies the complete proof.
+        path = Path(__file__).resolve().parents[2] / "fixtures/a4_neargroup_classification_certificate.json"
+        spec = json.loads(path.read_text())["classes"][0]["representative_spec"]
+        category = {"complete_presentation": spec, "presentation_summary": {"completeness": "complete_N_F"}}
+        original = exact_json.canonical_bytes(spec)
+        n = {(a, b, c): m for a, b, c, m in spec["N"]}
+        seen = {}
+        for a, b, c, d in product(spec["labels"], repeat=4):
+            view = category_input.presentation_slice(category, "F", [a, b, c, d])
+            left = [[e, i, j] for e in spec["labels"] for i in range(1, n.get((a, b, e), 0)+1)
+                    for j in range(1, n.get((e, c, d), 0)+1)]
+            right = [[f, k, l] for f in spec["labels"] for k in range(1, n.get((b, c, f), 0)+1)
+                     for l in range(1, n.get((a, f, d), 0)+1)]
+            self.assertEqual((view["left_basis"], view["right_basis"]), (left, right))
+            if spec["unit"] in (a, b, c):
+                self.assertEqual(view["matrix"], [[{"rat": [int(i == j), 1]}
+                    for j in range(len(right))] for i in range(len(left))])
+            else:
+                for i, (e, alpha, beta) in enumerate(left):
+                    for j, (f, gamma, delta) in enumerate(right):
+                        key = "|".join((a, b, c, d, e, f, *map(str, (alpha, beta, gamma, delta))))
+                        seen[key] = view["matrix"][i][j]
+        self.assertEqual(seen, spec["F"])
+        self.assertIn({"rat": [0, 1]}, seen.values())
+        for a, b, c, _ in spec["N"]:
+            self.assertIsNone(category_input.presentation_slice(category, "R", [a, b, c])["value"])
+        self.assertEqual(exact_json.canonical_bytes(spec), original)
+
 
 class RepresentationInputTest(unittest.TestCase):
     @classmethod
@@ -769,8 +798,8 @@ class CategoryInputTest(unittest.TestCase):
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")), \
-                patch.object(lattice_task, "read_retained_artifacts",
-                             wraps=finite_symmetry.read_retained_artifacts) as read:
+                patch.object(lattice_task, "read_category_artifacts",
+                             wraps=category_input.read_category_artifacts) as read:
             lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
             self.assertEqual(read.call_count, 1)
             index = json.loads((task / "construction-context.json").read_bytes())
@@ -800,7 +829,7 @@ class CategoryInputTest(unittest.TestCase):
                                 ("collision-task", (("construction-context.json", "reference", b"{}"),))):
             output = self.parent / name
             if name.startswith("missing"):
-                with patch.object(lattice_task, "read_retained_artifacts", side_effect=ValueError("missing bytes")), \
+                with patch.object(lattice_task, "read_category_artifacts", side_effect=ValueError("missing bytes")), \
                         self.assertRaisesRegex(ValueError, "missing bytes"):
                     lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
             else:

@@ -1,8 +1,10 @@
 # Symmetry-coordinate proposal and construction
 
-The symmetry coordinate searches structured families directly. It complements
-finite category-coordinate enumeration and reaches complete presentations
-through exact constructors rather than by treating a family name as evidence.
+The symmetry coordinate searches structured constructions directly. It
+complements bounded enumeration and reaches complete presentations through
+mathematics, not by treating a family name as evidence. Symmetry plus LLM
+category proposal and method research is the primary development route for
+high-rank/multiplicity discovery; this does not claim exhaustive coverage.
 
 This document defines the stable scientific contract. Current families and
 execution order are in [status](../../STATUS.md) and the
@@ -13,7 +15,7 @@ execution order are in [status](../../STATUS.md) and the
 | Coordinate | Coverage claim | Main advantage | Main limitation |
 |---|---|---|---|
 | bounded enumeration (`category_coordinate`) | finite rank/multiplicity manifest | complete enumeration within a declared window | generic algebra becomes expensive |
-| symmetry | finite family-parameter manifest | reaches structured/high-rank examples directly | cannot cover categories outside the family |
+| symmetry | declared construction/assumptions and selected inputs; finite manifest only for coverage | reaches structured/high-rank examples directly | no coverage outside the proved construction scope |
 
 Both coordinates emit complete exact category presentations and meet at the
 same verifier and identity boundary. Neither inherits the other's completeness
@@ -32,9 +34,13 @@ A root datum, group, level, cocycle, or construction lineage may define a
 proposal coordinate. It does not automatically become an intrinsic property
 of the resulting category or a realized physical symmetry.
 
-## Frozen family manifest
+## Construction scope and family manifests
 
-A symmetry search freezes:
+A submitted construction records its mathematical assumptions, exact inputs,
+output profile and actual program. An exploratory method may change between
+attempts, never silently during an existing run. A new construction need not
+come from the current fixed menu, but its output still needs complete checking.
+For family selection or a coverage claim, freeze:
 
 - family and constructor version;
 - root datum/group and level or analogous parameters;
@@ -50,14 +56,17 @@ global forms remain unsearched.
 
 ## Proposal methods
 
-Deterministic enumeration, an LLM, GAP, literature, and a human may propose a
-manifest point. The method label is retained for evaluation but cannot change
-the constructor, verifier, or identity semantics.
+Deterministic construction/search, an LLM, GAP, literature and a human may
+propose a manifest point, complete data, an exact generator, a structured
+ansatz or a mathematical method. The useful role is measured, not restricted
+to parameters in advance. Complete generators need expansion, while unknown
+coefficients require separately costed local completion. A witness search
+need not exhaust the ansatz or the original solution space.
 
-The most useful model output is a compact parameter or ansatz. For the current
-braided search terminal, deterministic code must still materialize complete
-exact `N/F/R`. A separately declared complete `N/F` result proves no braiding.
-A model response is not a family theorem or category.
+For a braided terminal, complete exact `N/F/R` remains required. Complete `N/F`
+proves no braiding; a model response proves neither. Experimental program
+updates follow the [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research),
+not automatic adoption of a constructor or verifier into trusted source.
 
 ## Exact constructor contract
 
@@ -70,9 +79,10 @@ For each selected point, the constructor must:
 5. prove complete coordinate accounting; and
 6. emit a canonical presentation independent of proposal-origin authority.
 
-The exact verifier then recomputes all declared coherence predicates. A
-constructor theorem may justify why the construction should work, but it does
-not eliminate complete verification in the search path.
+The qualified exact verifier discharges all declared coherence predicates.
+A constructor theorem alone does not remove that obligation. A sufficient
+certificate or reduction can discharge predicates only after its premises,
+complete coverage and checker are qualified; sampling is not a replacement.
 
 ## Maintained finite-symmetry reference path
 
@@ -191,6 +201,15 @@ Instrument constructor, exact verification, and identity phases separately.
 Finite coordinate loops expose exact denominators; expensive native algebra
 exposes meaningful subphase or protocol movement. Use this evidence to choose
 families and optimize kernels without weakening the exact terminal contract.
+
+Research difficult candidates through independent-parameter reduction,
+symmetry/representation decomposition, gauge and coefficient-field choice,
+and justified proof certificates. Measure complete construction and verification
+cost, including transformations and reconstruction. Follow the approximately
+32-GB time-first policy, not naive recomputation to minimize memory. Reuse a
+working structural method across cases; a case study is triggered by a real
+scientific or cost obstacle, not imposed on every proposal. Current supplied-
+source matrix capabilities do not yet imply general generated matrix research.
 
 Long members run in frozen safe copies and visible `tmux` sessions. Only an
 explicitly implemented, qualified local resume boundary may skip a whole

@@ -12,8 +12,22 @@ runtime, original-evidence, actual receiving and documentation review, as
 recorded in the [current qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
 It has not been published as that release,
 activated M4 or established global category novelty. Bounded real 1A
-structure-selection and dependent-subcategory pilots now close; **broader category proposer usefulness,
-and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
+structure-selection and dependent-subcategory pilots are closed controls;
+**whole-repository P1-A and P1-R remain open.** Existing high-multiplicity
+constructors and exact matrix verification do not yet form a general generated
+matrix research loop. The method-development worker now accepts explicit
+complete scalar/matrix N/F and N/F/R profiles through the shared presented-data
+owner. It retains full verification independently of unresolved identity.
+The public reader and local lattice-task/worker consumers now accept complete
+primary matrix proofs, retaining unresolved identity and explicit physical
+nonpredictions. Bound complete proofs now support experimental matrix-method
+qualification and authorized fresh-session reuse, with unresolved identity
+explicit and each new output fully verified. Formal full-chain receiving is
+separate. Native-backend case studies, broader identity/receiving and scientific
+usefulness still require implementation and qualification. Execution remains
+confined Python with no child processes; no new model study, category discovery
+or experimental trusted-source write authority follows from this intake.
+External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
 ## Current code state
@@ -60,7 +74,46 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **487 executable files /221,743 lines**.
+The current census is **486 executable files /222,219 lines**.
+The complete presented-data intake replaces its scalar-only predecessor,
+shares coordinate validation and removes duplicate expected-key construction
+from successful worker intake. Complete primary N/F and N/F/R proofs reach
+public/lattice readers without new algebra or a fabricated identity terminal.
+Matrix navigation preserves every index, exact zero and unit Kronecker block;
+physical interpretation remains separate. Experimental method qualification
+and fresh-session reuse now share the candidate/profile/proof join with
+handoff. Every reused output receives full verification; a later counterexample
+revokes method availability without rewriting earlier correct evidence.
+Method reporting exposes complete validity with unresolved identity separately
+from distinct-category yield.
+
+The primary/dependent proof boundary now has one implementation-record builder
+and one artifact store. F-parent receiving reuses the full primary proof join,
+fixing acceptance of a positive label over a negative kernel without rerunning
+C4. The broken obsolete child test is removed; current consumers retain its
+scientific and adverse assertions. Thirty complete primary artifact collections
+and 42 normal parent joins agree with the predecessor. Actual F/R attempts,
+coverage and original higher-multiplicity proof/lattice reads pass.
+
+Known multiplicity-two N/F and N/F/R positives, zero-F/zero-R negatives,
+actual reuse and revocation remain qualified in the 14 worker controls, as do
+the 83 public input/handoff/interpretation controls. Final production-source
+G0/G1 passes in **378.87 s**, peak RSS **2.73 GB**, zero swaps. Original model
+method availability and seven category terminals reopen without execution:
+**393 files /8,055,810 bytes unchanged**. Original rank-seven/multiplicity-five
+N/F/R and rank-five/multiplicity-four N/F also reach the lattice reader, with
+**59 files /1,579,864 bytes unchanged**. Earlier complete-data and
+inventory/comparison controls remain in the [intake](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-presented-matrix-intake-and-actual-worker--2026-09-20),
+[public-consumer](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-primary-proof-to-public-matrix-consumers--2026-09-20)
+and [method-reuse reports](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-method-availability-reuse-and-revocation--2026-09-20).
+The [evidence-ownership unit](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-primary-and-dependent-evidence-ownership--2026-09-20)
+removes **one executable file /220 lines**; the combined capability/refactor
+increment remains **476 lines larger** than `c08646a1`, not whole P1-R closure.
+No model study, new category DB entry, general speedup or formal full-chain
+acceptance is claimed. The next owned work is selected matrix identity and
+formal receiving, followed by authorized method research and its scientific
+question, alongside further whole-responsibility contraction.
+
 `b5835b88` replaces dense matrix-hexagon channel maps with direct supported
 contractions and one formula for both braiding orientations. Complete N/F
 premises, every multiplicity index, R invertibility and all equation predicates
@@ -386,6 +439,16 @@ The matrix supplied-source chain supports cyclic and canonical finite-abelian
 near-group inputs through the shared completion and closed-object owners.
 It retains complete N/F and scoped source-orbit identity, not general matrix
 GL equivalence or braiding.
+
+The generated-method entry accepts explicit complete scalar/matrix N/F and
+N/F/R profiles. Only the retained `scalar-N/F/R` profile requires
+`multiplicity_free: true` and rank at most 16. The general profiles use the
+method's declared rank and existing execution/output limits. Complete validity
+can support experimental method availability with unresolved identity, not a
+distinct category count. Every reused output is fully verified again. The
+[case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+defines the required research boundary; selected native execution, broader
+identity, formal receiving and substantive method research remain open.
 
 The [method-development loop](docs/reports/method-development-receiving-2026-09-17.md)
 also accepts untrusted generated Python constructions in confined execution.

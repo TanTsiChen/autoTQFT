@@ -7161,3 +7161,97 @@ overwritten. The next work-unit review covers the whole generated-method
 proposal/execution/feedback/reuse consumer and its actual scientific costs,
 not another exposed model trial, closed R4 calculation or helper-only tuning.
 Method qualification, actual receiving and publication remain separate.
+
+## Read original source pins without regenerating the registry — 2026-09-19
+
+This whole-consumer review compares `2e5e151a` with `05c9e6e2`. The selected
+responsibility is external environment authentication through source-local
+generation, independent replay and the actual complete reference/rank-window
+consumers. It is not a new online acquisition, external category reproduction,
+union closure or category-search experiment.
+
+The baseline environment entry regenerates all three universes and then
+compares the entire newly generated registry with `sources/manifest.json`.
+On the unchanged actual inputs, it fails in **24.69 s**, peak RSS
+**529,743,872 bytes**, exclusively on eight current-implementation digests.
+The source pins and scientific replay fields do not differ. Ordinary code
+evolution has therefore made this environment check fail even though the
+selected source inputs are unchanged.
+
+The old 992-line whole-registry producer and its exclusive writer-format tests
+are retired. `source_universe --check-sources` reads the existing selected pin;
+the AnyonWiki/GHY owners expose their existing snapshot checks, and portable
+tree identity has one transport implementation in `evidence.files`.
+The reader retains exact tree/file bytes, public membership, source contracts,
+recorded AnyonWiki authentication and its response-to-commit join, and the Kac
+archive/member/pristine-binary binding. Kac derivation remains a separate
+environment check. Historical producer identities and replay declarations
+remain in the original registry, not rewritten to match current code and not
+reauthorized by a byte check. A new acquisition still requires explicit
+scientific review; the old producer remains recoverable in Git.
+
+No source parser, exact mapping algorithm, independent replay or category
+mathematics is removed. A static boundary comparison establishes nine
+byte-identical scientific files, 69 unchanged function/class definitions, and
+identical complete scientific tails and snapshot predicates for both extracted
+source generators. Original source contracts, fixtures, native code and live
+search/verification/identity owners are unchanged. The historical
+`KacReference@v0` audit remains available; it is no longer a prerequisite for
+checking the separate current source capture.
+
+The complete real workload retains all **3,848 source occurrences**, all
+generated universes and comparison artifacts, all three independent results,
+all reference-query outputs, full rank windows 1 and 9, reverse input order and
+the existing coherently resealed negative control. The canonical scientific
+comparison is **41,284,874 bytes**, identical without field removal or result
+normalization. Full reference cost is **81.97/81.48 s**, peak RSS
+**523,862,016/519,241,728 bytes**, zero swaps. Each complete reference/rank query
+still reads all 3,826 required artifacts; total integration reads remain
+50,052. This establishes preservation, not a mathematical speedup.
+
+The corrected source-byte check passes in **0.72 s**, RSS **99,237,888 bytes**;
+the separate full Kac derivation passes in **0.76 s**, RSS **242,614,272 bytes**.
+The environment cost reduction removes an implicit scientific replay and
+current-code comparison. It does not mean that complete source science now
+takes less than a second. No original source pin, capture, derived artifact or
+completed category is rewritten.
+
+All seven focused suites pass on the frozen source. Controls retain portable
+tree identity at a second path, mtime/mode independence, empty directories,
+missing inputs, symlink/special-file/normalized-path collision refusal, each
+source-byte mutation, wrong authentication including a resealed response,
+archive/member mismatch, historical-code independence and reader immutability.
+The public environment route still performs the separate Kac replay. Negative
+recognition, decimal/exact distinctions, source-layer partition, full source
+accounting and independent parser controls remain at their scientific owners.
+
+The first ordinary-gate attempt fails before scientific execution because the
+archive-only safe copy has no Git metadata for the source census. The same
+commit is then checked out through a local shared clone; the failure log is
+retained, and no gate or scientific assertion is disabled. The baseline runner
+also exposed a bootstrap working-directory warning; sourcing the local
+environment from its worktree corrects that setup without changing the
+Python-only comparison or reclassifying the warning as a scientific result.
+
+The executable delta is **one file /994 lines removed**, leaving
+**508 /227,697**: 181 live /73,246, 326 claim-scoped /154,334 and one historical
+/117. This is a whole obsolete operating-protocol retirement, not completion
+of the 300-file /120,000-line P1-R goal. The five actual receiving-owner
+acceptances remain pending on observed owner `f359dda8`; no other worktree or
+remote is changed. Current P1-A review must return to an actual supported
+category-proposer/search/verification consumer, not an exposed model question
+or another round of source-pin helper tuning.
+
+Closeout on 2026-09-20: the same frozen `05c9e6e2` passes full G0/G1 in
+**351.93 s**, peak RSS **2,783,395,840 bytes**, zero swaps, including native C4
+and the ordinary complete category consumers. Both actual source commits
+remain Git-reachable. After terminal, clean-tree, open-file and dependency
+checks, the owned computation/watcher, final 111-MiB expanded source and empty
+staging directory are closed. No receiver depends on removed paths. The
+qualified environment is reused; original DBs and other-owner files are
+unchanged. `WORK/theory-source-pin.1P3qY3af` retains **4.8 MiB**: the complete
+comparison compressed losslessly to 3,631,511 bytes, both metrics, scoped
+drivers/static audit and successful/failed logs. Decompressing the comparison
+reproduces its original full digest; no duplicate uncompressed payload remains.
+All 344 reviewed local document file targets pass. This closes one work unit,
+not the active whole-repository P1-A/P1-R goal.

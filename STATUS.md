@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-19. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-20. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -37,22 +37,28 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `38fcdd0f` has **509 executable files /228,691 lines**:
-181 live-core /73,202, 327 claim-scoped /155,372 and one historical /117.
-The supported generated-method consumer now reads each bound result once per
-qualification pass and selects the requested version before proof reads.
-Redundant mutable status mirrors are removed; the worker ledger, frozen
-method/input binding, complete evidence and ordinary verification of every
-reused output remain. Full scripted outputs agree over **568,979 bytes**, with
-18 complete N/F/R occurrences, counterexample revocation and typed refusals.
-Whole cost improves **14.15 to 8.05 s**; 56 affected tests pass and all 1,109
-original test files reopen unchanged without construction or subprocesses.
-Frozen **G0/G1 passes in 320.12 s** with zero swaps. Owned computation and
-temporary copies are closed; one exact original-test archive, comparison and
-metrics remain, with actual source in Git and the environment reused.
-This operational repair removes only **three executable lines /zero files**,
-not material whole-repository contraction or a mathematical speedup.
-See the [method-consumer review](docs/reports/method-development-loop-2026-09-17.md#13-one-complete-read-per-selected-method-result--2026-09-19).
+Current source `05c9e6e2` has **508 executable files /227,697 lines**:
+181 live-core /73,246, 326 claim-scoped /154,334 and one historical /117.
+The three-source environment boundary now checks original snapshot bytes
+without reminting its registry or locking data to current producer hashes.
+The old whole-registry producer and exclusive writer tests retire, removing
+**one executable file /994 lines**. Complete three-source science preserves
+all **3,848 occurrences /41,284,874 comparison bytes**; independent replay,
+typed unresolved records and original data remain. Source checking takes
+**0.72 s**, but complete scientific reference cost stays **81.97/81.48 s**:
+this is boundary/cost repair, not an algebraic speedup. Seven focused suites
+pass; frozen **G0/G1 passes in 351.93 s**, peak RSS 2,783,395,840 bytes,
+zero swaps. The initial archive setup failure is retained separately.
+Owned computation, watcher and temporary source copies are closed; 4.8 MiB
+of necessary evidence remains, with source recoverable in Git. See the
+[source-pin qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#read-original-source-pins-without-regenerating-the-registry--2026-09-19).
+
+The generated-method whole-consumer review is closed: selected once-only
+evidence reads and removal of unused status mirrors preserve every ordinary
+output verification, bound counterexample, revocation and original read.
+Its full qualification and storage closeout remain in the
+[method report](docs/reports/method-development-loop-2026-09-17.md#13-one-complete-read-per-selected-method-result--2026-09-19),
+not another helper-tuning queue or model experiment.
 
 L0 planning, persistence, recovery, replay and release use Python
 `search.rings`, retaining all three native enumeration algorithms and

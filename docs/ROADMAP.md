@@ -159,20 +159,16 @@ The active sequence is:
    Do not keep allocating isolated method-helper tuning or exposed model
    questions after this work unit.
 
-   **Next review the complete three-source provenance/intake consumer**,
-   including the source-manifest/environment entry, source-local universe
-   generation and independent replay, and their actual downstream readers.
-   The current manifest check regenerates all three universes and compares
-   present implementation digests as well as source bytes. Establish which
-   are scientific input/evidence obligations and which are obsolete operating
-   coupling before retiring or migrating a whole responsibility. Preserve
-   source occurrence denominators, source authentication, exact-versus-decimal
-   distinctions, all unresolved mappings and independent mathematical checks.
-   Existing DBs and source evidence are not reminted to fit current code.
-   This is a P1-R boundary review, not authorization for new online capture,
-   full external-category reproduction or arbitrary removal of hashes.
-   Required actual P1-A receiving continues alongside it. Any cutover needs
-   complete output/refusal/original-read comparisons and whole-path costs.
+   The complete three-source provenance/intake review at `05c9e6e2`
+   separates original source-byte authentication from scientific replay and
+   retires the old whole-registry producer. Complete source occurrences,
+   queries and independent outputs agree; current implementation hashes no
+   longer block reading unchanged data. This removes one file /994 lines,
+   not the full repository debt. See the
+   [boundary qualification](reports/theory-execution-owner-contraction-2026-09-15.md#read-original-source-pins-without-regenerating-the-registry--2026-09-19).
+   Do not restart closed source-pin or reference experiments, recapture the
+   online databases, or substitute isolated hash-helper tuning for another
+   complete scientific consumer.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -182,7 +178,16 @@ The active sequence is:
    contraction and coordinated other-owner delivery. Source moves,
    classification, arbitrary file merging, compression, documentation edits
    and weakened tests do not meet them.
-3. **Alternate with a useful P1-A dependency.** Review the complete advertised
+3. **Next, review the complete supported P1-A consumer.** Trace the actual
+   category-proposer program/skill advertisement through parameter selection,
+   completion, verification, identity, retention and public consumption for
+   every declared family; preserve unsupported/nonresult behavior. Review
+   actual costs and mathematical reuse on that same complete chain, not a
+   guessed new family or another exposed model question. If this reveals no
+   new defect, record that conclusion and select the next whole-owner P1-R
+   responsibility from actual dependencies; do not manufacture another layer.
+   Continue necessary actual receiving on the current owner baseline.
+   This review covers the advertised
    category-proposer/search/verify/retain/consume path: supported profiles,
    exact output completeness, identity scope, cost/launch behavior and actual
    consumer needs. The family-advertisement, missing-candidate-ID and retry

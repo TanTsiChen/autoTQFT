@@ -822,8 +822,16 @@ multiplicity at least two, and these graphs have none but a small
 multiplicity of 0). Session 26 is running a brief that asks the proposer to
 invent physical construction programs (gauging by abelian or non-abelian
 groups, SymTFT sandwiches, condensation, cosets, layers, and one principle
-of its own) and run them as exact programs; it has written candidates and
-is in progress.
+of its own) and run them as exact programs. It registered six programs,
+verified eight self-labelled controls end to end (toric code and double
+semion from Dijkgraaf-Witten and Crane-Yetter slabs, pointed condensation
+and un-condensation outputs, the centre of Vec_Z3, Vec from diagonal
+Fibonacci condensation, reverse Fibonacci from an oriented web), qualified
+two of them, named the theorem that keeps each principle inside the
+classified list, and found that its invented junction principle leaves the
+list only with fusion multiplicity, which the scalar verifier cannot take.
+It also exposed and led to the fix of a qualification-rule defect
+(`derived_obstruction` had no place in the rule).
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

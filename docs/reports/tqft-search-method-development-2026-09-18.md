@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records twenty-seven `method-development` sessions (twenty-five
-accounted, sessions 24 and 26 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records twenty-seven `method-development` sessions (twenty-six
+accounted, session 24 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -993,6 +993,82 @@ at least two cannot supply. So at d_X <= 2 the one-generator rings are
 commutative for a spectral reason, and the non-abelian route has to start
 above spectral radius 2. A continuation method for the slab just above 2
 was registered and refused for lack of slots; it is unexecuted, not empty.
+
+## Session 26: six physical construction programs, eight verified controls, and where each cannot escape
+
+On the user's steer that the key is to guide the proposer toward physical
+ways of generating topological order -- gauging, SymTFT sandwiches -- rather
+than enumeration, session 26 asked for construction principles stated as
+physics states them, each turned into an exact program with the theorem
+that bounds its output class and an explicit escape assessment. It ran
+1,783 s, used all sixteen slots across six programs, registered every
+source under 24 KB, and wrote eight candidates that all validated end to end
+with verified identities (six distinct, two duplicates), in 9 to 77 s each.
+Every one is a control the proposer labelled itself.
+
+- `finite-defect-gauging` (withdrawn): a crossed extension followed by
+  equivariantization, with the H^3 and H^4 obstruction classes declared.
+  Gauging the metric Z3 by inversion gives the rank-5 odd metaplectic ring,
+  which is A1 at level 4; untwisted gauging of Vec by A4 gives the rank-14
+  ring of D(A4) with a multiplicity 2, integral with two prime divisors, a
+  solvable control. Gauging preserves weak group-theoreticity, which is the
+  theorem that keeps these seeds inside the classified list.
+- `topological-slab-transgression` (qualified): the SymTFT sandwich. A
+  Dijkgraaf-Witten Z2 bulk between two full-group topological boundaries
+  retains the ratio of their 3-cocycles and gives Z(Vec_G^alpha), here the
+  toric code; a Crane-Yetter semion bulk with uncoupled opposite surfaces
+  gives semion times its reverse. Both verified. A finite-gauge slab is
+  group-theoretical; only a non-group-theoretical Crane-Yetter surface seed
+  or a nontrivial 4-cocycle could carry the construction out, and neither
+  was implemented.
+- `isotropic-algebra-lattice` (qualified): condensation of an isotropic
+  subgroup in the two-layer toric metric group and a split un-condensation,
+  giving a rank-4 toric category (a duplicate of the slab output) and the
+  rank-16 two-layer category, both verified and both pointed. Etale
+  condensation preserves the Witt class; non-invertible algebras in
+  non-pointed seeds are the unimplemented route.
+- `centralizer-and-center`: the centralizer of the invertible subcategory in
+  every full A1 category at levels 0 to 23, reported in one record with the
+  complete fusion rule and dimension formula: odd levels give A1 adjoint,
+  even levels have the invertible transparent and fail non-degeneracy; the
+  centre of Vec_Z3 verified as the pointed rank-9 control. Levels 21 to 23
+  exceed the 100,000 F-coordinate working ceiling.
+- `nonabelian-layer-sewing`: the canonical diagonal algebra in Fibonacci
+  times its reverse condenses to Vec (verified, Lagrangian), and a swap
+  extension of two reverse-Fibonacci layers through the A1 level-8 ring is
+  an A1 control with a C4 dimension-field Galois group.
+- `oriented-junction-exclusion`, the principle the proposer invented: two
+  oriented charges join in determinant-neutral three-prong junctions with a
+  finite occupancy exclusion, and the triality-neutral sector is kept. Its
+  exact form is the ring Z[x,y]/(h_(k+1), h_(k+2)) with a Schur basis
+  restricted to a+2b = 0 mod 3, computed by Groebner reduction, which the
+  proposer identified as the SU(3) level-k web construction at
+  q = exp(i pi/(k+3)) with the triality-neutral centralizer modular when 3
+  does not divide k. Levels 1 and 2 verified as Vec and reverse Fibonacci;
+  levels 4, 5, 7 and 10 (ranks 5, 7, 12, 22) leave every family on the
+  brief's list by exact invariants -- only the unit invertible or
+  transparent, irrational dimensions, every non-unit simple generating the
+  ring, abelian dimension-field Galois groups -- and every one has fusion
+  multiplicity 2 to 4, so none reaches the scalar profile. They are A2
+  quantum-group categories, which session 18's list excluded and this
+  brief's did not.
+
+The session also exposed a program defect. Three qualification requests
+were refused with "has no typed class" because the qualification rule knew
+candidates, resource limits and implementation failures but not
+`derived_obstruction`, so a version that verified one input and derived an
+obstruction on another could not qualify. Fixed in commit `58fecc3c`: a
+derivation is a typed in-domain outcome and the qualification record lists
+it as a limitation. The proposer kept its records rather than delete
+experiments to obtain qualification, which is the right behaviour.
+
+The result of the physical-program session is the same boundary seen from
+the other side. Every principle the proposer could implement exactly stays
+inside the classified list by a theorem it named (weak group-theoreticity
+under gauging, group-theoreticity of finite-gauge slabs, Witt preservation
+under condensation, A1 closure of A1 centralizers), and the one principle
+that leaves the list by exact invariants does so only with fusion
+multiplicity, which the scalar verifier cannot take. No new TQFT.
 
 ## Nonclaims
 

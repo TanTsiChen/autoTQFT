@@ -345,6 +345,7 @@ def check_phase_backend():
     assert IDENTITY._python_kernel(outside) is None
     raw = CI.canonical_bytes(parent)
     with patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
+            patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
             patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
         for budget in ("0.01", "not-a-number"):
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
@@ -744,6 +745,7 @@ def check_braided_batch_transport():
                     (IDENTITY.CompleteScalarIdentityUnavailable,))
     with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS":"0.01"}), \
          patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline computed in-process")), \
+         patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
          patch("subprocess.run", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
         rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_batch(selected),
                 (IDENTITY.CompleteScalarIdentityUnavailable,))

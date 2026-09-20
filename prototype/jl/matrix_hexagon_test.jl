@@ -16,144 +16,8 @@ const Q = Nemo.QQBarField()
 const FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
 
-function write_doc(path, doc)
-    open(path, "w") do io
-        JSON.print(io, doc)
-    end
-    path
-end
-
-function exact_algnum(z)
-    Zx, _ = Nemo.polynomial_ring(Nemo.ZZ, "t")
-    mp = Nemo.minpoly(Zx, z)
-    degree = Nemo.degree(mp)
-    if degree == 1
-        value = Nemo.QQ(
-            -Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
-        return Dict(
-            "rat" => [
-                BigInt(Nemo.numerator(value)),
-                BigInt(Nemo.denominator(value))])
-    end
-    coeffs = [
-        BigInt(Nemo.coeff(mp, i))
-        for i in 0:degree]
-    coeffs[end] < 0 &&
-        (coeffs = [-coefficient for coefficient in coeffs])
-    content = foldl(
-        gcd, (abs(coefficient) for coefficient in coeffs);
-        init = BigInt(0))
-    content == 1 ||
-        (coeffs = [div(coefficient, content)
-                   for coefficient in coeffs])
-    Dict(
-        "coeffs" => coeffs,
-        "root_order" => Verify.Exact.EXACT_ROOT_ORDER,
-        "root_index" =>
-            Verify.Exact.exact_root_index(coeffs, z))
-end
-
-function exact_matrix_doc(template, FM, RM)
-    doc = deepcopy(template)
-    doc["schema"] = "spec@v3"
-    doc["indexing"] = "multiplicity@v2"
-    doc["F"] = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => exact_algnum(value)
-        for (base, block) in FM
-        for (indices, value) in block)
-    doc["R"] = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => exact_algnum(value)
-        for (base, block) in RM
-        for (indices, value) in block)
-    doc
-end
-
-function gauge_tables(
-        labels, unit, Nd, FM, RM, gauge;
-        sigma = Dict(label => label for label in labels))
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    nonunit = [label for label in labels if label != unit]
-    gauged_FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for a in nonunit, b in nonunit, c in nonunit, d in labels
-        left = [
-            (e, al, be)
-            for e in labels
-            for al in 1:Nv(a, b, e)
-            for be in 1:Nv(e, c, d)]
-        right = [
-            (f, ga, de)
-            for f in labels
-            for ga in 1:Nv(b, c, f)
-            for de in 1:Nv(a, f, d)]
-        isempty(left) && continue
-        Fblock = matrix(
-            Q,
-            [FM[(
-                 sigma[a], sigma[b], sigma[c],
-                 sigma[d], sigma[row[1]], sigma[col[1]])][
-                 (row[2], row[3], col[2], col[3])]
-             for row in left, col in right])
-        Uleft = zero_matrix(Q, length(left), length(left))
-        for row in eachindex(left), col in eachindex(left)
-            er, alr, ber = left[row]
-            ec, alc, bec = left[col]
-            er == ec || continue
-            Uleft[row, col] =
-                gauge[(a, b, er)][alr, alc] *
-                gauge[(er, c, d)][ber, bec]
-        end
-        Uright =
-            zero_matrix(Q, length(right), length(right))
-        for row in eachindex(right), col in eachindex(right)
-            fr, gar, der = right[row]
-            fc, gac, dec = right[col]
-            fr == fc || continue
-            Uright[row, col] =
-                gauge[(b, c, fr)][gar, gac] *
-                gauge[(a, fr, d)][der, dec]
-        end
-        transformed = Uleft * Fblock * inv(Uright)
-        for (row, (e, al, be)) in enumerate(left),
-            (col, (f, ga, de)) in enumerate(right)
-            block = get!(
-                gauged_FM, (a, b, c, d, e, f),
-                Dict{NTuple{4,Int},QQBarFieldElem}())
-            block[(al, be, ga, de)] =
-                transformed[row, col]
-        end
-    end
-
-    gauged_RM = Dict{
-        NTuple{3,String},
-        Dict{NTuple{2,Int},QQBarFieldElem}}()
-    for a in nonunit, b in nonunit, c in labels
-        n = Nv(a, b, c)
-        n == 0 && continue
-        raw = RM[(sigma[a], sigma[b], sigma[c])]
-        block = matrix(
-            Q,
-            [raw[(row, col)]
-             for row in 1:n, col in 1:n])
-        transformed =
-            gauge[(a, b, c)] *
-            block *
-            inv(gauge[(b, a, c)])
-        gauged_RM[(a, b, c)] = Dict(
-            (row, col) => transformed[row, col]
-            for row in 1:n for col in 1:n)
-    end
-    gauged_FM, gauged_RM
-end
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures
 
 @testset "scalar embedding agrees with the scalar hexagon" begin
     work = mktempdir()
@@ -178,7 +42,7 @@ end
                 "im" => 1.0)),
         "unrecognised" => Any[],
         "multiplicity_free" => true)
-    scalar_path = write_doc(
+    scalar_path = write_document(
         joinpath(work, "semion-v1.json"), scalar_doc)
     scalar = Verify.verify_braided(scalar_path)
     @test scalar[1] == :PROVED
@@ -190,7 +54,7 @@ end
     lifted["R"] = Dict(
         key * "|1|1" => value
         for (key, value) in lifted["R"])
-    lifted_path = write_doc(
+    lifted_path = write_document(
         joinpath(work, "semion-v2.json"), lifted)
     @test Verify.verify_braided_v2(lifted_path)[1] ==
           scalar[1]
@@ -238,9 +102,9 @@ end
         "unrecognised" => Any[],
         "multiplicity_free" => true)
     work = mktempdir()
-    source_path = write_doc(
+    source_path = write_document(
         joinpath(work, "v4-source.json"),
-        exact_matrix_doc(template, FM, Dict()))
+        exact_matrix_document(template, FM, Dict()))
     @test Verify.verify_fusion_category_v2(
               source_path)[1] == :PROVED
 
@@ -253,9 +117,9 @@ end
         base => deepcopy(FM[
             ntuple(index -> cycle_sigma[base[index]], 6)])
         for base in keys(FM))
-    pullback_path = write_doc(
+    pullback_path = write_document(
         joinpath(work, "v4-pullback.json"),
-        exact_matrix_doc(template, pullback_F, Dict()))
+        exact_matrix_document(template, pullback_F, Dict()))
     @test Verify.verify_fusion_category_v2(
               pullback_path)[1] == :PROVED
 
@@ -304,8 +168,8 @@ end
 
     work = mktempdir()
     template = JSON.parsefile(FIXTURE)
-    exact = exact_matrix_doc(template, FM, RM)
-    exact_path = write_doc(
+    exact = exact_matrix_document(template, FM, RM)
+    exact_path = write_document(
         joinpath(work, "a4-exact-v3.json"), exact)
     @test Verify.verify_braided_v2(exact_path)[1] ==
           :PROVED
@@ -321,9 +185,9 @@ end
         matrix(Q, [Q(2) Q(1); Q(0) Q(1)])
     gauged_FM, gauged_RM =
         gauge_tables(labels, unit, Nd, FM, RM, gauge)
-    gauged = exact_matrix_doc(
+    gauged = exact_matrix_document(
         template, gauged_FM, gauged_RM)
-    gauged_path = write_doc(
+    gauged_path = write_document(
         joinpath(work, "a4-gauged-v3.json"), gauged)
     @test Verify.verify_braided_v2(gauged_path)[1] ==
           :PROVED
@@ -451,9 +315,9 @@ end
         gauge_tables(
             labels, unit, Nd, FM, RM, gauge;
             sigma = outer_sigma)
-    sigma_gauged = exact_matrix_doc(
+    sigma_gauged = exact_matrix_document(
         template, sigma_gauged_FM, sigma_gauged_RM)
-    sigma_gauged_path = write_doc(
+    sigma_gauged_path = write_document(
         joinpath(work, "a4-outer-gauged-v3.json"),
         sigma_gauged)
     @test Verify.verify_braided_v2(
@@ -472,9 +336,9 @@ end
               identity_sigma, gauge)[1] ==
           :DISPROVED
 
-    wrong_joint = exact_matrix_doc(
+    wrong_joint = exact_matrix_document(
         template, gauged_FM, RM)
-    wrong_joint_path = write_doc(
+    wrong_joint_path = write_document(
         joinpath(work, "a4-wrong-joint-gauge.json"),
         wrong_joint)
     wrong_joint_verdict =
@@ -484,14 +348,14 @@ end
 
     missing = deepcopy(template)
     delete!(missing["R"], "3|3|3|2|1")
-    missing_path = write_doc(
+    missing_path = write_document(
         joinpath(work, "a4-missing-R.json"), missing)
     @test Verify.verify_braided_v2(missing_path)[1] ==
           :INPUT_INCOMPLETE
 
     mutated = deepcopy(template)
     mutated["R"]["3|3|3|1|1"] = Dict("rat" => [1, 1])
-    mutated_path = write_doc(
+    mutated_path = write_document(
         joinpath(work, "a4-mutated-R.json"), mutated)
     mutated_verdict = Verify.verify_braided_v2(mutated_path)
     @test mutated_verdict[1] == :DISPROVED
@@ -500,7 +364,7 @@ end
     contradictory_unit = deepcopy(template)
     contradictory_unit["R"]["1|3|3|1|1"] =
         Dict("rat" => [2, 1])
-    contradictory_unit_path = write_doc(
+    contradictory_unit_path = write_document(
         joinpath(work, "a4-bad-unit-R.json"),
         contradictory_unit)
     @test Verify.verify_braided_v2(

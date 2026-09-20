@@ -42,182 +42,8 @@ const Z2_DISTINCT_RESULT_SHA256 =
 result_sha256(document) = SHA.bytes2hex(SHA.sha256(
     codeunits(MatrixEquivalence.Solve.canonical_json(document))))
 
-function write_doc(path, doc)
-    open(path, "w") do io
-        JSON.print(io, doc)
-    end
-    path
-end
-
-function exact_algnum(z)
-    Zx, _ = Nemo.polynomial_ring(Nemo.ZZ, "t")
-    mp = Nemo.minpoly(Zx, z)
-    degree = Nemo.degree(mp)
-    if degree == 1
-        value = Nemo.QQ(
-            -Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
-        return Dict(
-            "rat" => [
-                BigInt(Nemo.numerator(value)),
-                BigInt(Nemo.denominator(value))])
-    end
-    coeffs = [
-        BigInt(Nemo.coeff(mp, i))
-        for i in 0:degree]
-    coeffs[end] < 0 &&
-        (coeffs = [-coefficient for coefficient in coeffs])
-    content = foldl(
-        gcd, (abs(coefficient) for coefficient in coeffs);
-        init = BigInt(0))
-    content == 1 ||
-        (coeffs = [div(coefficient, content)
-                   for coefficient in coeffs])
-    Dict(
-        "coeffs" => coeffs,
-        "root_order" => Verify.Exact.EXACT_ROOT_ORDER,
-        "root_index" =>
-            Verify.Exact.exact_root_index(coeffs, z))
-end
-
-function exact_matrix_doc(template, FM, RM)
-    doc = deepcopy(template)
-    doc["schema"] = "spec@v3"
-    doc["indexing"] = "multiplicity@v2"
-    doc["F"] = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => exact_algnum(value)
-        for (base, block) in FM
-        for (indices, value) in block)
-    doc["R"] = Dict(
-        join(
-            vcat(
-                collect(base),
-                string.(collect(indices))),
-            "|") => exact_algnum(value)
-        for (base, block) in RM
-        for (indices, value) in block)
-    doc
-end
-
-"Relabel every object coordinate, including the tensor unit, without changing Hom-basis indices."
-function relabel_document(document, target_to_source)
-    source = deepcopy(document)
-    labels = String.(source["labels"])
-    Set(keys(target_to_source)) == Set(labels) ||
-        error("relabel_document has the wrong domain")
-    length(Set(values(target_to_source))) == length(labels) ||
-        error("relabel_document is not injective")
-    source["labels"] = [target_to_source[label] for label in labels]
-    source["unit"] = target_to_source[String(source["unit"])]
-    source["N"] = Any[
-        Any[
-            target_to_source[String(row[1])],
-            target_to_source[String(row[2])],
-            target_to_source[String(row[3])],
-            row[4]]
-        for row in source["N"]]
-    function relabel_key(key, object_arity)
-        parts = split(String(key), "|")
-        length(parts) >= object_arity ||
-            error("coordinate key is shorter than its object-label arity")
-        join(
-            vcat(
-                [target_to_source[parts[index]]
-                 for index in 1:object_arity],
-                parts[(object_arity + 1):end]),
-            "|")
-    end
-    source["F"] = Dict(
-        relabel_key(key, 6) => value
-        for (key, value) in source["F"])
-    source["R"] = Dict(
-        relabel_key(key, 3) => value
-        for (key, value) in source["R"])
-    source
-end
-
-"Apply a strict-unit matrix gauge and relabelling exactly as the landed checkers do."
-function gauge_tables(
-        labels, unit, Nd, FM, RM, gauge;
-        sigma = Dict(label => label for label in labels))
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    nonunit = [label for label in labels if label != unit]
-    gauged_FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for a in nonunit, b in nonunit, c in nonunit, d in labels
-        left = [
-            (e, al, be)
-            for e in labels
-            for al in 1:Nv(a, b, e)
-            for be in 1:Nv(e, c, d)]
-        right = [
-            (f, ga, de)
-            for f in labels
-            for ga in 1:Nv(b, c, f)
-            for de in 1:Nv(a, f, d)]
-        isempty(left) && continue
-        Fblock = matrix(
-            Q,
-            [FM[(
-                 sigma[a], sigma[b], sigma[c],
-                 sigma[d], sigma[row[1]], sigma[col[1]])][
-                 (row[2], row[3], col[2], col[3])]
-             for row in left, col in right])
-        Uleft = zero_matrix(Q, length(left), length(left))
-        for row in eachindex(left), col in eachindex(left)
-            er, alr, ber = left[row]
-            ec, alc, bec = left[col]
-            er == ec || continue
-            Uleft[row, col] =
-                gauge[(a, b, er)][alr, alc] *
-                gauge[(er, c, d)][ber, bec]
-        end
-        Uright =
-            zero_matrix(Q, length(right), length(right))
-        for row in eachindex(right), col in eachindex(right)
-            fr, gar, der = right[row]
-            fc, gac, dec = right[col]
-            fr == fc || continue
-            Uright[row, col] =
-                gauge[(b, c, fr)][gar, gac] *
-                gauge[(a, fr, d)][der, dec]
-        end
-        transformed = Uleft * Fblock * inv(Uright)
-        for (row, (e, al, be)) in enumerate(left),
-            (col, (f, ga, de)) in enumerate(right)
-            block = get!(
-                gauged_FM, (a, b, c, d, e, f),
-                Dict{NTuple{4,Int},QQBarFieldElem}())
-            block[(al, be, ga, de)] =
-                transformed[row, col]
-        end
-    end
-
-    gauged_RM = Dict{
-        NTuple{3,String},
-        Dict{NTuple{2,Int},QQBarFieldElem}}()
-    for a in nonunit, b in nonunit, c in labels
-        n = Nv(a, b, c)
-        n == 0 && continue
-        raw = RM[(sigma[a], sigma[b], sigma[c])]
-        block = matrix(
-            Q,
-            [raw[(row, col)]
-             for row in 1:n, col in 1:n])
-        transformed =
-            gauge[(a, b, c)] *
-            block *
-            inv(gauge[(b, a, c)])
-        gauged_RM[(a, b, c)] = Dict(
-            (row, col) => transformed[row, col]
-            for row in 1:n for col in 1:n)
-    end
-    gauged_FM, gauged_RM
-end
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures
 
 """Build a pointed spec document from a scalar 3-cocycle table.  Rational
 tables stay on the legacy `spec@v2` path; exact-root values require the
@@ -232,7 +58,7 @@ function pointed_doc(ring_name, labels, unit, product, cocycle;
         f = product(b, c)
         key = join(
             [a, b, c, d, e, f, "1", "1", "1", "1"], "|")
-        F[key] = exact_algnum(cocycle(a, b, c))
+        F[key] = serialize_qqbar(cocycle(a, b, c))
     end
     doc = Dict{String,Any}(
         "schema" => schema,
@@ -298,7 +124,7 @@ end
     trivial = pointed_doc(
         "Z2_TRIVIAL", Z2_LABELS, "1", z2_product,
         (a, b, c) -> Q(1); schema = "spec@v2")
-    path = write_doc(joinpath(work, "z2-trivial.json"), trivial)
+    path = write_document(joinpath(work, "z2-trivial.json"), trivial)
     result = MatrixEquivalence.decide_pair(
         path, path, "fusion_category")
     @test result_sha256(result) == Z2_SELF_RESULT_SHA256
@@ -333,9 +159,9 @@ end
         (a, b, c) ->
             (a == "s" && b == "s" && c == "s") ?
                 Q(-1) : Q(1); schema = "spec@v2")
-    trivial_path = write_doc(
+    trivial_path = write_document(
         joinpath(work, "z2-trivial.json"), trivial)
-    twisted_path = write_doc(
+    twisted_path = write_document(
         joinpath(work, "z2-twisted.json"), twisted)
     @test Verify.verify_fusion_category_v2(
               trivial_path)[1] == :PROVED
@@ -570,7 +396,7 @@ end
     # complete reference basis, including its tensor unit, and replay the
     # resulting cross-basis unit-ideal certificate.
     rename = Dict("1" => "u", "s" => "x")
-    renamed_twisted_path = write_doc(
+    renamed_twisted_path = write_document(
         joinpath(work, "z2-twisted-renamed.json"),
         relabel_document(twisted, rename))
     cross_basis = MatrixEquivalence.decide_pair(
@@ -593,7 +419,7 @@ end
     omega = pointed_doc(
         "Z3_OMEGA", Z3_LABELS, "1", z3_product,
         z3_cocycle(1))
-    omega_path = write_doc(
+    omega_path = write_document(
         joinpath(work, "z3-omega.json"), omega)
     @test Verify.verify_fusion_category_v2(
               omega_path)[1] == :PROVED
@@ -687,7 +513,7 @@ end
     reference = pointed_doc(
         "Z3_OMEGA_PULLED", Z3_LABELS, "1", z3_product,
         twisted_reference)
-    reference_path = write_doc(
+    reference_path = write_document(
         joinpath(work, "z3-omega-pulled.json"), reference)
     @test Verify.verify_fusion_category_v2(
               reference_path)[1] == :PROVED
@@ -703,7 +529,7 @@ end
     trivial = pointed_doc(
         "Z3_TRIVIAL", Z3_LABELS, "1", z3_product,
         (a, b, c) -> Q(1))
-    trivial_path = write_doc(
+    trivial_path = write_document(
         joinpath(work, "z3-trivial.json"), trivial)
     distinct = MatrixEquivalence.decide_pair(
         omega_path, trivial_path, "fusion_category")
@@ -758,7 +584,7 @@ end
     source = pointed_doc(
         "V4_SOURCE", labels, unit, v4_product, v4_cocycle;
         schema = "spec@v2")
-    source_path = write_doc(
+    source_path = write_document(
         joinpath(work, "v4-source.json"), source)
     cycle_sigma = Dict(
         "1" => "1", "a" => "b", "b" => "c", "c" => "a")
@@ -770,7 +596,7 @@ end
         schema = "spec@v2")
     source_rename = Dict(
         "1" => "u", "a" => "w", "b" => "x", "c" => "y")
-    pulled_path = write_doc(
+    pulled_path = write_document(
         joinpath(work, "v4-pulled-renamed.json"),
         relabel_document(pulled, source_rename))
     @test Verify.verify_fusion_category_v2(
@@ -847,9 +673,9 @@ end
         labels, unit, Nd, FM, RM, gauge)
     work = mktempdir()
     template = JSON.parsefile(FIXTURE)
-    candidate_path = write_doc(
+    candidate_path = write_document(
         joinpath(work, "a4-permutation-gauged.json"),
-        exact_matrix_doc(template, gauged_FM, gauged_RM))
+        exact_matrix_document(template, gauged_FM, gauged_RM))
     @test Verify.verify_fusion_category_v2(candidate_path)[1] ==
           :PROVED
 
@@ -924,12 +750,12 @@ end
     # decide_pair(candidate, reference) reads the reference through the
     # relabelling, so the constructed pair places the gauged pullback as
     # the candidate and the fixture as the reference.
-    candidate_path = write_doc(
+    candidate_path = write_document(
         joinpath(work, "a4-gauged.json"),
-        exact_matrix_doc(template, gauged_FM, gauged_RM))
+        exact_matrix_document(template, gauged_FM, gauged_RM))
     source_rename = Dict(
         "1" => "u", "1p" => "p", "1pp" => "q", "3" => "x")
-    reference_path = write_doc(
+    reference_path = write_document(
         joinpath(work, "a4-reference-renamed.json"),
         relabel_document(template, source_rename))
     @test Verify.verify_braided_v2(candidate_path)[1] ==
@@ -1107,7 +933,7 @@ end
     twisted_spec =
         classes[twisted_class_index]["representative_spec"]
     work = mktempdir()
-    twisted_path = write_doc(
+    twisted_path = write_document(
         joinpath(work, "a4-twisted.json"), twisted_spec)
     @test Verify.verify_fusion_category_v2(
               twisted_path)[1] == :PROVED
@@ -1128,9 +954,9 @@ end
     twisted_gauged_F, twisted_gauged_R = gauge_tables(
         twisted_labels, twisted_unit, twisted_N,
         twisted_F, twisted_dummy_R, twisted_permutation)
-    twisted_gauged_path = write_doc(
+    twisted_gauged_path = write_document(
         joinpath(work, "a4-twisted-permutation-gauged.json"),
-        exact_matrix_doc(
+        exact_matrix_document(
             twisted_spec, twisted_gauged_F, twisted_gauged_R))
     twisted_gauged_result = MatrixEquivalence.decide_pair(
         twisted_gauged_path, twisted_path, "fusion_category")
@@ -1161,7 +987,7 @@ end
     omega = pointed_doc(
         "Z3_OMEGA", Z3_LABELS, "1", z3_product,
         z3_cocycle(1))
-    omega_path = write_doc(
+    omega_path = write_document(
         joinpath(work, "z3-omega.json"), omega)
 
     # An incomplete coordinate universe must not produce a verdict.
@@ -1169,7 +995,7 @@ end
     delete!(
         incomplete["F"],
         first(sort(collect(keys(incomplete["F"])))))
-    incomplete_path = write_doc(
+    incomplete_path = write_document(
         joinpath(work, "z3-incomplete.json"), incomplete)
     broken = MatrixEquivalence.decide_pair(
         omega_path, incomplete_path, "fusion_category")
@@ -1185,7 +1011,7 @@ end
     # same category rather than becoming unsupported.
     rename = Dict("1" => "u", "g" => "x", "h" => "y")
     relabeled = relabel_document(omega, rename)
-    relabeled_path = write_doc(
+    relabeled_path = write_document(
         joinpath(work, "z3-relabeled.json"), relabeled)
     cross_basis = MatrixEquivalence.decide_pair(
         omega_path, relabeled_path, "fusion_category")

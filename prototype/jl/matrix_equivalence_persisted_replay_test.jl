@@ -25,7 +25,6 @@ const A4_CERTIFICATE = joinpath(
     "a4_neargroup_classification_certificate.json")
 const NemoLib = ME.Nemo
 const Q = ME.QQBAR
-const QQBarElement = typeof(Q(0))
 
 struct OperationalFailurePairSide
     error::Exception
@@ -51,12 +50,8 @@ function operational_failure_evidence()
         "arithmetic" => "UNREACHED_OPERATIONAL_CONTROL")
 end
 
-function write_json(path, document)
-    open(path, "w") do handle
-        JSON.print(handle, document)
-    end
-    path
-end
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures
 
 function json_text(value)
     sprint(handle -> JSON.print(handle, value))
@@ -167,128 +162,6 @@ function exact_pointed_document(
         "multiplicity_free" => true)
 end
 
-function relabel_document(document, target_to_source)
-    source = deepcopy(document)
-    source["labels"] = [
-        target_to_source[String(label)]
-        for label in source["labels"]]
-    source["unit"] = target_to_source[String(source["unit"])]
-    source["N"] = Any[
-        Any[
-            target_to_source[String(row[1])],
-            target_to_source[String(row[2])],
-            target_to_source[String(row[3])], row[4]]
-        for row in source["N"]]
-    function relabel_key(key, object_arity)
-        parts = split(String(key), "|")
-        join(vcat(
-            [target_to_source[parts[index]]
-             for index in 1:object_arity],
-            parts[(object_arity + 1):end]), "|")
-    end
-    source["F"] = Dict(
-        relabel_key(key, 6) => value
-        for (key, value) in source["F"])
-    source["R"] = Dict(
-        relabel_key(key, 3) => value
-        for (key, value) in source["R"])
-    source
-end
-
-function exact_matrix_document(template, FM, RM)
-    document = deepcopy(template)
-    document["schema"] = "spec@v3"
-    document["indexing"] = "multiplicity@v2"
-    document["F"] = Dict(
-        join(vcat(collect(base), string.(collect(indices))), "|") =>
-            ME.Verify.Exact.serialize_qqbar(value)
-        for (base, block) in FM
-        for (indices, value) in block)
-    document["R"] = Dict(
-        join(vcat(collect(base), string.(collect(indices))), "|") =>
-            ME.Verify.Exact.serialize_qqbar(value)
-        for (base, block) in RM
-        for (indices, value) in block)
-    document
-end
-
-
-"Apply one exact target-basis matrix gauge to a relabelled source parent."
-function gauge_parent_tables(
-        labels, unit, fusion, source_F, source_R, gauge, sigma)
-    multiplicity(a, b, c) = get(fusion, (a, b, c), 0)
-    nonunit = [label for label in labels if label != unit]
-    target_F = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarElement}}()
-    for a in nonunit, b in nonunit, c in nonunit, d in labels
-        left = [
-            (e, alpha, beta)
-            for e in labels
-            for alpha in 1:multiplicity(a, b, e)
-            for beta in 1:multiplicity(e, c, d)]
-        right = [
-            (f, gamma, delta)
-            for f in labels
-            for gamma in 1:multiplicity(b, c, f)
-            for delta in 1:multiplicity(a, f, d)]
-        isempty(left) && continue
-        source_block = NemoLib.matrix(
-            Q,
-            [source_F[(
-                 sigma[a], sigma[b], sigma[c], sigma[d],
-                 sigma[row[1]], sigma[col[1]])][
-                 (row[2], row[3], col[2], col[3])]
-             for row in left, col in right])
-        gauge_left = NemoLib.zero_matrix(
-            Q, length(left), length(left))
-        for row in eachindex(left), col in eachindex(left)
-            e_row, alpha_row, beta_row = left[row]
-            e_col, alpha_col, beta_col = left[col]
-            e_row == e_col || continue
-            gauge_left[row, col] =
-                gauge[(a, b, e_row)][alpha_row, alpha_col] *
-                gauge[(e_row, c, d)][beta_row, beta_col]
-        end
-        gauge_right = NemoLib.zero_matrix(
-            Q, length(right), length(right))
-        for row in eachindex(right), col in eachindex(right)
-            f_row, gamma_row, delta_row = right[row]
-            f_col, gamma_col, delta_col = right[col]
-            f_row == f_col || continue
-            gauge_right[row, col] =
-                gauge[(b, c, f_row)][gamma_row, gamma_col] *
-                gauge[(a, f_row, d)][delta_row, delta_col]
-        end
-        transformed = gauge_left * source_block * inv(gauge_right)
-        for (row, (e, alpha, beta)) in enumerate(left),
-            (col, (f, gamma, delta)) in enumerate(right)
-            block = get!(
-                target_F, (a, b, c, d, e, f),
-                Dict{NTuple{4,Int},QQBarElement}())
-            block[(alpha, beta, gamma, delta)] = transformed[row, col]
-        end
-    end
-
-    target_R = Dict{
-        NTuple{3,String},
-        Dict{NTuple{2,Int},QQBarElement}}()
-    for a in nonunit, b in nonunit, c in labels
-        n = multiplicity(a, b, c)
-        n == 0 && continue
-        raw = source_R[(sigma[a], sigma[b], sigma[c])]
-        source_block = NemoLib.matrix(
-            Q, [raw[(row, col)] for row in 1:n, col in 1:n])
-        transformed =
-            gauge[(a, b, c)] * source_block *
-            inv(gauge[(b, a, c)])
-        target_R[(a, b, c)] = Dict(
-            (row, col) => transformed[row, col]
-            for row in 1:n for col in 1:n)
-    end
-    target_F, target_R
-end
-
 function replay_cli(candidate, reference, profile, result, receipt)
     command = `$(Base.julia_cmd()) --startup-file=no --history-file=no --project=$PROJECT $DRIVER $candidate $reference $profile $result $receipt`
     run(pipeline(command; stdout = devnull, stderr = stderr))
@@ -310,7 +183,7 @@ end
 
 function replay_document(work, name, document,
                          candidate, reference, profile)
-    path = write_json(joinpath(work, name * ".json"), document)
+    path = write_document(joinpath(work, name * ".json"), document)
     replay_persisted_pair_result(
         candidate, reference, profile, path)
 end
@@ -343,11 +216,11 @@ end
     rename = Dict("1" => "u", "s" => "x")
     renamed = relabel_document(trivial, rename)
 
-    candidate_path = write_json(
+    candidate_path = write_document(
         joinpath(work, "z2-trivial.json"), trivial)
-    renamed_path = write_json(
+    renamed_path = write_document(
         joinpath(work, "z2-trivial-renamed.json"), renamed)
-    twisted_path = write_json(
+    twisted_path = write_document(
         joinpath(work, "z2-twisted.json"), twisted)
 
     positive = ME.decide_pair(
@@ -390,7 +263,7 @@ end
     @test positive["proof_kind"] ==
           "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
     @test positive["evidence"]["target_to_source_labels"] == rename
-    positive_path = write_json(
+    positive_path = write_document(
         joinpath(work, "positive-result.json"), positive)
     positive_receipt_path = joinpath(work, "positive-receipt.json")
     positive_receipt = replay_cli(
@@ -449,7 +322,7 @@ end
         "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY"
     route_tampered["evidence"]["arithmetic"] =
         "EXACT_QQBAR_AND_QQ_GROEBNER"
-    route_tampered_path = write_json(
+    route_tampered_path = write_document(
         joinpath(work, "route-tampered-positive.json"), route_tampered)
     route_tampered_receipt = replay_cli(
         candidate_path, renamed_path, "fusion_category",
@@ -463,7 +336,7 @@ end
     matrix_document = JSON.parsefile(MATRIX_FIXTURE)
     matrix_rename = Dict(
         "1" => "u", "1p" => "p", "1pp" => "q", "3" => "x")
-    matrix_reference_path = write_json(
+    matrix_reference_path = write_document(
         joinpath(work, "a4-reference-renamed.json"),
         relabel_document(matrix_document, matrix_rename))
     matrix_positive = ME.decide_pair(
@@ -472,7 +345,7 @@ end
     @test matrix_positive["outcome"] == "EQUIVALENT"
     @test matrix_positive["evidence"]["target_to_source_labels"] ==
           matrix_rename
-    matrix_positive_path = write_json(
+    matrix_positive_path = write_document(
         joinpath(work, "matrix-positive-result.json"),
         matrix_positive)
     matrix_receipt = replay_cli(
@@ -494,7 +367,7 @@ end
     @test twisted_class_index !== nothing
     twisted_a4_document = a4_certificate["classes"][
         twisted_class_index]["representative_spec"]
-    twisted_a4_reference_path = write_json(
+    twisted_a4_reference_path = write_document(
         joinpath(work, "a4-twisted-reference.json"),
         twisted_a4_document)
     twisted_labels_a4, twisted_unit_a4, twisted_fusion_a4,
@@ -512,11 +385,11 @@ end
             for row in 1:multiplicity for col in 1:multiplicity)
         for ((a, b, c), multiplicity) in twisted_fusion_a4
         if a != twisted_unit_a4 && b != twisted_unit_a4 && multiplicity > 0)
-    permutation_F, permutation_R = gauge_parent_tables(
+    permutation_F, permutation_R = gauge_tables(
         twisted_labels_a4, twisted_unit_a4, twisted_fusion_a4,
         twisted_source_F_a4, dummy_R_a4,
-        permutation_gauge, identity_map)
-    permutation_candidate_path = write_json(
+        permutation_gauge; sigma = identity_map)
+    permutation_candidate_path = write_document(
         joinpath(work, "a4-permutation-gauged.json"),
         exact_matrix_document(
             twisted_a4_document, permutation_F, permutation_R))
@@ -528,7 +401,7 @@ end
           "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"
     @test permutation_envelope["evidence"]["arithmetic"] ==
           "EXACT_QQBAR"
-    permutation_positive_path = write_json(
+    permutation_positive_path = write_document(
         joinpath(work, "permutation-positive-result.json"),
         permutation_envelope)
     permutation_receipt = replay_cli(
@@ -544,7 +417,7 @@ end
     permutation_as_direct = deepcopy(permutation_envelope)
     permutation_as_direct["evidence"]["witness_search_route"] =
         "DIRECT_EXACT_WITNESS_REPLAY"
-    permutation_as_direct_path = write_json(
+    permutation_as_direct_path = write_document(
         joinpath(work, "permutation-as-direct-result.json"),
         permutation_as_direct)
     permutation_as_direct_receipt = replay_cli(
@@ -570,11 +443,11 @@ end
         NemoLib.matrix(Q, reshape([Q(5)], 1, 1))
     applied_gauge[("3", "3", "1")] =
         NemoLib.matrix(Q, reshape([Q(-2) // Q(3)], 1, 1))
-    gauged_F, gauged_R = gauge_parent_tables(
+    gauged_F, gauged_R = gauge_tables(
         labels_a4, unit_a4, fusion_a4,
         source_F_a4, source_R_a4,
-        applied_gauge, source_automorphism)
-    gauged_candidate_path = write_json(
+        applied_gauge; sigma = source_automorphism)
+    gauged_candidate_path = write_document(
         joinpath(work, "a4-nondiagonal-gauged.json"),
         exact_matrix_document(matrix_document, gauged_F, gauged_R))
     groebner_positive = ME.decide_pair(
@@ -593,7 +466,7 @@ end
             NemoLib.identity_matrix(Q, multiplicity)
         for (key, multiplicity) in fusion_a4
         if multiplicity > 0)
-    groebner_positive_path = write_json(
+    groebner_positive_path = write_document(
         joinpath(work, "groebner-positive-result.json"),
         groebner_positive)
     groebner_receipt = replay_cli(
@@ -610,7 +483,7 @@ end
     inverse_route_tamper["evidence"]["witness_search_route"] =
         "DIRECT_EXACT_WITNESS_REPLAY"
     inverse_route_tamper["evidence"]["arithmetic"] = "EXACT_QQBAR"
-    inverse_route_tamper_path = write_json(
+    inverse_route_tamper_path = write_document(
         joinpath(work, "groebner-as-direct-result.json"),
         inverse_route_tamper)
     inverse_route_receipt = replay_cli(
@@ -626,7 +499,7 @@ end
     @test negative["outcome"] == "DISTINCT"
     @test negative["proof_kind"] ==
           "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
-    negative_path = write_json(
+    negative_path = write_document(
         joinpath(work, "negative-result.json"), negative)
     negative_receipt = replay_cli(
         candidate_path, twisted_path, "fusion_category",
@@ -698,8 +571,8 @@ end
     antisemion = deepcopy(semion)
     antisemion["cat"] = "antisemion-profile-control"
     antisemion["R"]["s|s|1|1|1"] = exact_fourth_root(1)
-    semion_path = write_json(joinpath(work, "semion.json"), semion)
-    antisemion_path = write_json(
+    semion_path = write_document(joinpath(work, "semion.json"), semion)
+    antisemion_path = write_document(
         joinpath(work, "antisemion.json"), antisemion)
     monoidal_pair = ME.decide_pair(
         semion_path, antisemion_path, "fusion_category")
@@ -712,7 +585,7 @@ end
     @test all(certificate["profile_braided"] === true
               for certificate in braided_pair["evidence"][
                   "unit_ideal_certificates"])
-    braided_pair_path = write_json(
+    braided_pair_path = write_document(
         joinpath(work, "braided-distinct-result.json"), braided_pair)
     braided_receipt = replay_cli(
         semion_path, antisemion_path, "braided_fusion_category",
@@ -724,7 +597,7 @@ end
 
     cross_profile = deepcopy(braided_pair)
     cross_profile["categorical_profile"] = "fusion_category"
-    cross_profile_path = write_json(
+    cross_profile_path = write_document(
         joinpath(work, "braided-certificate-as-fusion-result.json"),
         cross_profile)
     cross_profile_receipt = replay_cli(
@@ -742,7 +615,7 @@ end
     z3_label = Dict(0 => "1", 1 => "g", 2 => "h")
     z3_product(a, b) = z3_label[mod(
         z3_residue[a] + z3_residue[b], 3)]
-    z3_path = write_json(
+    z3_path = write_document(
         joinpath(work, "z3-trivial.json"),
         pointed_document(
             "z3-persisted-replay", z3_labels, "1", z3_product))
@@ -751,7 +624,7 @@ end
     @test ring_distinct["outcome"] == "DISTINCT"
     @test ring_distinct["proof_kind"] ==
           "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
-    ring_distinct_path = write_json(
+    ring_distinct_path = write_document(
         joinpath(work, "ring-distinct-result.json"), ring_distinct)
     ring_receipt = replay_cli(
         candidate_path, z3_path, "fusion_category",
@@ -777,7 +650,7 @@ end
     z3_cocycle(a, b, c) = zeta3^(
         z3_residue[a] *
         div(z3_residue[b] + z3_residue[c], 3))
-    z3_omega_path = write_json(
+    z3_omega_path = write_document(
         joinpath(work, "z3-omega.json"),
         exact_pointed_document(
             "z3-omega-persisted-replay", z3_labels, "1",
@@ -791,7 +664,7 @@ end
               "based_ring_isomorphism_count"] == 2
     @test length(multi_map_negative["evidence"][
               "unit_ideal_certificates"]) == 2
-    multi_map_path = write_json(
+    multi_map_path = write_document(
         joinpath(work, "multi-map-negative-result.json"),
         multi_map_negative)
     multi_map_receipt = replay_cli(
@@ -805,7 +678,7 @@ end
 
     missing_map = deepcopy(multi_map_negative)
     pop!(missing_map["evidence"]["unit_ideal_certificates"])
-    missing_map_path = write_json(
+    missing_map_path = write_document(
         joinpath(work, "multi-map-missing-result.json"), missing_map)
     missing_map_receipt = replay_cli(
         z3_omega_path, z3_path, "fusion_category",
@@ -818,7 +691,7 @@ end
     duplicate_map["evidence"]["unit_ideal_certificates"][2] =
         deepcopy(duplicate_map["evidence"][
             "unit_ideal_certificates"][1])
-    duplicate_map_path = write_json(
+    duplicate_map_path = write_document(
         joinpath(work, "multi-map-duplicate-result.json"), duplicate_map)
     duplicate_map_receipt = replay_cli(
         z3_omega_path, z3_path, "fusion_category",
@@ -844,11 +717,11 @@ end
     v4_product(a, b) = v4_label[(
         xor(v4_bits[a][1] == 1, v4_bits[b][1] == 1) ? 1 : 0,
         xor(v4_bits[a][2] == 1, v4_bits[b][2] == 1) ? 1 : 0)]
-    z4_path = write_json(
+    z4_path = write_document(
         joinpath(work, "z4-trivial.json"),
         pointed_document(
             "z4-backtracking-control", z4_labels, "1", z4_product))
-    v4_path = write_json(
+    v4_path = write_document(
         joinpath(work, "v4-trivial.json"),
         pointed_document(
             "v4-backtracking-control", v4_labels, "1", v4_product))
@@ -869,7 +742,7 @@ end
     @test equal_rank_distinct["outcome"] == "DISTINCT"
     @test equal_rank_distinct["proof_kind"] ==
           "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
-    equal_rank_path = write_json(
+    equal_rank_path = write_document(
         joinpath(work, "equal-rank-ring-distinct-result.json"),
         equal_rank_distinct)
     equal_rank_receipt = replay_cli(
@@ -887,7 +760,7 @@ end
         "unit_ideal_certificates"][1]
     cofactor_key = first(sort!(collect(keys(certificate["cofactors"]))))
     certificate["cofactors"][cofactor_key][1][1] = "0/1"
-    tampered_negative_path = write_json(
+    tampered_negative_path = write_document(
         joinpath(work, "tampered-negative-result.json"),
         tampered_negative)
     tampered_receipt = replay_cli(
@@ -904,7 +777,7 @@ end
         nonterminal = deepcopy(positive)
         nonterminal["outcome"] = outcome
         nonterminal["proof_kind"] = "MUST_NOT_BE_REPLAYED"
-        nonterminal_path = write_json(
+        nonterminal_path = write_document(
             joinpath(work, lowercase(outcome) * "-result.json"),
             nonterminal)
         receipt = replay_persisted_pair_result(
@@ -925,7 +798,7 @@ end
             ("categorical_profile", "braided_fusion_category"))
         rebound = deepcopy(positive)
         rebound[field] = replacement
-        rebound_path = write_json(
+        rebound_path = write_document(
             joinpath(work, "rebound-" * field * ".json"), rebound)
         receipt = replay_persisted_pair_result(
             candidate_path, renamed_path, "fusion_category",
@@ -937,7 +810,7 @@ end
 
     # Replacing a bound input after decision serialization is not a new pair:
     # it is rejected on exact byte/hash mismatch in another fresh process.
-    write_json(renamed_path, relabel_document(twisted, rename))
+    write_document(renamed_path, relabel_document(twisted, rename))
     replacement_receipt = replay_cli(
         candidate_path, renamed_path, "fusion_category",
         positive_path, joinpath(work, "replacement-receipt.json"))

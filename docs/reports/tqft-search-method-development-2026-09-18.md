@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records sixteen accounted `method-development` sessions launched on
+This report records seventeen accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -576,6 +576,49 @@ already settled the question -- executions had run to 900.1 s before a
 reporting its cap. A proposer that refuses to guess which of two disagreeing
 surfaces governs is doing what the program asks of it; the program owes it one
 answer.
+
+## Session 16: fifteen candidates, one Galois orbit, and a family the screen had omitted
+
+Session 16 carried session 14's method verbatim in its brief and asked for the
+lifts that method's schema had excluded. Its `odd-cyclic-fourier-descent`
+crashed once on serialization after its own diagnostics had already reported
+all 135,450 hexagons satisfied and an S-matrix of exact rank 22 with
+S S* = 120 I, repaired that in a second version, and then spent every
+remaining slot writing rank-22 candidates: fifteen in all, over odd cocycle
+classes 1 and 3, two bicharacters, both alpha signs, several action gauges and
+both tau signs, validating none, as briefed. Each is 4.78 MB, with 67,725 F
+and 889 R coordinates over Q(zeta_240). One was sent to the standalone
+verifier, which reports 95,786,272 pentagon predicates for it.
+
+Post-hoc reading before any receipt, floating point and without authority:
+all fifteen have only the unit transparent and an invertible S-matrix; their
+gauge-invariant twists fall into eight distinct multisets, with central charge
+1 or 3 mod 8; and those eight multisets form a single orbit under the Galois
+group of Q(zeta_240) acting on twist exponents. Up to Galois conjugation the
+fifteen candidates are one modular category.
+
+That category's fusion ring is the even metaplectic ring of SO(30)_2. The
+match is exact on every invariant this campaign computes: N = 2m = 30 gives
+rank m + 7 = 22, four invertibles forming Z/4 because m is odd, m - 1 = 14
+simple objects of dimension 2, four of dimension sqrt(m) = sqrt(15), and
+global dimension 4N = 120. Metaplectic modular categories are classified, and
+those on this ring are Galois conjugates or zestings of the quantum-group one.
+Session 14's own rationale had written "believed related at ring level to an
+even-metaplectic quantum group at a root of unity", and it was right.
+
+The defect was again in the machine-local screen. It encoded the odd
+metaplectic shape, with two invertibles, and never the even one, with four;
+the rank-22 ring therefore passed every test the tool had, and the
+three-prime global dimension was read as more than it is. The two-prime
+solvability criterion is necessary for novelty and not sufficient: even
+metaplectic categories have three prime divisors in their global dimension and
+are still weakly group-theoretical. The even shape is now in the tool with
+that caveat written beside it.
+
+The standalone verification of the first candidate is left running. A
+verified rank-22 modular category would be new to this repository and a
+sound control for the standalone path and the rank ceiling at that scale; it
+is not a new TQFT, and no receipt will make it one.
 
 ## Nonclaims
 

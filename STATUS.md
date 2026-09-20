@@ -752,7 +752,16 @@ forced transparent object, with odd cocycles unreachable by that method's own
 schema. A host reboot on 2026-09-19 (an external tool's memory leak) ended the
 rank-16 identity run, whose PROVED verification is retained; it was not
 restarted, since the two-prime criterion already identifies that category.
-Session 15 runs the odd lifts of the rank-22 ring under propose-do-not-verify.
+Session 15 stopped without a slot on a brief defect; session 16 carried the
+prior method verbatim and wrote fifteen rank-22 candidates on the odd lifts,
+all non-degenerate by the proposer's own S-rank, and validated none as
+briefed. Post hoc they are one Galois orbit, and the ring is the even
+metaplectic ring of SO(30)_2 -- rank m + 7 = 22, Z/4 invertibles, fourteen
+twos, four sqrt(15), D^2 = 4N = 120 -- a classified family the machine-local
+screen had omitted because it encoded only the odd metaplectic shape. The
+three-prime escape from the solvability criterion is necessary for novelty and
+not sufficient. One candidate is under standalone verification (95,786,272
+pentagon predicates) as a control at rank 22, not as a novelty claim.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

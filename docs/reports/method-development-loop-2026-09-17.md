@@ -719,3 +719,84 @@ one historical /117). It fixes scientific request accounting, not mathematical
 capability or material P1-R contraction. The whole goal remains active. The
 next owned P1-R review concerns the whole generic-completion mathematical
 consumer, not another input helper or another replay of closed model questions.
+
+## 15. Direct complete-data versus formula — 2026-09-20
+
+Predeclared plan, prompts and complete evidence:
+`WORK/theory-complete-data-study.GJx7yk`; executable source `1a4bccdb`.
+The finite question fixes labels `1,x`, `x*x=1+x`, and the two exact phases
+`R(x,x;1)=exp(2*pi*i*nu/5)`, `nu=2,3`. Every candidate must contain all
+**5 N /5 F /2 R** coordinates under the existing strict-unit convention.
+
+Independent local-login `gpt-6-astra/max` sessions use the existing
+method-development program, with six total execution/validation slots and
+three versions available per arm. They receive the same scientific question
+and normal kit/conventions, only their own feedback and pretrained knowledge;
+no source records, retained parents, previous methods or cross-arm answers.
+This familiar family is not held out from training. The strong operator floor
+freshly generates A1 level three, restricts the full parent to labels 0,2 and
+uses opposite braiding for the other phase. Its constructor access differs
+from the model arms; no equal-information causal comparison is claimed.
+
+| Arm | Complete targets / distinct identities | Versions / execution slots used | Whole process |
+| --- | --- | --- | --- |
+| Direct complete literal tables | 2/2; two identities | 1 /2 | 243.93 s |
+| Fully specified formula/program | 2/2; two identities | 1 /2 | 233.16 s |
+| Fresh deterministic floor | 2/2; the same two identities | operator construction | 32.98 s |
+
+Both model arms have no failed candidate, repair, duplicate or unresolved
+result. Source inspection confirms the literal arm stores two complete exact
+dictionaries and only selects/deep-copies them; its 2,713 source bytes and
+literal outputs agree. The 1,321-byte formula arm specifies the same F
+radicals, with braiding `zeta5^nu` and `zeta10^(5-4*nu)`; the kit expands
+these determined values. Neither calls a coherence solver or fills an unknown
+coefficient. All branch/root choices are explicit. Neither run requests the
+separate reusable-method qualification, so both qualification flags remain
+false; complete-category validity does not imply a qualified general method.
+
+Each episode records twelve model requests. After deduplicating session usage
+by turn/step, direct-data reports 23,636 noncached input, 88,576 cache-read and
+5,442 output tokens (117,654 total); formula reports 33,766, 68,864 and 4,527
+(107,157 total). These are provider-reported counts, not hardware compute or
+billed cost. Driver spans are 236.395/226.308 s; complete validation spans use
+29.802/29.229 CPU seconds. The manifest's historical `verifier_cpu_seconds`
+field measures child CPU across validation, including identity/retention
+children: it is not a pure pentagon/hexagon timing. Whole peak RSS is
+1,364,148,224/1,365,966,848 bytes, versus 1,366,425,600 for the floor; zero swaps.
+All tool calls, including the expected denied policy canary, remain recorded.
+These tools-on loop times do not measure the minimum possible cost of a
+single tool-free literal-data response. No model superiority follows.
+
+The floor's initial harness invocation passed an absolute candidate path to
+an API requiring a relative name. It failed before verification in **3.15 s**;
+its inputs, log and failed driver remain. The corrected attempt uses a fresh
+root and includes a fresh constructor call. This harness failure is neither a
+model failure nor a mathematical negative, and its cost is not discarded.
+
+All six complete presentations match their required fusion rule/phase and
+same-phase floor identity. Independent native C6 checks **six F /seven R**
+occurrences, including one intentionally zero R. Every positive proves and
+the bound negative is **DISPROVED**. Independent work takes **6.687 s**; whole
+comparison/public-read process **7.80 s**, peak RSS **1,033,256,960 bytes**, zero
+swaps. The actual lattice-task preparation and worker read agree with the full
+public export for all six inputs, with process creation forbidden during reads.
+All **78 original files /259,028 bytes** are unchanged. This sender-side check
+does not claim receiving-owner acceptance or microscopic realization.
+
+No new runtime code, family, agent framework, current-code lock, API key or
+source/environment copy is added. The existing inactive checkout and a
+lockfile-matching environment are reused. All workers and their one-to-one
+observers close. Twelve temporary task/receiver directories are removed after
+process/dependency checks; original category data, input/code, complete model
+records, independent evidence and failures remain in the **8.1-MiB** work
+root. The checkout is temporarily reusable, not a permanent second repository.
+
+Self-review: this closes the finite direct-data question with positive
+feasibility and no demonstrated speed/yield advantage. It does not change the
+**502-file /226,443-line** census or close whole P1-A/P1-R. Default allocation
+retains the deterministic floor and only justified new model questions;
+there is no repeat of these exposed inputs to seek a better score. Next
+owned implementation returns to whole-responsibility P1-R contraction and
+outstanding actual receiving, not a new toy family or another small metadata
+repair. The approximately 32-GB time-first mathematical/performance review
+continues on complete paths; these small inputs establish no general cost bound.

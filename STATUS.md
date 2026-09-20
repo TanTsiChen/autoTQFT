@@ -67,12 +67,18 @@ and 213,443 valid-comparison bytes pass. This is not a model result or family
 census. Its qualification and storage closeout remain in the
 [proposer review](docs/reports/method-development-loop-2026-09-17.md#14-full-supported-proposer-review-and-explicit-selection-refusal--2026-09-20).
 
-The next P1-A study is predeclared on the rank-two fusion rule `x*x=1+x`
-and two fixed unit-channel braiding phases. Independent direct-literal and
-complete-formula model arms each have six total execution slots, compared
-with a fresh A1-level-three adjoint/opposite-braiding floor. All require full
-5-N/5-F/2-R verification and exact identity. The study is running, not a result;
-no missing-data solve, novelty or model superiority is assumed.
+The rank-two direct-complete-data study is closed at frozen `1a4bccdb`.
+Both real model arms produce **2/2 complete 5-N/5-F/2-R** on their first
+version, with no repair or missing-data solve. Both exact identity sets equal
+the fresh A1-adjoint/opposite-braiding floor. Whole times are **243.93 s**
+(literal data), **233.16 s** (formula) and **32.98 s** (floor). This supports
+direct complete-data proposal feasibility, not novelty or model advantage.
+All six outputs pass independent C6 and actual public lattice-input reads;
+the bound zero-R negative is rejected and all 78 original files are unchanged.
+The [complete-data study](docs/reports/method-development-loop-2026-09-17.md#15-direct-complete-data-versus-formula--2026-09-20)
+records costs, the initial harness failure and limits. It is not a receiving-
+owner acceptance or an operational qualification for reusable methods. Workers
+and observers are closed; next allocation returns to material P1-R contraction.
 
 The preceding three-source boundary cut remains qualified: original snapshot
 authentication no longer remints a registry or demands current producer

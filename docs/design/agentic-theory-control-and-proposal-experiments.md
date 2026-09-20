@@ -55,6 +55,18 @@ can be much cheaper than synthesis, but that is not a universal verifier cost
 bound. Validity, identity and novelty remain distinct. A neutral comparison
 can close the study; it does not justify another exposed-question rerun.
 
+The first direct-data/formula comparison is now closed on two prescribed
+rank-two braidings. Both model arms supply every exact N/F/R entry on their
+first version, with no completion solve, and reach the same two identities
+as the strong deterministic floor. Direct-data synthesis is therefore a
+qualified experimental route on these inputs, not merely a future suggestion.
+The [study](../reports/method-development-loop-2026-09-17.md#15-direct-complete-data-versus-formula--2026-09-20)
+does not establish novelty, model advantage, a high-rank cost bound or a new
+permanent method share. Its tools-on episode cost must not be presented as
+the minimum cost of one tool-free complete-data response. Do not rerun this
+exposed question after a refactor or turn literal data into a new constructor
+family solely because its proposal method differs.
+
 ## Initial matched calibration
 
 The completed first calibration used the pointed-V4 bicharacter stratum.

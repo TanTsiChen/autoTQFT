@@ -563,7 +563,20 @@ original proof bytes, not only positive receipt metadata. The return is one
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
 
-Both scalar and matrix pair execution return `(record, artifacts)`, where
+For complete scalar comparisons, use
+`autotqft.identity.complete_scalar.compute_complete_scalar_identity_batch` on
+the exact bytes already proved at the requested profile. Its default returns
+complete braided kernels; compare their entire `semantic_subject` values.
+With `fusion_only=True`, it requires complete N/F and explicit empty R,
+returning the F identities directly. To forget braiding from proved N/F/R,
+form an explicit transient empty-R projection and retain the original proof
+and subject; do not rewrite the original category. Every occurrence is
+preserved. Missing data, malformed identity or failed execution gives no
+comparison verdict. This is the same identity owner used by search, not a
+second pair or evidence protocol. The retired scalar pair protocol is readable
+at qualified `dc8e779f`.
+
+Matrix pair execution returns `(record, artifacts)`, where
 `record` has the original `pair`, `kernel` and `runtime` references and
 `artifacts` contains their exact bytes plus both subjects and positive parent
 receipts. This is ordinary evidence, not another verification receipt or an

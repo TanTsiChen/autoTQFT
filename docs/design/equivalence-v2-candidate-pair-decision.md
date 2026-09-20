@@ -32,11 +32,10 @@ non-claims:
   rather than proved (Section 2 below), and item 3's stabilizer statement
   is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
-- NO released rule: every emitted artifact carries a `@proposal` ruleset
-  tag, and the retained native scalar candidate-equivalence boundary is unchanged — it
-  keeps failing closed on matrix pairs at
-  `MATRIX_EQUIVALENCE_UNRELEASED`, with no opt-in of any kind, until the
-  rule-evolution human gate.
+- NO released rule: every emitted matrix artifact carries a `@proposal`
+  ruleset tag. Complete scalar SP2 identity rejects matrix coordinates; a
+  matrix pair is never silently routed through scalar equivalence. The
+  rule-evolution human gate remains separate.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
@@ -227,7 +226,7 @@ freshly.  A historical terminal pair or database is not eligible merely
 because it contains the same presentation values.
 
 A multiplicity-free pair is decided by the same code path; the released
-scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and
+scalar `equivalence@v1` invariants stay authoritative in the SP2 identity owner and
 serve as the embedding cross-check in tests.
 
 A step-by-step account of how a pair is judged, with the soundness
@@ -317,20 +316,18 @@ argument for each verdict, is
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
-  (candidate, reference, profile, output). The retained
-  `prototype/jl/candidate_equivalence_driver.jl` keeps its scalar/N-only
-  mathematics. `autotqft.identity.presentation_pair` owns its current process
-  protocol and proved-parent path; matrix execution shares the pair and evidence
-  assembly, not its scalar mathematics. The obsolete standalone Python
-  record producer/reader and schema are retired, with old records readable at
-  producing source `259c5da6`, not rewritten under current source. The native
-  scalar boundary still fails closed on matrix pairs
-  (`MATRIX_EQUIVALENCE_UNRELEASED`); actual scalar/native pair controls check
-  this outcome, not the presence of a string in the implementation.
-  Its full scalar/N-only and internal-progress controls run through
-  `python -m autotqft.identity.presentation_pair_test --standalone`; this explicit
-  scope is not added to every ordinary gate. Canonical pair and matrix
-  controls remain with their existing owners.
+  (candidate, reference, profile, output).
+  `autotqft.identity.presentation_pair` owns matrix pair execution and evidence
+  assembly. Complete scalar comparisons use `identity.complete_scalar` and
+  its existing SP2/native kernel, including ordered N/F and N/F/R batches.
+  The separate scalar native pair driver and exclusive execution controls
+  are retired; their records use qualified `dc8e779f`. Earlier standalone
+  Python records use `259c5da6`. Neither protocol requires completed-data
+  rewriting or perpetual compatibility in current main. Based-ring canonical
+  identity/bijections retain N-only necessary exclusions, which are not
+  complete-category proofs. Complete scalar scientific and progress controls
+  belong to `complete_scalar_test` and the native scalar-identity tests;
+  canonical pair, matrix and independent C7 controls retain their owners.
 - `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
   controls, already included by `development_push_scientific_kernel.jl`.
   The redundant source-string inspection/launcher is retired. The separate

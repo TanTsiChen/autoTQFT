@@ -308,7 +308,7 @@ def _labelled_n(spec):
             tuple(sorted(tuple(row) for row in spec["N"] if row[3])))
 
 
-def _run_native_batch(prepared, environment, *, budget):
+def _run_native_batch(prepared, environment, *, budget, fusion_only=False):
     """Preserve every input; share a native orbit context only for equal N."""
     groups = {}
     ids = [str(index) for index, _raw, _spec in prepared]
@@ -328,11 +328,13 @@ def _run_native_batch(prepared, environment, *, budget):
         path = root / "request.json"
         with path.open("xb") as stream:
             stream.write(CI.canonical_bytes(request))
-        document = _run_native(["--batch", os.fspath(path), os.fspath(root)],
+        document = _run_native(["--batch", os.fspath(path), os.fspath(root)] +
+                               (["fusion_category"] if fusion_only else []),
                                environment, budget=budget)
     diagnostics = {
         "n_domain_count": len(groups), "orbit_context_construction_count": len(groups),
-        "braided_identity_evaluation_count": len(ids),
+        "categorical_profile": "fusion_category" if fusion_only else "braided_fusion_category",
+        "identity_evaluation_count": len(ids),
         "one_process_for_complete_batch": True, "n_context_reused_within_group": True,
         "local_category_algebra_recomputed": False, "pairwise_comparison_computed": False,
         "catalogue_loaded": False}
@@ -351,35 +353,38 @@ def _run_native_batch(prepared, environment, *, budget):
     for expected, row in zip(ids, document["results"]):
         if (type(row) is not dict or set(row) != {"occurrence_id", "kernel"}
                 or row["occurrence_id"] != expected
-                or type(row["kernel"]) is not dict
-                or set(row["kernel"]) != KERNEL_FIELDS
-                or row["kernel"]["schema"] != KERNEL_SCHEMA):
+                or type(row["kernel"]) is not dict):
             raise CompleteScalarIdentityDisagreement("native batch result binding changed")
         kernels.append(row["kernel"])
     return kernels
 
 
-def compute_complete_scalar_braided_identity_batch(spec_raws, environment=None, *, progress=None):
+def compute_complete_scalar_identity_batch(
+        spec_raws, environment=None, *, fusion_only=False, progress=None):
     """Return every upstream-verified complete input's kernel, in input order.
 
     Qualified Python domains execute directly; all other inputs share one
     native process grouped by exact labelled N. No occurrence is deduplicated.
     Explicit wall budgets select the interruptible native path for the entire
-    batch. There is no partial return, proof cache or transient authority envelope.
+    batch. Fusion-only inputs require an explicit empty R table and return F
+    identities; braided inputs return the complete F/R kernels. There is no
+    partial return, proof cache or transient authority envelope.
     """
     if type(spec_raws) is not list or any(type(raw) is not bytes for raw in spec_raws):
         raise CompleteScalarIdentityDisagreement("scalar identity batch requires an ordered byte list")
+    if type(fusion_only) is not bool:
+        raise CompleteScalarIdentityDisagreement("scalar identity profile must be explicit")
     if not spec_raws:
         return []
     clean = _identity_environment(environment)
     budget = _wall_budget_seconds(clean)
-    specs = [_validated_complete_spec(raw) for raw in spec_raws]
+    specs = [_validated_complete_spec(raw, fusion_only=fusion_only) for raw in spec_raws]
     kernels, pending = [], []
     for index, (raw, spec) in enumerate(zip(spec_raws, specs)):
         observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
         _observe_kernel_phase(observer, "IDENTITY_KERNEL", "STARTED")
         try:
-            kernel = _python_kernel(spec) if budget is None else None
+            kernel = _python_kernel(spec, fusion_only=fusion_only) if budget is None else None
         except Exception:
             _observe_kernel_phase(observer, "IDENTITY_KERNEL", "FAILED")
             raise
@@ -390,7 +395,7 @@ def compute_complete_scalar_braided_identity_batch(spec_raws, environment=None, 
             _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
     if pending:
         try:
-            native = _run_native_batch(pending, clean, budget=budget)
+            native = _run_native_batch(pending, clean, budget=budget, fusion_only=fusion_only)
         except Exception:
             for index, _raw, _spec in pending:
                 observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
@@ -402,7 +407,10 @@ def compute_complete_scalar_braided_identity_batch(spec_raws, environment=None, 
             _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
     for index, (spec, kernel) in enumerate(zip(specs, kernels)):
         observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
-        validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"], progress=observer)
+        if fusion_only:
+            _validate_fusion_subject(spec, kernel)
+        else:
+            validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"], progress=observer)
     return kernels
 
 

@@ -1,10 +1,11 @@
-"""Exact scalar/matrix pair decisions over two complete positive parents.
+"""Exact matrix pair decisions over two complete positive parents.
 
 The current identity owner returns the original pair, kernel and runtime bytes,
 not another generic verification receipt or a copy of its own source tree.
 Matrix certificate replay and finite selected partitions consume the existing
-pair/result/replay records and complete original parent evidence. Native scalar
-and matrix mathematics remain distinct.
+pair/result/replay records and complete original parent evidence. Complete
+scalar comparisons use the existing SP2 identity owner, without a second
+pair execution protocol.
 
 Run known-long native work from an immutable qualified checkout, retaining its
 actual Git source and environment with the run. This is the same caller-owned
@@ -52,17 +53,10 @@ _ACCEPTED_PARENT_PROFILES = {
         "braided-fusion-category-validity@v1",
     },
 }
-KERNEL_SCHEMA = "candidate-equivalence-kernel@v1"
-_TERMINAL_OUTCOMES = {"EQUIVALENT", "DISTINCT"}
-_OUTCOMES = _TERMINAL_OUTCOMES | {"INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID"}
 
 
 class PairEquivalenceRejected(ValueError):
     """A pair, parent binding, or exact kernel result was inconsistent."""
-
-
-class PairEquivalenceUnavailable(RuntimeError):
-    """The pinned exact execution environment could not be attested."""
 
 
 def _sha256(raw):
@@ -212,128 +206,10 @@ def pair_environment():
     return environment
 
 
-def _run_kernel(
-        candidate_raw, reference_raw, profile, runtime_attestation, *,
-        environment=None, proved_parent_pair_raw=None):
-    environment = (
-        pair_environment() if environment is None else dict(environment))
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        return {
-            "schema": KERNEL_SCHEMA,
-            "scope": (
-                "one_frozen_candidate_one_frozen_reference_only_"
-                "no_global_quotient"),
-            "outcome": "INDETERMINATE",
-            "categorical_profile": profile,
-            "proof_kind": "RUNTIME_UNAVAILABLE",
-            "detail": "the pinned Julia exact runtime is unavailable",
-            "evidence": {},
-        }
-    if runtime_attestation is None:
-        return {
-            "schema": KERNEL_SCHEMA,
-            "scope": (
-                "one_frozen_candidate_one_frozen_reference_only_"
-                "no_global_quotient"),
-            "outcome": "INDETERMINATE",
-            "categorical_profile": profile,
-            "proof_kind": "RUNTIME_ATTESTATION_UNAVAILABLE",
-            "detail": (
-                "the scientific process has no runtime request to verify"),
-            "evidence": {},
-        }
-    if not all(isinstance(raw, bytes) for raw in (candidate_raw, reference_raw)):
-        raise ValueError("candidate-equivalence kernel requires frozen raw bytes")
-    inputs = {"candidate.spec.json": candidate_raw, "reference.spec.json": reference_raw,
-              "runtime-attestation.json": CI.canonical_bytes(runtime_attestation)}
-    if proved_parent_pair_raw is not None:
-        if not isinstance(proved_parent_pair_raw, bytes):
-            raise ValueError("proved-parent pair context requires frozen exact bytes")
-        inputs["proved-parent-pair.json"] = proved_parent_pair_raw
-    with PROCESS.staged_julia_inputs(inputs, prefix="autotqft-candidate-equivalence-") as temporary:
-        path = lambda name: os.path.join(temporary, name)
-        output = path("kernel.json")
-        command = PROCESS.JuliaProcessRuntime(julia, project).command(
-            os.path.join(_HERE, "jl/candidate_equivalence_driver.jl"), path("candidate.spec.json"),
-            path("reference.spec.json"), profile, path("runtime-attestation.json"), output)
-        if proved_parent_pair_raw is not None:
-            command.append(path("proved-parent-pair.json"))
-        try:
-            subprocess.run(
-                command,
-                cwd=_REPO,
-                env=environment,
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=None,
-            )
-        except (OSError, subprocess.SubprocessError):
-            return {
-                "schema": KERNEL_SCHEMA,
-                "scope": (
-                    "one_frozen_candidate_one_frozen_reference_only_"
-                    "no_global_quotient"),
-                "outcome": "INDETERMINATE",
-                "categorical_profile": profile,
-                "proof_kind": "RUNTIME_FAILURE",
-                "detail": "the exact candidate-equivalence process did not close",
-                "evidence": {},
-            }
-        if not os.path.isfile(output):
-            return {
-                "schema": KERNEL_SCHEMA,
-                "scope": (
-                    "one_frozen_candidate_one_frozen_reference_only_"
-                    "no_global_quotient"),
-                "outcome": "INDETERMINATE",
-                "categorical_profile": profile,
-                "proof_kind": "MISSING_KERNEL_ARTIFACT",
-                "detail": "the exact process emitted no result artifact",
-                "evidence": {},
-            }
-        raw = open(output, "rb").read()
-        return CI.loads_exact_json(raw.decode("utf-8"))
-
-
-def _validate_kernel(kernel, profile):
-    if kernel.get("schema") != KERNEL_SCHEMA:
-        raise ValueError("candidate-equivalence kernel schema is stale")
-    if kernel.get("categorical_profile") != profile:
-        raise ValueError("candidate-equivalence kernel profile is stale")
-    outcome = kernel.get("outcome")
-    if outcome not in _OUTCOMES:
-        raise ValueError("candidate-equivalence kernel outcome is invalid")
-    proof = kernel.get("proof_kind")
-    if outcome == "EQUIVALENT" and proof != (
-            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH"):
-        raise ValueError("equivalence lacks the released exact orbit proof")
-    if outcome == "DISTINCT" and proof not in {
-            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
-            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_SEPARATION",
-            }:
-        raise ValueError("distinctness lacks a complete exact invariant proof")
-    if outcome not in _TERMINAL_OUTCOMES and proof in {
-            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
-            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_SEPARATION",
-            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH",
-            }:
-        raise ValueError("nonterminal outcome carries a terminal proof kind")
-
-
 def _runtime_reference(attestation):
     raw = CI.canonical_bytes(attestation)
     return REFERENCE.build(
         attestation["attestation_id"], RUNTIME.SCHEMA, raw), raw
-
-
-def _kernel_reference(kernel):
-    raw = CI.canonical_bytes(kernel)
-    reference = REFERENCE.build(
-        "candidate-equivalence-parent-kernel-sha256-" + _sha256(raw),
-        KERNEL_SCHEMA, raw)
-    return reference, raw
 
 
 def _expected_parent_evidence(pair):
@@ -349,71 +225,6 @@ def _expected_parent_evidence(pair):
         "repeated_object_verification_skipped": True,
         "global_quotient_claimed": False,
     }
-
-
-def _validate_parent_kernel(kernel, pair):
-    try:
-        _validate_kernel(
-            kernel, pair["body"]["categorical_profile"])
-    except (TypeError, ValueError) as exc:
-        raise PairEquivalenceRejected(
-            "parent-receipt pair kernel contract failed") from exc
-    if set(kernel) != {
-            "schema", "scope", "outcome", "categorical_profile",
-            "proof_kind", "detail", "evidence"}:
-        raise PairEquivalenceRejected(
-            "parent-receipt pair kernel fields changed")
-    expected = _expected_parent_evidence(pair)
-    evidence = kernel["evidence"]
-    for key, value in expected.items():
-        if evidence.get(key) != value:
-            if kernel["proof_kind"] in {
-                    "RUNTIME_FAILURE", "MISSING_KERNEL_ARTIFACT",
-                    "IMPLEMENTATION_FAILURE", "EXACT_INPUT_CONTRACT_FAILURE"}:
-                return kernel
-            raise PairEquivalenceRejected(
-                "pair kernel did not bind its proved-parent context")
-    if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"} and any(
-            evidence.get(key) != value for key, value in expected.items()):
-        raise PairEquivalenceRejected(
-            "terminal pair result lacks complete parent evidence")
-    return kernel
-
-
-def execute_exact_presentation_pair(
-        resolved_family, left_artifact_id, right_artifact_id,
-        categorical_profile, *, environment=None):
-    """Execute one C7 pair proposition without replaying parent C1--C5."""
-    pair = build_exact_presentation_pair(
-        resolved_family, left_artifact_id, right_artifact_id,
-        categorical_profile)
-    pair_raw = CI.canonical_bytes(pair)
-    ordered_ids = [
-        row["subject"]["artifact_id"] for row in pair["body"]["members"]]
-    candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
-    reference_raw = resolved_family.subject_bytes(ordered_ids[1])
-
-    scientific_environment = pair_environment() if environment is None else dict(environment)
-    try:
-        runtime_attestation = RUNTIME.observe(
-            scientific_environment,
-            observation_context=(
-                "candidate_equivalence_parent_receipt_process"),
-            operational_timeout_seconds=None,
-            repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise PairEquivalenceUnavailable(
-            "the pinned exact pair runtime could not be attested") from exc
-    runtime_reference, runtime_raw = _runtime_reference(runtime_attestation)
-    kernel = _run_kernel(
-        candidate_raw, reference_raw, categorical_profile,
-        runtime_attestation,
-        environment=scientific_environment, proved_parent_pair_raw=pair_raw)
-    _validate_parent_kernel(kernel, pair)
-    return assemble_pair_evidence(
-        resolved_family, pair,
-        kernel_artifact=_kernel_reference(kernel),
-        runtime=(runtime_reference, runtime_raw))
 
 
 def assemble_pair_evidence(resolved_family, pair, *, kernel_artifact, runtime):

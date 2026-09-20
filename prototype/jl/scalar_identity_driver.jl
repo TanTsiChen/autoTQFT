@@ -100,7 +100,7 @@ function _within_root(root, value)
     direct
 end
 
-function _batch(request_path, root)
+function _batch(request_path, root; fusion_only=false)
     request = SpecIO.load_spec_document(request_path)
     request isa AbstractDict &&
         Set(keys(request)) == Set(["schema", "occurrence_ids", "n_groups"]) ||
@@ -145,10 +145,11 @@ function _batch(request_path, root)
                     total=hasproperty(payload, :total) ? payload.total : 1)))
             end
         end
-        kernels = ScalarIdentity.braided_orbit_batch(presentations; progress=progress)
+        kernels = ScalarIdentity.scalar_orbit_batch(presentations;
+            fusion_only=fusion_only, progress=progress)
         for (id, orbit) in zip(item_ids, kernels)
             results[id] = Dict{String,Any}("occurrence_id" => id,
-                "kernel" => _braided_kernel(orbit))
+                "kernel" => fusion_only ? orbit : _braided_kernel(orbit))
         end
         _emit_progress((; phase="N_GROUP", state="RETURNED", unit_kind="EXACT_N_GROUP",
             unit_id=n_id, completed=group_index, total=length(groups)))
@@ -161,7 +162,8 @@ function _batch(request_path, root)
         "diagnostics" => Dict{String,Any}(
             "n_domain_count" => length(groups),
             "orbit_context_construction_count" => length(groups),
-            "braided_identity_evaluation_count" => length(results),
+            "categorical_profile" => fusion_only ? "fusion_category" : "braided_fusion_category",
+            "identity_evaluation_count" => length(results),
             "one_process_for_complete_batch" => true,
             "n_context_reused_within_group" => true,
             "local_category_algebra_recomputed" => false,
@@ -170,15 +172,16 @@ function _batch(request_path, root)
 end
 
 function main()
-    if length(ARGS) == 3 && ARGS[1] == "--batch"
+    if length(ARGS) in (3, 4) && ARGS[1] == "--batch"
+        length(ARGS) == 3 || ARGS[4] == "fusion_category" || error("unsupported scalar batch profile")
         root = abspath(ARGS[3])
         isdir(root) && realpath(root) == root || error("scalar batch private root is invalid")
-        result = _batch(_within_root(root, ARGS[2]), root)
+        result = _batch(_within_root(root, ARGS[2]), root; fusion_only=length(ARGS) == 4)
         write(stdout, ScalarIdentity.encode(result))
         return
     end
     length(ARGS) in (1, 2) ||
-        error("usage: scalar_identity_driver.jl SPEC_V3 [fusion_category|braided_fusion_category] | --batch REQUEST_JSON PRIVATE_ROOT")
+        error("usage: scalar_identity_driver.jl SPEC_V3 [fusion_category|braided_fusion_category] | --batch REQUEST_JSON PRIVATE_ROOT [fusion_category]")
     profile = length(ARGS) == 2 ? ARGS[2] : "braided_fusion_category"
     profile in ("fusion_category", "braided_fusion_category") ||
         error("unsupported scalar identity profile")

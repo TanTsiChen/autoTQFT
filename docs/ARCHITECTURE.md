@@ -852,14 +852,23 @@ qualified `6dfc22b6`, and older empty envelopes use `8b73bce6`. Completed
 evidence is not rewritten and current-source equality is not a reading premise.
 The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
-`identity.presentation_pair` owns scalar and matrix pair execution. Both return
+`identity.complete_scalar` owns complete scalar comparison through its full
+SP2 identities, individually or in one ordered batch. Fusion-only batches
+require explicit complete N/F with empty R; braided batches retain their
+complete F/R kernels. Qualified Python arithmetic and the shared native
+fallback preserve every occurrence and reuse native context only for exactly
+equal labelled N. Equality compares the complete identities, not just hashes.
+The separate scalar pair driver/protocol is retired; historical results use
+qualified `dc8e779f`. N-only exclusion remains a based-ring proposition, not a
+complete-category result. No completed result is rewritten.
+`identity.presentation_pair` owns matrix pair execution. It returns
 the original pair, native kernel and runtime evidence with the two selected
 subjects and positive receipts. Native drivers run from the caller's immutable
 qualified checkout; actual Git source and environment are retained with the
 run, not copied into every pair. The redundant generic C7 execution receipt
 and per-call implementation/source-copy protocol are retired; qualified
-`7d122cf1` can read that historical protocol. Scalar and matrix mathematics
-remain distinct and unchanged. Complete parent proof closures are still
+`7d122cf1` can read that historical protocol. Matrix and independent scalar
+mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
 The matrix owner invokes the existing persisted C7 replayer. It returns the
 original pair/result/replay references and bytes, without a second identity or

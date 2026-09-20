@@ -736,7 +736,7 @@ class BoundedCohort:
                        for name, (_locator, fusion, braided) in zip(occurrence_ids, live_survivors)]
         try:
             prepared = ATTEMPT.reopen_braided_occurrences(occurrences)
-            kernels = IDENTITY.compute_complete_scalar_braided_identity_batch(
+            kernels = IDENTITY.compute_complete_scalar_identity_batch(
                 [row["braided_raw"] for row in prepared], environment,
                 progress=lambda i, phase, state: _identity_progress(
                     occurrence_ids[i], i + 1, len(prepared), phase, state))

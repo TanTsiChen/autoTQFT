@@ -395,7 +395,7 @@ class _SyntheticExecution:
             (CORE.ATTEMPT, "reopen_recorded_verifications", self.reopen),
             (CORE.ATTEMPT, "load_completed_attempt", self.load),
             (CORE.ATTEMPT, "reopen_braided_occurrences", self.identity_inputs),
-            (CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+            (CORE.IDENTITY, "compute_complete_scalar_identity_batch",
                 lambda raws, *_args, **_kwargs: [{"synthetic": raw.decode()} for raw in raws]),
             (CORE.IDENTITY, "validate_complete_scalar_braided_identity_kernel", lambda _raw, kernel: kernel),
         ):
@@ -557,7 +557,7 @@ class BoundedScalarTests(unittest.TestCase):
             self.assertEqual(engine.produced, list(runner.cohort_ids))
             self.assertTrue(result["identity_occurrences"])
             final_failure = Path(Path(work).resolve(), "identity-failure")
-            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch", return_value=[]):
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_identity_batch", return_value=[]):
                 with self.assertRaises(ValueError):
                     runner.run(output_dir=final_failure, environment={})
             self.assertFalse((final_failure / CORE.RESULT_FILE).exists())
@@ -650,7 +650,7 @@ def check_native_identity_occurrences():
             with redirect_stderr(BrokenSink()):
                 assert compute() == identities
 
-            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_identity_batch",
                                    side_effect=AssertionError("bad occurrence reached SP2")):
                 rejects(lambda: compute([*live[:-1], (live[-1][0], duplicate, live[-1][2])]))
                 rejects(lambda: compute([*live[:-1], (live[-1][0], live[-1][2], fusion)]))
@@ -663,7 +663,7 @@ def check_native_identity_occurrences():
                 rejects(compute, (CORE.BoundedCohortUnavailable,))
             with mock.patch.object(CORE.ATTEMPT, "_open_completed_attempt_state", side_effect=MemoryError):
                 rejects(compute, (MemoryError,))
-            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch", return_value=[{}]):
+            with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_identity_batch", return_value=[{}]):
                 rejects(compute)
 
             state = CORE.ATTEMPT._open_completed_attempt_state(root, attempt.attempt_id, attempt.batch_manifest_id)
@@ -676,7 +676,7 @@ def check_native_identity_occurrences():
             path = paths[0]
             path.write_bytes(sibling_raw + b"\n")
             try:
-                with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_braided_identity_batch",
+                with mock.patch.object(CORE.IDENTITY, "compute_complete_scalar_identity_batch",
                                        side_effect=AssertionError("unselected corruption reached SP2")):
                     rejects(compute)
             finally:

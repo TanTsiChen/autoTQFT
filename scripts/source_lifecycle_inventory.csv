@@ -315,7 +315,6 @@ prototype/jl/based_ring_canonical_sat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_test.jl,claim-scoped
 prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
-prototype/jl/candidate_equivalence_driver.jl,claim-scoped
 prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped
 prototype/jl/canonical_identity_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
@@ -443,7 +442,6 @@ prototype/solver_verifier_exact_modular_datum_comparison_independent.py,claim-sc
 prototype/solver_verifier_exact_modular_datum_comparison_test.py,claim-scoped
 prototype/solver_verifier_object_executor_test.py,claim-scoped
 prototype/solver_verifier_object_matrix_test.py,claim-scoped
-prototype/solver_verifier_receipt_chain_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_atlas_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_main_slice_test.py,claim-scoped

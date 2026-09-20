@@ -24,6 +24,7 @@ themselves run only on the real backend.
 from __future__ import annotations
 
 import io
+import copy
 import json
 import os
 from pathlib import Path
@@ -38,9 +39,11 @@ from autotqft import dshworker as WORKER
 from autotqft.completion import representations as REPRESENTATIONS
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.identity import presentation_pair as PAIR
 from autotqft.realization import lattice_research as CONFINED
 from autotqft.realization import category_input, category_handoff, lattice_task, operator_program
 from autotqft.search import candidate as CANDIDATE
+from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import verbs as VERBS
 from autotqft.verification import closed_object as CLOSED
 
@@ -265,12 +268,13 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "propose_method", "revise_method", "run_method", "validate", "feedback",
+                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_fusion", "feedback",
                               "qualify_method", "conclude_method", "list_methods", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")
+            self.assertEqual(roles["compare_fusion"], "validate")
             described = replies[2]["result"]
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
@@ -504,6 +508,11 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     _refused(self, worker, "qualify_method", {"name": name}, "invalid_request")
                 else:
                     self.assertEqual(row["outcome_class"], "complete_verified_identity_unresolved")
+                    if constructor.braided:
+                        with patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("braided input reached fusion comparison")):
+                            pair = _call(worker, "compare_fusion", {
+                                "candidate_record_ids": [run["candidates"][0]["candidate_record_id"]]*2, "seconds":10})
+                        self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
                     # One actual proof serves execution, public receiving and
                     # lattice navigation; no second matrix verification fixture.
                     original = {p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}
@@ -637,6 +646,98 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                         self.assertFalse(_call(reuser, "list_methods", {})["qualified_methods"][0]["available"])
                         _refused(self, reuser, "apply_method", dict(request, parameters=[{"n": 2, "k": 1}]), "invalid_request")
                     self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}, original)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native C7 and verifier are required; no scientific verdict")
+    def test_selected_matrix_fusion_comparison(self):
+        """Actual method outputs -> full proofs -> scoped C7/replay -> feedback.
+
+        The second A4 presentation changes its two-dimensional fusion basis,
+        not just a label. The rank-two control is genuinely fusion-distinct.
+        These known data test the consumer, not a model discovery or census.
+        """
+        base = REPRESENTATIONS.alternating_four()
+        base["R"] = {}
+        permuted = CI.copy_exact(base)
+        permuted["cat"] += "-permuted-fusion-basis"
+        permuted["F"] = {}
+        for key, value in base["F"].items():
+            a, b, c, d, e, f, *indices = key.split("|")
+            spaces = ((a,b,e), (e,c,d), (b,c,f), (a,f,d))
+            indices = [str(3-int(i)) if space == ("3","3","3") else i for i, space in zip(indices, spaces)]
+            permuted["F"]["|".join((a,b,c,d,e,f,*indices))] = value
+        self.assertNotEqual(permuted["F"], base["F"])
+        third = dict(schema="spec@v3", indexing="multiplicity@v2", ring="Z2", cat="rank-distinct",
+            labels=["1","s"], unit="1", N=[["1","1","1",1],["1","s","s",1],["s","1","s",1],["s","s","1",1]],
+            F={"s|s|s|s|1|1|1|1|1|1":{"rat":[1,1]}}, R={}, unrecognised=[], multiplicity_free=True)
+        statement = dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE,
+            subject="Selected complete matrix fusion comparison controls",
+            assumptions=["Known complete A4 and Z2 fusion data in their stated bases"], theorem_dependencies=[])
+        source = "def construct(parameters):\n    return " + repr([base, permuted, third]) + "[parameters.get('k', 0)]"
+        with tempfile.TemporaryDirectory(prefix="method-matrix-comparison-") as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="matrix-pair", statement=statement)
+            run, validations = _run_and_validate(worker, "matrix-pair", [{"n": 2, "k": k} for k in range(3)])
+            self.assertEqual([v["verification_outcome"] for v in validations], ["PROVED"]*3)
+            keys = [c["candidate_record_id"] for c in run["candidates"]]
+            originals = {p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}
+            prior_validations = copy.deepcopy(worker.ledger["validations"])
+            for params in ({}, {"candidate_record_ids":keys[:1], "seconds":10},
+                           {"candidate_record_ids":[keys[0],"unknown"], "seconds":10},
+                           *({"candidate_record_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
+                _refused(self, worker, "compare_fusion", params, "invalid_request")
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("comparison repeated C4")), \
+                    patch.object(PAIR, "execute_exact_matrix_presentation_pair", wraps=PAIR.execute_exact_matrix_presentation_pair) as decide:
+                equivalent = _call(worker, "compare_fusion", {"candidate_record_ids":keys[:2], "seconds":240})
+                distinct = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0],keys[2]], "seconds":240})
+            self.assertEqual(decide.call_count, 2)
+            for row, expected in ((equivalent,"EQUIVALENT"),(distinct,"DISTINCT")):
+                self.assertEqual(row["outcome"], expected, row)
+                self.assertFalse(row["global_identity_computed"])
+                self.assertFalse(row["novelty_assessed"])
+                self.assertEqual(row["stage"], "complete")
+                self.assertLessEqual(len(row["artifacts"]), 5)  # never duplicate the complete parent closure
+                for field in ("seconds", "cpu_seconds", "native_cpu_seconds"):
+                    self.assertGreaterEqual(row[field], 0)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("original read or reflexivity ran algebra")), \
+                    patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")):
+                opened = VALIDATE.read_fusion_comparison(tmp, equivalent)
+                self.assertIn(opened["evidence"]["witness_search_route"],
+                              {"DIRECT_EXACT_WITNESS_REPLAY", "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"})
+                self.assertEqual(VALIDATE.read_fusion_comparison(tmp, distinct)["proof_kind"],
+                                 "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
+                same = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0]]*2, "seconds":10})
+                self.assertEqual(VALIDATE.read_fusion_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
+                self.assertEqual(same["artifacts"], {})
+                self.assertFalse((Path(tmp)/"fusion-comparisons"/"0003").exists())
+                for change in ("endpoint", "verdict", "proof", "profile"):
+                    altered = copy.deepcopy(equivalent)
+                    if change == "endpoint":
+                        altered["endpoints"][1] = {"candidate_record_id":keys[2], "validation_ordinal":3}
+                    elif change == "verdict":
+                        altered["outcome"] = "DISTINCT"
+                    elif change == "proof":
+                        altered["record"]["replay"]["sha256"] = "0"*64
+                    else:
+                        altered["categorical_profile"] = "braided_fusion_category"
+                    with self.assertRaises(ValueError, msg=change):
+                        VALIDATE.read_fusion_comparison(tmp, altered)
+                exhausted = _call(worker, "compare_fusion", {"candidate_record_ids":keys[:2], "seconds":1e-9})
+                self.assertEqual(exhausted["outcome"], "unresolved")
+                self.assertEqual(exhausted["reason"], "TimeoutError")
+            # A proved C7 result whose certificate stage fails is still not an
+            # accepted pair. Retain that exact attempt for a later scoped review.
+            with patch.object(PAIR, "replay_matrix_pair_execution", side_effect=TimeoutError("controlled replay timeout")):
+                failed = _call(worker, "compare_fusion", {"candidate_record_ids":[keys[0],keys[2]], "seconds":240})
+            self.assertEqual((failed["outcome"], failed["kernel_outcome"], failed["stage"]),
+                             ("unresolved", "DISTINCT", "certificate_replay"))
+            self.assertIsNone(failed["record"])
+            self.assertEqual(len(failed["artifacts"]), 3)
+            feedback = _call(worker, "feedback", {"name":"matrix-pair"})
+            self.assertEqual(len(feedback["fusion_comparisons"]), 5)
+            self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":3})
+            self.assertEqual(worker.ledger["validations"], prior_validations)
+            self.assertEqual({p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, originals)
 
     def test_general_scalar_profile_uses_existing_terminal_and_qualification(self):
         with tempfile.TemporaryDirectory() as root:

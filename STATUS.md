@@ -74,7 +74,7 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **486 executable files /222,219 lines**.
+The current census is **486 executable files /222,550 lines**.
 The complete presented-data intake replaces its scalar-only predecessor,
 shares coordinate validation and removes duplicate expected-key construction
 from successful worker intake. Complete primary N/F and N/F/R proofs reach
@@ -110,9 +110,24 @@ The [evidence-ownership unit](docs/reports/theory-execution-owner-contraction-20
 removes **one executable file /220 lines**; the combined capability/refactor
 increment remains **476 lines larger** than `c08646a1`, not whole P1-R closure.
 No model study, new category DB entry, general speedup or formal full-chain
-acceptance is claimed. The next owned work is selected matrix identity and
-formal receiving, followed by authorized method research and its scientific
-question, alongside further whole-responsibility contraction.
+acceptance is claimed. Local commit `4b8bfbbd` closes that combined unit.
+
+The next matrix consumer is implemented: method-development can compare two
+selected complete matrix N/F candidates through existing C7 and its exact
+certificate checker. Full original proofs are reused; pair artifacts do not
+duplicate the parent database. A changed multiplicity-two basis is proved
+equivalent and a rank-distinct complete input is proved distinct; original
+reads, scoped feedback, explicit budget exhaustion and failed certificate
+handling pass. The actual worker path takes **117.43 s**, peak RSS **1.93 GB**;
+existing C7 controls pass in **76.29 s**, peak RSS **2.06 GB**, both with zero
+swaps. Combined G0/G1 passes in **495.98 s**, peak RSS **2.72 GB**, zero swaps,
+on the reused isolated source; all 15 method-loop controls pass. Original
+method and higher-multiplicity lattice reads preserve the same 452 files
+without new computation. Compute and its observer are closed. Pair outcomes
+and full comparison costs stay separate from braided identity/novelty and
+category-terminal yield. This required capability adds **331 executable lines**,
+not a P1-R cut. Formal receiving, authorized method research and its substantive
+scientific question follow alongside whole-responsibility contraction.
 
 `b5835b88` replaces dense matrix-hexagon channel maps with direct supported
 contractions and one formula for both braiding orientations. Complete N/F

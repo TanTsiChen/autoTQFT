@@ -196,6 +196,7 @@ def report(paths):
             "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
             "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+            "fusion_comparisons": 0, "fusion_comparison_outcomes": {}, "fusion_comparison_cpu_seconds": 0.0,
             "wall_seconds": 0.0, "run_records": [],
         })
         group["runs"] += 1
@@ -228,6 +229,22 @@ def report(paths):
             elif request["outcome"] == "unresolved":
                 group["unresolved"] += 1
         group["identity_ids"].update(identity_ids(Path(path).parent, body, ledger))
+        # Pair decisions are separate from category-validity requests and
+        # permanent identities. Charge each pair once at run level, not once
+        # per endpoint/method; neither an EQUIVALENT nor DISTINCT pair creates
+        # a category terminal or novelty yield. A missing ledger leaves cost unknown.
+        if ledger is None:
+            group["fusion_comparisons"] = None
+            group["fusion_comparison_cpu_seconds"] = None
+        else:
+            pairs = ledger.get("fusion_comparisons", [])
+            if group["fusion_comparisons"] is not None:
+                group["fusion_comparisons"] += len(pairs)
+            for pair in pairs:
+                outcome = pair.get("outcome", "unresolved")
+                group["fusion_comparison_outcomes"][outcome] = group["fusion_comparison_outcomes"].get(outcome, 0) + 1
+                group["fusion_comparison_cpu_seconds"] = sum_cpu_seconds((
+                    group["fusion_comparison_cpu_seconds"], pair.get("cpu_seconds"), pair.get("native_cpu_seconds")))
         group["verifier_cpu_seconds"] += float(body["terminal"].get("verifier_cpu_seconds", 0.0))
         group["wall_seconds"] += float(body["terminal"].get("seconds", 0.0))
         group["run_records"].append(document.get("run_record_id"))
@@ -244,6 +261,8 @@ def report(paths):
             "distinct_identities": len(group["identity_ids"]),
             "verifier_cpu_seconds": round(group["verifier_cpu_seconds"], 3),
             "validation_cpu_seconds": round(validation_cpu, 3) if validation_cpu is not None else None,
+            "fusion_comparison_cpu_seconds": (round(group["fusion_comparison_cpu_seconds"], 3)
+                if group["fusion_comparison_cpu_seconds"] is not None else None),
             "wall_seconds": round(group["wall_seconds"], 1),
             "verifier_cpu_per_terminal_positive": round(group["verifier_cpu_seconds"] / positives, 3) if positives else None,
             "validation_cpu_per_terminal_positive": round(validation_cpu / positives, 3)
@@ -354,7 +373,7 @@ def render(summary):
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
                "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
-               "validation_cpu_seconds", "validation_cpu_per_terminal_positive"]
+               "validation_cpu_seconds", "validation_cpu_per_terminal_positive", "fusion_comparisons", "fusion_comparison_cpu_seconds"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in summary["groups"]:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
@@ -364,7 +383,7 @@ def render(summary):
         lines.append("Unaccounted run: %s (%s). Attempts and cost are unknown, not zero." % (row["manifest"], row["reason"]))
     lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     lines.append("Candidates have emitted artifacts; proposal occurrences also include recorded parameter/read failures. Missing or contradictory worker accounting is unknown, not zero; absent historical method labels remain unattributed.")
-    lines.append("Validation CPU includes worker and child processes for every allowed request, including retries and nonresults. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
+    lines.append("Candidate-validation CPU includes worker and child processes, including retries and nonresults. Selected fusion-comparison CPU is separate and charged once per pair attempt at run level, including certificate failure; pair outcomes do not create identity-terminal or novelty yield. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
     return "\n".join(lines)
 
 

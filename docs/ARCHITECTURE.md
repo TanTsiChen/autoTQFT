@@ -923,6 +923,14 @@ and per-call implementation/source-copy protocol are retired; qualified
 `7d122cf1` can read that historical protocol. Matrix and independent scalar
 mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
+The method-development `compare_fusion` verb in `search.programs.validate`
+connects this owner to two complete presented matrix N/F candidates in the
+same run. It consumes original proofs and records one caller-budgeted C7 plus
+certificate attempt, not another category-result format. Identical complete
+subjects need no native call. Original parent roots are referenced, not copied;
+only new pair artifacts are retained. `read_fusion_comparison` rejoins them
+through the same original proof and pair readers. Fusion pair facts stay
+separate from braided identities, terminal category yield and novelty.
 Matrix qualification inputs share one test-only
 `jl/test_support/MatrixPresentationFixtures.jl` owner for exact F/R gauge
 transforms, object-label pullbacks and literal serialization. The hexagon,

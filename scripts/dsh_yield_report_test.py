@@ -100,6 +100,11 @@ class DshYieldReportTest(unittest.TestCase):
                 (run / "worker").mkdir(parents=True)
                 (run / module.MANIFEST).write_text(json.dumps(_manifest(program, model, effort, validations, candidates, cpu)), encoding="utf-8")
                 ledger = {"validations": [{"outcome": positive, "identity": {"id": i}} for i in ids]}
+                if name == "a":
+                    ledger["fusion_comparisons"] = [
+                        {"outcome":"EQUIVALENT", "cpu_seconds":1.0, "native_cpu_seconds":4.0},
+                        {"outcome":"DISTINCT", "cpu_seconds":2.0, "native_cpu_seconds":8.0},
+                        {"outcome":"unresolved", "cpu_seconds":3.0, "native_cpu_seconds":12.0}]
                 (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             (runs / "not-a-run").mkdir()
             (runs / "not-a-run" / module.MANIFEST).write_text("{not json", encoding="utf-8")
@@ -119,6 +124,9 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(fs["verifier_cpu_per_terminal_positive"], 31.5)
         self.assertEqual(fs["validation_cpu_seconds"], 66.0)
         self.assertEqual(fs["validation_cpu_per_terminal_positive"], 33.0)
+        self.assertEqual(fs["fusion_comparisons"], 3)
+        self.assertEqual(fs["fusion_comparison_cpu_seconds"], 30.0)
+        self.assertEqual(fs["fusion_comparison_outcomes"], {"EQUIVALENT":1,"DISTINCT":1,"unresolved":1})
         self.assertEqual(fs["reasoning_effort"], "high")
         other = by_key[("finite-symmetry", "other")]
         self.assertEqual(other["terminal_positive"], 0)

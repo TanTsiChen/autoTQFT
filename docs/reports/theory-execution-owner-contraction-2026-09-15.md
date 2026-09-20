@@ -8644,3 +8644,72 @@ validates 2,968 events /254 tasks /33 open tasks, all routed in the roadmap.
 All 486 executable files match the qualified source. Scoped privacy checks
 cover 56 changed and two new files; the 20-case scanner self-test, 516 relative
 link targets across 20 changed Markdown files and `git diff --check` pass.
+
+## Selected matrix fusion comparison from generated methods — 2026-09-20
+
+Over local `4b8bfbbd`, the existing method-development worker now connects two
+complete presented matrix N/F candidates to the existing C7 decision and
+certificate reader. This is a selected fusion comparison, not a braided or
+global identity, category census, novelty result or new method theorem.
+Each endpoint is joined to its full original positive proof. The comparison
+does not rerun C4 or copy the original parent closure; it stores only the new
+pair/kernel/runtime/result/replay bytes. Identical complete presentations need
+no native call. The original comparison reader checks those recorded joins
+without current-source checks or new algebra.
+
+The caller declares one positive wall budget for decision and certificate
+replay. Timeout, unavailable execution, an unsupported parent profile or failed
+certificate leaves an unresolved attempt, even if the decision already returned
+a terminal kernel. All attempts, exact endpoints, stages and Python/native CPU
+and wall costs remain in the worker ledger. Feedback exposes them; the yield
+report charges each pair once per run, separately from candidate-validity and
+method-version yield. Existing candidate terminal/identity records are unchanged.
+
+The real worker test emits and completely verifies Rep(A4) N/F, a changed
+two-dimensional fusion basis and a rank-two N/F control. It proves the first
+pair equivalent and the second distinct, checks original read/reflexivity,
+changed endpoints/verdict/proof/profile, tiny-budget refusal and a controlled
+certificate-stage timeout. Parent bytes and validation history remain unchanged.
+It passes in **117.43 s**, peak RSS **1,934,950,400 bytes**, zero swaps.
+Existing supplied-parent/C7 controls, including all-isomorphism unit-ideal
+exclusion and the nondefault coefficient-home route, pass in **76.29 s**,
+peak RSS **2,060,926,976 bytes**, zero swaps. The budget reaches the native
+process boundary; invalid budgets are refused before runtime observation.
+
+Two test-oracle failures are retained: `run-16.log` copied an operational float
+through the exact-JSON helper; `run-17.log` expected a permutation-search route
+although exact object relabelling already gave a complete witness. The corrected
+test preserves full witness checks and accepts either qualified pre-Gröbner
+positive route. `run-18.log` contains both complete passing scopes. No new
+mathematical algorithm or speedup is claimed. An initial misspelled unittest
+selector failed before executing a test and was corrected.
+
+Combined G0/G1 passes in **495.98 s**, peak RSS **2,719,416,320 bytes**,
+zero swaps, including all 15 method-loop controls. Original method availability
+and seven category terminals reopen in **0.49 s** with 393 files /8,055,810
+bytes unchanged. Original rank-seven/multiplicity-five N/F/R and
+rank-five/multiplicity-four N/F reach 92 lattice resource pages in **0.38 s**,
+with 59 files /1,579,864 bytes unchanged and no native process or computation.
+The reused source and `run-19.log` are in `WORK/theory-presented-matrix.bUN6fXpc`.
+Compute and its one passive observer are closed; disposable test/receiver
+directories are gone. Reuse the sole source/environment for the next unit.
+No new source checkout, model run, database entry or other-owner change is
+needed. The current census is **486 files /222,550 lines**, **331 lines added**
+over `4b8bfbbd`; this necessary capability is not a physical P1-R contraction.
+
+Self-review: the proof-to-selected-identity connection has advanced the main
+scientific chain, but whole P1-A/P1-R and formal receiving remain open. Deliver
+the qualified public interfaces. Next qualify scoped
+method research by reusing existing isolated execution, preserving unchanged
+shared defaults and contracting duplicate execution responsibility in the same
+unit; do not build a third runner. Then perform the named substantive
+high-multiplicity study and further material whole-owner contraction. All 33
+open prerelease tasks remain required; no low-rank pilot, gate pass or small
+wrapper cut closes this goal. Publication and product authority remain separate.
+
+Source lifecycle, gate-entry and validation-policy checks pass; all 486
+executable files match the qualified frozen source. The ledger validates
+2,969 events /254 tasks /33 open tasks. The 20-case privacy self-test, scan of
+18 changed files, 341 changed-document relative file targets and
+`git diff --check` pass. No active theory worker remains from this unit;
+unrelated observers owned by other sessions were not changed.

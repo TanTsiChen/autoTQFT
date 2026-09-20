@@ -17,8 +17,10 @@ it runs in a separate process.
 
 import functools
 import hashlib
+import math
 import os
 import subprocess
+import time
 
 import jsonschema
 
@@ -194,7 +196,8 @@ def pair_environment():
     """Use the existing pair-kernel firewall, shared with the matrix consumer."""
     environment = dict(os.environ)
     relative = "prototype/theory_boundary_registry.json"
-    raw = open(os.path.join(_REPO, relative), "rb").read()
+    with open(os.path.join(_REPO, relative), "rb") as handle:
+        raw = handle.read()
     registry = CI.loads_exact_json(raw.decode("utf-8"))
     theory_controls = {
         control
@@ -460,7 +463,7 @@ def validate_matrix_kernel(
 def _matrix_run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation,
         pair_raw, *, environment,
-        coefficient_home_experiment=None):
+        coefficient_home_experiment=None, operational_timeout_seconds=None):
     _coefficient_home_evidence(coefficient_home_experiment)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -493,6 +496,7 @@ def _matrix_run_kernel(
             # stdout isolated, but let verdict-inert structured progress and
             # libSingular's native protocol reach the caller's transcript.
             stderr=None,
+            timeout=operational_timeout_seconds,
         )
         if completed.returncode != 0:
             return _matrix_nonterminal_kernel(
@@ -501,7 +505,8 @@ def _matrix_run_kernel(
                 "the exact matrix pair process did not complete",
                 coefficient_home_experiment=coefficient_home_experiment)
         try:
-            raw = open(output_path, "rb").read()
+            with open(output_path, "rb") as handle:
+                raw = handle.read()
         except OSError:
             return _matrix_nonterminal_kernel(
                 candidate_raw, reference_raw, profile,
@@ -521,8 +526,9 @@ def _matrix_run_kernel(
 def execute_exact_matrix_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile, *, environment=None,
-        coefficient_home_experiment=None):
+        coefficient_home_experiment=None, operational_timeout_seconds=None):
     """Execute one complete matrix C7 proposition over proved parents."""
+    remaining = _remaining_time(operational_timeout_seconds)
     _coefficient_home_evidence(coefficient_home_experiment)
     pair = build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
@@ -540,7 +546,7 @@ def execute_exact_matrix_presentation_pair(
             scientific_environment,
             observation_context=(
                 "candidate_equivalence_parent_receipt_process"),
-            operational_timeout_seconds=None,
+            operational_timeout_seconds=remaining(),
             repo=_REPO)
     except (OSError, ValueError) as exc:
         raise MatrixPairEquivalenceUnavailable(
@@ -550,7 +556,8 @@ def execute_exact_matrix_presentation_pair(
         candidate_raw, reference_raw, categorical_profile,
         runtime_attestation, pair_raw,
         environment=scientific_environment,
-        coefficient_home_experiment=coefficient_home_experiment)
+        coefficient_home_experiment=coefficient_home_experiment,
+        operational_timeout_seconds=remaining())
     validate_matrix_kernel(
         kernel, pair, candidate_raw, reference_raw,
         coefficient_home_experiment=coefficient_home_experiment)
@@ -729,7 +736,24 @@ def validate_recorded_replay_join(pair, result, receipt, *, pair_reference, resu
     return receipt
 
 
-def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, *, julia_bin, julia_project):
+def _remaining_time(seconds):
+    """One optional caller-declared wall budget, never a mathematical cap."""
+    if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
+        raise MatrixPairEquivalenceRejected("matrix pair wall budget must be positive and finite")
+    deadline = None if seconds is None else time.monotonic() + seconds
+
+    def remaining():
+        if deadline is None:
+            return None
+        value = deadline - time.monotonic()
+        if value <= 0:
+            raise TimeoutError("selected matrix pair wall budget exhausted; no comparison verdict")
+        return value
+    return remaining
+
+
+def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, *, julia_bin, julia_project,
+                       operational_timeout_seconds=None):
     """Replay one certificate against its exact pair and two positive parent receipts.
 
     The caller must resolve complete parent evidence before partition admission.
@@ -737,6 +761,7 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
     establish process-independent parent assurance. Inputs are immutable bytes,
     not caller-owned mutable files or a serialized replay verdict.
     """
+    remaining = _remaining_time(operational_timeout_seconds)
     if not all(isinstance(value, str) and value for value in (julia_bin, julia_project)):
         raise MatrixPairEquivalenceRejected("matrix replay requires its selected Julia runtime")
     pair = loads_exact_presentation_pair(pair_raw)
@@ -775,7 +800,7 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
             PROCESS.JuliaProcessRuntime(julia_bin, julia_project).command(
                 _REPLAY_DRIVER, paths[0], paths[1], profile, paths[2], paths[3], paths[4]),
             cwd=os.path.join(_HERE, "jl"), env=VERIFY_ENVIRONMENT.scrub_source_blind(),
-            check=False, stdout=subprocess.PIPE, stderr=None, text=True)
+            check=False, stdout=subprocess.PIPE, stderr=None, text=True, timeout=remaining())
         if completed.returncode != 0:
             raise MatrixPairEquivalenceUnavailable("native matrix certificate replay did not complete")
         try:
@@ -867,13 +892,15 @@ def read_matrix_pair_evidence(record, artifacts):
     return _read_matrix_pair_evidence(record, dict(artifacts))
 
 
-def replay_matrix_pair_execution(execution, parent_artifacts, *, julia_bin, julia_project):
+def replay_matrix_pair_execution(execution, parent_artifacts, *, julia_bin, julia_project,
+                                 operational_timeout_seconds=None):
     """Retain one complete C7 proof through its existing persisted replayer.
 
     Return the three original scientific references and required original bytes.
     Callers may retain them through their evidence owner; no category-v2
     registry, selected-partition archive or permanent identity is minted here.
     """
+    remaining = _remaining_time(operational_timeout_seconds)
     if (not isinstance(execution, tuple) or len(execution) != 2 or
             not isinstance(execution[0], dict) or set(execution[0]) != {"pair", "kernel", "runtime"} or
             not isinstance(execution[1], dict)):
@@ -907,7 +934,7 @@ def replay_matrix_pair_execution(execution, parent_artifacts, *, julia_bin, juli
         MATRIX_KERNEL_SCHEMA, result_raw)
     replay = replay_proved_pair(pair_raw, subjects, result_raw,
         tuple(CI.canonical_bytes(parent.receipt) for parent in parents),
-        julia_bin=julia_bin, julia_project=julia_project)
+        julia_bin=julia_bin, julia_project=julia_project, operational_timeout_seconds=remaining())
     replay_ref, replay_raw = replay["replay_receipt_assignment"]
     if replay["receipt"]["replayed_pair_outcome"] != kernel["outcome"]:
         raise MatrixPairEquivalenceRejected("matrix replay contradicts its source result")

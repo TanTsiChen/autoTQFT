@@ -58,6 +58,17 @@ correctness of your method, or release.
    presentation evidence, not a distinct category or novelty. Feedback uses
    `complete_verified_identity_unresolved`; the worker must still separately
    check the experimental qualification rule.
+   When the question needs a comparison, `autotqft_method_development_compare_fusion`
+   accepts exactly two `candidate_record_ids` from this run/program and an
+   explicit `seconds` budget. Both must already have complete positive matrix
+   N/F proofs. It consumes those proofs, then runs exact C7 and its certificate
+   check without repeating pentagons. `EQUIVALENT` or `DISTINCT` concerns only
+   that fusion pair; a timeout or unsupported pair remains `unresolved`.
+   Identical complete presentations need no C7 solve. This is not a braided
+   comparison, global identity, selected-domain census or novelty result.
+   Feedback retains all pair attempts and costs. Do not request an exhaustive
+   pair solve merely because two validity proofs exist; select comparisons
+   needed by the scientific question and a suitable operational budget.
 5. `autotqft_method_development_feedback` with `name` (omit `method_root`;
    it is only for a reused method): every experiment's class and reason,
    every candidate's validation outcome, identity and in-run duplicate

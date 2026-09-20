@@ -568,6 +568,29 @@ original proof bytes, not only positive receipt metadata. The return is one
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
 
+The method-development worker exposes this existing owner as `compare_fusion`:
+select two `candidate_record_ids` already carrying complete positive matrix
+N/F proofs in this program/run and supply an explicit positive `seconds` budget
+for C7 plus certificate replay. A budget stop, unavailable runtime, unsupported
+profile or failed certificate gives `unresolved`, not distinctness. Complete
+identical presentations need no new algebra. This interface does not forget R
+implicitly: a braided proof is not an accepted fusion-only input here.
+
+Every attempt is in `worker/ledger.json` under `fusion_comparisons`, with
+its exact endpoints, stage and measured Python/native CPU and wall time.
+Feedback exposes the comparisons involving the selected method. Only new
+pair/kernel/runtime/result/replay bytes are written in `fusion-comparisons/`;
+complete parent proofs remain at their original paths. The public
+`autotqft.search.programs.validate.read_fusion_comparison(run_root, entry)`
+checks terminal original evidence without another native run. An interrupted
+attempt is not automatically resumed. These finite fusion pair facts do not
+create a permanent category identity, braided equivalence, global partition,
+new category terminal or novelty claim. The yield report accounts pair cost
+once per run, separately from candidate-validation CPU and method-version
+yield; the run manifest's historical validation-request summary still concerns
+single candidates. The DSH policy charges this tool against its shared
+validation-request allowance. Keep the original worker ledger with the run.
+
 For complete scalar comparisons, use
 `autotqft.identity.complete_scalar.compute_complete_scalar_identity_batch` on
 the exact bytes already proved at the requested profile. Its default returns

@@ -11,14 +11,21 @@ rejection (a typed nonresult is not a mathematical statement).
 from __future__ import annotations
 
 import json
+import math
 import os
+from pathlib import Path
 import re
 import resource
 import time
 
+from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.identity import presentation_pair as PAIR
+from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import AUTHORITY, parameters
+from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import receipt as RECEIPT
 
 _STAGES = ("completion", "verification", "identity", "retention")
 _DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
@@ -244,3 +251,166 @@ def validate_candidate(params, worker, program):
             "seconds": entry["seconds"],
             "verifier_cpu_seconds": entry["verifier_cpu_seconds"],
             "identity_wall_budget_seconds": entry["identity_wall_budget_seconds"]}
+
+
+def _fusion_parent(run_root, candidate, validation):
+    """Read one selected candidate's full original NF proof, without algebra."""
+    ordinal = validation.get("ordinal")
+    relative = "verification/%04d" % ordinal if type(ordinal) is int and ordinal > 0 else None
+    if (relative is None or validation.get("complete_verification_root") != relative or
+            validation.get("candidate_record_id") != candidate.get("candidate_record_id")):
+        raise ValueError("matrix comparison changed its candidate/validation occurrence")
+    CANDIDATE.resolve_file(run_root, relative + "/RECEIPT.json")
+    raw = Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes()
+    opened = BRIDGE.inspect_presented_proof(run_root / relative, raw, parameter_root=run_root / "candidates")
+    if (opened is None or opened["source_candidate"]["candidate_record_id"] != candidate["candidate_record_id"] or
+            opened["receipt"]["receipt_id"] != validation.get("verification_receipt_id")):
+        raise ValueError("matrix comparison does not bind its original presented proof")
+    body = opened["receipt"]["body"]
+    spec = opened["source_parameter"]["body"]["spec"]
+    if (body["proposition_profile"] != "fusion-category-validity@v1" or
+            body["verification_route_profile"] != "exact-matrix-closed-object@v1" or
+            spec["indexing"] != "multiplicity@v2" or spec["R"]):
+        raise ValueError("selected comparison supports complete matrix NF only; no braided equivalence is implied")
+    return opened["execution"]
+
+
+def read_fusion_comparison(run_root, entry):
+    """Reopen a selected comparison from original worker parents and C7 bytes.
+
+    This checks the original pair/result/replay, not today's source or fresh
+    algebra. Parent proofs remain in their original roots; only the small new
+    comparison artifacts are stored beside the worker ledger.
+    """
+    if (entry.get("categorical_profile") != "fusion_category" or
+            entry.get("global_identity_computed") is not False or entry.get("novelty_assessed") is not False):
+        raise ValueError("selected comparison changed its fusion-only scope")
+    root = Path(run_root)
+    ledger = json.loads(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")).read_bytes())
+    artifacts, parents = {}, []
+    for endpoint in entry["endpoints"]:
+        validation, = (r for r in ledger["validations"] if r["ordinal"] == endpoint["validation_ordinal"])
+        candidate, = (r for r in ledger["candidates"] if r["candidate_record_id"] == endpoint["candidate_record_id"])
+        parent = _fusion_parent(root, candidate, validation)
+        parents.append(parent)
+        for key in parent.artifact_ids:
+            raw = parent.artifact_bytes(key)
+            if artifacts.setdefault(key, raw) != raw:
+                raise ValueError("selected parents disagree on an artifact")
+    if len(parents) != 2:
+        raise ValueError("comparison requires exactly two original endpoints")
+    subjects = [p.receipt["body"]["subject"] for p in parents]
+    if entry.get("proof_kind") == "IDENTICAL_COMPLETE_PRESENTATION":
+        if (subjects[0] != subjects[1] or entry.get("outcome") != "EQUIVALENT" or
+                entry.get("record") is not None):
+            raise ValueError("identical-presentation comparison changed its complete subjects")
+        return {"outcome": "EQUIVALENT", "proof_kind": "IDENTICAL_COMPLETE_PRESENTATION",
+                "categorical_profile": "fusion_category"}
+    for key, path in entry["artifacts"].items():
+        raw = Path(CANDIDATE.resolve_file(root, path)).read_bytes()
+        if artifacts.setdefault(key, raw) != raw:
+            raise ValueError("comparison overwrote a parent artifact")
+    opened = PAIR.read_matrix_pair_evidence(entry["record"], artifacts)
+    selected = {p.receipt["body"]["subject"]["artifact_id"]: RECEIPT.document_reference(p.receipt) for p in parents}
+    actual = {m["subject"]["artifact_id"]: m["parent_receipt"] for m in opened["pair"]["body"]["members"]}
+    if (selected != actual or opened["result"]["outcome"] != entry.get("outcome") or
+            opened["result"]["proof_kind"] != entry.get("proof_kind")):
+        raise ValueError("comparison summary differs from its exact selected pair")
+    return opened["result"]
+
+
+@parameters({
+    "type": "object", "additionalProperties": False,
+    "properties": {
+        "candidate_record_ids": {"type": "array", "minItems": 2, "maxItems": 2,
+                                 "items": {"type": "string"}},
+        "seconds": {"type": "number", "exclusiveMinimum": 0,
+                    "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
+    "required": ["candidate_record_ids", "seconds"],
+})
+def compare_fusion(params, worker, program):
+    """Compare two already verified matrix NF candidates in this run; no braided/global identity, census or novelty claim."""
+    from autotqft.dshworker import WorkerRefused
+    ids, seconds = params.get("candidate_record_ids"), params.get("seconds")
+    if (type(ids) is not list or len(ids) != 2 or any(type(key) is not str for key in ids) or
+            type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
+        raise WorkerRefused("invalid_request", "select two candidate record ids and a positive finite wall budget")
+    selected = []
+    for key in ids:
+        candidate = next((r for r in worker.ledger["candidates"] if r["candidate_record_id"] == key), None)
+        if candidate is None or candidate.get("program") != program.manifest["name"]:
+            raise WorkerRefused("invalid_request", "comparison endpoint must belong to this program and run")
+        outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])
+        if outcome != "complete_verified_identity_unresolved":
+            raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix NF proofs")
+        selected.append((candidate, validation))
+    comparisons = worker.ledger.setdefault("fusion_comparisons", [])
+    entry = {"ordinal": len(comparisons) + 1, "categorical_profile": "fusion_category",
+             "endpoints": [{"candidate_record_id": c["candidate_record_id"], "validation_ordinal": v["ordinal"]}
+                           for c, v in selected], "requested_seconds": seconds,
+             "outcome": "unresolved", "stage": "parents", "record": None, "artifacts": {},
+             "global_identity_computed": False, "novelty_assessed": False}
+    comparisons.append(entry)
+    worker.checkpoint()
+    started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
+    artifacts = {}
+    directory = worker.run_root / "fusion-comparisons" / ("%04d" % entry["ordinal"])
+
+    def retain(produced):
+        directory.mkdir(parents=True, exist_ok=True)
+        for key, raw in produced.items():
+            if key in artifacts:
+                if artifacts[key] != raw:
+                    raise ValueError("comparison changed an already retained artifact")
+                continue
+            path = directory / ("%04d.json" % (len(entry["artifacts"]) + 1))
+            FILES.write_bytes_new(path, raw)
+            artifacts[key] = raw
+            entry["artifacts"][key] = path.relative_to(worker.run_root).as_posix()
+        worker.checkpoint()
+
+    def remaining():
+        value = seconds - (time.monotonic() - started)
+        if value <= 0:
+            raise TimeoutError("selected comparison budget exhausted")
+        return value
+
+    try:
+        parents = [_fusion_parent(worker.run_root, c, v) for c, v in selected]
+        for parent in parents:
+            for key in parent.artifact_ids:
+                raw = parent.artifact_bytes(key)
+                if artifacts.setdefault(key, raw) != raw:
+                    raise ValueError("selected parents disagree on an artifact")
+        members = [{"subject_reference": p.receipt["body"]["subject"],
+                    "subject_bytes": p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
+                    "receipt": p.receipt} for p in parents]
+        if members[0]["subject_reference"] == members[1]["subject_reference"]:
+            entry.update(outcome="EQUIVALENT", proof_kind="IDENTICAL_COMPLETE_PRESENTATION", stage="complete")
+        else:
+            family = RECEIPT.SuppliedParents("fusion-category-validity@v1", members)
+            entry["stage"] = "C7"
+            worker.checkpoint()
+            execution = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, "fusion_category",
+                operational_timeout_seconds=remaining())
+            retain(execution[1])
+            entry["execution"] = execution[0]
+            kernel = CI.loads_canonical_document(artifacts[execution[0]["kernel"]["artifact_id"]])
+            entry["kernel_outcome"] = kernel["outcome"]
+            if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"}:
+                entry["stage"] = "certificate_replay"
+                worker.checkpoint()
+                record, produced = PAIR.replay_matrix_pair_execution(execution, artifacts,
+                    julia_bin=os.environ.get("JULIA_BIN", ""), julia_project=os.environ.get("JULIA_VERIFY_PROJECT", ""),
+                    operational_timeout_seconds=remaining())
+                retain(produced)
+                entry.update(record=record, outcome=kernel["outcome"], proof_kind=kernel["proof_kind"], stage="complete")
+            else:
+                entry["reason"] = kernel["proof_kind"]
+    except Exception as exc:  # no failure or budget stop refutes either category or the pair
+        entry.update(outcome="unresolved", reason=type(exc).__name__)
+    finally:
+        entry.update(seconds=round(time.monotonic()-started, 6), cpu_seconds=round(time.process_time()-cpu0, 6),
+                     native_cpu_seconds=round(_children_cpu_seconds()-native0, 6))
+        worker.checkpoint()
+    return {"authority": AUTHORITY, **entry}

@@ -147,7 +147,12 @@ They do not count as distinct categories or prove the method's domain. Authorize
 later sessions verify every new output completely; later counterexamples or
 contract failures revoke availability while prior valid proofs remain intact.
 Local public/lattice consumption is qualified, not formal full-chain acceptance.
-Experimental patches using selected native backends, selected matrix identity,
+The worker can now select two complete matrix N/F candidates for a budgeted
+fusion C7 comparison with certificate replay. It retains pair outcomes and
+costs separately from permanent identity or novelty, and does not implicitly
+forget braiding from N/F/R. The existing finite partition owner remains
+available for a declared selected domain; no global classification follows.
+Experimental patches using selected native backends, broader matrix identity,
 formal receiving and scientific usefulness remain unfinished. This
 policy alone changes no execution permissions, verifier or recorded result.
 

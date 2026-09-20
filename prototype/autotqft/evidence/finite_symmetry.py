@@ -706,7 +706,7 @@ def inspect_presented_proof(output_directory, candidate_raw, *, parameter_root):
             proof["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile] or
             execution.artifact_bytes(proof["subject"]["artifact_id"]) != CI.canonical_bytes(body.get("spec"))):
         _reject("Presented candidate and complete proof do not bind the same data and profile.")
-    return {"source_candidate": candidate, "source_parameter": parameter,
+    return {"source_candidate": candidate, "source_parameter": parameter, "execution": execution,
             "receipt": receipt, "receipt_reference": RECEIPT.document_reference(receipt)}
 
 

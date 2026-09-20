@@ -55,12 +55,37 @@ downstream consumer can use it. Full facts and closed experiments belong in
 [status](../STATUS.md), not an accumulating experiment queue here.
 
 The active goal is **whole-repository P1-A and P1-R implementation and
-closeout within the declared scientific scope**. It requires the complete
-advertised chain, necessary actual downstream acceptance, physical repository
-contraction and coherent current documentation. A finished local batch does
-not complete this goal. The broader scientific backlog stays visible without
-turning unrestricted enumeration, novelty or model superiority into release
-prerequisites.
+closeout within the declared scientific scope**. Close it only when all of
+these conditions hold together:
+
+- **P1-A:** the advertised method-neutral category-proposal, exact-completion,
+  complete-verification, scoped-identity and retained/public-read chain works
+  through its necessary actual consumers. Local LLM calibration retains the
+  deterministic floor and complete failure, duplicate and cost accounting;
+  an isolated constructor or sender-side receiving candidate is insufficient.
+- **P1-R:** whole-consumer contraction removes obsolete and duplicate code;
+  still-needed mathematics has clear stage ownership, with justified
+  Python/native boundaries and independent checks. The established
+  test-inclusive ceilings of 300 executable files /120,000 lines are met
+  without relabelling, arbitrary merging, compression or weaker science.
+- **Combined qualification:** complete affected scientific outputs, negative
+  controls and original-result reads pass; mathematical reductions preserve
+  their full premises, and performance decisions use complete-path cost.
+  Required receiving has the receiving owner's accepting source, not just a
+  delivery branch. Release-critical defects and current documentation agree.
+- **Usable handoff:** necessary source, environment and original scientific
+  evidence remain recoverable; temporary copies and ended dependencies are
+  closed under the existing storage lifecycle. Method, integration and
+  publication completion are recorded separately.
+
+A finished local batch, bounded M3 qualification or storage cleanup does not
+complete this joint goal. Theory directly implements its owned changes and
+coordinates shared/full-chain/numerical changes without overwriting their
+active work. The broader scientific backlog stays visible without turning
+unrestricted enumeration, novelty or model superiority into release
+prerequisites. Remote publication and product/API activation retain separate
+authority. The sequence below owns execution; the existing checkpoint and
+ledger retain the current work unit, not a second planning framework.
 
 <a id="next-execution-sequence"></a>
 

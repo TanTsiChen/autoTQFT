@@ -7,6 +7,7 @@ import os
 import subprocess
 import tempfile
 import zipfile
+from unittest.mock import patch
 
 import source_universe_anyonwiki as ANYONWIKI
 import source_universe_anyonwiki_independent as INDEPENDENT
@@ -169,7 +170,10 @@ def main():
         registry = _registry(root)
         artifact_root = os.path.join(root, "artifacts-outside-snapshot")
         os.makedirs(artifact_root)
-        universe = ANYONWIKI.generate(root, artifact_root, registry)
+        # Occurrence/exact-N intake must not invoke numeric candidate methods.
+        with patch.object(ANYONWIKI.ANYONWIKI, "_parse_complex", side_effect=AssertionError("numeric S read")), \
+                patch.object(ANYONWIKI.ANYONWIKI, "_candidate_block", side_effect=AssertionError("rational recognition")):
+            universe = ANYONWIKI.generate(root, artifact_root, registry)
         universe_path = os.path.join(artifact_root, "source_universe.json")
         _save(universe_path, universe)
         assert ANYONWIKI.replay(
@@ -218,6 +222,31 @@ def main():
         with tempfile.TemporaryDirectory() as rejected:
             _must_fail(lambda: ANYONWIKI.generate(
                 root, rejected, changed_registry))
+
+    # Unsupported numeric tokens and a mathematically invalid N remain source
+    # occurrences. Intake is neither numeric recognition nor category validity;
+    # the default numeric reader still refuses each of these inputs.
+    for filename, raw in (("qdims.csv", "unrecognized,1\n"),
+                          ("smat_1.csv", "unrecognized\n"),
+                          ("multtab.csv", "1,1,1,2\n")):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as artifacts:
+            _fixture(root)
+            ring = os.path.join(root, "data", "FusionRings", "FR_1_1_0_1")
+            _write(os.path.join(ring, filename), raw)
+            registry = _registry(root)
+            universe = ANYONWIKI.generate(root, artifacts, registry)
+            location = os.path.join(artifacts, "source_universe.json")
+            _save(location, universe)
+            replay = INDEPENDENT.replay(location, root=root,
+                artifact_root=artifacts, source_registry=registry)
+            assert replay["source_record_count"] == 5
+            based, = [record for record in universe["body"]["records"]
+                      if record["record_kind"] == "based_ring_record"]
+            mapping, = [row for row in based["comparison_mappings"] if row["state"] == "AVAILABLE"]
+            with open(os.path.join(artifacts, mapping["artifact"]["file"])) as stream:
+                coefficients = json.load(stream)["body"]["invariants"]["fusion_tensor"]["coefficients"]
+            assert coefficients == [["1", "1", "1", 2 if filename == "multtab.csv" else 1]]
+            _must_fail(lambda: ANYONWIKI.ANYONWIKI.parse_ring(ring))
 
     # An expanded NumericCategories duplicate is a source-integrity residual,
     # not a fusion coefficient of multiplicity two.  Exercise both complete

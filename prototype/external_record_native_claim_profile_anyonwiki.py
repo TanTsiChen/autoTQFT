@@ -36,6 +36,7 @@ import zipfile
 
 import jsonschema
 
+import db_anyonwiki as ANYONWIKI
 from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile as NATIVE
 import source_universe as SOURCE
@@ -474,45 +475,17 @@ def _rightmost_cells(line, count, label):
 def _fusion_tensor_projection(ring, raw):
     try:
         rank = int(ring.split("_")[1])
+        coefficients = ANYONWIKI.parse_fusion_coefficients(
+            _csv_rows(raw, "AnyonWiki exact multiplication table"), rank, ring)
     except (IndexError, ValueError) as exc:
         raise AnyonWikiNativeClaimRejected(
-            "AnyonWiki ring key has no exact declared rank") from exc
-    coefficients = {}
-    for row_index, row in enumerate(
-            _csv_rows(raw, "AnyonWiki exact multiplication table"), 1):
-        if len(row) != 4:
-            raise AnyonWikiNativeClaimRejected(
-                "AnyonWiki multiplication row does not have four integers")
-        try:
-            a, b, c, multiplicity = (int(token) for token in row)
-        except ValueError as exc:
-            raise AnyonWikiNativeClaimRejected(
-                "AnyonWiki multiplication table contains a noninteger") \
-                from exc
-        if (
-                min(a, b, c, multiplicity) < 1 or
-                max(a, b, c) > rank):
-            raise AnyonWikiNativeClaimRejected(
-                "AnyonWiki multiplication coefficient is outside its rank")
-        coordinate = (a, b, c)
-        if coordinate in coefficients:
-            raise AnyonWikiNativeClaimRejected(
-                "AnyonWiki multiplication table repeats a coordinate")
-        coefficients[coordinate] = multiplicity
-    if not coefficients:
-        raise AnyonWikiNativeClaimRejected(
-            "AnyonWiki multiplication table is empty")
-    labels_seen = {
-        label for coordinate in coefficients for label in coordinate}
-    if labels_seen != set(range(1, rank + 1)):
-        raise AnyonWikiNativeClaimRejected(
-            "AnyonWiki multiplication table does not expose every label")
+            "AnyonWiki exact multiplication table is invalid: " + str(exc)) from exc
     return {
         "rank": rank,
         "labels": [str(label) for label in range(1, rank + 1)],
         "unit_label": "1",
         "coefficients": [
-            [str(a), str(b), str(c), multiplicity]
+            [str(a + 1), str(b + 1), str(c + 1), multiplicity]
             for (a, b, c), multiplicity in sorted(coefficients.items())],
         "zero_coefficients_implicit": True,
     }

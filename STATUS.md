@@ -37,91 +37,45 @@ coverage report remains historical accounting, not complete coverage or a
 current project gate. Theory and numerical/full-chain
 publication heads remain separate.
 
-Current source `c69eaa54` has **509 executable files /228,694 lines**:
-181 live-core /73,216, 327 claim-scoped /155,361 and one historical /117.
-The complete L0 campaign/release owner is now Python `search.rings`, with
-three retained native enumeration kernels and independent Python ring/identity
-checks. The old Julia control/CLI/fixture chain is removed. All **21 complete
-cases /338,075 comparison bytes** agree, including every prefix, leaf and
-counter. Real public rank-1--4 generation/replay/release retains **17 rings**;
-whole cold cost improves **68.17 to 52.15 s** through one native process for
-multi-rank release replay, not a faster enumeration algorithm. Actual category
-consumption preserves **5 N/F /9 N/F/R and 66,179 comparison bytes**. Existing
-115-ring canon and 94 category-result files reopen without native processes or
-current-source checks and remain unchanged. Full negative, threading and
-failed-observer controls and final frozen **G0/G1 (328.08 s)** pass. Owned
-computation/observation, expanded source and failed-test staging are closed;
-necessary evidence and Git-recoverable source remain. Two earlier
-qualification failures stay recorded.
-The net executable cut is **3 files /1,430 lines**, not whole P1-R closure.
-See the [L0 owner qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
+Current source `38fcdd0f` has **509 executable files /228,691 lines**:
+181 live-core /73,202, 327 claim-scoped /155,372 and one historical /117.
+The supported generated-method consumer now reads each bound result once per
+qualification pass and selects the requested version before proof reads.
+Redundant mutable status mirrors are removed; the worker ledger, frozen
+method/input binding, complete evidence and ordinary verification of every
+reused output remain. Full scripted outputs agree over **568,979 bytes**, with
+18 complete N/F/R occurrences, counterexample revocation and typed refusals.
+Whole cost improves **14.15 to 8.05 s**; 56 affected tests pass and all 1,109
+original test files reopen unchanged without construction or subprocesses.
+Frozen **G0/G1 passes in 320.12 s** with zero swaps. Owned computation and
+temporary copies are closed; one exact original-test archive, comparison and
+metrics remain, with actual source in Git and the environment reused.
+This operational repair removes only **three executable lines /zero files**,
+not material whole-repository contraction or a mathematical speedup.
+See the [method-consumer review](docs/reports/method-development-loop-2026-09-17.md#13-one-complete-read-per-selected-method-result--2026-09-19).
 
-The preceding inverse-eliminated hexagon unit remains qualified at
-`cf9ca734`: complete original-system coverage and ordinary C4/C5 survive,
-with a measured Z7 gain and tiny-case regressions. Its ordinary gate and
-source/staging cleanup are closed; it added 114 lines, not contraction.
-See the [hexagon qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-scalar-braidings-through-inverse-eliminated-characters--2026-09-19).
+L0 planning, persistence, recovery, replay and release use Python
+`search.rings`, retaining all three native enumeration algorithms and
+independent ring/identity checks. Complete comparisons, actual public
+multi-rank release and category consumption are qualified; the original
+115-ring canon and complete category results require no current-source locks.
+Its **3-file /1,430-line** cut and full cost are recorded in the
+[L0 qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
+The closed scalar/coverage/quotient, independent C6/C7, witness, external
+candidate and obsolete-protocol units preserve required native mathematics,
+complete denominators, original-result reads and negative evidence. Their
+complete qualifications, failures and lifecycle closeouts belong in the
+[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md),
+not a recurring queue or accumulating current-status chronology. The retired
+catalogue's assertions are not a current positive DB.
 
-The preceding scoped-receipt retirement at `c52bc73d` remains qualified:
-actual independent mathematics, full receipt/public comparisons, current
-complete-ring reads and all original R4 receipt/evidence bytes are preserved.
-Its gate and temporary-material cleanup are closed; retired cohort/archive
-protocols are not restored. See the
-[scoped-receipt qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retain-actual-receipt-consumers-retire-synthetic-only-protocols--2026-09-19).
-The preceding whole C7 execution cut at `b8e5e14d` remains qualified and closed,
-including its ordinary gate and source-copy cleanup; its complete comparison
-and original parent-proof obligations remain in the
-[C7 execution review](docs/reports/theory-execution-owner-contraction-2026-09-15.md#original-c7-pair-evidence-without-per-call-source-copies--2026-09-19).
-
-The preceding external candidate review at `7955128e` keeps every unresolved
-source occurrence while retiring the old low-precision producer. Its full
-rank-one-through-three export/classify/compare preserves 219,896 bytes over
-seven rings and 50 occurrences, with all 236 original files unchanged.
-G0/G1 and source/storage closeout pass; this is neither exact decimal-source
-identity nor broader external coverage. See the
-[external consumer qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-external-candidate-to-verdict-consumer--2026-09-19).
-
-The preceding whole-ring-result/compact KB-grade protocol retirement remains
-qualified at `3db0a7be` (2,286 executable lines removed). Current contracts,
-shared NOCAT premises, complete public/native comparisons and original bytes
-are preserved. Its G0/G1 and source/staging lifecycle are closed. See the
-[contract retirement qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-whole-ring-structural-contracts--2026-09-19).
-The preceding debug reporting retirement remains qualified at `59da18c8`
-(eight files /1,786 lines); its source/staging cleanup is complete.
-
-P1-A intake now accounts for recorded one-shot launches before their terminal
-manifest. Missing or malformed terminal evidence remains an explicit unknown
-and cannot authorize a favorable allocation; no terminal is fabricated.
-All **70** affected report/allocation/actual-worker/method controls pass.
-Whole provider/research cost and launches leaving no record remain outside
-this qualification. No model run or TypeScript-host E2E was performed.
-See the [launch-accounting qualification](docs/reports/method-development-loop-2026-09-17.md#12-account-for-recorded-launches-before-their-terminal--2026-09-19).
-
-The whole generic witness review preserves distinct discovery, exact lifting
-and independent replay responsibilities. A supplied target now lifts directly
-without an unused discovery basis, while full cofactor checks and independent
-replay remain mandatory. Complete controls reduce explicit discovery calls
-**9 to 2**, preserve **4,871** normalized witness and **33,871** category
-comparison bytes, and reopen all six original proofs unchanged. Complete
-**276.49 /283.88 s** establishes no full-path speedup. See the
-[witness qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#lift-known-targets-without-a-second-discovery-basis--2026-09-19)
-for the exact scope, costs, failures and combined-source gate.
-Frozen `22658cc2` passes **G0/G1 in 316.67 s**, zero swaps. The sole theory
-worker/watcher and its expanded source/staging are closed; necessary proof,
-comparison and log evidence occupies approximately **1.0 MiB**, with actual
-source recoverable from Git and no receiver dependency on removed paths.
-
-Earlier whole-consumer cuts remain qualified: scalar execution/retention,
-coverage and quotients, supplied-parent and independent C6/C7, source-native
-reference intake, fixed pre-genesis catalog retirement and scalar refinement.
-Required native mathematics, complete denominators, original-read obligations
-and counterexample evidence remain. Their detailed deltas and full comparisons
-belong in the [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md),
-not an accumulating current-status chronology. Closed experiments are not work
-to restart. The retired catalog's assertions are not a current positive DB.
 Bound negative feedback and typed method reporting retain exact input binding;
 wrong bindings, failed retention and missing evidence remain nonresults.
-See the [method report](docs/reports/method-development-loop-2026-09-17.md).
+Recorded launches without readable terminals stay explicit unknowns and cannot
+authorize favorable allocation. Whole provider/research cost and launches
+leaving no record remain unavailable, not zero. Closed model questions do not
+need reruns; the [method report](docs/reports/method-development-loop-2026-09-17.md)
+owns the qualified controls and their limitations.
 
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small owner cuts,
 lifecycle labels, file moves, shorter documents and passed gates do not close

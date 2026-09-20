@@ -535,3 +535,104 @@ and the full-repository self-review are recorded in the
 [witness qualification](theory-execution-owner-contraction-2026-09-15.md#lift-known-targets-without-a-second-discovery-basis--2026-09-19).
 The original failing controls, full focused log and metrics remain at
 `WORK/theory-launch-accounting.vgsAyl0V`.
+
+## 13. One complete read per selected method result — 2026-09-19
+
+Implementation `38fcdd0f` follows a whole-consumer review from proposed source
+and confined execution through validation, feedback, qualification, revocation,
+conclusion and authorized fresh-input reuse. Generated code remains untrusted;
+every new emitted candidate still crosses ordinary exact verification and
+identity. No constructor, equation, verifier, identity domain, confinement or
+proposal-budget rule changes. This is a scripted qualification, not a model
+experiment or a claim of new categories or general method correctness.
+
+Three avoidable operational costs were found:
+
+- Method qualification called both public `reopen` and `inspect_retained_result`
+  for the same retained root. Inspection already performs the full fresh
+  evidence transaction; the earlier summary is only a comparison hint.
+- Applying one named version first checked every qualified version in its
+  authorized root. It now selects that method/version before proof reads.
+  Listing still checks every advertised version; the selected version still
+  rechecks all its experiments and bound original evidence on each request.
+- `METHOD.json`, the method index and `CONCLUSION.json` duplicated mutable
+  worker-ledger state. Production reporting, the manifest and reuse consume
+  the ledger, frozen versions and qualification evidence, not these mirrors.
+  Their writes are removed. Source/kit/program bytes, statements, rationale,
+  full experiments, `QUALIFICATION.json`, conclusion prose and reuse evidence
+  remain. Old mirror files are neither read nor rewritten.
+
+The qualification digest now uses the same captured bytes that were parsed,
+not a second path read. This binds the observed operational record; it adds no
+current-code lock or persistent checked-result cache. Exact method/input
+binding and all existing damaged-source/record/evidence refusals remain.
+
+The complete comparison drives eight methods through sixteen frozen versions,
+sixteen initial positive outputs, a later bound pentagon counterexample and
+qualification revocation, an explicit conclusion, complete listing and a
+second session's two fresh outputs. Repeated inputs, revoked and missing
+versions are refused; an out-of-domain input remains a charged typed nonresult.
+All public responses, complete category data, method/input bindings and ledger
+state agree over **568,979 comparison bytes**, excluding only six measured
+operational cost fields. The **18 complete N/F/R occurrences** include repeats;
+they are not eighteen distinct categories or a model-yield observation.
+
+| Complete phase | Evidence transactions before / after | Seconds before / after |
+| --- | --- | --- |
+| Development, validation, qualification, revocation and conclusion | 892 /454 | 11.220 /6.834 |
+| Full listing | 30 /15 | 0.313 /0.167 |
+| Selected reuse, both validations and feedback | 32 /3 | 0.734 /0.419 |
+| Complete refusal/unsupported-input sequence | 120 /2 | 1.268 /0.025 |
+
+Whole process cost is **14.15 /8.05 s**, peak RSS **103,989,248 /103,235,584
+bytes**, zero swaps. The two reused outputs still incur their ordinary positive
+validation reads; the saved transactions concern redundant or unrelated
+evidence. The fixture writes ten fewer status files (**1,107 /1,097**, before
+comparison/metric files). This is an operational full-path gain, not an algebraic
+speedup or a general timing guarantee.
+
+All **56** affected actual-worker, presented-scalar, method-loop and yield-report
+tests pass in **9.297 s** (9.62 s whole process), including real confinement,
+source/record remint attacks, typed execution failures and original negative
+feedback. The first focused run exposed one stale test reading the removed
+index; it now checks the same revocation in the persisted worker ledger.
+That failed run is retained, not labelled passing. A separate public read of
+the original sixteen versions agrees completely, with fifteen available and
+one revoked, while subprocesses, method execution and category reconstruction
+are prohibited. All **1,109 original test files /18,027,350 bytes** remain
+unchanged; the read takes **0.206 s**. Existing databases are untouched.
+
+The test-inclusive executable delta is only **three lines removed /zero files**:
+fourteen production lines removed and eleven test lines added. This qualifies
+a named P1-A consumer-cost repair and retires redundant operational state; it
+earns no material whole-repository P1-R contraction claim. The source census is
+**509 files /228,691 lines** (181 live-core /73,202; 327 claim-scoped /155,372;
+one historical /117), far above the 300 /120,000 ceilings.
+
+Frozen `38fcdd0f` passes full **G0/G1 in 320.12 s**, RSS **2,905,440,256
+bytes**, zero swaps. The original public method read passes again in **0.201 s**
+with the same complete output and unchanged bytes. All owned computation and
+observation is closed. The clean 112-MiB expanded checkout, both ended
+20-MiB-on-disk short-test trees and the empty gate staging directory are removed
+after terminal, source-cleanliness, open-file and receiver-dependency review.
+The original 1,109-file evidence is preserved byte-for-byte in
+`original-test-evidence.tar.gz` (**4,146,801 bytes**), checked against every
+original file before cleanup; the duplicate new-run evidence is not retained.
+This is one recoverable test-evidence set, not a new category database.
+
+`WORK/theory-method-consumer.CiRHli1p` retains **4.8 MiB** of necessary original
+test evidence, complete comparison, metrics, drivers and passing/failing logs.
+The archive includes the full original comparison and before metrics; after
+metrics remain beside it. Extract it into a fresh temporary directory to use
+`reopen.py`; reproduction uses the retained `compare.py` and Git-reachable
+baseline `dcf0ab7b` or implementation `38fcdd0f`. The qualified environment is
+reused, not copied. No receiver depends on removed paths. Existing databases,
+original research proofs and other-owner work remain untouched. No model,
+inherited R4 task, subagent, receiver mutation or remote operation was started.
+
+Self-review keeps the whole P1-A/P1-R goal active. The current method cost gap
+is closed, but its tiny source delta cannot substitute for whole-owner
+contraction. The next review covers three-source provenance/intake and its
+actual consumers, while required P1-A receiving remains pending. Read-only
+receiver observation at `f359dda8` still lists all five theory interface scopes
+as unaccepted; unrelated numerical changes do not accept this delivery.

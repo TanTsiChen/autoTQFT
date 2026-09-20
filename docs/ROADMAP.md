@@ -150,17 +150,29 @@ The active sequence is:
    closeout pass. See the
    [complete qualification](reports/theory-execution-owner-contraction-2026-09-15.md#one-python-l0-campaign-and-native-subtree-kernels--2026-09-19).
 
-   **Next audit the whole supported generated-method consumer**, from
-   proposal and confined execution through complete verification feedback,
-   retained evidence and authorized fresh-input reuse, alongside required
-   P1-A receiving. Identify actual repeated work, avoidable protocol state
-   and stage ownership before changing implementation. Preserve frozen
-   method/input binding, all failed attempts, complete positive/negative
-   evidence and every ordinary validation of reused output. Reuse the
-   qualified mathematical owners; do not rerun exposed model questions,
-   create another execution framework or count isolated helper tuning as
-   whole P1-R progress. A changed consumer needs complete output/refusal/
-   original-read comparisons and whole-path costs before cutover.
+   The whole generated-method review at `38fcdd0f` removes redundant
+   proof reads and mutable state mirrors without changing ordinary output
+   verification or original evidence. Complete scripted output, refusals,
+   revocation and old-root reading agree, with a measured whole-path gain.
+   Its net three-line cut is **not material P1-R contraction**. See the
+   [qualification](reports/method-development-loop-2026-09-17.md#13-one-complete-read-per-selected-method-result--2026-09-19).
+   Do not keep allocating isolated method-helper tuning or exposed model
+   questions after this work unit.
+
+   **Next review the complete three-source provenance/intake consumer**,
+   including the source-manifest/environment entry, source-local universe
+   generation and independent replay, and their actual downstream readers.
+   The current manifest check regenerates all three universes and compares
+   present implementation digests as well as source bytes. Establish which
+   are scientific input/evidence obligations and which are obsolete operating
+   coupling before retiring or migrating a whole responsibility. Preserve
+   source occurrence denominators, source authentication, exact-versus-decimal
+   distinctions, all unresolved mappings and independent mathematical checks.
+   Existing DBs and source evidence are not reminted to fit current code.
+   This is a P1-R boundary review, not authorization for new online capture,
+   full external-category reproduction or arbitrary removal of hashes.
+   Required actual P1-A receiving continues alongside it. Any cutover needs
+   complete output/refusal/original-read comparisons and whole-path costs.
 
    Python owns control/evidence; a native or independent mathematical kernel
    stays where its scientific or measured benefit is justified. A language
@@ -216,7 +228,7 @@ The active sequence is:
    the [current delivery](reports/bounded-structural-selection-2026-09-13.md#scoped-original-category-receiving-candidate--2026-09-19),
    not a wholesale replacement of shared files. Sender-side lattice reads are
    useful checks, not receiving-owner approval. The receiver has since advanced
-   to `116b1b83` for numerical receiving and still explicitly lists all
+   to `f359dda8` for numerical receiving and still explicitly lists all
    five theory scopes as pending. Qualify the selected integration on its current
    baseline; unrelated source evolution does not reopen closed theory experiments.
    Preserve all still-open deliveries in the

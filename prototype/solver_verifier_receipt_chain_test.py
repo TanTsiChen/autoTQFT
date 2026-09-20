@@ -64,7 +64,7 @@ def main():
     assert pair["body"]["categorical_profile"] == "braided_fusion_category"
     assert sorted(row["parent_receipt_id"] for row in pair["body"]["members"]) == sorted([
         receipt_a["receipt_id"], receipt_b["receipt_id"]])
-    kernel = CI.loads_exact_json(artifacts[record["kernel"]["artifact_id"]])
+    kernel = CI.loads_canonical_document(artifacts[record["kernel"]["artifact_id"]])
     assert kernel["outcome"] == "EQUIVALENT"
     assert kernel["evidence"][
         "closed_object_proposition_consumed_from_parent_receipts"] == (

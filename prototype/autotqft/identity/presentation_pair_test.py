@@ -315,7 +315,7 @@ def scalar_controls():
         retained_pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
         assert sorted(row["parent_receipt_id"] for row in retained_pair["body"]["members"]) == sorted(
             receipt["receipt_id"] for receipt in parents)
-        kernel = CI.loads_exact_json(artifacts[record["kernel"]["artifact_id"]])
+        kernel = CI.loads_canonical_document(artifacts[record["kernel"]["artifact_id"]])
         assert kernel["outcome"] == "EQUIVALENT"
         assert kernel["evidence"]["proved_parent_receipt_mode"] is True
         assert kernel["evidence"]["frozen_pair_id"] == pair["pair_id"]
@@ -579,7 +579,7 @@ def matrix_controls():
     pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
     assert sorted(row["parent_receipt_id"] for row in pair["body"]["members"]) == sorted(
         parent["receipt_id"] for parent in parents)
-    kernel = CI.loads_exact_json(artifacts[record["kernel"]["artifact_id"]])
+    kernel = CI.loads_canonical_document(artifacts[record["kernel"]["artifact_id"]])
     assert kernel["outcome"] == "EQUIVALENT"
     assert kernel["proof_kind"] == (
         "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH")
@@ -608,7 +608,7 @@ def matrix_controls():
     distinct_pair = EXECUTOR.loads_exact_presentation_pair(distinct_artifacts[distinct_record["pair"]["artifact_id"]])
     assert sorted(row["parent_receipt_id"] for row in distinct_pair["body"]["members"]) == sorted(
         parent["receipt_id"] for parent in distinct_parents)
-    distinct_kernel = CI.loads_exact_json(distinct_artifacts[distinct_record["kernel"]["artifact_id"]])
+    distinct_kernel = CI.loads_canonical_document(distinct_artifacts[distinct_record["kernel"]["artifact_id"]])
     assert distinct_kernel["outcome"] == "DISTINCT"
     assert distinct_kernel["proof_kind"] == (
         "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION")
@@ -629,7 +629,7 @@ def matrix_controls():
             EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
     exercise_evidence_assembly(relative_execution, distinct_resolved)
     relative_record, relative_artifacts = relative_execution
-    relative_kernel = CI.loads_exact_json(relative_artifacts[relative_record["kernel"]["artifact_id"]])
+    relative_kernel = CI.loads_canonical_document(relative_artifacts[relative_record["kernel"]["artifact_id"]])
     assert relative_kernel["outcome"] == distinct_kernel["outcome"]
     assert relative_kernel["proof_kind"] == distinct_kernel["proof_kind"]
     assert relative_kernel["evidence"][

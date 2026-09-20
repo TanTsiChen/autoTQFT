@@ -1,7 +1,7 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records eighteen accounted `method-development` sessions launched on
-2026-09-18 with the goal "a potentially new TQFT and the method/program that
+This report records nineteen `method-development` sessions (eighteen accounted,
+session 19 in progress) launched from 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
 that the relay accepted; the launch record retains the effective request
@@ -665,6 +665,81 @@ integral. Requiring one simple object with an irrational squared dimension
 excludes that whole world in a single line, checkable before any equation is
 solved, and leaves only quantum-group categories of some Lie type, which the
 proposer must generate and exclude by multiset, or an object on no list.
+
+## Session 18: sixteen obstructions in eight construction classes, and a reader defect
+
+Session 18 (frozen `44aa19fb`, 900 s wall, 16 MiB ceiling, rank ceiling 24)
+asked for a rank 17 to 24 category that is NOT weakly integral -- at least one
+simple object with an irrational squared dimension, checked exactly before
+anything else -- non-degenerate, tensor-prime, and different in dimension
+multiset from the A1 family and from every other Lie type the proposer could
+generate. It ran 1,222 s, used all sixteen slots, wrote no candidate, called
+no validation, and concluded its one method,
+`intrinsic-cyclotomic-extension-screen`, as `unresolved`. Every slot returned
+`derived_obstruction`; the proposer labelled the run "a finite search, not a
+category census". The eight branches, two slots each:
+
+- permutation gaugings at prospective ranks 20 and 22, with squared dimensions
+  in Q(sqrt 5) (u = (3 + sqrt 5)/2, D^2 = 9(1+u)^3 and 16(1+u)^2): the
+  untwisted subcategory already carries a fusion coefficient 2 on a free
+  orbit, so every gauging containing it fails the multiplicity-free target
+  before any defect F/R data exists;
+- Lie controls A2 at level 5 (rank 21) and G2 at level 7 (rank 20): equal to
+  the generated exclusion spectra, and not multiplicity-free;
+- swap crossed products at ranks 18 and 24: non-commutative fusion rings, so
+  no braiding;
+- ordinary permutation equivariantizations at ranks 17 and 20: a transparent
+  Rep(C_m) survives, so the monodromy S-matrix is singular;
+- quasi-trivial extensions at ranks 18 and 22: explicit Deligne factorizations;
+- simple-moving group actions at prospective ranks 20 and 21: the seeds have
+  pairwise distinct Frobenius-Perron dimensions, so every tensor
+  autoequivalence fixes every simple class and no such action exists;
+- condensations of rank-18 and rank-20 inputs: the regular algebra of the
+  cyclic factor is not twist-free, so it is not a connected etale algebra in
+  the stated ribbon structure; and
+- centres of already-modular seeds at ranks 16 and 25: rank 256 and 625, and
+  no integer square lies in 17 to 24 at all.
+
+The exclusion list was generated in code as 41 exact spectra -- A1 full at
+levels 16 to 23, A1 adjoint at 32 to 47, A1 bosonic local-module quotients at
+eight levels, A2 full at 5 and adjoint at 9 and 10 and quotients at 15 and 18,
+B2 full at 5, adjoint at 7 and quotient at 8, G2 full at 7 -- and compared by
+reduced cyclotomic arithmetic; other Lie types were not enumerated. The
+proposer also reported the verifier-facing size of its input rings, which is
+the useful number: the rank-22 product control has 831,929 F coordinates and
+486,095,984 pentagon equations over Q(zeta_46), and the rank-25 centre control
+1,762,560 and 1,814,078,464. At the measured 69,861 predicates per second those
+are about two and seven hours of pentagon checking, so the cost boundary of
+the [earlier section](#the-boundary-of-what-this-verifier-can-decide) is
+reached by a plain Deligne product at rank 22 and exceeded by rank 25.
+
+The session also reported that the attached qualified method was listed
+`available: false` because "its retained evidence could not be reopened", and
+the feedback verb then refused it. The evidence was intact. Post hoc the
+cause is in the reader: commit `44aa19fb` made the rank ceiling
+launch-declared and recorded it in the stratum document whose identifier is
+bound into every parameter, and `validate_parameter` rebuilt a recorded
+parameter with today's ceiling before comparing bytes, so every candidate
+admitted under the default ceiling of 16 failed to reopen from a launch that
+declared 24. Sessions 14, 16, 17 and 18 all ran with 24 and none could reuse
+the qualified rank-16 method from session 12; session 07's reuse worked
+because both sides used 16. The fix (commit `c74cfa3a`) resolves a
+recorded stratum identifier to the ceiling it was written under, accepts any
+ceiling up to the cap, and checks the recorded rank against that recorded
+ceiling; the writer still admits only what today's launch declares. With it,
+the three session-12 retained roots reopen and the method lists as available
+with three qualified inputs under a ceiling of 24, and no retained byte
+changed. The lesson is recorded in
+[project continuity](../../PROJECT_CONTINUITY.md#a-declared-launch-scope-never-locks-retained-evidence).
+
+Session 19 was launched on the same frozen checkout with a brief of a
+different kind: not a search by construction but a census of one bounded
+slice -- every commutative multiplicity-free fusion ring of rank 17 to 24
+generated by one self-dual simple object of squared dimension at most 6,
+enumerated from its fusion graph with counts reported at every stage and each
+chunk returned as a typed obstruction record, pentagons and hexagons attempted
+only on a ring matching no classified family. The reader defect does not
+touch it, since it reuses no prior method. Its outcome is not yet recorded.
 
 ## Nonclaims
 

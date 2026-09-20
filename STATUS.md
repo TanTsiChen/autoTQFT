@@ -772,9 +772,18 @@ Session 17 generated and excluded 426 standard members across nine families
 in code and then obstructed sixteen near-group-type rings by one argument
 (x in x*x makes the universal grading trivial, so every invertible is
 transparent), withdrawing without a candidate. Every non-degenerate result
-of the campaign except the A1 family is weakly integral; session 18 requires
-a simple object with irrational squared dimension, which excludes that whole
-world before solving.
+of the campaign except the A1 family is weakly integral, so session 18
+required a simple object with irrational squared dimension; it returned
+sixteen typed obstructions in eight construction classes (gaugings,
+Lie-type controls, crossed products, equivariantizations, products, group
+actions, condensations, centres), no candidate, and the size of its input
+rings places a plain rank-22 Deligne product at about two hours of pentagon
+checking and rank 25 beyond the verifier's reach. It also exposed the reader
+defect above: no session launched at ceiling 24 had been able to reuse the
+qualified rank-16 method. Session 19 is a census rather than a search --
+every commutative multiplicity-free fusion ring of rank 17 to 24 generated
+by one self-dual simple object of squared dimension at most 6, enumerated
+from its fusion graph in typed chunks -- and is in progress.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

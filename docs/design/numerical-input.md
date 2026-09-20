@@ -207,6 +207,14 @@ future observations. The current process baseline can use observed RSS, with a
 catalogue/runtime fallback; it does not accumulate past theoretical solver
 workspaces. Optional `memory_bytes` hints in these tools are not quotas.
 
+The trusted study connection takes its execution capacity from the configured
+C pool unless the operator supplies a separate restriction. The research-loop
+CLI exposes that restriction as `--memory-capacity-bytes`; it never derives it
+from the numerical policy's `memory_bytes` prior. The legacy `memory_bytes`
+parameter of `numerical_jobs.prepare` denotes this trusted connection capacity,
+not an agent's estimate. Default threads are resolved by C when submitting the
+job, and an omitted thread ceiling is not an explicit restriction.
+
 C retains the scientific request while an estimate above its configured study
 capacity is reviewed (`PREPARED`, `memory_requirements_need_review`). Before
 dispatch, `submit(plan, memory_bytes=...)` can correct that estimate using the
@@ -234,21 +242,20 @@ support. Its estimator is an input to this loop, not automatic host admission.
 
 ### Current implementation boundary
 
-Some existing solver and measurement consumers still use `memory_bytes` and
-an estimated peak as a refusal threshold. That is a remaining implementation
-gap against the resource-estimation purpose above, not a design requirement to
-preserve. Audit those call sites against actual capacity and their callers;
-do not rename an estimate as a physical limit or add estimator-refusal tests.
-The retained-correlation consumer computes its own source/output estimate and
-does not refuse an analysis because a supplied prior estimate was smaller.
-Its optional `memory_bytes` argument records that prior estimate only; omitting
-it is valid. This lightweight path needs no new capacity-admission check.
-The connected `execution_resource_estimate` currently covers the submitted
-solver job and its driver/context, not a composed estimate of all later
-interactive measurements. Numerical methods owns that remaining estimate
-composition and the legacy refusal cleanup; full-chain owns its agent consumers.
-Keep the existing job interface and correct its accounting rather than adding
-a resource manager for each measurement or analysis.
+The received numerical consumers no longer use memory priors as compilation,
+solve, measurement or adaptive-window refusal thresholds. Real supported-method,
+precision, dimension and mathematical constraints remain. The legacy small-system
+indexed-reference helper still accepts zero as an explicit opt-out; positive
+hints do not disable the check. The retained-correlation consumer computes its
+source/output estimate and runs directly; omitting its memory prior is valid.
+
+The connected `execution_resource_estimate` covers the submitted solver job and
+its driver/context. A subsequently selected measurement reports the complete
+calculation's known stage maximum as described above; it cannot retroactively
+reserve for previously unselected future work. Numerical methods owns estimate
+components and lifetimes; full-chain owns their agent consumers. Keep the
+existing job interface and improve accounting when real work exposes an omitted
+component. Do not add a resource manager for each measurement or analysis.
 
 At the 2026-09-08 source review, these mechanisms are available in separate
 places, but the adaptive loop above is not connected to the current worker:
@@ -514,9 +521,10 @@ permission to bypass resource authorization. Cost uncertainty remains explicit.
 unknown. Comparable measured runs, with their dimensions, method, precision,
 hardware/runtime and parallel settings, provide evidence for later estimates;
 the current adapter does not invent an ETA or implement a learned cost model.
-Exceeding estimated memory or time records `budget_exceeded` and continues all
+Exceeding estimated memory or time records `estimate_exceeded` and continues all
 declared stages. There is no replacement implicit hard limit. Historical frozen
-drivers and completed records retain their original behavior and bindings.
+drivers and completed records retain their original behavior, bindings and
+legacy `budget_exceeded` field where present.
 
 Separate an individual job's elapsed-time estimate from the cost allowed for
 one Hamiltonian's research episode. The numerical agent reviews cumulative

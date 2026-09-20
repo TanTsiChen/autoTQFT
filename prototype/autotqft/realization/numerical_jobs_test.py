@@ -436,6 +436,45 @@ class JobsTest(unittest.TestCase):
         worker.dispatch("numerical-study.collect", {"plan": plan["plan"]})
         self.assertEqual(self.finish(worker)["attempts"], [{"plan": plan["plan"], "status": "computed"}])
 
+    def test_default_connection_keeps_capacity_separate_from_prior_and_resolves_threads(self):
+        task, receipt = self.root/'default-task', self.root/'default-connection.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'memory_bytes': 1})
+        jobs.prepare(task, self.pool.root, receipt)
+        self.assertEqual(json.loads(receipt.read_bytes())['allocation']['memory_bytes'], 512*MIB)
+        worker = self.worker('default-run', task, receipt)
+        plan = worker.dispatch('numerical-study.plan', {'reason': 'Execute the fixed small model with default resource selection.'})
+        self.assertEqual(plan['availability'], 'ready')
+        submitted = worker.dispatch('numerical-study.submit', {'plan': plan['plan']})
+        self.job_ids.append(submitted['job'])
+        self.assertGreater(submitted['allocation']['threads'], 0)
+        self.assertLessEqual(submitted['allocation']['threads'], 2)
+        self.assertGreater(submitted['allocation']['memory_bytes'], 1)
+        self.assertEqual(worker.numerical_session.policy['memory_bytes'], 1)
+        self.done(submitted['job'])
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': plan['plan']})['status'], 'computed')
+        self.assertEqual(self.finish(worker)['attempts'], [{'plan': plan['plan'], 'status': 'computed'}])
+
+    def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
+        from contextlib import redirect_stdout
+        import io
+        from autotqft.realization import research_loop
+        policy = self.root/'policy.json'
+        policy.write_bytes(numerical.encoded({**POLICY, 'memory_bytes': 1}))
+        original = policy.read_bytes()
+        base = ['research-loop', '--initial', '--category-root', 'retained-category',
+                '--proposal-run', 'retained-proposal', '--revision', 'r0001', '--check', 'retained-check',
+                '--policy', str(policy), '--max-rounds', '0', '--output', str(self.root/'loop'),
+                '--pool', str(self.pool.root), '--review-after-seconds', '30']
+        for flags, capacity in (([], None), (['--memory-capacity-bytes', str(256*MIB)], 256*MIB)):
+            with patch('sys.argv', base+flags), redirect_stdout(io.StringIO()), \
+                    patch.object(research_loop, 'preflight', return_value={'status': 'ready'}), \
+                    patch.object(research_loop, 'make_launcher', wraps=research_loop.make_launcher) as launcher, \
+                    patch.object(research_loop, 'run_loop', return_value={'status': 'allocation_paused'}) as loop:
+                self.assertEqual(research_loop.main(), 0)
+                self.assertEqual(launcher.call_args.kwargs['memory_bytes'], capacity)
+                self.assertEqual(loop.call_args.kwargs['policy']['memory_bytes'], 1)
+        self.assertEqual(policy.read_bytes(), original)
+
     def test_job_cost_retains_method_scope_and_accounts_for_supplied_history(self):
         request = {'resource_estimate': {'estimated_peak_bytes': 350*MIB}}
         original = deepcopy(request)

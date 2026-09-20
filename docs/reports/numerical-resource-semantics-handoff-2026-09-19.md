@@ -40,6 +40,14 @@ consume no additional solve slot. Runtime estimate overruns remain observations;
 they do not kill computation. Child-only thread environments and detached
 compute ownership preserve independence from agent/network/provider lifetime.
 
+The final entrypoint review found two additional integration defects. A default
+thread selection compared two absent ceilings, raising `TypeError` before job
+creation. The research-loop CLI also passed the numerical policy's memory prior
+as execution capacity. Both are repaired: the default connection uses configured
+pool capacity and resolves threads at submission; `--memory-capacity-bytes`
+selects an optional separate operator restriction. A one-byte numerical prior
+remains a prior through the public launcher and actual detached solve.
+
 This does not promise an exact RSS upper bound. C arranges concurrent execution
 using reservations and observations; it is not an OS memory-limit mechanism.
 An arbitrary small revised estimate is not evidence that a large task fits.
@@ -58,9 +66,8 @@ they cannot omit terms, lower precision or truncate the requested spectrum.
 
 ## Validation
 
-Across the affected modules and corrected test reruns, 514 of 515 selected
-Python tests pass; one optional confined-Julia primitive test is skipped in
-the numerical runtime. Coverage includes native iterative ED, all supported
+At implementation commit `f359dda8`, all 515 selected Python tests pass with
+the configured native runtimes; none is skipped. Coverage includes native iterative ED, all supported
 local-space MPO controls, DMRG, retained measurements, sector unions, history,
 scientific precision, public study consumers and actual detached jobs. All 18
 DSH composition tests pass, including waiting-request retry and compute
@@ -82,9 +89,20 @@ Tests that used fake allocation refusals now exercise actual unsupported
 contractions or explicit scope limits while preserving their source/failure
 assertions.
 
-Actual model-driven E2E and final publication checks are pending at this source
-checkpoint. The qualification record below will be completed before publication;
-the current passing controls do not claim a new autonomous physical discovery.
+An actual `gpt-6-astra` / `max` numerical agent completed 64 tool calls on the
+same clean implementation head. It independently ran full ED and finite DMRG
+on a four-spin, dimension-16 model with a one-byte memory prior. Ground energies
+agree to double-precision roundoff; six measurements and five analyses completed.
+One ED-only prefix request sent to an MPS measurement was correctly refused and
+the agent corrected it. A read-only receiving audit reopened the results with
+replacement solves and state-array loads forbidden: all 69 original files
+remained unchanged. This is an operational calibration, not a new model discovery
+or proof of a bulk topological phase.
+
+The default-thread/capacity entrypoint fix passes all 30 numerical-job tests,
+including a real submitted solve with omitted connection capacity/threads and a
+one-byte policy prior. Full-chain E2E and final publication checks remain pending
+at this source checkpoint and will be recorded before publication.
 
 Local drivers, logs and failed attempts are retained under
 `WORK/fullchain-resource-semantics-wnKY3OrV`. Existing numerical and DSH runtimes

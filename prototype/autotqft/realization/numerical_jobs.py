@@ -101,14 +101,20 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
     return {**report, "status": "planned", "admission": admission, "policy": policy}
 
 
-def prepare(task, pool, output, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
-    """Connect a research task to C without choosing or preparing an experiment."""
+def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
+    """Connect to C using explicit capacity or the pool's configured capacity.
+
+    This trusted connection value is independent of numerical memory priors.
+    It neither selects a scientific experiment nor reserves a job's memory.
+    """
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
     inputs = task_inputs(task)
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
     executor = LocalExecution(pool)
+    if memory_bytes is None:
+        memory_bytes = executor.config['memory_bytes']
     report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
                          review_after_seconds=review_after_seconds)
     if report['policy'] is None:
@@ -183,7 +189,8 @@ def submit_plan(session, key, allocation):
             grant = {**config["allocation"],
                      'memory_bytes': estimate.get('estimated_peak_bytes', config['allocation']['memory_bytes']),
                      **allocation}
-            if grant['threads'] > config['allocation']['threads']:
+            if (grant['threads'] is not None and config['allocation']['threads'] is not None
+                    and grant['threads'] > config['allocation']['threads']):
                 raise ValueError('The job thread allocation exceeds the explicit study ceiling.')
             pool = LocalExecution(config["pool"])
             inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}

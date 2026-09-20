@@ -1,7 +1,7 @@
 # PR53 numerical consumer receiving
 
-The full-chain branch receives numerical commits `c3f19340`, `0ecea99c` and
-their qualification record `cb8d32c4` onto published PR53 head `04c828ea`.
+Receiving commit **`e58065db`** merges numerical commits `c3f19340`, `0ecea99c`
+and their qualification record `cb8d32c4` onto published PR53 head `04c828ea`.
 Original numerical commits remain in the merge history. The existing solve-slot
 accounting and three-session agreement are preserved. Concurrent theory work
 was inspected at `b8e5e14d` and remains outside this numerical/full-chain PR.
@@ -76,10 +76,42 @@ not a new nine-role scientific-agent run. The first local probe incorrectly
 compared report bytes without rebasing those links; its corrected check changes
 only the probe, not production rendering or historical evidence.
 
-Lifecycle, development-gate inventory, validation-policy and ledger checks pass.
-The current ledger prefix is unchanged and all five incoming event bodies are
-replayed through the formal writer with new sequence numbers. Native publication
-gates and the actual agent-consumer exercise are separate subsequent checks.
+The DSH policy and composition/check-role controls also pass: **31 passed,
+one optional PDF skip**. An initial host-test attempt lacked the required local
+work/runtime configuration and was interrupted; its log is retained. The
+correctly configured composition/check-role batch passes in 64.338 seconds.
+Lifecycle, development-gate inventory, validation-policy, staged privacy and
+ledger checks pass. The current ledger prefix is unchanged and all five incoming
+event bodies are replayed through the formal writer with new sequence numbers.
+Native publication gates remain a separate check of the final publication head.
+
+## Actual numerical-agent consumer
+
+A real `gpt-6-astra` / `max` numerical-study role completes on clean receiving
+commit `e58065db` in 195.653 seconds (196.959 seconds including the driver).
+It makes 34 tool calls, writes two retained-data analyses, and creates no plans,
+solves or new measurements under `max_runs: 0`. Input is text-only history from
+a dimension-16 zero-Hamiltonian control. Its parity-unresolved pure vector is an
+explicit coefficient selection in the real saved complete ED frame; no solver
+state was injected. This is a consumer experiment, not a candidate discovery.
+
+The agent obtains raw/connected onsite structure factors 0.5/0.25 and explains
+the difference between projector-ensemble variance and the individual columns.
+The entropy comparison preserves diagnostic 0.6534181947937017 nats for both
+cuts, physical nulls, and no physical spread/agreement. The agent also reads
+the Renyi-2 diagnostic 0.6176687193840396 nats and correctly states that the
+comparison API supports entropy/gamma, not a separate Renyi-2 comparison;
+its Renyi-2 comparison is an inspection of the saved scalars. It makes no
+physical entropy, phase, new independent-repeat or convergence claim.
+
+The correlation estimate is 2,314,799 bytes despite the agent's smaller
+1 MiB prior. Its final analysis distinguishes estimated requirements from
+reservations, grants, measured RSS and actual capacity. This favorable small
+case does not exercise or repair the remaining capacity-admission gap.
+Guarded reopening of the control and agent run preserves all 42 files /
+1,610,279 bytes without solving or loading states. The actual input, manifests,
+tool session and audit are retained. This one-role test and historical full-chain
+reopening have distinct scopes; neither is relabeled a fresh nine-role E2E.
 
 ## Evidence and storage
 
@@ -87,9 +119,8 @@ Small drivers, logs and receipts are retained under
 `WORK/fullchain-consumer-receiving-o7l3teol`, where `WORK` is the shared external
 work root. The existing joint numerical runtime is reused; no environment,
 complete study tree or original numerical archive is copied. Bounded test
-fixtures clean their temporary state. A sixteen-dimensional zero-Hamiltonian
-fixture supplies explicit coherent-state measurements for the subsequent agent
-consumer check; it is a control, not a lattice-proposer discovery or phase study.
+fixtures clean their temporary state. The sixteen-dimensional control and its
+small actual agent run remain as the evidence for this receiving unit.
 
 The author's broader scientific audit remains in
 [numerical symmetry consumers](numerical-symmetry-consumer-audit-2026-09-19.md).

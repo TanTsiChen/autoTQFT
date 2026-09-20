@@ -22,11 +22,12 @@ Published main `a101ae999` includes PR #52's general MPO compilation, optional
 MPS variance, retained entropy comparisons and corrected measurement-source
 identity, precision and method attribution. Its tree equals reviewed head
 `b7d853e4`; all 278 final focused controls and remote privacy checks pass.
-The separately received correlation/cost increment is published for review in
-PR #53 through `04c828ea`. The numerical follow-up through `cb8d32c4` now has
+The separately received correlation/cost increment belongs to PR #53. Receiving
+commit `e58065db` accepts the numerical follow-up through `cb8d32c4`, with
 [independent combined-source receiving](docs/reports/fullchain-numerical-consumer-receiving-2026-09-19.md):
-entropy diagnostics and decoded-source requirement accounting pass affected
-controls and historical E2E reopening. Actual-capacity admission and automatic
+entropy diagnostics and decoded-source requirement accounting passing affected
+controls, historical E2E reopening and an actual numerical-agent consumer test.
+Actual-capacity admission and automatic
 waiting-job continuation remain open; receiving is not blanket merge readiness.
 The existing solve-slot accounting and handoff agreement are preserved.
 Its actual E2E and unchanged-evidence qualification, followed by those findings,
@@ -1426,8 +1427,12 @@ encountering sandbox restrictions or a job timeout. Numerical commits
 native MPS summaries state their diagnostic scope, and correlation estimates
 include decoded records. The prior-estimate argument is distinct from actual
 capacity; complete pre-decoding capacity admission remains unfinished. The
-original nine-role E2E reopens without changing any of its 2,105 files. No new
-phase or universal reliability claim follows.
+original nine-role E2E reopens without changing any of its 2,105 files.
+On clean receiving `e58065db`, a real `gpt-6-astra`/`max` numerical role completes
+34 tool calls and two retained-data analyses in 195.653 seconds with zero new
+solves. It preserves physical nulls and diagnostics, respects the Renyi-2 API
+boundary, and distinguishes estimated requirements from actual grants. This is
+a one-role controlled consumer exercise, not a fresh nine-role E2E or phase study.
 
 The scoped [resource-admission follow-through](docs/reports/numerical-resource-admission-followthrough-2026-09-19.md)
 is qualified locally: preflight nonresults no longer consume solve slots;

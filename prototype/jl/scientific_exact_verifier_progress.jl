@@ -80,6 +80,7 @@ function _message(event, elapsed_nanoseconds)
             (:residual_cache_saturated,
              "residual_cache_saturated"),
             (:scalar_nonzero_checks, "scalar_nonzero_checks"),
+            (:strict_unit_identities, "strict_unit_identities"),
             (:exact_isometry_attempts, "exact_isometry_attempts"),
             (:exact_isometry_certificates,
              "exact_isometry_certificates"),

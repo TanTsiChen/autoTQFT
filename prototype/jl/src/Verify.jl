@@ -933,6 +933,7 @@ function _verify_matrix_equations(
     pentagon_progress = start_progress(
         progress, "MATRIX_PENTAGON",
         () -> _matrix_pentagon_equation_count(labels, Nv))
+    strict_unit_identities = 0
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is
     # support evaluation, not equation pruning: every external predicate below
@@ -954,6 +955,13 @@ function _verify_matrix_equations(
         end
     end
     for a in labels, b in labels, c in labels, d in labels, e in labels
+        # The already checked strict-unit Kronecker entries collapse either
+        # pentagon path to the same F entry, for arbitrary nonunit F values:
+        # a=1 -> F[b,c,d;e], b=1 -> F[a,c,d;e],
+        # c=1 -> F[a,b,d;e], d=1 -> F[a,b,c;e].
+        # Multiplicity indices are identified by those Kronecker deltas;
+        # no other pentagon equation or invertibility premise is used.
+        strict_unit = a == unit || b == unit || c == unit || d == unit
         for f in positive_outputs[(a, b)]
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
@@ -972,6 +980,16 @@ function _verify_matrix_equations(
                             for n1 in 1:Nv(c, d, l),
                                 r1 in 1:Nv(b, l, k),
                                 r2 in 1:Nv(a, k, e)
+                                coordinate = (
+                                    a, b, c, d, e, f, g, k, l,
+                                    m1, m2, m3, n1, r1, r2)
+                                if strict_unit
+                                    strict_unit_identities += 1
+                                    advance_progress!(pentagon_progress, coordinate;
+                                        orientation="strict-unit-identity",
+                                        strict_unit_identities=strict_unit_identities)
+                                    continue
+                                end
                                 lhs = Z
                                 rhs = Z
                                 for n2 in 1:Nv(f, l, e)
@@ -1004,9 +1022,6 @@ function _verify_matrix_equations(
                                         iszero(prefix) || (rhs += product(prefix, third))
                                     end
                                 end
-                                coordinate = (
-                                    a, b, c, d, e, f, g, k, l,
-                                    m1, m2, m3, n1, r1, r2)
                                 holds = iszero(lhs - rhs)
                                 if !holds
                                     pentagon_progress === nothing ||
@@ -1019,7 +1034,8 @@ function _verify_matrix_equations(
                                 end
                                 pentagon_progress === nothing ||
                                     advance_progress!(
-                                        pentagon_progress, coordinate)
+                                        pentagon_progress, coordinate;
+                                        strict_unit_identities=strict_unit_identities)
                             end
                         end
                     end
@@ -1027,7 +1043,8 @@ function _verify_matrix_equations(
             end
         end
     end
-    finish_progress!(pentagon_progress)
+    finish_progress!(pentagon_progress;
+        strict_unit_identities=strict_unit_identities)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
@@ -1253,166 +1270,79 @@ function _verify_braided_after_fusion_v2_loaded(
     Rblock(a, b, c) = Rblocks[(a, b, c)]
     Rinvblock(a, b, c) = Rinvblocks[(a, b, c)]
 
-    allowed(a, b, c, d, e, f) =
-        Nv(a, b, e) > 0 &&
-        Nv(e, c, d) > 0 &&
-        Nv(b, c, f) > 0 &&
-        Nv(a, f, d) > 0
+    # The path ranges below guarantee support for every F entry. Complete F
+    # and its unit convention were checked by the fusion parent. The exact
+    # commutativity check above identifies intermediate path dimensions: no
+    # rectangular channel is silently truncated by these contractions.
     function Fentry(a, b, c, d, e, f, al, be, ga, de)
-        allowed(a, b, c, d, e, f) || return Z
-        a == unit &&
-            return (e == b && f == d && be == ga) ? O : Z
-        b == unit &&
-            return (e == a && f == c && be == de) ? O : Z
-        c == unit &&
-            return (e == d && f == b && al == de) ? O : Z
-        get(
-            get(
-                FM, (a, b, c, d, e, f),
-                Dict{NTuple{4,Int},QQBarFieldElem}()),
-            (al, be, ga, de), Z)
+        a == unit && return (e == b && f == d && be == ga) ? O : Z
+        b == unit && return (e == a && f == c && be == de) ? O : Z
+        c == unit && return (e == d && f == b && al == de) ? O : Z
+        FM[(a, b, c, d, e, f)][(al, be, ga, de)]
     end
-    left_paths(a, b, c, d) = [
-        (e, al, be)
-        for e in labels
-        for al in 1:Nv(a, b, e)
-        for be in 1:Nv(e, c, d)]
-    right_paths(a, b, c, d) = [
-        (f, ga, de)
-        for f in labels
-        for ga in 1:Nv(b, c, f)
-        for de in 1:Nv(a, f, d)]
-    function Fblock(a, b, c, d, rows, cols)
-        matrix(
-            QQBAR,
-            [Fentry(
-                 a, b, c, d,
-                 row[1], col[1],
-                 row[2], row[3],
-                 col[2], col[3])
-             for row in rows, col in cols])
-    end
-
-    # A channel operator acting on the first multiplicity coordinate of each
-    # path, with the second (outer) coordinate held fixed.
-    function inner_channel_map(from, to, operator)
-        matrix(
-            QQBAR,
-            [fr[1] == dest[1] && fr[3] == dest[3] ?
-                 operator(fr[1])[fr[2], dest[2]] : Z
-             for fr in from, dest in to])
-    end
-    # The middle leg of the hexagon holds the first coordinate fixed and acts
-    # on the second multiplicity coordinate.
-    function outer_channel_map(from, to, operator)
-        matrix(
-            QQBAR,
-            [fr[1] == dest[1] && fr[2] == dest[2] ?
-                 operator(fr[1])[fr[3], dest[3]] : Z
-             for fr in from, dest in to])
-    end
-    function first_difference(
-            lhs, rhs, tracker, coordinate, orientation)
-        for row in 1:nrows(lhs), col in 1:ncols(lhs)
-            entry_coordinate = (coordinate..., row, col)
-            if !iszero(lhs[row, col] - rhs[row, col])
-                tracker === nothing ||
-                    fail_progress!(
-                        tracker, entry_coordinate;
-                        orientation = orientation)
-                return (row, col)
-            end
-            tracker === nothing ||
-                advance_progress!(
-                    tracker, entry_coordinate;
-                    orientation = orientation)
-        end
-        nothing
-    end
-
-    hexagon_progress = start_progress(
-        progress, "MATRIX_HEXAGON",
+    hexagon_progress = start_progress(progress, "MATRIX_HEXAGON",
         () -> _matrix_hexagon_predicate_count(labels, Nv))
     checked = 0
     for a in labels, b in labels, c in labels, d in labels
         # Both equations are matrices from the ((c a) b) path basis to the
         # (a (b c)) path basis.
-        initial = left_paths(c, a, b, d)
+        initial = [(e, al, be) for e in labels
+            for al in 1:Nv(c, a, e) for be in 1:Nv(e, b, d)]
         isempty(initial) && continue
-        ac_rows = left_paths(a, c, b, d)
-        ac_cols = right_paths(a, c, b, d)
-        final = right_paths(a, b, c, d)
-        cab_cols = right_paths(c, a, b, d)
-        abc_rows = left_paths(a, b, c, d)
+        final = [(g, ga, de) for g in labels
+            for ga in 1:Nv(b, c, g) for de in 1:Nv(a, g, d)]
         coordinate = (a, b, c, d)
-        if !(
-            length(initial) == length(ac_rows) &&
-            length(ac_cols) == length(final) &&
-            length(cab_cols) == length(abc_rows)
-        )
-            hexagon_progress === nothing ||
-                fail_progress!(
-                    hexagon_progress, coordinate;
-                    orientation = "path-space-dimensions")
-            return (
-                :DISPROVED,
-                "matrix hexagon path-space dimensions disagree for " *
-                "($a,$b,$c,$d)")
-        end
-
         _observe_equation_progress_if_due!(
             hexagon_progress, coordinate;
             orientation = "matrix-block-start")
-
-        F_acb = Fblock(a, c, b, d, ac_rows, ac_cols)
-        F_cab = Fblock(c, a, b, d, initial, cab_cols)
-        F_abc = Fblock(a, b, c, d, abc_rows, final)
-
-        lhs = inner_channel_map(
-                  initial, ac_rows,
-                  e -> Rblock(c, a, e)) *
-              F_acb *
-              inner_channel_map(
-                  ac_cols, final,
-                  g -> Rblock(c, b, g))
-        rhs = F_cab *
-              outer_channel_map(
-                  cab_cols, abc_rows,
-                  f -> Rblock(c, f, d)) *
-              F_abc
-        mismatch = first_difference(
-            lhs, rhs, hexagon_progress, coordinate, "hexR")
-        mismatch === nothing ||
-            return (
-                :DISPROVED,
-                "matrix hexR ($a,$b,$c,$d) entry " *
-                "($(mismatch[1]),$(mismatch[2]))")
-
-        lhs_inv = inner_channel_map(
-                      initial, ac_rows,
-                      e -> Rinvblock(a, c, e)) *
-                  F_acb *
-                  inner_channel_map(
-                      ac_cols, final,
-                      g -> Rinvblock(b, c, g))
-        rhs_inv = F_cab *
-                  outer_channel_map(
-                      cab_cols, abc_rows,
-                      f -> Rinvblock(f, c, d)) *
-                  F_abc
-        mismatch = first_difference(
-            lhs_inv, rhs_inv, hexagon_progress, coordinate, "hexRinv")
-        mismatch === nothing ||
-            return (
-                :DISPROVED,
-                "matrix hexRinv ($a,$b,$c,$d) entry " *
-                "($(mismatch[1]),$(mismatch[2]))")
+        # The two orientations use the same tensor contraction. The inverse
+        # braiding reverses its arguments before inversion, not afterwards.
+        for (orientation, braid) in (
+                ("hexR", Rblock),
+                ("hexRinv", (x, y, z) -> Rinvblock(y, x, z)))
+            for (row, (e, al, be)) in enumerate(initial)
+                # F_cab * R_(c,f): the outer channel leaves s fixed. Reuse
+                # this one row across final columns, not a dense channel map.
+                prefix = Tuple{String,Int,Int,QQBarFieldElem}[]
+                for f in labels, s in 1:Nv(a, b, f), v in 1:Nv(f, c, d)
+                    value = Z
+                    middle = braid(c, f, d)
+                    for t in 1:Nv(c, f, d)
+                        coefficient = Fentry(c, a, b, d, e, f, al, be, s, t)
+                        iszero(coefficient) || (value += coefficient * middle[t, v])
+                    end
+                    iszero(value) || push!(prefix, (f, s, v, value))
+                end
+                for (col, (g, ga, de)) in enumerate(final)
+                    lhs = Z
+                    left, right = braid(c, a, e), braid(c, b, g)
+                    for i in 1:Nv(a, c, e), j in 1:Nv(c, b, g)
+                        iszero(left[al, i]) && continue
+                        iszero(right[j, ga]) && continue
+                        lhs += left[al, i] *
+                            Fentry(a, c, b, d, e, g, i, be, j, de) * right[j, ga]
+                    end
+                    rhs = Z
+                    for (f, s, v, value) in prefix
+                        coefficient = Fentry(a, b, c, d, f, g, s, v, ga, de)
+                        iszero(coefficient) || (rhs += value * coefficient)
+                    end
+                    entry_coordinate = (coordinate..., row, col)
+                    if !iszero(lhs - rhs)
+                        hexagon_progress === nothing || fail_progress!(
+                            hexagon_progress, entry_coordinate; orientation)
+                        return (:DISPROVED,
+                            "matrix $orientation ($a,$b,$c,$d) entry ($row,$col)")
+                    end
+                    hexagon_progress === nothing || advance_progress!(
+                        hexagon_progress, entry_coordinate; orientation)
+                end
+            end
+        end
         checked += 1
     end
     finish_progress!(hexagon_progress)
-    (
-        :PROVED,
-        "both matrix hexagon equations hold on $checked path-space blocks")
+    (:PROVED, "both matrix hexagon equations hold on $checked path-space blocks")
 end
 
 function verify_braided_v2(path; progress = nothing)

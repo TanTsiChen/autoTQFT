@@ -7442,3 +7442,843 @@ This is one complete protocol removal, still far from whole-repository P1-R.
 Next allocation is the declared P1-A complete-data/formula/floor comparison,
 not more repairs to the removed campaign. No new hash lock, source copy,
 subagent, remote change or receiving-owner acceptance is implied.
+
+## Generic complete verification and native identity launch — 2026-09-20
+
+`f95771b4` removes the finite-symmetry verifier facade: completion already
+owns family and proposal eligibility, while `closed_object` owns the complete
+scientific proof. Evidence now calls that verifier directly, joins the complete
+receipt and kernel to the same subject, and retains a typed negative or
+operational execution before rejecting it. A later identity failure can still
+leave its independently reopenable complete verification. Wrong subjects,
+malformed proofs and exception text alone remain nonresults. No constructor,
+mathematical predicate, independent checker or result schema is replaced.
+
+The scalar identity launcher now uses the existing configured Julia process
+owner, including its qualified package image and plain-runtime fallback.
+`f6b5cd3d` and `dc8e779f` preserve typed launch/deadline failures and target
+the deadline controls at the selected identity call rather than the package-
+image resolver. The first extended-suite attempt failed after **142.15 s**
+because its global subprocess mock intercepted that resolver; its log remains.
+A disposable short check also used a nonexistent presentation filename before
+the corrected `SPEC.json` check passed; no scientific computation ran in that
+failed diagnostic. Neither failure was a mathematical negative.
+
+The fixed workload supplies the two original rank-two witnesses from the
+closed direct-data study; it does not regenerate candidates or invoke a model.
+Frozen baseline `f17bfcf7` and `f95771b4` execute full verification, identity,
+complete-proof retention and compact-category publication. Every compact
+retained output agrees byte-for-byte: **26 files /86,328 bytes**. Both old and
+new outputs also reopen through the actual category-input exporter with
+subprocess launch forbidden. All **96 original study-input files** remain
+unchanged. Independent complete-proof output has its own producing bindings;
+it is not advertised as byte-identical to another execution.
+
+| Complete workload | Before seconds | After seconds |
+| --- | ---: | ---: |
+| First complete category | 16.6295 | 13.8776 |
+| Second complete category | 16.4233 | 13.9512 |
+| Whole comparison process | 33.30 | 28.12 |
+
+Peak RSS is **1,367,261,184 /1,454,538,752 bytes**, with zero swaps. This is
+one before/after observation on fixed inputs, not a universal or replicated
+speedup. Public category-input/handoff controls pass **58 tests in 6.467 s**
+(6.70 s process, RSS 145,588,224 bytes), including once-only verification,
+retention after identity failure, original reads and complete public export.
+Focused malformed-proof, bound-negative and launcher controls plus the source
+and gate inventories pass. On immutable `dc8e779f`, the extended identity
+suite passes in **940.25 s**, peak RSS **8,172,879,872 bytes**; the real TY
+positive/single-R-sign-negative controls pass in **0.27 s**, RSS **82,264,064
+bytes**. Ordinary G0/G1 passes in **342.07 s**, RSS **2,782,953,472 bytes**.
+All three have zero swaps. The complete qualification is terminal; the
+observer is closed. Its source remains in use by the next C7 baseline and
+must not be modified until that independent read-only worker terminates.
+
+Evidence and success/failure logs are at `WORK/theory-complete-verifier-cut.i4iSxz`.
+The existing frozen source/environment is reused, with one actual compute
+window and one passive observer; no new source clone or database rewrite.
+Physical delta is **one file /74 executable lines removed**, leaving
+**501 /227,991**. Self-review: this is a valid small owner retirement, not
+material whole-repository completion. Allocation now moves
+to the complete scalar two-parent C7 execution responsibility and its relation
+to existing SP2, not another launcher/helper tuning cycle. Matrix C7 and
+independent mathematical checks remain separate. The receiving owner remains
+at `bc66e577` with the five recorded theory scopes pending; sender tests do not
+close those obligations.
+
+## Retire the scalar pair protocol into complete SP2 — 2026-09-20
+
+`ee7d0b56` removes the standalone scalar two-parent executor, its native
+driver and exclusive receipt-chain test. Static/dynamic review finds no
+production caller: the search consumer already uses complete SP2 identity.
+The current pair contract and matrix execution/replay remain; independent
+C7 and based-ring mathematics are unchanged. Historical scalar pair results
+use qualified producing source `dc8e779f`, not a new compatibility wrapper.
+Original completed data are not rewritten.
+
+The existing ordered scalar-identity batch now accepts an explicit N/F-only
+profile as well as complete N/F/R. It shares exact labelled-N context within
+one call, evaluates every occurrence in order, preserves duplicate occurrences
+and publishes no partial prefix after failure. Fusion-only inputs require
+empty R; forgetting braiding is an explicit projection of already verified
+complete inputs, not silent truncation of a braided claim. Full canonical
+identities, not merely their hashes, determine the comparison. Existing
+individual braided identity envelopes are unchanged. Python retains the
+qualified rational/phase domain; native exact arithmetic remains the fallback.
+
+The fixed before/after comparison uses actual positive primary proofs for
+eleven pairs: F gauge and relabelling equality, different cocycles, different
+based rings, zero-support equality, braided relabelling, opposite braidings,
+forgetting braiding, and three algebraic-field comparisons. All decisions
+agree with the old native pair protocol; original pair bindings also agree.
+All **468 original input files** remain unchanged. The eight fusion-profile
+(including forgetful projections) and three braided-profile cases are
+individual comparisons, not a family census
+or independent algorithmic assurance.
+
+Summed comparison work is **146.522 /25.777 seconds**. The after process is
+**26.29 s**, peak RSS **1,450,459,136 bytes**, zero swaps. This is one fixed
+sequence, not a replicated or universal speedup. It measures complete pair
+comparison/evidence assembly after reopening the same positive parents; the
+old whole-process parent-production time is not used as a speedup denominator.
+
+On immutable `ee7d0b56`, native identity passes in **7.21 s**, RSS
+**1,368,899,584 bytes**; extended complete-identity qualification passes in
+**1,154.23 s**, RSS **8,951,136,256 bytes**. The latter includes eight complete
+N/F cases, a nine-occurrence native/Python batch, exact phase/rational and
+algebraic fields, every output identity, malformed input/transport, incomplete
+final members, repeated occurrences and observer failure. Matrix pair and
+selected-partition consumers pass in **78.86 /104.72 s**, RSS
+**2,035,286,016 /1,971,912,704 bytes**. The bounded consumer passes in
+**26.62 s**, RSS **93,356,032 bytes**. Ordinary G0/G1 passes in **301.78 s**,
+RSS **2,751,709,184 bytes**. All these processes have zero swaps.
+
+A same-unit input review reproduces a real defect: sparse N and N with
+explicit zero coefficients represent the same fusion tensor, but native batch
+context comparison rejected their mixture, and the Python identity route
+rejected the dense representation. Both were operational refusals, not false
+acceptance. Correction `d27cb69a` checks original canonical bytes first, then
+normalizes only the in-memory mathematical N view in each existing backend.
+Four fully verified N/F and N/F/R inputs agree across native and Python,
+sharing one exact-N context per profile; original inputs are unchanged.
+Final qualification on immutable `0e689757` is terminal: the four complete
+explicit-zero controls pass in **14.52 s**, RSS **1,451,507,712 bytes**;
+native identity passes in **6.26 s**, RSS **1,359,511,552 bytes**; ordinary
+G0/G1 passes in **301.61 s**, RSS **2,763,603,968 bytes**. All have zero swaps.
+The already passed extended suite is not repeated for this correction.
+
+The retained failed harness attempts are explicit: an invalid scalar-only
+option for N/F, a duplicate-byte two-parent input refused before comparison,
+and a missing required launcher argument after all eleven after comparisons
+had passed. The duplicate-input control uses a fresh name-only copy, retaining
+both originals; the first ten baseline pairs are not recomputed. Neither
+failure changed a mathematical predicate or became a negative category claim.
+The pre-correction zero-N failures also remain in the evidence directory.
+
+Evidence, complete parent proofs, exact comparisons and all logs are at
+`WORK/theory-scalar-pair-cut.V2Ommc`. The prior clean source slot and qualified
+environment are reused; each running source stays immutable, with one actual
+compute window and one passive observer. Qualification is terminal and its
+observer is closed. No model, new R4 task, source clone,
+other-owner edit or remote write occurs. Test-inclusive reduction from
+`a36e14ea` is **two files /973 lines**, leaving **499 /227,018**. Actual
+five-scope receiving is now separately closed at `c5d8bdcf`, recorded in the
+[receiving-owner report](theory-progress-receiving-2026-09-20.md); the earlier
+pending statements retain their historical dates, not current authority.
+
+Self-review: one redundant complete protocol is gone and retained mathematics
+passes, but this is not whole-repository P1-R closure. Existing primary and
+persistent-batch readers really consume their recorded implementation closure;
+deleting it as if it were the retired scalar pair wrapper would be unsound.
+Do not reopen closed model/R4 questions or spend another unit on scalar pair
+launcher tuning. The next selected responsibility is the unused external-error
+dossier structural predicate, schema and exclusive tests, not source-native
+mathematics or the three-database reference-input consumer.
+
+## Retire the unused structural external-error dossier — 2026-09-20
+
+Static consumer and contract review at `0e689757` finds that the generic
+dossier validator is called only by its exclusive test. Its grade/review
+predicate checks declarations, checker names, hash syntax and human-review
+strings; it does not resolve source/proof bytes or replay evidence. A bounded
+before control confirms that synthetic declared fields satisfy the predicate
+without any actual artifacts or review event. The old docstring already
+limits it to a dossier-only precondition: this is not a newly discovered
+automatic-admission defect. No current admission consumer exists.
+
+The validator, unused JSON schema and exclusive test are removed together,
+without a successor wrapper. No mathematical algorithm is removed. Current
+source-native primary/independent interpretation, the real three-database
+reference-input consumer, original pending dossiers and all diagnostic
+fixtures remain. Producing source is recoverable at `0e689757`.
+The existing boundary regression now preserves the original 32 convention
+outcomes (16 DISPROVED, eight INPUT_INCOMPLETE, eight ERROR), both numerical
+corpora, 85 Gannon--Hoenn S-level observations and 476 historical grades.
+Their existence does not confer source-error or release authority.
+
+Focused boundary and source/gate inventory checks pass. The existing reference
+policy controls pass over their 3,848-record denominator in **0.31 s**, peak
+RSS **91,815,936 bytes**; this is not a fresh full external-source replay.
+The source-native AnyonWiki primary/independent/adversarial controls pass in
+**4.48 s**, RSS **87,490,560 bytes**. Both processes have zero swaps.
+Evidence is at `WORK/theory-dossier-retirement.wmdBSw`; original fixtures are
+unmodified. Frozen `ac1cdcfc` repeats the focused reference and AnyonWiki
+consumers in **0.30 /2.11 s**, RSS **91,766,784 /87,097,344 bytes**. Ordinary
+G0/G1 passes in **305.56 s**, RSS **2,896,789,504 bytes**; all have zero swaps.
+The compute and observer are terminal/closed. No closed identity study or
+full external campaign is repeated. The source slot can now be reused.
+
+Net test-inclusive contraction is **two executable files /456 lines**,
+leaving **497 /226,562**: 180 live-core /73,409, 316 claim-scoped /153,036
+and one historical /117. The schema is an additional nonexecutable deletion,
+not included in that reduction. Self-review: this removes a complete unused
+policy responsibility but is still a small cut relative to whole P1-R.
+It neither closes the external benchmark nor substitutes for an
+evidence-consuming, independently replayed and human-reviewed disposition.
+
+## Public main-slice coverage: work-unit boundary — 2026-09-20
+
+The selected question follows the already retained R3_002 pilot: can the
+existing main-slice count and complete pivot-zero emptiness proof reach the
+actual proposal/archive/object/C8/quotient consumer, without the large atlas
+proof or a test-only native producer? This is a finite method integration,
+not a new unrestricted census, braiding result or model experiment.
+
+The replacement uses the current scalar completion, attempt, archive and C8
+owners. It explicitly selects the main-slice method for a finite F-domain
+request; the old full-atlas method remains an explicit separate request.
+Returned coordinates are archived before object verification. A failed cover
+retains all returned coordinates without a certificate, not a fabricated
+empty or complete-family verdict. The native algebraic cover builder receives
+the actual proposal count instead of purported terminal-verifier counts.
+Actual positive receipts, point membership, every stratum and the global
+quotient remain the responsibility of their unchanged independent consumers.
+The test-only Fibonacci fixture driver and its parallel construction sequence
+are replaced by tests through those real public owners.
+
+Frozen `6261f912` qualifies the complete Fibonacci and R3_002 chains, with two
+N/F /two classes and six N/F /three classes respectively. All six original
+R3_002 complete documents agree exactly in solver order; both proof artifacts
+total **462,707 bytes**. The whole public path, including adverse and retained
+consumer controls, takes **51.69 s**, peak RSS **2,285,649,920 bytes**. The
+existing compressed original comparison is read selectively in memory, not
+expanded into a duplicate evidence tree, and remains byte-for-byte unchanged.
+
+Native positive-completeness passes in **46.71 s**, RSS **3,370,663,936 bytes**;
+the original full-atlas consumer in **141.08 s**, RSS **2,105,540,608 bytes**;
+ordinary/persistent proposals in **118.89 s**, RSS **2,235,449,344 bytes**.
+G0/G1 passes in **301.58 s**, RSS **2,785,329,152 bytes**. All have zero swaps.
+Evidence is at `WORK/theory-main-slice-public.vSCPQJ`; computation is terminal
+and its passive observer closed. One test-only native producer is removed,
+net **one executable file /99 lines**, leaving **496 /226,463** at this head.
+
+Two harness failures are retained: the old expanded-input path no longer
+existed (resolved by reading its existing archive), and an ambiguous kernel
+filename selector failed **after** the complete Fibonacci chain passed.
+The latter took 57.27 s including the post-pass harvesting failure; its log and
+complete candidate archive remain, without claiming all standalone proof
+files were harvested. Its passed mathematics is not rerun to repair logging.
+The R3_002 qualification includes full retained coverage and quotient kernels.
+The old 34.87-s native pilot and this public chain have different cost
+boundaries; the interrupted atlas is not a speedup denominator. No braiding,
+general rank census, whole P1-R closure or release-authority claim follows.
+
+Self-review: the finite mathematical question now reaches actual consumers,
+so allocation returns to whole-responsibility P1-R. No new exposed-model or
+R4 experiment is justified by this result.
+
+## Rep(A4)-ring certificate responsibility — 2026-09-20
+
+The Python certificate module duplicates declared structure and theorem
+metadata and is consumed only by its own tests. The separate progress test
+adds another launcher and fixed stdout digest. Both are retired together;
+the existing test instead exercises the independent native mathematical
+replay, including all eleven original one-fault inputs and both complete
+parents' internal progress. Every mutated document is compared in full against
+the producing `6261f912` test and agrees exactly. The native classification
+constructor/replayer, original certificate and schema are unchanged.
+
+Focused boundary, source/gate inventories, citation bindings and complete
+mutation preservation pass. Frozen `4d9a8d50` passes actual native positive
+replay, all eleven refusals and both parents' internal progress in **18.54 s**,
+peak RSS **1,558,544,384 bytes**. Ordinary G0/G1 passes in **296.88 s**, RSS
+**2,757,296,128 bytes**; both have zero swaps. Evidence is at
+`WORK/theory-a4-declaration-cut.CNKFwj`. The sole source slot and qualified
+environment were reused; no extra checkout was created. Compute is terminal,
+the observer is closed and disposable mutation staging has been cleaned.
+
+Net contraction is **two executable files /509 lines**, leaving
+**494 /225,954** (180 live /73,410; 313 claim-scoped /152,427; one historical
+/117). This preserves unique theorem-bound mathematics, not a general matrix
+quotient. Self-review: whole P1-R remains far above its physical ceilings;
+removing wrappers alone cannot close it. Larger shared-policy retirement
+needs the existing human rule-evolution decision, while unique matrix C7,
+refinement and three-source independent mathematics remain retained.
+
+## Strict-unit matrix pentagons: finite work unit — 2026-09-20
+
+While shared gate-framework retirement awaits its required human decision,
+the next owned mathematical unit follows the actual matrix verifier. With
+strict-unit F entries already checked, a unit in a, b, c or d collapses each
+pentagon path to F[b,c,d;e], F[a,c,d;e], F[a,b,d;e] or F[a,b,c;e], respectively.
+The Kronecker constraints identify all remaining multiplicity indices. No
+other pentagon, unitarity or associator-invertibility assumption is needed.
+The implementation still visits and counts every original supported predicate;
+only arithmetic on these identities is discharged analytically. Nonunit
+equations, coefficient embeddings, rigidity and full input checks are unchanged.
+
+The independent Python polynomial compiler now exposes its existing single
+full residual directly. All **595** A4 unit predicates vanish identically with
+arbitrary nonunit F variables, covering all **15** nonempty unit-position masks
+and a relabel/reorder with relocated unit. Its full original polynomial/action
+artifact still agrees byte-for-byte; the affected suite passes in **9.44 s**,
+RSS **212,418,560 bytes**. Native focused controls prove all **1,846 /1,846**
+predicates, with exactly 595 analytic identities, and reject contradictory
+off-diagonal unit entries in all three associator unit positions.
+
+An unused old cache test checks source fragments which no longer occur in the
+current contraction; it is retired, not rewritten as another textual lock.
+Current arithmetic/cache fallback tests and full independent mathematics remain.
+Net source reduction is **one file /78 lines**, leaving **493 /225,876**.
+Full frozen qualification passes at `06dff6a4`. The baseline at
+`4d9a8d50` checks eight complete matrix presentations twice, including both A4
+parents, ordinary/coherent S4, normalized D(S3), Semion and Vec. All return
+PROVED with complete phase denominators in **22.62 s**, RSS **2,111,291,392
+bytes**, zero swaps; six original files /259,604 bytes remain unchanged.
+Evidence is at `WORK/theory-matrix-unit-identities.9mVvZZ`. The same clean
+source slot is reused, and no completed category is reconstructed or reminted.
+
+The candidate repeats all sixteen complete verification calls in **21.97 s**,
+RSS **2,040,954,880 bytes**. Every full verdict and phase denominator equals
+the original. The scalar Semion and D(S3) inputs use a lossless
+all-indices-one matrix encoding; this does not solve or alter their original
+coordinates. Analytically discharged counts are 595 /1,846 for each A4
+presentation, 2,485 /14,491 for each S4 presentation, 11,127 /96,356 for
+D(S3), 15 /16 for Semion and 1 /1 for Vec. The workload measures complete
+matrix verification, not construction, proposal or a search campaign. The
+small whole-time difference is not evidence of a material general speedup.
+
+The complete progress/premise suite passes in **29.86 s**, RSS
+**1,988,591,616 bytes**; the actual public matrix-object consumer passes in
+**58.76 s**, RSS **1,603,403,776 bytes**. Ordinary G0/G1 passes in **303.75 s**,
+RSS **2,730,967,040 bytes**. All stages have zero swaps. The original six
+files remain unchanged; temporary input staging is cleaned by the driver.
+Compute is terminal and its passive observer is closed. The same inactive
+source slot remains available for reuse.
+
+Self-review: this is a justified finite mathematical reduction and one stale
+test retirement, not material whole-P1-R closure. Next inspect the old
+incremental exact-basis scheduling responsibility against the existing full
+standard-basis path, retaining complete ideals, unit reductions, independent
+certificate replay and native internal progress. Do not turn this successful
+small optimization into a recurring benchmark or restart closed R4/model work.
+
+## Complete basis execution without incremental scheduling — 2026-09-20
+
+The next whole-responsibility cut removes `_c4_incremental_std`, its batch
+selection/support scans and its exclusive scheduling assertions. Direct and
+localized inputs still enter the existing complete standard-basis owner.
+The new explicit `localized_m1_std` selection preserves the original
+M1-backed localization, inverse and reconstruction obligations. It does not
+discard zero strata or change admission. The independently checked membership,
+cofactor and completeness mathematics remain. Singular `std`/`slimgb`, native
+protocol output and the separate bounded unit-ideal probe with complete
+fallback remain. Old incremental strategy names are rejected rather than
+silently reinterpreted; completed original data are unchanged and historical
+schedules remain available from their producing source.
+
+All ten complete ideal controls, including every mathematical input of the
+old scheduling tests, pass four retained routes in both input orders. Late
+indispensable generators, duplicates, unit ideals and empty ideals are checked
+by exact mutual reduction and dimension equality. These small controls do not
+establish arbitrary large-input performance. The affected boundary registry,
+source lifecycle and ordinary-gate routing checks pass. The net executable
+cut is **456 lines /zero files**, leaving **493 /225,420**.
+
+Baseline frozen `06dff6a4` executes actual complete proposal/archive/object/
+C8/quotient consumers: Fibonacci gives two N/F and two classes in **58.558 s**;
+R3_002 gives six N/F and three classes in **52.313 s**. Final report encoding
+fails because the harness submits a floating elapsed time to exact JSON;
+the process ends at **111.23 s**, RSS **2,299,199,488 bytes**, zero swaps.
+Both scientific consumer checks had already passed. Read-only recovery
+initially confuses a hashed root filename with the public bundle ID; correcting
+that locator reopens all eight original complete proposals with subprocesses
+forbidden. No computation is repeated to repair either harness mistake.
+Neither failure is hidden or called a whole-run pass.
+
+Frozen `a5209f3f` completes the same public path in **108.86 s**, RSS
+**2,283,323,392 bytes**. All eight entire coordinate documents and both C8/
+quotient conclusions agree exactly; per-family times are 56.606 /52.043 s.
+The shared original 205,492-byte input archive is unchanged. Positive
+completeness, including its adverse controls, passes in **46.29 s**, RSS
+**3,245,948,928 bytes**. Ordinary G0/G1 passes in **298.68 s**, RSS
+**2,737,127,424 bytes**. All stages have zero swaps. These are complete finite
+workloads, not evidence of arbitrary-input performance superiority.
+
+Evidence is at `WORK/theory-exact-basis-cut.OAMbAt`: full coordinate comparisons,
+logs, drivers and both failure explanations remain. The four disposable
+before/after public-test case directories are removed after worker/receiver
+dependency checks; original shared scientific archives and DBs are untouched.
+The comparisons and recoverable sources retain the finite scientific result;
+ordinary test staging has no continuing consumer. Compute and its observer are
+closed. The sole clean source/environment remains available for reuse.
+
+Self-review: one whole experimental scheduling responsibility is removed,
+with actual scientific consumers and independent proof checks preserved. This
+is not whole P1-R or a universal speedup. Return to a complete remaining
+external assertion consumer, beginning with primary AnyonWiki intake/profile
+ownership; do not merge away independent interpretation or start another
+round of scheduler micro-tuning. The shared gate-rule decision remains pending.
+
+## Source intake without numeric category assumptions — 2026-09-20
+
+Frozen `397064cb` rejects source-universe construction when a fixture has an
+unrecognized qdim, an unrecognized S token, or exact N incompatible with a
+category unit. Its independent source reader still interprets all three. The
+primary incorrectly coupled occurrence accounting to numerical conversion,
+duality inference and rational-candidate construction.
+
+Qualified `1f6bc662` separates source-only reading from the unchanged default
+numeric-candidate entry. The two primary multiplication-table consumers use
+one exact integer decoder; independent interpretation is unchanged. Each
+adverse fixture retains all five occurrences and its exact N through distinct
+replay, while the default numeric reader still refuses it. This does not
+assert source truth or turn invalid N into a category.
+
+All **353 complete numeric-reader results** agree field by field, including
+IEEE values and exact rational candidates. The full streamed integration
+reconstructs **5,393 source items /2,745 occurrences**: 353 based rings, 989
+listed categories, 993 aggregate occurrences and 410 S/T rows. All independent
+replays, complete profile/raw-artifact aggregate comparisons, 11,367 assertion
+items, 2,470 absences and 993 metadata items agree. No source snapshot or
+completed DB is reminted. These are source interpretations, not category
+counts or complete external reproduction.
+
+Numeric reading takes **0.44 /0.44 s**; full integration **38.37 /37.66 s**,
+with candidate RSS **475,234,304 bytes**. Ordinary G0/G1 passes in **295.34 s**,
+RSS **2,740,699,136 bytes**, zero swaps. Recognition, source-universe, native
+profile adversarial and all three structural checks pass. Evidence remains at
+`WORK/theory-anyonwiki-intake-cut.EoZpRk`; compute and observer are closed and
+the one source/environment is reused. Net reduction is only **18 lines /zero
+files**, leaving **493 /225,402** at this source. This fixes a real scientific
+boundary but is not material whole P1-R or evidence of a general speedup.
+
+## Retire the obsolete S+h N/FP alias-artifact chain — 2026-09-20
+
+The previous S+h source-parser/validity campaign is already retired. Its
+remaining N/FP artifact producer, Python remint transport and native driver
+have no current consumer outside their exclusive tests. That driver is the
+only caller of the old S+h expression kernel, and only needs its serializer
+for the now-unused alias protocol. The actual FP assertion consumer calls
+the primary SymPy and independent Julia/Nemo mathematics directly. This is a
+whole obsolete experiment dependency, not a claim-scoped-name deletion.
+
+Retire the six executable files and their 147-line schema, without a replacement
+envelope or compatibility API. The original source is retained at `1f6bc662`;
+historical artifacts and DBs remain unchanged. Direct page/CSV interpretation,
+based-ring axioms, Perron roots, exact symbolic comparisons, strict decimal
+intervals and independent algorithms stay at their existing owners. Unit and
+nontrivial root/total, malformed-N and resource-failure controls remain there.
+The deferred S+h source-reader capability is not advertised as current.
+
+The frozen baseline compares complete mathematical projections for the six
+records of the existing targeted FP consumer plus `FR_1_1_0_1`. Both engines
+agree on every exact N, object root and total over **13,097 bytes**, in **6.15 s**.
+The actual six-record assertion consumer passes in **7.74 s**, preserving
+26 objects, six totals, 22 symbolic equalities, ten residuals and 64 decimal
+comparisons. Original protocol controls pass in **0.21 /18.55 s**. The external
+source remains clean at `a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc`.
+
+Frozen `c928b482` preserves all seven complete mathematical projections exactly
+in **5.24 s**, RSS **736,051,200 bytes**. The actual six-record assertion
+consumer takes **7.48 s**, RSS **797,720,576 bytes**; its entire **21,394-byte**
+result is unchanged. This is not a universal speedup: the retained mathematical
+algorithms are unchanged, and the actual consumer cost is essentially stable.
+The direct primary/native controls pass in **0.21 /4.03 s**. Ordinary G0/G1
+passes in **293.90 s**, RSS **2,738,552,832 bytes**, zero swaps. Source-semantics,
+page inventory, language inventory and all three structural checks also pass.
+
+Evidence is at `WORK/theory-fp-alias-retirement.vwzZFK` (452 KiB), with the
+intake comparison at `WORK/theory-anyonwiki-intake-cut.EoZpRk` (2.2 MiB).
+Three identical after-comparison files, totalling 1,903,424 bytes, are removed
+after explicit full byte comparisons; all their exact contents remain in the
+corresponding before files, with both commands and outcome logs. Original DBs,
+source captures and historical evidence are unchanged. Compute and observer
+are closed; the same clean source/environment remains reusable.
+
+The net cut is **six executable files /1,866 lines**, leaving **487 /223,536**.
+STATUS also replaces 250 lines of repeated cut chronology with current
+responsibilities, linking here for the evidence; that is documentation
+maintenance, not another executable contraction. Self-review: a complete
+obsolete protocol dependency is removed without weakening the current exact
+FP consumer or its independence. Whole P1-R remains open. The next owned unit
+returns to generic completion-to-witness candidate discovery, with actual
+caller and full-certificate review before implementation. No closed R4 or
+model question is restarted, and no shared gate-rule change is inferred.
+
+## One direct-membership support proposer — 2026-09-20
+
+Baseline `c928b482` has the same executable source as `59f7fc27`;
+implementation `6c6d1fa7` removes the separate sparse Boolean recognizer and
+the two Singular support scans. One coefficient-free proposer now selects
+the same monomial or localized two-generator identity in both representations.
+Coordinatewise integer ceilings give the least admissible bubble power,
+replacing trial construction/division of every power. Exact coefficient
+division, full-generator identity checking and independent replay remain.
+No equation, stratum, general fallback or positive coverage obligation is cut.
+
+All **364 fixed cases** preserve the entire **175,895-byte** comparison of
+candidates, progress events, witness documents and independent replay results.
+This includes misses, competing supports, zero generators, nonunit pivots,
+nonsquarefree/nonmonomial bubbles and reordered generators. Retained controls
+also compare the exponent formula with exact polynomial division, forced
+powers, negative-exponent refusal, nonrational cyclotomic coefficients and a
+tampered cofactor. This does not make support recognition proof authority.
+
+The complete comparison takes **6.14 /6.15 s**; full C4 takes
+**59.54 /60.95 s**, including the additional controls. Actual public Fibonacci
+and R3 consumers preserve all **eight complete N/F presentations**, C8 coverage
+and exact quotient outcomes in **111.13 s**. Their original 205,492-byte
+archive is unchanged. Positive completeness passes in **46.56 s**. These
+complete measurements establish preservation, not a general runtime speedup.
+Ordinary G0/G1 passes in **300.24 s**, peak RSS **2,756,984,832 bytes**,
+zero swaps. All three structural checks, privacy self-tests and the scoped
+outbound review pass. The unit is qualified; no public category interface
+changes or new receiving obligation is inferred.
+
+Evidence and both launcher failures (argument shape and comparison-only
+serialization) remain in `WORK/theory-direct-membership-cut.lku7tF` (808 KiB).
+After terminal/process/dependency checks, two identical 175,895-byte comparison
+copies and two disposable public-test trees are removed. The complete direct
+comparison remains in `before.json`, and all eight complete presentations and
+C8/quotient outcomes remain in `public/comparison.json`; original proof data
+and DBs are unchanged. Compute and observer are closed.
+One existing clean source/environment is reused; no corpus/source copy,
+model trial, R4 campaign, other-owner edit or remote operation is introduced.
+The net executable cut is **122 lines /zero files**, leaving **487 /223,414**.
+Self-review: mathematical ownership is simpler, but this small cut is not
+material whole-repository closure. The next unit examines the complete
+single/batch/persistent exact-verification protocol responsibility, preserving
+actual lifetime, source and coefficient-field differences. Do not repeat this closed
+comparison to seek a speedup or weaken independent mathematics for the census.
+
+## One native verification worker protocol — 2026-09-20
+
+Against executable baseline `6c6d1fa7`, source `5b9e99c5` retires the
+standalone native one-shot batch launcher,
+staging/result parser, failure-envelope producer and native `batch` entry.
+Disposable primary and dependent-R calls now send one immutable request to
+the existing canonical worker and close it. Persistent consumers use that
+same protocol for several requests. The intermediate native one-shot envelope
+and its campaign conversion disappear. Implementation-record construction and
+original primary-result reopening share the closed-object owner; no new
+receipt, schema, compatibility facade or general executor is introduced.
+
+The preserved boundary is complete scalar/matrix N/F or N/F/R, exact
+parent-dependent R, within-batch exact-N C1 reuse only, and per-presentation
+complete C4/C5. Source/runtime binding and native internal progress remain.
+The specialized single-input path retains narrow scalar compilation and
+optional exact matrix coefficient coordinates. Independent C6/C7 are not
+merged into this worker.
+
+A native initialization, process or shared-output failure now makes the entire
+disposable operation unavailable, like the persistent operation. It returns
+neither a positive prefix nor manufactured per-item failure receipts. Typed
+invalid/incomplete/unsupported mathematical inputs remain item-scoped. The
+actual archived-attempt control verifies that failed native verification
+leaves the complete producer archive byte-identical and `NOT_YET_VERIFIED`;
+no solver work is lost or category refutation inferred. Historical one-shot
+failure records remain readable, rather than being reminted into worker records.
+
+The frozen before/after consumers preserve all **18 complete scientific
+signatures /16,843 bytes**: full kernel documents and complete predicate
+outcomes, with only the test's explicitly enumerated single/native diagnostic
+wording pairs normalized. The tests check actual changed topology separately,
+including complete item bindings and exact evaluation counts. No scientific
+field is dropped merely because the protocol changes. All **20 original
+records /96 files** reopen unchanged with process launch and verification
+forbidden. Positive and nonpositive scalar/matrix results, native N/F/R,
+dependent R, malformed siblings, wrong parents, wrong counters, invalid
+runtime binding, early worker death and launch failure are exercised.
+
+Complete control cost is **84.64 /89.50 s**, peak RSS
+**1,602,846,720 /1,600,847,872 bytes**. The after suite includes additional
+original reads and current persistent-primary retention; this is not a
+matched speedup claim. Actual archived F/R attempt/search consumers pass in
+**60.10 s**; six bounded-campaign controls pass in **26.65 s**. The public
+matrix object and coefficient-coordinate controls pass in **59.90 s**.
+All have zero swaps. Ordinary G0/G1 passes in **299.13 s**, peak RSS
+**2,744,107,008 bytes**, zero swaps. Structural checks, privacy self-tests and
+scoped outgoing-content review also pass. This work unit is qualified.
+
+The first baseline launcher sourced the local environment from the wrong
+working directory and failed on the missing dependency path in **1.27 s**.
+It produced no native mathematical result; the corrected run uses the existing
+qualified environment, not another dependency copy. Evidence, original records,
+complete comparison and logs are in `WORK/theory-verifier-protocol.WjYSyW`.
+The existing clean source slot is reused; no model/R4 restart, other-owner edit
+or remote operation is involved. Compute and passive observer are closed after
+terminal/process checks. The byte-identical 16,843-byte `after.json` comparison
+copy is removed; its complete content survives in `before.json`. Original
+records and completed DBs are unchanged. Retained material totals 1.9 MiB;
+no expanded temporary test tree or additional source/environment copy remains.
+
+The executable cut is **339 net lines /zero files**, leaving
+**487 files /223,075 lines**. This is one whole duplicate protocol retired,
+not whole P1-R closure. The next ownership question is the complete scalar
+family-quotient proposal/replay chain versus the qualified complete-identity
+owner. Review actual C8 and per-parent R premises, full orbit membership,
+negative controls and retained original joins before selecting a replacement;
+do not conflate identity with coverage or remove independent C7 mathematics.
+
+## One canonical covered-family quotient operation — 2026-09-20
+
+Against executable baseline `5b9e99c5`, implementation `f442e90e` retires
+the standalone scalar quotient proposal process, candidate handoff and second
+external replay. `GaugeClasses.classify_orbits` and its joint F/R counterpart
+already reconstruct and fully replay every membership relation. One canonical
+native invocation now owns this calculation; Python checks the original C8
+premises and retains the exact claim in the existing evidence format. No new
+schema, cache, source lock or compatibility facade is introduced.
+
+The scientific boundary is unchanged: every complete F or F/R presentation,
+fixed-label gauge classes, the complete ring-automorphism list, all membership
+edges, exact coefficient/zero-support domains and the final orbit partition.
+Joint F/R still requires every selected per-F R cover and its dependent child
+receipts. It does not recompute C4/C5 or C8. Canonical category identity alone
+does not establish that all automorphism images occur in a supplied family;
+the new negative control explicitly distinguishes these claims. Independent
+C7 and the underlying membership replay mathematics are unchanged.
+
+The two repeated native test entrypoints become one parameterized mathematical
+test. It retains the complete dense/support comparison, both F and F/R
+progress contracts, wrong/missing membership, merged orbits, incomplete and
+duplicate inputs, absent automorphism images and failing observers. Exact
+coefficient reconstruction is now observable in the same operation, using
+the existing `EXACT_VALUE` event kind. Failed or unresolved execution raises
+unavailability without a quotient proof or category nonexistence claim; the
+original complete C8 evidence stays unchanged.
+
+Four actual public families preserve **14 complete presentations** and all
+**16,613 bytes** of complete kernel/scientific comparison: Vec(Z2) has two F
+and four F/R presentations; Fibonacci has two F presentations; R3_002 has six.
+All **six original positive/nonpositive records /128 files** reopen unchanged
+with process launch forbidden. This includes the obsolete protocol's negative
+membership records; no completed record is reminted to the new implementation.
+
+The matched end-to-end quotient operations consume exactly the same original
+C8 evidence. Total cost is **63.27 /33.09 s**, peak RSS
+**1,399,963,648 /1,368,031,232 bytes**, with zero swaps: about **48% less time**
+for these four fixed families. This is not a general rank, solver or enumeration
+speedup. The broader actual producer/C8/quotient qualification costs
+**250.11 /207.50 s**, but the earlier run also exercised two retired external
+negative calls; those totals are not a matched speedup comparison. Original
+C8-premise, trivial F/R, terminal-accounting and failure controls pass in
+**36.83 s**, RSS **1,360,363,520 bytes**, zero swaps.
+
+The first external baseline script omitted its output directory and stopped
+after a successful F quotient in **41.73 s**. It was corrected without changing
+the baseline source. A Julia test ternary syntax error and the old event-kind
+expectation were also corrected; these are test failures, not mathematical
+counterexamples. Evidence and logs are in `WORK/theory-family-quotient.nsmM9H`.
+The existing clean source slot and qualified environment are reused. No model,
+R4 census, other-owner mutation or remote operation is introduced.
+
+G0/G1 passes in **301.78 s**, RSS **2,725,609,472 bytes**, zero swaps.
+Structural checks, privacy self-tests and scoped outbound review pass. This
+work unit is qualified; no downstream category interface is changed.
+Compute and its passive observer are terminal and closed. After exact retained-
+byte review, the two disposable public-test trees and identical 16,613-byte
+`after.json` are removed. All original proofs, source closures, complete data,
+comparisons and failure logs remain in the 4.5-MiB evidence directory. The
+temporary control trees can be regenerated; no original DB is deleted.
+
+The executable cut is **749 net lines /one file**, leaving **486 files
+/222,326 lines**.
+Whole P1-R remains far from its physical goal. The next review moves off the
+quotient/verification transports to the full generic completion responsibility,
+where direct persistent F/R and single-shot full-family witness returns have
+different supported modes. Do not assume that one can replace the other or
+accept a slower broad startup solely to reduce source count.
+
+## Canonical scalar completion worker — 2026-09-20
+
+Baseline `f442e90e`; implementation `fe2d5cd3`; boundary-declaration correction
+`ff5ed635`. Evidence: `WORK/theory-completion-worker.z9OW8z`.
+
+One existing worker protocol now carries ordinary F/R, full-ideal atlas,
+main-slice and global-empty requests. The standalone native JSON-on-stdout
+protocol and overlapping diagnostic tests are retired. Python retains complete
+witness bytes before request cleanup; an unclosed main slice excludes scratch
+certificates. Full-family requests may share a process without changing their
+explicit quantifiers. Worker failure is operational, never an empty normal
+return. Original result readers retain their recorded source and evidence.
+
+Six fixed requests preserve every complete output, ten coordinate occurrences
+and all 3,495 witness bytes. Cold disposable completion takes **87.19 /87.96 s**;
+the new shared worker takes **24.23 s** for all six requests. These measure full
+completion and witness transfer, not a general solver speedup or independent
+downstream verification. The global-empty control has existing solutions and
+must not claim emptiness. Synthetic transport/refusal controls separately check
+complete NOCAT-file transfer, rejection of a fake proof, omitted unclosed-slice
+scratch, nonterminal partial-witness failure and preservation of prior returns.
+They pass in **4.49 s**, not as a mathematical emptiness proof.
+
+Actual Vec(Z2) atlas, all F/R objects, independent C8 and both quotient consumers
+pass using one proposer process in **88.08 s**, RSS **2,094,006,272 bytes**.
+Fibonacci main-slice, complete verification, C8 and quotient pass in **53.00 s**,
+RSS **2,239,004,672 bytes**. Native real-basis, 2-MiB buffered-output, failure,
+interrupt and all-mode controls pass in **104.14 s**. Persistent prelaunch,
+parent/archive, progress and operational-failure controls pass. Two original
+complete cohorts /188 files /1,600,711 bytes reopen unchanged with computation
+and current-source comparison forbidden.
+
+The first G0/G1 run stops at **150.04 s** on a stale registry reference to
+`AUTOTQFT_REPLAY_DEBUG` in the retired single-shot driver. Its first correction
+also exposes the missing C8/quotient drivers in the audited environment surface.
+`ff5ed635` names the surviving diagnostics and includes those actual surfaces;
+the focused registry test passes. No debug wrapper or retired protocol is
+restored, and no scientific control or gate-framework rule is removed.
+The matched original full atlas/all-F/R/C8/quotient consumer passes in
+**108.76 s**, RSS **2,070,036,480 bytes**, versus **88.08 s** with one shared
+proposer. The roughly 19% elapsed reduction is a single fixed-consumer
+comparison, not a universal or repeated-run performance claim; full science
+and all verification remain. Final G0/G1 passes on `ff5ed635` in **299.76 s**,
+RSS **2,735,767,552 bytes**, zero swaps. Structural checks, the ledger and scoped
+privacy review pass. No downstream category interface changed.
+
+The unit removes **113 net executable lines**, leaving **486 files /222,213
+lines**. This retires an entire duplicate protocol but is modest physical
+contraction. Self-review: stop completion/verification/quotient transport
+polishing after qualification; the next P1-R unit must remove a larger whole
+responsibility without deleting unique mathematics or independent checks.
+No new R4/model run, downstream-interface acceptance or remote publication is
+claimed. Whole P1-A/P1-R remains open.
+
+The sole compute and passive observer are closed. The same clean frozen source
+and qualified environment were reused throughout; ordinary test/staging trees
+cleaned up through their existing context managers. The work directory retains
+the fixed before/after outputs, all witness bytes, source-labelled commands,
+success/failure logs and focused controls. No original DB or other owner's
+resource was removed. The next nominated whole responsibility is the
+cyclic-near-group research/qualification chain; its 9,579 native core/driver/test
+lines require a retain/replace/retire review, not a size-based deletion.
+
+## Shared exact matrix qualification inputs — 2026-09-20
+
+Baseline `9ef7c744`; implementation `ef3e0a25`. Evidence:
+`WORK/theory-matrix-fixtures.pLs5Jc6K`.
+
+Five matrix hexagon, equivalence, persisted-C7, unitary and coordinate-fixture
+consumers now use one test-only exact gauge/presentation producer. This removes
+duplicate input formulas, not independent checks. The canonical verifier,
+DualBasis witness checker, persisted replay and every existing test assertion
+remain. Exact literals use the existing serializer with per-document value
+reuse; no coordinate, label pullback or multiplicity index is omitted.
+
+Eight complete Rep(A4) presentations cover identity, permutation, non-diagonal
+rational and complex gauges, each with identity and nontrivial object pullback.
+Every presentation has 123 F and 15 R entries. All 1,104 coordinate occurrences
+and complete serialized JSON bytes agree with the actual predecessor producers;
+all eight full braided checks pass. F-only inputs, full object relabeling and
+rational/algebraic literal controls also agree. The fixed warm
+build/serialize/write/read/full-verification comparison totals **0.6431 /0.4811
+s**. This single comparison is not a category-search or general solver speedup.
+
+The reused clean frozen source and qualified environment pass:
+
+| Actual consumer | Time | Peak RSS, bytes |
+| --- | ---: | ---: |
+| Matrix hexagon | 11.34 s | 1,519,566,848 |
+| Compatible-unitary witnesses | 15.64 s | 1,531,084,800 |
+| Python R-coordinate consumer | 208.78 s | 1,722,695,680 |
+| Persisted C7 replay | 215.66 s | 1,840,988,160 |
+| G0/G1, including matrix equivalence | 300.41 s | 2,743,386,112 |
+
+All exit successfully with zero swaps. Structural checks and scoped privacy
+review pass. Initial harness failures were missing local Python import setup,
+a missing configured-command keyword and a relative include resolved from the
+harness directory; corrected absolute harness arguments do not alter the tested
+source. Failure logs remain. No downstream category interface changes, so this
+does not assert a new receiving acceptance.
+
+Compute and its passive observer are closed. The 73,714-byte complete-cost
+comparison retains all eight full scientific inputs. After exact content
+comparison, its superseded 73,124-byte duplicate is removed; the earlier timing
+observations remain in the log. Source is Git-recoverable, no new checkout or
+environment was made, and original DBs are unchanged.
+
+The physical cut is **397 net executable lines**, with one additional shared
+support file, leaving **487 files /221,816 lines**. Whole P1-R still lacks
+187 files /101,816 lines of contraction against its agreed ceiling. This is
+not evidence that the closure pace is adequate. The intervening review retained
+the 9,579-line near-group mathematical/qualification responsibility: it serves
+current complete cyclic and noncyclic consumers, not only obsolete experiments.
+No unqualified theorem shortcut replaces its Cuntz checks; Z17 remains unresolved
+and unstarted. The next unit moves to canonical C4/C5 equation work, preserving
+the justified scalar specialization and all independent qualification. Do not
+restart closed proposer or R4 studies to manufacture alternating progress.
+
+## Direct matrix-hexagon contractions — 2026-09-20
+
+Baseline mathematics `ef3e0a25` /planning `40e70431`; implementation
+`b5835b88`. Evidence: `WORK/theory-hexagon-contraction.8OrKLxRD`.
+
+The two matrix hexagons use the same supported-channel contraction, with
+reversed arguments for inverse braiding. Six dense block-diagonal channel maps,
+their auxiliary path spaces and duplicate orientation code are retired. The
+right-hand F/R prefix is reused within one row, not cached between candidates.
+The original commutativity check proves the intermediate channel dimensions
+equal; the checked fusion parent supplies complete F and canonical unit values.
+Every external row/column and both orientations remain, in the same failure
+order. R completeness, unit consistency and invertibility are unchanged.
+Scalar and independent C6/C7 algorithms are untouched.
+
+Ten complete controls comprise the eight retained exact Rep(A4) gauge/pullback
+presentations and the existing rank-eight dihedral fixtures lifted to matrix
+indexing. Complete verdicts, details and progress denominators agree. All
+**852** additive, zero and missing-R-coordinate comparisons agree, including
+early failures. Observer exceptions leave verdicts unchanged. A new permanent
+complex nonorthogonal gauge control protects inverse/conjugate conventions.
+
+Separate coefficient-level controls compare **all 1,488 residuals**, including
+**1,142 nonzero residuals**: rank-two support with multiplicities 1--4, plus
+Rep(A4) support with deliberately distinct directed complex R blocks and
+arbitrary complete F coefficients. These are equation controls, not proposed
+valid categories. The actual predecessor dense equations are read from their
+Git revision and evaluated without early exits; exact residuals agree in every
+coordinate and orientation. Complete residual evidence remains in
+`all-residuals02.json`; the harness specifies all input coefficients.
+
+Five alternating, warmed full decode/fusion/hexagon trials per complete input
+give summed per-input medians **0.57255 /0.57142 s**. This is effectively
+unchanged complete cost. The two rank-eight hexagon-only measurements are
+about 21% and 26% faster, but they are not full-path or general speedups.
+Rational/complex gauge costs fluctuate around parity; no broad performance
+claim follows. The complete comparison costs **38.61 s**, peak RSS
+**2,064,007,168 bytes**, zero swaps. All-residual comparison costs **6.54 s**,
+peak RSS **1,309,196,288 bytes**, zero swaps.
+
+Focused matrix controls pass in **11.50 s**. Reused frozen-source qualification
+passes matrix controls **11.62 s**, exact progress **30.18 s**, the actual Python
+R-coordinate consumer **214.90 s** and persisted C7 **221.64 s**. G0/G1 passes
+in **306.91 s**, peak RSS **2,712,846,336 bytes**, zero swaps. All stages exit
+successfully. Structural checks, privacy self-tests and scoped review pass.
+No model, R4 or Z17 experiment, new source checkout, public data change or
+remote operation is introduced.
+
+Compute and observer are closed. The reused source is clean and its qualified
+environment is retained. The work directory holds about 1.1 MiB of complete
+residuals, full-cost observations, harnesses and logs. Its 301,384-byte initial
+residual file was removed only after all four arrays were checked exactly
+against the expanded 424,265-byte result. Original DBs are unchanged; no
+ordinary test trees remain in the frozen source.
+
+Net executable contraction is **73 lines /zero files**, leaving **487 files
+/221,743 lines**. The unit replaces an actual equation evaluation strategy
+using its channel structure, but is not material whole-repository closure.
+Self-review moves next to the complete Python validity/evidence boundary:
+closed objects and dependent R children have distinct propositions, but their
+control, recorded evidence and consumers must be reviewed as one responsibility.
+The existing canonical worker is already qualified; another transport facade
+or helper-only cleanup is not the next deliverable.

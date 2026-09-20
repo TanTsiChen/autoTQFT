@@ -25,7 +25,7 @@ from autotqft.search import stacked_scalar as STACKED
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search.programs import retained as RETAINED
-from autotqft.verification import finite_symmetry as VERIFICATION
+from autotqft.verification import closed_object as CLOSED
 from autotqft.evidence import finite_symmetry as RESULT
 
 
@@ -61,8 +61,8 @@ def _artifact(stem, schema, raw=b"test\n"):
 
 def _proof(reference):
     kernel = {
-        "schema": VERIFICATION.KERNEL_SCHEMA,
-        "scope": VERIFICATION.KERNEL_SCOPE,
+        "schema": CLOSED.KERNEL_SCHEMA,
+        "scope": CLOSED.KERNEL_SCOPE,
         "categorical_profile": "braided_fusion_category",
         "indexing": "scalar@v1",
         "contract": {"outcome": "PROVED", "detail": "contract proved"},
@@ -81,7 +81,7 @@ def _proof(reference):
     }
     kernel_raw = CI.canonical_bytes(kernel)
     kernel_reference = _artifact(
-        "closed-object-kernel", VERIFICATION.KERNEL_SCHEMA, kernel_raw)
+        "closed-object-kernel", CLOSED.KERNEL_SCHEMA, kernel_raw)
     plan = [{
         "predicate_id": "contract",
         "cost_class": "C0_contract_bytes",
@@ -113,7 +113,7 @@ def _proof(reference):
         predicate_plan=plan,
         execution_trace=trace,
         outcome="PROVED")
-    return VERIFICATION.validate_proof(
+    return RESULT._proved_proof(
         reference, CI.canonical_bytes(receipt), kernel_raw)
 
 
@@ -132,7 +132,7 @@ def _exercise_receipt_kernel_join():
             body["predicate_plan"] = body["predicate_plan"][:-1]
             body["execution_trace"] = body["execution_trace"][:-1]
         kernel_raw = CI.canonical_bytes(kernel)
-        kernel_reference = _artifact("closed-object-kernel", VERIFICATION.KERNEL_SCHEMA, kernel_raw)
+        kernel_reference = _artifact("closed-object-kernel", CLOSED.KERNEL_SCHEMA, kernel_raw)
         receipt = RECEIPT.build_primary(
             subject=reference, proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
@@ -141,8 +141,8 @@ def _exercise_receipt_kernel_join():
             execution_trace=[dict(row, evidence_artifacts=[kernel_reference])
                              for row in body["execution_trace"]], outcome="PROVED")
         try:
-            VERIFICATION.validate_proof(reference, CI.canonical_bytes(receipt), kernel_raw)
-        except VERIFICATION.FiniteSymmetryVerificationRejected:
+            RESULT._proved_proof(reference, CI.canonical_bytes(receipt), kernel_raw)
+        except RESULT.FiniteSymmetryVerifiedCategoryRejected:
             pass
         else:
             raise AssertionError("public proof accepted " + mutation)
@@ -180,7 +180,7 @@ def _operations(events, *, interrupt=False):
 
     return {
         "verify": verify,
-        "proof_validate": VERIFICATION.validate_proof,
+        "proof_validate": RESULT._proved_proof,
         "identity_compute": identity_compute,
         "identity_validate": identity_validate,
         "mkdtemp": tempfile.mkdtemp,
@@ -194,7 +194,7 @@ def _patched_operations(operations):
     with contextlib.ExitStack() as stack:
         for owner, name, replacement in (
                 (RESULT, "_production_verify", "verify"),
-                (VERIFICATION, "validate_proof", "proof_validate"),
+                (RESULT, "_proved_proof", "proof_validate"),
                 (IDENTITY, "compute_complete_scalar_braided_identity_kernel", "identity_compute"),
                 (IDENTITY, "validate_complete_scalar_braided_identity_kernel", "identity_validate"),
                 (tempfile, "mkdtemp", "mkdtemp"),
@@ -220,9 +220,6 @@ def main():
         RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
     assert set(result_schema["properties"]["body"]["properties"]
                ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
-    assert {
-        family["route"] for family in COMPLETION.FAMILIES.values()
-    } == VERIFICATION.SUPPORTED_CONSTRUCTOR_ROUTES
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0
@@ -571,7 +568,7 @@ def main():
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
                 with patch.object(RESULT, "_read_regular", wraps=RESULT._read_regular) as reads, \
-                        patch.object(VERIFICATION, "validate_proof", wraps=VERIFICATION.validate_proof) as proof_check:
+                        patch.object(RESULT, "_proved_proof", wraps=RESULT._proved_proof) as proof_check:
                     inspected = RESULT.inspect_retained_result(real_output)
                 assert proof_check.call_count == 1
                 assert sum(Path(call.args[0]).name == RESULT._SPEC_FILE

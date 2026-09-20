@@ -1021,7 +1021,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.evidence import finite_symmetry as BRIDGE
-        from autotqft.verification import finite_symmetry as VERIFICATION
+        from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
         from autotqft.completion import finite_symmetry as COMPLETION
         from autotqft.evidence import finite_symmetry_test as FIXTURE
@@ -1044,24 +1044,33 @@ class DshWorkerTest(unittest.TestCase):
 
         def receipt_failure(outcome, *, expected=subject, profile=body["proposition_profile"],
                             route=body["verification_route_profile"], changed=None):
+            kernel = FIXTURE._proof(subject)["kernel"]
+            kernel.update(outcome=outcome, braided=None)
+            if outcome == "DISPROVED":
+                kernel["fusion"]["outcome"] = outcome
+            else:
+                kernel.update(indexing="UNKNOWN", fusion=None)
+                kernel["contract"]["outcome"] = outcome
+            kernel_ref, kernel_raw = CLOSED.kernel_reference(kernel)
+            plan, trace = CLOSED.plan_and_trace(kernel, kernel_ref)
             receipt = RECEIPT.build_primary(
                 subject=subject, proposition_profile=profile,
                 verification_route_profile=route,
                 runtime_contract=body["runtime_contract"], implementation=body["implementation"],
-                component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
-                execution_trace=[dict(body["execution_trace"][0], outcome=outcome)], outcome=outcome)
+                component_closure=body["component_closure"], predicate_plan=plan,
+                execution_trace=trace, outcome=outcome)
             if changed:
                 receipt["body"].update(changed)
             try:
-                VERIFICATION._require_receipt_proved(receipt, expected)
-            except VERIFICATION.FiniteSymmetryVerificationRejected as exc:
+                BRIDGE._proved_proof(expected, FIXTURE.CI.canonical_bytes(receipt), kernel_raw)
+            except BRIDGE.FiniteSymmetryVerifiedCategoryRejected as exc:
                 return chained(rejected(), exc)
             self.fail("negative or unbound receipt was accepted")
 
         cases = [
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("completion has the wrong finite-symmetry verifier binding")), "unsupported"),
+            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("family is unsupported")), "unsupported"),
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
-            (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected("finite-symmetry presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
+            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
             (receipt_failure("DISPROVED"), "verifier_rejection"),
             # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
             (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
@@ -1073,8 +1082,8 @@ class DshWorkerTest(unittest.TestCase):
         ]
         for outcome in ("DISPROVED", "INPUT_INVALID"):
             cases.extend([
-                (chained(rejected(), VERIFICATION.FiniteSymmetryVerificationRejected(
-                    "finite-symmetry presentation was not exactly proved (receipt outcome %s)" % outcome)), "unresolved"),
+                (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected(
+                    "presentation was not exactly proved (receipt outcome %s)" % outcome)), "unresolved"),
                 (receipt_failure(outcome, expected=FIXTURE._artifact("other", "spec@v3", b"[]")), "unresolved"),
                 (receipt_failure(outcome, profile="fusion-category-validity@v1"), "unresolved"),
                 (receipt_failure(outcome, route="exact-matrix-closed-object@v1"), "unresolved"),

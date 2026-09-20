@@ -36,10 +36,6 @@ import SHA
 
 const REQUEST_SCHEMA =
     "scientific-local-verification-batch-request@v1-candidate"
-const BATCH_SCHEMA =
-    "scientific-local-verification-batch-kernel@v1-candidate"
-const BATCH_SCOPE =
-    "one_immutable_batch_one_process_item_scoped_exact_local_verification"
 const PRIMARY_CONTEXT =
     "archived_proposal_batch_primary_process"
 const CHILD_CONTEXT =
@@ -529,8 +525,8 @@ function verify_batch(
         exact_n_domain_count = 0
     end
     Dict{String,Any}(
-        "schema" => BATCH_SCHEMA,
-        "scope" => BATCH_SCOPE,
+        "schema" => CAMPAIGN_BATCH_SCHEMA,
+        "scope" => CAMPAIGN_BATCH_SCOPE,
         "mode" => mode,
         "item_ids" => [row["item_id"] for row in items],
         "item_count" => length(items),
@@ -539,9 +535,6 @@ function verify_batch(
         "parent_sha256" => parent_sha256,
         "parent_receipt_sha256" => parent_receipt_sha256,
         "diagnostics" => Dict{String,Any}(
-            "kernel_process_launch_attempt_count" => 1,
-            "kernel_process_started_count" => 1,
-            "kernel_runtime_binding_validation_count" => 1,
             "exact_n_domain_count" => exact_n_domain_count,
             "based_ring_evaluation_count" =>
                 counters["based_ring_evaluation_count"],
@@ -550,9 +543,11 @@ function verify_batch(
             "braided_presentation_evaluation_count" =>
                 counters["braided_presentation_evaluation_count"],
             "parent_load_count" => counters["parent_load_count"],
-            "shared_process_local_batch" => true,
-            "fresh_process_per_item" => false,
-            "independent_replay_shared" => false),
+            "worker_runtime_binding_consumed" => true,
+            "shared_process_campaign_worker" => true,
+            "fresh_process_per_batch" => false,
+            "independent_replay_shared" => false,
+            "validated_campaign_result_completed" => true),
         "unknown_coordinates_selected" => false,
         "solver_invoked" => false,
         "heuristic_pruning_used" => false,
@@ -560,21 +555,6 @@ function verify_batch(
         "equivalence_computed" => false,
         "category_identity_computed" => false,
         "writer_invoked" => false)
-end
-
-function _batch_main()
-    length(ARGS) == 3 || error(
-        "usage: scientific_local_verification_driver.jl batch " *
-        "REQUEST RUNTIME_ATTESTATION OUTPUT")
-    request_path, runtime_path, output_path = ARGS
-    request = _load_request(request_path)
-    context = request["mode"] == "primary" ?
-        PRIMARY_CONTEXT : CHILD_CONTEXT
-    _validate_runtime_request(runtime_path, context)
-    result = verify_batch(request)
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
-    end
 end
 
 function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
@@ -699,41 +679,6 @@ function _command(line, session_root)
     command
 end
 
-function _campaign_batch(legacy)
-    diagnostics = legacy["diagnostics"]
-    Dict{String,Any}(
-        "schema" => CAMPAIGN_BATCH_SCHEMA,
-        "scope" => CAMPAIGN_BATCH_SCOPE,
-        "mode" => legacy["mode"],
-        "item_ids" => legacy["item_ids"],
-        "item_count" => legacy["item_count"],
-        "result_count" => legacy["result_count"],
-        "results" => legacy["results"],
-        "parent_sha256" => legacy["parent_sha256"],
-        "parent_receipt_sha256" => legacy["parent_receipt_sha256"],
-        "diagnostics" => Dict{String,Any}(
-            "exact_n_domain_count" => diagnostics["exact_n_domain_count"],
-            "based_ring_evaluation_count" =>
-                diagnostics["based_ring_evaluation_count"],
-            "fusion_presentation_evaluation_count" =>
-                diagnostics["fusion_presentation_evaluation_count"],
-            "braided_presentation_evaluation_count" =>
-                diagnostics["braided_presentation_evaluation_count"],
-            "parent_load_count" => diagnostics["parent_load_count"],
-            "worker_runtime_binding_consumed" => true,
-            "shared_process_campaign_worker" => true,
-            "fresh_process_per_batch" => false,
-            "independent_replay_shared" => false,
-            "validated_campaign_result_completed" => true),
-        "unknown_coordinates_selected" => false,
-        "solver_invoked" => false,
-        "heuristic_pruning_used" => false,
-        "solution_family_exhaustion_computed" => false,
-        "equivalence_computed" => false,
-        "category_identity_computed" => false,
-        "writer_invoked" => false)
-end
-
 function _campaign_main()
     length(ARGS) == 3 || error(
         "usage: scientific_local_verification_driver.jl campaign " *
@@ -753,7 +698,7 @@ function _campaign_main()
             return
         end
         request = _load_request(command["request_path"])
-        result = _campaign_batch(verify_batch(request))
+        result = verify_batch(request)
         # The session directory is private to this single worker and the
         # command validator has already rejected an existing output.  Recheck
         # immediately before the only write; Julia has no Python-style `x`
@@ -771,14 +716,12 @@ end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)
     # Select before compiling a mode; a child must not compile campaign entry.
-    isempty(ARGS) && error("expected one verification mode: single, batch, campaign")
+    isempty(ARGS) && error("expected one verification mode: single, scalar, campaign")
     mode = popfirst!(ARGS)
     if mode in ("single", "scalar")
         # Specialize the selected input domain; a narrow scalar invocation must
         # not compile the unused matrix/coefficient-coordinate branches.
         _single_main(; scalar_only = Val(mode == "scalar"))
-    elseif mode == "batch"
-        _batch_main()
     elseif mode == "campaign"
         _campaign_main()
     else

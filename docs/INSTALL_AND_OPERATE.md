@@ -412,8 +412,13 @@ not a source refutation. Current `anyonwiki-source-record@v1` values retain
 the complete scoped field/assertion projection without per-item hash graphs or
 producer-source copies. They are not verified categories. Historical generic
 native-profile records use source `2e9fbf26` or their own producing revision;
-do not rewrite them or remint their IDs against current code. Exact N/FP
-artifact references retain their existing byte format.
+do not rewrite them or remint their IDs against current code. Source-only
+intake does not run numeric S conversion, duality inference or bounded rational
+recognition. Default numeric candidate readers remain separate.
+Historical S+h N/FP alias artifacts use source `1f6bc662` or their producing
+revision; their dedicated producer/bridge and expression parser are retired.
+Their original bytes are not migrated. Current targeted FP checks use the
+direct primary/independent assertion command described below.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
@@ -563,7 +568,20 @@ original proof bytes, not only positive receipt metadata. The return is one
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
 
-Both scalar and matrix pair execution return `(record, artifacts)`, where
+For complete scalar comparisons, use
+`autotqft.identity.complete_scalar.compute_complete_scalar_identity_batch` on
+the exact bytes already proved at the requested profile. Its default returns
+complete braided kernels; compare their entire `semantic_subject` values.
+With `fusion_only=True`, it requires complete N/F and explicit empty R,
+returning the F identities directly. To forget braiding from proved N/F/R,
+form an explicit transient empty-R projection and retain the original proof
+and subject; do not rewrite the original category. Every occurrence is
+preserved. Missing data, malformed identity or failed execution gives no
+comparison verdict. This is the same identity owner used by search, not a
+second pair or evidence protocol. The retired scalar pair protocol is readable
+at qualified `dc8e779f`.
+
+Matrix pair execution returns `(record, artifacts)`, where
 `record` has the original `pair`, `kernel` and `runtime` references and
 `artifacts` contains their exact bytes plus both subjects and positive parent
 receipts. This is ordinary evidence, not another verification receipt or an
@@ -1049,6 +1067,17 @@ intent/batch/terminal attempt protocol likewise uses its qualified pre-cut
 reader at `ad96207a`. Current attempts retain `request.json` and one original
 complete batch; no separate terminal graph is needed. Do not feed old protocol
 outputs to the new unfinished-run recovery path or rewrite them to fit it.
+
+For an explicit finite scalar F-domain request, the existing Python entrypoint
+`autotqft.search.scalar_attempt.supervise_scalar_fusion(..., full_domain=True)`
+defaults to the full-ideal atlas. Select `coverage_method="main_slice"` to
+request the witnessed main-slice plus all pivot-zero strata method. Both use
+the same archive-before-verification chain. Every returned point is retained;
+an unclosed cover returns no coverage certificate and proves neither emptiness
+nor exhaustion. A full-atlas fallback is a new explicit request, preserving
+the preceding batch, not an invisible retry or a current-code lock on old data.
+Actual object verification, C8 replay and any quotient remain separate calls.
+The new route's qualification status is recorded in the execution-owner report.
 
 ## DeepSeek Harness surface
 
@@ -2702,6 +2731,18 @@ The read-only progress renderer is:
 
 Use its exact options recorded by the owning task. One watcher observes one
 worker; it does not launch, supervise, resume, stop, or validate that worker.
+
+The generic exact C4 solver uses `AUTOTQFT_C4_EXACT_GB=std` by default.
+Its other current choices are `slimgb`, `localized_m1_std` and
+`subset_unit_then_std_v1`. The localized choice performs the checked M1/unit
+reductions before a full standard-basis call; the subset choice is a bounded
+unit-ideal proposal followed by the complete fallback on a miss. Neither
+changes the requested equation domain, certificate replay or validity rule.
+Incremental batch strategy names are retired, not aliases. Historical runs
+use their recorded producing revision; do not restart one merely to replace
+its strategy name. The full standard-basis path retains native Singular
+protocol output when observation is enabled; it has no reliable global-work
+percentage for an unfinished basis computation.
 
 ### Minimal resume boundary
 

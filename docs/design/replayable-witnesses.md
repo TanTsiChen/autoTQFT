@@ -257,6 +257,18 @@ search-tree exhaustion is a different proof obligation.
   monomial identity or a two-generator localized identity. These are not special trust paths:
   emission checks the polynomial equality in-engine, serializes the same sparse cofactor row,
   and the independent replayer applies the ordinary `bub^s = sum c_i f_i` check.
+  One coefficient-free support proposer serves both sparse presolve and the
+  Singular emitter. For `g=u*x`, `f=t+x*h` and monomial bubble exponent `beta`,
+  the least power follows from the coordinate inequalities
+  `s*beta >= exponent(t)` and
+  `s*beta >= exponent(t)+exponent(g)-exponent(m)` for every term `m` of `x*h`.
+  The pivot has exactly one nonlocalized variable; its power in `g` is one
+  and it divides every residual term. Integer ceilings replace a trial-power ladder;
+  nonunit divisibility, the requested power bound and deterministic support
+  ordering are preserved. This routing calculation is not a proof. Emission
+  still extracts coefficients in the declared exact field and checks the full
+  polynomial identity; independent replay is unchanged. A sparse miss requires
+  no CAS presentation and continues to the complete general route.
   Bounded exponent search is proposal-only. If a full principal saturation proves the localized
   ideal empty, its exact stabilization exponent is retained and used directly for the cofactor
   lift even above the configured search `smax`; replay checks the resulting identity in the same

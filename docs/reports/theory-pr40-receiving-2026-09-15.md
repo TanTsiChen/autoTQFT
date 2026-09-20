@@ -354,3 +354,61 @@ have separate local full-chain acceptance at `0d262ff5`; that does not accept
 the five other pending theory interface increments. Category/theory and
 numerical/full-chain publication scopes remain separate. No other-owner checkout,
 completed DB or remote ref is changed.
+
+## PR #53 shared-baseline receiving — 2026-09-20
+
+Merge `f17bfcf7` receives published main `4dd16688` over theory `8ff2e1d6`,
+preserving both histories. The numerical and full-chain delivery retains its
+original owners and qualification scope. The single executable conflict in
+`resource_read.py` keeps both the immutable decoded-byte view and the optional
+total-selection allowance. Current theory plans and storage rules survive;
+incoming historical checkpoints do not regress completed theory work.
+
+The canonical writer replays all 56 incoming event bodies, changing only local
+sequence numbers and preserving the entire 2,877-event local prefix. There are
+254 tasks, 33 open. The imported publication task remains open for its owner
+to reconcile against the already merged PR. An initial read-only assertion
+mistakenly expected the two earlier receiving sequences to coincide; it stopped
+before writes. Corrected replay compares event bodies, not sequence identities.
+
+Qualification uses the existing inactive frozen checkout and lockfile-matching
+environment, with fresh output under `WORK/theory-pr53-receiving.4vd7vv`:
+
+| Check | Result on `f17bfcf7` |
+| --- | --- |
+| Five focused merge controls | Immutable resource-view reuse, exact multiselection, total allowance, complete continuation and refusals pass. |
+| Category, lattice, numerical, job, handoff and worker consumers | 303 tests: 302 pass, one optional PDF control skips; 66.964 seconds (whole command 67.41 seconds), maximum child RSS 344,850,432 bytes. |
+| Original complete-data results | All six literal/formula/floor results reopen and equal their actual lattice-proposer reads, over 48 pages. New subprocesses are forbidden; 78 original files /259,028 bytes remain unchanged. Whole check 0.50 seconds, RSS 85,131,264 bytes. Temporary task/receiver copies are removed automatically. |
+| Actual host/worker composition | TypeScript builds; all 18 DSH composition controls pass with scripted model responses, 63.37 seconds (whole command 63.69 seconds), RSS 1,177,944,064 bytes. No model inference. |
+| Ordinary development gate | G0/G1 passes in 323.00 seconds, RSS 2,769,190,912 bytes, zero swaps. |
+
+The combined physical census is 502 executable files /228,065 lines:
+181 live-core /73,672, 320 claim-scoped /154,276 and one historical /117.
+The incoming numerical/shared increment adds 1,622 lines; integration is not
+a P1-R contraction. The source stays unchanged throughout qualification.
+The compute worker exits successfully and its passive observer is closed.
+No other session's checkout, original DB or remote ref is changed.
+
+### Next-unit cost review
+
+The ordinary scalar identity path manually builds a plain Julia command,
+whereas the existing shared process owner can select the already qualified
+package image. A bounded counterbalanced comparison on the two original
+rank-two inputs gives current/configured times 9.216/8.262 and 9.642/8.666
+seconds. Each complete 5,126-byte identity kernel agrees exactly, including
+its exact SP2 identity. These are one comparison per input while the gate runs;
+they are not a universal speedup or a new production implementation.
+
+All four calls and both full-kernel equality checks complete. The diagnostic
+summary writer then refuses floating elapsed times under the exact-JSON writer;
+the operational summary is recovered from the original log without rerunning
+the science. An earlier duplicate-keyword harness failure costs 9.42 seconds
+and remains recorded. The four-call comparison costs 36.00 seconds with
+1,461,534,720-byte maximum RSS and zero swaps. Production code is unchanged.
+
+Self-review: this small startup difference does not explain the whole path or
+satisfy material P1-R. Continue the complete verification/identity/retention
+responsibility review, preserving full predicates, independent assurance and
+typed failures; do not open a microbenchmark campaign. The receiving proves
+combined-source compatibility, not a new category, fresh scientific E2E or
+full-chain-owner acceptance of the five pending theory interface scopes.

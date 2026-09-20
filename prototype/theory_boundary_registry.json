@@ -53,6 +53,8 @@
     "The historical v1 broad diagnostic binds the boundary-registry digest and every non-retired entry. Its candidate successor binds the same exact registry bytes plus explicit clean-product and external-validation propositions, their selected boundary IDs, and their complete declared transitive dependency edges; an unrelated entry receives no claim authority."
   ],
   "audited_environment_surfaces": [
+    "prototype/jl/scientific_scalar_coverage_driver.jl",
+    "prototype/jl/scientific_scalar_quotient_driver.jl",
     "prototype/jl/src/*.jl",
     "prototype/jl/scientific_scalar_category_proposal_driver.jl",
     "prototype/jl/witness_replay.jl"
@@ -423,10 +425,9 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "The frozen GHY source universe still contains 21 source-field-absent records and one source-parse conflict. Historical proposal evidence authenticates 20 WZW coordinates, one broken locator, and the Lee--Yang 6 != 8 cardinality contradiction, but none has comparison-mapping, source-correction, external-error, product, or writer authority. The completed proposal generators are retired; any disposition now requires an explicit human decision and the minimum consumed successor action.",
-      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The generic external-error dossier validator still requires a strong exact grade and CONFIRMED human review, but no current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
+      "current_scope": "The current source-universe owner preserves every residual as SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED. Exact proposal and PENDING dossier bytes remain immutable outside the repository and replay at their bound producing revision recorded in Git and the task ledger. The unused structural dossier validator and grade/review Boolean are retired: declared checker names, artifact hashes and review strings never resolved or replayed evidence. No current release admission consumer or five-disposition assembler exists; therefore no record disposition or external-error authority follows.",
       "locations": [
         "prototype/source_universe_ghy_online.py",
-        "prototype/external_error_dossier.py",
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
@@ -437,10 +438,6 @@
         {
           "path": "prototype/source_universe_ghy_online.py",
           "token": "SOURCE_PARSE_UNRESOLVED"
-        },
-        {
-          "path": "prototype/external_error_dossier.py",
-          "token": "REVIEW_STATES = {\"PENDING\", \"CONFIRMED\", \"REJECTED\"}"
         }
       ],
       "controls": [],
@@ -449,8 +446,8 @@
       "autonomous_db_action": "Keep all 22 source records unresolved. Release a validation-derived WZW mapping only after its scientific rule is explicitly approved and encoded in a consumed successor action; retain broken locators without inference and route exact source conflicts through independently replayed, authenticated human-confirmed external-error admission.",
       "required_tests": [
         "every frozen unresolved record remains present exactly once with unchanged source parse state",
-        "generic external-error validation rejects missing exact evidence and nonhuman or nonconfirmed review",
-        "the dossier-only grade/review predicate is never treated as admission or external-error evidence",
+        "source records and pending declarations have no external-error or admission authority",
+        "historical diagnostic observations preserve their actual outcomes rather than a prose refutation grade",
         "a future mapping or error disposition binds and replays the immutable historical evidence through a minimum consumed successor"
       ]
     },
@@ -671,7 +668,6 @@
         "prototype/jl/a4_neargroup_certificate_replay.jl",
         "prototype/matrix_fusion_scheme_artifact.py",
         "prototype/matrix_fusion_scheme_artifact_test.py",
-        "prototype/a4_neargroup_certificate.py",
         "prototype/a4_neargroup_certificate_test.py",
         "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
         "prototype/fixtures/a4_neargroup_classification_certificate.json",
@@ -732,12 +728,12 @@
           "token": "CERTIFICATE_PROVED"
         },
         {
-          "path": "prototype/a4_neargroup_certificate.py",
-          "token": "EXPECTED_CLASS_BINDINGS"
+          "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
+          "token": "EXPECTED_THEOREMS"
         },
         {
           "path": "prototype/a4_neargroup_certificate_test.py",
-          "token": "tamper controls passed"
+          "token": "A4_CERTIFICATE_PASS"
         },
         {
           "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
@@ -1537,34 +1533,30 @@
       ]
     },
     {
-      "id": "incremental_groebner_batch_size",
+      "id": "localized_exact_standard_basis",
       "semantic_class": "lossless_route_switch",
       "status": "active",
-      "summary": "The exact incremental std route retains every pending generator for exact reduction, with deterministic term-count/input-ordinal ordering and production batches of 16. Localized v7 first transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then uses the same batch engine. It does not assume arbitrary coordinates nonzero or drop required strata. Historical v2-v6 ordering/mstd/batch experiments use their producing revision; their retired names are rejected, not silently remapped. The generic helper retains explicit batch parameters and its adaptive minimum.",
-      "current_scope": "incremental_std_v1: std/16; localized_m1_incremental_std_v7: complete M1 localized presentation followed by std/16. Generic helper defaults MIN_INITIAL_BATCH=64, GENERATORS_PER_VARIABLE=16, MAX_BATCH=4096. The retired strategy portfolio and Z5/Z14 seed-slot runner are not current control surfaces; original experiments and budget-miss nonclaims remain historical evidence.",
+      "summary": "Localized-first execution transports every original M1-backed nonzero condition through exact presolve, including inverse and reconstruction obligations, then computes a full standard basis. It does not assume arbitrary coordinates nonzero or drop required strata. Experimental incremental batching is retired, not silently remapped. All complete ideals, native internal progress and independent certificate reconstruction remain.",
+      "current_scope": "localized_m1_std: complete M1 localized presentation followed by Singular std on the full ideal. The separate bounded unit-ideal subset probe retains its complete fallback and explicit budget; its selection size is not a coverage cap. Historical incremental/mstd/batch experiments and the Z5/Z14 seed-slot runner use their producing revisions.",
       "locations": [
         "prototype/jl/src/Solve.jl"
       ],
       "source_tokens": [
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_MAX_BATCH = 4096"
+          "token": "const C4_SUBSET_PROBE_MAX_COUNT = 4096"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "const C4_INCREMENTAL_GB_PRODUCTION_BATCH = 16"
+          "token": "const C4_SUBSET_PROBE_MIN_COUNT = 64"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "Every pending original generator is reduced exactly"
+          "token": "const C4_SUBSET_PROBE_GENERATORS_PER_VARIABLE = 16"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
-          "token": "incremental_std_v1"
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "localized_m1_incremental_std_v7"
+          "token": "localized_m1_std"
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1572,12 +1564,12 @@
         }
       ],
       "controls": [],
-      "miss_semantics": "There is no omitted tail: all nonzero remainders are eventually added. A computation failure remains unresolved.",
+      "miss_semantics": "The entire ideal is submitted. A computation failure remains unresolved; a failed bounded subset probe enters the complete fallback.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Do not set the batch size to infinity merely to remove a numerical constant. Preserve the termination proof and test batch-size invariance.",
+      "autonomous_db_action": "Preserve all localized premises and complete-input reconstruction. Compare exact full outputs and complete-path cost; do not infer a universal speedup from retirement of an experimental schedule.",
       "required_tests": [
-        "small and default batches generate the same ideal",
-        "the partition is complete and stable under storage-order changes",
+        "retained exact routes generate the same complete ideal under storage-order changes",
+        "localized and affine positive outputs agree with independently replayed completeness",
         "retired strategy names cannot silently select another algorithm",
         "a late indispensable generator is never dropped",
         "complete-input witness replay"
@@ -1955,7 +1947,7 @@
         },
         {
           "path": "prototype/a4_neargroup_certificate_test.py",
-          "token": "\"verified_distinct_lower_bound\"] = 1"
+          "token": "verified_distinct_lower_bound=1"
         },
         {
           "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
@@ -2196,7 +2188,7 @@
       "required_tests": [
         "precision escalation stability",
         "ambiguous numeric matches remain unresolved",
-        "external-error schema requires an exact theorem residual and independent replay"
+        "external-error admission needs consumed exact evidence and independent replay, not declared schema fields"
       ]
     },
     {
@@ -2206,7 +2198,7 @@
       "summary": "The retired convention-sweep producer incorrectly promoted ERROR and INPUT_INCOMPLETE to violations. Its preserved four-category fixture contains 32 named observations: 16 DISPROVED, eight INPUT_INCOMPLETE and eight ERROR. Neither its prose grade nor even a fully disproved finite transform list proves exhaustive interpretation coverage.",
       "current_scope": "original eight-variant observations and legacy grades remain historical only; no current producer regenerates that grade and complete relevant interpretation coverage remains open",
       "locations": [
-        "prototype/external_error_dossier_test.py",
+        "prototype/theory_boundary_registry_test.py",
         "prototype/fixtures/convention_sweep_FR_7_1_2_12.json",
         "prototype/fixtures/refutation_dossiers.json",
         "docs/ROADMAP.md",
@@ -2225,9 +2217,9 @@
       "controls": [],
       "miss_semantics": "Failure of all eight variants is a named finite diagnostic result only. It cannot establish source error, convention-independent inconsistency, object identity, or exhaustive interpretation coverage.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Do not promote or regenerate the legacy grade. For each current mismatch, bind the source/version/object and prove that the complete relevant convention, gauge, normalization, orientation, parsing, and entity-mapping space has been handled by theorem-backed translation or an independently replayed exhaustive certificate under external-error-dossier@v2.",
+      "autonomous_db_action": "Do not promote or regenerate the legacy grade. For each current mismatch, bind the source/version/object and prove that the complete relevant convention, gauge, normalization, orientation, parsing, and entity-mapping space has been handled by theorem-backed translation or an independently replayed exhaustive certificate. Actual source/proof consumption and human adjudication remain required; a structural dossier or review string is not admission.",
       "required_tests": [
-        "the eight-variant report cannot satisfy the v2 external-error dossier by itself",
+        "the eight-variant report retains all 16 DISPROVED, eight INPUT_INCOMPLETE and eight ERROR observations without promoting its legacy grade",
         "missing, failed, or unmodelled convention branches remain explicit unresolved obligations",
         "a passing alternative interpretation retracts the mismatch without mutating source bytes",
         "historical legacy grades are excluded from current release-facing external-error claims"
@@ -2281,11 +2273,11 @@
       "id": "scientific_worker_resource_stops",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Task-specific time budgets, memory envelopes and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog. The retired corpus chunk/retry driver is not a current consumer.",
+      "summary": "Task-specific time budgets, memory envelopes and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog. The retired corpus chunk/retry driver is not a current consumer. Replay debug selects error diagnostics only; it imposes no scientific or resource bound.",
       "current_scope": "Current development designs for approximately 32 GB per complete heavy task including workers, with small controlled overruns and aggregate host-headroom review. The 8 GiB toy-machine profile and older 3/12-GiB benchmark targets are not launch vetoes or automatic stopping thresholds. Distinguish explicit task-specific host-safety stops from cost targets; zero or absent optional watchdog values disable their declared stops. Historical launchers retain their original behavior and must not be reused blindly.",
       "locations": [
         "prototype/kac_backend.py",
-        "prototype/jl/scientific_scalar_category_proposal_driver.jl"
+        "prototype/jl/scientific_scalar_coverage_driver.jl"
       ],
       "source_tokens": [
         {
@@ -2293,7 +2285,7 @@
           "token": "KAC_COMMAND_WATCHDOG_SECONDS"
         },
         {
-          "path": "prototype/jl/scientific_scalar_category_proposal_driver.jl",
+          "path": "prototype/jl/scientific_scalar_coverage_driver.jl",
           "token": "AUTOTQFT_REPLAY_DEBUG"
         }
       ],

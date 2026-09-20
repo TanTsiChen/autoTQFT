@@ -1,204 +1,121 @@
-"""Tamper controls for the proposal Rep(A4)-ring classification certificate."""
+"""Complete independent Rep(A4)-ring replay, one-fault controls and internal progress."""
 
-import argparse
 import copy
 import hashlib
-import json
 import os
+from pathlib import Path
 import subprocess
 import tempfile
 
-import jsonschema
+from autotqft.backends.julia_process import configured_julia_command
+from autotqft.evidence import exact_json as CI
 
-import a4_neargroup_certificate as certificate
-
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-REPLAYER = os.path.join(
-    HERE, "jl", "a4_neargroup_certificate_replay.jl")
-
-
-def _load_fixture():
-    with open(
-            certificate.FIXTURE,
-            encoding="utf-8") as handle:
-        return json.load(handle)
+ROOT = Path(__file__).resolve().parent.parent
+REPLAYER = ROOT / "prototype/jl/a4_neargroup_certificate_replay.jl"
+FIXTURE = ROOT / "prototype/fixtures/a4_neargroup_classification_certificate.json"
+PREFIX = "AUTOTQFT_PROGRESS "
 
 
 def _mutations(document):
-    """Return named one-fault artifacts spanning every proof dependency."""
+    """Keep one mathematical/claim fault per input, including coherent rebindings."""
+    def swap_identity(value):
+        first, second = value["classes"]
+        first["class_id"], second["class_id"] = second["class_id"], first["class_id"]
+
+    def alter_parent(value):
+        parent = value["classes"][0]["representative_spec"]
+        parent["F"][sorted(parent["F"])[0]] = {"rat": [2, 1]}
+        value["classes"][0]["representative_sha256"] = hashlib.sha256(CI.canonical_bytes(parent)).hexdigest()
+        value["exactly_once"]["representative_sha256"] = sorted(
+            row["representative_sha256"] for row in value["classes"])
+
+    faults = (
+        ("missing-class", lambda d: d["classes"].pop()),
+        ("duplicate-class", lambda d: d["classes"].__setitem__(1, copy.deepcopy(d["classes"][0]))),
+        ("identity-binding", swap_identity),
+        ("theorem-version", lambda d: d["theorems"]["classification"].update(source_version="arXiv:math/0304194v1")),
+        ("theorem-authority", lambda d: d["theorems"]["classification"].update(role="general product-GL quotient theorem")),
+        ("automorphism-census", lambda d: d["fusion_ring"]["based_ring_automorphisms"].pop()),
+        ("indicator-binding", lambda d: d["classes"][0]["separating_invariant"].update(
+            value=-d["classes"][0]["separating_invariant"]["value"])),
+        ("general-quotient-overclaim", lambda d: d["limitations"].update(general_product_gl_quotient_closed=True)),
+        ("cohomology-restriction", lambda d: d["classes"][0]["cohomology"].update(
+            restriction_value=-d["classes"][0]["cohomology"]["restriction_value"])),
+        ("pentagon-tamper", alter_parent),
+        ("exactly-once-accounting", lambda d: d["exactly_once"].update(verified_distinct_lower_bound=1)),
+    )
     rows = []
-
-    missing_class = copy.deepcopy(document)
-    missing_class["classes"].pop()
-    rows.append(("missing-class", missing_class, True))
-
-    duplicate_class = copy.deepcopy(document)
-    duplicate_class["classes"][1] = copy.deepcopy(
-        duplicate_class["classes"][0])
-    rows.append(("duplicate-class", duplicate_class, True))
-
-    swapped_identity = copy.deepcopy(document)
-    first, second = swapped_identity["classes"]
-    first["class_id"], second["class_id"] = (
-        second["class_id"], first["class_id"])
-    rows.append(("identity-binding", swapped_identity, True))
-
-    theorem_version = copy.deepcopy(document)
-    theorem_version["theorems"]["classification"][
-        "source_version"] = "arXiv:math/0304194v1"
-    rows.append(("theorem-version", theorem_version, True))
-
-    theorem_role = copy.deepcopy(document)
-    theorem_role["theorems"]["classification"][
-        "role"] = "general product-GL quotient theorem"
-    rows.append(("theorem-authority", theorem_role, True))
-
-    missing_automorphism = copy.deepcopy(document)
-    missing_automorphism["fusion_ring"][
-        "based_ring_automorphisms"].pop()
-    rows.append((
-        "automorphism-census",
-        missing_automorphism,
-        True))
-
-    false_indicator = copy.deepcopy(document)
-    false_indicator["classes"][0][
-        "separating_invariant"]["value"] *= -1
-    rows.append(("indicator-binding", false_indicator, True))
-
-    overclaim = copy.deepcopy(document)
-    overclaim["limitations"][
-        "general_product_gl_quotient_closed"] = True
-    rows.append(("general-quotient-overclaim", overclaim, True))
-
-    false_restriction = copy.deepcopy(document)
-    false_restriction["classes"][0]["cohomology"][
-        "restriction_value"] *= -1
-    rows.append((
-        "cohomology-restriction",
-        false_restriction,
-        False))
-
-    altered_parent = copy.deepcopy(document)
-    parent = altered_parent["classes"][0][
-        "representative_spec"]
-    key = sorted(parent["F"])[0]
-    parent["F"][key] = {"rat": [2, 1]}
-    altered_parent["classes"][0][
-        "representative_sha256"] = hashlib.sha256(
-            certificate.canonical_bytes(parent)).hexdigest()
-    altered_parent["exactly_once"][
-        "representative_sha256"] = sorted(
-            row["representative_sha256"]
-            for row in altered_parent["classes"])
-    rows.append(("pentagon-tamper", altered_parent, False))
-
-    false_exactly_once = copy.deepcopy(document)
-    false_exactly_once["exactly_once"][
-        "verified_distinct_lower_bound"] = 1
-    rows.append(("exactly-once-accounting", false_exactly_once, True))
+    for name, fault in faults:
+        changed = copy.deepcopy(document)
+        fault(changed)
+        rows.append((name, changed))
     return rows
 
 
-def _expect_python_controls(document, mutations):
-    certificate.validate(document)
-    for name, mutation, structural in mutations:
-        if not structural:
-            continue
-        try:
-            certificate.validate(mutation)
-        except (
-                certificate.CertificateContractError,
-                jsonschema.ValidationError,
-                ValueError):
-            continue
-        raise AssertionError(
-            "Python structural validator accepted " + name)
-
-
-def _replay(documents):
-    julia = os.environ.get("JULIA_BIN", "").strip()
-    project = os.environ.get(
-        "JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise RuntimeError(
-            "JULIA_BIN and JULIA_VERIFY_PROJECT must be "
-            "set by .autotqft/env.local")
-    with tempfile.TemporaryDirectory() as temporary:
-        paths = []
+def _replay(documents, *, capture_progress=False):
+    with tempfile.TemporaryDirectory(prefix="autotqft-a4-certificate-") as temporary:
+        inputs = []
         for name, document in documents:
-            path = os.path.join(temporary, name + ".json")
-            with open(path, "wb") as handle:
-                handle.write(
-                    certificate.canonical_bytes(document))
-                handle.write(b"\n")
-            paths.append(path)
-        completed = subprocess.run(
-            [
-                julia,
-                "--startup-file=no",
-                "--history-file=no",
-                "--project=" + project,
-                REPLAYER,
-                *paths,
-            ],
-            cwd=ROOT,
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=None,
-            text=True)
-    results = [
-        json.loads(line)
-        for line in completed.stdout.splitlines()
-        if line.strip()]
-    if len(results) != len(documents):
-        raise AssertionError(
-            "independent replayer did not return one "
-            "result per artifact")
-    return results
+            filename = Path(temporary, name + ".json")
+            filename.write_bytes(CI.canonical_bytes(document) + b"\n")
+            inputs.append(os.fspath(filename))
+        result = subprocess.run(
+            configured_julia_command(os.environ, os.fspath(REPLAYER), *inputs, repo=os.fspath(ROOT)),
+            cwd=ROOT, check=True, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE if capture_progress else None, text=True)
+    results = [CI.loads_exact_json(line) for line in result.stdout.splitlines() if line.strip()]
+    assert len(results) == len(documents)
+    assert [row["artifact"] for row in results] == [name + ".json" for name, _ in documents]
+    return results, result.stderr
+
+
+def _positive(result):
+    assert result == dict(artifact="valid.json", outcome="CERTIFICATE_PROVED", class_count=2,
+        indicator_values=[-1, 1], based_ring_automorphism_count=2,
+        claim_scope="Rep(A4)-ring combined gauge-and-relabelling support only")
+
+
+def _progress(raw):
+    # One bounded positive replay exercises both complete parents. The ordinary
+    # whole mutation batch above sends native progress directly to the terminal.
+    events = [CI.loads_exact_json(line[len(PREFIX):]) for line in raw.splitlines()
+              if line.startswith(PREFIX)]
+    assert events
+    grouped = {}
+    phases = {"EXACT_SPEC_VALUE_RECONSTRUCTION", "MATRIX_ASSOCIATOR_INVERTIBILITY", "MATRIX_PENTAGON"}
+    for event in events:
+        assert event["schema"] == "scientific-operational-progress-event@v1-candidate"
+        assert event["lane"] == "a4_neargroup_certificate_replay" and event["phase"] in phases
+        assert event["context"] == "A4_NEARGROUP_REPLAY_REPRESENTATIVE_PARENT"
+        assert event["unit_kind"] == ("EXACT_VALUE" if event["phase"] == "EXACT_SPEC_VALUE_RECONSTRUCTION"
+                                     else "EQUATION_PREDICATE")
+        assert all(event[key] is False for key in
+                   ("scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
+        grouped.setdefault(event["unit_id"], {}).setdefault(event["phase"], []).append(event)
+    assert set(grouped) == {"A4_NEARGROUP__trivial_v4_h3", "A4_NEARGROUP__nontrivial_v4_h3"}
+    for by_phase in grouped.values():
+        assert {"MATRIX_ASSOCIATOR_INVERTIBILITY", "MATRIX_PENTAGON"} <= set(by_phase) <= phases
+        for rows in by_phase.values():
+            assert rows[0]["state"] == "STARTED" and rows[-1]["state"] == "RETURNED"
+            assert rows[-1]["unit_ordinal"] == rows[-1]["unit_count"] > 0
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--julia",
-        action="store_true",
-        help=(
-            "run the independent exact replayer on the "
-            "retained certificate and every mutation"))
-    args = parser.parse_args()
-
-    document = _load_fixture()
+    original = FIXTURE.read_bytes()
+    document = CI.loads_exact_json(original.decode())
     mutations = _mutations(document)
-    _expect_python_controls(document, mutations)
-
-    if args.julia:
-        results = _replay(
-            [("valid", document)] +
-            [
-                (name, mutation)
-                for name, mutation, _ in mutations
-            ])
-        if results[0]["outcome"] != "CERTIFICATE_PROVED":
-            raise AssertionError(
-                "valid certificate failed independent replay")
-        for (name, _, _), result in zip(
-                mutations, results[1:]):
-            if result["outcome"] != "CERTIFICATE_REJECTED":
-                raise AssertionError(
-                    "independent replayer accepted " + name)
-        print(
-            "a4 near-group classification certificate: "
-            "complete exact replay and "
-            "%d tamper controls passed" % len(mutations))
+    if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
+        print("a4 certificate: runtime unavailable; no mathematical verdict")
         return
-
-    print(
-        "a4 near-group classification certificate: "
-        "schema and Python structural tamper controls passed "
-        "(use --julia for exact replay)")
+    results, _ = _replay([("valid", document)] + mutations)
+    _positive(results[0])
+    for (name, _), result in zip(mutations, results[1:]):
+        assert result["outcome"] == "CERTIFICATE_REJECTED", name
+    positive, progress = _replay([("valid", document)], capture_progress=True)
+    _positive(positive[0])
+    _progress(progress)
+    assert FIXTURE.read_bytes() == original
+    print("A4_CERTIFICATE_PASS full exact replay; all 11 one-fault refusals; both parents' internal progress")
 
 
 if __name__ == "__main__":

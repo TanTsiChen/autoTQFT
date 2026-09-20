@@ -362,174 +362,137 @@ function _membership_power(
     nothing
 end
 
-"""Find an exact one-generator monomial membership identity `b^s = q*g_i`.
-
-This is a linear scan over generator supports and does not invoke a Groebner
-engine.  It is especially important after Laurent presolve: cleared generators
-can contain large monomial factors in variables already known to be units, so a
-localized contradiction may be a single exact divisibility check even when a
-degree-bounded standard-basis heuristic misses it.
-"""
-function _direct_monomial_membership(
-        R, gens, b, smax::Int; indices = eachindex(gens),
-        required_power = nothing)
-    smax >= 0 || error("monomial membership exponent bound must be nonnegative")
-    required_power === nothing ||
-        (0 <= required_power <= smax) ||
-        error("required monomial membership power is outside the declared range")
-    bindices = collect(Int, indices)
-    all(i -> i in eachindex(gens), bindices) ||
-        error("monomial membership generator index is out of range")
-    bevs = collect(Singular.exponent_vectors(b))
-    length(bevs) == 1 || return nothing
-    be = bevs[1]
-    proposals = Tuple{Int,Int}[]
-    for i in bindices
-        evs = collect(Singular.exponent_vectors(gens[i]))
-        length(evs) == 1 || continue
-        ge = evs[1]
-        minimum_s = 0
-        possible = true
-        for j in eachindex(ge)
-            ge[j] == 0 && continue
-            if be[j] == 0
-                possible = false
-                break
-            end
-            minimum_s = max(minimum_s, cld(Int(ge[j]), Int(be[j])))
-        end
-        possible || continue
-        s = required_power === nothing ? minimum_s : Int(required_power)
-        minimum_s <= s <= smax || continue
-        push!(proposals, (s, i))
-    end
-    sort!(proposals)
-    for (s, i) in proposals
-        p = b^s
-        divisible, quotient = Singular.divides(p, gens[i])
-        divisible || continue
-        quotient * gens[i] == p ||
-            error("Singular returned an invalid exact monomial quotient")
-        return (s = s, indices = [i],
-                cofactors = [(i, quotient)])
-    end
-    nothing
-end
-
 function _singular_term(R, exponent, coefficient)
     builder = Singular.MPolyBuildCtx(R)
     Singular.push_term!(builder, coefficient, exponent)
     Singular.finish(builder)
 end
 
-"""Find a two-generator contradiction after localizing at a monomial `b`.
+"""Propose a direct membership identity from ordinary monomial supports.
 
-The recognized exact pattern is
-
-    g = u*x,                 f = t + x*h,
-
-where `u` and `t` are monomials in variables inverted by `b`.  For a
-sufficiently large `s`, polynomial divisibility constructs
-
-    b^s = A*f - B*g
-
-directly.  No radical inference is trusted here: the returned cofactors are
-accepted only after the polynomial identity is checked exactly.
+`supports[i]` lists the nonzero terms of generator i as sparse (variable,
+exponent) pairs; `bubble` gives the positive exponents of one monomial b.
+One generator may divide b^s. Otherwise recognize g=u*x, f=t+x*h, where
+u and t are supported on the units of b and x occurs linearly in g.
+The least power follows from s*beta >= tau and
+s*beta >= tau + gamma - exponent(h*x), coordinate by coordinate.
+This replaces both a sparse Boolean recognizer and a separate CAS power
+ladder. Coefficients are deliberately absent: exact division and complete
+identity replay, not this proposal, authorize a witness.
 """
-function _direct_localized_pair_membership(
-        R, gens, b, smax::Int; indices = eachindex(gens),
+function direct_membership_support(
+        supports, bubble, smax::Int; indices = keys(supports),
         required_power = nothing)
-    smax >= 0 || error("localized-pair exponent bound must be nonnegative")
+    smax >= 0 || error("direct membership exponent bound must be nonnegative")
     required_power === nothing ||
         (0 <= required_power <= smax) ||
-        error("required localized-pair power is outside the declared range")
-    selected = collect(Int, indices)
-    all(i -> i in eachindex(gens), selected) ||
-        error("localized-pair generator index is out of range")
-    bevs = collect(Singular.exponent_vectors(b))
-    length(bevs) == 1 || return nothing
-    be = bevs[1]
-    unit_variable = BitVector(e > 0 for e in be)
-    any(unit_variable) || return nothing
-
-    # A monomial u*x with exactly one nonlocalized variable, occurring linearly,
-    # is an exact localized pivot for x.
-    pivots = Dict{Int,Vector{Int}}()
-    exponent_cache = Dict{Int,Vector{Vector{Int}}}()
-    coefficient_cache = Dict{Int,Vector{Any}}()
+        error("required direct membership power is outside the declared range")
+    all(>(0), values(bubble)) || error("bubble support must have positive exponents")
+    selected = unique(collect(Int, indices))
+    all(i -> haskey(supports, i), selected) ||
+        error("direct membership generator index is out of range")
+    # Laurent terms cannot establish an ordinary polynomial membership identity.
+    filter!(i -> all(e >= 0 for m in supports[i] for (_, e) in m), selected)
+    unit_term(m) = all(e == 0 || haskey(bubble, v) for (v, e) in m)
+    power(m, v) = sum((e for (j, e) in m if j == v); init = 0)
+    unit_power(m) = maximum((cld(e, bubble[v]) for (v, e) in m if e > 0); init = 0)
+    proposed_power(s) = required_power === nothing ? s : Int(required_power)
+    best = nothing
+    best_key = nothing
     for i in selected
-        evs = [Vector{Int}(ev) for ev in Singular.exponent_vectors(gens[i])]
-        exponent_cache[i] = evs
-        coefficient_cache[i] =
-            Any[c for c in Singular.coefficients(gens[i])]
-        length(evs) == 1 || continue
-        outside = [j for j in eachindex(evs[1])
-                   if evs[1][j] > 0 && !unit_variable[j]]
+        length(supports[i]) == 1 || continue
+        m = only(supports[i])
+        unit_term(m) || continue
+        minimum_s = unit_power(m)
+        s = proposed_power(minimum_s)
+        minimum_s <= s <= smax || continue
+        key = (s, i)
+        if best_key === nothing || key < best_key
+            best_key = key
+            best = (s = s, indices = [i], method = "direct_monomial",
+                    polynomial = i, pivot = nothing, unit_term = 1)
+        end
+    end
+    best === nothing || return best
+    isempty(bubble) && return nothing
+    pivots = Dict{Int,Vector{Int}}()
+    for i in selected
+        length(supports[i]) == 1 || continue
+        outside = [(v, e) for (v, e) in only(supports[i])
+                   if e > 0 && !haskey(bubble, v)]
         length(outside) == 1 || continue
-        v = only(outside)
-        evs[1][v] == 1 || continue
+        v, e = only(outside)
+        e == 1 || continue
         push!(get!(pivots, v, Int[]), i)
     end
     isempty(pivots) && return nothing
-
-    candidates = Tuple{Int,Int,Int,Int}[]
-    unit_term_index = Dict{Int,Int}()
-    for i in selected
-        evs = exponent_cache[i]
-        length(evs) >= 2 || continue
-        unit_terms = [k for k in eachindex(evs)
-                      if all(evs[k][j] == 0 || unit_variable[j]
-                             for j in eachindex(evs[k]))]
+    for fi in selected
+        terms = supports[fi]
+        length(terms) >= 2 || continue
+        unit_terms = findall(unit_term, terms)
         length(unit_terms) == 1 || continue
         k0 = only(unit_terms)
-        others = [k for k in eachindex(evs) if k != k0]
-        common = Set(j for j in eachindex(evs[first(others)])
-                     if evs[first(others)][j] > 0 && !unit_variable[j])
-        for k in Iterators.drop(others, 1)
-            intersect!(common, Set(j for j in eachindex(evs[k])
-                                   if evs[k][j] > 0 && !unit_variable[j]))
-        end
-        for v in sort!(collect(common))
+        residuals = [terms[k] for k in eachindex(terms) if k != k0]
+        t = terms[k0]
+        for (v, e) in first(residuals)
+            e > 0 && !haskey(bubble, v) || continue
             haskey(pivots, v) || continue
-            for pivot in pivots[v]
-                push!(candidates, (length(evs), i, pivot, v))
-                unit_term_index[i] = k0
+            all(m -> power(m, v) >= 1, residuals) || continue
+            for gi in pivots[v]
+                minimum_s = unit_power(t)
+                for (j, gamma) in only(supports[gi])
+                    haskey(bubble, j) || continue
+                    for m in residuals
+                        minimum_s = max(minimum_s,
+                            cld(power(t, j) + gamma - power(m, j), bubble[j]))
+                    end
+                end
+                s = proposed_power(minimum_s)
+                minimum_s <= s <= smax || continue
+                key = (s, length(terms), min(fi, gi), max(fi, gi))
+                if best_key === nothing || key < best_key
+                    best_key = key
+                    best = (s = s, indices = sort!([fi, gi]),
+                            method = "direct_localized_pair",
+                            polynomial = fi, pivot = gi, unit_term = k0)
+                end
             end
-        end
-    end
-    sort!(unique!(candidates))
-    powers = required_power === nothing ?
-             collect(0:smax) : [Int(required_power)]
-    power_cache = Dict(s => b^s for s in powers)
-    best = nothing
-    best_key = nothing
-    for (_, fi, gi, _) in candidates
-        k0 = unit_term_index[fi]
-        t = _singular_term(
-            R, exponent_cache[fi][k0], coefficient_cache[fi][k0])
-        residual = gens[fi] - t
-        for s in powers
-            best_key === nothing || s <= best_key[1] || break
-            p = power_cache[s]
-            divides_t, A = Singular.divides(p, t)
-            divides_t || continue
-            divides_g, B = Singular.divides(A * residual, gens[gi])
-            divides_g || continue
-            row = [(fi, A), (gi, -B)]
-            sum((c * gens[i] for (i, c) in row); init = zero(R)) == p ||
-                error("localized-pair cofactor identity failed")
-            cofactor_terms =
-                sum(length(Singular.coefficients(c)) for (_, c) in row)
-            key = (s, cofactor_terms, min(fi, gi), max(fi, gi))
-            if best_key === nothing || key < best_key
-                best_key = key
-                best = (s = s, indices = sort!([fi, gi]),
-                        cofactors = row)
-            end
-            break
         end
     end
     best
+end
+
+"""Extract exact coefficients for the shared support proposal, then check its identity."""
+function _direct_membership(R, gens, b, smax::Int;
+                            indices = eachindex(gens), required_power = nothing)
+    selected = unique(collect(Int, indices))
+    all(i -> i in eachindex(gens), selected) ||
+        error("direct membership generator index is out of range")
+    bevs = collect(Singular.exponent_vectors(b))
+    length(bevs) == 1 || return nothing
+    supports = Dict(i => [[(v, Int(e)) for (v, e) in enumerate(ev) if e != 0]
+                         for ev in Singular.exponent_vectors(gens[i])] for i in selected)
+    bubble = Dict(v => Int(e) for (v, e) in enumerate(only(bevs)) if e > 0)
+    candidate = direct_membership_support(supports, bubble, smax;
+        indices = selected, required_power = required_power)
+    candidate === nothing && return nothing
+    fi, gi = candidate.polynomial, candidate.pivot
+    p = b^candidate.s
+    t = gi === nothing ? gens[fi] : _singular_term(R,
+        collect(Singular.exponent_vectors(gens[fi]))[candidate.unit_term],
+        collect(Singular.coefficients(gens[fi]))[candidate.unit_term])
+    divisible, A = Singular.divides(p, t)
+    divisible || error("direct support target is not divisible by its unit term")
+    row = [(fi, A)]
+    if gi !== nothing
+        divisible, B = Singular.divides(A * (gens[fi] - t), gens[gi])
+        divisible || error("direct support residual is not divisible by its pivot")
+        push!(row, (gi, -B))
+    end
+    sum((c * gens[i] for (i, c) in row); init = zero(R)) == p ||
+        error("direct membership cofactor identity failed")
+    (s = candidate.s, indices = candidate.indices,
+     method = candidate.method, cofactors = row)
 end
 
 function _bounded_gb(I, degBound, engine::String; progress = nothing)
@@ -1572,25 +1535,14 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
     end
     direct_scope = search_strategy == "priority_only" ?
                    sort!(unique(core_priority)) : collect(eachindex(gens))
-    direct = _direct_monomial_membership(
+    direct = _direct_membership(
         R, gens, b, smax; indices = direct_scope)
     if direct !== nothing
         db = first(degree_bounds)
         _emit_progress(
-            progress, "done_direct_monomial", db, 1, direct.s, 0.0)
+            progress, "done_" * direct.method, db, length(direct.indices), direct.s, 0.0)
         return result(
-            db, direct.s, direct.indices; method = "direct_monomial")
-    end
-    direct_pair = _direct_localized_pair_membership(
-        R, gens, b, smax; indices = direct_scope)
-    if direct_pair !== nothing
-        db = first(degree_bounds)
-        _emit_progress(
-            progress, "done_direct_localized_pair", db, 2,
-            direct_pair.s, 0.0)
-        return result(
-            db, direct_pair.s, direct_pair.indices;
-            method = "direct_localized_pair")
+            db, direct.s, direct.indices; method = direct.method)
     end
     direct_only && return nothing
     if search_strategy == "priority_only"
@@ -1740,16 +1692,9 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             error("exact generator core is empty or out of range")
         idx
     end
-    direct = _direct_monomial_membership(
+    direct = _direct_membership(
         R, gens, b, effective_smax; indices = declared_core,
         required_power = exact_power)
-    direct_strategy = "direct_monomial_division"
-    if direct === nothing
-        direct = _direct_localized_pair_membership(
-            R, gens, b, effective_smax; indices = declared_core,
-            required_power = exact_power)
-        direct_strategy = "direct_localized_pair_identity"
-    end
     active = collect(eachindex(gens))
     core_context = nothing
     if direct !== nothing
@@ -1758,7 +1703,8 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         p = b^s
         row = direct.cofactors
         core_context = Dict{String,Any}(
-            "strategy" => direct_strategy,
+            "strategy" => direct.method == "direct_monomial" ?
+                "direct_monomial_division" : "direct_localized_pair_identity",
             "threshold" => generator_core_threshold,
             "discovery_gb" => "none",
             "lift_strategy" => "direct_exact_division",

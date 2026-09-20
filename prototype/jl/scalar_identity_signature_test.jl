@@ -220,7 +220,7 @@ end
 batch_inputs = [z2_presentation(SpecIO.Exact.QQb(1), SpecIO.Exact.QQb(sign))
                 for sign in (1, -1, 1)]
 events = []
-batched = ScalarIdentity.braided_orbit_batch(batch_inputs;
+batched = ScalarIdentity.scalar_orbit_batch(batch_inputs;
     progress=event -> push!(events, event))
 count(e -> e.phase == "CANONICAL_ORBIT_CONTEXT" && e.state == "STARTED", events) == 1 ||
     error("same-N batch repeated its complete group context")

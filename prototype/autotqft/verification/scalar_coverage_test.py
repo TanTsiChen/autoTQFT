@@ -355,17 +355,37 @@ def check(kind):
             ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
         rejects(lambda: coverage.read_covered_family(primary),
                 "primary object evidence substituted for family coverage")
-    proposed = (QUOTIENT.propose_scalar_braiding_quotient_candidate(family, groups) if braided else
-                QUOTIENT.propose_scalar_fusion_quotient_candidate(execution))
-    quotient = _archive_quotient(proposed, kind)
-    proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups, quotient) if braided else
-             QUOTIENT.execute_scalar_fusion_global_quotient(execution, quotient))
+    proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
+             QUOTIENT.execute_scalar_fusion_global_quotient(execution))
+    candidate_id, = [key for key in proof.artifact_ids
+                    if key.startswith("scalar-" + kind + "-quotient-candidate-sha256-")]
+    _archive_quotient(QUOTIENT.loads_candidate(kind, proof.artifact_bytes(candidate_id)), kind)
     RECEIPT.validate_scoped(proof.receipt)
     assert proof.receipt["body"]["outcome"] == "PROVED"
     assert [row["cost_class"] for row in proof.receipt["body"]["predicate_plan"]] == [
         "C0_contract_bytes", "C7_identity_equivalence", "C8_set_claims"]
     kernel = _kernel(proof, "scalar-" + kind + "-global-quotient-kernel-sha256-")
     assert kernel["global_quotient_replayed"] is True and kernel["category_identity_computed"] is False
+    originals = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
+    runtime = CI.loads_exact_json(proof.artifact_bytes(
+        proof.receipt["body"]["runtime_contract"]["artifact_id"]).decode())
+    for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE"):
+        incomplete = dict(kernel, outcome=outcome, quotient=None,
+            checks={"complete_membership_relation_replayed": False},
+            exact_equivalence_relation_replayed=False, global_quotient_replayed=False)
+        with patch.object(QUOTIENT, "_run_kernel", return_value=incomplete), \
+                patch.object(QUOTIENT.RUNTIME, "observe", return_value=runtime), \
+                patch("subprocess.Popen", side_effect=AssertionError("failure control launched algebra")):
+            try:
+                if braided:
+                    QUOTIENT.execute_scalar_braiding_global_quotient(family, groups)
+                else:
+                    QUOTIENT.execute_scalar_fusion_global_quotient(execution)
+            except QUOTIENT.ScalarQuotientUnavailable as exc:
+                assert outcome in str(exc)
+            else:
+                raise AssertionError("unclosed quotient manufactured a proof")
+    assert originals == {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
     if braided:
         assert all(kernel[key] is False for key in (
             "fusion_validity_recomputed", "braided_child_validity_recomputed",

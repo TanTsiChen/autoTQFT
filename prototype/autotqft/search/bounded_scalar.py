@@ -736,7 +736,7 @@ class BoundedCohort:
                        for name, (_locator, fusion, braided) in zip(occurrence_ids, live_survivors)]
         try:
             prepared = ATTEMPT.reopen_braided_occurrences(occurrences)
-            kernels = IDENTITY.compute_complete_scalar_braided_identity_batch(
+            kernels = IDENTITY.compute_complete_scalar_identity_batch(
                 [row["braided_raw"] for row in prepared], environment,
                 progress=lambda i, phase, state: _identity_progress(
                     occurrence_ids[i], i + 1, len(prepared), phase, state))
@@ -963,6 +963,7 @@ def _identity_implementation():
     relatives = (_MODULE_RELATIVE, "prototype/autotqft/search/scalar_attempt.py",
         "prototype/autotqft/identity/complete_scalar.py", "prototype/autotqft/identity/lattice.py",
         "prototype/autotqft/identity/spine.py", "prototype/autotqft/backends/exact_algebraic.py",
+        "prototype/autotqft/backends/julia_process.py",
         "prototype/autotqft/evidence/exact_json.py", "prototype/autotqft/verification/scalar_spec.py",
         "prototype/autotqft/verification/environment.py", "prototype/jl/scalar_identity_driver.jl",
         "prototype/jl/src/ScalarIdentity.jl", "prototype/jl/src/SpecIO.jl",

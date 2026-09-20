@@ -19,7 +19,6 @@ import time
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import finite_symmetry as VERIFICATION
 
 _STAGES = ("completion", "verification", "identity", "retention")
 _DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
@@ -72,7 +71,7 @@ def classify(exc):
             _NONRESULT_OUTCOMES.search(messages):
         return "unresolved", reason
     if (any(type(e).__name__ in _EXACT_REJECTIONS for e in chain) or
-            any(isinstance(e, VERIFICATION.FiniteSymmetryVerificationRejected) and
+            any(isinstance(e, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
                 e.receipt_outcome in {"DISPROVED", "INPUT_INVALID"} for e in chain)):
         return "verifier_rejection", reason
     return "unresolved", reason
@@ -94,7 +93,7 @@ def _reason(chain):
 
 _STAGE_BY_EXCEPTION = (
     ("CompleteScalarIdentity", "identity"),
-    ("FiniteSymmetryVerification", "verification"),
+    ("ClosedObject", "verification"),
     ("ClosedScalar", "verification"),
     ("FiniteSymmetryCompletion", "completion"),
 )
@@ -183,7 +182,7 @@ def validate_candidate(params, worker, program):
         entry["outcome"], entry["reason"] = classify(exc)
         entry["stage"] = stage_of(exc)
         rejected_execution = next((error.execution for error in _chain(exc)
-            if isinstance(error, VERIFICATION.FiniteSymmetryVerificationRejected) and
+            if isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
             error.execution is not None), None)
         record["outcome"] = entry["outcome"]
     else:

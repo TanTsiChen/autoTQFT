@@ -8,6 +8,8 @@ include(joinpath(@__DIR__, "src", "Verify.jl"))
 using .Verify
 using Nemo
 using Test
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures: gauge_tables
 
 const Q = Verify.QQBAR
 
@@ -254,69 +256,7 @@ end
             transpose(map_entries(conj, Uinv)) * metric * Uinv
     end
 
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    gauged_FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    nonunit = [a for a in labels if a != unit]
-    for a in nonunit, b in nonunit, c in nonunit, d in labels
-        left = [
-            (e, al, be)
-            for e in labels
-            for al in 1:Nv(a, b, e)
-            for be in 1:Nv(e, c, d)]
-        right = [
-            (f, ga, de)
-            for f in labels
-            for ga in 1:Nv(b, c, f)
-            for de in 1:Nv(a, f, d)]
-        isempty(left) && continue
-        Fblock = matrix(Q, [
-            FM[(a, b, c, d, e, f)][(al, be, ga, de)]
-            for (e, al, be) in left, (f, ga, de) in right])
-        Uleft = zero_matrix(Q, length(left), length(left))
-        for i in eachindex(left), j in eachindex(left)
-            ei, ali, bei = left[i]
-            ej, alj, bej = left[j]
-            ei == ej || continue
-            Uleft[i, j] =
-                gauge[(a, b, ei)][ali, alj] *
-                gauge[(ei, c, d)][bei, bej]
-        end
-        Uright = zero_matrix(Q, length(right), length(right))
-        for i in eachindex(right), j in eachindex(right)
-            fi, gai, dei = right[i]
-            fj, gaj, dej = right[j]
-            fi == fj || continue
-            Uright[i, j] =
-                gauge[(b, c, fi)][gai, gaj] *
-                gauge[(a, fi, d)][dei, dej]
-        end
-        transformed = Uleft * Fblock * inv(Uright)
-        for (i, (e, al, be)) in enumerate(left),
-            (j, (f, ga, de)) in enumerate(right)
-            block = get!(
-                gauged_FM, (a, b, c, d, e, f),
-                Dict{NTuple{4,Int},QQBarFieldElem}())
-            block[(al, be, ga, de)] = transformed[i, j]
-        end
-    end
-    gauged_RM = Dict{
-        NTuple{3,String},
-        Dict{NTuple{2,Int},QQBarFieldElem}}()
-    for ((a, b, c), raw) in RM
-        n = Nv(a, b, c)
-        block = matrix(Q, [
-            raw[(row, col)]
-            for row in 1:n, col in 1:n])
-        transformed =
-            gauge[(a, b, c)] *
-            block *
-            inv(gauge[(b, a, c)])
-        gauged_RM[(a, b, c)] = Dict(
-            (row, col) => transformed[row, col]
-            for row in 1:n for col in 1:n)
-    end
+    gauged_FM, gauged_RM = gauge_tables(labels, unit, Nd, FM, RM, gauge)
     nonabelian_gauge = verify_compatible_unitary_witness_v2(
         labels, unit, Nd, gauged_FM, gauged_GM;
         RM = gauged_RM)

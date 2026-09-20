@@ -486,13 +486,9 @@ z2_fusion_slice = Solve.pentagon_completeness(
 @assert z2_fusion_slice["replay"]["replayed"] === true
 @assert JSON.parsefile(z2_fusion_slice_path)[
     "context"]["gauge_fixed"] === false
-z2_fusion_coverage = Solve.certify_positive_coverage(
+z2_fusion_coverage = Solve.propose_positive_coverage(
     z2_labels, z2_unit, z2_Nc, z2_fusion_slice,
-    Dict{String,Any}(
-        "total" => z2_fusion_proved,
-        "proved" => z2_fusion_proved,
-        "disproved" => 0,
-        "unresolved" => 0),
+    length(z2_pentagon.solutions),
     z2_fusion_proofdir;
     proof_context = z2_pentagon.proof_context)
 @assert z2_fusion_coverage["certified"] === true
@@ -759,17 +755,13 @@ fib_general_tampered_replay =
 @assert fib_general_tampered_replay[
     "checks"]["binding_gens_sha256"] === false
 
-accounting = Dict{String,Any}(
-    "total" => length(sols), "proved" => proved,
-    "disproved" => length(sols) - proved, "unresolved" => 0)
-
 # An engine count is useful slice evidence but cannot establish global gauge coverage.
 engine_slice = Solve.pentagon_completeness(labels, unit, Nc, length(sols))
 @assert engine_slice["certified"] === true
 @assert engine_slice["scope"] == "main_gauge_slice"
 @assert engine_slice["trust"] == "engine"
-local_only = Solve.certify_positive_coverage(
-    labels, unit, Nc, engine_slice, accounting, joinpath(work, "engine_only"))
+local_only = Solve.propose_positive_coverage(
+    labels, unit, Nc, engine_slice, length(sols), joinpath(work, "engine_only"))
 @assert local_only["certified"] === false
 @assert local_only["route"] == "main_slice_only"
 
@@ -788,16 +780,16 @@ check_replay_progress(
 # An empty bounded ladder on the nonlocalized route proves nothing and must
 # request a child chart. The default M1 route can now prove this same stratum
 # empty by an exact localized identity without any bounded-basis trial.
-missed = Solve.certify_positive_coverage(
-    labels, unit, Nc, witnessed_slice, accounting, proofdir;
+missed = Solve.propose_positive_coverage(
+    labels, unit, Nc, witnessed_slice, length(sols), proofdir;
     knife_db = (), knife_only = true, strata_gauge = "none")
 @assert missed["certified"] === false
 @assert missed["route"] == "main_slice_only"
 @assert occursin("child chart", missed["reason"])
 
 # The normal bounded ladder closes Fibonacci's one non-M1 pivot-zero stratum.
-coverage_cert = Solve.certify_positive_coverage(
-    labels, unit, Nc, witnessed_slice, accounting, proofdir)
+coverage_cert = Solve.propose_positive_coverage(
+    labels, unit, Nc, witnessed_slice, length(sols), proofdir)
 @assert coverage_cert["certified"] === true
 @assert coverage_cert["route"] == "main_slice_plus_empty_pivot_strata"
 @assert coverage_cert["slice"]["replay"]["replayed"] === true
@@ -1266,14 +1258,9 @@ try
         verdict = Solve.Verify.verify_fusion_category(path)
         cost_proved += verdict[1] == :PROVED
     end
-    cost_accounting = Dict{String,Any}(
-        "total" => length(cost_outcome.solutions),
-        "proved" => cost_proved,
-        "disproved" => length(cost_outcome.solutions) - cost_proved,
-        "unresolved" => 0)
-    @assert cost_accounting["proved"] == cost_accounting["total"]
-    cost_coverage = Solve.certify_positive_coverage(
-        labels, unit, Nc, cost_slice, cost_accounting, cost_dir;
+    @assert cost_proved == length(cost_outcome.solutions)
+    cost_coverage = Solve.propose_positive_coverage(
+        labels, unit, Nc, cost_slice, length(cost_outcome.solutions), cost_dir;
         proof_context = cost_outcome.proof_context)
     @assert cost_coverage["certified"] === true
     @assert cost_coverage["strata"]["gauge_complement_indices"] ==
@@ -1287,14 +1274,12 @@ finally
     end
 end
 
-# Nonterminal point accounting blocks the global quantifier even when all algebraic witnesses exist.
-unresolved = Dict{String,Any}(
-    "total" => length(sols), "proved" => proved - 1,
-    "disproved" => length(sols) - proved, "unresolved" => 1)
-blocked = Solve.certify_positive_coverage(
-    labels, unit, Nc, witnessed_slice, unresolved, proofdir)
+# The proposer binds its actual point count, not fabricated verifier outcomes.
+# Non-positive object receipts are refused by the public C8 consumer separately.
+blocked = Solve.propose_positive_coverage(
+    labels, unit, Nc, witnessed_slice, length(sols) - 1, proofdir)
 @assert blocked["certified"] === false
-@assert occursin("terminal", blocked["reason"])
+@assert occursin("proposal count", blocked["reason"])
 
 # Presolve-localized positive completeness: this rank-3 example has an intermediate elimination
 # in which an M1 coordinate is represented by a non-monomial expression.  The final all-M1 open

@@ -19,7 +19,6 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
 
 
@@ -336,10 +335,10 @@ def _local_controls():
         CLOSED.execute_closed_presentation = fake_execute
         try:
             try:
-                VERIFICATION.verify_complete_presentation(
-                    batch, proposal_id,
-                    environment={"AUTOTQFT_TEST": "quadratic-v4"})
-            except VERIFICATION.FiniteSymmetryVerificationRejected:
+                EVIDENCE._production_verify(
+                    batch, proposal_id, proposal_reference,
+                    {"AUTOTQFT_TEST": "quadratic-v4"})
+            except EVIDENCE.FiniteSymmetryVerifiedCategoryRejected:
                 pass
             else:
                 raise AssertionError(

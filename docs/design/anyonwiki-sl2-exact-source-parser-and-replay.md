@@ -4,10 +4,13 @@
 
 **Status:** historical/deferred implementation design. P1-R96 retires the
 process-local Python primary/replay profiles and source-datum-validity
-campaign. The shared Julia exact parser remains only because the retained
-independent based-ring FP derivation consumes it. Accepted source semantics,
-inventories, and dated reports remain; none has database, product, release, or
-source-truth authority. Current priority and implementation state are owned by
+campaign. Its remaining N/FP alias artifact producer/bridge and exclusive Julia
+expression parser are now retired too; the complete old source is recoverable
+at `1f6bc662`. Direct exact FP assertion checks retain their separate Python
+and Julia mathematics and source parsers. The interfaces below describe the
+historical experiment, not current submission or compatibility requirements.
+Accepted source semantics, inventories, and dated reports remain; none has
+database, product, release, or source-truth authority. Current priority and implementation state are owned by
 the [roadmap](../ROADMAP.md) and [project status](../../STATUS.md).
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire

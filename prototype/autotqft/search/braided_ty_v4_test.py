@@ -14,7 +14,6 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
 from autotqft.evidence import category_contract as DBS
@@ -420,9 +419,10 @@ def _exercise_real_verifier_gate():
             candidate_raw, root=temporary,
             source_mode="synthetic_regression")
     proposal_id = batch.proposal_ids[0]
-    _reference, raw = batch.proposal(proposal_id)
+    reference, raw = batch.proposal(proposal_id)
     spec = CI.loads_exact_json(raw.decode("utf-8"))
-    execution = VERIFICATION.verify_complete_presentation(batch, proposal_id)
+    execution = CLOSED.execute_closed_presentation(
+        reference, raw, "braided_fusion_category", scalar_only=True)
     RECEIPT.validate_scoped(execution.receipt)
     assert execution.receipt["body"]["outcome"] == "PROVED"
 

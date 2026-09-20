@@ -58,6 +58,25 @@ mapping, independent replay and validation-derived Kac reconstruction remain
 separate scientific consumers. The original registry is not reminted during
 refactoring; its retired producer is recoverable in Git.
 
+External-error admission is not implemented by a generic dossier predicate.
+The old structural validator, schema and exclusive tests are retired; they
+checked declared grades, checker names and review strings without resolving
+source bytes, replaying proofs or authenticating a review. Actual source-native
+intake, independent mathematical comparison and the finite three-database
+reference-input consumer remain. Original pending dossiers and diagnostic
+records remain historical evidence; their producing revision is recoverable.
+A future released disposition needs a concrete evidence-consuming consumer
+and the separately authorized human decision, not another declaration wrapper.
+
+Generic completion uses one direct-membership support proposer in `Witness`
+for both sparse presolve and Singular input. Integer divisibility inequalities
+select a monomial or localized two-generator candidate and its least power.
+These direct patterns need neither a separate sparse Boolean recognizer nor
+a CAS trial-power ladder.
+Exact coefficient extraction and the complete polynomial identity remain at
+emission, followed by the independent sparse replayer. General bounded and
+unbounded algebra, complete strata and full positive coverage remain distinct.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:
@@ -736,17 +755,23 @@ Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact
 cofactors and independent replay; a miss or timeout supplies no negative claim.
-The complete incremental standard-basis algorithm and its internal progress
-remain, alongside direct and M1-localized routes. Historical coverage-ordering
-and batch-8/4 `mstd` strategy branches use their producing Git revision; their
-retirement does not remove cofactor reconstruction or independent replay.
+Direct and M1-localized routes share complete standard-basis execution with
+native internal progress. `localized_m1_std` preserves every original
+M1-backed nonzero condition, inverse and reconstruction obligation before
+submitting the full localized ideal to Singular. The separate bounded
+unit-ideal subset probe retains its complete fallback. Experimental incremental
+batch scheduling and historical coverage-ordering / `mstd` branches use their
+producing Git revisions; retired names are refused rather than silently
+remapped. Their retirement does not remove cofactor reconstruction, any
+gauge-zero stratum or independent replay.
 The complete atlas/C8/quotient control uses the current causal archive owner.
 Completed direct, atlas and per-parent
 R-enumeration batches reopen through the same complete recorded-byte join;
 reopening never invokes a solver or supplies validity authority.
 Their scalar F/R supervisors select the existing prepared executor with an
-explicit `full_domain` argument. Full-domain requests remain one-shot; a
-persistent session cannot silently change the query quantifier. Complete
+explicit `full_domain` argument. Ordinary and full-domain requests may share
+the same completion worker; the request, not process lifetime, fixes the query
+quantifier. All family witnesses leave the worker before request cleanup. Complete
 cohort traversal remains separate from stopping at one verified positive.
 `verification.receipt` owns primary/dependent object, family/empty/accounting
 and global-quotient receipts, `ReceiptEvidence` and the recorded-kernel join.
@@ -761,18 +786,25 @@ its substitute. Exact pairs use `identity.presentation_pair` and complete
 original parent proofs. Original R4 family-accounting receipts remain readable;
 completed evidence is not reminted to match current source.
 
-`verification.local_batch` shares transport and evidence assembly across
-standalone, one-shot, persistent and dependent-object execution. Every eligible
-candidate gets its required complete C4/C5 checks. One N check can serve the
-same exact N group within that operation; this is not a persistent proof cache.
-A poisoned batch cannot return a successful prefix. Persistence is execution
-reuse, not algorithmic independence.
-Both one-shot and persistent native verification resolve their executable,
-project and compatible package image through `backends.julia_process`.
-The selected complete R4 verification comparison retains the persistent
-protocol on measured whole-workload cost; automatic per-batch selection is
-not a universal replacement for a warm native worker. This does not change
-attempt lifetime, mathematical domains or recorded-result interpretation.
+`verification.local_batch` uses one canonical native worker protocol for both
+disposable and persistent batches. A disposable call sends one immutable
+request and closes the worker; a persistent consumer sends several. Selected
+Python inputs keep their ordinary exact receipts. The separate one-shot
+native batch launcher, its result producer and envelope conversion are retired.
+Each eligible presentation still receives its complete C4/C5 checks; only the
+same complete exact N domain within a batch can share C1. No proof cache crosses
+batches. A worker failure makes the operation unavailable, without a successful
+prefix or manufactured per-item verdicts; the completed proposal archive remains
+the retry input. Actual worker evidence is not relabelled as historical one-shot
+evidence. Original records remain read-only at `verification.closed_object`,
+which owns implementation reconstruction and receipt/evidence joining.
+
+The specialized single-object entry retains scalar cold specialization and
+optional matrix coefficient coordinates. All native execution uses
+`backends.julia_process`; persistent reuse is not algorithmic independence.
+Independent C6/C7 remain separate. This retirement changes neither attempt
+lifetime nor mathematical domains, and it does not make a disposable cold
+worker universally cheaper than a warm persistent one.
 
 `identity.spine` owns canonical N, complete unit-preserving tensor bijections
 (including its full automorphism group), invertible objects, adjoint structure
@@ -813,17 +845,21 @@ Neither calculation certifies a category, merges it with its reverse, proves
 coverage or writes catalogue edges. Complete verification and SP2 identity
 still belong to their existing owners; original records are unchanged.
 F and joint F/R quotient endpoints check their distinct complete prerequisites,
-then share exact replay and receipt assembly; sharing execution does not turn
+then share canonical classification, full replay and receipt assembly; sharing execution does not turn
 a per-parent partition into global coverage.
 Their native graph proposal and edge replay each have one owner in
 `GaugeClasses`; F and joint coordinates, character matrices and signatures
 remain distinct. Replay reconstructs its algebra and complete action set,
 never accepting the proposal graph as proof.
-The native scalar quotient driver has an explicit untrusted `propose` command
-and separate replay commands; Python invokes them independently. F and joint
-replay share complete member intake, preserving their different domains,
-coordinates, duplicate checks and progress events. Sharing transport does not
-reuse proposal state or replace any coverage or verification premise.
+The native scalar quotient driver invokes this complete classify-and-replay
+operation once. The redundant standalone `propose` command and second external
+replay are retired. Python binds the original C8 premises and retains the exact
+claim in its existing evidence format; the claim record alone has no verdict.
+Fixed-label gauge classes, all ring automorphisms and every orbit-membership
+edge remain explicit. A final canonical identity cannot replace the check that
+every automorphism image lies in this supplied family up to gauge. Incomplete
+execution produces no quotient proof or nonexistence claim. Original completed
+records remain readable without recomputation or current-source locks.
 
 `verification.scalar_coverage` owns F coverage, per-F R coverage and empty-R
 claims with different premises. Nonempty coverage directly binds the original
@@ -852,15 +888,33 @@ qualified `6dfc22b6`, and older empty envelopes use `8b73bce6`. Completed
 evidence is not rewritten and current-source equality is not a reading premise.
 The generic matrix pair/selected
 partition and cyclic source-theorem routes keep their different hypotheses.
-`identity.presentation_pair` owns scalar and matrix pair execution. Both return
+`identity.complete_scalar` owns complete scalar comparison through its full
+SP2 identities, individually or in one ordered batch. Fusion-only batches
+require explicit complete N/F with empty R; braided batches retain their
+complete F/R kernels. Qualified Python arithmetic and the shared native
+fallback preserve every occurrence and reuse native context only for exactly
+equal labelled N. Equality compares the complete identities, not just hashes.
+The separate scalar pair driver/protocol is retired; historical results use
+qualified `dc8e779f`. N-only exclusion remains a based-ring proposition, not a
+complete-category result. No completed result is rewritten.
+`identity.presentation_pair` owns matrix pair execution. It returns
 the original pair, native kernel and runtime evidence with the two selected
 subjects and positive receipts. Native drivers run from the caller's immutable
 qualified checkout; actual Git source and environment are retained with the
 run, not copied into every pair. The redundant generic C7 execution receipt
 and per-call implementation/source-copy protocol are retired; qualified
-`7d122cf1` can read that historical protocol. Scalar and matrix mathematics
-remain distinct and unchanged. Complete parent proof closures are still
+`7d122cf1` can read that historical protocol. Matrix and independent scalar
+mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
+Matrix qualification inputs share one test-only
+`jl/test_support/MatrixPresentationFixtures.jl` owner for exact F/R gauge
+transforms, object-label pullbacks and literal serialization. The hexagon,
+candidate-pair, persisted-C7, compatible-unitary and coordinate-intake controls
+consume it. It invokes no checker and grants no mathematical authority.
+Canonical equations, dual-basis witness checks and independent replayers remain
+separate; multiple copies of the same input formula were not independent
+assurance. Its per-document literal reuse changes no coordinate denominator.
+
 The matrix owner invokes the existing persisted C7 replayer. It returns the
 original pair/result/replay references and bytes, without a second identity or
 pair-disposition envelope. Recorded reads check their exact subject, positive
@@ -883,14 +937,19 @@ data is unchanged. The ordinary SP2 owner and independent C7 remain separate.
 
 The claim-scoped generic completion boundary is `completion.scalar`: exact
 N-to-F and parent-bound F-to-R returns, with explicit find-one, global-empty
-and full-domain requests. It owns both one-shot and persistent execution;
+and full-domain requests. One persistent worker protocol carries every mode;
+a disposable call uses it once and closes it. The standalone native result-on-
+stdout protocol is retired. Typed unsupported inputs remain distinct from
+worker failure; a crash or interruption cannot mint an empty normal return.
+The retained session-profile identifier describes transport, not coverage;
+the explicit request and independently checked proof fix scientific scope.
 the mixed flat proposal adapter and separate persistent campaign owner are
 retired, without compatibility facades. Native progress interpretation belongs
 to `backends.singular_progress`, also used by the passive display tools.
 Persistent source snapshots use the current component inventory when produced;
 recorded snapshots are read by their own components, not today's source paths.
 One-object proposal verification belongs to `verification.local_batch`;
-covered F and joint F/R quotient proposals belong to `identity.scalar_quotient`,
+covered F and joint F/R quotients belong to `identity.scalar_quotient`,
 sharing the existing staged Julia input boundary but retaining their separate
 coverage premises. Consumers call these stage owners directly, without a
 compatibility facade or private cross-stage helper.
@@ -1097,13 +1156,23 @@ The AnyonWiki source-record consumer carries original source/semantic bytes,
 all scoped raw fields and typed assertions/non-assertions directly. Source-local
 keys replace per-field/item binding digests, IDs and a second declaration
 partition. The primary and independent source projections remain distinct;
-the input-byte reference codec is still shared with exact N/FP derivation.
+primary exact multiplication-table parsing has one owner in `db_anyonwiki`.
+Source-only intake preserves integer N and raw tokens without float conversion,
+duality inference or rational recognition. Numeric candidate construction is a
+separate option; source interpretation does not assert mathematical validity.
 The owning operation checks the closed artifact map once, and independent
 source reconstruction checks every field and scientific item. Structural
 transport validation alone is not source correctness or semantic completeness.
 Producer source is not copied into every record or checked against today's
 checkout. Old generic native-profile experiments use their producing revision;
 original source captures, N/FP artifacts and completed data are not rewritten.
+The retired S+h experiment's N/FP intermediate-artifact producer, transport and
+exclusive expression kernel use qualified source `1f6bc662` or their producing
+revision. Current FP assertions go directly through `anyonwiki_fp_dimensions`
+and the separately implemented `anyonwiki_fp_dimensions_independent.jl`:
+page/CSV equality, based-ring axioms, exact Perron roots, symbolic source
+comparisons and strict decimal intervals remain. No replacement alias envelope
+or universal exact S+h source reader is implied.
 
 Complete N-fibre consumers reuse `verification.based_ring.check` for their
 common input axioms, with a bijective temporary label transport for the
@@ -1208,8 +1277,10 @@ report separately counts all validation requests and their retained positives;
 these operational views neither invalidate nor rewrite earlier complete proofs.
 
 Negative feedback is bound to the original verification, not exception prose.
-`verification.finite_symmetry` distinguishes receipt-integrity/subject/profile
-failures from a matching exact outcome. The existing evidence writer retains
+The evidence owner consumes the generic closed-object verifier directly and
+checks its complete receipt/kernel join before accepting a bound outcome;
+constructor selection belongs to completion, not a second verifier whitelist.
+The existing evidence writer retains
 that same complete negative or operational execution before returning the
 rejection. The worker reports a typed outcome and receipt only after reopening
 the fresh attempt's evidence. Method feedback reads the recorded kernel's
@@ -1400,6 +1471,14 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+The canonical matrix hexagon contracts supported channel indices directly,
+without constructing dense block-diagonal braiding maps. Both orientations use
+one formula, with reversed arguments for inverse braiding. A right-hand row
+prefix is reused across that row's columns and then discarded. Complete F
+and its unit convention come from the checked fusion parent; exact N
+commutativity fixes the intermediate dimensions. Unit R values, every nonunit
+entry, invertibility, both hexagons and their full progress denominator remain
+mandatory. The scalar specialization and independent C6 algorithm are separate.
 The independent C6 batch driver owns input/parent/result accounting, not a
 second hexagon implementation. It uses the same independent F reconstruction
 and R predicates as standalone replay, retaining every occurrence and checking
@@ -1454,6 +1533,18 @@ replays remain mathematical capabilities; retired fixed A4/GAP/finite trial
 writers are not required to invoke them. GAP character/ring evidence does not
 verify F/R. Adoption of a general finite-group backend requires its own complete
 consumer study, not another language-branded fixed demonstration.
+The Rep(A4)-ring theorem certificate is checked by its independent native
+replayer, with both exact parents, theorem premises and exactly-once accounting.
+Python supplies the one-fault consumer test and exposes native progress; it no
+longer duplicates the declaration predicate or pins a stdout hash. The original
+proposal artifact and schema remain; this is not a general matrix-GL quotient.
+The native matrix verifier first checks N, all supplied unit entries, complete
+F support and rigidity. Its unit-containing pentagon paths then collapse to the
+same F coefficient by Kronecker identities, including multiplicity indices.
+These predicates remain in the full traversal/count and are reported as
+`strict_unit_identities`; nonunit equations still receive exact contraction.
+The independent Python polynomial compiler checks this reduction with free
+nonunit F coordinates, not only on previously successful categories.
 
 Approximate physical numerical work belongs to the numerical-methods owner
 and uses the separate binary64/complex128 policy. Exact algebra remains exact.
@@ -1483,15 +1574,18 @@ throttle them a second time. A paced callback still requires the kernel to
 reach it. Cyclic exact validation announces each bounded x block and its finite
 residual denominator before potentially long algebraic arithmetic.
 
-One native scalar proposer supports one-shot and persistent requests. Stdout
-is control-only; diagnostics and typed progress use stderr. Its finally block
+One native scalar completion worker supports ordinary F/R, atlas, main-slice
+and global-empty queries. Stdout is control-only; diagnostics and typed progress
+use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
 Before requests, the driver unwraps Julia's stderr context, drains queued Julia
 writes and sets a pipe endpoint to blocking through libuv. This prevents the
 reproduced native C short write without adding a spool or retry framework;
 the caller must drain the diagnostic pipe. Regular-file diagnostics keep their
-existing behavior. The persistent Python owner already writes to a regular
-log and does not change transport. An opaque native call with only entry/return
+existing behavior. The Python owner drains the regular worker log into the
+existing progress observer; disposable calls forward it to stderr, and archived
+attempts retain their request progress. Observer failure has no scientific
+effect. An opaque native call with only entry/return
 events still does not expose its internal completion percentage.
 
 Python owns process lifetime, one bounded response reader and optional exit

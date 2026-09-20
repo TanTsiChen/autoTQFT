@@ -14,7 +14,7 @@ include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 import ..SpecIO: Exact
 import Nemo
 
-export fusion_identity, braided_orbit_fields, braided_orbit_batch, encode,
+export fusion_identity, braided_orbit_fields, scalar_orbit_batch, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -1554,10 +1554,14 @@ The context is constructed here, once; no caller-supplied context or stored
 cache is trusted. Every occurrence still receives complete coordinate and
 invariant evaluation. An error returns no result prefix.
 """
-function braided_orbit_batch(presentations; progress=nothing)
+function scalar_orbit_batch(presentations; fusion_only=false, progress=nothing)
+    fusion_only isa Bool || error("scalar identity profile must be explicit")
     isempty(presentations) && return Dict{String,Any}[]
-    labels, unit, Nd, _F, _R = first(presentations)
-    all(p -> p[1] == labels && p[2] == unit && p[3] == Nd, presentations) ||
+    labels, unit, raw_N, _F, _R = first(presentations)
+    # Omitted and explicit zero coefficients define the same labelled tensor.
+    Nd = Dict(key => value for (key, value) in raw_N if value != 0)
+    all(p -> p[1] == labels && p[2] == unit &&
+        Dict(key => value for (key, value) in p[3] if value != 0) == Nd, presentations) ||
         error("scalar identity batch changed its exact N domain")
     Nrows = Any[Any[a, b, c, value] for ((a, b, c), value) in Nd if value > 0]
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
@@ -1569,10 +1573,18 @@ function braided_orbit_batch(presentations; progress=nothing)
         _observe(progress, "OCCURRENCE", "STARTED";
             completed=index, total=length(presentations))
         try
+            fusion_only && !isempty(R) && error("F-only identity requires an explicit empty R table")
             prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress;
-                braiding=R, context=context)
-            push!(results, _braided_orbit_fields(
-                labels, unit, Nd, F, R, Nrows, prepared, progress))
+                braiding=fusion_only ? nothing : R, context=context)
+            if fusion_only
+                _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
+                push!(results, _mint_spine_identity("F", context.based_ring_identity;
+                    f_signature=prepared.f_signature.serialized))
+                _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
+            else
+                push!(results, _braided_orbit_fields(
+                    labels, unit, Nd, F, R, Nrows, prepared, progress))
+            end
         catch
             _observe(progress, "OCCURRENCE", "FAILED";
                 completed=index, total=length(presentations))

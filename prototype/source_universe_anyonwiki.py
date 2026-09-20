@@ -575,7 +575,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
 
     parsed_rings = {}
     errors = []
-    for parsed in ANYONWIKI.iter_corpus(root):
+    for parsed in ANYONWIKI.iter_corpus(root, source_only=True):
         if "error" in parsed:
             errors.append((parsed["id"], parsed["error"]))
         else:

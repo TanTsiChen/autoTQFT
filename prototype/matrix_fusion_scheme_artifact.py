@@ -432,6 +432,27 @@ def _f_accessor(
     return value
 
 
+def _pentagon_residual(labels, fusion, f_value, coordinate):
+    """One full polynomial predicate, without assuming any other F equation."""
+    a, b, c, d, e, f, g, k, ell, m1, m2, m3, n1, r1, r2 = coordinate
+    lhs = {}
+    for n2 in range(1, _nv(fusion, f, ell, e) + 1):
+        lhs = _poly_add(lhs, _poly_product(
+            f_value(f, c, d, e, g, ell, m2, m3, n1, n2),
+            f_value(a, b, ell, e, f, k, m1, n2, r1, r2)))
+    rhs = {}
+    for h in labels:
+        for s1, s2, t1 in itertools.product(
+                range(1, _nv(fusion, b, c, h) + 1),
+                range(1, _nv(fusion, a, h, g) + 1),
+                range(1, _nv(fusion, h, d, k) + 1)):
+            rhs = _poly_add(rhs, _poly_product(
+                f_value(a, b, c, g, f, h, m1, m2, s1, s2),
+                f_value(a, h, d, e, g, k, s2, m3, t1, r2),
+                f_value(b, c, d, k, h, ell, s1, t1, n1, r1)))
+    return _poly_add(lhs, rhs, -1)
+
+
 def _pentagon_family(
         labels, unit, fusion,
         f_value):
@@ -463,66 +484,10 @@ def _pentagon_family(
                             m1, m2, m3,
                             n1, r1, r2) in itertools.product(
                                 *ranges):
-                        lhs = {}
-                        for n2 in range(
-                                1,
-                                _nv(
-                                    fusion, f,
-                                    ell, e) + 1):
-                            lhs = _poly_add(
-                                lhs,
-                                _poly_product(
-                                    f_value(
-                                        f, c, d, e,
-                                        g, ell,
-                                        m2, m3,
-                                        n1, n2),
-                                    f_value(
-                                        a, b, ell, e,
-                                        f, k,
-                                        m1, n2,
-                                        r1, r2)))
-                        rhs = {}
-                        for h in labels:
-                            inner_ranges = (
-                                range(
-                                    1,
-                                    _nv(
-                                        fusion, b,
-                                        c, h) + 1),
-                                range(
-                                    1,
-                                    _nv(
-                                        fusion, a,
-                                        h, g) + 1),
-                                range(
-                                    1,
-                                    _nv(
-                                        fusion, h,
-                                        d, k) + 1),
-                            )
-                            for s1, s2, t1 in itertools.product(
-                                    *inner_ranges):
-                                rhs = _poly_add(
-                                    rhs,
-                                    _poly_product(
-                                        f_value(
-                                            a, b, c, g,
-                                            f, h,
-                                            m1, m2,
-                                            s1, s2),
-                                        f_value(
-                                            a, h, d, e,
-                                            g, k,
-                                            s2, m3,
-                                            t1, r2),
-                                        f_value(
-                                            b, c, d, k,
-                                            h, ell,
-                                            s1, t1,
-                                            n1, r1)))
-                        residual = _poly_add(
-                            lhs, rhs, -1)
+                        residual = _pentagon_residual(
+                            labels, fusion, f_value,
+                            (a, b, c, d, e, f, g, k, ell,
+                             m1, m2, m3, n1, r1, r2))
                         key = _poly_key(residual)
                         if not residual or key in seen:
                             continue

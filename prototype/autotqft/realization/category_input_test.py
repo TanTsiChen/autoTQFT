@@ -335,8 +335,8 @@ class CategoryInputTest(unittest.TestCase):
             (source / candidate_file).write_bytes(exact_json.canonical_bytes(proposed))
             root = cls.parent / name
             proof_root = cls.parent / (name + "-complete-proof") if name == "z2_z4" else None
-            with patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
-                              wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verifier:
+            with patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
+                              wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verifier:
                 completed = finite_symmetry.run_real(
                     candidate_file, source_root=source, output_directory=root,
                     verification_output_directory=proof_root)
@@ -661,7 +661,7 @@ class CategoryInputTest(unittest.TestCase):
         # boundary. No synthetic or mocked mathematical verdict is supplied.
         category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
-                patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation", return_value=execution), \
+                patch.object(finite_symmetry.CLOSED, "execute_closed_presentation", return_value=execution), \
                 patch.object(finite_symmetry.IDENTITY, "compute_complete_scalar_braided_identity_kernel",
                              side_effect=RuntimeError("identity failure control")), \
                 self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
@@ -691,8 +691,8 @@ class CategoryInputTest(unittest.TestCase):
                            identity.CompleteScalarIdentityUnavailable("identity failure control"))
                            if fail_identity else contextlib.nullcontext())
                 with failure, patch.object(finite_symmetry, "_resolve", wraps=finite_symmetry._resolve) as construct, \
-                        patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
-                                     wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verify:
+                        patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
+                                     wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verify:
                     result = worker.dispatch("finite-symmetry.validate", {
                         "candidate_record_id": record["candidate_record_id"]})
                 self.assertEqual((construct.call_count, verify.call_count), (1, 1))

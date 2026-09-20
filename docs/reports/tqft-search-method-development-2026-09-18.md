@@ -1,6 +1,6 @@
 # Model-driven category method development toward potentially new braided categories — 2026-09-18
 
-This report records fourteen accounted `method-development` sessions launched on
+This report records fifteen accounted `method-development` sessions launched on
 2026-09-18 with the goal "a potentially new TQFT and the method/program that
 finds it". Every session used the shared DSH launcher on the `relay-openai`
 route with `gpt-6-astra` at reasoning effort `max` (an explicit `--effort max`
@@ -496,6 +496,59 @@ rank ceiling, which the family's own comment already described as an
 operational scope; the frozen checkout for that session was rebuilt at the
 commit carrying it, and the effective ceiling was checked inside the checkout
 before launch rather than assumed from the exported variable.
+
+## Session 14, a host interruption, and the first ring that survives every condition
+
+Session 14 ran at rank 17 to 24 under the escape condition and finished in
+3957 s with all sixteen slots spent: thirteen derived obstructions, one wall
+stop, one execution killed by signal, one oversized obstruction statement, and
+no candidate. Its first method screened alcove-type rings at Lie rank 10 to 17
+and found every one of them solvable by the two-prime criterion on its global
+dimension (80, 88, 96, 104, 112, 128, 136), including several with irrational
+simple dimensions. That is the correct reading of the theorem and a correction
+to this campaign: Etingof, Nikshych and Ostrik's criterion is about the global
+Frobenius-Perron dimension, so irrational simple dimensions do not escape it
+while D^2 remains p^a q^b. Session 14's brief had offered irrationality as an
+alternative escape, which was wrong, and the machine-local screen had required
+integrality before applying the criterion, which was too weak and missed cases.
+Both are corrected; escape needs a third prime divisor, nothing less.
+
+Its second method, `cyclic-equivariant-hexagon-elimination`, derived a ring no
+earlier session reached: rank 22, invertible group C4 with element orders
+1, 2, 4, 4, fourteen simple objects of dimension 2 and four of dimension
+sqrt(15), global dimension 4 + 56 + 60 = 120 = 2^3 * 3 * 5 over Q(sqrt(15)),
+multiplicity-free, tensor-prime by the subring test, and matching none of the
+32 comparison multisets generated for both named families over rank 17 to 24.
+Three distinct prime divisors mean the solvability criterion does not apply.
+It is the first ring in fourteen sessions that survives every condition this
+campaign has learned to state. Its cost is reachable: 67,725 F and 889 R
+coordinates, 7,015,729 non-unit pentagons, field degree 2.
+
+What that session then derived about the braiding is narrow and its author
+said so. For the phase-free unit-sector equivariantization lift with an even
+C4 cocycle, writing h for the order-4 invertible and x for a dimension-2
+generator with h in x*x, the two hexagons give R(h,x)^2 = R(h,h),
+R(h,x)^(-2) R(h^2,x) = i^t and R(h^2,x)^(-2) = 1, and integral elimination
+with weights (-2,-2,-1) gives R(h,h)^2 = (-1)^t = 1 for even t; hence h^2 is
+transparent in every completion of that lift and the S-rank is at most 21. Six
+inputs over bicharacters, both signs and cocycle classes 0 and 2 were all
+obstructed this way. The scope line reads: "NOT an obstruction to the rank-22
+ring, odd cocycles, or other action tensorators." The method's own input
+schema admitted only cocycle classes 0 and 2, so the odd classes were not
+merely untried but unreachable, and the conclusion records that "exact S rank
+was not determined." Session 15 extends the method to the lifts its schema
+excluded, on that one ring, under propose-do-not-verify.
+
+Between sessions 14 and 15 the host rebooted at 03:51 on 2026-09-19; the
+operator attributes it to a memory leak in an unrelated external tool. Session
+14 had completed and written its manifest fourteen minutes earlier. The
+dedicated identity run on the rank-16 category was lost two hours into its
+character-lattice phase with no terminal written; its qualified verification
+is retained intact under its own root with the receipt reading PROVED, and it
+was not restarted, because the two-prime criterion already identifies that
+category and the identity would only mint canonical distinctness for a
+group-theoretical object. Every `tmux` session was gone, as the continuity
+rule says to expect, and the audit preceded any replacement launch.
 
 ## Nonclaims
 

@@ -741,9 +741,18 @@ object: every dimension is an integer and D^2 = 72 = 2^3 * 3^2 has two distinct
 prime divisors, so by Etingof, Nikshych and Ostrik the category is solvable and
 weakly group-theoretical. That criterion is now the screen's first test, ahead
 of every shape comparison, and applied backwards it settles the session-08
-outputs as well. Session 14 states the escape condition directly at rank 17 to
-24: at least three distinct prime divisors of the global dimension, or an
-irrational simple dimension.
+outputs as well. Session 14 ran the escape condition at rank 17 to 24 and corrected
+its statement: the criterion is about the global dimension, so only a third
+prime divisor escapes it and irrationality alone does not. It found the first
+ring in the campaign that survives every stated condition -- rank 22, C4
+invertibles, dimensions 1^4 2^14 sqrt(15)^4, D^2 = 120 = 2^3 * 3 * 5,
+tensor-prime, outside both named families, 67,725 F coordinates and 7.0 M
+pentagons over a degree-2 field -- and obstructed its even-cocycle lifts by a
+forced transparent object, with odd cocycles unreachable by that method's own
+schema. A host reboot on 2026-09-19 (an external tool's memory leak) ended the
+rank-16 identity run, whose PROVED verification is retained; it was not
+restarted, since the two-prime criterion already identifies that category.
+Session 15 runs the odd lifts of the rank-22 ring under propose-do-not-verify.
 
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate

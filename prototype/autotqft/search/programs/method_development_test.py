@@ -805,6 +805,28 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(VERBS._decode_output(b"{" + b" " * 70 + b"}")[1], ("unsupported_output", "the emitted presentation exceeds 64 bytes"))
 
 
+    def test_a_derived_obstruction_is_a_limitation_not_a_qualification_blocker(self):
+        """A version that verified one input and derived an obstruction on another qualifies on the first."""
+        experiments = [
+            {"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c1", "input": {"n": 2}},
+            {"reference": "v0001/0002", "classification": "derived_obstruction", "input": {"n": 3},
+             "obstruction": {"statement": "a contradiction", "scope": "one gauge class", "equations": []}},
+        ]
+        validations = {"c1": [{"candidate_record_id": "c1", "outcome": "verifier_positive_identity_terminal",
+                               "retained_root": "validations/0001", "retained_root_reference": "r1", "ordinal": 1}]}
+
+        def reopen(retained_root, input_parameters, result_id):
+            return {"result_id": result_id, "braided_category_identity_id": "id1"}
+
+        qualified, limitations, blockers = VERBS._rule(experiments, validations, "method", reopen)
+        self.assertEqual([q["experiment"] for q in qualified], ["v0001/0001"])
+        self.assertEqual(blockers, [])
+        self.assertEqual([(l["experiment"], l["class"]) for l in limitations], [("v0001/0002", "derived_obstruction")])
+        # An unknown class still blocks: the rule never guesses.
+        experiments.append({"reference": "v0001/0003", "classification": "something_else", "input": {"n": 4}})
+        _q, _l, blockers = VERBS._rule(experiments, validations, "method", reopen)
+        self.assertEqual(blockers, ["v0001/0003 has no typed class"])
+
     def test_a_derived_contradiction_is_retained_as_its_own_typed_class(self):
         """A method that derives a contradiction reports it; it is retained verbatim and decides nothing."""
         with tempfile.TemporaryDirectory() as tmp:

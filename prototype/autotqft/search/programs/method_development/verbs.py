@@ -1042,6 +1042,11 @@ def _rule(experiments, validations_by_candidate, expected_method, reopen):
             else:
                 limitations.append({"experiment": record["reference"], "class": outcome,
                                     "reason": validation.get("reason") if validation else "candidate was not validated"})
+        elif cls == "derived_obstruction":
+            # A derivation is a typed in-domain outcome of the method: it is neither a qualified
+            # input nor a blocker, and the qualification record lists it as a limitation.
+            limitations.append({"experiment": record["reference"], "class": cls,
+                                "reason": "the method derived an obstruction on this input; no verdict"})
         else:
             blockers.append("%s has no typed class" % record.get("reference"))
     if not qualified_inputs:

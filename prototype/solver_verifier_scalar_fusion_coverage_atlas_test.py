@@ -64,6 +64,7 @@ def main():
         "complete-exact-n-presentation@v1",
         domain_raw)
     observed_launches = set()
+    proposal_launches = []
     quotient_launches = []
     drivers = {
         "scientific_scalar_category_proposal_driver.jl",
@@ -76,20 +77,27 @@ def main():
     def observe_launch(command, *args, **kwargs):
         selected = drivers.intersection(os.path.basename(value) for value in command)
         if selected:
-            assert kwargs["stderr"] is None, "ordinary native progress was discarded"
+            if "scientific_scalar_category_proposal_driver.jl" in selected:
+                assert "--session" in command
+                assert kwargs["stderr"].name.endswith("worker.stderr.log")
+                proposal_launches.append(command)
+            else:
+                assert kwargs["stderr"] is None, "ordinary native progress was discarded"
             observed_launches.update(selected)
         if "scientific_scalar_quotient_driver.jl" in selected:
             quotient_launches.append(command)
         return start_process(command, *args, **kwargs)
 
     with patch("subprocess.Popen", side_effect=observe_launch), tempfile.TemporaryDirectory(
-            prefix="autotqft-vec-z2-c8-atlas-") as run_directory:
+            prefix="autotqft-vec-z2-c8-atlas-") as run_directory, ADAPTER.CausalProposalCampaignSession(
+                session_nonce="vec-z2-full-atlas-and-r", environment=environment) as proposal_session:
         # The actual current consumer owns the full archive and every sibling;
         # no legacy ring result is manufactured as a test-only intermediate.
         f_attempt = ATTEMPT.supervise_scalar_fusion(
             domain_reference, domain_raw, base_directory=run_directory,
             attempt_nonce="vec-z2-full-atlas", invocation_ordinal=1,
-            environment=environment, source_mode="synthetic_regression", full_domain=True)
+            environment=environment, source_mode="synthetic_regression", full_domain=True,
+            proposal_session=proposal_session)
         with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
             f_batch = f_attempt.reopen_proposal_batch()
         request, bundle = f_batch.request, f_batch.bundle
@@ -221,7 +229,8 @@ def main():
             r_attempt = ATTEMPT.supervise_scalar_braiding(
                 f_verified[parent_reference["artifact_id"]], base_directory=run_directory,
                 attempt_nonce="vec-z2-r-%d" % f_k, invocation_ordinal=f_k + 1,
-                environment=environment, source_mode="synthetic_regression", full_domain=True)
+                environment=environment, source_mode="synthetic_regression", full_domain=True,
+                proposal_session=proposal_session)
             with patch("subprocess.Popen", side_effect=AssertionError("reopen launched algebra")):
                 r_batch = r_attempt.reopen_proposal_batch()
             r_request, r_bundle = r_batch.request, r_batch.bundle
@@ -329,8 +338,20 @@ def main():
         assert joint_kernel["per_parent_coverage_recomputed"] is False
         assert joint_kernel["pairwise_object_verification_invoked"] is False
         assert joint_kernel["category_identity_computed"] is False
+        assert proposal_session.telemetry["request_count"] == 3
+        assert proposal_session.telemetry["fusion_atlas_request_count"] == 1
+        assert proposal_session.telemetry["braiding_request_count"] == 2
+        from pathlib import Path
+        progress = list(Path(run_directory).glob("attempt-*/operational/producer-progress.jsonl"))
+        assert len(progress) == 3
+        for log in progress:
+            events = [CI.loads_exact_json(line) for line in log.read_text().splitlines()]
+            assert events[0]["event_kind"] == "REQUEST_DISPATCHED"
+            assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+            assert any(event["event_kind"] == "WORKER_PROGRESS" for event in events)
 
     assert observed_launches == drivers
+    assert len(proposal_launches) == 1
     assert len(quotient_launches) == 2 and all("propose" not in command for command in quotient_launches)
     print(
         "solver_verifier_scalar_fusion_coverage_atlas_test: Vec(Z2) "

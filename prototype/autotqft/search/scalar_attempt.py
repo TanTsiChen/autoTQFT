@@ -125,9 +125,6 @@ def validate_record(record):
         session = body["producer_session"]
         if session is not None:
             ADAPTER.validate_snapshot_manifest(session)
-            if route not in {"scalar-pentagon-normal-return-batch@v1",
-                             "scalar-hexagon-normal-return-batch@v1"}:
-                raise ValueError("full-domain query cannot use an ordinary persistent session")
         parent = body["parent"]
         if route.startswith("scalar-pentagon-"):
             if parent is not None:
@@ -172,7 +169,7 @@ def validate_record(record):
 
 def _build_record(prepared, nonce, ordinal, retry, parent, session):
     if session is not None and (type(session) is not ADAPTER.CausalProposalCampaignSession or
-            prepared["mode"] not in {"fusion", "braiding"} or session.next_request_ordinal != ordinal):
+            session.next_request_ordinal != ordinal):
         raise ScalarAttemptRejected("persistent proposer does not match this invocation")
     body = {"request": prepared["request"], "attempt_nonce": nonce, "invocation_ordinal": ordinal,
             "retry_of_attempt_id": retry, "producer_session": None if session is None else session.snapshot_manifest,
@@ -877,19 +874,15 @@ def _supervise_prepared(
                 if progress_handle is not None:
                     _write_persistent_worker_progress_event(progress_handle, event)
 
-            output = proposal_session.execute(
+            returned = proposal_session.execute(
                 prepared["mode"], prepared["driver_input_raw"],
                 dispatch_observer=launch_observer, progress_observer=progress_observer)
-            witness_bytes = None
-        elif prepared["mode"] in ADAPTER.COVERAGE_MODES:
-            output, witness_bytes = ADAPTER.run_category_driver(
-                prepared["mode"], prepared["driver_input_raw"], prepared["environment"],
-                launch_observer=launch_observer)
         else:
-            output = ADAPTER.run_category_driver(
+            returned = ADAPTER.run_category_driver(
                 prepared["mode"], prepared["driver_input_raw"], prepared["environment"],
                 launch_observer=launch_observer)
-            witness_bytes = None
+        output, witness_bytes = (returned if prepared["mode"] in ADAPTER.COVERAGE_MODES
+                                 else (returned, None))
     except ADAPTER.CausalProposalCampaignUnavailable as exc:
         failure = ScalarAttemptNonterminal(
             "producer process did not yield a completed normal-return batch", attempt_id)
@@ -927,9 +920,8 @@ def supervise_scalar_fusion(
         source_mode="source_blind_discovery", proposal_session=None, full_domain=False,
         coverage_method="full_atlas"):
     """Archive one find-one F return or explicitly selected finite-domain method."""
-    if type(full_domain) is not bool or (full_domain and proposal_session is not None):
-        raise ScalarAttemptRejected(
-            "full F-domain selection is Boolean and requires a one-shot producer")
+    if type(full_domain) is not bool:
+        raise ScalarAttemptRejected("full F-domain selection must be Boolean")
     if (
             proposal_session is not None and
             type(proposal_session) is not
@@ -949,9 +941,8 @@ def supervise_scalar_braiding(
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
         source_mode="source_blind_discovery", proposal_session=None, full_domain=False):
     """Archive one parent-bound R return, optionally over its full finite domain."""
-    if type(full_domain) is not bool or (full_domain and proposal_session is not None):
-        raise ScalarAttemptRejected(
-            "full R-domain selection is Boolean and requires a one-shot producer")
+    if type(full_domain) is not bool:
+        raise ScalarAttemptRejected("full R-domain selection must be Boolean")
     if (
             proposal_session is not None and
             type(proposal_session) is not

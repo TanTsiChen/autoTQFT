@@ -2,7 +2,7 @@
 
 Scalar N->F, per-F R and finite-domain returns share one lossless completion
 boundary. Verification and covered-family quotients have their own owners.
-One-shot and persistent workers share this completion owner.
+All modes use one worker protocol, reused across requests when appropriate.
 Preparation remains separate from execution for archive-before-verification;
 all proposals and candidate evidence remain
 untrusted until the corresponding independent consumer verifies them.
@@ -19,6 +19,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -216,62 +217,21 @@ def validate_family_output(mode, output, input_document, witness_bytes):
 
 
 def run_category_driver(mode, input_raw, environment, *, launch_observer=None):
-    """Execute one scalar return, including all completed coverage witnesses."""
-    with_witnesses = mode in COVERAGE_MODES | {"fusion_empty"}
-    with tempfile.TemporaryDirectory(prefix="autotqft-category-proposals-") as temporary:
-        input_path = os.path.join(temporary, "input.spec.json")
-        witness_directory = os.path.join(
-            temporary, "nocat" if mode == "fusion_empty" else "f_completeness")
-        with open(input_path, "xb") as handle:
-            handle.write(input_raw)
-        arguments = [mode, input_path] + ([witness_directory] if with_witnesses else [])
-        process = None
-        try:
-            process = subprocess.Popen(
-                category_driver_command(environment, CATEGORY_DRIVER, *arguments),
-                cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=None)
-            if launch_observer is not None:
-                if not callable(launch_observer):
-                    raise ProposalAdapterRejected(
-                        "category producer launch observer is not callable")
-                launch_observer()
-            stdout, _stderr = process.communicate()
-        except OSError as exc:
-            raise ProposalAdapterUnavailable(
-                "category-coordinate proposal process could not start") from exc
-        except BaseException:
-            if process is not None and process.poll() is None:
-                process.terminate()
-                process.communicate()
-            raise
-        if process.returncode != 0:
-            raise ProposalAdapterUnavailable(
-                "category-coordinate proposal process did not return normally")
-        try:
-            output = CI.loads_exact_json(stdout.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError) as exc:
-            raise ProposalAdapterRejected(
-                "category-coordinate proposal output is not exact JSON") from exc
-        if not with_witnesses:
-            return output
-        if mode == "fusion_main_slice" and output.get("coverage_candidate_payload") is None:
-            # Unclosed proof attempts are scratch, not completed certificates.
-            # The returned coordinate batch and its reason are still archived.
-            return output, {}
-        witnesses = {}
-        if os.path.isdir(witness_directory):
-            for root, directories, files in os.walk(witness_directory):
-                directories.sort()
-                for name in sorted(files):
-                    path = os.path.join(root, name)
-                    relative = os.path.relpath(path, temporary).replace(os.sep, "/")
-                    if relative in witnesses:
-                        raise ProposalAdapterRejected(
-                            "finite-domain producer repeated a witness path")
-                    with open(path, "rb") as handle:
-                        witnesses[relative] = handle.read()
-        return output, witnesses
+    """Execute a disposable request through the ordinary completion worker."""
+    def display(event):
+        print(event["message"] or (
+            "scalar completion: " + mode + " " + event["event_kind"]),
+            file=sys.stderr, flush=True)
+
+    try:
+        with CausalProposalCampaignSession(
+                session_nonce="single-request", environment=environment) as session:
+            return session.execute(mode, input_raw, dispatch_observer=launch_observer,
+                                   progress_observer=display)
+    except CausalProposalCampaignRejected as exc:
+        raise ProposalAdapterRejected(str(exc)) from exc
+    except CausalProposalCampaignUnavailable as exc:
+        raise ProposalAdapterUnavailable(str(exc)) from exc
 
 
 def _prepared_scalar(request, mode, input_document, retained, environment):
@@ -512,6 +472,8 @@ COMMAND_SCHEMA = (
 SNAPSHOT_SCHEMA = (
     "scientific-causal-proposal-campaign-snapshot@v1-candidate")
 SESSION_PROFILE = "persistent-untrusted-direct-scalar-fr-proposer@v1-candidate"
+# This retained transport identifier grants no scientific scope. The request
+# selects ordinary, full-family or empty-domain completion and its quantifier.
 PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
 
 _DRIVER_RELATIVE = (
@@ -540,7 +502,7 @@ _SNAPSHOT_FILES = (
     "prototype/jl/src/Solve.jl",
 )
 _SESSION_COMPONENT_FILES = _CONTROLLER_SNAPSHOT_FILES + _SNAPSHOT_FILES
-_MODES = {"fusion", "braiding"}
+_MODES = {"fusion", "braiding", "fusion_empty"} | COVERAGE_MODES
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 _NS_PER_SECOND = 1_000_000_000
 _PROGRESS_SILENCE_SHORT_NS = 5 * 60 * _NS_PER_SECOND
@@ -753,7 +715,7 @@ def _launch_worker(arguments, *, environment):
 
 
 class CausalProposalCampaignSession:
-    """One process-local persistent direct-F/R proposal worker."""
+    """One process-local scalar completion worker, including family witnesses."""
 
     def __init__(self, *, session_nonce, environment=None):
         self._process = None
@@ -776,6 +738,9 @@ class CausalProposalCampaignSession:
             "last_sealed_request_ordinal": 0,
             "fusion_request_count": 0,
             "braiding_request_count": 0,
+            "fusion_atlas_request_count": 0,
+            "fusion_main_slice_request_count": 0,
+            "fusion_empty_request_count": 0,
             "raw_engine_candidates_seen": 0,
             "temporary_input_file_write_count": 0,
             "temporary_input_byte_count": 0,
@@ -1201,11 +1166,11 @@ class CausalProposalCampaignSession:
     def execute(
             self, mode, input_raw, *, dispatch_observer=None,
             progress_observer=None):
-        """Execute one complete direct F or R proposal request."""
+        """Return the full batch, plus completed witnesses for proof modes."""
         self._require_live()
         if mode not in _MODES:
             raise CausalProposalCampaignRejected(
-                "persistent proposer supports direct scalar F/R only")
+                "unsupported scalar completion mode")
         try:
             input_document = exact_scalar_input(
                 input_raw, "persistent proposer input")
@@ -1269,12 +1234,26 @@ class CausalProposalCampaignSession:
             read_started = time.perf_counter_ns()
             with open(output_path, "rb") as handle:
                 output_raw = handle.read()
+            output = CI.loads_exact_json(output_raw.decode("utf-8"))
+            if CI.canonical_bytes(output) != output_raw:
+                raise ValueError("persistent proposer output is not canonical")
+            validate_category_output(output, mode, input_document)
+            witnesses = {}
+            witness_directory = Path(request_directory) / (
+                "nocat" if mode == "fusion_empty" else "f_completeness")
+            # An unclosed main slice may have scratch files, not a certificate.
+            if (mode in COVERAGE_MODES | {"fusion_empty"} and
+                    not (mode == "fusion_main_slice" and
+                         output["coverage_candidate_payload"] is None)):
+                for path in sorted(witness_directory.rglob("*")):
+                    if path.is_file():
+                        witnesses[path.relative_to(request_directory).as_posix()] = path.read_bytes()
             self._telemetry["result_transport_read_elapsed_ns"] += (
                 time.perf_counter_ns() - read_started)
             self._telemetry["temporary_output_file_read_count"] += 1
             self._telemetry["temporary_output_byte_count"] += len(output_raw)
         except (
-                AttributeError, BrokenPipeError, OSError, ValueError,
+                AttributeError, KeyError, TypeError, BrokenPipeError, OSError, ValueError,
                 CausalProposalCampaignUnavailable) as exc:
             self._poison(
                 "persistent proposer failed during one request", exc)
@@ -1285,21 +1264,13 @@ class CausalProposalCampaignSession:
                 self._telemetry["request_directory_cleanup_count"] += 1
             self._telemetry["request_cleanup_elapsed_ns"] += (
                 time.perf_counter_ns() - cleanup_started)
-        try:
-            output = CI.loads_exact_json(output_raw.decode("utf-8"))
-            if CI.canonical_bytes(output) != output_raw:
-                raise ValueError("persistent proposer output is not canonical")
-            validate_category_output(output, mode, input_document)
-        except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
-            self._poison(
-                "persistent proposer emitted an invalid exact result", exc)
         self._telemetry["request_count"] += 1
         self._telemetry["sealed_request_count"] += 1
         self._telemetry["last_sealed_request_ordinal"] = self._request_ordinal
         self._telemetry[mode + "_request_count"] += 1
         self._telemetry["raw_engine_candidates_seen"] += output[
             "raw_engine_candidates_seen"]
-        return output
+        return (output, witnesses) if mode in COVERAGE_MODES | {"fusion_empty"} else output
 
     def close(self):
         if self._closed:

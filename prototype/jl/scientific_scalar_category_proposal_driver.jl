@@ -343,8 +343,8 @@ function _campaign_command(line, root)
             error("proposal campaign close command supplied an output")
         return command
     end
-    command["mode"] in ("fusion", "braiding") ||
-        error("persistent proposal campaign supports direct F/R only")
+    command["mode"] in ("fusion", "braiding", "fusion_atlas", "fusion_main_slice", "fusion_empty") ||
+        error("unsupported scalar completion mode")
     command["input_path"] = _campaign_path(
         root, command["input_path"]; must_exist = true)
     command["output_path"] = _campaign_path(
@@ -384,8 +384,14 @@ function proposal_session(session_root)
         end
         # Redirect the native descriptor too, not only Julia println calls.
         # A Singular protocol fragment need not end with a newline.
+        mode = command["mode"]
+        output_directory = mode in ("fusion_atlas", "fusion_main_slice", "fusion_empty") ?
+            joinpath(dirname(command["output_path"]),
+                     mode == "fusion_empty" ? "nocat" : "f_completeness") : nothing
+        output_directory === nothing || !ispath(output_directory) ||
+            error("proposal witness directory already exists")
         result = _with_proposal_diagnostics() do
-            proposal_request(command["mode"], command["input_path"])
+            proposal_request(mode, command["input_path"], output_directory)
         end
         ispath(command["output_path"]) &&
             error("proposal campaign output appeared before write")
@@ -408,38 +414,9 @@ function main()
         Base.uv_error("blocking proposal diagnostics", ccall(
             :uv_stream_set_blocking, Cint, (Ptr{Cvoid}, Cint), diagnostics.handle, 1))
     end
-    if length(ARGS) == 2 && ARGS[1] == "--session"
-        return proposal_session(ARGS[2])
-    end
-    length(ARGS) in (2, 3) || error(
-        "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
-    mode, input_path = ARGS[1:2]
-    output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
-    (mode in ("fusion_atlas", "fusion_main_slice", "fusion_empty")) == (output_directory !== nothing) ||
-        error("only finite-domain and fusion-empty modes accept an output directory")
-    Solve.C4_EXACT_GB_PROGRESS_IO[] = stderr
-    Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
-    # Reserve stdout for exactly one canonical science-result document.  Every
-    # solver/progress diagnostic produced during the request is operational
-    # and therefore belongs on stderr, just as in the persistent session.
-    result = _with_proposal_diagnostics() do
-        try
-            proposal_request(mode, input_path, output_directory)
-        catch error
-            if error isa InterruptException || error isa OutOfMemoryError
-                rethrow()
-            else
-                if get(ENV, "AUTOTQFT_REPLAY_DEBUG", "0") == "1"
-                    showerror(stderr, error, catch_backtrace())
-                    println(stderr)
-                end
-                _result(mode, "IMPLEMENTATION_FAILURE",
-                    "the scalar category proposal process did not close normally",
-                    Any[], 0)
-            end
-        end
-    end
-    write(stdout, Solve.canonical_json(result))
+    length(ARGS) == 2 && ARGS[1] == "--session" || error(
+        "usage: scientific_scalar_category_proposal_driver.jl --session ROOT")
+    proposal_session(ARGS[2])
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

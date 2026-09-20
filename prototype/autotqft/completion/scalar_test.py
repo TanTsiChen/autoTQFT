@@ -1,7 +1,6 @@
-"""Exact one-shot/persistent differential for the untrusted F/R proposer."""
+"""Complete scalar worker returns, native diagnostics and operational failures."""
 
 import copy
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -80,6 +79,10 @@ function propose(mode::String, input_path::String, output_directory::Nothing)
         ccall(:printf, Cint, (Cstring,), "NATIVE_FAILURE_TAIL")
         error("deliberate native diagnostic failure")
     end
+    if name == "interrupt"
+        ccall(:printf, Cint, (Cstring,), "NATIVE_INTERRUPT_TAIL")
+        throw(InterruptException())
+    end
     result = invoke(propose, Tuple{Any,Any,Any}, mode, input_path, output_directory)
     if name == "short"
         S = Solve.Singular
@@ -102,7 +105,8 @@ Base.Libc.flush_cstdio()
         environment, "-e", instrumented, ADAPTER.CATEGORY_DRIVER)
     with tempfile.TemporaryDirectory(prefix="proposal-native-stdio-") as temporary:
         root = Path(temporary).resolve()
-        for name, raw in (("short", n_raw), ("long", parent_raw), ("failure", n_raw)):
+        for name, raw in (("short", n_raw), ("long", parent_raw),
+                          ("failure", n_raw), ("interrupt", n_raw)):
             (root / name).write_bytes(raw)
 
         def request(identity, mode=None, name=None):
@@ -145,103 +149,13 @@ Base.Libc.flush_cstdio()
         assert (root / "preserved.json").read_bytes() == CI.canonical_bytes(fusion)
         assert not (root / "failed.json").exists()
 
-        failed_once = run(["fusion", str(root / "failure")])
-        assert failed_once.returncode == 0
-        result = CI.loads_exact_json(failed_once.stdout.decode("utf-8"))
-        assert result["execution_outcome"] == "IMPLEMENTATION_FAILURE"
-        assert result["complete_presentations"] == []
-        assert b"NATIVE_FAILURE_TAIL" in failed_once.stderr
-        assert failed_once.stdout == CI.canonical_bytes(result)
-
-
-def _native_stdout_controls(environment, *, driver=None):
-    """Inject buffered C output through the unchanged production entrypoints."""
-    if driver is None:
-        driver = Path(ADAPTER.CATEGORY_DRIVER)
-    probe_source = '''include(popfirst!(ARGS))
-function proposal_request(mode, input_path, output_directory=nothing)
-    request = JSON.parsefile(input_path)
-    for fragment in request["native"]
-        ccall(:printf, Cint, (Cstring,), fragment)
-    end
-    print("JULIA_DIAGNOSTIC_", request["case"])
-    request["case"] == "error" && error("controlled request failure")
-    request["case"] == "interrupt" && throw(InterruptException())
-    if request["case"] == "basis"
-        ring, (x, y) = Solve.Singular.polynomial_ring(Solve.Singular.QQ, ["x", "y"])
-        ideal = Solve.Singular.Ideal(ring, [x^2-y, x*y-1])
-        basis = Solve._c4_observed_std(ideal, _ -> nothing)
-        return Dict("probe" => "basis", "basis_nonempty" => Solve.Singular.ngens(basis) > 0)
-    end
-    Dict("probe" => request["case"])
-end
-main()
-'''
-    fragments = ["NATIVE_BEGIN", "x" * 65539, "NATIVE_UNTERMINATED_TAIL"]
-    with tempfile.TemporaryDirectory(prefix="autotqft-native-stdout-") as directory:
-        root = Path(directory).resolve()
-        probe = root / "probe.jl"
-        probe.write_text(probe_source, encoding="utf-8")
-        inputs = {}
-        for case in ("normal", "basis", "error", "interrupt"):
-            inputs[case] = root / (case + ".json")
-            inputs[case].write_text(json.dumps({"case": case, "native": (
-                fragments if case == "normal" else ["NATIVE_" + case])}), encoding="utf-8")
-
-        def run(*arguments, commands=""):
-            return subprocess.run(
-                ADAPTER.category_driver_command(environment, str(probe), str(driver), *arguments),
-                env=environment, input=commands, capture_output=True, text=True, check=False)
-
-        for case in ("normal", "error", "interrupt"):
-            completed = run("fusion", str(inputs[case]))
-            expected_native = "".join(fragments) if case == "normal" else "NATIVE_" + case
-            # Julia and C diagnostics may interleave on stderr. Neither may
-            # enter the result stream, and every native byte must be retained.
-            diagnostics = completed.stderr.replace("JULIA_DIAGNOSTIC_" + case, "")
-            assert expected_native in diagnostics, "native diagnostics were lost"
-            assert "JULIA_DIAGNOSTIC_" + case in completed.stderr
-            if case == "interrupt":
-                assert completed.returncode != 0 and completed.stdout == "", (
-                    "interrupted request published result bytes", completed.stdout[-120:])
-            else:
-                assert completed.returncode == 0, completed.stderr[-1000:]
-                result = json.loads(completed.stdout)
-                if case == "normal":
-                    assert result == {"probe": "normal"}
-                else:
-                    assert result["execution_outcome"] == "IMPLEMENTATION_FAILURE"
-                    assert result["scientific_verdict"] == "NONE"
-                    assert result["complete_presentations"] == []
-
-        def command(case, ordinal):
-            return json.dumps({"schema": ADAPTER.COMMAND_SCHEMA,
-                "command": "propose" if case else "close", "request_id": "request-%d" % ordinal,
-                "mode": "fusion" if case else None,
-                "input_path": str(inputs[case]) if case else None,
-                "output_path": str(root / ("result-%d.json" % ordinal)) if case else None}) + "\n"
-
-        completed = run("--session", str(root), commands=(
-            command("basis", 1) + command("normal", 2) + command(None, 3)))
-        assert completed.returncode == 0, completed.stderr[-1000:]
-        assert completed.stdout == (
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-1\n"
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-2\n"
-            "AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED request-3\n"), completed.stdout[-120:]
-        assert "NATIVE_basis" in completed.stderr
-        assert "".join(fragments) in completed.stderr.replace("JULIA_DIAGNOSTIC_normal", "")
-        assert json.loads((root / "result-1.json").read_text()) == {
-            "probe": "basis", "basis_nonempty": True}
-        assert json.loads((root / "result-2.json").read_text()) == {"probe": "normal"}
-
-        completed = run("--session", str(root), commands=command("error", 4))
-        assert completed.returncode != 0
-        assert completed.stdout == "AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
-        assert "NATIVE_error" in completed.stderr
-        assert not (root / "result-4.json").exists()
-    print("native stdout controls: one-shot JSON, persistent markers, buffered fragments, "
-          "request errors and interrupts remain separated from diagnostics", flush=True)
+        interrupted = run(["--session", str(root)], request("interrupted", "fusion", "interrupt"))
+        assert interrupted.returncode != 0
+        assert interrupted.stdout == b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
+        assert b"NATIVE_INTERRUPT_TAIL" in interrupted.stderr
+        assert not (root / "interrupted.json").exists()
+    print("native stdout controls: real basis, complete F/R, 2MiB buffered diagnostics, "
+          "failure and interrupt preserve the single result protocol", flush=True)
 
 
 def main():
@@ -260,7 +174,6 @@ def main():
     for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
         hostile[name] = os.path.join("/forbidden-external-answer", name)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(hostile)
-    _native_stdout_controls(scientific_environment)
 
     one_shot_started = time.perf_counter_ns()
     one_shot_f = ADAPTER.run_category_driver(
@@ -274,6 +187,8 @@ def main():
     ADAPTER.validate_category_output(one_shot_r, "braiding", parent)
     one_shot_elapsed = time.perf_counter_ns() - one_shot_started
     _native_stdio_controls(n_raw, parent_raw, one_shot_f, one_shot_r, scientific_environment)
+    unsupported_one_shot = ADAPTER.run_category_driver(
+        "fusion", parent_raw, scientific_environment)
 
     launches = []
     original_launch = ADAPTER._launch_worker
@@ -342,9 +257,7 @@ def main():
 
         # A valid exact presentation supplied to the wrong proposer mode is a
         # typed unsupported request, not a worker failure.  The persistent
-        # route must match the one-shot document and remain live afterward.
-        unsupported_one_shot = ADAPTER.run_category_driver(
-            "fusion", parent_raw, scientific_environment)
+        # route must match the disposable worker and remain live afterward.
         unsupported_persistent = session.execute(
             "fusion", parent_raw,
             dispatch_observer=lambda: dispatches.append(
@@ -366,9 +279,24 @@ def main():
         assert telemetry["temporary_input_file_write_count"] == 3
         assert telemetry["temporary_output_file_read_count"] == 3
         assert telemetry["explicit_fsync_count"] == 0
-        for mode in ADAPTER.COVERAGE_MODES:
-            _must_fail(lambda: session.execute(mode, n_raw),
-                       ADAPTER.CausalProposalCampaignRejected)
+        for mode in sorted(ADAPTER.COVERAGE_MODES | {"fusion_empty"}):
+            events = []
+            output, witnesses = session.execute(mode, n_raw, progress_observer=events.append)
+            assert output["execution_outcome"] == "COMPLETED"
+            assert sorted(CI.canonical_bytes(row["spec"]) for row in output["complete_presentations"]) == sorted(
+                CI.canonical_bytes(row["spec"]) for row in persistent_f["complete_presentations"])
+            assert events[0]["event_kind"] == "REQUEST_DISPATCHED"
+            assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
+            assert any(event["event_kind"] == "WORKER_PROGRESS" for event in events)
+            if mode in ADAPTER.COVERAGE_MODES:
+                assert output["coverage_candidate_payload"] is not None and witnesses
+                assert all(name.startswith("f_completeness/") for name in witnesses)
+            else:
+                assert output["empty_locus_proof"] is None and not witnesses
+            assert not list(Path(session._root).glob("request-*"))
+        assert session.telemetry["request_count"] == 6
+        _must_fail(lambda: session.execute("not-a-mode", n_raw),
+                   ADAPTER.CausalProposalCampaignRejected)
 
         # An unexpected worker death is operational and poisons the session;
         # it is never converted into an empty proposal or scientific result.
@@ -387,10 +315,9 @@ def main():
             session.close()
 
     print(
-        "scalar_completion_test: exact one-shot/"
-        "persistent F/R outputs agree; one persistent untrusted worker served "
-        "two complete solver requests, external sources stayed scrubbed, and "
-        "worker failure remained operational; observed one_shot_ns=%d "
+        "scalar_completion_test: disposable/persistent F/R outputs agree; "
+        "all family modes retain complete witnesses, external sources stayed scrubbed, "
+        "and worker failure remained operational; observed disposable_ns=%d "
         "persistent_ns=%d" % (one_shot_elapsed, persistent_elapsed))
 
 

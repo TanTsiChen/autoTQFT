@@ -275,14 +275,13 @@ def _run_native(arguments, environment, *, budget):
     """One native transport for single and complete batched identity work."""
     try:
         command = PROCESS.configured_julia_command(environment, JULIA_DRIVER, *arguments, repo=_REPO)
-    except (TypeError, ValueError) as exc:
-        raise CompleteScalarIdentityUnavailable(
-            "the pinned Julia identity runtime is unavailable") from exc
-    try:
         completed = subprocess.run(
             command, cwd=_REPO, env=environment, text=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None,
             check=False, timeout=budget)
+    except (TypeError, ValueError) as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the pinned Julia identity runtime is unavailable") from exc
     except OSError as exc:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process could not start") from exc

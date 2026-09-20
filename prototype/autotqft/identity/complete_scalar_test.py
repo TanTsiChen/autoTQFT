@@ -208,6 +208,11 @@ def check_configured_native_transport():
         select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json", repo=IDENTITY._REPO)
         execute.assert_called_once_with(command, cwd=IDENTITY._REPO, env=environment, text=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None, check=False, timeout=7)
+    for failure in (ValueError("configuration"), OSError("launch"),
+                    subprocess.TimeoutExpired(command, 7)):
+        with patch.object(IDENTITY.PROCESS, "configured_julia_command", side_effect=failure):
+            rejects(lambda: IDENTITY._run_native([], environment, budget=7),
+                    expected=IDENTITY.CompleteScalarIdentityUnavailable)
 
 
 def check_original_gauge_consumers():

@@ -10472,3 +10472,66 @@ justifies revising the physical ceilings. Resume whole executable-responsibility
 contraction and actual receiving, not another schema/metadata cleanup queue;
 preserve the complete high-multiplicity scientific path and its separate
 candidate-specific research/identity obligations.
+
+## Matrix gauge contraction: qualified algebra, rejected cutover — 2026-09-21
+
+Baseline `0d571bf2`. The selected duty is complete positive matrix-gauge
+verification, not category construction, a new pentagon proof or exhaustive
+identity search. Rep(A4), the original generated Rep(Aff1(F11)) (rank 11,
+maximum multiplicity 9), and the retained D(A4) are read without modification.
+For each, an independent dense full-path transform constructs both identity
+and dense complex nonorthogonal gauges. All six complete positive verdicts,
+details and counts agree: respectively 48/12, 1,280/110 and 8,650/470 nonunit
+F/R blocks. Every one of the 138 explicit Rep(A4) F/R coordinates, including
+zeros, is corrupted separately in both gauges; both old and trial checkers
+reject every mutation. This qualifies the selected gauge predicate, not new
+category validity, novelty or global identity.
+
+The trial exploits the block-diagonal intermediate-object path gauges.
+Each `(e,f)` rectangle has the full action
+`(U_ab^e tensor U_ec^d) F[e,f] ((U_bc^f)^-1 tensor (U_af^d)^-1)`.
+Successive tensor-factor products reduce dense scalar operation counts and
+avoid whole path-space inverses. All invertibility, unit, label-map and
+coordinate premises remain; plain transpose implements right action.
+However, fewer scalar operations do not imply less exact-algebraic work.
+
+| Complete checker, dense complex gauge | Original, s | Inverse-free trial, s | Small-inverse trial, s | Final factored trial, s |
+| --- | ---: | ---: | ---: | ---: |
+| Rep(A4) | 0.1374 | 0.0287 | 0.0258 | 0.0262 |
+| Rep(Aff1(F11)) | 102.6995 | 127.8834 | 89.7990 | 92.2803 |
+| D(A4) | 7.4363 | 11.9081 | 11.0383 | 11.1879 |
+
+These are bounded observations, not repeated steady-state estimates. The first
+identity-gauge Rep(A4) timings include compilation and are not used as speed
+evidence. The final identity-gauge Aff1/D(A4) observations are 0.0199/0.2886 s
+against 0.0962/0.1747 s. Dense target construction is separate: approximately
+102 s for Aff1 and 7.7 s for D(A4), not included in checker timings. Sampling
+the inverse-free Aff1 trial finds QQBar polynomial-factorization work; moving
+products onto the already complicated target increases coefficient cost.
+Keeping small inverses improves that case but does not remove the D(A4)
+regression. Final comparison wall time is 227.33 s, maximum RSS
+1,458,929,664 bytes, zero swaps. Julia's cumulative allocation counts are not
+peak resident memory and do not indicate a 50--70 GB live working set.
+
+**Decision:** reject the production cutover. A roughly ten-percent improvement
+on one dense high-multiplicity witness does not justify this roughly
+fifty-percent regression on another supported complete witness. Production
+`GaugeClasses` is unchanged; no second selector, cache or fallback is added.
+Keep the permanent complex-gauge, all-coordinate adverse test. The algebraic
+reduction remains an experimental result, not the current architecture.
+`WORK/theory-matrix-gauge.z4M9Ojxg` retains compact source deltas, comparison
+logs/results and the local profile; no category or environment copy is added.
+The three original input byte streams remain unchanged in every comparison.
+After restoring production, the complete matrix-hexagon suite passes all
+194 tests in 16.87 s, maximum RSS 1,727,234,048 bytes, zero swaps. This includes
+the permanent nonorthogonal complex-gauge and all-coordinate adverses. No new
+G0/G1 or receiving-owner qualification is claimed for this test-only result.
+The sole computation and its passive observer are closed; the reusable source
+is restored to production plus the added test, with no running consumer.
+
+Self-review: this is useful negative performance evidence, **not a P1-R
+contraction**. The additional 15 test lines make the census 471 executable
+files /219,368 lines. The physical goal, all open obligations and actual
+full-chain receiving of `f2d684f9` remain open. Remote main `909131bb` is already
+contained; no merge or publication is performed. Do not continue this into an
+open-ended local gauge-tuning queue or count it as a new discovery experiment.

@@ -89,13 +89,20 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current test-inclusive census is **471 executable files /219,353 lines**.
+The current test-inclusive census is **471 executable files /219,368 lines**.
 The selected graded-double unit shares full-multiplicity construction and
 retires the presented-data proof-only handoff in favor of the existing complete
 result reader. Production adds 59 lines and tests add 122: this is capability
 and ownership work, **not physical P1-R contraction**. Both physical ceilings
-remain unmet by 171 files /99,353 lines. G0/G1 and the final affected-consumer
+remain unmet by 171 files /99,368 lines. G0/G1 and the final affected-consumer
 controls pass at the scopes reported below.
+The subsequent matrix-gauge factorization trial is not adopted: complete exact
+comparisons pass, but a roughly ten-percent gain on one rank-11/multiplicity-9
+witness accompanies a roughly fifty-percent regression on D(A4). Production
+mathematics remains unchanged. The 15 added test lines retain all-coordinate
+complex-gauge adverses; the full 194-test matrix-hexagon suite passes in 16.87 s.
+This is negative performance evidence, not P1-R contraction or new capability.
+[Comparison and decision](docs/reports/theory-execution-owner-contraction-2026-09-15.md#matrix-gauge-contraction-qualified-algebra-rejected-cutover--2026-09-21).
 The subsequent retirement removes 53 exclusive schemas /5,466 non-executable
 lines from already retired atlas/identity-registry succession and category-v2
 release/callback protocols. It changes neither this executable census nor any

@@ -9930,3 +9930,44 @@ physical gap is **173 files /99,052 lines**. All 33 open tasks and actual
 full-chain receiving of newer matrix/method/storage interfaces remain. Next
 return to material whole-owner contraction and actual receiving, not repeated
 known-category model runs, tiny format audits or deletion of unique mathematics.
+
+## Numerical-source owner contraction — 2026-09-21
+
+Over `01e4ff35`, the retained numerical-source owner
+`prototype/db_numeric_categories.py` now holds the exact-candidate recognizers,
+standalone numerical Verlinde reconstruction and one all-record/all-S-block
+diagnostic walk. Both predecessor files, `db_crosscheck.py` and `st_intake.py`,
+are removed without wrappers. Their duplicate calibration writer, partial
+`spec@v1`/expected-sidecar writer and command-line report formatting are retired.
+The current search chain did not consume those partial outputs. Historical
+results and producing Git source remain; no DB migration or exact-source claim
+is implied. Independent source-native exact comparisons are untouched.
+
+Qualification retains the actual mathematical controls, not the old writer's
+JSON layout assertions. All **10 retained function ASTs are identical**,
+including every recognition routine, full modular-relation check and both
+Verlinde implementations. All **13 complete record reports**, **20 numerical
+Verlinde controls** and **three corpus controls** agree with the predecessor.
+The corpus cases cover every S block, a later-block mismatch, a no-S record,
+parse failure, checker exception and empty input. The two preserved historical
+fixtures contain **662,845 bytes**, unchanged. The actual recognition suite
+passes before/after in **0.33 /0.28 s**; after-change peak RSS is **95,387,648 B**
+with zero swaps. The one-time complete comparison passes in **0.31 s**, peak RSS
+**91,783,168 B**. These short observations are not a speedup claim.
+Boundary-registry, lifecycle/adverse controls and all 68 scientific references
+pass. This is focused qualification, not a new full G0/G1 or full external-corpus
+validation claim.
+
+`WORK/theory-numeric-owner.es4dYy16` retains the small comparison script, logs
+and source delta. Temporary synthetic inputs are cleaned; there is no new
+source/environment/category copy or background computation. Origin main remains
+`909131bb`, already contained. Privacy, current-path and diff checks pass.
+No remote operation or formal downstream acceptance is claimed.
+
+Self-review: **two executable files /224 lines removed**, now **471 /218,828**
+(176 live /73,387; 294 claim-scoped /145,324; one historical /117).
+The remaining physical gap is **171 files /98,828 lines**. All 33 open tasks
+remain. This closes one duplicate diagnostic protocol, not whole P1-R.
+Next inspect the actual scalar-only product consumer's complete-matrix gap,
+with full tensor/basis accounting and ordinary verification; do not repeat
+the closed diagnostic or known-category model studies.

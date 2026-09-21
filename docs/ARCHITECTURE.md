@@ -72,6 +72,12 @@ Agreement of twist and dimension multisets never becomes an exact source or
 category identification. Current source-native comparisons use their existing
 exact consumers; neither retired producer is replaced by a compatibility layer.
 
+Claim-scoped `db_numeric_categories` owns finite-precision F/R recognition,
+standalone Verlinde proposals and one complete-record/all-S-block diagnostic
+walk. Duplicate calibration and partial S/T-to-spec writers are retired.
+Numerical agreement remains diagnostic, with exact category/source claims at
+their separate verification boundaries; historical outputs use producing Git.
+
 External-error admission is not implemented by a generic dossier predicate.
 The old structural validator, schema and exclusive tests are retired; they
 checked declared grades, checker names and review strings without resolving

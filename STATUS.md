@@ -89,12 +89,14 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **473 executable files /219,052 lines**.
-The complete-matrix subcategory consumer adds no executable file and 287 lines.
-Its affected scientific consumers and ordinary native kernel are qualified;
-the interrupted full-gate run and focused completion are distinguished below.
-This is P1-A capability, not physical P1-R contraction. Both physical ceilings
-remain unmet by 173 files /99,052 lines.
+The latest test-inclusive census is **471 executable files /218,828 lines**.
+The numerical-source owner contraction removes two files /224 lines: retained
+recognizers, full S-block diagnostics and Verlinde controls share one owner;
+duplicate calibration and old partial-data writers are retired. All ten retained
+functions are AST-identical, with complete affected-output and adverse controls
+passing. This limited P1-R cut follows the complete-matrix subcategory capability
+expansion; neither closes the whole goal. Both physical ceilings remain unmet
+by 171 files /98,828 lines.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique

@@ -260,7 +260,6 @@ prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/db_anyonwiki.py,claim-scoped
-prototype/db_crosscheck.py,claim-scoped
 prototype/db_numeric_categories.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
@@ -438,7 +437,6 @@ prototype/source_universe_kac_independent.py,claim-scoped
 prototype/source_universe_kac_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
-prototype/st_intake.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped

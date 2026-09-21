@@ -2136,12 +2136,11 @@
       "id": "external_numeric_validation_tolerances",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "Kac-Peterson, source cross-check and intake use finite precision and declared tolerances. The legacy T-corroboration and GH numerical report producers are retired; original reports retain their diagnostic scope. Exact source comparison remains a separate claim-selected operation.",
+      "summary": "Kac-Peterson and the shared numerical-source diagnostics use finite precision and declared tolerances. The duplicate S/T calibration writer, partial spec@v1/expected-sidecar writer, T-corroboration and GH numerical report producers are retired; original reports retain their diagnostic scope. Exact source comparison remains a separate claim-selected operation.",
       "current_scope": "Kac-Peterson tolerance 1e-30; numerical cross-check/intake comparisons retain their declared tolerances. Historical T corroboration compared exact derived phases with admitted decimal-source rational candidates, not exact source values. Historical tolerance metadata, numeric displays and report tags grant no exact source or category authority.",
       "locations": [
         "prototype/kac_peterson.py",
-        "prototype/db_crosscheck.py",
-        "prototype/st_intake.py"
+        "prototype/db_numeric_categories.py"
       ],
       "source_tokens": [
         {
@@ -2149,11 +2148,11 @@
           "token": "TOL = mp.mpf(\"1e-30\")"
         },
         {
-          "path": "prototype/db_crosscheck.py",
+          "path": "prototype/db_numeric_categories.py",
           "token": "TOL = 1e-9"
         },
         {
-          "path": "prototype/st_intake.py",
+          "path": "prototype/db_numeric_categories.py",
           "token": "def verlinde_N(S, tol=1e-6)"
         }
       ],
@@ -2827,18 +2826,13 @@
       "summary": "The historical Verlinde calibration checked only the first S block of each successfully parsed S-bearing ring and could still finish after parse skips. The current validation surface enumerates every source ring and every S block and fails closed on projection gaps.",
       "current_scope": "all S blocks are enumerated; historical 46/46 evidence remains calibration-only pending a pinned all-source rerun",
       "locations": [
-        "prototype/st_intake.py",
-        "prototype/db_crosscheck.py",
+        "prototype/db_numeric_categories.py",
         "prototype/recognition_semantics_test.py",
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/st_intake.py",
-          "token": "for local_index, raw_s in enumerate(rec[\"smatrices\"])"
-        },
-        {
-          "path": "prototype/db_crosscheck.py",
+          "path": "prototype/db_numeric_categories.py",
           "token": "for t, S in enumerate(record[\"smatrices\"])"
         },
         {

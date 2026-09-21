@@ -1095,8 +1095,13 @@ known-long admission rules. A classifier result alone is not current search
 retention, category identity or an external-source-error claim.
 
 Current external work uses source-native occurrence accounting and the
-claim-selected exact modular-datum comparison; numerical `db_crosscheck.py`
-and `st_intake.py` remain diagnostic only. Complete search candidates use
+claim-selected exact modular-datum comparison. Numerical diagnostics share
+`prototype/db_numeric_categories.py`: `run_corpus(root)` accounts for every
+source record and S block, while `verlinde_N(S)` only proposes an integer
+tensor at its declared tolerance. The duplicate calibration writer and old
+S/T-to-`spec@v1`/expected-sidecar CLI are retired; their original results and
+producing source remain historical evidence, not current search inputs.
+Complete search candidates use
 `autotqft.verification.local_batch` and the retained-evidence boundary. Do not
 substitute a T fingerprint for an exact S/T comparison or category equivalence.
 

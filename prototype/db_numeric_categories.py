@@ -1,4 +1,8 @@
-"""Propose exact algebraic F/R candidates from the DB's finite-precision data.
+"""Numerical-source diagnostics and exact F/R candidate proposal.
+
+Self-checks cover the complete selected corpus and every S block. Verlinde
+reconstruction, modular-data checks and finite-precision recognition remain
+proposal/diagnostic operations, not exact certificates for external values.
 
 Rationale (ADR 0010 D2 + the reordered P2 plan): most KNOWN objects come WITH their F/R symbols
 (AnyonWiki's `NumericCategories/` gives the pentagon/hexagon solutions numerically for 62 rings).
@@ -19,10 +23,17 @@ Format (`data/NumericCategories/FR_*/`):
   cat_<i>_<j>_<k>/<i>_<j>_<k>_pentsol.txt   rows `a b c d e f  Re  Im` = [F^{abc}_d]_{ef}
                         _hexsol.txt          rows `a b c  Re  Im`       = R^{ab}_c
 """
+import cmath
 import functools
+import math
+import numbers
 import os
 
 import mpmath
+import numpy as np
+
+import db_anyonwiki as AW
+from autotqft.verification import based_ring as BR
 
 mpmath.mp.dps = 50
 
@@ -214,3 +225,172 @@ def _recognize_minpoly_hp_cached(re_s, im_s, maxdeg, dps):
         return None
     finally:
         mpmath.mp.dps = old
+
+
+TOL = 1e-9
+
+
+def _check(results, name, ok, detail=""):
+    results.append({"check": name, "ok": bool(ok), "detail": detail})
+    return ok
+
+
+def selfcheck(record):
+    """Per-entry mechanical consistency.  Returns {'id', 'checks':[...], 'ok':bool, 'c_by_struct':[...]}.
+    Covers: FP-dim homomorphism, our-verifier based-ring verdict (exact), and for every modular
+    structure: S symmetric/unitary, S^2 = charge conjugation, S_{1i}=d_i/sqrt(FPdim), the Verlinde
+    formula reproducing N, and two independent central charges (Gauss sum vs the (ST)^3 relation)."""
+    res = []
+    r = record["rank"]
+    dims = np.array(record["dims"], dtype=float)
+    fpdim = record["fpdim"]
+
+    # --- fusion-ring level (exact where it counts) ---
+    _check(res, "fpdim=sum d^2", abs(fpdim - float(np.sum(dims ** 2))) < 1e-6)
+    _check(res, "d_1=1", abs(dims[0] - 1.0) < 1e-6)
+    # FP-dim is the Perron homomorphism: d_i d_j = sum_k N^k_{ij} d_k
+    fp_ok = all(abs(dims[i] * dims[j] - sum(record["N"].get((i, j, k), 0) * dims[k]
+                                            for k in range(r))) < 1e-6
+                for i in range(r) for j in range(r))
+    _check(res, "FP-dim homomorphism", fp_ok)
+
+    # DB <-> our verifier: the integer tensor must be an EXACT valid based ring
+    br = BR.check(AW.to_based_ring_spec(record))
+    _check(res, "our verify_based_ring", br["outcome"] == BR.PROVED, br["outcome"])
+
+    # --- modular data level (numeric, per structure) ---
+    c_by_struct = []
+    for t, S in enumerate(record["smatrices"]):
+        S = np.array(S, dtype=complex)
+        tag = "S[%d]" % t
+        finite = bool(np.all(np.isfinite(S)))
+        _check(res, tag + " symmetric", finite and np.allclose(S, S.T, rtol=0, atol=TOL))
+        _check(res, tag + " unitary", np.allclose(S.conj().T @ S, np.eye(r), rtol=0, atol=1e-7))
+        # S^2 = charge conjugation permutation C_{ij} = delta_{j, i*} = N^1_{ij}
+        C = np.array([[record["N"].get((i, j, 0), 0) for j in range(r)] for i in range(r)], dtype=float)
+        S2 = S @ S
+        _check(res, tag + " S^2=C", np.allclose(S2, C, rtol=0, atol=1e-7))
+        # first row / column fixes the normalization: S_{1i} = d_i / sqrt(FPdim)
+        _check(res, tag + " S_1i=d_i/D", np.allclose(S[0, :].real, dims / math.sqrt(fpdim), rtol=0, atol=1e-6)
+               and np.allclose(S[0, :].imag, 0, rtol=0, atol=1e-6))
+        # Verlinde: N^k_{ij} = sum_a S_ia S_ja conj(S_ka) / S_1a  -- S reproduces the DB's own fusion
+        S1 = S[0, :]
+        verl_ok = finite and bool(np.all(S1 != 0))
+        if verl_ok:
+            for i in range(r):
+                for j in range(r):
+                    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                        col = np.sum(S[i, :] * S[j, :] * S.conj() / S1, axis=1)
+                    if not np.all(np.isfinite(col)):
+                        verl_ok = False
+                    for k in range(r):
+                        if abs(col[k].real - record["N"].get((i, j, k), 0)) > 1e-6 or abs(col[k].imag) > 1e-6:
+                            verl_ok = False
+        _check(res, tag + " Verlinde reproduces N", verl_ok)
+
+        # central charge from each compatible twist row, two independent ways
+        for row in record["twist_blocks"][t] if t < len(record["twist_blocks"]) else []:
+            if row is None:
+                continue
+            theta = np.array([cmath.exp(2j * math.pi * float(h)) for h in row])
+            # (a) Gauss sum anomaly: p_+ = sum d_a^2 theta_a ; |p_+| = D ; arg -> c mod 8
+            p_plus = np.sum(dims ** 2 * theta)
+            gauss_D_ok = abs(abs(p_plus) - math.sqrt(fpdim)) < 1e-6
+            c_gauss = (cmath.phase(p_plus) * 8 / (2 * math.pi)) % 8
+            # (b) with the TOPOLOGICAL T=diag(theta) (no -c/24 shift), (ST)^3 = e^{2 pi i c/8} S^2
+            # (the CFT c/24 in eta is absorbed into topological theta); scalar phase = pi c/4 -> c mod 8
+            T = np.diag(theta)
+            ST3 = np.linalg.matrix_power(S @ T, 3)
+            scal = ST3[np.abs(S2) > 1e-6] / S2[np.abs(S2) > 1e-6]
+            # Ratios on the nonzero support only propose the common scalar.
+            # The relation must hold in EVERY entry, including zeroes of S^2.
+            st3_scalar_ok = (scal.size > 0 and np.all(np.isfinite(scal))
+                and np.allclose(scal, scal[0], rtol=0, atol=1e-6)
+                and np.all(np.isfinite(ST3)) and np.all(np.isfinite(S2))
+                and np.allclose(ST3, scal[0] * S2, rtol=0, atol=1e-6))
+            c_st3 = (cmath.phase(scal[0]) * 8 / (2 * math.pi)) % 8 if st3_scalar_ok else None
+            c_consistent = c_st3 is not None and (abs((c_gauss - c_st3) % 8) < 1e-4
+                                                  or abs((c_gauss - c_st3) % 8 - 8) < 1e-4)
+            _check(res, tag + " Gauss |p+|=D", gauss_D_ok)
+            _check(res, tag + " (ST)^3 scalar*S^2", st3_scalar_ok)
+            _check(res, tag + " c(Gauss)=c((ST)^3) mod 8", c_consistent,
+                   "c=%.4f vs %s" % (c_gauss, ("%.4f" % c_st3) if c_st3 is not None else "n/a"))
+            c_by_struct.append({"twists_h": [str(h) for h in row], "c_mod8": round(c_gauss, 6)})
+
+    ok = all(c["ok"] for c in res)
+    return {
+        "id": record["id"],
+        "rank": r,
+        "checks": res,
+        "ok": ok,
+        "c_by_struct": c_by_struct,
+        "twist_source_rows": record.get("n_twist_rows", 0),
+        "twist_candidates_admitted": record.get("n_twist_candidates", 0),
+        "twist_candidate_errors": record.get("twist_candidate_errors", []),
+    }
+
+
+def run_corpus(root=None):
+    """Mechanical self-check over the whole corpus; returns a machine report (no LLM in the loop)."""
+    reports, parse_errors, check_errors = [], [], []
+    n_source_records = 0
+    for rec in AW.iter_corpus(root):
+        n_source_records += 1
+        if "error" in rec:
+            parse_errors.append(rec)
+            continue
+        try:
+            reports.append(selfcheck(rec))
+        except Exception as exc:                            # noqa: BLE001
+            check_errors.append({
+                "id": rec.get("id"),
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            })
+    source_projection_complete = (
+        n_source_records > 0 and not parse_errors and not check_errors)
+    return {
+        "schema": "anyonwiki-selfcheck@v2",
+        "source_records": n_source_records,
+        "reports": reports,
+        "parse_errors": parse_errors,
+        "check_errors": check_errors,
+        "source_projection_complete": source_projection_complete,
+        "scientific_pass": (
+            source_projection_complete and
+            all(report["ok"] for report in reports)),
+    }
+
+
+def _unit_row(S, tol):
+    cands = [u for u in range(len(S)) if all(z.real > tol and abs(z.imag) <= tol for z in S[u])]
+    return cands[0] if len(cands) == 1 else None
+
+
+def verlinde_N(S, tol=1e-6):
+    """S: list of rows of complex.  Returns (N dict on 0-based labels, unit_row) or (None, reason)."""
+    if (isinstance(tol, bool) or not isinstance(tol, numbers.Real) or
+            not math.isfinite(tol) or tol < 0):
+        return None, "tolerance must be a finite nonnegative real"
+    r = len(S)
+    if any(len(row) != r for row in S):
+        return None, "S not square"
+    if any(not (math.isfinite(z.real) and math.isfinite(z.imag))
+           for row in S for z in row):
+        return None, "nonfinite S entry"
+    u = _unit_row(S, tol)
+    if u is None:
+        return None, "no unique all-positive unit row"
+    N = {}
+    for a in range(r):
+        for b in range(a, r):                              # symmetry N_ab^c = N_ba^c checked implicitly
+            for c in range(r):
+                z = sum(S[a][x] * S[b][x] * S[c][x].conjugate() / S[u][x] for x in range(r))
+                if not (math.isfinite(z.real) and math.isfinite(z.imag)):
+                    return None, "nonfinite Verlinde arithmetic at (%d,%d,%d)" % (a, b, c)
+                n = round(z.real)
+                if abs(z.imag) > tol or abs(z.real - n) > tol or n < 0:
+                    return None, ("non-integer Verlinde N[%d,%d,%d] = %.6g%+.2gi"
+                                  % (a, b, c, z.real, z.imag))
+                if n:
+                    N[(a, b, c)] = N[(b, a, c)] = int(n)
+    return N, u

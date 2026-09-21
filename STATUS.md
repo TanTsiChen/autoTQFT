@@ -869,6 +869,20 @@ isotropic-incidence deck. Its final-report message hit the 300 s stream idle
 timeout (as session 23 did), but the science was retained in the records; the
 brief fix is to keep the final message short and point to the records.
 
+Campaign closed 2026-09-21. No category new in the literature sense was
+found, and the campaign established why: the multiplicity-free scalar verifier
+reaches the classified region only, so a category outside it cannot be
+certified without the matrix-valued F/R extension (issue #55). The durable
+output is the method work: gpt-6-astra built construction programs (session
+26, two qualified) and classification/organization programs (sessions 28-29,
+one qualified suite plus three record-channel methods and an invented
+organizing invariant), and the frontier is fixed by two capability requests,
+issue #55 (matrix-valued F/R for fusion multiplicity) and issue #56
+(returnable exact reports). The rank-22 control verification (PROVED, ~15.2 h)
+is the measured bound on the current verifier's reach. All work is retained on
+branch jiaqis-search-sep19th; nothing is pushed, and no product, release,
+writer or admission decision was taken.
+
 The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 includes independent N-structure checks, complete parent-to-child coordinate
 restriction and four actual lattice-input/worker reads. All 52 original files /

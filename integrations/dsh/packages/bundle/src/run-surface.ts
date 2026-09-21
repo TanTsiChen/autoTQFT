@@ -215,32 +215,33 @@ export async function reviewNumericalJobs(
       job => (job as { collection: unknown }).collection === null)) return
     const view = await call('numerical-study.inspect', {}) as { jobs: Record<string, {
       computation_collected: boolean
+      job?: string
       last_observation: { state: string; reason?: string }
       review: { next_review_at: number | null; interval_seconds: number; kind: string | null }
     }> }
     // Retry the already-authorized frozen request without another model call.
     // C remains a job tool; it does not gain a queue or scientific policy.
-    for (const [plan, job] of Object.entries(view.jobs)) {
+    for (const [key, job] of Object.entries(view.jobs)) {
       if (!job.computation_collected && job.last_observation.state === 'PREPARED'
         && ['waiting_for_resources', 'host_observation_unavailable'].includes(job.last_observation.reason ?? '')) {
-        view.jobs[plan] = await call('numerical-study.submit', { plan }) as typeof job
+        view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
       }
     }
     const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected)
     if (pending.length === 0) return
     const due: string[] = []
     let delay = 30_000 // Observe terminal transitions even before a long review interval expires.
-    for (const [plan, job] of pending) {
+    for (const [key, job] of pending) {
       const token = `${job.review.kind ?? job.last_observation.state}:${String(job.review.next_review_at)}`
-      const previous = reminded.get(plan)
+      const previous = reminded.get(key)
       const at = Math.max((job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
       if (at <= now()) {
-        due.push(`${plan} (${job.review.kind ?? job.last_observation.state})`)
-        reminded.set(plan, { token, at: now() + job.review.interval_seconds * 1000 })
+        due.push(`${key} (${job.review.kind ?? job.last_observation.state})`)
+        reminded.set(key, { token, at: now() + job.review.interval_seconds * 1000 })
       } else delay = Math.min(delay, at - now())
     }
     if (due.length > 0) {
-      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same plan with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
+      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same job (or solve experiment) with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
       if (!completed) return
     } else await sleep(delay)
   }

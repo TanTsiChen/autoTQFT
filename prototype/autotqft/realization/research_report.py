@@ -70,7 +70,7 @@ def numerical_report(run, *, base):
         f"New recorded run attempts: {len(study['attempts'])}. Historical studies: {len(history['studies'])}. "
         f"New measurements: {len(study.get('measurements', []))}. "
         'Historical computations are not independent new repetitions.\n',
-        table(['Study', 'Plan', 'Shape', 'Periodic axes', 'Outcome', 'Reason', 'Dimension', 'States', 'Coverage'], rows),
+        table(['Study', 'Experiment', 'Shape', 'Periodic axes', 'Outcome', 'Reason', 'Dimension', 'States', 'Coverage'], rows),
         link(data/('inputs/model.md' if (data/'inputs/model.md').is_file() else 'inputs/model.json'),
              'Physical numerical definition', base)+'; '+
         link(run/'numerical/analysis.json', 'Original frozen numerical analysis', base)+'.\n']

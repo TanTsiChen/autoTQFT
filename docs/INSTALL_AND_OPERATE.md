@@ -1731,20 +1731,20 @@ separate optional research packet below.
   --max-runs <run-budget> --quality-tolerance <numerical-tolerance>
 ```
 
-This prepares a research context. In the numerical role, `plan` chooses one
+This prepares a research context. In the numerical role, `create_experiment` chooses one
 instance and `method` (`auto`, `dense`, `matrix_free`); optional `low_energy`
-sets its solver allocations. `run` executes a bounded plan, or `submit(plan)`
+sets its solver allocations. `run` executes a bounded experiment, or `submit(experiment_id=...)`
 uses the connected C pool described below. After results arrive, `measure`
 selects returned prefix counts and physical supports/cuts without another
-solve. `compare_sizes` selects distinct comparable plans and optional declared
+solve. `compare_sizes` selects distinct comparable experiments and optional declared
 scaling assumptions. Read these evidence resources before `analyze` freezes
 all attempts and interpretations. A failed or unresolved experiment does not
 force research to end. The role's skill documents the exact tool arguments.
 
-Choose each shape and method through `plan`; there is no fixed-batch CLI or
+Choose each shape and method through `create_experiment`; there is no fixed-batch CLI or
 automatically selected size sequence. Use `measure` for selected retained-state
 observations and `compare_sizes` for an explicitly selected family. Include
-unavailable and uncomputed plans in a requested size comparison. A completed
+unavailable and uncomputed experiments in a requested size comparison. A completed
 spectrum list alone does not perform or validate finite-size scaling.
 
 To run the numerical role through DSH, use a separate fresh run root. It
@@ -1794,8 +1794,8 @@ It creates a fresh home/session and copies only the
 numerical skill. The bundle also disables ambient user/project skill roots
 and automatic AGENTS/CLAUDE loading.
 
-`guide` lists operations, plans and attempts without choosing a research order.
-Each plan retains its physical instance and frozen numerical options; every
+`guide` lists operations, experiments and attempts without choosing a research order.
+Each experiment retains its physical instance and frozen numerical options; every
 attempt retains its original status and any raw arrays, spectrum and quality
 diagnostics. `measurements/` and `size-analyses/` contain separately requested
 results and source references. `analysis.json` binds all attempted runs and
@@ -1832,7 +1832,7 @@ requirements alone provide the finite tensor-network method, not that complete
 shared runtime.
 
 For a retained small-system benchmark, the existing `measure` tool accepts
-`kind: "ed_overlap"`, an MPS `plan`, an ED `other_plan`, and prefix counts
+`kind: "ed_overlap"`, an MPS `experiment_id`, an ED `other_experiment_id`, and prefix counts
 `qs`. It checks matching physical models/geometries and keeps both original
 state bindings and the ED spectral evidence. The result reports normalized
 overlaps and distances to the selected ED spans. This optional comparison
@@ -1890,7 +1890,7 @@ global Schmidt-value ordering. `result.overlap(other)` and
 observable_tolerance=..., memory_bytes=...)` compare explicit retained starts
 or refinements. They report differences without certifying a global ground
 state or interpreting every state-dependent difference as an error.
-`mps.measurement_estimate(result, memory_bytes=..., operands=...)` plans an
+`mps.measurement_estimate(result, memory_bytes=..., operands=...)` experiments an
 ordered-word expectation; `other=...` selects an overlap and neither selects
 prefix entropies. Larger topological measurements are separate requests.
 See the [resource qualification](reports/numerical-mps-cost-qualification-2026-09-16.md).
@@ -1902,9 +1902,9 @@ sweeps on at least three factors; use ED below that boundary. See the
 Retained MPS also support candidate-space and separate topological measurements through
 the same `measure` tool:
 
-- `kind="products"` with ordered `candidate_plans` measures the full normalized
+- `kind="products"` with ordered `candidate_experiment_ids` measures the full normalized
   candidate operator matrices, their Gram metric and scalar deviations in a
-  resolved orthonormal span. The first candidate is `plan`; model, geometry
+  resolved orthonormal span. Supply only that candidate selector; model, geometry
   and native sector must agree. `connected_split` contracts the complete
   ordered product and its two factors. Dependent candidates retain raw
   matrices with `result.status="candidate_span_unresolved"`; span averages
@@ -1916,8 +1916,8 @@ the same `measure` tool:
 - `kind="tee"` takes three disjoint elementary `regions` and
   `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
   terms and a finite estimate, with explicit geometry/length-scale obligations.
-- `kind="mes"` takes one region, `mes_options`, and ordered `candidate_plans`
-  beginning with `plan`. Candidates must share a model, geometry and native
+- `kind="mes"` takes one region, `mes_options`, and ordered `candidate_experiment_ids`
+  without an additional `experiment_id`. Candidates must share a model, geometry and native
   charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
   optional declared torus-cut convention, needed for later MES interferometry.
 - `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
@@ -1930,7 +1930,7 @@ the same `measure` tool:
   can use the existing conditional decomposition; no S/T label is inferred.
 
 All requests retain `memory_bytes` and a scientific `reason`. MPS candidate
-counts use `candidate_plans`, never ED `qs`. Method functions are available in
+counts use `candidate_experiment_ids`, never ED `qs`. Method functions are available in
 `autotqft.realization.mps_observables`. Their planning counts all intermediate
 bond growth. The initial path retains all nonzero singular values and does not
 silently compress a state. No full ket is needed. Ordinary MPS overlap and
@@ -1970,7 +1970,7 @@ is insufficient for complex-Hermitian qualification; casting the input is
 prohibited.
 
 Add `--low-energy-options "$LOW_ENERGY_POLICY"` to task preparation for default
-low-energy allocations, or supply `low_energy` to an individual `plan`.
+low-energy allocations, or supply `low_energy` to an individual `create_experiment`.
 This object requires `dense_pilot_max_dimension`, `initial_count`, `max_count`
 and `memory_bytes`. Optional fields are `max_iterations`, `seed`,
 `exterior_levels`, `independent_starts`, `subspace_tolerance`, `chunk_rows`,
@@ -2086,7 +2086,7 @@ holdout seeds after they have informed a fix:
   --sites 4 5 --seed-start "$ED_UNUSED_SEED" --seed-count 4
 ```
 
-For matched physical size sequences, write an explicit plan at
+For matched physical size sequences, write an explicit experiment at
 `$ED_SIZE_PLAN`, using previously unused seeds, for example:
 
 ```json
@@ -2095,21 +2095,21 @@ For matched physical size sequences, write an explicit plan at
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_size_qualification \
-  --plan "$ED_SIZE_PLAN" --output "$ED_SIZE_OUTPUT"
+  --experiment "$ED_SIZE_PLAN" --output "$ED_SIZE_OUTPUT"
 ```
 
 The complete Cartesian denominator and `scaling.json` are retained. The same
 comparison command above accepts these campaigns. Prepare exploration,
-same-case comparison and a disjoint validation plan as dependent C stages for
+same-case comparison and a disjoint validation experiment as dependent C stages for
 long work. Changing a seed after inspecting it does not restore holdout status.
 For the complete cubic-bond controls, run:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.ed_bond_qualification \
-  --plan "$ED_BOND_PLAN" --output "$ED_BOND_OUTPUT"
+  --experiment "$ED_BOND_PLAN" --output "$ED_BOND_OUTPUT"
 ```
 
-The JSON plan declares `graphs`
+The JSON experiment declares `graphs`
 from `tetrahedron`, `bipartite_six`, `triangular_prism`, `cube`, `mobius_eight`,
 previously unused `seeds`, and `faults` from `none`, `omit_lowest`,
 `biased_boundary`. Use the same C execution boundary for long work.
@@ -2120,7 +2120,7 @@ For an already reopened compatible size comparison, call
 `finite_size.assess(comparison, coordinates=coordinates, models=models)` using
 the [declared model/range boundary](design/first-round-numerical-protocol.md#conditional-extrapolation-across-comparable-sizes).
 It returns a separate conditional assessment; it does not publish a physical
-scaling conclusion or modify the reopened study. For a new study, select plans
+scaling conclusion or modify the reopened study. For a new study, select experiments
 and assumptions through `compare_sizes`; it freezes the raw series and the
 conditional assessment. Subsequent inspection and freezing do not repeat fits.
 
@@ -2128,7 +2128,7 @@ For the translated open-chain qualification inputs, use
 `ed_size_controls.translated_chain(family, sites)` with
 `fermion_critical`, `fermion_massive`, `ising_open_ordered` or
 `ising_open_critical`. Prepare the resulting physical document through
-`numerical_program.prepare_task`, select sizes through `plan`, and name the
+`numerical_program.prepare_task`, select sizes through `create_experiment`, and name the
 scientific size family in `compare_sizes`. `open_chain_spectrum` supplies a separate complete
 reference after computation; `open_chain_scaling` supplies analytically
 justified q=1 model/range checks, or no inverse-power model for the ordered

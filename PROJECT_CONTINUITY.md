@@ -507,6 +507,9 @@ solvers, measurements or research decisions. Freeze each submitted experiment
 and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
+Judge a repair by the simplicity of the resulting complete logic and
+implementation, not by the size of its patch. Remove duplicated responsibility
+when needed instead of preserving it behind another local exception.
 
 Overdesign can restrict or distract the scientific agents. Enforce physical
 semantics, access boundaries and evidence authority at the relevant interfaces;

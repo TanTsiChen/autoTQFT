@@ -198,8 +198,18 @@ as part of this receiving.
 
 ## Numerical-session review
 
-**Merge remains pending numerical-session independent review.** The available
-numerical receiving report covers `116b1b83`; it does not review the following
+**Post-merge update, 2026-09-20:** numerical-session independent review at
+`cfcd38ee` is complete, with 517 numerical/job tests, two selected harness
+controls and an additional actual DMRG-to-TEE execution probe passing. The
+[review comment](https://github.com/TanTsiChen/autoTQFT/pull/53#issuecomment-5747949219)
+reports no new must-fix regression and preserves the heavy retained-measurement
+execution boundary. PR #53 merged at `4dd16688`, including the final
+documentation/comment clarification `bc66e577`. The next scoped numerical
+actions are in [the roadmap](../ROADMAP.md); this does not upgrade the original
+constrained E2E into a general autonomous-research qualification.
+
+At the original handoff, merge awaited numerical-session independent review.
+The receiving report then available covered `116b1b83`, before the following
 increment through `cfcd38ee`:
 
 | Commit | Review subject |
@@ -216,8 +226,8 @@ comment about submission, corrected to describe same-request retry. This is
 full-chain review, not numerical-session acceptance. The clarification leaves
 scientific execution unchanged and retains the original test artifacts.
 Numerical-session review must name its reviewed commit and findings; passed
-full-chain tests and remote checks do not replace it. PR #53 remains open until
-that review is complete and any actionable findings are resolved.
+full-chain tests and remote checks do not replace it. That pre-merge review
+requirement is now satisfied by the separately recorded review above.
 
 Review the existing owners rather than adding another resource framework:
 [numerical consumers](../../prototype/autotqft/realization/numerical_program.py),

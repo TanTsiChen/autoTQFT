@@ -46,12 +46,16 @@ def _order(model, region):
 
 
 def _swap_plan(state, order):
+    return _swap_layout([int(s.dim) for s in state.sites], list(map(int, state.chi)), order)
+
+
+def _swap_layout(dimensions, chi, order):
     """Bound every intermediate rank of the explicit adjacent-swap sequence."""
-    n = state.L
+    n = len(dimensions)
     if any(type(i) is not int for i in order) or sorted(order) != list(range(n)):
         raise ValueError('Supply a complete physical factor permutation.')
-    current, dimensions = list(range(n)), [int(s.dim) for s in state.sites]
-    bonds = [1]+list(map(int, state.chi))+[1]
+    current, dimensions = list(range(n)), list(dimensions)
+    bonds = [1]+list(chi)+[1]
     tensor = lambda: sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
     largest_tensor, largest_svd, swaps = tensor(), 0, []
     for destination, source in enumerate(order):
@@ -86,12 +90,20 @@ def estimate(results, *, orders, superpositions=False):
     dimension or paper-size target enters this estimate.
     """
     model = _validate(results, 1e-8)
+    return estimate_layouts([model.spaces[s].dimension for s in model.assignment],
+        [list(map(int, r.state.chi)) for r in results], sum(mps.state_bytes(r.state) for r in results),
+        orders=orders, superpositions=superpositions)
+
+
+def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=False):
+    """The same native contraction estimate, from retained metadata before loading."""
+    if not bonds or any(len(row) != len(dimensions)-1 for row in bonds):
+        raise ValueError('Finite MPS layouts require one bond between adjacent sites.')
     if not orders:
-        orders = [list(range(len(model.assignment)))]
-    plans = [[_swap_plan(result.state, order) for result in results] for order in orders]
-    resident = sum(mps.state_bytes(r.state) for r in results)
+        orders = [list(range(len(dimensions)))]
+    plans = [[_swap_layout(dimensions, row, order) for row in bonds] for order in orders]
     workspace, prepared = 0, 0
-    q = len(results)
+    q = len(bonds)
     for rows in plans:
         saved = sum(p['tensor_bytes'] for p in rows)
         prepared = max(prepared, saved)
@@ -99,12 +111,12 @@ def estimate(results, *, orders, superpositions=False):
         # Canonicalization and native environments. Bound dense charge blocks.
         workspace = max(workspace, 8*saved)
         if superpositions:
-            bonds = [1]+[sum(p['bond_bounds'][i] for p in rows)
-                         for i in range(1, results[0].state.L)]+[1]
-            dimensions = rows[0]['dimensions']
-            combined = 16*sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
+            combined_bonds = [1]+[sum(p['bond_bounds'][i] for p in rows)
+                                  for i in range(1, len(dimensions))]+[1]
+            ordered_dimensions = rows[0]['dimensions']
+            combined = 16*sum(a*d*b for a, d, b in zip(combined_bonds, ordered_dimensions, combined_bonds[1:]))
             workspace = max(workspace, 12*combined,
-                            16*16*max(bonds)**2*max(dimensions)**2)
+                            16*16*max(combined_bonds)**2*max(ordered_dimensions)**2)
         workspace = max(workspace, 16*(8*q*q*max(max(p['bond_bounds']) for p in rows)**2+8*q**4))
     base = mps.RUNTIME_ALLOWANCE_BYTES+resident+2*prepared+workspace
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
@@ -501,11 +513,17 @@ def action_estimate(results, operations):
     unitary gates. Nonlocal gates need an explicit qualified permutation first.
     """
     model = _validate(results, 1e-8)
+    return action_estimate_layouts(model, [list(map(int, r.state.chi)) for r in results],
+        sum(mps.state_bytes(r.state) for r in results), operations,
+        sector=results[0].diagnostics.get('sector'))
+
+
+def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
+    """Plan the same circuit from physical dimensions and saved native bonds."""
     if not operations:
         raise ValueError('Supply a nonempty physical circuit.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
-    bounds = [[1]+list(map(int, r.state.chi))+[1] for r in results]
-    resident = sum(mps.state_bytes(r.state) for r in results)
+    bounds = [[1]+list(row)+[1] for row in bonds]
     tensor_peak = resident
     workspace = gate_storage = 0
     for step in operations:
@@ -514,15 +532,14 @@ def action_estimate(results, operations):
             if (any(type(i) is not int for i in order) or sorted(order) != list(range(len(dimensions))) or
                     any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
                 raise ValueError('A physical permutation must preserve local spaces.')
-            sector = results[0].diagnostics.get('sector')
             if sector and any(c['local_values'][i] != c['local_values'][j]
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
-                planned = _swap_plan(SimpleNamespace(L=len(dimensions), chi=row[1:-1], sites=results[j].state.sites), order)
+                planned = _swap_layout(dimensions, row[1:-1], order)
                 bounds[j] = planned['bond_bounds']
                 workspace = max(workspace, planned['svd_workspace_bytes'])
-                tensor_peak = max(tensor_peak, len(results)*planned['tensor_bytes'])
+                tensor_peak = max(tensor_peak, len(bonds)*planned['tensor_bytes'])
         elif set(step) == {'factor_indices', 'matrix'}:
             support = step['factor_indices']
             if (not support or any(type(i) is not int for i in support) or

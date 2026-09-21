@@ -432,7 +432,7 @@ and conditional modular interpretation. It constructs no full ket and owns
 no DMRG candidate-discovery or phase-classification policy.
 The MPS trial comparison reports energy, state and measurement differences without
 ground-space certification. The method is independently callable. Complete
-resource planning, public plan/run/measure, retained-state history/refinement
+resource planning, public create_experiment/run/measure, retained-state history/refinement
 and C's prepared computation closure are connected and qualified. Actual
 C lifecycle and selected cost-aware ED/DMRG research choices have separate
 receiving evidence; method-side tests do not establish broader autonomous
@@ -451,7 +451,7 @@ selection's original binding, per-value limit and continuation. Unused space
 from short selections is available to longer selections within that allowance.
 Detached C includes this small utility in its declared numerical source
 closure, without importing lattice research inputs.
-`numerical_program.plan` owns individual instance/method choices and freezes
+`numerical_program.create_experiment` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
 explicit comparison and optional declared scaling assumptions. Failed attempts
@@ -524,8 +524,11 @@ owns review timing and interpretation. Private-memory observations avoid
 double charging resident pages while full reservations remain charged to the
 pool; missing observations grant no extra capacity.
 `numerical_jobs` connects the physical research context to a trusted local
-pool. The agent can select experiments after startup and submit each frozen
-plan to one existing C job. Its small local connection records submitted job
+pool. The agent can select experiments after startup and submit a frozen solve
+plan or selected retained-state measurement to one existing C job. Measurement
+preflight uses saved dimensions, bonds and archive metadata; the producer reuses
+the ordinary ED/MPS contraction, and collection preserves its original physical
+sources. Its small local connection records submitted job
 identities for reconnection; it stores no scientific judgment and schedules no
 research. Collection
 retains original producer outputs and private C requests, then exposes bound
@@ -538,18 +541,20 @@ numerical context; C still holds only job identities and operational state.
 Inherited request errors remain available separately from the new worker's
 errors, so repeated continuation preserves history without recounting failures.
 The existing DSH run surface follows C's due times and requests output review
-from the same numerical agent. It does not select experiments or submit,
+from the same numerical agent. It retries an unchanged prepared request after
+temporary resource occupation; it does not select experiments, revise estimates,
 acknowledge, collect or cancel jobs itself. Accepted computation survives
 provider/session failure; there is no separate agent dispatcher.
 Synchronous `run` remains available for bounded experiments. Each submitted
-experiment is one whole stage for `stop`; there
+calculation is one whole stage for `stop`; there
 is no solver resume, live parameter edit or reboot recovery. Subsequent
-scientific choices belong to the numerical agent, within its research budget.
+scientific choices belong to the numerical agent, within its authorized research scope.
 `numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
 and the local executor's numeric capacity/reservation observation. It performs
 no submission or task mutation and separates feasibility from temporary
-admission readiness. `numerical_program.plan` and `method_request` retain method-specific resource
-estimates and unavailable sizes; the numerical-policy memory ceiling also covers dense preflight.
+admission readiness. `numerical_program.create_experiment` and `method_request` retain method-specific resource
+estimates and method availability. Numerical-policy memory values are prior
+requirements, including dense preflight; they are not capacity or refusal thresholds.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
 `matrix_free.compile_local_products` exposes the same finite physical sum

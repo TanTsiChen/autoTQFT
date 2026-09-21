@@ -524,10 +524,10 @@ class MPSObservableControls(unittest.TestCase):
         local /= np.linalg.norm(local, axis=1)[:, None]
         state = MPS.from_product_state(sites[:4], local, bc='finite', dtype=np.complex128, unit_cell_width=4)
         trial = mps.MPSResult(interpret(document('spin_half')), state, 0., {'sector': None})
-        plan = measured._swap_plan(state, [0, 2, 1, 3])
+        experiment_id = measured._swap_plan(state, [0, 2, 1, 3])
         rearranged, _ = measured._prepare(trial, [0, 2, 1, 3])
-        self.assertEqual(plan['bond_bounds'][2], 2)
-        self.assertTrue(all(actual <= bound for actual, bound in zip(rearranged.chi, plan['bond_bounds'][1:-1])))
+        self.assertEqual(experiment_id['bond_bounds'][2], 2)
+        self.assertTrue(all(actual <= bound for actual, bound in zip(rearranged.chi, experiment_id['bond_bounds'][1:-1])))
         answer = measured.entanglement(trial, regions=[[0, 2]], memory_bytes=MEMORY)
         self.assertLess(abs(answer['regions'][0]['entropy_nats']), 1e-12)
 
@@ -663,8 +663,8 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             numerical.prepare_task(source, root/'input', policy)
             worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
             call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
-            plan = call('plan', method='dmrg', mps_options=OPTIONS, seed=0)['plan']
-            self.assertEqual(call('run', plan=plan)['status'], 'computed')
+            experiment_id = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=0)['experiment_id']
+            self.assertEqual(call('run', experiment_id=experiment_id)['status'], 'computed')
             # Inject an inaccurate native state at the load boundary. The
             # numerical contractions, public persistence and readers are real;
             # this is not a claim that DMRG produced the injected state.
@@ -675,11 +675,11 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             diagnostic = trial.bond_entanglement()
             self.assertAlmostEqual(diagnostic['entropy'][0], expected)
             self.assertIn('no physical fermion-parity check', diagnostic['scope'])
-            summary = worker.numerical_session.runs[plan]['summary']
+            summary = worker.numerical_session.runs[experiment_id]['summary']
             visible = call('read', resource=summary['resource'], json_path=['bond_entanglement', 'scope'])
             self.assertEqual(json.loads(visible['text']), diagnostic['scope'])
             with patch.object(mps, 'load_result', return_value=trial):
-                ref = call('measure', plan=plan, kind='entanglement', regions=[[0], [0, 2]],
+                ref = call('measure', experiment_id=experiment_id, kind='entanglement', regions=[[0], [0, 2]],
                     memory_bytes=MEMORY, reason='Physical versus diagnostic parity scope.')
             session = worker.numerical_session
             strict_data = json.loads(session.resources[ref['resource']])
@@ -757,19 +757,19 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             space = next(iter(interpret(worker.numerical_session.document).spaces.values()))
             z = next(name for name in space.definitions if np.array_equal(
                 np.asarray(space.matrix(name), np.float64), np.diag([.5, -.5])))
-            selected = call('plan', method='dmrg', mps_options=OPTIONS, seed=0)
-            run = call('run', plan=selected['plan'])
+            selected = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=0)
+            run = call('run', experiment_id=selected['experiment_id'])
             self.assertEqual(run['status'], 'computed')
-            other = call('plan', method='dmrg', mps_options=OPTIONS, seed=2)
-            self.assertEqual(call('run', plan=other['plan'])['status'], 'computed')
-            candidates = [selected['plan'], other['plan']]
+            other = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=2)
+            self.assertEqual(call('run', experiment_id=other['experiment_id'])['status'], 'computed')
+            candidates = [selected['experiment_id'], other['experiment_id']]
             base = {'memory_bytes': MEMORY, 'reason': 'Qualify a finite physical MPS measurement.'}
-            transitions = call('measure', **base, kind='products', candidate_plans=candidates,
+            transitions = call('measure', **base, kind='products', candidate_experiment_ids=candidates,
                 products=[{'operators': [{'factor_index': 0, 'operator': z}, {'factor_index': 2, 'operator': z}],
                            'connected_split': 1}])
             self.assertEqual(transitions['status'], 'computed')
             operators = [{'factor_index': i, 'operator': z} for i in (0, 2)]
-            moments = call('measure', **base, kind='products', candidate_plans=candidates,
+            moments = call('measure', **base, kind='products', candidate_experiment_ids=candidates,
                            correlation_operators=operators)
             with patch.object(mps, 'load_result', side_effect=AssertionError('Saved candidate moments need no load')):
                 for state in ({'q': 2}, {'state_index': 2}):
@@ -782,11 +782,11 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                     self.assertNotIn('source_run', value['source_context'])
             for kind, args in [('entanglement', {'regions': [[0, 2]]}),
                                ('tee', {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'})]:
-                self.assertEqual(call('measure', plan=selected['plan'], **base, kind=kind, **args)['status'], 'computed')
-            mes = call('measure', **base, kind='mes', candidate_plans=candidates, regions=[[0, 2]],
+                self.assertEqual(call('measure', experiment_id=selected['experiment_id'], **base, kind=kind, **args)['status'], 'computed')
+            mes = call('measure', **base, kind='mes', candidate_experiment_ids=candidates, regions=[[0, 2]],
                        boundary_cycle=[1, 0], mes_options={'starts': 8, 'seed': 3})
             self.assertEqual(mes['status'], 'computed')
-            second = call('measure', **base, kind='mes', candidate_plans=candidates, regions=[[0, 1]],
+            second = call('measure', **base, kind='mes', candidate_experiment_ids=candidates, regions=[[0, 1]],
                           boundary_cycle=[0, 1], mes_options={'starts': 8, 'seed': 4})
             selections = [{'measurement': row['resource'], 'basis_index': 0, 'column_order': [0, 1]} for row in (mes, second)]
             with patch.object(mps, 'load_result', side_effect=AssertionError('Retained metric needs no MPS load')), \
@@ -824,7 +824,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             with patch.object(mps, 'solve', side_effect=AssertionError('Completed measurements do not rerun DMRG')):
                 self.assertEqual(restored.dispatch('numerical-study.measure', args)['status'], 'computed')
                 historical = restored.dispatch('numerical-study.measure', dict(
-                    base, kind='products', candidate_plans=['history/s0001/'+p for p in candidates],
+                    base, kind='products', candidate_experiment_ids=['history/s0001/'+p for p in candidates],
                     products=[{'operators': [{'factor_index': 0, 'operator': z}]}]))
                 self.assertEqual(historical['status'], 'computed')
             restored.dispatch('numerical-study.analyze', {'observations': 'Original candidates and MES reused.', 'limitations': 'No new states.', 'next_questions': 'None for this control.'})

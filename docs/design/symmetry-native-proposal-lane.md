@@ -241,6 +241,17 @@ versioned construction contract that states:
 Do not implement a generic closure framework before one selected operation has
 a complete executable proposition.
 
+In particular, ordinary finite-symmetry gauging requires an appropriate
+G-crossed braided extension and then equivariantization; a braided parent and
+a group name alone do not specify these data or remove the obstruction.
+See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
+Pointed isotropic-subgroup condensation is a different operation and cannot
+stand in for that two-stage construction. The current `gauging` and `orbifold`
+programs are unsupported entrypoints, while `extension` selects the declared
+Z2 x Z4 pointed constructor rather than a general crossed extension. Their
+names, existing double-category outputs and generated-method availability do
+not establish a missing construction/composition or its lineage.
+
 The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries
 are products of the corresponding factor entries, with strict-unit identity

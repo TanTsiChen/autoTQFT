@@ -212,6 +212,9 @@ a substitute for the roadmap or status page.
 - [Category target and lattice handoff](reports/category-target-lattice-handoff-2026-09-07.md):
   actual complete category inputs, checked pointed interpretation, the quantum-double
   input/output relation, a physical candidate and an unrun staged numerical request.
+- [Complete matrix and method receiving](reports/theory-matrix-fullchain-receiving-2026-09-21.md):
+  independently checked public category/task/worker inputs, original group and
+  fusion bases, optional proofs/reports and unchanged historical research.
 - [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
   target-derived TEE, a separate conditional entropy request, and the next-stage
   ED/DMRG/dynamics method review; the physical model contract remains unchanged.

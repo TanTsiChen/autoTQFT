@@ -18,7 +18,7 @@ matrix scope nor activate M4, publication or novelty.
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
 | Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh category needs verification; reports remain untrusted and experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
-| Identity and public consumers | Selected matrix witness/pair/finite-partition consumers and local public/lattice reads are qualified. Unknown identity stays unknown. Formal receiving of the newer interfaces and the full shared matrix result/basis information remains open; earlier receiving does not close it. |
+| Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
@@ -33,7 +33,7 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-Published main `36026ddf` includes PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. The current receiving branch combines that published head with theory cutoff `93f09330`; formal full-chain qualification of the newer theory interfaces is in progress. Uncommitted theory work and later numerical-method changes are excluded.
+Published main `36026ddf` includes PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work and later numerical-method changes are excluded; theory publication stays separate.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
@@ -99,11 +99,12 @@ result. The [method report](docs/reports/method-development-loop-2026-09-17.md)
 and [certificate study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md)
 retain complete positive/negative controls and measured costs.
 
-Earlier theory deliveries have receiving-owner acceptance, listed in the
-[delivery table](#category-to-lattice-delivery). **The newer matrix/generated-
-method, basis/proof and report delivery still needs formal downstream
-acceptance.** Numerical PR #58 receiving does not close it. Nor does it close
-gauging/orbifold construction, physical interpretation, full P1-R or release.
+Theory deliveries have receiving-owner acceptance, listed in the
+[delivery table](#category-to-lattice-delivery), including the newer complete
+matrix/generated-method, basis/proof and report delivery through `93f09330`.
+This receiving does not close gauging/orbifold construction, further physical
+interpretation, full P1-R or release. Complete matrix inputs remain available
+to construction research when the built-in physical interpreter is unsupported.
 
 Completed protocol retirements, rejected Python/native cutovers, original-result
 reads and prior merge qualifications remain in the
@@ -296,6 +297,7 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Normalized D(S3) fusion basis `f0538dbb` | `5541bf70`, published in PR #43: complete Rep(D3)/D(S3) consumers, 108 affected controls, 14 original roots /182 files unchanged |
 | S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Accepted at `c5d8bdcf` on published main `4dd16688`; original complete inputs, optional data and paging pass |
 | Ordered retained-member reads, qualified at `fbc10199` | Accepted at `c5d8bdcf`; original subject, requested occurrence and exact-byte reads pass without reconstruction |
+| Complete matrix/method, group/module/fusion-basis and optional proof/report delivery through `93f09330` | Independently qualified on combined `aa874b4d`: 12 original scalar and four matrix inputs reach actual public/task/worker consumers; 236 original evidence files remain unchanged. [Receiving report](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md) |
 
 The [receiving-owner report](docs/reports/theory-progress-receiving-2026-09-20.md)
 records actual public exporter, task writer and worker checks on twelve
@@ -427,7 +429,7 @@ physical interpretations:
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
 | Ordinary and coherent three-fermion/S3 S4 constructions through the public proposer | Both complete 43-N/566-F/34-R, ordinary/independent verification, scalar identity, retention and actual lattice-task reads. Same N, different F and two known joint identities; both nonmodular |
 | Untwisted D(S3) through the public category proposer | Complete 116-N/2,623-F/101-R, ordinary/C6 proofs and one exact identity. Fresh public output uses normalized fusion bases and passes the existing self-dual positive-cup interpretation through actual lattice-task reads. Original retained presentations remain unchanged; the basis has actual acceptance listed above |
-| Untwisted D(A4) through the public category proposer | Rank 14 /maximum multiplicity 2, complete 497-N/62,317-F/539-R and all 497 splitting channels; full category verification and local lattice reads pass. Formal newer-interface receiving and physical qualification remain separate |
+| Untwisted D(A4) through the public category proposer | Rank 14 /maximum multiplicity 2, complete 497-N/62,317-F/539-R and all 497 splitting channels; full category verification passes and independent full-chain receiving is qualified on `aa874b4d`. Physical qualification remains separate |
 | D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
 The [construction and receiving evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md)

@@ -422,8 +422,13 @@ resource references to this catalogue; references never grant filesystem access.
 
 Assess precisely scoped predictions with their assumptions and discrimination
 limits. Preserve alternative manifolds and explanations, quality failures and
-missing measurements. A finite-size mismatch is not automatically thermodynamic
-refutation; compatible data need not distinguish categories. Examine
+missing measurements. Judge direction for the stated physical hypothesis, not
+by voting over compatible/tension rows. Quality and applicability failures can
+weaken or remove support without supplying contrary physical evidence; retain
+them in evidence strength, robustness, adequacy and limitations. A physical
+tension needs an applicable prediction and discrepancy accounting for numerical
+uncertainty and finite-size effects. Compatible data need not distinguish
+categories. Examine
 the proposed multiplicity using internal splitting and the exterior gap,
 including when the window-allocation heuristic did not select it. That
 heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
@@ -638,7 +643,7 @@ def reopen_comparison(run):
         raise ValueError("A frozen comparison with its original input is required.")
     raw = read_file(root, ledger["assessment"]["resource"], ledger["assessment"])
     assessment, index = json.loads(raw), json.loads(inputs["handoff.json"])
-    from autotqft.realization.comparison_program import SUMMARY
+    from autotqft.realization.comparison_program import CITATION_KINDS, SUMMARY
     if "summary" in assessment and not jsonschema.Draft202012Validator(SUMMARY).is_valid(assessment["summary"]):
         raise ValueError("Invalid candidate evidence summary.")
     if (assessment["role"] != "target_aware_comparison" or
@@ -685,8 +690,7 @@ def reopen_comparison(run):
         quantity_files[ref["resource"]] = material
     resources.update(quantity_files)
     for row in assessment["comparisons"]:
-        for field, allowed in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
-                               ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
+        for field, allowed in CITATION_KINDS.items():
             for ref in row[field]:
                 key = ref["resource"]
                 if (kinds.get(key) not in allowed or

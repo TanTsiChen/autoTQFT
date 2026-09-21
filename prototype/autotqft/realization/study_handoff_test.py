@@ -488,9 +488,15 @@ class StudyHandoffTest(unittest.TestCase):
         args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'target_resources': [key]})
         args['tested_alternatives'] = [{'hypothesis_resource': key, 'comparison_indices': [1],
             'result': 'unresolved', 'origin': 'supplied_before_study', 'summary': summary}]
+        historical = 'inputs/numerical-history-s0001-analysis.json'
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'target_resources': [historical]})
+        args['tested_alternatives'].append({'hypothesis_resource': historical, 'comparison_indices': [2],
+            'result': 'unresolved', 'origin': 'supplied_before_study', 'summary': {
+                **summary, 'hypothesis': 'A mechanism proposed in the completed earlier analysis.'}})
         worker.dispatch('target-comparison.assess', args); worker.checkpoint()
         assessment = handoff.reopen_comparison(worker.run_root)['assessment']
-        self.assertEqual(assessment['tested_alternatives'][0]['origin'], 'supplied_before_study')
+        self.assertEqual([item['origin'] for item in assessment['tested_alternatives']],
+                         ['supplied_before_study', 'supplied_before_study'])
         self.assertEqual(assessment['tested_alternatives'][0]['summary']['scope'], summary['scope'])
         self.assertEqual(assessment['target_comparison_indices'], [0])
 

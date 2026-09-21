@@ -911,8 +911,14 @@ one-shot child producer and its broken standalone test entry are retired;
 current batch tests retain its scientific and evidence assertions.
 
 The common worker retains scalar cold specialization and single-input optional
-matrix coefficient coordinates, including exact input binding. There is no new
-public batch-coordinate API. All native execution uses `backends.julia_process`;
+matrix coefficient coordinates and complete splitting-basis proposals,
+including exact input binding and retention. These share the existing staging,
+worker and proof reader; there is no new public batch-auxiliary API or category
+spec field. Native `Verify` owns the sufficient basis proof and unchanged
+generic fallback: full input/C1/rigidity precede it, while F invertibility and
+both requested hexagons remain mandatory. A rejected optional basis is not a
+category refutation; an unexpected backend failure is not a safe fallback.
+All native execution uses `backends.julia_process`;
 persistent reuse is not algorithmic independence.
 Independent C6/C7 remain separate. This retirement changes neither attempt
 lifetime nor mathematical domains, and it does not make a disposable cold

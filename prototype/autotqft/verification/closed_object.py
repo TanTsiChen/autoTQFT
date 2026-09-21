@@ -25,6 +25,7 @@ from autotqft.backends import exact_runtime as RUNTIME
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
 COEFFICIENT_COORDINATES_SCHEMA = "coefficient-home-coordinates@v1"
+SPLITTING_BASIS_SCHEMA = "complete-splitting-basis@v1"
 KERNEL_SCOPE = (
     "one_frozen_closed_presentation_only_no_solver_no_set_claim")
 IMPLEMENTATION_SCHEMA = (
@@ -588,15 +589,16 @@ def validate_kernel_batch(
     normalized_results = []
     evaluation_counts = {field: 0 for field in BATCH_EVALUATION_FIELDS}
     for (identity, digest), row in zip(subject_bindings, document["results"]):
-        coordinate_digest = row.get("coefficient_home_sha256") if isinstance(row, dict) else None
-        coordinate_fields = {"coefficient_home_sha256"} if coordinate_digest is not None else set()
+        auxiliary = {key: row[key] for key in ("coefficient_home_sha256", "splitting_basis_sha256")
+                     if isinstance(row, dict) and key in row}
         if (
                 not isinstance(row, dict) or
-                set(row) != {"item_id", "subject_sha256", "evaluation", "kernel"} | coordinate_fields or
+                set(row) != {"item_id", "subject_sha256", "evaluation", "kernel"} | auxiliary.keys() or
                 row["item_id"] != identity or
                 row["subject_sha256"] != digest or
-                (coordinate_fields and (not persistent_worker or mode != "primary" or not isinstance(coordinate_digest, str) or
-                    len(coordinate_digest) != 64 or any(c not in "0123456789abcdef" for c in coordinate_digest)))):
+                (auxiliary and (not persistent_worker or mode != "primary" or
+                    any(not isinstance(digest, str) or len(digest) != 64 or
+                        any(c not in "0123456789abcdef" for c in digest) for digest in auxiliary.values())))):
             raise ClosedObjectRejected(
                 "local-verification batch changed an item binding")
         evaluation = row["evaluation"]
@@ -657,7 +659,7 @@ def validate_kernel_batch(
             "subject_sha256": row["subject_sha256"],
             "evaluation": CI.copy_exact(evaluation),
             "kernel": kernel,
-            **({"coefficient_home_sha256": coordinate_digest} if coordinate_fields else {}),
+            **auxiliary,
         })
     if (
             evaluation_counts["based_ring_c1_evaluated"] !=
@@ -707,7 +709,8 @@ def _route(indexing, *, scalar_only=False, batch=False):
     }[indexing]
 
 
-def plan_and_trace(kernel, kernel_reference, coefficient_reference=None, *, batch_reference=None):
+def plan_and_trace(kernel, kernel_reference, coefficient_reference=None, *,
+                   splitting_reference=None, batch_reference=None):
     """Account for every required stage and the first non-proof, without solving."""
     kernel_evidence = [kernel_reference]
     if batch_reference is not None:
@@ -716,9 +719,8 @@ def plan_and_trace(kernel, kernel_reference, coefficient_reference=None, *, batc
             raise ClosedObjectRejected("batch evidence identity repeated")
         kernel_evidence.sort(key=lambda ref: ref["artifact_id"])
     input_evidence = list(kernel_evidence)
-    if coefficient_reference is not None:
-        input_evidence.append(coefficient_reference)
-        input_evidence.sort(key=lambda ref: ref["artifact_id"])
+    input_evidence.extend(ref for ref in (coefficient_reference, splitting_reference) if ref is not None)
+    input_evidence.sort(key=lambda ref: ref["artifact_id"])
     plan = [{
         "predicate_id": "contract",
         "cost_class": "C0_contract_bytes",
@@ -773,19 +775,22 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
     if expected_raw != kernel_raw:
         raise ClosedObjectRejected("retained kernel is not canonical exact JSON")
     body = receipt["body"]
-    coordinate_refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"]
-                       if ref["artifact_schema"] == COEFFICIENT_COORDINATES_SCHEMA]
-    if len(coordinate_refs) > 1 or (coordinate_refs and (
-            scalar_only or kernel["indexing"] not in {"multiplicity@v2", "UNKNOWN"})):
-        raise ClosedObjectRejected("coefficient proposal changed its matrix-only input scope")
-    coefficient_reference = coordinate_refs[0] if coordinate_refs else None
-    if coefficient_reference is not None and (
-            coefficient_reference["artifact_id"] != "coefficient-home-sha256-" + coefficient_reference["sha256"] or
-            coefficient_reference["media_type"] != "application/json"):
-        raise ClosedObjectRejected("coefficient proposal reference changed")
+    auxiliary = []
+    for schema, prefix in ((COEFFICIENT_COORDINATES_SCHEMA, "coefficient-home"),
+                           (SPLITTING_BASIS_SCHEMA, "splitting-basis")):
+        refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"]
+                if ref["artifact_schema"] == schema]
+        if len(refs) > 1 or (refs and (scalar_only or kernel["indexing"] not in {"multiplicity@v2", "UNKNOWN"})):
+            raise ClosedObjectRejected("auxiliary proposal changed its matrix-only input scope")
+        ref = refs[0] if refs else None
+        if ref is not None and (ref["artifact_id"] != prefix + "-sha256-" + ref["sha256"] or
+                                ref["media_type"] != "application/json"):
+            raise ClosedObjectRejected("auxiliary proposal reference changed")
+        auxiliary.append(ref)
+    coefficient_reference, splitting_reference = auxiliary
     batch_reference = None
     if batch_raw is not None:
-        if scalar_only or coefficient_reference is not None:
+        if scalar_only or any(ref is not None for ref in auxiliary):
             raise ClosedObjectRejected("batch evidence crossed its general-kernel input scope")
         batch = CI.loads_canonical_document(batch_raw, "closed-object batch evidence")
         bindings = tuple((row["item_id"], row["subject_sha256"]) for row in batch["results"])
@@ -795,14 +800,15 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
         matches = [row for row in batch["results"] if row["item_id"] == body["subject"]["artifact_id"]]
         if (len(matches) != 1 or matches[0]["subject_sha256"] != body["subject"]["sha256"] or
                 CI.canonical_bytes(matches[0]["kernel"]) != kernel_raw or
-                matches[0].get("coefficient_home_sha256") is not None):
+                any(key in matches[0] for key in ("coefficient_home_sha256", "splitting_basis_sha256"))):
             raise ClosedObjectRejected("retained batch changed this subject or kernel")
         batch_reference = REFERENCE.build(
             ("local-verification-campaign-batch-sha256-" if persistent else
              "local-verification-batch-kernel-sha256-") + _sha256(batch_raw),
             batch["schema"], batch_raw)
     plan, trace = plan_and_trace(
-        kernel, reference, coefficient_reference, batch_reference=batch_reference)
+        kernel, reference, coefficient_reference, splitting_reference=splitting_reference,
+        batch_reference=batch_reference)
     expected = RECEIPT.build_primary(
         subject=body["subject"], proposition_profile=PROPOSITION_PROFILES[categorical_profile],
         verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only, batch=batch_raw is not None),
@@ -826,7 +832,7 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
     @classmethod
     def from_validated_kernel(
             cls, subject, kernel, *, runtime, implementation, scalar_only=False,
-            coefficient_evidence=None, batch_evidence=None):
+            coefficient_evidence=None, splitting_evidence=None, batch_evidence=None):
         """Assemble one result after the caller validates its full kernel/protocol.
 
         Batch transport is retained, never recast as fresh or independent
@@ -840,6 +846,7 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
         plan, trace = plan_and_trace(
             kernel, kernel_ref,
             None if coefficient_evidence is None else coefficient_evidence[0],
+            splitting_reference=None if splitting_evidence is None else splitting_evidence[0],
             batch_reference=None if batch_evidence is None else batch_evidence[0])
         receipt = RECEIPT.build_primary(
             subject=subject_reference,
@@ -855,8 +862,7 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
             *((row["artifact"], sources[row["logical_name"]])
               for row in implementation_document["body"]["components"]),
         ]
-        if coefficient_evidence is not None:
-            bindings.append(coefficient_evidence)
+        bindings.extend(item for item in (coefficient_evidence, splitting_evidence) if item is not None)
         if batch_evidence is not None:
             bindings.append(batch_evidence)
         # The receipt evidence owner retains every binding and checks unequal
@@ -868,12 +874,14 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
 
 def execute_closed_presentation(
         subject_reference, subject_raw, categorical_profile, *,
-        environment=None, scalar_only=False, coefficient_home_raw=None):
-    """Check one complete presentation, optionally with untrusted field coordinates.
+        environment=None, scalar_only=False, coefficient_home_raw=None, splitting_basis_raw=None):
+    """Check a complete presentation with optional untrusted auxiliary inputs.
 
     Coordinates change only matrix arithmetic, not the subject or predicate
     denominator. Their original bytes are retained as input evidence. They are
     neither saved verifier state nor permission to reuse a prior verdict.
+    A complete splitting basis can discharge every pentagon by checked tree
+    changes. Its absent/false premises retain the generic pentagon route.
     """
     if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
@@ -890,13 +898,13 @@ def execute_closed_presentation(
             return local_batch.execute_native_presentation(
                 subject_reference, subject_raw, categorical_profile,
                 environment=environment, scalar_only=scalar_only,
-                coefficient_home_raw=coefficient_home_raw)
+                coefficient_home_raw=coefficient_home_raw, splitting_basis_raw=splitting_basis_raw)
         except local_batch.LocalVerificationBatchRejected as exc:
             raise ClosedObjectRejected(str(exc)) from exc
         except local_batch.LocalVerificationBatchUnavailable as exc:
             raise ClosedObjectUnavailable(str(exc)) from exc
-    if coefficient_home_raw is not None:
-        raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
+    if coefficient_home_raw is not None or splitting_basis_raw is not None:
+        raise ClosedObjectRejected("auxiliary inputs require a matrix subject and frozen bytes")
     try:
         REFERENCE.validate(subject_reference)
         expected_subject = REFERENCE.build(
@@ -1388,6 +1396,8 @@ def main(argv=None):
     verify.add_argument("--profile", choices=tuple(PROPOSITION_PROFILES), default="fusion_category")
     verify.add_argument("--coefficient-coordinates", type=Path,
                         help="Optional untrusted exact field/coordinate data for matrix arithmetic; no saved verifier state.")
+    verify.add_argument("--splitting-basis", type=Path,
+                        help="Optional complete binary splittings; checked premises or full generic pentagon fallback.")
     reopen = commands.add_parser("reopen")
     reopen.add_argument("output")
     args = parser.parse_args(argv)
@@ -1400,13 +1410,14 @@ def main(argv=None):
         raw = source.read_bytes()
         reference = REFERENCE.build(
             "closed-presentation-sha256-" + _sha256(raw), "spec@v3", raw)
-        coordinates = None
-        if args.coefficient_coordinates is not None:
-            if args.coefficient_coordinates.is_symlink() or not args.coefficient_coordinates.is_file():
-                raise ClosedObjectRejected("coefficient coordinates must be a regular file")
-            coordinates = args.coefficient_coordinates.read_bytes()
+        auxiliary = {}
+        for key, path in (("coefficient_home_raw", args.coefficient_coordinates), ("splitting_basis_raw", args.splitting_basis)):
+            if path is not None:
+                if path.is_symlink() or not path.is_file():
+                    raise ClosedObjectRejected("auxiliary input must be a regular file")
+                auxiliary[key] = path.read_bytes()
         execution = persist_closed_execution(execute_closed_presentation(
-            reference, raw, args.profile, coefficient_home_raw=coordinates), args.output)
+            reference, raw, args.profile, **auxiliary), args.output)
     else:
         execution = reopen_closed_execution(args.output)
     receipt = execution.receipt

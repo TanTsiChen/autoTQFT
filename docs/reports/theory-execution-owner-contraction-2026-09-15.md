@@ -10657,12 +10657,14 @@ handoff consumers pass 44 and 15 tests. The actual recorded matrix comparison
 consumer reopens original D(A4) without a subprocess or current-source snapshot:
 43 files /16,379,286 bytes remain unchanged, 2.849 s. The first full G0/G1 run
 passes in 1,092.85 s, peak RSS 2,793,209,856 bytes, zero swaps, including 38
-worker and 18 method-loop controls. That run precedes the final C1-carrier fix;
-the post-fix full gate is still running, not yet claimed complete. Its resource
-warnings also expose unclosed parent-side worker pipes. The shared owner now
-explicitly closes them after either normal exit or abort; focused normal,
-failed and still-running worker cleanup controls pass. This small lifecycle
-fix is not yet in the running frozen gate and requires its own focused check.
+worker and 18 method-loop controls. The final post-C1-fix full gate also passes:
+**1,047.45 s**, peak RSS **2,729,623,552 bytes**, zero swaps. Its resource warnings
+expose unclosed parent-side worker pipes. The shared owner now explicitly closes
+them after either normal exit or abort; normal, failed and still-running worker
+cleanup controls pass. A subsequent complete scalar/matrix/dependent/batch
+qualification of that final cleanup passes in **108.80 s**, peak RSS
+1,607,516,160 bytes, zero swaps, with no resource warnings. The coherent source
+unit is committed locally as `f69c8d59`.
 
 The test-inclusive change removes 35 executable lines and no files, leaving
 471 /218,905. `local_batch` is now correctly classified as a live execution
@@ -10679,7 +10681,8 @@ inputs are reused. Initial setup failures occurred before mathematics and were
 corrected without installing packages. A stale lifecycle classification caused
 the first structural gate to stop; the actual new live ownership is now
 recorded without relaxing its check. Source changes occur only between ended
-runs; the final gate has one compute pane and one passive observer. Temporary
+runs; each qualification has one compute pane and one passive observer. Temporary
 native staging is cleaned by the existing owner. Retain this snapshot for the
-immediately following mathematical integration, then remove it when those
+immediately following mathematical integration; its preceding compute and watcher
+are closed before reuse. Remove the source copy when those
 dependencies finish. No DB copy, remote operation or formal receiving is claimed.

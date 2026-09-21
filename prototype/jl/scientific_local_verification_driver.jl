@@ -174,6 +174,7 @@ end
 
 function verify_closed_object(
         path, profile; progress = nothing, coefficient_home = nothing,
+        splitting_basis = nothing,
         based_ring_cache, counters,
         scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     (SCALAR_ONLY ? profile == "braided_fusion_category" :
@@ -193,6 +194,8 @@ function verify_closed_object(
         throw(Verify.SpecificationInputError("scalar checker requires indexing=scalar@v1"))
     coefficient_home === nothing || indexing == "multiplicity@v2" ||
         error("coefficient coordinates are supported only for the matrix arithmetic route")
+    splitting_basis === nothing || indexing == "multiplicity@v2" ||
+        error("splitting certificates are supported only for the matrix arithmetic route")
     loaded = if SCALAR_ONLY
         Verify._load_spec_v3_scalar_envelope(path; document = document, progress = progress)
     else
@@ -219,7 +222,8 @@ function verify_closed_object(
                     Verify._verify_fusion_category_loaded(
                         loaded, certified.domain; progress = progress) :
                     Verify._verify_fusion_category_v2_loaded(
-                        loaded, certified.domain; progress = progress, coefficient_home = coefficient_home)
+                        loaded, certified.domain; progress = progress,
+                        coefficient_home = coefficient_home, splitting_basis = splitting_basis)
             end
         end
     end
@@ -250,7 +254,7 @@ end
 
 function _primary_item(
         path, profile, based_ring_cache, counters; progress = nothing,
-        coefficient_path = nothing, scalar_only = Val(false))
+        coefficient_path = nothing, splitting_path = nothing, scalar_only = Val(false))
     try
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
@@ -275,10 +279,22 @@ function _primary_item(
                     Base.error("the untrusted coefficient coordinate proposal could not be loaded")
             end
         end
+        splittings = if splitting_path === nothing
+            nothing
+        else
+            try
+                Verify.SpecIO.load_spec_document(splitting_path)
+            catch error
+                # Malformed optional evidence is not a malformed category.
+                # The empty proposal fails certification and uses full pentagons.
+                error isa Verify.SpecificationInputError || rethrow()
+                Dict{String,Any}()
+            end
+        end
         verify_closed_object(
             path, profile; based_ring_cache = based_ring_cache,
             counters = counters, progress = progress, coefficient_home = home,
-            scalar_only = scalar_only)
+            splitting_basis = splittings, scalar_only = scalar_only)
     catch error
         _item_failure("primary", profile, error)
     end
@@ -415,9 +431,11 @@ function _load_request(path)
     expected_fields = mode == "primary" ?
         Set(["item_id", "subject_path", "categorical_profile"]) :
         Set(["item_id", "subject_path"])
-    all(row -> row isa AbstractDict && (Set(keys(row)) == expected_fields ||
-               (mode == "primary" && Set(keys(row)) == union(expected_fields, Set(["coefficient_path"])) &&
-                row["coefficient_path"] isa String && !isempty(row["coefficient_path"]))),
+    optional_paths = Set(["coefficient_path","splitting_path"])
+    all(row -> row isa AbstractDict && issubset(expected_fields,Set(keys(row))) &&
+               (isempty(setdiff(Set(keys(row)),expected_fields)) ||
+                (mode == "primary" && issubset(setdiff(Set(keys(row)),expected_fields),optional_paths) &&
+                 all(row[key] isa String && !isempty(row[key]) for key in intersect(Set(keys(row)),optional_paths)))),
         items) || error("local-verification batch item fields changed")
     ids = [row["item_id"] for row in items]
     all(value -> value isa String && !isempty(value), ids) ||
@@ -484,10 +502,11 @@ function verify_batch(
                 "category_local_verifier", PRIMARY_CONTEXT,
                 "primary-item-$(item_ordinal)")
             arithmetic = haskey(row, "coefficient_path") ? (; coefficient_path = row["coefficient_path"]) : (;)
+            certificate = haskey(row, "splitting_path") ? (; splitting_path = row["splitting_path"]) : (;)
             domain = SCALAR_ONLY ? (; scalar_only = scalar_only) : (;)
             kernel = primary_evaluator(
                 row["subject_path"], row["categorical_profile"],
-                cache, counters; progress = progress, arithmetic..., domain...)
+                cache, counters; progress = progress, arithmetic..., certificate..., domain...)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),
@@ -495,6 +514,9 @@ function verify_batch(
                 "kernel" => kernel))
             if haskey(row, "coefficient_path")
                 results[end]["coefficient_home_sha256"] = _sha256_file(row["coefficient_path"])
+            end
+            if haskey(row, "splitting_path")
+                results[end]["splitting_basis_sha256"] = _sha256_file(row["splitting_path"])
             end
         end
         exact_n_domain_count = length(cache)

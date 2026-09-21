@@ -571,6 +571,22 @@ Bad arithmetic proposals remain operational nonresults. Reopen uses those retain
 bytes without algebra or today's source, as before. Exporting coordinates or
 reading an old native log does not produce a new closed-object receipt.
 
+For a matrix presentation with complete exact binary splitting maps, `verify`
+also accepts `--splitting-basis SPLITTINGS.json`; the Python argument is
+`splitting_basis_raw`. Supply `simple_modules` with each label and positive
+integer `vector_space_dimension`, and `fusion_basis` with every channel's
+injections in the existing row-expansion convention. These are optional
+untrusted proof inputs, not an additional category-spec field or a family
+assertion. The verifier checks all binary bases and triple-tree equalities
+before replacing explicit pentagon contractions. C1, complete input, rigidity,
+F invertibility and both requested hexagons still run. Malformed or false basis
+premises fall back to all generic pentagons; a backend failure remains a
+nonresult. The original auxiliary bytes stay in the same ordinary proof and
+read-only reopening path. This is an explicit method selection, not automatic
+construction of a fiber realization or a universal performance guarantee.
+See the [mathematical conditions](design/multiplicity.md#complete-splitting-basis-certificates)
+and [qualification state](reports/splitting-basis-pentagon-study-2026-09-21.md).
+
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after

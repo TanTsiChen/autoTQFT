@@ -251,13 +251,15 @@ def _exercise_retention(execution):
         assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
 
         body = execution.receipt["body"]
+        wrong_trace = copy.deepcopy(body["execution_trace"][:2])
+        forged_outcome = "DISPROVED" if wrong_trace[-1]["outcome"] != "DISPROVED" else "IMPLEMENTATION_FAILURE"
+        wrong_trace[-1]["outcome"] = forged_outcome
         wrong_receipt = RECEIPT.build_primary(
             subject=body["subject"], proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
             component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
-            execution_trace=[body["execution_trace"][0], dict(
-                body["execution_trace"][1], outcome="DISPROVED")], outcome="DISPROVED")
+            execution_trace=wrong_trace, outcome=forged_outcome)
         artifacts = {key: execution.artifact_bytes(key) for key in execution.artifact_ids
                      if key != execution.receipt["receipt_id"]}
         artifacts[wrong_receipt["receipt_id"]] = CI.canonical_bytes(wrong_receipt)

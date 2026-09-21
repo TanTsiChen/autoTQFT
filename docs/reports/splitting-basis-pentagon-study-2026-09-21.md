@@ -3,7 +3,8 @@
 Date: 2026-09-21. Theory baseline: `b21b4516`, containing published main
 `909131bb`. Scope: a candidate-specific mathematical/performance experiment,
 not trusted verifier adoption, category discovery, a new DB or whole P1-A/P1-R
-closure. The preceding C7 receipt-responsibility contraction is a separate
+closure. The later integration section below supersedes the initial experimental
+status only at its stated scope. The preceding C7 receipt-responsibility contraction is a separate
 qualified implementation unit.
 
 ## Question and mathematical boundary
@@ -178,3 +179,73 @@ category. The qualified census remains **471 executable files /218,940 lines**.
 The 300-file/120,000-line whole-repository target, all retained pre-release
 tasks and formal receiving of `f2d684f9` remain open. Continue material
 whole-responsibility contraction alongside the selected scientific integration.
+
+## Existing-verifier integration and complete public cost
+
+Implementation baseline: `f69c8d59`. The existing closed-object Python API now
+accepts optional `splitting_basis_raw`, and its ordinary CLI exposes
+`--splitting-basis`. The same worker stages the bytes, binds its actual input
+digest and retains them in the ordinary proof. No new category-spec field,
+process owner, saved proof state or family-specific verifier is introduced.
+The native `Verify` owner checks the sufficient premises and reuses its exact
+field image for F invertibility. Missing/malformed/false optional premises
+select the full generic pentagon route. Unexpected backend failures remain
+nonresults, not mathematical negatives or permission to continue contaminated
+state. Both complete hexagons remain unchanged.
+
+Complete Rep(A4) controls use a genuine complex non-diagonal multiplicity
+gauge. They reject all 123 separately changed F coordinates and malformed,
+missing, duplicate, wrongly shaped, all-zero, singular and wrong-convention
+binary maps. In particular, all-zero maps would make triple equations
+vacuous; binary invertibility must reject them. Wrong coherent bases fall back
+to the positive generic proof of the unchanged category. Correct redundant
+unit coordinates pass; contradictory unit coordinates and incomplete F retain
+their original input outcomes. A wrong R still fails complete braiding.
+Observation failure does not change the result. Complete N/F, N/F/R and
+operational nonresults retain their auxiliary bytes and reopen without a
+process or current-source comparison; the actual category-input consumer
+preserves the full presentation. The extended focused run passes in **86.83 s**,
+peak RSS **1,632,206,848 bytes**, zero swaps, after the earlier combined matrix
+suite passed in 154.98 s. The CLI call and two block-start observations are
+included in the following full gate, which is still running.
+
+| Supplied complete N/F/R | Generic public path, s | Certificate preparation, s | Certificate public path, s | Total including preparation, s |
+| --- | ---: | ---: | ---: | ---: |
+| Original D(A4), rank 14 /multiplicity 2 | 54.565 | 0.030 | 22.075 | 22.105 |
+| Retained CG Rep(Aff1(F11)), rank 11 /multiplicity 9 | 16.953 | 0.979 | 13.603 | 14.582 |
+
+Each public path includes fresh verification, persistence, complete reopening
+and actual category-input export. Both methods bind exactly the same complete
+subject and cover the same category proposition and stage outcomes. The
+certificate proof reports 10,100 /1,641 triple blocks and 2,985,984 /1,331,000
+scalar equalities, respectively; all **127,948 /26,242** hexagons still run.
+The affine preparation reconstructs matching CG projection maps and transposes
+them on dual spaces; it checks every current N/F/R coordinate against the
+retained input. It does not relabel the separate formula gauge or export those
+dual-space maps as original module data. Construction of the already supplied
+category is excluded equally from both verification baselines; certificate
+preparation is not treated as free.
+
+All original inputs remain byte-identical. Temporary complete proofs are
+removed after reading; no DB is added or overwritten. The paired-cost process
+takes 108.51 s, peak RSS **3,433,725,952 bytes**, zero swaps. These single cold
+paired observations qualify useful methods on the two cases, not a universal
+or statistically established speedup, new category or LLM advantage.
+
+The existing `WORK/theory-primary-owner.4lMDO0` snapshot and environment are
+reused. `splitting-qualification.log`, `splitting-completion03.log` and
+`splitting-public-cost.json` retain the complete results. Earlier driver
+failures (an artifact-label character, an added test's tuple syntax and the
+retention helper's assumption that every result reached a second predicate)
+are preserved and corrected; none is a category refutation. The last correction
+extends the shared adversarial reader control to contract-stage nonresults.
+One compute and one observer now run the full regression in
+`splitting-gate.log`; do not alter the frozen source while it runs.
+
+Self-review: this delivers a measured mathematical method through the existing
+proof/public consumer, but automatic proposer selection and formal receiving
+are not yet qualified. The implementation and necessary controls add 359
+executable lines and no files, leaving **471 /219,264**. This is scientific
+capability, not P1-R contraction. Keep the physical gap and other-owner
+acceptance open; continue whole-consumer replacement rather than describing
+this addition or another helper edit as whole-repository refactoring.

@@ -241,9 +241,25 @@ categories or an algorithm deciding whether a fiber realization exists.
 Some valid categories have no such certificate. Missing or rejected bases
 do not refute the category. C1, rigidity, the full input contract and any
 requested braiding, metric or higher structure remain separate obligations.
-The initial experimental scope retains the existing canonical checks of
-those obligations, including associator invertibility; it neither changes a
-trusted verdict nor grants a TQFT, equivalence or novelty claim.
+The verifier integration retains the existing canonical checks of those
+obligations, including associator invertibility. It grants no TQFT,
+equivalence, novelty, unitarity or representation-theoretic claim.
+
+The existing closed-object interface accepts optional frozen
+`splitting_basis_raw` bytes. They contain `simple_modules` with labels and
+positive integer `vector_space_dimension`, and the existing `fusion_basis`
+channel/injection layout. No new category-spec field is introduced. The
+original auxiliary bytes are bound and retained alongside the complete
+subject. The native `Verify` owner checks every premise using its existing
+exact algebraic decoder and independently checked coefficient image, then
+performs sparse binary/triple contractions; absent sparse entries mean exact
+zero, not omitted checks. It reuses that checked field image for F
+invertibility. Bad/missing certificate premises select the full generic
+pentagon path, while backend, resource or unexpected implementation failures
+remain nonresults. Neither a saved certificate verdict nor current-source
+hash matching is used to read a completed result. Automatic use and measured
+cost qualification are recorded separately in the
+[integration study](../reports/splitting-basis-pentagon-study-2026-09-21.md).
 
 Cost depends on the complete vector dimensions, multiplicities, sparsity,
 field degree and coefficient sizes, not rank alone. Measure certificate

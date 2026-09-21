@@ -18,6 +18,156 @@ from solver_verifier_object_executor_test import _exercise_retention, rejects
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def splitting_controls():
+    from autotqft.completion import representations as REP
+    from autotqft.backends import julia_process as PROCESS
+    from autotqft.realization import category_input
+    import sympy as S
+
+    labels = ["0:1", "0:1p", "0:1pp", "0:3"]
+    original, original_data = REP.quantum_double(labels, group="A4", with_construction_data=True)
+    intertwiners = REP._double_intertwiners
+    def complex_basis(*args):
+        result = intertwiners(*args)
+        maps, field = result[2], result[4]
+        first, second = maps[("0:3",) * 3]
+        maps[("0:3",) * 3] = [first, second + first * field.from_sympy((-1 + S.sqrt(-3)) / 2)]
+        return result
+    with mock.patch.object(REP, "_double_intertwiners", complex_basis):
+        spec, data = REP.quantum_double(labels, group="A4", with_construction_data=True)
+    basis = {"simple_modules": [{"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}
+                                for row in data["simple_modules"]], "fusion_basis": data["fusion_basis"]}
+    raw, basis_raw = CI.canonical_bytes(spec), CI.canonical_bytes(basis)
+    subject = REFERENCE.build("splitting-basis-complex-a4", "spec@v3", raw)
+    with tempfile.TemporaryDirectory(prefix="complete-splitting-controls-") as temporary:
+        root = Path(temporary)
+        for name, document in (("spec", spec), ("basis", basis), ("wrong-basis", original_data)):
+            (root / (name + ".json")).write_bytes(CI.canonical_bytes(document))
+        native = root / "controls.jl"
+        native.write_text('''
+include(joinpath(ARGS[1], "src", "Verify.jl"))
+import JSON
+loaded=Verify._load_matrix_spec_envelope(joinpath(ARGS[2],"spec.json"))
+data=JSON.parsefile(joinpath(ARGS[2],"basis.json"))
+wrong=JSON.parsefile(joinpath(ARGS[2],"wrong-basis.json"))
+cert=Verify._check_complete_splitting_basis(loaded,data)
+@assert (cert.channels,cert.triple_blocks,cert.scalar_equalities)==(19,94,1728)
+verified=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data)
+@assert verified[1]==:PROVED && occursin("complete splitting basis",verified[2])
+@assert Verify._verify_braided_after_fusion_v2_loaded(loaded)[1]==:PROVED
+@assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=wrong)==Verify._verify_fusion_category_v2_loaded(loaded)
+@assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->error("observer"))==verified
+count=0
+for block in values(loaded.data[4]), key in keys(block)
+    saved=block[key]
+    try
+        block[key]=saved+1
+        @assert Verify._try_complete_splitting_basis(loaded,data)===nothing
+        global count+=1
+    finally
+        block[key]=saved
+    end
+end
+@assert count==123
+bad_bases=[]
+for (field,value) in (("tensor_basis_order","right index first"),("injection_convention","projection"),("indexing","unknown"))
+    bad=deepcopy(data); bad["fusion_basis"][field]=value; push!(bad_bases,bad)
+end
+for mutate in (
+    bad->(bad["simple_modules"][end]["vector_space_dimension"]=false),
+    bad->(bad["simple_modules"][end]["vector_space_dimension"]=0),
+    bad->push!(bad["fusion_basis"]["channels"],deepcopy(first(bad["fusion_basis"]["channels"]))),
+    bad->pop!(bad["fusion_basis"]["channels"][end]["injections"][1]),
+    bad->(bad["fusion_basis"]["channels"][1]["injections"][1][1][1]=Dict("rat"=>[1,0])))
+    bad=deepcopy(data); mutate(bad); push!(bad_bases,bad)
+end
+bad=deepcopy(data)
+for channel in bad["fusion_basis"]["channels"], matrix in channel["injections"], row in matrix, i in eachindex(row)
+    row[i]=Dict("rat"=>[0,1])
+end
+push!(bad_bases,bad) # All triple equalities would be zero; binary invertibility must reject.
+bad=deepcopy(data)
+channel=only(row for row in bad["fusion_basis"]["channels"] if row["labels"]==["0:3","0:3","0:3"])
+channel["injections"][2]=deepcopy(channel["injections"][1]); push!(bad_bases,bad)
+for bad in bad_bases
+    @assert Verify._try_complete_splitting_basis(loaded,bad)===nothing
+    @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=bad)==Verify._verify_fusion_category_v2_loaded(loaded)
+end
+for bad in (nothing, [], Dict(), Dict("simple_modules"=>false),
+        merge(data,Dict("simple_modules"=>vcat(data["simple_modules"],[first(data["simple_modules"])]))),
+        merge(data,Dict("fusion_basis"=>merge(data["fusion_basis"],Dict("channels"=>[])))))
+    @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=bad)==Verify._verify_fusion_category_v2_loaded(loaded)
+end
+unit=loaded.data[2]; x="0:3"; key=(unit,x,x,x,x,x)
+redundant=deepcopy(loaded)
+redundant.data[4][key]=Dict((1,1,1,1)=>Verify.QQb(1),(1,1,2,1)=>Verify.QQb(0))
+@assert Verify._verify_fusion_category_v2_loaded(redundant;splitting_basis=data)==verified
+redundant.data[4][key][(1,1,2,1)]=Verify.QQb(1)
+@assert Verify._verify_fusion_category_v2_loaded(redundant;splitting_basis=data)[1]==:INPUT_INVALID
+missing=deepcopy(loaded); block=first(values(missing.data[4])); delete!(block,first(keys(block)))
+@assert Verify._verify_fusion_category_v2_loaded(missing;splitting_basis=data)[1]==:INPUT_INCOMPLETE
+broken=deepcopy(loaded); block=first(values(broken.data[5])); block[first(keys(block))]=Verify.QQb(0)
+@assert Verify._verify_fusion_category_v2_loaded(broken;splitting_basis=data)[1]==:PROVED
+@assert Verify._verify_braided_after_fusion_v2_loaded(broken)[1]==:DISPROVED
+println("COMPLETE_SPLITTING_NATIVE_PASS coordinates=123 complex_gauge=true input_prefix=true full_R=true fallback=true")
+''', encoding="utf-8")
+        command = PROCESS.configured_julia_command(dict(os.environ), native, Path(HERE) / "jl", root,
+                                                  repo=Path(HERE).parent)
+        subprocess.run(command, check=True, env=dict(os.environ))
+        destination = root / "complete-result"
+        with mock.patch.object(BATCH, "validate_kernel_batch", wraps=BATCH.validate_kernel_batch) as validate:
+            assert EXECUTOR.main(["verify", str(root / "spec.json"), str(destination),
+                "--profile", "braided_fusion_category", "--splitting-basis", str(root / "basis.json")]) == 0
+        execution = EXECUTOR.reopen_closed_execution(destination)
+        assert execution.receipt["body"]["outcome"] == "PROVED"
+        args, kwargs = validate.call_args
+        changed = copy.deepcopy(args[0])
+        changed["results"][0]["splitting_basis_sha256"] = "0" * 64
+        rejects(lambda: BATCH.validate_kernel_batch(changed, *args[1:], **kwargs), "substituted splitting bytes")
+        rejects(lambda: BATCH.validate_kernel_batch(*args, **(kwargs | {"splitting_evidence": None})), "unrequested basis")
+        refs = RECEIPT.artifact_references(execution.receipt)
+        certificate_ref, = [ref for ref in refs.values() if ref["artifact_schema"] == EXECUTOR.SPLITTING_BASIS_SCHEMA]
+        assert execution.artifact_bytes(certificate_ref["artifact_id"]) == basis_raw
+        _exercise_retention(execution)
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained category ran a process")), \
+                mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
+            assert category_input.export_category_input(destination)["complete_presentation"] == spec
+        for label, value in (("malformed", b"{"), ("wrong-coherent-basis", CI.canonical_bytes(original_data))):
+            fallback = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
+                                                            splitting_basis_raw=value)
+            assert fallback.receipt["body"]["outcome"] == "PROVED", label
+            _exercise_retention(fallback)
+        missing = copy.deepcopy(spec)
+        del missing["F"][next(iter(missing["F"]))]
+        missing_raw = CI.canonical_bytes(missing)
+        incomplete = EXECUTOR.execute_closed_presentation(REFERENCE.build("missing-F", "spec@v3", missing_raw),
+            missing_raw, "braided_fusion_category", splitting_basis_raw=basis_raw)
+        assert incomplete.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
+        _exercise_retention(incomplete)
+        bad = copy.deepcopy(spec)
+        bad["R"][next(iter(bad["R"]))] = {"rat": [0, 1]}
+        bad_raw = CI.canonical_bytes(bad)
+        disproved = EXECUTOR.execute_closed_presentation(REFERENCE.build("wrong-R", "spec@v3", bad_raw),
+            bad_raw, "braided_fusion_category", splitting_basis_raw=basis_raw)
+        assert disproved.receipt["body"]["outcome"] == "DISPROVED"
+        _exercise_retention(disproved)
+        nf = copy.deepcopy(spec)
+        nf["R"] = {}
+        nf_raw = CI.canonical_bytes(nf)
+        fusion = EXECUTOR.execute_closed_presentation(REFERENCE.build("complete-NF", "spec@v3", nf_raw),
+            nf_raw, "fusion_category", splitting_basis_raw=basis_raw)
+        assert fusion.receipt["body"]["outcome"] == "PROVED"
+        _exercise_retention(fusion)
+        with mock.patch.object(BATCH.LocalVerificationCampaignSession, "_state",
+                side_effect=BATCH.LocalVerificationCampaignUnavailable("controlled runtime failure")):
+            unavailable = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
+                                                               splitting_basis_raw=basis_raw)
+        assert unavailable.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE"
+        _exercise_retention(unavailable)
+    assert original != spec
+    print("COMPLETE_SPLITTING_PUBLIC_PASS full_NF_NFR=true fallback=true full_R=true evidence=true consumer=true")
+
+
 def main():
     certificate_path = os.path.join(
         HERE, "fixtures", "a4_neargroup_classification_certificate.json")
@@ -131,6 +281,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
         "solver_verifier_object_matrix_test: exact A4 N=2 matrix "
         "fusion-object receipt, exact coordinate transport, retained positives/nonresults "
         "and no solver/set/equivalence authority passed")
+    splitting_controls()
 
 
 if __name__ == "__main__":

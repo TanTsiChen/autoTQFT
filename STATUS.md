@@ -19,7 +19,7 @@ matrix scope nor activate M4, publication or novelty.
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
 | Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh output is verified; experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers and local public/lattice reads are qualified. Unknown identity stays unknown. Formal receiving of the newer interfaces and the full shared matrix result/basis information remains open; earlier receiving does not close it. |
-| Mathematical performance | Complete-path construction reductions are qualified. The splitting-basis pentagon study remains experimental: trusted intake, full public cost and consumer qualification are still open. |
+| Mathematical performance | The splitting-basis method now passes complete exact intake, adversarial proofs, retained reads and public-cost controls on D(A4) and the rank-11/multiplicity-9 CG case. Full regression and automatic search selection remain open; no universal fast-verifier claim. |
 | Readable research outputs | Existing candidate/proof feedback does not provide a general complete analysis-report channel. Review the concrete study need before extending the existing result owner; no classification/reporting framework is implemented by the plan. |
 | Whole-repository quality | The test-inclusive census below remains above both approved P1-R ceilings. Local mathematical or receipt cuts are not whole-repository completion. |
 
@@ -88,14 +88,17 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current test-inclusive census is **471 executable files /218,905 lines**.
-Both physical ceilings remain unmet by 171 files /98,905 lines. The latest
-native primary execution contraction removes 35 executable lines and no files.
+The latest qualified contraction baseline `f69c8d59` contains **471 executable
+files /218,905 lines**. Both physical ceilings remain unmet by 171 files
+/98,905 lines. This native primary execution contraction removes 35 executable
+lines and no files; the subsequent mathematical integration is still in progress.
 Four complete before/after public paths agree exactly. A rank-sized C1 tuple
 key caused a 16-to-44-second regression; owned vectors preserve the complete
 N comparison and restore the path to 16.74 seconds. Final primary/matrix/batch
 controls pass, as do actual original-result reads; the post-fix full G0/G1
-is still running. This is not whole P1-R or formal downstream acceptance.
+passes in 1,047.45 seconds. Final worker cleanup passes its complete batch and
+consumer controls in 108.80 seconds without resource warnings. This is not
+whole P1-R or formal downstream acceptance.
 [Scope, costs and qualification state](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-primary-execution-owner--2026-09-21).
 The preceding matrix C7 replay contraction remains qualified: 428 lines
 removed, full G0/G1 passed, and all 64 original rank-11 pair files preserved
@@ -124,18 +127,21 @@ records their exact cuts, focused qualification and unchanged original reads,
 including 956 v3 and 89 preserved v2 roots. These are limited contractions,
 not global scientific or maintainability completion.
 
-A complete splitting-basis **experimental** pentagon method passes full
-coordinate/premise controls on scalar and matrix inputs, including D(A4) and
-the retained rank-11/multiplicity-9 CG Rep(Aff1(F11)). Complete binary splittings
-and every triple-tree equality imply all pentagons; C1, rigidity and full
-hexagons remain separate. The isolated complete mathematical path takes
-24.35 versus 51.89 s for original D(A4), and 13.54 versus 15.57 s for the
-affine input, including its reconstructed certificate. Complex-gauge controls,
-270 individual F-coordinate adverses and a wrong-R control pass. An initial
-affine gauge mismatch is retained and corrected without rewriting old data.
-Trusted adoption, public receipt/consumer costs and actual receiving remain
-open; main's verifier is unchanged. No owned computation remains from this
-study. [Conditions, complete costs and limitations](docs/reports/splitting-basis-pentagon-study-2026-09-21.md).
+The complete splitting-basis method is now integrated as an optional input of
+the existing matrix verifier, not a new family verifier. Every binary basis
+and triple-tree equality is checked; C1, complete input, rigidity, F
+invertibility and both hexagons remain. False optional premises use the full
+generic pentagon path. Exact complex-gauge, all-F-coordinate, singular/zero-map,
+wrong-R, operational-failure and original-reader controls pass. Complete public
+cost, including certificate preparation, verification, persistence, reopening
+and category-input export, is **22.11 versus 54.57 seconds** for D(A4) and
+**14.58 versus 16.95 seconds** for retained CG Rep(Aff1(F11)). Originals remain
+unchanged; temporary proofs are removed. These are paired case observations,
+not universal speed or novelty claims. Full G0/G1 is running on the reused
+frozen source; automatic search selection and formal receiving remain open.
+This mathematical addition leaves the working test-inclusive census at
+**471 /219,264**, not closer to whole P1-R.
+[Conditions, complete costs and remaining scope](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#existing-verifier-integration-and-complete-public-cost).
 
 The shared [full-subcategory](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
 and [Deligne product](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21)

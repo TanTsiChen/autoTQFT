@@ -130,6 +130,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity can support experimental method availability after the worker checks the qualification rule; it is not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
     "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs are implicit 1 and must not be listed.",
@@ -651,7 +652,7 @@ def _bounded_int(value):
     return type(value) is int and value.bit_length() <= MAX_LITERAL_BITS
 
 
-def _literal_bounds(spec):
+def _literal_bounds(spec, splitting_basis=None):
     """The first exact literal, label or name outside the declared bounds, or None.
 
     A literal inside the bounds costs the verifier's exact-literal validation
@@ -664,6 +665,20 @@ def _literal_bounds(spec):
     for name in ("ring", "cat"):
         if type(spec.get(name)) is str and len(spec[name]) > MAX_NAME_CHARS:
             return "%s exceeds %d characters" % (name, MAX_NAME_CHARS)
+    def literal_problem(literal, where):
+        if type(literal) is not dict:
+            return None
+        if "rat" in literal:
+            rat = literal["rat"]
+            if not (type(rat) is list and len(rat) == 2 and all(_bounded_int(v) for v in rat)):
+                return "%s: rational literal exceeds %d bits" % (where, MAX_LITERAL_BITS)
+        if "coeffs" in literal:
+            coeffs = literal["coeffs"]
+            if not (type(coeffs) is list and len(coeffs) <= MAX_LITERAL_DEGREE + 1 and all(_bounded_int(v) for v in coeffs)):
+                return "%s: polynomial literal exceeds degree %d or %d bits" % (where, MAX_LITERAL_DEGREE, MAX_LITERAL_BITS)
+            if not _bounded_int(literal.get("root_index", 0)):
+                return "%s: root index is not a bounded integer" % where
+        return None
     for table in ("F", "R"):
         entries = spec.get(table)
         if not isinstance(entries, dict):
@@ -672,22 +687,23 @@ def _literal_bounds(spec):
             index_space = 4 * (MAX_LITERAL_BITS + 1) if spec.get("indexing") == "multiplicity@v2" else 0
             if len(key) > 6 * (MAX_LABEL_CHARS + 1) + index_space:
                 return "an %s key exceeds the label bounds" % table
-            if type(literal) is not dict:
-                continue
-            if "rat" in literal:
-                rat = literal["rat"]
-                if not (type(rat) is list and len(rat) == 2 and all(_bounded_int(v) for v in rat)):
-                    return "%s[%s]: rational literal exceeds %d bits" % (table, key, MAX_LITERAL_BITS)
-            if "coeffs" in literal:
-                coeffs = literal["coeffs"]
-                if not (type(coeffs) is list and len(coeffs) <= MAX_LITERAL_DEGREE + 1 and all(_bounded_int(v) for v in coeffs)):
-                    return "%s[%s]: polynomial literal exceeds degree %d or %d bits" % (table, key, MAX_LITERAL_DEGREE, MAX_LITERAL_BITS)
-                if not _bounded_int(literal.get("root_index", 0)):
-                    return "%s[%s]: root index is not a bounded integer" % (table, key)
+            problem = literal_problem(literal, "%s[%s]" % (table, key))
+            if problem is not None:
+                return problem
+    pending = [splitting_basis]
+    while pending:
+        value = pending.pop()
+        problem = literal_problem(value, "splitting_basis")
+        if problem is not None:
+            return problem
+        if type(value) is dict:
+            pending.extend(value.values())
+        elif type(value) is list:
+            pending.extend(value)
     return None
 
 
-def _output_bounds(spec, statement):
+def _output_bounds(spec, statement, splitting_basis=None):
     """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
@@ -712,7 +728,7 @@ def _output_bounds(spec, statement):
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
             return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
-    exceeded = _literal_bounds(spec)
+    exceeded = _literal_bounds(spec, splitting_basis)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
@@ -790,8 +806,19 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         record.update(classification="invalid_output",
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
-    (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
-    cls, reason, diagnostics = _output_bounds(spec, statement)
+    splitting_basis = None
+    if set(spec) == {"spec", "splitting_basis"}:
+        spec, splitting_basis = spec["spec"], spec["splitting_basis"]
+        if type(spec) is not dict or type(splitting_basis) is not dict:
+            record.update(classification="invalid_output", reason="a matrix proposal needs spec and splitting_basis objects")
+            return
+        # The same bounded output contains both inputs. Preserve their exact
+        # values in the existing spec/parameter records; no second collector.
+        output_raw = CI.canonical_bytes(spec)
+    else:
+        output_raw = files["output-spec.json"]
+    (experiment_dir / "spec.json").write_bytes(output_raw)
+    cls, reason, diagnostics = _output_bounds(spec, statement, splitting_basis)
     if cls is not None:
         record.update(classification=cls, reason=reason)
         if diagnostics:
@@ -799,7 +826,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         return
     constructor = _PRESENTATIONS[statement["output_profile"]]
     try:
-        parameter = constructor.build_parameter(provenance, record["input"], spec)
+        parameter = constructor.build_parameter(provenance, record["input"], spec, splitting_basis=splitting_basis)
     except ValueError as exc:
         record.update(classification="invalid_output", reason=str(exc)[:500])
         diagnostics = _scalar_diagnostics(spec) if constructor is PRESENTED else None

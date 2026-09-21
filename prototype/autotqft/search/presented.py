@@ -82,7 +82,7 @@ class _Presented:
             "scope": "one presented complete presentation; no method correctness, family coverage or novelty claim",
         })
 
-    def build_parameter(self, method, input_parameters, spec):
+    def build_parameter(self, method, input_parameters, spec, *, splitting_basis=None):
         if type(spec) is not dict:
             raise ValueError("presented presentation must be a JSON object")
         labels = spec.get("labels")
@@ -97,17 +97,21 @@ class _Presented:
             CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
         except (ValueError, jsonschema.ValidationError) as exc:
             raise ValueError("presentation is not one complete canonical spec@v3: " + str(exc)) from exc
+        if splitting_basis is not None and (type(splitting_basis) is not dict or spec["indexing"] != "multiplicity@v2"):
+            raise ValueError("a splitting-basis proposal requires a matrix presentation and a JSON object")
         return self._document("parameter", {
             "family": self.FAMILY, "stratum_id": self.stratum_document()["stratum_id"],
             "method": _method(method), "input_parameters": _input(input_parameters),
             "spec": CI.copy_exact(spec), "requested_output": self.PRESENTATION_PROFILE,
+            **({"splitting_basis": CI.copy_exact(splitting_basis)} if splitting_basis is not None else {}),
             "scientific_verdict": "NONE",
         })
 
     def validate_parameter(self, document):
         try:
             body = document["body"]
-            expected = self.build_parameter(body["method"], body["input_parameters"], body["spec"])
+            expected = self.build_parameter(body["method"], body["input_parameters"], body["spec"],
+                                            splitting_basis=body.get("splitting_basis"))
             if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
                 raise ValueError("presented parameter changed its exact contract")
             return expected

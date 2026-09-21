@@ -1258,6 +1258,15 @@ The statement may select `complete-exact-nf-presentation@v1` or
 The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
 Emit matrix dicts directly; the bundled coordinate kit remains scalar.
+For a matrix method with complete binary splittings, `construct(parameters)`
+may instead return `{"spec": <complete spec>, "splitting_basis": <basis object>}`.
+Both fields share the existing output byte grant and privacy/literal bounds;
+the basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates).
+The exact proposed auxiliary data are retained and bound to the actual proof.
+False premises fall back to full pentagons, not a category rejection. This is
+an explicit method choice, not automatic certificate inference or permission
+to omit F/R. No additional output file, backend or verification authority is
+granted.
 Execution remains confined with no child processes. Python is the unchanged
 default. For an explicitly scoped method study, the launch owner may set
 `AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset

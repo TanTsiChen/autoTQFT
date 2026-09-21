@@ -46,6 +46,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import verbs as VERBS
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import receipt as RECEIPT
 
 PROGRAM = "method-development"
 CONFINED_AVAILABLE = CONFINED.execution_capability()["available"]
@@ -310,6 +311,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             described = replies[2]["result"]
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
+            self.assertIn("splitting_basis", described["conventions"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
             self.assertEqual(described["limits"]["max_versions_per_method"], VERBS.MAX_VERSIONS_DEFAULT)
             self.assertEqual(described["limits"]["max_experiments_per_version"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
@@ -406,6 +408,11 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
         self.assertIn("deeply", VERBS._decode_output(nested)[1][1])
         self.assertEqual(VERBS._decode_output(b"null")[1][1][:24], "the method returned null")
         self.assertEqual(VERBS._decode_output(b'{"a": 1, "a": 2}')[1][0], "invalid_output")
+        bounded = {"labels": ["1"], "F": {}, "R": {}}
+        self.assertIn("polynomial literal", VERBS._literal_bounds(bounded,
+            {"fusion_basis": {"injections": [{"coeffs": [1] * (VERBS.MAX_LITERAL_DEGREE + 2)}]}}))
+        self.assertIn("rational literal", VERBS._literal_bounds(bounded,
+            {"fusion_basis": {"injections": [{"rat": [1 << (VERBS.MAX_LITERAL_BITS + 1), 1]}]}}))
         self.assertEqual(VERBS.candidate_outcome([{"outcome": "unsupported"}])[0], "unsupported")
         self.assertEqual(VERBS.candidate_outcome([{"outcome": "unresolved"}])[0], "unresolved")
         rule = VERBS._rule([{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
@@ -488,6 +495,11 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         fixture = Path(__file__).resolve().parents[3] / "fixtures" / "a4_neargroup_classification_certificate.json"
         nf = CI.loads_exact_json(fixture.read_text())["classes"][0]["representative_spec"]
         nfr = REPRESENTATIONS.alternating_four()
+        split_spec, construction = REPRESENTATIONS.quantum_double(
+            ["0:1", "0:1p", "0:1pp", "0:3"], group="A4", with_construction_data=True)
+        splitting_basis = {"simple_modules": [{"label":r["label"], "vector_space_dimension":r["vector_space_dimension"]}
+                                               for r in construction["simple_modules"]],
+                           "fusion_basis": construction["fusion_basis"]}
         broken_nf, broken_nfr = CI.copy_exact(nf), CI.copy_exact(nfr)
         broken_nf["F"] = {key: {"rat": [0, 1]} for key in nf["F"]}
         broken_nfr["R"] = {key: {"rat": [0, 1]} for key in nfr["R"]}
@@ -495,7 +507,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 ("fusion", VERBS.FUSION, nf, "PROVED"),
                 ("braided", VERBS.BRAIDED, nfr, "PROVED"),
                 ("zero-associator", VERBS.FUSION, broken_nf, "DISPROVED"),
-                ("zero-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED")):
+                ("zero-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED"),
+                ("splitting", VERBS.BRAIDED, split_spec, "PROVED"),
+                ("false-splitting", VERBS.BRAIDED, split_spec, "PROVED")):
             with self.subTest(profile=name), tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as consumer:
                 self.assertGreater(max(row[3] for row in spec["N"]), 1)
                 worker = WORKER.Worker(tmp, PROGRAM)
@@ -507,6 +521,9 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 source = ("def construct(parameters):\n    spec = " + repr(spec) +
                           "\n    if parameters.get('k') == -1:\n        spec['%s'] = {key: {'rat': [0, 1]} for key in spec['%s']}"
                           "\n    return spec" % (field, field))
+                if "splitting" in name:
+                    proposed_basis = splitting_basis if name == "splitting" else {}
+                    source = source.replace("    return spec", "    return {'spec': spec, 'splitting_basis': " + repr(proposed_basis) + "}")
                 _propose(worker, source,
                          name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
@@ -529,6 +546,17 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(body["proposition_profile"],
                                  "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
                 self.assertEqual(execution.artifact_bytes(body["subject"]["artifact_id"]), CI.canonical_bytes(spec))
+                if "splitting" in name:
+                    kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+                    self.assertEqual("complete splitting basis" in kernel["fusion"]["detail"], name == "splitting")
+                    basis_ref, = [ref for ref in RECEIPT.artifact_references(execution.receipt).values()
+                                  if ref["artifact_schema"] == CLOSED.SPLITTING_BASIS_SCHEMA]
+                    self.assertEqual(execution.artifact_bytes(basis_ref["artifact_id"]), CI.canonical_bytes(proposed_basis))
+                    for other_basis in (None, {"changed": True}):
+                        with self.assertRaisesRegex(ValueError, "different splitting-basis"):
+                            BRIDGE._proved_proof(body["subject"], CI.canonical_bytes(execution.receipt),
+                                CI.canonical_bytes(kernel), categorical_profile="braided_fusion_category",
+                                scalar_only=False, splitting_basis=other_basis)
                 row, = feedback["experiments"]
                 self.assertEqual(row["validation"]["verification_outcome"], verdict)
                 if verdict == "DISPROVED":
@@ -1266,6 +1294,18 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertIn("local filesystem path", row["reason"])
             self.assertFalse((Path(tmp) / "controls" / row["path"] / "spec.json").exists())
             self.assertNotIn(os.path.expanduser("~"), json.dumps(worker.ledger["method_development"]["experiments"][-1]["reason"]))
+            # Both fields share intake privacy, byte and exact-literal bounds;
+            # malformed auxiliary data cannot bypass these via a valid spec.
+            aux_worker = WORKER.Worker(Path(tmp) / "auxiliary", PROGRAM)
+            _propose(aux_worker, "def construct(p):\n    return {'spec': {}, 'splitting_basis': p['basis']}",
+                     name="auxiliary", statement=wide)
+            for basis, reason in (([], "objects"), ({"path": os.path.expanduser("~") + "/x"}, "local filesystem path")):
+                result = _call(aux_worker, "run_method", {"name": "auxiliary", "slots": 1, "parameters": [{"basis": basis}]})
+                row, = result["experiments"]
+                self.assertEqual(row["classification"], "invalid_output")
+                self.assertIn(reason, row["reason"])
+                self.assertEqual(result["candidates"], [])
+                self.assertFalse((aux_worker.run_root / row["path"] / "spec.json").exists())
             # Ordinary source with a dataclass and future annotations executes.
             _propose(worker, SOURCE_DATACLASS, name="dataclass")
             row = _call(worker, "run_method", {"name": "dataclass", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]

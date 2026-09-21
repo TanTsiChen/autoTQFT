@@ -644,7 +644,7 @@ def _read_retained_result(output_directory):
         proof = _proved_proof(
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw, categorical_profile="braided_fusion_category" if braided else "fusion_category",
-            scalar_only=scalar_only)
+            scalar_only=scalar_only, splitting_basis=source["parameter"]["body"].get("splitting_basis"))
     except (KeyError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry verification proof is invalid") from exc
@@ -795,7 +795,8 @@ def _fresh_target(path, repo):
     return target
 
 
-def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True):
+def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True,
+                  splitting_basis=None):
     """Require the complete generic proof for this exact presentation/profile."""
     try:
         proof = CLOSED.validate_proof(
@@ -805,6 +806,13 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
     body = proof["receipt"]["body"]
     if body["subject"] != reference:
         _reject("complete verification proof binds a different subject")
+    basis_refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"]
+                  if ref["artifact_schema"] == CLOSED.SPLITTING_BASIS_SCHEMA]
+    basis_raw = None if splitting_basis is None else CI.canonical_bytes(splitting_basis)
+    expected_basis = [] if basis_raw is None else [REFERENCE.build(
+        "splitting-basis-sha256-" + _sha256(basis_raw), CLOSED.SPLITTING_BASIS_SCHEMA, basis_raw)]
+    if basis_refs != expected_basis:
+        _reject("complete verification proof binds a different splitting-basis proposal")
     if body["outcome"] != "PROVED":
         failure = FiniteSymmetryVerifiedCategoryRejected(
             "complete presentation was not exactly proved (receipt outcome %s)" % body["outcome"])
@@ -822,15 +830,20 @@ def _production_verify(batch, proposal_id, reference, environment):
         batch.request["body"]["target_profile"]]
     scalar_only = (categorical_profile == "braided_fusion_category" and
                    CI.loads_canonical_document(raw)["indexing"] == "scalar@v1")
+    parameter = CI.loads_canonical_document(batch.artifact_bytes(
+        batch.request["body"]["exact_coordinate_domain"]["artifact_id"]))
+    splitting_basis = parameter["body"].get("splitting_basis")
+    auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
     execution = CLOSED.execute_closed_presentation(
-        subject, raw, categorical_profile, environment=environment, scalar_only=scalar_only)
+        subject, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
         _reject("complete verifier returned an untyped execution")
     receipt = execution.receipt
     kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
     try:
         proof = _proved_proof(reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel),
-                              categorical_profile=categorical_profile, scalar_only=scalar_only)
+                              categorical_profile=categorical_profile, scalar_only=scalar_only,
+                              splitting_basis=splitting_basis)
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         if exc.receipt_outcome is not None:
             exc.execution = execution

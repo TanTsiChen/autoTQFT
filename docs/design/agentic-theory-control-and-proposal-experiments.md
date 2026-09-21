@@ -129,6 +129,11 @@ Group or constructor labels alone do not establish its premises. It remains
 a sufficient proof method, not a necessity test or a replacement for the
 remaining category predicates; current implementation qualification is
 reported in status and dated evidence.
+The existing generated-method consumer accepts the same optional untrusted
+basis alongside the complete matrix spec in one bounded output. The ordinary
+candidate parameter retains both; the shared verification owner decides the
+proof route and binds the proposed auxiliary bytes. No constructor tag, model
+assertion, saved certificate verdict or reported timing chooses validity.
 
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive

@@ -163,6 +163,17 @@ class PresentedMatrixTest(unittest.TestCase):
         missing["F"].pop(next(iter(missing["F"])))
         with self.assertRaises(ValueError):
             FUSION.build_parameter(METHOD, {}, missing)
+        basis = {"simple_modules": [], "fusion_basis": {}}
+        parameter = FUSION.build_parameter(METHOD, {}, nf, splitting_basis=basis)
+        self.assertEqual(FUSION.validate_parameter(parameter), parameter)
+        self.assertEqual(parameter["body"]["splitting_basis"], basis)
+        self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+        basis["fusion_basis"]["changed"] = True
+        self.assertNotEqual(parameter["body"]["splitting_basis"], basis)
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, nf, splitting_basis=[])
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), splitting_basis={})
 
     def test_no_global_rank_ceiling_on_complete_profile(self):
         spec = cyclic_trivial(17)

@@ -257,8 +257,10 @@ zero, not omitted checks. It reuses that checked field image for F
 invertibility. Bad/missing certificate premises select the full generic
 pentagon path, while backend, resource or unexpected implementation failures
 remain nonresults. Neither a saved certificate verdict nor current-source
-hash matching is used to read a completed result. Automatic use and measured
-cost qualification are recorded separately in the
+hash matching is used to read a completed result. Generated matrix methods
+can explicitly return the complete spec and optional basis through the existing
+single-output consumer. Automatic inference is not implemented. Measured
+cost and consumer qualification are recorded in the
 [integration study](../reports/splitting-basis-pentagon-study-2026-09-21.md).
 
 Cost depends on the complete vector dimensions, multiplicities, sparsity,

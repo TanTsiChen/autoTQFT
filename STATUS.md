@@ -19,7 +19,7 @@ matrix scope nor activate M4, publication or novelty.
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
 | Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh output is verified; experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers and local public/lattice reads are qualified. Unknown identity stays unknown. Formal receiving of the newer interfaces and the full shared matrix result/basis information remains open; earlier receiving does not close it. |
-| Mathematical performance | The splitting-basis method now passes complete exact intake, adversarial proofs, retained reads and public-cost controls on D(A4) and the rank-11/multiplicity-9 CG case. Full regression and automatic search selection remain open; no universal fast-verifier claim. |
+| Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | Existing candidate/proof feedback does not provide a general complete analysis-report channel. Review the concrete study need before extending the existing result owner; no classification/reporting framework is implemented by the plan. |
 | Whole-repository quality | The test-inclusive census below remains above both approved P1-R ceilings. Local mathematical or receipt cuts are not whole-repository completion. |
 
@@ -137,10 +137,16 @@ cost, including certificate preparation, verification, persistence, reopening
 and category-input export, is **22.11 versus 54.57 seconds** for D(A4) and
 **14.58 versus 16.95 seconds** for retained CG Rep(Aff1(F11)). Originals remain
 unchanged; temporary proofs are removed. These are paired case observations,
-not universal speed or novelty claims. Full G0/G1 is running on the reused
-frozen source; automatic search selection and formal receiving remain open.
-This mathematical addition leaves the working test-inclusive census at
-**471 /219,264**, not closer to whole P1-R.
+not universal speed or novelty claims. Full G0/G1 passes on `a4705a18`'s
+executable source in **1,053.10 s**, peak RSS **2,748,563,456 B**, zero swaps.
+Generated matrix methods now explicitly supply the optional basis through the
+existing single output, candidate and verifier. Actual worker, feedback,
+qualification, retained proof and lattice-input controls pass with both valid
+certificates and full generic fallback. An added intake control initially
+exceeded the test run's method quota; it passes in its own run without changing
+the limit. Automatic inference and formal receiving remain open.
+These scientific additions leave **471 /219,359** test-inclusive source,
+not closer to whole P1-R.
 [Conditions, complete costs and remaining scope](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#existing-verifier-integration-and-complete-public-cost).
 
 The shared [full-subcategory](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)

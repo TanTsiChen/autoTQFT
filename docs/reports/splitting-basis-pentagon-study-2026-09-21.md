@@ -239,13 +239,54 @@ failures (an artifact-label character, an added test's tuple syntax and the
 retention helper's assumption that every result reached a second predicate)
 are preserved and corrected; none is a category refutation. The last correction
 extends the shared adversarial reader control to contract-stage nonresults.
-One compute and one observer now run the full regression in
-`splitting-gate.log`; do not alter the frozen source while it runs.
+Full G0/G1 on `a4705a18`'s executable source passes in **1,053.10 s**, peak RSS
+**2,748,563,456 B**, zero swaps (`splitting-gate.log`). The ended compute and
+its observer were closed before reusing the same source for consumer work.
 
 Self-review: this delivers a measured mathematical method through the existing
-proof/public consumer, but automatic proposer selection and formal receiving
-are not yet qualified. The implementation and necessary controls add 359
+proof/public consumer. Automatic inference and formal receiving are not
+qualified. The implementation and necessary controls add 359
 executable lines and no files, leaving **471 /219,264**. This is scientific
 capability, not P1-R contraction. Keep the physical gap and other-owner
 acceptance open; continue whole-consumer replacement rather than describing
 this addition or another helper edit as whole-repository refactoring.
+
+### Generated-method consumer
+
+The existing method output may now contain exactly `spec` and
+`splitting_basis`, instead of the spec alone. The complete scalar/matrix
+profiles do not change, and the optional input requires matrix indexing.
+There is still one confined output collector, one combined byte grant and
+one candidate/verification path. Privacy checks precede retention of either
+field; auxiliary exact literals obey the existing integer/degree bounds.
+The candidate parameter holds the auxiliary values, the shared verifier
+receives their frozen bytes and the result reader binds the proof to that
+same proposal. This is not a current-code lock or a second category schema.
+
+Six scripted complete matrix cases exercise the actual worker: NF, NFR,
+zero associator, zero braiding, coherent electric Rep(A4) splittings and
+an empty certificate. Correct splittings select the proof method; the empty
+certificate proves the same valid category by full pentagons. A later wrong R
+remains DISPROVED even with correct splittings. The same executions cover
+feedback, experimental qualification/revocation, original proof reopening,
+exact auxiliary binding, full category export and actual lattice task/worker
+reads without recomputation. No model call, novelty or general method theorem
+is inferred from these known fixtures.
+
+The combined consumer run takes **151.47 s**, peak RSS **1,632,485,376 B**,
+zero swaps. Its matrix and presented-data controls pass; the newly added
+intake control initially consumes a ninth method in an eight-method test run.
+Moving only that control to its own temporary run preserves the limit; all
+six affected intake/advertisement tests then pass in **2.98 s**. The earlier
+finite-symmetry evidence suite and lifecycle check also pass. This is full
+base regression plus affected final qualification, not a single final-head
+G0/G1 claim. Logs are `splitting-consumer.log` and
+`splitting-consumer-correction.log` in the reused work unit. Temporary outputs
+self-clean, the owned compute/observer are closed, and original DBs are
+unchanged. Source/environment stay only for the next active dependent unit.
+
+This consumer adds **95 executable lines /0 files**, now **471 /219,359**.
+It closes explicit method-to-proof use of the certificate, not automatic
+certificate discovery, formal full-chain receiving or physical P1-R. The next
+allocation must address a complete responsibility and the selected research
+result gap; another helper cut does not resolve the 171-file /99,359-line gap.

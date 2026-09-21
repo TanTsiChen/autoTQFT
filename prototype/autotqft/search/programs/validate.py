@@ -21,6 +21,7 @@ import time
 from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.identity import presentation_pair as PAIR
+from autotqft.identity import selected_partition as PARTITION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.method_development import candidate_outcome
@@ -280,24 +281,30 @@ def _matrix_parent(run_root, candidate, validation, profile):
     return opened["execution"]
 
 
-def read_matrix_comparison(run_root, entry):
-    """Reopen a selected comparison from original worker parents and C7 bytes.
+def _matrix_read_context(run_root):
+    root = Path(run_root)
+    ledger = json.loads(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")).read_bytes())
+    checked = {}
 
-    This checks the original pair/result/replay, not today's source or fresh
-    algebra. Parent proofs remain in their original roots; only the small new
-    comparison artifacts are stored beside the worker ledger.
-    """
+    def parent(endpoint, profile):
+        key = (endpoint["candidate_record_id"], endpoint["validation_ordinal"], profile)
+        if key not in checked:
+            candidate, = (r for r in ledger["candidates"] if r["candidate_record_id"] == key[0])
+            validation, = (r for r in ledger["validations"] if r["ordinal"] == key[1])
+            checked[key] = _matrix_parent(root, candidate, validation, profile)
+        return checked[key]
+
+    return root, ledger, parent
+
+
+def _read_matrix_comparison(root, entry, read_parent):
     profile = entry.get("categorical_profile")
     if (type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             entry.get("global_identity_computed") is not False or entry.get("novelty_assessed") is not False):
         raise ValueError("selected comparison changed its explicit matrix profile or scope")
-    root = Path(run_root)
-    ledger = json.loads(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")).read_bytes())
     artifacts, parents = {}, []
     for endpoint in entry["endpoints"]:
-        validation, = (r for r in ledger["validations"] if r["ordinal"] == endpoint["validation_ordinal"])
-        candidate, = (r for r in ledger["candidates"] if r["candidate_record_id"] == endpoint["candidate_record_id"])
-        parent = _matrix_parent(root, candidate, validation, profile)
+        parent = read_parent(endpoint, profile)
         parents.append(parent)
         for key in parent.artifact_ids:
             raw = parent.artifact_bytes(key)
@@ -324,6 +331,72 @@ def read_matrix_comparison(run_root, entry):
             opened["result"]["proof_kind"] != entry.get("proof_kind")):
         raise ValueError("comparison summary differs from its exact selected pair")
     return opened["result"]
+
+
+def read_matrix_comparison(run_root, entry):
+    """Reopen original worker parents and C7 bytes, without fresh algebra.
+
+    Parent proofs stay in their original roots. Only new pair artifacts live
+    beside the ledger; today's source is not a reading premise.
+    """
+    root, _ledger, parent = _matrix_read_context(run_root)
+    return _read_matrix_comparison(root, entry, parent)
+
+
+def read_matrix_partition(run_root, candidate_record_ids, categorical_profile):
+    """Plan exactly the selected candidate occurrences from original proofs.
+
+    Read every terminal scoped comparison, including repeats and redundant
+    edges. Identical complete subjects need no C7. Failed comparisons supply
+    no relation. This finite view neither mints global identities nor changes
+    candidate outcomes, experimental denominators or original evidence.
+    """
+    ids, profile = candidate_record_ids, categorical_profile
+    if (type(ids) is not list or not ids or any(type(key) is not str or not key for key in ids) or
+            len(set(ids)) != len(ids) or type(profile) is not str or profile not in _MATRIX_PROPOSITIONS):
+        raise ValueError("select distinct candidate ids and an explicit NF/NFR profile")
+    root, ledger, parent = _matrix_read_context(run_root)
+    members, identical, edges = [], {}, {}
+
+    def add_fact(left, right, outcome):
+        if left == right:
+            if outcome != "EQUIVALENT":
+                raise ValueError("a selected candidate cannot be distinct from itself")
+            return
+        key = tuple(sorted((left, right)))
+        if edges.setdefault(key, outcome) != outcome:
+            raise ValueError("selected comparisons contradict one another")
+
+    for key in sorted(ids):
+        outcome, validation = candidate_outcome([r for r in ledger["validations"] if r["candidate_record_id"] == key])
+        if outcome not in {"complete_verified_identity_unresolved", "terminal_complete_verified_identity"}:
+            raise ValueError("every selected member needs its original complete positive matrix proof")
+        endpoint = dict(candidate_record_id=key, validation_ordinal=validation["ordinal"])
+        proof = parent(endpoint, profile)
+        subject = proof.receipt["body"]["subject"]
+        members.append(dict(endpoint, subject=subject, parent_receipt=RECEIPT.document_reference(proof.receipt)))
+        group = identical.setdefault(CI.canonical_bytes(subject), [])
+        if group:
+            add_fact(group[0], key, "EQUIVALENT")
+        group.append(key)
+    terminal, nonterminal = [], []
+    for entry in ledger.get("matrix_comparisons", []):
+        endpoints = [row["candidate_record_id"] for row in entry["endpoints"]]
+        if entry.get("categorical_profile") != profile or not all(key in ids for key in endpoints):
+            continue
+        if len(endpoints) != 2:
+            raise ValueError("selected comparison needs exactly two endpoints")
+        if entry["outcome"] not in {"EQUIVALENT", "DISTINCT"}:
+            nonterminal.append(entry["ordinal"])
+            continue
+        opened = _read_matrix_comparison(root, entry, parent)
+        add_fact(*endpoints, opened["outcome"])
+        terminal.append(entry["ordinal"])
+    return dict(PARTITION.plan(ids, [(*edge, outcome) for edge, outcome in edges.items()]),
+        categorical_profile=profile, proof_parents=members,
+        identical_presentation_groups=sorted(group for group in identical.values() if len(group) > 1),
+        terminal_comparison_ordinals=terminal, nonterminal_comparison_ordinals=nonterminal,
+        selected_scope_only=True, global_identity_computed=False, novelty_assessed=False)
 
 
 @parameters({

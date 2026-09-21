@@ -971,6 +971,18 @@ invertibility premise. Failure is nonterminal; all-map negative evidence is
 unchanged. Python owns selection/evidence and Julia owns the existing exact
 matrix check. Selected pair facts remain separate from global category
 identities, terminal category yield and novelty.
+The same worker evidence owner implements `read_matrix_partition`, exposed by
+the existing method `feedback` through an explicit candidate-ID/NF-or-NFR
+selection. It binds every selected occurrence to its complete original proof,
+reads every terminal scoped pair (including redundant attempts), and delegates
+all equivalence/separation graph mathematics to `identity.selected_partition`.
+One operation shares its original candidate-proof joins; no persistent cache
+or current-code lock is introduced. Equal complete subjects supply reflexivity,
+and proven paths transport separation. The view reports a complete finite
+partition or the next missing pair, without changing experiment outcomes,
+global-identity counters or original evidence. Failed and unselected slots
+remain in the surrounding method feedback; they do not disappear into the
+selected denominator.
 Matrix qualification inputs share one test-only
 `jl/test_support/MatrixPresentationFixtures.jl` owner for exact F/R gauge
 transforms, object-label pullbacks and literal serialization. The hexagon,

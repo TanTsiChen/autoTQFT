@@ -9688,3 +9688,70 @@ mathematics were inspected but not deleted by size. Do not repeatedly audit
 those same retained owners or reopen this retired chain as progress; the next
 unit must advance an outstanding matrix consumer or another genuinely
 superseded whole responsibility.
+
+## Selected matrix partition in method feedback — 2026-09-21
+
+Producing baseline: `6d3ce632`. This unit connects existing complete matrix
+proofs and C7 comparisons to an explicitly selected finite scientific question.
+It is a missing research consumer, not another constructor, model study or
+global classification algorithm.
+
+The existing method `feedback` accepts `selected_partition` with distinct
+candidate IDs from the reported method/version and an explicit NF/NFR profile.
+`search.programs.validate.read_matrix_partition` binds every selected occurrence
+to its original complete positive proof, checks every terminal scoped comparison
+including redundant ones, and calls the unchanged `identity.selected_partition`
+graph owner. It returns complete finite classes or a needed pair. Identical
+complete subjects supply reflexivity; an actual separating edge and complete
+equivalence paths separate entire components. Missing or failed comparisons
+supply no relation. No new tool, schema, archive, global identity, persistent
+cache or current-code lock is introduced. The two worker readers share one
+operation-local candidate/proof join; original C7 evidence keeps its full checks.
+
+The real worker control exercises both N/F and N/F/R, each with five proposal
+slots: four complete positive occurrences (three complete presentations,
+including one exact duplicate) and one invalid output. Two selected C7 facts
+plus exact-subject equality suffice for two classes on all four occurrences;
+there is no need to solve all six occurrence pairs. Further positive/adverse
+controls retain all eight comparison attempts: four terminal and four
+nonterminal. Every slot and comparison cost remains visible, and the original
+validation rows/proof files remain unchanged. This is a reduction in needed
+pair questions, not a measured global search speedup or distinct-identity yield.
+
+Qualification:
+
+- All nine graph-oracle/advertisement controls pass. The unchanged graph suite
+  includes the independent finite-relation oracle and contradictory evidence.
+- All 18 method-development controls pass in **519.597 s**, including actual
+  complete native proofs, nontrivial multiplicity-two basis changes, C7 and
+  certificate replay, scalar compatibility, qualification/reuse and confinement.
+  The new view rejects an incorrect NF/NFR profile, duplicate/unknown selections,
+  a damaged singleton proof binding and a forged redundant pair even after a
+  complete spanning proof exists. Four selected candidate/proof joins occur
+  once each; view reads start neither algebra nor current-source inspection.
+- The original model-generated rank-11/multiplicity-nine candidate reopens
+  through the new finite view and public category reader in **0.122 s**.
+  Its 131 N rows, 12,520 F entries and 190 R entries remain complete; all
+  **43 original files /2,736,523 bytes** remain unchanged. The singleton view
+  is deliberately trivial and proves no identity, model advantage or discovery.
+- The combined G0/G1 gate passes in **902.60 s**, with **2,761,900,032 bytes**
+  peak RSS and zero swaps. This includes complete selected-parent/pair controls,
+  the shared worker, original-evidence readers and the native scientific kernel.
+
+`WORK/theory-selected-feedback.YiPwT8Bg` retains the small source delta,
+qualification script/log and original-read check. The known-long test reuses
+the idle qualified source/environment, with one tmux compute and one passive
+observer; no new checkout, model, environment or DB copy is created. Tests
+clean their temporary roots; the completed compute and its observer are closed.
+The retained run material totals approximately **552 KiB**. Remote main was
+refreshed and remains `909131bb`,
+already contained; no merge or remote publication is needed.
+
+Self-review: **zero new executable files /150 added lines**; the census is
+**474 /219,017** (176 live /73,335; 297 claim-scoped /145,565; one historical
+/117). This unit advances P1-A usability and mathematically avoids unnecessary
+pair solves; it is not physical P1-R contraction. Both ceilings remain unmet
+by 174 files /99,017 lines, and all 33 open tasks remain. Formal receiving of
+the newer matrix/generated-method interfaces is still separate. Next return
+to a material whole-responsibility contraction and its actual consumers; do
+not repeat this graph/known-case qualification or add a matrix archive wrapper.

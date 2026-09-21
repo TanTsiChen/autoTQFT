@@ -89,8 +89,10 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **474 executable files /218,867 lines**.
-The [GHY protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-unconsumed-ghy-observation-and-wzw-stamping-protocols--2026-09-21)
+The latest test-inclusive census is **474 executable files /219,017 lines**.
+The selected-matrix feedback consumer adds 150 lines with no new source file;
+it advances scientific usability, not physical P1-R contraction.
+The preceding [GHY protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-unconsumed-ghy-observation-and-wzw-stamping-protocols--2026-09-21)
 removes three executable files /978 lines: the unused seven-page support
 capture and the old WZW source-stamping/fixture-writing campaign. All 13
 Kac--Peterson/Verlinde functions remain unchanged; complete output comparisons,
@@ -143,6 +145,14 @@ equation without map enumeration or gauge solving. Failure is unresolved;
 negative search proofs retain their completeness requirements. This is a
 selected pair claim, not global identity or novelty.
 [Qualified consumer](docs/reports/theory-execution-owner-contraction-2026-09-15.md#selected-exact-matrix-witness-consumer--2026-09-20).
+Method feedback now connects these original proofs to the existing finite
+partition owner. An explicit set of candidate occurrences and NF/NFR profile
+returns complete selected classes or the next missing pair, using exact-subject
+equality and proved equivalence paths without fresh algebra. The actual worker
+controls retain four positive occurrences, including a duplicate, a failed
+proposal and all eight comparison attempts. No global-identity counter or
+original proof is changed. The original rank-11/multiplicity-9 input also
+reopens unchanged. [Qualification and limits](docs/reports/theory-execution-owner-contraction-2026-09-15.md#selected-matrix-partition-in-method-feedback--2026-09-21).
 
 One substantive generated-method question is closed: an input-informed,
 external-record-blind model program constructs known `Rep(Aff1(F11))`,

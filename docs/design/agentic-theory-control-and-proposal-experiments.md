@@ -166,8 +166,14 @@ without enumerating maps or solving for a gauge. A failed witness stays
 unresolved; no fallback search or distinctness assertion follows. Negative
 search conclusions keep their exhaustive requirements. The worker retains
 pair outcomes and costs separately from permanent identity or novelty, and
-does not implicitly forget braiding from N/F/R. The existing finite partition owner remains
-available for a declared selected domain; no global classification follows.
+does not implicitly forget braiding from N/F/R. Method feedback can now request
+a finite `selected_partition`, declaring distinct candidate IDs from that
+method/version and the NF/NFR profile. Every selected complete proof and
+terminal scoped pair is checked before the shared graph owner returns classes
+or the next missing comparison. Equal complete subjects and equivalence paths
+avoid unnecessary solves. Failed comparisons provide no distinctness; all
+experiments, duplicates, failures and pair costs remain visible. The selected
+denominator is not the whole method domain, global identity or novelty.
 Native source revision, failed execution, complete matrix proof and fresh
 reuse pass focused controls. Broader matrix identity, formal receiving and
 scientific usefulness remain unfinished. Access to further theory source or

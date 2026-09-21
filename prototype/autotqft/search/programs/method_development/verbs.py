@@ -506,6 +506,7 @@ def describe(params, worker, program):
         },
         "qualification_rule": QUALIFICATION_RULE,
         "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this program/run, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. It reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons and method feedback.",
+        "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, and request experimental qualification only after a bound complete positive proof. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
@@ -1164,6 +1165,12 @@ def _reuse_row(worker, root_name, name, version):
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
         "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
         "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
+        "selected_partition": {"type": "object", "additionalProperties": False,
+            "properties": {
+                "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
+                "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]}},
+            "required": ["candidate_record_ids", "categorical_profile"],
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No algebra, global identity or coverage claim."},
     },
     "required": ["name"],
 })
@@ -1210,14 +1217,28 @@ def feedback(params, worker, program):
             row["outcome_class"] = record["classification"]
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
+    selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
+    selection = params.get("selected_partition")
+    if selection is not None:
+        if (type(selection) is not dict or set(selection) != {"candidate_record_ids", "categorical_profile"} or
+                type(selection["candidate_record_ids"]) is not list or
+                any(type(key) is not str or key not in selected_ids for key in selection["candidate_record_ids"])):
+            _refuse("invalid_request", "selected_partition must explicitly select candidate ids of this method/version and an NF/NFR profile")
     worker.checkpoint()
+    partition = None
+    if selection is not None:
+        try:
+            partition = VALIDATE.read_matrix_partition(worker.run_root, **selection)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            _refuse("invalid_request", "selected partition lacks matching complete evidence: " + type(exc).__name__)
     return {"authority": AUTHORITY, "name": name, "version": version_number, "version_id": version_id,
             "reuse_of": reuse_of, "qualified": qualified,
             "revoked": (None if reuse_of else version["revoked"]),
             "concluded": concluded, "versions_remaining": remaining,
             "counts": counts, "experiments": rows,
+            "selected_partition": partition,
             "matrix_comparisons": [pair for pair in worker.ledger.get("matrix_comparisons", [])
-                if any(endpoint["candidate_record_id"] in {r.get("candidate_record_id") for r in rows}
+                if any(endpoint["candidate_record_id"] in selected_ids
                        for endpoint in pair["endpoints"])],
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},
             "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}

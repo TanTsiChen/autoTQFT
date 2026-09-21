@@ -721,15 +721,30 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         statement = dict(STATEMENT, output_profile=(VERBS.BRAIDED if braided else VERBS.FUSION).PRESENTATION_PROFILE,
             subject="Selected complete matrix comparison controls",
             assumptions=["Known complete A4 and Z2 data in their stated bases"], theorem_dependencies=[])
-        source = "def construct(parameters):\n    return " + repr([base, permuted, third]) + "[parameters.get('k', 0)]"
+        source = ("def construct(parameters):\n    k = parameters.get('k', 0)\n"
+                  "    return None if k < 0 else " + repr([base, permuted, third]) + "[k % 3]")
         with tempfile.TemporaryDirectory(prefix="method-matrix-comparison-") as tmp:
             worker = WORKER.Worker(tmp, PROGRAM)
             _propose(worker, source, name="matrix-pair", statement=statement)
-            run, validations = _run_and_validate(worker, "matrix-pair", [{"n": 2, "k": k} for k in range(3)])
-            self.assertEqual([v["verification_outcome"] for v in validations], ["PROVED"]*3)
+            run, validations = _run_and_validate(worker, "matrix-pair", [{"n": 2, "k": k} for k in (0,1,2,3,-1)])
+            self.assertEqual([v["verification_outcome"] for v in validations], ["PROVED"]*4)
             keys = [c["candidate_record_id"] for c in run["candidates"]]
             originals = {p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}
             prior_validations = copy.deepcopy(worker.ledger["validations"])
+            selection = {"candidate_record_ids": keys, "categorical_profile": profile}
+            feedback_request = {"name": "matrix-pair", "selected_partition": selection}
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")):
+                incomplete = _call(worker, "feedback", feedback_request)["selected_partition"]
+                self.assertEqual(incomplete["status"], "PAIR_REQUIRED")
+                self.assertIsNotNone(incomplete["next_pair"])
+                self.assertEqual(incomplete["identical_presentation_groups"], [sorted((keys[0],keys[3]))])
+                self.assertEqual(incomplete["terminal_comparison_ordinals"], [])
+                for selected in ({}, dict(selection, candidate_record_ids=[]),
+                                 dict(selection, candidate_record_ids=keys[:1]*2),
+                                 dict(selection, candidate_record_ids=["not-this-version"]),
+                                 dict(selection, categorical_profile="ribbon_category"),
+                                 dict(selection, categorical_profile=("fusion_category" if braided else "braided_fusion_category"))):
+                    _refused(self, worker, "feedback", dict(feedback_request, selected_partition=selected), "invalid_request")
             request = {"candidate_record_ids":keys[:2], "categorical_profile":profile, "seconds":240}
             for params in ({}, {"candidate_record_ids":keys[:1], "seconds":10},
                            {"candidate_record_ids":[keys[0],"unknown"], "seconds":10},
@@ -814,7 +829,48 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
             self.assertEqual(len(feedback["matrix_comparisons"]), 8)
-            self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":3})
+            self.assertIsNone(feedback["selected_partition"])
+            self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
+                    patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")), \
+                    patch.object(BRIDGE, "inspect_presented_proof", wraps=BRIDGE.inspect_presented_proof) as parent_read:
+                complete = _call(worker, "feedback", feedback_request)
+            self.assertEqual(parent_read.call_count, 4)  # each candidate/proof join once, not once per edge
+            view = complete["selected_partition"]
+            self.assertEqual((view["status"], view["selected_member_count"], view["processed_member_count"]),
+                             ("COMPLETE", 4, 4))
+            self.assertEqual({frozenset(c) for c in view["classes"]},
+                             {frozenset((keys[0], keys[1], keys[3])), frozenset((keys[2],))})
+            self.assertEqual(len(view["required_pairs"]), 3)  # two C7 edges and one exact-subject equality
+            self.assertIsNone(view["next_pair"])
+            self.assertEqual(view["terminal_comparison_ordinals"], [1,2,3,6])
+            self.assertEqual(view["nonterminal_comparison_ordinals"], [4,5,7,8])
+            self.assertTrue(view["selected_scope_only"])
+            self.assertFalse(view["global_identity_computed"])
+            self.assertFalse(view["novelty_assessed"])
+            self.assertEqual(complete["counts"], feedback["counts"])
+            self.assertEqual(complete["matrix_comparisons"], feedback["matrix_comparisons"])
+            self.assertEqual(len(complete["experiments"]), 5)  # duplicates and the failed proposal remain
+            permuted_request = dict(feedback_request, selected_partition=dict(selection, candidate_record_ids=keys[::-1]))
+            self.assertEqual(_call(worker, "feedback", permuted_request)["selected_partition"], view)
+            # A forged redundant pair cannot hide behind the already complete spanning proof.
+            bad = copy.deepcopy(worker.ledger["matrix_comparisons"][5])
+            bad["ordinal"] = 9
+            bad["record"]["replay"]["sha256"] = "0"*64
+            worker.ledger["matrix_comparisons"].append(bad)
+            try:
+                _refused(self, worker, "feedback", feedback_request, "invalid_request")
+            finally:
+                worker.ledger["matrix_comparisons"].pop()
+                worker.checkpoint()
+            # Even a singleton with no pair needs its complete original proof.
+            worker.ledger["validations"][3]["verification_receipt_id"] = "changed"
+            try:
+                _refused(self, worker, "feedback", dict(feedback_request, selected_partition=dict(
+                    selection, candidate_record_ids=[keys[3]])), "invalid_request")
+            finally:
+                worker.ledger["validations"] = copy.deepcopy(prior_validations)
+                worker.checkpoint()
             self.assertEqual(worker.ledger["validations"], prior_validations)
             self.assertEqual({p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, originals)
 

@@ -639,6 +639,28 @@ Keep nonterminal pair attempts separately; they are not distinctness proofs.
 Retain original parents, results and replays with the view: the view alone is
 not a portable evidence archive or an authenticated claim.
 
+For generated matrix candidates, use the existing
+`autotqft_method_development_feedback` tool with `name` and optionally:
+
+```json
+{"selected_partition": {"candidate_record_ids": ["<candidate-a>", "<candidate-b>"],
+                         "categorical_profile": "braided_fusion_category"}}
+```
+
+The selected IDs must be distinct occurrences of the reported method/version,
+each with a complete original positive matrix proof. Use `fusion_category` for
+explicit N/F with empty R; N/F/R is never silently projected to N/F. The returned
+`selected_partition` has `status`, `classes`, `required_pairs`, `next_pair`,
+original `proof_parents` and terminal/nonterminal comparison ordinals. A
+`PAIR_REQUIRED` result does not mean distinctness; the returned `next_pair`
+can be supplied to `compare_matrix` with the explicit profile and budget.
+Exact duplicate subjects and already proved equivalence paths can make another
+solve unnecessary. All terminal scoped attempts are checked, even if they are
+not needed in the final spanning proof. This read starts no algebra, creates no
+archive or permanent identity, and does not alter the full experiment/cost
+accounting returned by feedback. `COMPLETE` means only the selected finite set
+is partitioned, not that the method domain or scientific search is exhausted.
+
 `autotqft.identity.selected_partition.plan(subject_keys, terminal_edges)` is the
 pure graph owner, not a proof reader. It uses all equivalence paths, including
 later-ordered members, and actual separating edges between any members of two

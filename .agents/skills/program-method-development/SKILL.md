@@ -94,6 +94,18 @@ correctness of your method, or release.
    every candidate's validation outcome, identity and in-run duplicate
    status, and for a counterexample the first failing pentagon or hexagon
    equation with its residue (diagnostic only).
+   For a finite matrix comparison question, optionally include
+   `selected_partition: {candidate_record_ids: [...], categorical_profile: ...}`.
+   Select distinct candidate IDs from this method/version, each with its original
+   complete positive matrix proof. The profile is explicitly `fusion_category`
+   or `braided_fusion_category`; N/F/R is never silently projected to N/F.
+   Feedback checks all terminal comparisons within that selection and returns
+   `COMPLETE` with its classes, or `PAIR_REQUIRED` with `next_pair`. Exact
+   duplicate presentations and equivalence paths can remove the need for more
+   C7 solves. No algebra runs in this read. A missing or failed comparison does
+   not separate categories. Every experiment, failed slot, duplicate and pair
+   cost remains in feedback; only the explicit selection is partitioned. This
+   is not global identity, family coverage, novelty or a new terminal yield.
 6. Revise or stop. `autotqft_method_development_revise_method` freezes a new
    version with the corrected source or a narrowed statement, a rationale
    naming what the diagnostics showed, and the experiment references it

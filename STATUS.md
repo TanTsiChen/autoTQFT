@@ -33,7 +33,7 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-Published main `84d22b4a` (PR #58) is locally received over theory
+Local merge `4448e337` receives published main `84d22b4a` (PR #58) over theory
 `ca27d9eb`, preserving both histories. Combined qualification passes
 258 Python consumers, the full DSH selector (73 passes, one optional skip),
 and ordinary G0/G1 (1,136.84 s, peak RSS 2,747,514,880 B, zero swaps).

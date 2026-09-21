@@ -462,8 +462,13 @@ The passed Python stage is reused because its source is unchanged.
 All 853 tracked code, test, contract and runtime-skill files equal the frozen
 qualified source. Current documentation is reviewed separately: 270 local file
 links and scoped privacy checks pass. The compute process and its sole passive
-observer are terminal and closed. Source cleanup follows the recoverable local
-merge; the shared environments and original scientific data are not deleted.
+observer are terminal and closed. Local merge `4448e337` preserves both source
+parents. All 853 qualified tracked files match the committed main bytes; no
+process has the frozen checkout as its working directory and no worker still
+consumes it. Its 109 MiB expanded source and generated build files are removed.
+The necessary failed/passing logs and small drivers remain in the 4.9 MiB work
+directory. Shared environments, dependency-link targets and original scientific
+data are unchanged.
 
 ### Scientific-focus and whole-repository review
 

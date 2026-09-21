@@ -1607,7 +1607,7 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
 def measure(params, session):
     """Measure retained states with exactly one source selector.
 
-    Supply experiment for one ED/MPS run, sector_analysis for an ED union,
+    Supply experiment_id for one ED/MPS run, sector_analysis for an ED union,
     candidate_experiment_ids for an ordered MPS span, or mes_bases for MES reuse.
     MES references already bind their source count; omit qs for that route.
     Physical supports/actions remain explicit and uncertainty is retained.

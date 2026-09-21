@@ -254,7 +254,7 @@ assert reopen(root/'validations/0001')['result_id']
     expect(turns).toBe(1)
   })
 
-  it.each([undefined, 'nexec-' + 'a'.repeat(32)])('retries a waiting frozen job %s without a model call or a new plan', async job => {
+  it.each([undefined, 'nexec-' + 'a'.repeat(32)])('retries a waiting frozen job %s without a model call or a new experiment', async job => {
     const key = job ?? 'p0001'
     let collection: object | null = null
     const calls: Array<[string, unknown]> = []

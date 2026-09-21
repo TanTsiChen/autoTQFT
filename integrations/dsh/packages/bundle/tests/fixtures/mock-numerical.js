@@ -28,7 +28,7 @@ class NumericalMock extends LlmAdapter {
     }
     if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
       const request = JSON.parse(process.env.AUTOTQFT_MOCK_MEASUREMENT_REQUEST ??
-        '{"plan":"history/s0001/p0001","kind":"entanglement","qs":[1],"regions":[[0]],"reason":"Saved-state execution/manifest control; no new eigensolve or phase inference."}')
+        '{"experiment_id":"history/s0001/p0001","kind":"entanglement","qs":[1],"regions":[[0]],"reason":"Saved-state execution/manifest control; no new eigensolve or phase inference."}')
       if (this.step === 0) call('describe', {})
       else if (this.step === 1) call('estimate_measurement', request)
       else if (this.step === 2) call('submit', { measurement: request })

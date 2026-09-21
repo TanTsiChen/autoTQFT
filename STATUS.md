@@ -36,6 +36,13 @@ records original failures, costs and limits. Numerical P1 is locally complete
 at its supported scope; publication and full-chain-owner acceptance are
 recorded separately.
 
+The PR #58 follow-up unifies the live numerical interface around
+`create_experiment` / `experiment_id` and repairs repeated-source transport
+submission plus failed-request connection poisoning. Original archive bytes
+remain readable. Its [interface and transport qualification](docs/reports/numerical-experiment-interface-transport-2026-09-21.md)
+records the affected native controls, actual DSH execution and unchanged
+original research evidence.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original

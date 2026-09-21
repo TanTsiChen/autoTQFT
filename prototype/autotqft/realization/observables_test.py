@@ -429,6 +429,45 @@ class ObservablesTest(unittest.TestCase):
         np.testing.assert_allclose([r['all_unit_norm_local_operators_upper_estimate'] for r in actual],
                                    [r['all_unit_norm_local_operators_upper_estimate'] for r in expected], atol=1e-13)
 
+    def test_local_witness_stays_even_after_normalizing_small_svd_components(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_size_controls import translated_chain
+        model = interpret(translated_chain('fermion_massive', 4))
+        indices = np.array([i for i in range(16) if i.bit_count() == 2], np.int64)
+        parity = np.array([1, -1, -1, 1])
+        rng = np.random.default_rng(3)
+        for complex_values in (False, True):
+            raw = rng.normal(size=(len(indices), 3))
+            if complex_values:
+                raw = raw + 1j*rng.normal(size=raw.shape)
+            full = np.zeros((16, 3), dtype=raw.dtype)
+            full[indices] = np.linalg.qr(raw)[0]
+            for compressed in (False, True):
+                frame = SimpleNamespace(model=model, states=full[indices] if compressed else full,
+                                        quality={'tolerance': 1e-10})
+                if compressed:
+                    frame.physical_indices = indices
+                records = obs.region_distinguishability(frame, [3], regions=[[0, 1], [0, 2]],
+                                                       memory_bytes=2**29)['regions']
+                for row in records:
+                    with self.subTest(complex=complex_values, compressed=compressed,
+                                      region=row['factor_indices']):
+                        operator = obs.matrix_from_record(row['witness_operator'])
+                        np.testing.assert_allclose(operator, operator.conj().T, atol=1e-13)
+                        np.testing.assert_allclose(operator*parity[:, None], operator*parity[None, :], atol=1e-13)
+                        self.assertLessEqual(np.linalg.norm(operator, 2), 1+1e-13)
+                        # Independent physical-coordinate contraction. Moving
+                        # site 2 past site 1 contributes their fermionic sign.
+                        columns = full.reshape(2, 2, 2, 2, 3).copy()
+                        if row['factor_indices'] == [0, 2]:
+                            columns[:, 1, 1, :, :] *= -1
+                            columns = columns.transpose(0, 2, 1, 3, 4)
+                        columns = columns.reshape(4, 4, 3)
+                        direct = np.einsum('acn,ab,bcm->nm', columns.conj(), operator, columns)
+                        direct -= np.trace(direct)*np.eye(3)/3
+                        np.testing.assert_allclose(direct, obs.matrix_from_record(row['witness_projected_deviation']), atol=1e-13)
+                        self.assertAlmostEqual(np.linalg.norm(direct, 2), row['witness_scalar_deviation'], places=13)
+
     def test_compressed_schmidt_blocks_preserve_all_seven_spaces_and_graded_cuts(self):
         from types import SimpleNamespace
         from autotqft.realization import conserved_sectors, matrix_free, topological_observables as topo

@@ -122,6 +122,14 @@ for an infeasible old algorithm to finish the largest instance; nor do a few
 matching samples establish a general theorem. Accepted certificates must cover
 all required predicates and their actual premises.
 
+The [complete splitting-basis method](multiplicity.md#complete-splitting-basis-certificates)
+is one candidate-local example: every supplied F is checked against complete
+invertible binary splittings, so exact tree changes imply all pentagons.
+Group or constructor labels alone do not establish its premises. It remains
+a sufficient proof method, not a necessity test or a replacement for the
+remaining category predicates; current implementation qualification is
+reported in status and dated evidence.
+
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive
 coverage or replacing omitted verification equations requires the stronger

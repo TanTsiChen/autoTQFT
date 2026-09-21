@@ -119,7 +119,7 @@ index α ∈ {1..N^{ab}_c}:
   the released candidate-equivalence adapter still fails closed on matrix
   pairs until the rule-evolution gate.
 
-### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
+### D3.2 Checker first (verify before solve)
 
 Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
 multiplicity sums and explicit rigidity predicates. Unitarity is a separate
@@ -178,6 +178,75 @@ Etingof--Gelaki--Ostrik `n=3` classification shows why both parents, not only
 `Rep(A4)`, are mandatory in the D3.4 control quotient. This theorem-backed
 ring-specific route does not replace a general product-`GL` quotient
 algorithm.
+
+#### Complete splitting-basis certificates
+
+Structured inputs can propose a sufficient pentagon certificate without
+enumerating a ring window or expanding every four-object pentagon. This is a
+mathematical method for a supplied presentation, not permission for a producer
+to approve itself. Trusted adoption follows the
+[candidate-specific method policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research).
+
+Fix an exact characteristic-zero field K and positive integer vector-space
+dimensions `d_a`, with `d_unit = 1`. For every positive `N[a,b,c]`, supply
+exact maps `J_ab^(c,alpha): V_c -> V_a tensor V_b`, one per multiplicity
+index. Require every concatenated binary splitting
+`direct_sum_(c,alpha) V_c -> V_a tensor V_b` to be square and invertible,
+and every unit map to be the identity. Dimensions, all channels and all
+matrix entries are part of the certificate, not inferred from a family name.
+
+In the stored row-expansion convention, check the following entire matrix
+equality for every triple of input simples, output simple and left path:
+
+```text
+(J_ab^(e,alpha) tensor I_c) J_ec^(d,beta)
+  = sum_(f,gamma,delta) (I_a tensor J_bc^(f,gamma)) J_af^(d,delta)
+      F[a,b,c,d,e,f,alpha,beta,gamma,delta].
+```
+
+This quantifier includes every non-unit F coordinate, explicit zeros and the
+contract-fixed unit blocks. A pivot, selected row, numerical residual or
+weighted-isometry test alone is insufficient. A proposed coefficient field
+must represent every exact input faithfully; failed field construction or
+undecided arithmetic cannot become a mathematical negative.
+
+The local sufficiency proof is as follows. Composition of complete invertible
+binary splittings gives an invertible realization of each full labelled
+binary tree in the same ordinary tensor-product vector space. The checked
+triple equalities identify each elementary reassociation with its actual
+change of basis, acting on multiplicity coordinates and as the identity on
+the terminal simple vector space. Tensoring and composing those equalities
+identifies either four-object pentagon path with the same endpoint change of
+basis. The endpoint realization is injective, and every terminal dimension
+is positive, so equality of the realized maps implies equality of **every**
+pentagon coefficient. This derives the pentagon; it does not assume source
+coherence or invoke Mac Lane coherence backwards. The tensor-functor
+compatibility diagram supplies the standard context, not a substitute for
+these explicit premises and this local argument
+([EGNO, section 1.4](https://math.mit.edu/~etingof/tenscat1.pdf)).
+
+A complete projection-gauge presentation can supply the same type of
+certificate on vector-space duals: transpose each projection P to obtain J.
+Transposing `P_ec (P_ab tensor I)` reverses its composition into
+`(P_ab^T tensor I) P_ec^T` and preserves its scalar F coefficients. Full
+vertical splitting becomes full horizontal splitting. Use the ordinary
+transpose, not an inverse or conjugate transpose. These dual-space maps are
+not automatically the original representation/module/metric export.
+
+This is a **sufficient certificate**, not a necessary condition on fusion
+categories or an algorithm deciding whether a fiber realization exists.
+Some valid categories have no such certificate. Missing or rejected bases
+do not refute the category. C1, rigidity, the full input contract and any
+requested braiding, metric or higher structure remain separate obligations.
+The initial experimental scope retains the existing canonical checks of
+those obligations, including associator invertibility; it neither changes a
+trusted verdict nor grants a TQFT, equivalence or novelty claim.
+
+Cost depends on the complete vector dimensions, multiplicities, sparsity,
+field degree and coefficient sizes, not rank alone. Measure certificate
+construction or transport, all binary and triple checks, the remaining
+verification and affected consumers against the current qualified route.
+An improvement on one structured input is not a universal fast verifier.
 
 ### D3.3 Solver (matrix-valued pentagon)
 

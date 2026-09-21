@@ -98,14 +98,14 @@ The original rank-11/multiplicity-nine braided pair reopens with 19 adverse
 controls and all 64 files /2,787,776 bytes unchanged, without new algebra or
 a current-source lock. This is one qualified responsibility contraction,
 not whole P1-R, new category discovery or formal downstream acceptance.
-The subsequent matrix-gauge factorization trial is not adopted: complete exact
+An earlier matrix-gauge factorization trial is not adopted: complete exact
 comparisons pass, but a roughly ten-percent gain on one rank-11/multiplicity-9
 witness accompanies a roughly fifty-percent regression on D(A4). Production
 mathematics remains unchanged. The 15 added test lines retain all-coordinate
 complex-gauge adverses; the full 194-test matrix-hexagon suite passes in 16.87 s.
 This is negative performance evidence, not P1-R contraction or new capability.
 [Comparison and decision](docs/reports/theory-execution-owner-contraction-2026-09-15.md#matrix-gauge-contraction-qualified-algebra-rejected-cutover--2026-09-21).
-The subsequent retirement removes 53 exclusive schemas /5,466 non-executable
+Another completed retirement removes 53 exclusive schemas /5,466 non-executable
 lines from already retired atlas/identity-registry succession and category-v2
 release/callback protocols. It changes neither this executable census nor any
 mathematics or completed data. All 116 remaining schema definitions and their
@@ -121,6 +121,19 @@ The [execution report](docs/reports/theory-execution-owner-contraction-2026-09-1
 records their exact cuts, focused qualification and unchanged original reads,
 including 956 v3 and 89 preserved v2 roots. These are limited contractions,
 not global scientific or maintainability completion.
+
+A complete splitting-basis **experimental** pentagon method passes full
+coordinate/premise controls on scalar and matrix inputs, including D(A4) and
+the retained rank-11/multiplicity-9 CG Rep(Aff1(F11)). Complete binary splittings
+and every triple-tree equality imply all pentagons; C1, rigidity and full
+hexagons remain separate. The isolated complete mathematical path takes
+24.35 versus 51.89 s for original D(A4), and 13.54 versus 15.57 s for the
+affine input, including its reconstructed certificate. Complex-gauge controls,
+270 individual F-coordinate adverses and a wrong-R control pass. An initial
+affine gauge mismatch is retained and corrected without rewriting old data.
+Trusted adoption, public receipt/consumer costs and actual receiving remain
+open; main's verifier is unchanged. No owned computation remains from this
+study. [Conditions, complete costs and limitations](docs/reports/splitting-basis-pentagon-study-2026-09-21.md).
 
 The shared [full-subcategory](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
 and [Deligne product](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21)

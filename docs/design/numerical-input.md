@@ -273,7 +273,14 @@ and correlation postprocessing stays direct.
 Measurement reuse binds the selected MES/sector evidence and its original
 sources, not just their resource names or solver archives. Collection checks
 those bindings against the receiving context before returning scientific
-output. An older checkpoint without that evidence cannot collect the result;
+output. Each public reuse or collection operation checks the selected current
+files, including repeated collection; a session's cached bytes do not establish
+their continued presence or integrity. Checked bytes may be shared within that
+operation. Detached computation reads its explicitly frozen inputs, while
+text-only history remains backed by its bound retained history container.
+Missing or changed dependencies prevent new output or collection; an initial
+collection remains pending until its original evidence is restored. Retry uses
+the same job. An older checkpoint without that evidence cannot collect the result;
 continue from its original owning checkpoint. Unrelated new observations do
 not invalidate recovery of the same prepared calculation. Sector comparisons
 retain the source snapshot recorded when they were made, including pending

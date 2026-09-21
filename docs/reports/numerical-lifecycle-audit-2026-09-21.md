@@ -357,3 +357,71 @@ recoverable from the PR commits and retained baseline-relative patches;
 temporary staging is not a permanent scientific archive. Native G0/G1
 publication validation and the remote commit are recorded with the PR update,
 separately from these pre-commit consumer results.
+
+## Physical evidence reopening
+
+A subsequent [independent review](https://github.com/TanTsiChen/autoTQFT/pull/58#discussion_r4063979630)
+identified another failure at `dce6fabd`: live measurement reuse and collection
+authenticated cached bytes even when their retained files were missing or
+changed. The independent numerical reproduction covers eight adverse boundary
+observations: delete or alter a MES file before direct overlap, repeat submission
+and collection, and delete or alter a sector comparison before entropy
+measurement. All returned success or reused their job while research reopening
+failed. Four untouched controls remained reopenable; restoring original bytes
+repaired all six modified study contexts. Valid JSON with appended whitespace
+sufficed to expose the changed-binding case. These controls demonstrate a false
+completion/evidence signal, not an incorrect observable formula or eigensolver.
+
+The correction replaces the session-cache reader and the collection-specific
+reader with one `evidence_reader` owned by each public operation. Current files
+are checked at first consumption and checked byte views live only within that
+operation. Text-only history authenticates its retained `inputs/history.json`
+container once without loading an additional full copy. The detached compute
+entrypoint explicitly supplies its frozen text inputs to the same reader;
+ordinary live calls cannot silently fall back to cached current artifacts.
+MES reuse, sector measurements, entropy/correlation/size comparisons and
+collection use this responsibility. Repeated collection checks its selected
+dependencies too. No new session mode, state namespace, controller, schema or
+compatibility wrapper is introduced.
+
+Four new integration tests exercise actual ED, native MPS, frozen C measurement
+execution and text-only history. The ED control has dimension four. The native
+control uses two four-site Ising DMRG states, seeds 0 and 2, `chi_max=32`,
+`svd_min=1e-14`, at most 16 sweeps, and eight-start MES searches. The sector
+control uses both momentum blocks of the fixed-charge 2x1 binary-cell model.
+Missing or changed dependencies refuse direct measurement, submission reuse
+and collection before scientific output is published. Initial collection stays
+pending. After restoring exact original bytes, a new worker reconnects and
+collects the same job without another solve. Ordinary MES reuse checks each
+selected physical text file only once per call. Text-only history needs no
+state archive; the history container must remain intact.
+
+| Final qualification | Result |
+| --- | --- |
+| `numerical_jobs_test`, `numerical_program_test`, `study_handoff_test`, `partial_study_test` | 236/236 pass; 103.46 s driver elapsed, maximum child RSS 381,485,056 bytes. Includes the new ED/MPS/C controls, report consumers, original-history and partial-frame behavior. |
+| Actual DSH composition with scripted model replies | 20/20 pass; 67.30 s driver elapsed, maximum child RSS 812,466,176 bytes. No new scientific LLM experiment. |
+| Original Hu research evidence | Both studies reopen with solvers and state loading disabled; 197 original files remain unchanged. |
+
+The initial focused seven-test run also passed. One earlier broader command
+included a nonexistent `research_report_test` module after 236 passing tests;
+report controls actually live in the selected program/handoff suites. The
+corrected final invocation passes completely. A package-manager invocation
+stopped at an unaccepted dependency-reinstall prompt before any DSH tests; the
+already installed Vitest entrypoint then ran the complete composition without
+rebuilding the environment. These setup outcomes remain in their original logs.
+
+Scientific-focus review: simplify the resulting complete logic, not merely the
+patch. One evidence-reading responsibility replaces inconsistent live-cache
+checks while existing numerical algorithms, physical interpretation, agent
+choices and requirement-only resource estimates remain unchanged. This unit
+qualifies retained-input integrity and recovery, not a new TQFT measurement
+algorithm, universal phase identification or arbitrary mid-call host mutation.
+
+`WORK/numerical-pr58-evidence-cache-review-z954yo0u` retains the original probes.
+`WORK/numerical-pr58-evidence-reopen-i0uv2eu7` retains the qualification logs,
+baseline-relative source patches, source bindings and publication record. The
+qualified environment and source worktree are reused. Fixture-owned temporary
+studies, task staging, C outputs and contraction data are removed after use;
+protected original Hu evidence remains unchanged. Publication uses the native
+G0/G1 gate on the committed head, recorded with the remote PR update. Full-chain
+receiving remains separate from this numerical qualification.

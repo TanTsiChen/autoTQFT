@@ -865,16 +865,19 @@ class NumericalProgramTest(unittest.TestCase):
             momenta=[[0., 0.]], memory_bytes=10*2**20,
             reason='Estimate decoded records as well as the small scalar result.')
         estimated = []
-        estimate_record, read_record = numerical._correlation_record_memory, numerical._read_evidence
+        estimate_record, make_reader = numerical._correlation_record_memory, numerical.evidence_reader
         def estimate_before_read(session, reference):
             estimated.append(reference)
             return estimate_record(session, reference)
-        def read_after_estimate(session, reference):
-            self.assertTrue(estimated)
-            self.assertEqual(estimated[-1], reference)
-            return read_record(session, reference)
+        def reader_after_estimate(session):
+            read_record = make_reader(session)
+            def read(reference):
+                self.assertTrue(estimated)
+                self.assertEqual(estimated[-1], reference)
+                return read_record(reference)
+            return read
         with patch.object(numerical, '_correlation_record_memory', side_effect=estimate_before_read), \
-             patch.object(numerical, '_read_evidence', side_effect=read_after_estimate):
+             patch.object(numerical, 'evidence_reader', side_effect=reader_after_estimate):
             tracemalloc.start()
             try:
                 ref = self.call('analyze_correlations', **params)

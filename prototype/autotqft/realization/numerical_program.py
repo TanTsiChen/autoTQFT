@@ -1672,7 +1672,7 @@ def prepare_measurement(session, params):
     return preview, inputs
 
 
-def _measure(params, session, *, estimate_only=False):
+def _measure(params, session, *, estimate_only=False, read=None):
     from autotqft.realization import observables as obs
     from autotqft.realization.resource_read import read_file
     session.mutable()
@@ -1684,7 +1684,8 @@ def _measure(params, session, *, estimate_only=False):
     request = deepcopy(params)
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
-    params, mes = _measurement_request(params, known, lambda r: _read_evidence(session, r))
+    read = evidence_reader(session) if read is None else read
+    params, mes = _measurement_request(params, known, read)
     key = params["plan"]
     selected = experiment(session, key)
     if selected.record is None or selected.record['status'] != 'computed':
@@ -1695,7 +1696,7 @@ def _measure(params, session, *, estimate_only=False):
         if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
                 'mes_bases', 'kind', 'memory_bytes', 'reason', 'tolerance'}:
             raise ValueError('MES overlap needs two or three retained bases and no repeated state source.')
-        return _mes_overlap(params, request, session, mes)
+        return _mes_overlap(params, request, session, mes, read)
     if selected.request['method'] == 'finite_mps':
         if estimate_only:
             return _mps_measurement_estimate(params, session, request)
@@ -1729,7 +1730,7 @@ def _measure(params, session, *, estimate_only=False):
     if 'sector_analysis' in params:
         if kind in {'transport', 'chern'}:
             raise ValueError('An ordered parameter path/grid currently requires individual retained frames.')
-        sector_source = _sector_measurement_source(params, session)
+        sector_source = _sector_measurement_source(params, session, read=read)
         summary = {**summary, 'energies': [v['energy'] for v in sector_source['levels']],
             'basis': {'sector': {'physical_coordinate_count': sector_source['coordinate_count'],
                                 'selection': sector_source['diagonal_selection']}},
@@ -2511,6 +2512,7 @@ def analyze_correlations(params, session):
                       axes*(2048+4*len(second.get('assumptions', '').encode('utf-8'))))
     retained = sum(len(raw) for raw in session.resources.values())
     source_storage, source_bytes = 0, 0
+    read = evidence_reader(session)
 
     def read_source(reference):
         nonlocal source_storage, source_bytes
@@ -2518,7 +2520,7 @@ def analyze_correlations(params, session):
         # Repeated source reads may coexist in the original multi-frame context.
         source_storage += _correlation_record_memory(session, reference)
         source_bytes += reference['byte_count']
-        return _read_evidence(session, reference)
+        return read(reference)
 
     document, measured, context, sources = _correlation_evidence(params, known, read_source)
     # Local definitions and physical coordinates suffice; never compile H
@@ -2602,7 +2604,7 @@ def measurement_dependencies(params, ledger, read, *, history=None):
     return [dependencies[name] for name in sorted(dependencies)]
 
 
-def _mes_overlap(params, request, session, mes):
+def _mes_overlap(params, request, session, mes, read):
     """Interferometry of saved small matrices; no state load or contraction."""
     from autotqft.realization import observables as obs, topological_observables as topo, mps_observables as native
     bases, cycles, refs, _, metrics = mes
@@ -2628,7 +2630,7 @@ def _mes_overlap(params, request, session, mes):
                 'state_reference': experiment_reference(key, record['arrays']),
                 'summary_reference': experiment_reference(key, record['summary'])})
     elif 'sector_analysis' in params:
-        source = _sector_measurement_source(params, session)
+        source = _sector_measurement_source(params, session, read=read)
         output.update(source_sector_analysis=source['reference'], source_sectors=source['sources'],
                       sector_levels=source['levels'], sector_prefix_evidence=source['prefixes'])
     else:
@@ -2896,8 +2898,9 @@ def compare_measurements(params, session):
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
+    read = evidence_reader(session)
     for sample in params['samples']:
-        point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, lambda r: _read_evidence(session, r))
+        point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, read)
         points.append(point)
         documents.append(document)
         identities.append(identity)
@@ -2919,7 +2922,7 @@ def compare_measurements(params, session):
             if sector is None:
                 return None
             if 'selected_sector_union' in sector:
-                union = _read_evidence(session, sector['selected_sector_union'])['result']
+                union = read(sector['selected_sector_union'])['result']
                 # Match the actual retained blocks, not the identity of their
                 # comparison file. Keep original coverage and provenance in
                 # the points; this does not complete an incomplete partition.
@@ -2986,6 +2989,7 @@ def compare_sizes(params, session):
     """
     session.mutable()
     sources, family, groups, identities, union_sources, union_selections = [], None, {}, set(), {}, {}
+    read = evidence_reader(session)
     unions = params.get('sector_analyses')
     if ('plans' in params) == (unions is not None):
         raise ValueError('Select either experiments or sector_analyses directly, without duplicate anchors.')
@@ -2993,7 +2997,7 @@ def compare_sizes(params, session):
     for key in keys:
         if unions is not None:
             ref, comparison, document, _, _ = _sector_comparison_source(key,
-                evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
+                evidence_sources(session.ledger, session.history), read)
             request = {'method': 'sector_union', 'instance': document['instance'],
                        'size_role': 'spectrum', 'availability': 'retained_sector_union'}
         else:
@@ -3128,20 +3132,39 @@ def _sector_inputs(params, known, read):
     return document, charges, entries, sources, spectra, source_bytes
 
 
-def _read_evidence(session, ref):
+def evidence_reader(session, *, frozen_inputs=None):
+    """Read original evidence once per operation, never trust a live-session cache.
+
+    Current files must still match their bindings at first consumption. Virtual
+    history is backed by its bound input container. Only the detached compute
+    entrypoint supplies already frozen text inputs instead of current files.
+    Keep this reader within the operation that owns it.
+    """
+    from functools import cache
     from autotqft.realization.resource_read import read_file
-    if ref['resource'].startswith('history/'):
-        raw = session.resources[ref['resource']]
-        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
-            raise ValueError('Historical evidence changed its original binding.')
-        return json.loads(raw)
-    raw = session.resources.get(ref['resource'])
-    if raw is not None:
-        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+
+    @cache
+    def check_history():
+        read_file(session.root, 'inputs/history.json', session.ledger['input_bindings']['history.json'], check_only=True)
+
+    @cache
+    def contents(name, sha256, byte_count):
+        expected = {'sha256': sha256, 'byte_count': byte_count}
+        if name.startswith('history/'):
+            check_history()
+            raw = session.resources[name]
+        elif frozen_inputs is not None and name in frozen_inputs:
+            raw = frozen_inputs[name].encode('utf-8')
+        else:
+            root = retained_path(session, name.split('/')[1]) if name.startswith('runs/') else session.root
+            return read_file(root, name, expected)
+        if binding(raw) != expected:
             raise ValueError('Retained evidence changed its original binding.')
-        return json.loads(raw)
-    root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
-    return json.loads(read_file(root, ref['resource'], ref))
+        return raw
+
+    def read(ref):
+        return json.loads(contents(ref['resource'], ref['sha256'], ref['byte_count']))
+    return read
 
 
 def _sector_comparison_source(resource, known, read):
@@ -3167,10 +3190,10 @@ def _sector_comparison_source(resource, known, read):
     return ref, comparison, document, entries, spectra
 
 
-def _sector_measurement_source(params, session):
+def _sector_measurement_source(params, session, *, read=None):
     """Select already compared levels, binding every contributing physical frame."""
     ref, comparison, document, entries, spectra = _sector_comparison_source(params['sector_analysis'],
-        evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
+        evidence_sources(session.ledger, session.history), evidence_reader(session) if read is None else read)
     qs = sorted(params['qs'])
     levels = deepcopy(comparison['result']['levels'][:max(qs)])
     if len(levels) < max(qs):
@@ -3240,8 +3263,7 @@ def compare_sectors(params, session):
     session.mutable()
     memory_hint = params.get('memory_bytes')
     known = evidence_sources(session.ledger, session.history)
-    def read(ref):
-        return _read_evidence(session, ref)
+    read = evidence_reader(session)
     document, charges, entries, sources, spectra, source_bytes = _sector_inputs(params, known, read)
     model = interpret(document)
     dimensions = [model.spaces[s].dimension for s in model.assignment]
@@ -3637,7 +3659,8 @@ def execute_measurement():
     numerical_progress(key, {'phase': 'measurement_start'})
     try:
         with observe_worker_memory():
-            result = _measure(payload['request'], session)
+            result = _measure(payload['request'], session,
+                              read=evidence_reader(session, frozen_inputs=payload['resources']))
     except Exception:
         numerical_progress(key, {'phase': 'measurement_failure', 'elapsed_seconds': time.monotonic()-started})
         raise

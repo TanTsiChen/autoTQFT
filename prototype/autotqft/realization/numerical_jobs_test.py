@@ -123,7 +123,7 @@ class JobsTest(unittest.TestCase):
     def assert_reopen(self, worker):
         return reopen_numerical(worker.run_root, worker.numerical_session.document, stage='research')
 
-    def check_changed_mes(self, *, native):
+    def mes_checkpoint(self, *, native=False):
         import numpy as np
         from autotqft.realization import observables as obs
         if native:
@@ -153,6 +153,12 @@ class JobsTest(unittest.TestCase):
                 'state_coefficients': obs.matrix_record(np.eye(2)[:, [0]]),
                 'reason': 'One selected pure state in a degenerate finite frame.'}
             changed = {**mes_request, 'state_coefficients': obs.matrix_record(np.eye(2)[:, [1]])}
+        return task, receipt, base, mes_request, changed
+
+    def check_changed_mes(self, *, native):
+        import numpy as np
+        from autotqft.realization import observables as obs
+        task, receipt, base, mes_request, changed = self.mes_checkpoint(native=native)
         a = self.branch('a', task, receipt, base)
         ra = self.checkpoint_call(a, 'measure', **mes_request)
         request = {'kind': 'mapping_class',
@@ -198,6 +204,152 @@ class JobsTest(unittest.TestCase):
 
     def test_changed_native_mps_mes_cannot_reuse_or_collect_another_basis(self):
         self.check_changed_mes(native=True)
+
+    def check_mes_files_reopened(self, *, native):
+        import numpy as np
+        from collections import Counter
+        from autotqft.realization import observables as obs, resource_read
+        task, receipt, base, mes_request, _ = self.mes_checkpoint(native=native)
+        references = []
+        for region, cycle in ((mes_request['regions'], [1, 0]), ([[1, 3]] if native else [[1]], [0, 1])):
+            ref = self.checkpoint_call(base, 'measure', **{**mes_request, 'regions': region, 'boundary_cycle': cycle})
+            self.assertEqual(ref['status'], 'computed')
+            references.append({'measurement': ref['resource'], 'basis_index': 0,
+                               'column_order': [0, 1] if native else [0]})
+        request = {'kind': 'modular_s', 'mes_bases': references,
+                   'reason': 'Reuse original finite MES evidence; no modular identification.'}
+        for mode in ('deleted', 'changed'):
+            with self.subTest(native=native, mode=mode):
+                worker = self.branch('direct-'+mode, task, receipt, base)
+                path = worker.numerical_session.root/references[0]['measurement']
+                raw = path.read_bytes()
+                if mode == 'deleted':
+                    path.unlink()
+                else:
+                    path.write_bytes(raw+b' ')
+                with self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact'):
+                    self.checkpoint_call(worker, 'measure', **request)
+                self.assertEqual(len(worker.numerical_session.ledger['measurements']), 2)
+                path.write_bytes(raw)
+                # One operation may reuse a checked file, but the next one must reopen it.
+                with patch.object(resource_read, 'read_file', wraps=resource_read.read_file) as reads:
+                    measured = self.checkpoint_call(worker, 'measure', **request)
+                counts = Counter((str(c.args[0]), c.args[1]) for c in reads.call_args_list)
+                self.assertTrue(counts)
+                self.assertEqual(max(counts.values()), 1)
+                self.assertEqual(measured['status'], 'computed')
+                self.assert_reopen(worker)
+
+        mapping = {'kind': 'mapping_class', 'mes_bases': references[:1],
+            'action': [{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
+            'mapping_class': 'internal unitary', 'cycle_action': [[1, 0], [0, 1]],
+            'framing': 'Explicit local action; no modular identification.',
+            'reason': 'Check the original MES dependency before collection.'}
+        for mode in ('deleted', 'changed'):
+            with self.subTest(native=native, mode=mode, boundary='collection'):
+                worker = self.branch('collect-'+mode, task, receipt, base)
+                launched = self.launch_measurement(worker, mapping)
+                path = worker.numerical_session.root/references[0]['measurement']
+                raw = path.read_bytes()
+                if mode == 'deleted':
+                    path.unlink()
+                else:
+                    path.write_bytes(raw+b' ')
+                for verb, params in (('submit', {'measurement': mapping}), ('collect', {'job': launched['job']})):
+                    with self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact'):
+                        self.checkpoint_call(worker, verb, **params)
+                job = next(j for j in worker.numerical_session.jobs.values() if j.job == launched['job'])
+                self.assertFalse(job.collected)
+                self.assertIsNone(job.ledger['collection'])
+                self.assertEqual(len(worker.numerical_session.ledger['measurements']), 2)
+                path.write_bytes(raw)
+                continued = self.branch('retry-'+mode, task, receipt, worker)
+                self.assertEqual(self.checkpoint_call(continued, 'submit', measurement=mapping)['job'], launched['job'])
+                collected = self.checkpoint_call(continued, 'collect', job=launched['job'])
+                self.assertEqual(collected['status'], 'computed')
+                self.assert_reopen(continued)
+                # An idempotent collection also checks its selected evidence anew.
+                current = continued.numerical_session.root/references[0]['measurement']
+                current.unlink()
+                with self.assertRaisesRegex(WorkerRefused, 'Missing research artifact'):
+                    self.checkpoint_call(continued, 'collect', job=launched['job'])
+                current.write_bytes(raw)
+                self.assertTrue(self.checkpoint_call(continued, 'collect', job=launched['job'])['computation_collected'])
+                self.assert_reopen(continued)
+
+    def test_ed_mes_files_are_reopened_before_reuse_and_collection(self):
+        self.check_mes_files_reopened(native=False)
+
+    def test_native_mps_mes_files_are_reopened_before_reuse_and_collection(self):
+        self.check_mes_files_reopened(native=True)
+
+    def test_text_only_mes_reuse_reopens_its_history_container(self):
+        task, receipt, base, mes_request, _ = self.mes_checkpoint()
+        references = []
+        for cycle in ([1, 0], [0, 1]):
+            ref = self.checkpoint_call(base, 'measure', **{**mes_request, 'boundary_cycle': cycle})
+            references.append({'measurement': 'history/s0001/'+ref['resource'],
+                               'basis_index': 0, 'column_order': [0]})
+        original = self.finish(base)
+        task = self.root/'history-task'
+        numerical.prepare_task(self.source, task, POLICY, history=blind_history(original, base.numerical_session.document))
+        worker = self.worker('text-only', task)
+        self.assertFalse((worker.numerical_session.root/'history').exists())
+        request = {'kind': 'modular_s', 'mes_bases': references,
+                   'reason': 'Text-only history is physical evidence in its original container.'}
+        path = worker.numerical_session.root/'inputs/history.json'
+        raw = path.read_bytes()
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load for saved MES overlap')):
+            for mode in ('deleted', 'changed'):
+                with self.subTest(mode=mode):
+                    if mode == 'deleted':
+                        path.unlink()
+                    else:
+                        path.write_bytes(raw+b' ')
+                    with self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact: inputs/history.json'):
+                        self.checkpoint_call(worker, 'measure', **request)
+                    path.write_bytes(raw)
+                    self.assertEqual(self.checkpoint_call(worker, 'measure', **request)['status'], 'computed')
+                    self.assert_reopen(worker)
+
+    def test_sector_files_are_reopened_before_measurement_and_collection(self):
+        task, receipt = self.root/'sector-task', self.root/'sector-execution.json'
+        numerical.prepare_task(self.source, task, POLICY)
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        base = self.worker('sector-base', task, receipt)
+        ids = []
+        for momentum in (0, 1):
+            key = self.checkpoint_call(base, 'create_experiment', shape=[2, 1], sector={
+                'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1],
+                'translation': {'axes': [0], 'momenta': [momentum]}})['experiment_id']
+            self.assertEqual(self.checkpoint_call(base, 'run', experiment_id=key)['status'], 'computed')
+            ids.append(key)
+        union = self.checkpoint_call(base, 'compare_sectors', experiment_ids=ids, charge_label=[1], qs=[1],
+                                     reason='Original momentum coverage snapshot.')
+        request = {'sector_analysis': union['resource'], 'kind': 'entanglement', 'qs': [1],
+                   'regions': [[0]], 'reason': 'Keep original union coverage with the selected state.'}
+        for mode in ('deleted', 'changed'):
+            with self.subTest(mode=mode):
+                worker = self.branch('sector-'+mode, task, receipt, base)
+                launched = self.launch_measurement(worker, request)
+                path = worker.numerical_session.root/union['resource']
+                raw = path.read_bytes()
+                if mode == 'deleted':
+                    path.unlink()
+                else:
+                    path.write_bytes(raw+b' ')
+                for verb, params in (('measure', request), ('submit', {'measurement': request}),
+                                     ('collect', {'job': launched['job']})):
+                    with self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact'):
+                        self.checkpoint_call(worker, verb, **params)
+                self.assertFalse(worker.numerical_session.ledger.get('measurements'))
+                path.write_bytes(raw)
+                continued = self.branch('sector-retry-'+mode, task, receipt, worker)
+                collected = self.checkpoint_call(continued, 'collect', job=launched['job'])
+                self.assertEqual(collected['status'], 'computed')
+                self.assertEqual(self.measured(continued, collected['measurement'])['source_sector_analysis'],
+                                 {k: union[k] for k in ('resource', 'sha256', 'byte_count')})
+                self.assert_reopen(continued)
 
     def test_sector_progress_preserves_original_comparison_and_measurement(self):
         from autotqft.realization.conserved_sectors_test import model_for

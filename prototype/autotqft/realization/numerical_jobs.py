@@ -465,8 +465,19 @@ class StudyJob:
 
     def collect(self, session):
         """Retain the complete producer and then publish its one planned outcome."""
-        from autotqft.realization.numerical_program import encoded, binding
+        from autotqft.realization.numerical_program import (encoded, binding, experiment,
+            measurement_dependencies, evidence_reader)
         from autotqft.realization.study_handoff import reopen_numerical
+        if self.measurement is not None:
+            for key, source in self.measurement['sources'].items():
+                original = experiment(session, key)
+                if any(getattr(original, field) != source[field] for field in ('document', 'request', 'record')):
+                    raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
+            current = measurement_dependencies(self.measurement['request'], session.ledger,
+                                               evidence_reader(session), history=session.history)
+            frozen = json.loads(measurement_identity(self.measurement, session.executor['inputs'])).get('dependencies', [])
+            if current != frozen:
+                raise ValueError('Retain the original MES and sector evidence before collecting this measurement.')
         if self.collected:
             return {"plan": self.experiment_id, "job": self.job, "computation_collected": True, "state": self.ledger["state"]}
         collected = self.pool.collect(self.job)
@@ -512,21 +523,8 @@ class StudyJob:
                 'status': record['status'], 'source': ref}
 
     def _collect_measurement(self, session, collected, raw):
-        from autotqft.realization.numerical_program import encoded, binding, experiment, measurement_dependencies
+        from autotqft.realization.numerical_program import encoded, binding
         from autotqft.realization.study_handoff import read_file
-        for key, source in self.measurement['sources'].items():
-            original = experiment(session, key)
-            if any(getattr(original, field) != source[field] for field in ('document', 'request', 'record')):
-                raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
-        def read(ref):
-            value = session.resources[ref['resource']]
-            if binding(value) != {k: ref[k] for k in ('sha256', 'byte_count')}:
-                raise ValueError('A measurement dependency changed its original bytes.')
-            return json.loads(value)
-        current = measurement_dependencies(self.measurement['request'], session.ledger, read, history=session.history)
-        frozen = json.loads(measurement_identity(self.measurement, session.executor['inputs'])).get('dependencies', [])
-        if current != frozen:
-            raise ValueError('Retain the original MES and sector evidence before collecting this measurement.')
         result = collected['result']
         succeeded = result['state'] == 'SUCCEEDED'
         source = collected['output_root']/'measurement' if succeeded else collected['output_root']

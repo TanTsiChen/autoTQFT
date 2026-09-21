@@ -49,8 +49,13 @@ unrelated observations do not invalidate an unchanged prepared calculation.
 The 404-control affected scope has passing complete-run/focused-rerun evidence,
 with 41 adaptive/precision controls and 20 actual DSH controls passing. The
 existing agent review loop now sees failed collection as pending, and two
-original Hu studies/197 files reopen unchanged. No new numerical algorithm or
-LLM research experiment is part of this correction. Full-chain receiving of
+original Hu studies/197 files reopen unchanged. The subsequent
+[physical-evidence correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#physical-evidence-reopening)
+unifies operation-scoped reads for reuse and collection, refusing missing or
+changed current artifacts while preserving frozen C inputs and text-only
+history. Its final 236 affected Python controls and 20 actual DSH controls pass;
+both original Hu studies still reopen unchanged. No new numerical algorithm or
+LLM research experiment is part of these corrections. Full-chain receiving of
 the corrected PR head remains separate from numerical qualification.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice

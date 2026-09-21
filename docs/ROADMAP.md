@@ -580,14 +580,19 @@ and a favorable candidate remain optional outcomes.
 
 On the published PR #58 baseline, full-chain continues independent
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
-receiving step when the coherent repair is delivered. Use an explicitly
-selected tested baseline; theory receiving does not block construction research.
-Existing open questions include the qubit candidate's
-fixed-support local-algebra claim and physical protection, and the S3 candidate's
-representation/correspondence after the general MPO repair. Let the lattice
-proposer choose consequential research from the original evidence, retaining
-other justified mechanisms and all failed controls. A repeated known-model
-calibration does not close these capability objectives.
+receiving step for a coherent useful delivery. The
+[post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
+answers the pending qubit local-algebra check, revises its method and receives
+the independent follow-up. That allocation is closed with an operational pause
+and unchanged numerical uncertainty. Do not repeat it or mistake it for a gap,
+stability or phase proof. The next inquiry should test consequential method
+transfer or address a materially different microscopic/correspondence obstacle,
+including the S3 representation question or physical protection when justified.
+Let the lattice proposer select the research step from original evidence;
+retain other mechanisms and failed controls. Use a tested baseline while
+separately receiving theory cutoff `93f09330`; that receiving does not block
+construction research. Repeated known-model calibration or constant polishing
+does not close the capability objective.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
 Use a scientific question about the candidate's low-energy order, rather than

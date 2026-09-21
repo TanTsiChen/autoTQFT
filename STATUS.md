@@ -22,7 +22,21 @@ Published main `84d22b4a` includes PR #54, PR #57 and PR #58. PR #57 receives
 the numerical partial-study test migration; PR #58 publishes retained ED/MPS
 measurement execution and the reviewed reuse, collection and recovery fixes.
 Full-chain development continues from this shared baseline. The newer theory
-matrix/method delivery remains separately owned and awaits scoped receiving.
+matrix/method delivery is tracked through clean cutoff `93f09330`; it remains
+separately owned and awaits scoped receiving.
+
+The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
+completes on clean source `ec24a464`: two independent check roles and two
+lattice feedback roles retain a consequential normalized-block improvement to
+the unchanged positive-filter candidate's local-algebra argument. One earlier
+transport failure is preserved and explicitly recovered. The final response
+pauses after the two allocated research rounds; no new numerical study or phase
+verdict is claimed. All 49 focused controls pass, and public receiving reopens
+6,142 unchanged role files and the original episode. The candidate remains
+insufficiently characterized and compatible with multiple hypotheses. The
+observed method revision does not establish a new model, a general learning
+advantage or a qualified verifier. Broader construction transfer and a fresh
+scientific numerical E2E remain open.
 
 The numerical retained-measurement P1 delivery is received at `ab5478de` on
 that published baseline; `cbb8d088` clarifies its public request/read interface.

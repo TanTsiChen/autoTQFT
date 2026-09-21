@@ -1166,7 +1166,7 @@
        "type": "object",
        "additionalProperties": false,
        "patternProperties": {
-        "^p[0-9]+$": {
+        "^(p[0-9]+|nexec-[0-9a-f]{32})$": {
          "type": "object",
          "additionalProperties": false,
          "required": [
@@ -1190,6 +1190,10 @@
           },
           "source": {
            "$ref": "#/$defs/numericalDerivedReference"
+          },
+          "measurement_request": {
+           "type": "object",
+           "description": "Original retained-measurement arguments, validated and bound by the numerical measurement owner. Solve-plan jobs omit this field."
           }
          }
         }
@@ -2058,7 +2062,7 @@
    "properties": {
     "resource": {
      "type": "string",
-     "pattern": "^(measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+\\.json$"
+     "pattern": "^((measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+|jobs/nexec-[0-9a-f]{32})\\.json$"
     },
     "sha256": {
      "type": "string",

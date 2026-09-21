@@ -23,7 +23,7 @@ class ProposalCheckMock extends LlmAdapter {
         if (previous?.feedback_stage !== 'proposal_checks') throw new Error('Missing proposal-check predecessor')
         if (JSON.parse(read('inputs/check-0001.json')).checks[0].status !== 'failed') throw new Error('Missing action failure')
         call('respond', { revision: 'previous', decision: 'continue', reason: 'Missing check citation must fail.', feedback_resources: [] })
-        calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_target_comparison_assess', {}])
+        calls.push(['autotqft_numerical_study_run', { experiment_id: 'p0001' }], ['autotqft_target_comparison_assess', {}])
         break
       case 2: {
         const model = JSON.parse(read('inputs/proposal-model.json'))

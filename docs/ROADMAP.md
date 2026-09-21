@@ -948,41 +948,82 @@ toric and variational roles retain positive extraction and new-DMRG evidence.
 This is a supported finite capability boundary, not completed phase research,
 a universal autonomy guarantee or a causal-learning result.
 
-The next actions are:
+PR #53 publication, numerical-session independent review and merge are complete
+at main `4dd16688`. Review at `cfcd38ee` passes 517 numerical/job tests, two
+selected harness controls and a real DMRG-to-TEE execution probe; the final
+`bc66e577` clarification changes documentation/comment text only. The
+[review](https://github.com/TanTsiChen/autoTQFT/pull/53#issuecomment-5747949219)
+finds no new must-fix regression. The qualified ED/MPS, finite-local-space,
+adaptive-window, finite-size, TEE/MES/action and Hu-model controls remain
+completed work at their recorded scopes. New correctness defects take P0
+precedence when reproduced; there is no new mandatory solver or all-size
+benchmark campaign after this merge.
 
-1. Close publication and exact-head review of the
-   [received PR53 follow-up](reports/fullchain-numerical-consumer-receiving-2026-09-19.md).
-   Numerical `c3f19340`/`0ecea99c` preserve entropy diagnostics and account for
-   decoded correlation sources, following the
-   [general symmetry audit](reports/numerical-symmetry-consumer-audit-2026-09-19.md).
-   The preceding P0/Hu delivery and actual nine-role E2E remain qualified.
-   Implementation and actual-agent/E2E qualification of
-   `T-NUMERICAL-ESTIMATE-EXECUTION-SEPARATION` are complete. Publish through the
-   ordinary exact-head gate and hand off for numerical-session review. The
-   [receiving](reports/numerical-resource-semantics-handoff-2026-09-19.md) composes
-   selected calculation peaks, removes estimate-based refusals and reconsiders
-   deferred work through the existing harness. Lightweight
-   correlation/structure-factor analysis needs no independent admission gate;
-   actual capacity and explicit restrictions belong at the existing heavy-job
-   execution boundary. Do not add a management system or let temporary resource
-   occupation decide the physical question. Original author histories
-   and results remain unchanged; no universal TEE/MES/S/T prerequisites follow.
-2. Maintain the qualified ED/MPS and state/measurement-source routes. A
-   reproduced correctness defect takes precedence. Reuse existing independent
-   references and actual role controls; a previously uncomputed geometry does
-   not require another complete benchmark campaign.
-3. Admit a P2 capability extension only for an actual unresolved consumer
-   question: for example a justified physical transport path, a contraction
-   whose controlled approximation is necessary, or an observed planning or
-   interpretation failure. Qualify the scientific decision and relevant
-   measurements together. Do not require a paper's largest size, force an
-   S/T answer for every model, or add solver algorithms and instruction layers
-   because a finite study cannot identify a phase.
+The post-PR53 numerical P1 sequence has **recorded local qualification on
+main `909131bb`** through `ab5478de`, `cbb8d088` and `ac210df7`. The subsequent
+[PR58 lifecycle corrections](reports/numerical-lifecycle-audit-2026-09-21.md#correction-and-qualification)
+are locally qualified: selected MES/sector identity, original sector snapshots,
+retryable preparation/collection and the actual agent reminder consumer are
+covered. The stale estimate-refusal test is replaced by a real native solve
+against full diagonalization. These repair obligations are complete.
 
-These are development priorities, not a compulsory measurement sequence for
-the scientific role. The selected decision-cost/experience pilot is already
-complete; broader causal benefit and lower feedback latency remain unproven.
-Further matched experiments require a new question. Model research,
+The remaining order is publication of the corrected PR head, independent
+full-chain receiving on that head, then demand-driven numerical P2 work below.
+Do not reopen a mandatory all-size or all-model campaign, add an orchestration
+framework, or turn memory estimates into scientific limits for publication.
+
+The earlier delivery's original
+[capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
+[current-main receiving](reports/numerical-p1-main-receiving-2026-09-20.md)
+retain distinct producing-source scopes; the following completed work remains
+separate from the lifecycle qualification:
+
+1. **P1-1 complete: retained-state measurement execution.** The existing C
+   owner now handles selected expensive ED/native-MPS entanglement, TEE, MES
+   and physical-action requests. Metadata preflight, streamed inputs, waiting,
+   progress, collection and reconnect preserve ordinary scientific results and
+   original state identities. Small postprocessing remains direct; no new
+   scheduler or estimate-based scientific refusal is added.
+2. **P1-2 complete: uncovered scientific decisions.** A prospectively scoped
+   actual Hu honeycomb-boson follow-up receives existing ED/MPS history,
+   chooses width/length controls and saved-state measurements, reviews running
+   numerical output and stops with justified finite uncertainty. Independent
+   receiving confirms its original-state calculations. Prior actual Hu roles
+   retain DMRG selection, warm-refinement, observable-convergence and stopping
+   coverage; this increment adds no mandatory all-model or all-size replay.
+3. **P1-3 complete: separate topological applicability.** The role separates
+   finite TEE geometry effects from state error, verifies candidate MES metrics
+   and physical winding, and does not infer S/T without a justified operation
+   and basis. Positive toric/native-MPS and negative controls remain reusable.
+   No thermodynamic gap/GSD, universal entropy constant, globally complete
+   candidate span or general modular-extraction claim follows.
+4. **P1-4 complete locally: source, runtime and consumer receiving.** Original
+   numerical states, reports, history, comparison and feedback reopen. The
+   actual role's finalizer exposed a schema omission for measurement jobs;
+   `0011bf3d` repairs the existing boundary, and a fresh scripted actual harness
+   completes from original history with zero new solves. The original failed
+   manifest remains immutable. Corrected-source focused tests and G0/G1 pass;
+   lifecycle and scientific-focus review are recorded. Current-main consumer
+   qualification also passes, including two actual scientific roles. A real
+   role detected a parity-forbidden local witness; the focused correction
+   passes direct physical-coordinate receiving. Full-chain owner acceptance
+   and remote publication remain distinct from this local closure.
+5. **P2: extend methods or experience use only for a demonstrated missing
+   consumer.** Candidates include controlled MPS measurement compression,
+   justified physical/adiabatic transport, compressed-frame gate/sector joins,
+   a necessary scaling law, or disk-assisted sweeps. A further experience
+   experiment needs a new matched question about the accuracy/usefulness of
+   scientific decisions; mandatory retrieval or more instructions is not
+   self-improvement. Generic microscopic F/R, mandatory Berry/Chern, loop
+   discovery, a cluster controller and new eigensolver algorithms are outside
+   this immediate sequence.
+
+Further P2 work is demand-driven developer work, not a compulsory measurement
+sequence for the scientific role. The selected decision-cost pilot and the
+matched cross-statistics experience question are complete: both roles reach
+scoped correct judgments, and supplied experience is used conditionally.
+Broader causal benefit, autonomous curation and lower feedback latency remain
+unproven. Further matched experiments require a new question. Model research,
 thermodynamic limits and universal ground-space coverage are not unfinished
 implementation tasks in this supported release.
 

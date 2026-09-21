@@ -20,32 +20,7 @@ from autotqft.realization.category_input import check_category_input, export_cat
 from autotqft.realization.lattice_task import (
     binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
 from autotqft.realization.numerical_input import prepare_numerical_input
-
-
-def read_file(root, name, expected=None, *, check_only=False):
-    """Read an explicit regular artifact; never follow a supplied outside path."""
-    relative = PurePosixPath(name)
-    if relative.is_absolute() or str(relative) != name or any(p in {".", ".."} for p in relative.parts):
-        raise ValueError("Invalid artifact reference.")
-    root = Path(root)
-    path = root / name
-    if root.is_symlink() or any((root / Path(*relative.parts[:i])).is_symlink()
-                                for i in range(1, len(relative.parts) + 1)):
-        raise ValueError("Linked research artifacts are not accepted.")
-    if not path.is_file():
-        raise ValueError("Missing research artifact: " + name)
-    if check_only:
-        digest = hashlib.sha256()
-        with path.open("rb") as stream:
-            for part in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(part)
-        actual, raw = {"sha256": digest.hexdigest(), "byte_count": path.stat().st_size}, None
-    else:
-        raw = path.read_bytes()
-        actual = binding(raw)
-    if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
-        raise ValueError("Changed research artifact: " + name)
-    return raw
+from autotqft.realization.resource_read import read_file
 
 
 def reopen_research(root, references):
@@ -103,12 +78,14 @@ def reopen_proposal(run, revision, category_root):
             "record": record, "origin": origin, "research": research}
 
 
-def reopen_plan_jobs(root, ledger, plans, physical, files):
+def reopen_experiment_jobs(root, ledger, experiments, physical, files):
     """Join each collected experiment to its original complete C output."""
     from autotqft.realization.numerical_program import encoded, mps_input_references
     owners = {}
     for key, job in ledger.get("jobs", {}).items():
-        if key not in plans or not job.get("collection") or job.get("source", {}).get("resource") != "jobs/" + key + ".json":
+        measurement = 'measurement_request' in job
+        valid_key = bool(re.fullmatch(r'nexec-[0-9a-f]{32}', key)) if measurement else key in experiments
+        if not valid_key or not job.get("collection") or job.get("source", {}).get("resource") != "jobs/" + key + ".json":
             raise ValueError("Every submitted experiment must have its retained terminal collection.")
         raw = read_file(root, job["source"]["resource"], job["source"])
         files[job["source"]["resource"]] = raw
@@ -122,29 +99,77 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
                 job["collection"] != provenance["execution_result_binding"] or job["state"] != result["state"] or
                 request["job"] != job["job"]):
             raise ValueError("A numerical experiment changed its execution identity or outcome.")
-        plan = plans[key]
-        document = json.loads(read_file(root, plan["model"]["resource"], plan["model"]))
         expected_inputs = {"task/" + name: ref for name, ref in ledger["input_bindings"].items()}
-        expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": plan}))
-        for name, reference in mps_input_references(plan).items():
-            expected_inputs[name] = {k: reference['arrays'][k] for k in ('sha256', 'byte_count')}
+        if measurement:
+            from autotqft.realization.numerical_jobs import MEASUREMENT_STAGES
+            payload = json.loads(read_file(source, 'measurement-input.json', provenance['measurement_input_binding']))
+            if (request['stages'] != MEASUREMENT_STAGES or payload['request'] != job['measurement_request'] or
+                    payload['ledger']['input_bindings'] != ledger['input_bindings']):
+                raise ValueError('A collected measurement changed its original request or context.')
+            expected_inputs['measurement.json'] = provenance['measurement_input_binding']
+            for source_key, selected in payload['sources'].items():
+                if source_key in experiments:
+                    original_experiment = experiments[source_key]
+                    document = json.loads(read_file(root, original_experiment['model']['resource'], original_experiment['model']))
+                    record = next((r for r in ledger['runs'] if r['plan'] == source_key), None)
+                else:
+                    matched = re.fullmatch(r'history/s([0-9]{4})/(p[0-9]+)', source_key)
+                    if not matched:
+                        raise ValueError('Invalid historical measurement source.')
+                    history = json.loads(read_file(root, 'inputs/history.json'))['studies'][int(matched[1])-1]
+                    original_experiment = json.loads(history['files']['plans/'+matched[2]+'/request.json'])
+                    document = json.loads(history['files'][original_experiment['model']['resource']])
+                    ref = next(r for r in history['runs'] if r['resource'] == 'runs/'+matched[2]+'/record.json')
+                    record = {**json.loads(history['files'][ref['resource']]), **ref}
+                if any(selected[name] != value for name, value in
+                       (('request', original_experiment), ('document', document), ('record', record))):
+                    raise ValueError('A collected measurement changed its original physical state.')
+                for field in ('arrays', 'summary', 'prefixes', 'low_energy_archive'):
+                    ref = record.get(field)
+                    if ref is not None:
+                        if selected['files'].get(ref['resource']) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                            raise ValueError('A measurement archive changed its original files.')
+                expected_inputs.update({selected['directory']+'/'+name: ref for name, ref in selected['files'].items()})
+        else:
+            experiment_id = experiments[key]
+            document = json.loads(read_file(root, experiment_id["model"]["resource"], experiment_id["model"]))
+            expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": experiment_id}))
+            for name, reference in mps_input_references(experiment_id).items():
+                expected_inputs[name] = {k: reference['arrays'][k] for k in ('sha256', 'byte_count')}
         if {name.removeprefix("input/"): ref for name, ref in request["files"].items() if name.startswith("input/")} != expected_inputs:
             raise ValueError("The job's original request differs from this experiment or research input.")
         succeeded = result["state"] == "SUCCEEDED"
         output_root = source if succeeded else source / "work"
+        prefix = 'measurement/' if measurement else 'study/'
         for name, ref in result["outputs"].items():
-            if succeeded and not name.startswith("study/"):
+            if succeeded and not name.startswith(prefix):
                 raise ValueError("Unexpected successful numerical output.")
-            read_file(output_root, name.removeprefix("study/") if succeeded else name, ref, check_only=True)
+            read_file(output_root, name.removeprefix(prefix) if succeeded else name, ref, check_only=True)
         retained = set()
         for path in output_root.rglob("*"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
                 raise ValueError("A collected experiment contains linked or special output.")
             name = path.relative_to(output_root).as_posix()
-            if path.is_file() and (not succeeded or name not in {"execution-result.json", "execution-request.json"}):
-                retained.add("study/" + name if succeeded else name)
+            metadata = {"execution-result.json", "execution-request.json"} | ({'measurement-input.json'} if measurement else set())
+            if path.is_file() and (not succeeded or name not in metadata):
+                retained.add(prefix + name if succeeded else name)
         if retained != set(result["outputs"]):
             raise ValueError("A collected experiment lost or added original outputs.")
+        if measurement:
+            if succeeded:
+                outcome = json.loads(read_file(source, 'result.json'))
+                ref = provenance['measurement']
+                produced = provenance['producer_measurement']
+                original = read_file(source/'numerical', produced['resource'], produced)
+                value = json.loads(original)
+                if (ref not in ledger.get('measurements', []) or read_file(root, ref['resource'], ref) != original or
+                        any(outcome[field] != produced[field] for field in ('resource', 'sha256', 'byte_count')) or
+                        value['request'] != payload['request'] or value['status'] != outcome['status'] or
+                        value['input_bindings'] != ledger['input_bindings']):
+                    raise ValueError('Analysis changed an original measured outcome.')
+            elif 'measurement' in provenance or 'producer_measurement' in provenance:
+                raise ValueError('An operational measurement nonresult acquired scientific output.')
+            continue
         record = next((r for r in ledger["runs"] if r["plan"] == key), None)
         if succeeded:
             reopened = reopen_numerical(source, physical, stage="computation")
@@ -153,7 +178,7 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
                     provenance["completion_binding"] != reopened["computation"] or
                     original["input_bindings"] != ledger["input_bindings"] or
                     original["runs"] != [record] or len(original["plans"]) != 1 or
-                    json.loads(reopened["files"][original["plans"][0]["resource"]]) != plan):
+                    json.loads(reopened["files"][original["plans"][0]["resource"]]) != experiment_id):
                 raise ValueError("The analysis changed an original experiment or its attempt accounting.")
             owners[key] = source / "numerical"
         elif (record is None or record.get("arrays") is not None or record["status"] != "unavailable" or
@@ -291,41 +316,43 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     if analysis is not None and (analysis["role"] != ("numerical_initial_analysis" if stage == "analysis" else "numerical_computation") or
                                 analysis["input_bindings"] != ledger["input_bindings"]):
         raise ValueError("Numerical analysis input bindings differ.")
-    plans = {}
-    planned_models = {}
+    experiments = {}
+    experiment_models = {}
     for ref in ledger["plans"]:
         request = read(ref)
         key = request["plan"]
-        if key in plans or not re.fullmatch(r"p[0-9]+", key):
-            raise ValueError("Duplicate or invalid numerical plan.")
+        if key in experiments or not re.fullmatch(r"p[0-9]+", key):
+            raise ValueError("Duplicate or invalid numerical experiment.")
         model = read(request["model"])
         expected = deepcopy(base)
         instance = request["instance"]
         if (set(instance) != set(base["instance"]) or
                 set(instance.get("parameters", {})) != set(base["instance"].get("parameters", {}))):
-            raise ValueError("A numerical plan changed the physical parameter declaration.")
+            raise ValueError("A numerical experiment changed the physical parameter declaration.")
         from autotqft.realization.numerical_program import normalize_instance
         policy = json.loads(files["inputs/policy.json"])
         normalized, refused = normalize_instance(expected, instance, policy["max_cells"])
         if (normalized != model or (refused and
                 (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None))):
-            raise ValueError("A numerical plan changed microscopic definitions.")
+            raise ValueError("A numerical experiment changed microscopic definitions.")
         if request["policy_binding"] != ledger["input_bindings"]["policy.json"]:
-            raise ValueError("A numerical plan changed its policy binding.")
-        plans[key] = request
-        planned_models[key] = model
+            raise ValueError("A numerical experiment changed its policy binding.")
+        experiments[key] = request
+        experiment_models[key] = model
     if ledger.get("jobs"):
         if source is not None or stage == "computation" or (analysis is not None and analysis.get("jobs") != ledger["jobs"]):
             raise ValueError("Submitted experiment accounting differs from the frozen analysis.")
         collected = {key: job for key, job in ledger["jobs"].items() if job.get("collection")}
         if stage == "research":
             for key, job in ledger["jobs"].items():
-                if key not in plans or (key not in collected and
+                measurement = 'measurement_request' in job
+                valid_key = bool(re.fullmatch(r'nexec-[0-9a-f]{32}', key)) if measurement else key in experiments
+                if not valid_key or (key not in collected and
                     (job.get("source") or any(r["plan"] == key for r in ledger["runs"]))):
                     raise ValueError("An unfinished job acquired uncollected scientific results.")
         else:
             collected = ledger["jobs"]
-        job_roots.update(reopen_plan_jobs(root, {**ledger, "jobs": collected}, plans, physical, files))
+        job_roots.update(reopen_experiment_jobs(root, {**ledger, "jobs": collected}, experiments, physical, files))
     refs, attempts = [], []
     for entry in ledger["runs"]:
         ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
@@ -333,15 +360,15 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if record != {k: v for k, v in entry.items() if k not in ref}:
             raise ValueError("Numerical run record differs from its ledger.")
         key = record["plan"]
-        if key not in plans or key in attempts or record["model"] != plans[key]["model"]:
-            raise ValueError("Numerical run is not bound to one frozen plan.")
+        if key not in experiments or key in attempts or record["model"] != experiments[key]["model"]:
+            raise ValueError("Numerical run is not bound to one frozen experiment.")
         attempts.append(key)
         refs.append(ref)
         if record["status"] not in {"computed", "unavailable", "physical_check_failed", "quality_failed", "implementation_failure"}:
             raise ValueError("Unknown numerical outcome.")
         from autotqft.realization.numerical_program import read_result
-        read_result(record, read, planned_models[key], plans[key])
-        required = ("arrays", "summary") if plans[key]["method"] == "finite_mps" else ("arrays", "summary", "prefixes")
+        read_result(record, read, experiment_models[key], experiments[key])
+        required = ("arrays", "summary") if experiments[key]["method"] == "finite_mps" else ("arrays", "summary", "prefixes")
         if record["status"] == "computed" and not all(record.get(k) for k in required):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
@@ -365,8 +392,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     if stage == "research":
         directory = root / "plans"
         present = {p.name for p in directory.iterdir()} if directory.exists() else set()
-        if present != set(plans):
-            raise ValueError("Unfinished plan files differ from their checkpoint accounting.")
+        if present != set(experiments):
+            raise ValueError("Unfinished experiment files differ from their checkpoint accounting.")
         jobs_directory = root / "jobs"
         present = {p.stem for p in jobs_directory.iterdir()} if jobs_directory.exists() else set()
         if present != {key for key, job in ledger.get("jobs", {}).items() if job.get("collection")}:
@@ -964,7 +991,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
         if index["numerical"][key] != numerical[key]:
             raise ValueError("Comparison differs from the reopened complete numerical study.")
     if "plans" in index["numerical"] and index["numerical"]["plans"] != numerical["plans"]:
-        raise ValueError("Comparison changed numerical plan accounting.")
+        raise ValueError("Comparison changed numerical experiment accounting.")
     if index["numerical"].get("source_computation") != numerical.get("source_computation"):
         raise ValueError("Comparison changed original computation provenance.")
     for key in ("measurements", "size_analyses", "sector_analyses", "jobs"):

@@ -1,7 +1,7 @@
 """Connect selected numerical experiments to existing C jobs.
 
 Trusted preparation chooses the shared pool and research allocation. Model tools
-select known plans and numeric per-experiment grants, without supplying code,
+select known experiments and numeric per-experiment grants, without supplying code,
 paths, stage argv, another task's job or a different physical definition.
 The compute producer stays immutable; collection supplies the same attempts
 to a fresh numerical analysis context with its declared research inputs.
@@ -24,9 +24,14 @@ import fcntl
 from autotqft.realization.numerical_execution import LocalExecution, numerical_sources, default_threads, TERMINAL
 
 
-PLAN_STAGES = [{"id": "experiment", "argv": ["python", "-B", "-m", "autotqft.realization.numerical_program",
+EXPERIMENT_STAGES = [{"id": "experiment", "argv": ["python", "-B", "-m", "autotqft.realization.numerical_program",
     "execute", "--task", "../input/task", "--plan", "../input/experiment.json", "--output", "study"],
     "required_outputs": ["study/worker/ledger.json", "study/numerical/computation.json"]}]
+
+
+MEASUREMENT_STAGES = [{"id": "measurement", "argv": ["python", "-B", "-m", "autotqft.realization.numerical_program",
+    "execute-measurement", "--task", "../input/task", "--measurement", "../input/measurement.json", "--output", "measurement"],
+    "required_outputs": ["measurement/result.json"]}]
 
 
 def execution_estimate(request, inputs):
@@ -132,7 +137,7 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
 
 def connect(session, receipt, inputs):
     """Reconnect submitted experiments by their original C identities."""
-    from autotqft.realization.numerical_program import binding, install_plan
+    from autotqft.realization.numerical_program import binding, install_experiment
     from autotqft.realization.study_handoff import read_file
     path = Path(receipt)
     config = json.loads(read_file(path.parent, path.name))
@@ -146,9 +151,10 @@ def connect(session, receipt, inputs):
     session.ledger.setdefault("jobs", {})
     for key, request in config["jobs"].items():
         job = StudyJob({"pool": config["pool"], **request}, inputs)
-        if job.plan != key:
-            raise ValueError("A recorded numerical job changed its selected plan.")
-        install_plan(session, **job.experiment)
+        if job.key != key:
+            raise ValueError("A recorded numerical job changed its selected experiment.")
+        if job.experiment is not None:
+            install_experiment(session, **job.experiment)
         if key in restored:
             if any(restored[key][field] != job.ledger[field] for field in ("job", "request")):
                 raise ValueError("The connection changed a continued experiment's identity.")
@@ -158,65 +164,127 @@ def connect(session, receipt, inputs):
         session.ledger["jobs"][key] = job.ledger
 
 
-def submit_plan(session, key, allocation):
+def submit_experiment(session, key, allocation):
     """Bind one agent-selected experiment before launch; retries reuse that job."""
     from autotqft.realization.numerical_program import encoded, mps_input_references, mps_input_path
     from autotqft.realization.study_handoff import read_file
-    if session.executor is None or key not in session.plans:
-        raise ValueError("A connected execution pool and a frozen numerical plan are required.")
+    if session.executor is None or key not in session.experiments:
+        raise ValueError("A connected execution pool and a frozen numerical experiment are required.")
     if key in session.jobs:
         if set(allocation)-{'memory_bytes'}:
             raise ValueError("Only a memory estimate can be revised before dispatch; scientific and thread settings stay frozen.")
         return session.jobs[key].submit(memory_bytes=allocation.get('memory_bytes'))
     if key in session.runs:
-        raise ValueError("The selected plan has already run.")
-    document, request = session.plans[key]
+        raise ValueError("The selected experiment has already run.")
+    document, request = session.experiments[key]
     if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
         raise ValueError("The declared experiment count is exhausted.")
-    experiment = {"document": document, "request": request}
-    path = session.executor["path"]
-    # The local index contains only accepted request identities. It neither
-    # schedules jobs nor stores numerical judgments. Lock only submission.
-    with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+    inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}
+    inputs["experiment.json"] = encoded({"document": document, "request": request})
+    for name, reference in mps_input_references(request).items():
+        source = mps_input_path(session, request, name, reference)
+        read_file(source.parent, source.name, reference['arrays'], check_only=True)
+        inputs[name] = source
+    estimate = request.get('execution_resource_estimate', request.get('resource_estimate', {}))
+    return _submit(session, key, inputs, EXPERIMENT_STAGES, estimate, allocation)
+
+
+def measurement_identity(payload, inputs):
+    """Identify selected science in an existing frozen measurement catalogue."""
+    from autotqft.realization.numerical_program import binding, encoded, measurement_dependencies
+    history = json.loads(inputs['history.json']) if 'history.json' in inputs else None
+    def read(ref):
+        name = ref['resource']
+        if name.startswith('history/'):
+            _, study, resource = name.split('/', 2)
+            raw = history['studies'][int(study[1:])-1]['files'][resource].encode()
+        else:
+            raw = payload['resources'][name].encode()
+        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('A frozen measurement changed its selected evidence.')
+        return json.loads(raw)
+    identity = {k: payload[k] for k in ('request', 'sources')}
+    dependencies = measurement_dependencies(payload['request'], payload['ledger'], read, history=history)
+    if dependencies:
+        identity['dependencies'] = dependencies
+    return encoded(identity)
+
+
+def submit_measurement(session, params, allocation):
+    """Submit a selected ordinary measurement, preserving its physical sources."""
+    from autotqft.realization.numerical_program import prepare_measurement
+    if session.executor is None:
+        raise ValueError('Connect the existing execution pool before submitting a measurement.')
+    preview, inputs = prepare_measurement(session, params)
+    payload = json.loads(inputs['measurement.json'])
+    identity = measurement_identity(payload, session.executor['inputs'])
+    key = 'nexec-' + hashlib.sha256(session.executor['config']['session_id'].encode()+identity).hexdigest()[:32]
+    if key in session.jobs:
+        if set(allocation)-{'memory_bytes'}:
+            raise ValueError('Only the memory estimate can change before dispatch of the same measurement.')
+        return session.jobs[key].submit(memory_bytes=allocation.get('memory_bytes'))
+    inputs.update({'task/'+name: raw for name, raw in session.executor['inputs'].items()})
+    estimate = execution_estimate(preview, {name: raw for name, raw in inputs.items() if isinstance(raw, bytes)})
+    return _submit(session, key, inputs, MEASUREMENT_STAGES, estimate, allocation)
+
+
+def _submit(session, key, inputs, stages, estimate, allocation):
+    from autotqft.realization.numerical_program import encoded
+    path = session.executor['path']
+    # One accepted-request index and the existing C owner for both operations.
+    with path.with_suffix(path.suffix + '.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         config = json.loads(path.read_bytes())
-        if key in config["jobs"]:
-            job = StudyJob({"pool": config["pool"], **config["jobs"][key]}, session.executor["inputs"])
-            if job.experiment != experiment:
-                raise ValueError("Another session bound this plan identifier to a different experiment.")
+        if key in config['jobs']:
+            job = StudyJob({'pool': config['pool'], **config['jobs'][key]}, session.executor['inputs'])
+            if job.experiment is not None:
+                same = job.experiment == json.loads(inputs['experiment.json'])
+            else:
+                payload = json.loads(inputs['measurement.json'])
+                same = measurement_identity(payload, session.executor['inputs']) == measurement_identity(
+                    job.measurement, session.executor['inputs'])
+            if not same:
+                raise ValueError('Another session bound this identifier to a different calculation.')
         else:
-            estimate = request.get('execution_resource_estimate', request.get('resource_estimate', {}))
-            grant = {**config["allocation"],
-                     'memory_bytes': estimate.get('estimated_peak_bytes', config['allocation']['memory_bytes']),
+            grant = {**config['allocation'], 'memory_bytes': estimate.get('estimated_peak_bytes', config['allocation']['memory_bytes']),
                      **allocation}
             if (grant['threads'] is not None and config['allocation']['threads'] is not None
                     and grant['threads'] > config['allocation']['threads']):
                 raise ValueError('The job thread allocation exceeds the explicit study ceiling.')
-            pool = LocalExecution(config["pool"])
-            inputs = {"task/" + name: raw for name, raw in session.executor["inputs"].items()}
-            inputs["experiment.json"] = encoded(experiment)
-            for name, reference in mps_input_references(request).items():
-                source = mps_input_path(session, request, name, reference)
-                inputs[name] = read_file(source.parent, source.name, reference['arrays'])
-            job_id = "nexec-" + hashlib.sha256(config["session_id"].encode() + inputs["experiment.json"]).hexdigest()[:32]
+            pool = LocalExecution(config['pool'])
+            job_id = key if stages == MEASUREMENT_STAGES else 'nexec-' + hashlib.sha256(
+                config['session_id'].encode()+inputs['experiment.json']).hexdigest()[:32]
             checkout = Path(__file__).resolve().parents[3]
-            if (pool.root / "jobs" / job_id / "request.json").exists():
-                prepared = pool.prepared(job_id)
-                if prepared["inputs"] != inputs:
-                    raise ValueError("A previous preparation differs from this experiment.")
-                identity = {"job": job_id, "request": prepared["request"]}
+            if (pool.root/'jobs'/job_id/'request.json').exists():
+                prepared = pool.prepared(job_id, load_inputs=False)
+                from autotqft.realization.numerical_program import binding, file_binding
+                bindings = {name: file_binding(raw) if isinstance(raw, Path) else binding(raw) for name, raw in inputs.items()}
+                original = {name.removeprefix('input/'): ref for name, ref in prepared['specification']['files'].items()
+                            if name.startswith('input/')}
+                if stages == MEASUREMENT_STAGES:
+                    frozen = json.loads(prepared['inputs']['measurement.json'].read_bytes())
+                    if measurement_identity(frozen, session.executor['inputs']) != measurement_identity(
+                            json.loads(inputs['measurement.json']), session.executor['inputs']):
+                        raise ValueError('A previous preparation differs from this measurement.')
+                    # Recover the original prepared bytes, not today's incidental
+                    # catalogue. All task and physical archive bindings still match.
+                    bindings['measurement.json'] = original['measurement.json']
+                if original != bindings or prepared['specification']['stages'] != stages:
+                    raise ValueError('A previous preparation differs from this calculation.')
+                identity = {'job': job_id, 'request': prepared['request']}
             else:
-                identity = pool.prepare(source_root=checkout, source_paths=numerical_sources(checkout),
-                    inputs=inputs, stages=deepcopy(PLAN_STAGES), request_id=job_id,
+                identity = pool.prepare(source_root=checkout, source_paths=numerical_sources(checkout), inputs=inputs,
+                    stages=deepcopy(stages), request_id=job_id,
                     memory_capacity_bytes=config['allocation']['memory_bytes'], **grant)
-                identity = {k: identity[k] for k in ("job", "request")}
-            config["jobs"][key] = identity
-            temporary = path.with_suffix(path.suffix + ".pending")
+                identity = {k: identity[k] for k in ('job', 'request')}
+            # Do not accept a request that cannot subsequently be reconnected.
+            job = StudyJob({'pool': config['pool'], **identity}, session.executor['inputs'])
+            config['jobs'][key] = identity
+            temporary = path.with_suffix(path.suffix + '.pending')
             temporary.write_bytes(encoded(config))
             temporary.replace(path)
-            job = StudyJob({"pool": config["pool"], **identity}, session.executor["inputs"])
     session.jobs[key] = job
-    session.ledger["jobs"][key] = job.ledger
+    session.ledger['jobs'][key] = job.ledger
     return job.submit()
 
 
@@ -231,29 +299,42 @@ class StudyJob:
         if set(config) != {"pool", "job", "request"}:
             raise ValueError("Unexpected local numerical execution configuration.")
         self.pool = LocalExecution(config["pool"])
-        prepared = self.pool.prepared(config["job"])
-        if prepared["specification"]["stages"] != PLAN_STAGES:
-            raise ValueError("The numerical job does not run a selected experiment.")
-        raw = prepared["inputs"].get("experiment.json")
-        self.experiment = json.loads(raw)
-        self.plan = self.experiment["request"]["plan"]
-        expected = {"task/" + name: value for name, value in inputs.items()}
-        expected["experiment.json"] = raw
+        prepared = self.pool.prepared(config['job'], load_inputs=False)
+        stages = prepared['specification']['stages']
         from autotqft.realization.numerical_program import binding, mps_input_references
-        for name, source in mps_input_references(self.experiment['request']).items():
-            state = prepared['inputs'].get(name)
-            reference = source['arrays']
-            if not isinstance(state, bytes) or binding(state) != {k: reference[k] for k in ('sha256', 'byte_count')}:
-                raise ValueError('The frozen experiment changed its retained MPS input.')
-            expected[name] = state
-        if prepared["request"] != config["request"] or prepared["inputs"] != expected:
-            raise ValueError("The numerical job differs from this physical task or frozen experiment.")
+        expected = {'task/'+name: binding(raw) for name, raw in inputs.items()}
+        self.experiment, self.measurement = None, None
+        if stages == EXPERIMENT_STAGES:
+            raw = prepared['inputs']['experiment.json'].read_bytes()
+            self.experiment = json.loads(raw)
+            self.experiment_id = self.experiment['request']['plan']
+            self.key = self.experiment_id
+            expected['experiment.json'] = binding(raw)
+            for name, source in mps_input_references(self.experiment['request']).items():
+                expected[name] = {k: source['arrays'][k] for k in ('sha256', 'byte_count')}
+                if prepared['specification']['files'].get('input/'+name) != expected[name]:
+                    raise ValueError('The frozen experiment changed its retained MPS input.')
+        elif stages == MEASUREMENT_STAGES:
+            raw = prepared['inputs']['measurement.json'].read_bytes()
+            self.measurement = json.loads(raw)
+            self.experiment_id, self.key = None, prepared['job']
+            expected['measurement.json'] = binding(raw)
+            for source in self.measurement['sources'].values():
+                expected.update({source['directory']+'/'+name: ref for name, ref in source['files'].items()})
+        else:
+            raise ValueError('The numerical job does not run a selected experiment or measurement.')
+        actual = {name.removeprefix('input/'): ref for name, ref in prepared['specification']['files'].items()
+                  if name.startswith('input/')}
+        if prepared['request'] != config['request'] or actual != expected:
+            raise ValueError('The numerical job differs from this physical task or frozen calculation.')
         self.job = prepared["job"]
         # C writes canonical JSON. Collection verifies these bytes against the
         # original request binding before retaining them outside the catalogue.
         self.request_bytes = (json.dumps(prepared["specification"], sort_keys=True, allow_nan=False) + "\n").encode()
         self.ledger = {"job": self.job, "request": prepared["request"],
                        "state": "PREPARED", "collection": None}
+        if self.measurement is not None:
+            self.ledger['measurement_request'] = deepcopy(self.measurement['request'])
         self.collected = False
 
     def inspect(self):
@@ -286,7 +367,8 @@ class StudyJob:
             try:
                 event = json.loads(line.removeprefix("numerical-progress "))
                 clean = progress_event(event)
-                if clean is not None and isinstance(event.get("plan"), str) and re.fullmatch(r"p[0-9]+", event["plan"]):
+                event = {**event, "plan": event.get("experiment_id", event.get("plan"))}
+                if clean is not None and isinstance(event.get("plan"), str) and re.fullmatch(r"(?:history/s[0-9]{4}/)?p[0-9]+", event["plan"]):
                     solver_progress.append({"plan": event["plan"], **clean})
             except (ValueError, TypeError):
                 continue
@@ -313,7 +395,8 @@ class StudyJob:
                 try:
                     event = json.loads(line.removeprefix("numerical-progress "))
                     clean = progress_event(event)
-                    if clean is not None and isinstance(event.get("plan"), str) and re.fullmatch(r"p[0-9]+", event["plan"]):
+                    event = {**event, "plan": event.get("experiment_id", event.get("plan"))}
+                    if clean is not None and isinstance(event.get("plan"), str) and re.fullmatch(r"(?:history/s[0-9]{4}/)?p[0-9]+", event["plan"]):
                         events.append({"plan": event["plan"], **clean})
                         continue
                 except (ValueError, TypeError):
@@ -341,71 +424,138 @@ class StudyJob:
                                  expected_request=self.ledger["request"], observed_at=observed_at,
                                  review_after_seconds=review_after_seconds, review_notes=review_notes)
 
+    def _retain_collection(self, session, source, raw, texts, *, succeeded):
+        """Install one collection before publishing its ledger entry.
+
+        Only previously absent, owned destinations are touched. A write/copy
+        failure rolls them back, leaving the original C output and research
+        checkpoint available for the same collection retry.
+        """
+        target = session.root / 'executions' / self.key
+        paths = {name: session.root / name for name in texts}
+        if (target.exists() or target.is_symlink() or any(name in session.resources or p.exists() or p.is_symlink()
+                                                       for name, p in paths.items())):
+            raise ValueError('Collection destinations already contain unaccepted evidence.')
+        target.parent.mkdir(exist_ok=True)
+        installed = False
+        try:
+            with tempfile.TemporaryDirectory(prefix='.collect-', dir=target.parent) as temporary:
+                retained = Path(temporary) / 'collected'
+                shutil.copytree(source, retained if succeeded else retained / 'work')
+                (retained / 'execution-result.json').write_bytes(raw)
+                (retained / 'execution-request.json').write_bytes(self.request_bytes)
+                if self.measurement is not None:
+                    from autotqft.realization.numerical_program import encoded
+                    (retained / 'measurement-input.json').write_bytes(encoded(self.measurement))
+                retained.rename(target)
+                installed = True
+                for name, value in texts.items():
+                    session.store(name, value)
+        except BaseException:
+            # No ledger or scientific catalogue entry has been accepted.
+            # Remove even a partially written file owned by this attempt.
+            for name, path in paths.items():
+                session.resources.pop(name, None)
+                path.unlink(missing_ok=True)
+                if path.parent.is_dir() and not any(path.parent.iterdir()):
+                    path.parent.rmdir()
+            if installed:
+                shutil.rmtree(target)
+            raise
+
     def collect(self, session):
-        """Retain the complete producer and import exactly its one planned outcome."""
-        from autotqft.realization.numerical_program import encoded, binding
+        """Retain the complete producer and then publish its one planned outcome."""
+        from autotqft.realization.numerical_program import (encoded, binding, measurement_source,
+            measurement_dependencies, evidence_reader)
         from autotqft.realization.study_handoff import reopen_numerical
+        if self.measurement is not None:
+            read = evidence_reader(session)
+            for key, source in self.measurement['sources'].items():
+                original = measurement_source(session, key, read)
+                if any(value != source[field] for field, value in original.items()):
+                    raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
+            current = measurement_dependencies(self.measurement['request'], session.ledger,
+                                               read, history=session.history)
+            frozen = json.loads(measurement_identity(self.measurement, session.executor['inputs'])).get('dependencies', [])
+            if current != frozen:
+                raise ValueError('Retain the original MES and sector evidence before collecting this measurement.')
         if self.collected:
-            return {"plan": self.plan, "computation_collected": True, "state": self.ledger["state"]}
+            return {"plan": self.experiment_id, "job": self.job, "computation_collected": True, "state": self.ledger["state"]}
         collected = self.pool.collect(self.job)
         result = collected["result"]
         raw = (json.dumps(result, sort_keys=True, allow_nan=False) + "\n").encode()
         if (binding(raw) != collected["result_binding"] or result["request"] != self.ledger["request"] or
                 binding(self.request_bytes) != result["request"] or json.loads(self.request_bytes)["job"] != self.job):
             raise ValueError("Collected experiment differs from its original C request.")
-        self.ledger.update(state=result["state"], collection=binding(raw))
-        if result["state"] != "SUCCEEDED":
-            # Keep the actual operational record; it does not provide states.
-            target = session.root / "executions" / self.plan
-            target.parent.mkdir(exist_ok=True)
-            temporary = Path(tempfile.mkdtemp(prefix=".collect-", dir=target.parent))
-            try:
-                retained = temporary / "collected"
-                shutil.copytree(collected["output_root"], retained / "work")
-                (retained / "execution-result.json").write_bytes(raw)
-                (retained / "execution-request.json").write_bytes(self.request_bytes)
-                retained.rename(target)
-            finally:
-                shutil.rmtree(temporary)
-            ref = session.store("jobs/" + self.plan + ".json", encoded({
-                "execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}))
-            self.ledger["source"] = ref
-            record = {"plan": self.plan, "model": session.plans[self.plan][1]["model"], "arrays": None,
+        if self.measurement is not None:
+            return self._collect_measurement(session, collected, raw)
+        succeeded = result['state'] == 'SUCCEEDED'
+        provenance = {"execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}
+        texts, resources = {}, {}
+        source = collected['output_root']
+        if succeeded:
+            source = source / 'study'
+            reopened = reopen_numerical(source, session.document, stage="computation")
+            original = json.loads((source / "worker/ledger.json").read_bytes())["numerical_study"]
+            if (reopened["input_bindings"] != session.ledger["input_bindings"] or
+                    len(original["runs"]) != 1 or original["runs"][0]["plan"] != self.experiment_id or
+                    json.loads(reopened["files"][original["plans"][0]["resource"]]) != self.experiment["request"]):
+                raise ValueError("The worker did not compute this exact selected experiment.")
+            provenance.update(ledger_binding=reopened['ledger_binding'], completion_binding=reopened['computation'])
+            record = deepcopy(original['runs'][0])
+            resources = {name: value for name, value in reopened['files'].items() if name.startswith(('plans/', 'runs/'))}
+        else:
+            # Retain the operational nonresult without inventing states.
+            record = {"plan": self.experiment_id, "model": session.experiments[self.experiment_id][1]["model"], "arrays": None,
                       "status": "unavailable", "reason": "execution_" + result["state"].lower()}
-            run_ref = session.store("runs/" + self.plan + "/record.json", encoded(record))
-            session.runs[self.plan] = {**record, **run_ref}
-            session.ledger["runs"].append(session.runs[self.plan])
-            self.collected = True
-            return {"plan": self.plan, "state": result["state"], "computation_collected": True, "status": "unavailable"}
-        source = collected["output_root"] / "study"
-        reopened = reopen_numerical(source, session.document, stage="computation")
-        original = json.loads((source / "worker/ledger.json").read_bytes())["numerical_study"]
-        if (reopened["input_bindings"] != session.ledger["input_bindings"] or
-                len(original["runs"]) != 1 or original["runs"][0]["plan"] != self.plan or
-                json.loads(reopened["files"][original["plans"][0]["resource"]]) != self.experiment["request"]):
-            raise ValueError("The worker did not compute this exact selected experiment.")
-        target = session.root / "executions" / self.plan
-        target.parent.mkdir(exist_ok=True)
-        temporary = Path(tempfile.mkdtemp(prefix=".collect-", dir=target.parent))
-        try:
-            shutil.copytree(source, temporary / "study")
-            (temporary / "study/execution-result.json").write_bytes(raw)
-            (temporary / "study/execution-request.json").write_bytes(self.request_bytes)
-            (temporary / "study").rename(target)
-        finally:
-            shutil.rmtree(temporary)
-        provenance = {"ledger_binding": reopened["ledger_binding"], "completion_binding": reopened["computation"],
-                      "execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}
-        self.ledger["source"] = session.store("jobs/" + self.plan + ".json", encoded(provenance))
-        record = deepcopy(original["runs"][0])
-        session.runs[self.plan] = record
-        session.ledger["runs"].append(record)
-        for name, value in reopened["files"].items():
-            if name.startswith(("plans/", "runs/")):
-                session.resources[name] = value
+            name = 'runs/' + self.experiment_id + '/record.json'
+            texts[name] = encoded(record)
+            record = {**record, 'resource': name, **binding(texts[name])}
+        name = 'jobs/' + self.key + '.json'
+        texts[name] = encoded(provenance)
+        ref = {'resource': name, **binding(texts[name])}
+        self._retain_collection(session, source, raw, texts, succeeded=succeeded)
+        session.resources.update(resources)
+        session.runs[self.experiment_id] = record
+        session.ledger['runs'].append(record)
+        self.ledger.update(state=result['state'], collection=binding(raw), source=ref)
         self.collected = True
-        return {"plan": self.plan, "state": result["state"], "computation_collected": True,
-                "status": record["status"], "source": self.ledger["source"]}
+        return {'plan': self.experiment_id, 'state': result['state'], 'computation_collected': True,
+                'status': record['status'], 'source': ref}
+
+    def _collect_measurement(self, session, collected, raw):
+        from autotqft.realization.numerical_program import encoded, binding
+        from autotqft.realization.study_handoff import read_file
+        result = collected['result']
+        succeeded = result['state'] == 'SUCCEEDED'
+        source = collected['output_root']/'measurement' if succeeded else collected['output_root']
+        texts, ref, measured = {}, None, None
+        provenance = {'execution_result_binding': binding(raw), 'execution_request_binding': binding(self.request_bytes),
+                      'measurement_input_binding': binding(encoded(self.measurement))}
+        if succeeded:
+            measured = json.loads(read_file(source, 'result.json'))
+            record = read_file(source/'numerical', measured['resource'], measured)
+            value = json.loads(record)
+            if (value['request'] != self.measurement['request'] or
+                    value['input_bindings'] != session.ledger['input_bindings'] or value['status'] != measured['status']):
+                raise ValueError('The producer changed the selected measurement or its research inputs.')
+            # Assign the receiving catalogue name without changing producer bytes.
+            name = 'measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1)
+            texts[name] = record
+            ref = {'resource': name, **binding(record)}
+            provenance['measurement'] = ref
+            provenance['producer_measurement'] = {k: measured[k] for k in ('resource', 'sha256', 'byte_count')}
+        name = 'jobs/' + self.key + '.json'
+        texts[name] = encoded(provenance)
+        source_ref = {'resource': name, **binding(texts[name])}
+        self._retain_collection(session, source, raw, texts, succeeded=succeeded)
+        if ref is not None:
+            session.ledger.setdefault('measurements', []).append(ref)
+        self.ledger.update(state=result['state'], collection=binding(raw), source=source_ref)
+        self.collected = True
+        return {'job': self.job, 'state': result['state'], 'computation_collected': True,
+                'status': measured['status'] if measured is not None else 'unavailable',
+                **({'measurement': ref} if ref is not None else {}), 'source': source_ref}
 
 
 def main():

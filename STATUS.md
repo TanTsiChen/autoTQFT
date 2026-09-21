@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-20. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,13 +18,61 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+Published main `909131bb` includes PR #54 and PR #57. The latter receives the
+numerical partial-study test migration; those ten stale expectations are no
+longer a pending main-branch repair.
+
+The numerical retained-measurement P1 delivery is received at `ab5478de` on
+that published baseline; `cbb8d088` clarifies its public request/read interface.
+Selected expensive ED/MPS measurements use existing C jobs while preserving
+original state identity. All 382 integration controls and 20 DSH composition
+controls pass. Two actual Hu fermion roles correctly separate state precision,
+finite spectral coverage and TEE/MES/modular applicability. Supplied experience
+is used conditionally; this one pair proves no general learning advantage.
+One role exposed an invalid parity component in a local witness; `ac210df7`
+fixes its normalization, with 135 affected controls and original-state replay
+passing. The [current-main receiving report](docs/reports/numerical-p1-main-receiving-2026-09-20.md)
+records original failures, costs and limits. That qualification retains its
+recorded scope; the lifecycle corrections below qualify its execution and
+evidence boundaries. Publication and full-chain-owner acceptance are recorded separately.
+
+The PR #58 follow-up unifies the live numerical interface around
+`create_experiment` / `experiment_id` and repairs repeated-source transport
+submission plus failed-request connection poisoning. Original archive bytes
+remain readable. Its [interface and transport qualification](docs/reports/numerical-experiment-interface-transport-2026-09-21.md)
+records the affected native controls, actual DSH execution and unchanged
+original research evidence. The [lifecycle correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#correction-and-qualification)
+closes all five reproduced implementation findings: measurement reuse and
+collection bind actual MES/sector evidence; old sector comparisons retain their
+recorded snapshot; preparation and collection failures remain retryable; and
+unrelated observations do not invalidate an unchanged prepared calculation.
+The 404-control affected scope has passing complete-run/focused-rerun evidence,
+with 41 adaptive/precision controls and 20 actual DSH controls passing. The
+existing agent review loop now sees failed collection as pending, and two
+original Hu studies/197 files reopen unchanged. The
+[physical-evidence correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#physical-evidence-reopening)
+qualifies operation-scoped reads of selected derived artifacts. A further
+[source-file collection review and correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#original-source-files-at-collection)
+closes the omitted ordinary ED/MPS sources: preparation and collection now share
+original experiment metadata and complete archive checks, including first and
+repeated collection. The final 242 affected Python controls and 20 actual DSH
+controls pass. Five new integration tests cover 92 source failure/restoration
+cases, including partial archives and ED/MPS history; the collection reader
+streams states without loading them or repeating a file check within the call.
+A sixth test restores collection from a context whose source experiment has
+not yet been collected, retaining the same solve and measurement jobs.
+Both original Hu studies still reopen with 197 files unchanged. No new numerical
+algorithm or LLM research experiment is part of these corrections. Full-chain
+receiving of the corrected PR head remains separate from numerical qualification.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original
 category/E2E reads pass on that clean head. Further route and retired-interface
 review identifies no additional reproducible regression in its checked scope.
 See the [review-fix receiving](docs/reports/theory-progress-receiving-2026-09-20.md#review-fix-receiving-at-65f0455f).
-The old numerical tests and uncommitted theory development remain separate.
+The numerical test migration is now included through PR #57; later theory
+development remains separate.
 
 PR #54 receives qualified theory through `c08646a1` at merge `9980fae2`,
 preserving its published `c369fde5` history. All code, scripts and DSH match
@@ -34,8 +82,8 @@ original categories and the original nine-role real-model E2E reopen without
 changing evidence or repeating scientific computation. The
 [receiving report](docs/reports/theory-progress-receiving-2026-09-20.md#incremental-receiving-through-c08646a1)
 records scope and costs; native G0/G1 and remote identity are recorded with
-publication in PR #54. The ten inherited numerical test expectations remain
-a separate numerical follow-up. This PR adds no numerical implementation.
+publication in PR #54. The ten inherited numerical test expectations were separately corrected by
+PR #57. PR #54 adds no numerical implementation.
 
 Local merge `f17bfcf7` receives published main `4dd16688` (PR #53) over
 theory `8ff2e1d6`, preserving both histories. On that frozen combined source,

@@ -979,7 +979,9 @@ def region_distinguishability(result, candidates, *, regions, memory_bytes):
             linear = difference.transpose(0, 1, 3, 2).reshape(q*q, d*d)
             _, singular, right = linalg.svd(linear, full_matrices=False)
             induced = float(singular[0])
-            vector = right[0].conj().reshape(d, d)
+            # SVD may leave roundoff in the forbidden algebra coordinates.
+            # Remove it before a small Hermitian component is normalized.
+            vector = right[0].conj().reshape(d, d) * even
             candidates_o = [(vector+vector.conj().T)/2, (vector-vector.conj().T)/(2j)]
             witness = np.zeros((d, d), dtype=states.dtype)
             value = np.zeros((q, q), dtype=states.dtype)

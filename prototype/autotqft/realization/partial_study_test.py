@@ -47,21 +47,21 @@ def finish(worker, *, method='auto'):
     call = lambda name, **args: worker.dispatch("numerical-study." + name, args)
     selected = []
     for row in worker.control_sizes:
-        existing = next((key for key, (doc, _) in session.plans.items() if doc["instance"]["shape"] == row["shape"]), None)
-        key = existing or call("plan", shape=row["shape"], method=method, reason="Declared solver integration control.")["plan"]
+        existing = next((key for key, (doc, _) in session.experiments.items() if doc["instance"]["shape"] == row["shape"]), None)
+        key = existing or call("create_experiment", shape=row["shape"], method=method, reason="Declared solver integration control.")["experiment_id"]
         if key not in session.runs and len(session.runs) < session.policy["max_runs"]:
-            call("run", plan=key)
+            call("run", experiment_id=key)
         if row["role"] == "spectrum":
             selected.append(key)
     comparison = None
     if selected:
-        ref = call("compare_sizes", plans=selected, reason="Retain every explicitly selected size and prefix.")
+        ref = call("compare_sizes", experiment_ids=selected, reason="Retain every explicitly selected size and prefix.")
         comparison = json.loads(session.resources[ref["resource"]])["result"]
     call("analyze", observations="Original finite spectra and nonresults are retained.",
          limitations="Partial coverage and finite sizes do not establish a phase.",
          next_questions="Choose subsequent experiments from the retained evidence.")
     worker.checkpoint()
-    return {"size_comparison": comparison, "attempts": [{"plan": key, "status": record["status"]} for key, record in session.runs.items()]}
+    return {"size_comparison": comparison, "attempts": [{"experiment_id": key, "status": record["status"]} for key, record in session.runs.items()]}
 
 
 class PartialStudyTest(unittest.TestCase):
@@ -97,7 +97,7 @@ class PartialStudyTest(unittest.TestCase):
             for counted in (False, True):
                 for dtype in (np.float64, np.complex128):
                     with self.subTest(first=first, ceiling=ceiling, exterior=exterior, counted=counted, dtype=dtype):
-                        plan = low.adaptive_storage_estimate(model, initial_count=first, max_count=ceiling,
+                        experiment_id = low.adaptive_storage_estimate(model, initial_count=first, max_count=ceiling,
                             exterior_levels=exterior, counted_initial=counted, chunk_rows=17, dtype=dtype)
                         starts = range(first, ceiling+1) if counted else (first,)
                         for start in starts:
@@ -106,17 +106,17 @@ class PartialStudyTest(unittest.TestCase):
                                 for width in history:
                                     stage = low.iterative_storage_estimate(model, width, previous_count=previous,
                                         retained_workspace_bytes=retained, max_iterations=800, chunk_rows=17, dtype=dtype)
-                                    self.assertLessEqual(stage['estimated_peak_bytes'], plan['estimated_peak_bytes'])
+                                    self.assertLessEqual(stage['estimated_peak_bytes'], experiment_id['estimated_peak_bytes'])
                                     retained += stage['solver_bytes']+stage['chunk_workspace_bytes']
                                     probe = spectral_guard.storage_estimate(descriptor, width,
                                         retained_workspace_bytes=retained+stage['native_allocator_reserve_bytes'])
-                                    self.assertLessEqual(probe['estimated_peak_bytes'], plan['estimated_peak_bytes'])
+                                    self.assertLessEqual(probe['estimated_peak_bytes'], experiment_id['estimated_peak_bytes'])
                                     previous = width
                         if not counted and exterior <= first:
-                            self.assertEqual(plan['workspace_window_counts'][0], first)
-                            self.assertEqual(plan['previous_count'], plan['workspace_window_counts'][-2])
+                            self.assertEqual(experiment_id['workspace_window_counts'][0], first)
+                            self.assertEqual(experiment_id['previous_count'], experiment_id['workspace_window_counts'][-2])
                             if ceiling in (6, 8):
-                                self.assertEqual(plan['workspace_window_counts'], [4, ceiling])
+                                self.assertEqual(experiment_id['workspace_window_counts'], [4, ceiling])
 
     def test_initial_window_fit_does_not_understate_the_planned_adaptive_path(self):
         document = noncommuting_model()
@@ -187,9 +187,9 @@ class PartialStudyTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             finish(worker)
         session = worker.numerical_session
-        plan = session.plans["p0002"][1]
-        self.assertEqual(plan["solver_options"]["solver"], "robust")
-        self.assertEqual(plan["solver_options"]["preconditioner"], "none")
+        experiment_id = session.experiments["p0002"][1]
+        self.assertEqual(experiment_id["solver_options"]["solver"], "robust")
+        self.assertEqual(experiment_id["solver_options"]["preconditioner"], "none")
         record = session.runs["p0002"]
         self.assertEqual(record["status"], "computed")
         summary = json.loads(session.resources[record["summary"]["resource"]])
@@ -289,15 +289,15 @@ class PartialStudyTest(unittest.TestCase):
                 worker = self.worker('dense-precision-' + method, policy)
                 session = worker.numerical_session
                 options = {**policy['low_energy'], 'subspace_tolerance': 1e-9}
-                planned = worker.dispatch('numerical-study.plan', {'shape': [1, 1], 'method': method,
+                planned = worker.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'method': method,
                     'low_energy': options, 'reason': 'Resolve finite-prefix precision independently of allocation.'})
                 self.assertEqual(planned['method'], 'complete_dense_reference')
                 self.assertEqual(planned['subspace_tolerance'], 1e-9)
-                document, request = session.plans[planned['plan']]
+                document, request = session.experiments[planned['experiment_id']]
                 restored = self.worker('dense-precision-restored-' + method, policy)
-                numerical.install_plan(restored.numerical_session, document, request)
+                numerical.install_experiment(restored.numerical_session, document, request)
                 with contextlib.redirect_stdout(io.StringIO()):
-                    result = restored.dispatch('numerical-study.run', {'plan': planned['plan']})
+                    result = restored.dispatch('numerical-study.run', {'experiment_id': planned['experiment_id']})
                 self.assertEqual(result['status'], 'computed')
                 receiving = restored.numerical_session
                 catalogue = json.loads(receiving.resources[result['prefixes']['resource']])
@@ -319,30 +319,30 @@ class PartialStudyTest(unittest.TestCase):
                 session = worker.numerical_session
                 original = deepcopy(session.policy)
                 with self.assertRaises(WorkerRefused):
-                    worker.dispatch('numerical-study.plan', {'shape':[1,4], 'method':method,
+                    worker.dispatch('numerical-study.create_experiment', {'shape':[1,4], 'method':method,
                         'quality_tolerance':1e-7, 'reason':'A weaker result must not satisfy this study.'})
-                self.assertFalse(session.plans)
-                plan = worker.dispatch('numerical-study.plan', {'shape':[1,4], 'method':method,
+                self.assertFalse(session.experiments)
+                experiment_id = worker.dispatch('numerical-study.create_experiment', {'shape':[1,4], 'method':method,
                     'quality_tolerance':1e-10, 'reason':'Resolve sensitivity to stricter convergence.'})
-                self.assertEqual(plan['quality_tolerance'], 1e-10)
+                self.assertEqual(experiment_id['quality_tolerance'], 1e-10)
                 if method == 'sparse':
-                    self.assertEqual(plan['solver_options']['tolerance'], 1e-10)
+                    self.assertEqual(experiment_id['solver_options']['tolerance'], 1e-10)
                 with contextlib.redirect_stdout(io.StringIO()):
-                    result = worker.dispatch('numerical-study.run', {'plan':plan['plan']})
+                    result = worker.dispatch('numerical-study.run', {'experiment_id':experiment_id['experiment_id']})
                 self.assertEqual(result['status'], 'computed')
-                run = session.runs[plan['plan']]
+                run = session.runs[experiment_id['experiment_id']]
                 summary = json.loads(session.resources[run['summary']['resource']])
                 self.assertEqual(summary['quality']['tolerance'], 1e-10)
                 self.assertEqual(session.policy, original)
-                changed = deepcopy(session.plans[plan['plan']][1])
+                changed = deepcopy(session.experiments[experiment_id['experiment_id']][1])
                 changed['quality_tolerance'] = 1e-7
                 with self.assertRaisesRegex(ValueError, 'quality'):
-                    numerical.install_plan(session, session.plans[plan['plan']][0], changed)
+                    numerical.install_experiment(session, session.experiments[experiment_id['experiment_id']][0], changed)
                 if method == 'sparse':
-                    changed = deepcopy(session.plans[plan['plan']][1])
+                    changed = deepcopy(session.experiments[experiment_id['experiment_id']][1])
                     changed['solver_options']['tolerance'] = original['quality_tolerance']
                     with self.assertRaisesRegex(ValueError, 'quality'):
-                        numerical.install_plan(session, session.plans[plan['plan']][0], changed)
+                        numerical.install_experiment(session, session.experiments[experiment_id['experiment_id']][0], changed)
 
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
@@ -365,7 +365,7 @@ class PartialStudyTest(unittest.TestCase):
             reopened = reopen_numerical(worker.run_root, session.document)
             numerical.validate_history(blind_history(reopened, session.document), session.document)
         first = next(iter(session.runs.values()))
-        observed = numerical.read_result(first, lambda ref: None if ref['resource'].endswith('.npz') else json.loads(session.resources[ref['resource']]), session.plans[first['plan']][0])["prefixes"]
+        observed = numerical.read_result(first, lambda ref: None if ref['resource'].endswith('.npz') else json.loads(session.resources[ref['resource']]), session.experiments[first['plan']][0])["prefixes"]
         self.assertEqual(observed['interval_count_evidence']['method'], pauli_block_counts.METHOD)
         assessment = observed['gap_assessment']
         self.assertEqual(assessment['status'], 'assessed')
@@ -405,7 +405,7 @@ class PartialStudyTest(unittest.TestCase):
         self.assertEqual(point["evidence"]["subspace_status"], "empirically_stable")
         self.assertEqual(point["evidence"]["exterior_status"], "missing_exterior_level")
         self.assertFalse(point["probe_allocation"])
-        observations = numerical.read_result(session.runs["p0001"], lambda ref: None if ref["resource"].endswith(".npz") else json.loads(session.resources[ref["resource"]]), session.plans["p0001"][0])["prefixes"]
+        observations = numerical.read_result(session.runs["p0001"], lambda ref: None if ref["resource"].endswith(".npz") else json.loads(session.resources[ref["resource"]]), session.experiments["p0001"][0])["prefixes"]
         self.assertFalse(observations["lowest_indices_checked"])
         with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("history must not solve")):
             reopened = reopen_numerical(worker.run_root, session.document)
@@ -418,22 +418,22 @@ class PartialStudyTest(unittest.TestCase):
             report = finish(worker)
         self.assertEqual(solve.call_count, 1)
         session = worker.numerical_session
-        self.assertEqual([p[1]["method"] for p in session.plans.values()],
+        self.assertEqual([p[1]["method"] for p in session.experiments.values()],
                          ["complete_dense_reference", "iterative_low_energy"])
-        plan = session.plans["p0002"][1]
-        self.assertEqual(plan["pilot_allocation"]["status"], "planned")
-        self.assertGreater(plan["solver_options"]["initial_count"], POLICY["low_energy"]["initial_count"])
-        self.assertEqual(plan["pilot_inputs"][0]["summary"], session.runs["p0001"]["summary"])
+        experiment_id = session.experiments["p0002"][1]
+        self.assertEqual(experiment_id["pilot_allocation"]["status"], "planned")
+        self.assertGreater(experiment_id["solver_options"]["initial_count"], POLICY["low_energy"]["initial_count"])
+        self.assertEqual(experiment_id["pilot_inputs"][0]["summary"], session.runs["p0001"]["summary"])
         result = session.runs["p0002"]
         self.assertEqual(result["status"], "computed")
         summary = json.loads(session.resources[result['summary']['resource']])
         self.assertEqual(summary['costs']['representation_choice']['selected'], 'sparse')
         self.assertTrue(summary['costs']['operator']['global_matrix_materialized'])
-        changed = deepcopy(plan)
+        changed = deepcopy(experiment_id)
         changed['solver_options']['representation'] = 'matrix_free'
         with self.assertRaisesRegex(ValueError, 'planned Hamiltonian representation'):
             numerical.read_result(result, lambda ref: None if ref['resource'].endswith('.npz') else
-                json.loads(session.resources[ref['resource']]), session.plans['p0002'][0], changed)
+                json.loads(session.resources[ref['resource']]), session.experiments['p0002'][0], changed)
         with np.load(session.root / result["arrays"]["resource"]) as arrays:
             self.assertEqual(set(arrays.files), {"energies", "states"})
             self.assertLess(arrays["states"].shape[1], arrays["states"].shape[0])
@@ -463,9 +463,9 @@ class PartialStudyTest(unittest.TestCase):
         action = {"arguments": {"shape": [4, 1], "reason": "Reuse a compatible complete pilot."}}
         with patch.object(np, "load", side_effect=AssertionError("metadata-only pilot planning")), \
              patch.object(dense, "solve", side_effect=AssertionError("must reuse the completed pilot")):
-            plan = second.dispatch("numerical-study.plan", action["arguments"])
-        self.assertEqual(plan["pilot_allocation"]["status"], "planned")
-        self.assertTrue(plan["pilot_inputs"][0]["summary"]["resource"].startswith("history/s0001/"))
+            experiment_id = second.dispatch("numerical-study.create_experiment", action["arguments"])
+        self.assertEqual(experiment_id["pilot_allocation"]["status"], "planned")
+        self.assertTrue(experiment_id["pilot_inputs"][0]["summary"]["resource"].startswith("history/s0001/"))
 
     def test_requested_block_preserves_observed_counts_and_blind_history(self):
         policy = deepcopy(POLICY)
@@ -474,7 +474,7 @@ class PartialStudyTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             finish(worker)
         session = worker.numerical_session
-        request = session.plans["p0002"][1]
+        request = session.experiments["p0002"][1]
         self.assertNotIn("block_padding", request["solver_options"])
         result = session.runs["p0002"]
         self.assertEqual(result["status"], "computed")
@@ -509,13 +509,13 @@ class PartialStudyTest(unittest.TestCase):
         with patch.object(dense, "solve", side_effect=AssertionError("preflight cannot solve")), \
              patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
             worker = self.worker("memory-preview", policy, sizes=sizes)
-            rows = [worker.dispatch("numerical-study.plan", {"shape": row["shape"], "reason": "Explicit memory preflight."}) for row in sizes]
+            rows = [worker.dispatch("numerical-study.create_experiment", {"shape": row["shape"], "reason": "Explicit memory preflight."}) for row in sizes]
             self.assertIsNone(worker.dispatch("numerical-study.guide", {})["next"])
         self.assertEqual([row["instance"]["shape"] for row in rows], [[2, 1], [6, 1], [8, 1]])
         self.assertTrue(all(row["availability"] == "ready" for row in rows))
         self.assertTrue(all(row["resource_estimate"]["estimated_peak_bytes"] > policy["memory_bytes"] for row in rows[1:]))
         self.assertEqual(worker.numerical_session.runs, {})
-        ref = worker.dispatch("numerical-study.compare_sizes", {"plans": [row["plan"] for row in rows[1:]], "reason": "Keep uncomputed requested sizes."})
+        ref = worker.dispatch("numerical-study.compare_sizes", {"experiment_ids": [row["experiment_id"] for row in rows[1:]], "reason": "Keep uncomputed requested sizes."})
         comparison = json.loads(worker.numerical_session.resources[ref["resource"]])["result"]
         self.assertEqual(comparison["requested_spectrum_sizes"], 2)
         self.assertEqual(comparison["computed_spectrum_sizes"], 0)
@@ -528,7 +528,7 @@ class PartialStudyTest(unittest.TestCase):
         sizes = [{"shape": [4, 1], "role": "spectrum"}]
         worker = self.worker("dense-estimate", policy, sizes=sizes)
         action = {"arguments": {"shape": worker.control_sizes[0]["shape"], "reason": "Inspect the explicitly requested method."}}
-        request = worker.dispatch("numerical-study.plan", action["arguments"])
+        request = worker.dispatch("numerical-study.create_experiment", action["arguments"])
         self.assertEqual(request["method"], "complete_dense_reference")
         self.assertEqual(request["availability"], "ready")
         self.assertGreater(request["resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
@@ -536,7 +536,7 @@ class PartialStudyTest(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             finish(worker)
         self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "computed")
-        document = worker.numerical_session.plans["p0001"][0]
+        document = worker.numerical_session.experiments["p0001"][0]
         explicit = numerical.method_request(document, policy, method="matrix_free")
         self.assertEqual(explicit["method"], "iterative_low_energy")
         self.assertEqual(explicit["solver_options"]["max_count"], 4)
@@ -550,7 +550,7 @@ class PartialStudyTest(unittest.TestCase):
         policy = deepcopy(POLICY)
         policy["memory_bytes"] = 256 * 2**20
         worker = self.worker("solver-estimate", policy)
-        selected = worker.dispatch("numerical-study.plan", {"shape": [4, 1], "method": "matrix_free"})
+        selected = worker.dispatch("numerical-study.create_experiment", {"shape": [4, 1], "method": "matrix_free"})
         self.assertEqual(selected["availability"], "ready")
         self.assertEqual(selected["solver_options"]["memory_bytes"], 512 * 2**20)
         self.assertEqual(selected["solver_options"]["max_count"], 24)
@@ -561,16 +561,16 @@ class PartialStudyTest(unittest.TestCase):
         policy['memory_bytes'] = 512*2**20
         worker = self.worker('experiment-memory', policy)
         requested = {'shape': [4, 1], 'method': 'matrix_free', 'memory_bytes': 256*2**20}
-        selected = worker.dispatch('numerical-study.plan', requested)
+        selected = worker.dispatch('numerical-study.create_experiment', requested)
         self.assertEqual(selected['solver_options']['memory_bytes'], 256*2**20)
         self.assertEqual(selected['memory_bytes'], 256*2**20)
         self.assertEqual(worker.numerical_session.policy, policy)
-        explicit = worker.dispatch('numerical-study.plan', {**requested, 'low_energy': policy['low_energy']})
+        explicit = worker.dispatch('numerical-study.create_experiment', {**requested, 'low_energy': policy['low_energy']})
         self.assertEqual(explicit['solver_options']['memory_bytes'], 512*2**20)
         self.assertEqual(explicit['memory_bytes'], 256*2**20)
         self.assertEqual(explicit['solver_options']['max_count'], policy['low_energy']['max_count'])
-        self.assertEqual(len(worker.numerical_session.plans), 2)
-        ordinary = worker.dispatch('numerical-study.plan', {'shape': [4, 1], 'method': 'matrix_free'})
+        self.assertEqual(len(worker.numerical_session.experiments), 2)
+        ordinary = worker.dispatch('numerical-study.create_experiment', {'shape': [4, 1], 'method': 'matrix_free'})
         self.assertEqual(ordinary['solver_options']['memory_bytes'], 512*2**20)
         self.assertEqual(worker.numerical_session.policy, policy)
 
@@ -595,15 +595,15 @@ class PartialStudyTest(unittest.TestCase):
                 files[record["prefixes"]["resource"]]["lowest_indices_checked"] = True
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 numerical.read_result(record, lambda ref: None if ref["resource"].endswith(".npz") else files[ref["resource"]],
-                                      session.plans["p0002"][0])
+                                      session.experiments["p0002"][0])
 
     def test_incompatible_pilots_and_unaffordable_windows_are_explicit(self):
         worker = self.worker("pilot-only")
         with contextlib.redirect_stdout(io.StringIO()):
-            request = worker.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Complete pilot control."})
-            worker.dispatch("numerical-study.run", {"plan": request["plan"]})
+            request = worker.dispatch("numerical-study.create_experiment", {"shape": [2, 1], "reason": "Complete pilot control."})
+            worker.dispatch("numerical-study.run", {"experiment_id": request["experiment_id"]})
         session = worker.numerical_session
-        pilot = {"physical": session.plans["p0001"][0],
+        pilot = {"physical": session.experiments["p0001"][0],
                  "summary": json.loads(session.resources[session.runs["p0001"]["summary"]["resource"]]),
                  "references": {}}
         target = deepcopy(session.document)
@@ -654,7 +654,7 @@ class PartialStudyTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             report = finish(worker)
         result = worker.numerical_session.runs["p0001"]
-        observations = numerical.read_result(result, lambda ref: None if ref["resource"].endswith(".npz") else json.loads(worker.numerical_session.resources[ref["resource"]]), worker.numerical_session.plans[result["plan"]][0])["prefixes"]
+        observations = numerical.read_result(result, lambda ref: None if ref["resource"].endswith(".npz") else json.loads(worker.numerical_session.resources[ref["resource"]]), worker.numerical_session.experiments[result["plan"]][0])["prefixes"]
         self.assertEqual(observations["prefix_basis"], "empirical_block_stability_only")
         self.assertTrue(any(r["probe_allocation"] for r in observations["prefixes"]))
         self.assertFalse(observations["lowest_indices_checked"])
@@ -701,11 +701,11 @@ class PartialExecutionTest(unittest.TestCase):
             task, receipt, job = self.prepare(solver, policy=policy, memory=512*2**20,
                 shape=document['instance']['shape'])
             worker = self.worker(solver+'-run', task, receipt)
-            worker.dispatch('numerical-study.submit', {'plan': 'p0001'})
+            worker.dispatch('numerical-study.submit', {'experiment_id': 'p0001'})
             self.done(job)
-            worker.dispatch('numerical-study.collect', {'plan': 'p0001'})
+            worker.dispatch('numerical-study.collect', {'experiment_id': 'p0001'})
             session = worker.numerical_session
-            request = session.plans['p0001'][1]
+            request = session.experiments['p0001'][1]
             self.assertEqual(request.get('availability', 'ready'), 'ready')
             result = session.runs['p0001']
             self.assertEqual(result['status'], 'computed')
@@ -780,23 +780,23 @@ class PartialExecutionTest(unittest.TestCase):
         policy.update(max_cells=10, max_dimension=2**20, memory_bytes=512 * 2**20)
         task, receipt, job = self.prepare("partial", policy=policy, memory=512 * 2**20, shape=[2, 1])
         initial = self.worker("initial", task, receipt)
-        initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+        initial.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
-        initial.dispatch("numerical-study.collect", {"plan": "p0001"})
-        plan = initial.dispatch("numerical-study.plan", {"shape": [4, 1], "reason": "Use the retained complete pilot for a larger window."})
-        self.assertEqual(plan["pilot_allocation"]["status"], "planned")
-        second = initial.dispatch("numerical-study.submit", {"plan": "p0002"})
+        initial.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
+        experiment_id = initial.dispatch("numerical-study.create_experiment", {"shape": [4, 1], "reason": "Use the retained complete pilot for a larger window."})
+        self.assertEqual(experiment_id["pilot_allocation"]["status"], "planned")
+        second = initial.dispatch("numerical-study.submit", {"experiment_id": "p0002"})
         self.job_ids.append(second["job"])
         self.done(second["job"])
         fresh = self.worker("fresh", task, receipt)
         with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("collection must not solve")), \
              patch.object(np, "load", side_effect=AssertionError("collection must not load arrays")):
             for key in ("p0001", "p0002"):
-                fresh.dispatch("numerical-study.collect", {"plan": key})
-        uncomputed = fresh.dispatch("numerical-study.plan", {"shape": [10, 1], "reason": "Plan the next size without executing it in this control."})
+                fresh.dispatch("numerical-study.collect", {"experiment_id": key})
+        uncomputed = fresh.dispatch("numerical-study.create_experiment", {"shape": [10, 1], "reason": "Plan the next size without executing it in this control."})
         self.assertEqual(uncomputed["availability"], "ready")
         self.assertGreater(uncomputed["resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
-        ref = fresh.dispatch("numerical-study.compare_sizes", {"plans": ["p0002", "p0003"], "reason": "Retain incomplete size coverage."})
+        ref = fresh.dispatch("numerical-study.compare_sizes", {"experiment_ids": ["p0002", "p0003"], "reason": "Retain incomplete size coverage."})
         comparison = json.loads(fresh.numerical_session.resources[ref["resource"]])["result"]
         self.assertEqual(comparison["size_coverage"], "incomplete")
         reopened = self.finish(fresh)
@@ -804,7 +804,7 @@ class PartialExecutionTest(unittest.TestCase):
         self.assertEqual(len(session.runs), 2)
         self.assertIn("low_energy_archive", session.runs["p0002"])
         numerical.validate_history(blind_history(reopened, session.document), session.document)
-        progress = fresh.dispatch("numerical-study.progress", {"plan": "p0002"})["events"]
+        progress = fresh.dispatch("numerical-study.progress", {"experiment_id": "p0002"})["events"]
         self.assertTrue(any(e["phase"] == "eigensolve_return" for e in progress))
         self.assertNotIn("first-round.json", reopened["files"])
 

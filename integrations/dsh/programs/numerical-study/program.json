@@ -40,11 +40,11 @@
    }
   },
   {
-   "name": "plan",
+   "name": "create_experiment",
    "role": "plan",
    "firewall_class": "prepared_context",
    "module": "autotqft.realization.numerical_program",
-   "function": "plan",
+   "function": "create_experiment",
    "output_schema": {
     "type": "object"
    }
@@ -115,6 +115,16 @@
    "firewall_class": "prepared_context",
    "module": "autotqft.realization.numerical_program",
    "function": "collect",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "estimate_measurement",
+   "role": "plan",
+   "firewall_class": "prepared_context",
+   "module": "autotqft.realization.numerical_program",
+   "function": "estimate_measurement",
    "output_schema": {
     "type": "object"
    }

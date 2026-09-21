@@ -138,6 +138,22 @@ def main():
     RUNTIME.validate_live(braiding_quotient, repo=REPO)
     RUNTIME.validate_live(braiding_accounting, repo=REPO)
     assert set(solver["body"]) == set(RUNTIME.REQUIRED_KEYS)
+    native = {key: value for key, value in closed_object["body"].items()
+              if key not in {"python_runtime", "resource_controls"}}
+    with patch.object(RUNTIME.subprocess, "run", side_effect=AssertionError("worker observation launched a probe")):
+        assert RUNTIME.observe(environment, native_observation=native, repo=REPO) == closed_object
+        for malformed in (None, [], "invalid"):
+            _must_fail(lambda: RUNTIME.observe(environment, native_observation=malformed, repo=REPO))
+        for key in native:
+            incomplete = dict(native)
+            del incomplete[key]
+            _must_fail(lambda: RUNTIME.observe(environment, native_observation=incomplete, repo=REPO))
+        changed = copy.deepcopy(native)
+        changed["julia_runtime"]["version"] = "9.9.9"
+        _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
+        changed["julia_runtime"] = "malformed"
+        _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
+        _must_fail(lambda: RUNTIME.observe({}, python_exact=True, native_observation=native))
     assert solver["body"] == replay["body"]
     assert solver["body"] == parent_pair["body"]
     assert solver["body"] == closed_object["body"]

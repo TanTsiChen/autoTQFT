@@ -89,14 +89,16 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **471 executable files /219,129 lines**.
+The latest test-inclusive census is **471 executable files /219,137 lines**.
 The numerical-source owner contraction removes two files /224 lines: retained
 recognizers, full S-block diagnostics and Verlinde controls share one owner;
 duplicate calibration and old partial-data writers are retired. All ten retained
 functions are AST-identical, with complete affected-output and adverse controls
 passing. The following matrix-product capability adds 301 lines without adding
-an executable file; neither unit closes the whole goal. Both physical ceilings
-remain unmet by 171 files /99,129 lines.
+an executable file. The subsequent runtime-observation unit removes a duplicate
+process/transport responsibility but adds eight net lines with its failure
+controls. These units do not close the whole goal: both physical ceilings
+remain unmet by 171 files /99,137 lines.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique
@@ -134,6 +136,18 @@ and selected duplicate accounting. The final complete consumer test takes
 read remain unchanged. This is local capability qualification, not novelty,
 a search-speedup or formal downstream acceptance.
 [Scope, failures and full costs](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21).
+
+Single and persistent local verification now consume the actual worker's
+runtime observation, without a separate native preflight. Four complete
+rank-11/multiplicity-9 proof paths agree with the predecessor; 78 affected
+product/worker/evidence controls and original positive/negative reads pass.
+Against a 70.92-second baseline, the two complete after-runs take 68.61 and
+71.72 s: no stable whole-path speedup is established. Review fixed a JSON-null
+fallback ambiguity: null/malformed observations cannot launch a substitute
+probe. G0/G1 passes on the preceding frozen source; the final correction passes
+full runtime, four complete proof paths and full batch controls separately.
+All 471 final executable sources match the reused qualification copy; no owned
+computation remains. [Exact scope](docs/reports/theory-execution-owner-contraction-2026-09-15.md#actual-worker-runtime-observation--2026-09-21).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

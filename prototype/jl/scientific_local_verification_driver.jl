@@ -7,6 +7,8 @@ one complete primary verification operation, not validity between inputs.
 A batch alone can reuse its exact N-domain checks; a campaign reuses only
 the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
+The actual worker reports its runtime once. Python validates that observation
+before accepting a single result or submitting the first campaign request.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
@@ -57,28 +59,6 @@ _stage(outcome, detail) = Dict{String,Any}(
 
 function _sha256_file(path)
     bytes2hex(SHA.sha256(read(path)))
-end
-
-function _validate_runtime_request(path, expected_context)
-    runtime = JSON.parsefile(path)
-    Set(keys(runtime)) == Set([
-        "schema", "attestation_id", "observation_context", "body"]) ||
-        error("local-verification batch runtime request fields changed")
-    runtime["schema"] == "exact-runtime-attestation@v1" ||
-        error("unsupported local-verification batch runtime request")
-    runtime["observation_context"] == expected_context ||
-        error("local-verification batch runtime context changed")
-    body = runtime["body"]
-    body isa AbstractDict ||
-        error("local-verification batch runtime body is absent")
-    observed = ExactRuntimeProbe.observe_julia_runtime()
-    for key in (
-            "julia_runtime", "oscar_environment", "singular_runtime",
-            "platform", "thread_environment")
-        get(body, key, nothing) == observed[key] ||
-            error("local-verification batch runtime changed at $key")
-    end
-    runtime
 end
 
 function _object_result(
@@ -543,6 +523,8 @@ function verify_batch(
             "braided_presentation_evaluation_count" =>
                 counters["braided_presentation_evaluation_count"],
             "parent_load_count" => counters["parent_load_count"],
+            # Python admits campaign requests only after binding this worker's
+            # own observation; this is not a second native runtime measurement.
             "worker_runtime_binding_consumed" => true,
             "shared_process_campaign_worker" => true,
             "fresh_process_per_batch" => false,
@@ -560,13 +542,15 @@ end
 function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     length(ARGS) in (4, 5) || error(
         "usage: scientific_local_verification_driver.jl single " *
-        "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT [COEFFICIENT_COORDINATES]")
+        "SUBJECT PROFILE RUNTIME_OUTPUT OUTPUT [COEFFICIENT_COORDINATES]")
     subject_path, profile, runtime_path, output_path = ARGS[1:4]
     SCALAR_ONLY && length(ARGS) != 4 && error("scalar input has no coefficient-home argument")
+    open(runtime_path, "w") do handle
+        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
+    end
     progress = ScientificExactVerifierProgress.verifier_progress_callback(
         "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
     result = try
-        _validate_runtime_request(runtime_path, "single_closed_presentation_primary_process")
         home = if !SCALAR_ONLY && length(ARGS) == 5
             # A failed arithmetic proposal is an execution nonresult, never a
             # claim that the independently supplied category is invalid.
@@ -680,14 +664,14 @@ function _command(line, session_root)
 end
 
 function _campaign_main()
-    length(ARGS) == 3 || error(
+    length(ARGS) == 1 || error(
         "usage: scientific_local_verification_driver.jl campaign " *
-        "PRIMARY_RUNTIME CHILD_RUNTIME SESSION_ROOT")
-    primary_runtime_path, child_runtime_path, raw_root = ARGS
-    session_root = realpath(raw_root)
+        "SESSION_ROOT")
+    session_root = realpath(only(ARGS))
     isdir(session_root) || error("campaign session root is absent")
-    _validate_runtime_request(primary_runtime_path, PRIMARY_CONTEXT)
-    _validate_runtime_request(child_runtime_path, CHILD_CONTEXT)
+    open(joinpath(session_root, "runtime-observation.json"), "w") do handle
+        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
+    end
     println("AUTOTQFT_CAMPAIGN_READY canonical")
     flush(stdout)
     for line in eachline(stdin)

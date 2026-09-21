@@ -10042,3 +10042,79 @@ contraction. All 33 open tasks remain. Next review complete source-native
 catalog/validation ownership and its actual consumers for material contraction;
 preserve unique parsing/mathematics and independent checks. Do not revisit the
 closed product or exposed model study without a demonstrated defect.
+
+## Actual-worker runtime observation — 2026-09-21
+
+Over `d2a05e4c`, single and persistent local verification use the executing
+worker's own native observation. The separate Julia preflight, two campaign
+runtime input files and repeated native comparison are removed. The existing
+runtime owner validates the same complete body and frames primary/dependent
+contexts; every exact kernel and completed-data reader is unchanged. Missing,
+malformed or inconsistent observations remain execution nonresults. A failed
+campaign initialization reaps its worker and temporary staging before any
+candidate request. Existing independent runtime scopes retain their probes.
+
+The complete unchanged rank-11/multiplicity-9 presentation has 131 N, 12,520 F
+and 190 R coordinates. Full kernels and runtime records agree exactly:
+
+| Complete path | Before | After | Final null-corrected repeat |
+| --- | ---: | ---: | ---: |
+| Single NF, proof and public export | 13.895 s | 13.161 s | 13.747 s |
+| Single NFR, proof and public export | 15.295 s | 14.585 s | 15.272 s |
+| Persistent worker startup, NF proof and public export | 39.540 s | 38.695 s | 40.427 s |
+| Parent-dependent NFR proof and recorded-proof read | 1.864 s | 1.852 s | 1.942 s |
+
+Whole comparison: **70.92 to 68.61 s**, peak RSS **2,228,731,904 to
+2,239,430,656 B**, zero swaps. Independent runtime probes fall from three to
+zero; each previously cost about 0.5 s. These single observations qualify
+elimination of duplicate execution, not a complexity or general speedup claim.
+The final repeat passes the same full equality in **71.72 s**, peak RSS
+**2,247,802,880 B**, zero swaps. The observed range does **not** establish
+stable whole-path acceleration; all three measurements remain visible.
+Native observation time now belongs to worker startup; the runtime-observation
+telemetry measures Python binding/validation, not a missing native cost.
+The campaign still records one actual observation, with zero framed-runtime
+input files; its native observation output is not zero I/O.
+
+Runtime, scalar executor, genuine-multiplicity/coordinate transport and full
+batch controls pass in **13.26, 44.07, 55.16 and 104.20 s**, respectively.
+All **78** product/presented/worker/evidence controls pass in **185.313 s**
+(185.63 s wall, peak RSS **1,662,681,088 B**), zero swaps. They cover complete
+NF/NFR outputs, mathematical negatives, poison/refusal handling, actual
+product/subcategory consumers, selected duplicates and public/lattice reads.
+The original rank-11 store preserves all **43 files /2,736,523 B**. The older
+positive/negative cohort preserves **two receipts /70 artifacts /2,450,284 B**,
+reopened without subprocesses or current source in **0.28 s**.
+
+Two preliminary comparison-script failures used the wrong persistence API;
+their logs remain. The corrected comparison uses a fresh primary proof root
+and the existing dependent recorded-proof reader. Neither required changing a
+scientific predicate. Review additionally reproduced explicit JSON null being
+mistaken for an omitted observation and launching a substitute probe. A private
+argument sentinel now separates these cases; null, list and string bodies are
+refused without a subprocess. All final runtime controls pass in **15.01 s**.
+Six invalid observations at both actual Python worker consumers also pass in
+**0.26 s**, with no substitute probe and all staging cleaned. G0/G1 passes on
+the preceding frozen source in **1,026.12 s**, peak RSS **2,896,527,360 B**,
+zero swaps, including all **18** method-development tests in **512.295 s**.
+Final corrected-path qualification is separate, without hot-patching that run
+or assigning it a later source. The final full batch suite passes in
+**105.44 s**, peak RSS **1,609,842,688 B**, zero swaps, including both consumer
+profiles, null refusal, worker cleanup, mathematical negatives and actual
+matrix public/lattice reads. All **471 executable sources** then agree with
+main. This is combined preceding-gate plus final affected qualification, not a
+new single-pass G0/G1 claim on the final sentinel correction.
+
+`WORK/theory-native-observation.hEITlSJg` retains small scripts, comparison
+documents, source/null-fix deltas and logs; source/environment are reused and
+temporary proof stores self-clean. The owned worker and observer are closed.
+Refreshed origin main `909131bb` is already contained. No model,
+DB mutation, remote publication or formal downstream receiving is claimed.
+The preceding catalog/native-source review retained unique parsers and
+independent mathematics, not an obsolete chain suitable for wholesale deletion.
+Self-review: implementation removes 33 lines, added failure controls contribute
+41, so the test-inclusive result is **0 files /8 additional lines**, now
+**471 /219,137**. This unit does not narrow the **171-file /99,137-line**
+physical gap or close any of the 33 open tasks. Do not continue a probe/launcher
+tuning queue; next allocation must target a complete duplicated responsibility
+and necessary matrix/method receiving, preserving the qualified mathematics.

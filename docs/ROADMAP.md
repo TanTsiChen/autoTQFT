@@ -212,11 +212,18 @@ complete-data proposals with deterministic construction origin, not a new
 experimental-method or certificate framework. Default pairing stays scalar
 braided. The affected consumers are qualified at the scope recorded in
 [status](../STATUS.md); formal downstream receiving remains separate. Return
-to material whole-owner contraction and actual receiving, including reviewing
-the source-native catalog/validation responsibilities rather than another
-small wrapper cut. These consumer expansions are not physical P1-R progress
-or discovery. Do not repeat the original known-case model study to qualify
-deterministic construction.
+to material whole-owner contraction and actual receiving. The source-native
+catalog review preserves its used mapping and independent parsers; they are
+not an obsolete chain. The subsequent actual-worker runtime observation removes
+duplicate native preflight execution, but supplies no material physical cut.
+Do not extend this into a launcher-tuning queue. The next bounded P1-R review
+is the complete native witness emission/replay and Python coverage-consumer
+boundary: identify a whole superseded responsibility before replacing it,
+preserve exact membership mathematics and independent replay, and compare
+complete emitted/retained claims rather than restarting a rank census.
+Matrix/method formal receiving continues separately. These consumer expansions
+are not physical P1-R completion or discovery; do not repeat the original
+known-case model study to qualify deterministic construction.
 
 Frozen experimental-method reuse no longer depends on today's driver: the
 existing version/proof join binds the actual program, and complete scalar,

@@ -6,7 +6,7 @@ import pickle
 import subprocess
 import tempfile
 from io import StringIO
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
@@ -260,9 +260,9 @@ def _instrumented(action):
 
     def launch(arguments, *, environment):
         counts["kernel_launch"] += 1
-        assert arguments[-4] == "campaign"
+        assert arguments[-2] == "campaign"
         assert arguments == BATCH.PROCESS.configured_julia_command(
-            environment, *arguments[-5:], repo=BATCH._REPO)
+            environment, *arguments[-3:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
     BATCH.snapshot_implementation = implementation
@@ -961,8 +961,9 @@ def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
         for value in telemetry["result_outcome_counts"].values())
     assert telemetry["implementation_snapshot_count"] == 1
     assert telemetry["runtime_observation_count"] == 1
-    assert telemetry["runtime_attestation_process_launch_count"] == 1
-    assert telemetry["runtime_attestation_file_write_count"] == 2
+    assert telemetry["runtime_attestation_process_launch_count"] == 0
+    assert telemetry["runtime_attestation_file_write_count"] == 0
+    assert telemetry["runtime_attestation_byte_count"] == 0
     assert telemetry["worker_process_launch_attempt_count"] == 1
     assert telemetry["worker_process_started_count"] == 1
     assert telemetry["worker_restart_count"] == 0
@@ -984,7 +985,7 @@ def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
             "worker_startup_elapsed_ns", "request_transport_write_elapsed_ns",
             "batch_roundtrip_elapsed_ns", "result_transport_read_elapsed_ns",
             "request_cleanup_elapsed_ns", "snapshot_byte_count",
-            "runtime_attestation_byte_count", "temporary_subject_byte_count",
+            "temporary_subject_byte_count",
             "temporary_request_byte_count", "temporary_result_byte_count"):
         assert telemetry[field] > 0
     if child_count:
@@ -1034,6 +1035,31 @@ def check_persistent():
     assert runtime_rows["primary"]["observation_context"] == BATCH.PRIMARY_CONTEXT
     assert runtime_rows["braided_child"]["observation_context"] == BATCH.CHILD_CONTEXT
     assert runtime_rows["primary"]["attestation_id"] != runtime_rows["braided_child"]["attestation_id"]
+    # Startup cannot authorize a batch without the actual worker's complete
+    # runtime. Failure must reap the process and its temporary input staging.
+    native = {key: value for key, value in runtime_rows["primary"]["body"].items()
+              if key not in {"python_runtime", "resource_controls"}}
+    malformed = copy.deepcopy(native)
+    malformed["julia_runtime"] = "malformed"
+    incompatible = copy.deepcopy(native)
+    incompatible["julia_runtime"]["version"] = "9.9.9"
+    for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(incompatible)):
+        failed = Mock()
+        failed.stdout = StringIO("AUTOTQFT_CAMPAIGN_READY canonical\n")
+        failed.poll.return_value = None
+        roots = []
+        def unobserved(arguments, *, environment):
+            root = Path(arguments[-1])
+            roots.append(root)
+            if raw is not None:
+                (root / "runtime-observation.json").write_bytes(raw)
+            return failed
+        with patch.object(BATCH, "_launch_worker", side_effect=unobserved):
+            _rejects(BATCH.LocalVerificationCampaignSession,
+                     BATCH.LocalVerificationCampaignUnavailable, "an unobserved worker")
+        failed.kill.assert_called_once()
+        failed.wait.assert_called_once()
+        assert len(roots) == 1 and not roots[0].exists()
     assert not (
         set(OBJECT.VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
         set(session._environment))

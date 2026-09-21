@@ -80,9 +80,9 @@ def _exercise_python_scalar():
                    for key in execution.artifact_ids)
     def run(value):
         encoded = CI.canonical_bytes(value)
-        return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
+        return EXECUTOR._run_kernel(encoded, "braided_fusion_category",
             implementation_snapshot={}, environment={}, scalar_only=True,
-            python_input=scalar.selected_presentation(encoded))
+            python_input=scalar.selected_presentation(encoded))[0]
     with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected Python math invoked native")), \
             mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
@@ -195,20 +195,19 @@ def _exercise_progress_transport():
 
     try:
         EXECUTOR.subprocess.run = fake_run
-        kernel = EXECUTOR._run_kernel(
-            b"{}", "fusion_category", {},
-            implementation_snapshot={
-                relative: b"source"
-                for relative in EXECUTOR._JULIA_SNAPSHOT_FILES
-            },
-            environment={
-                "JULIA_BIN": "/operational/fake-julia",
-                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            })
+        try:
+            EXECUTOR._run_kernel(
+                b"{}", "fusion_category",
+                implementation_snapshot={relative: b"source" for relative in EXECUTOR._JULIA_SNAPSHOT_FILES},
+                environment={"JULIA_BIN": "/operational/fake-julia",
+                             "JULIA_VERIFY_PROJECT": "/operational/fake-project"})
+        except EXECUTOR.ClosedObjectUnavailable:
+            pass
+        else:
+            raise AssertionError("a missing worker observation became a verification result")
     finally:
         EXECUTOR.subprocess.run = original_run
 
-    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
     assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False

@@ -1669,6 +1669,13 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+The single and persistent local-verification workers report their own native
+environment once. Python validates that observation before accepting the
+single result or submitting a campaign request, then binds the existing
+primary/dependent records. These paths need no separate preflight Julia probe
+or round trip of two runtime input files. Missing or inconsistent observations
+are execution nonresults, never category refutations; historical readers and
+the independent scopes' runtime observations retain their original contracts.
 The canonical matrix hexagon contracts supported channel indices directly,
 without constructing dense block-diagonal braiding maps. Both orientations use
 one formula, with reversed arguments for inverse braiding. A right-hand row

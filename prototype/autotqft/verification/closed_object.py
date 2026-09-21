@@ -379,13 +379,14 @@ def _kernel_result(profile, outcome, detail, *, contract, indexing="UNKNOWN",
 
 
 def _run_kernel(
-        subject_raw, categorical_profile, runtime_attestation, *,
+        subject_raw, categorical_profile, *,
         implementation_snapshot, environment, scalar_only=False,
         coefficient_home_raw=None, python_input=None):
     if python_input is not None:
         if (scalar_only and categorical_profile != "braided_fusion_category" or
                 not scalar_only and categorical_profile != "fusion_category"):
             raise ClosedObjectRejected("Python scalar arithmetic has the wrong profile")
+        runtime = RUNTIME.observe(environment, repo=_REPO, python_exact=True)
         try:
             if categorical_profile == "fusion_category":
                 f_result, r_result = SCALAR.check(python_input), None
@@ -394,7 +395,7 @@ def _run_kernel(
         except MemoryError:
             raise
         except Exception:
-            return implementation_failure(categorical_profile, "the Python scalar predicates did not close")
+            return implementation_failure(categorical_profile, "the Python scalar predicates did not close"), runtime
         fusion = {"outcome": f_result["outcome"], "detail": (
             "all pentagon equations hold" if f_result["outcome"] == "PROVED" else f_result["detail"])}
         braided = None if r_result is None else {"outcome": r_result["outcome"], "detail": (
@@ -406,16 +407,13 @@ def _run_kernel(
         return _kernel_result(categorical_profile, last["outcome"], detail,
             indexing="scalar@v1", contract={"outcome": "PROVED", "detail":
                 "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
-            fusion=fusion, braided=braided)
+            fusion=fusion, braided=braided), runtime
     try:
         resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except ValueError:
-        return implementation_failure(
-            categorical_profile,
-            "the pinned exact closed-object runtime is unavailable")
+    except ValueError as exc:
+        raise ClosedObjectUnavailable("the configured exact closed-object runtime is unavailable") from exc
     files = {
         "subject.spec.json": subject_raw,
-        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
         **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
            for relative in _JULIA_SNAPSHOT_FILES},
     }
@@ -423,7 +421,7 @@ def _run_kernel(
         files["coefficient-coordinates.json"] = coefficient_home_raw
     with PROCESS.staged_julia_inputs(files, prefix="autotqft-closed-object-") as temporary:
         subject_path = os.path.join(temporary, "subject.spec.json")
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
+        runtime_path = os.path.join(temporary, "runtime-observation.json")
         output_path = os.path.join(temporary, "closed-object-kernel.json")
         driver = os.path.join(temporary, "jl", "scientific_local_verification_driver.jl")
         arithmetic_args = ([os.path.join(temporary, "coefficient-coordinates.json")]
@@ -448,21 +446,24 @@ def _run_kernel(
                 # caller's inherited stderr transcript.
                 stderr=None,
             )
-        except OSError:
-            return implementation_failure(
-                categorical_profile,
-                "the exact closed-object process could not start")
+        except OSError as exc:
+            raise ClosedObjectUnavailable("the exact closed-object process could not start") from exc
+        try:
+            runtime = RUNTIME.observe(environment, repo=_REPO,
+                native_observation=CI.loads_exact_json(Path(runtime_path).read_text(encoding="utf-8")))
+        except (OSError, UnicodeError, TypeError, ValueError) as exc:
+            raise ClosedObjectUnavailable("the executing closed-object runtime was not observed") from exc
         if completed.returncode != 0 or not os.path.isfile(output_path):
             return implementation_failure(
                 categorical_profile,
-                "the exact closed-object process did not emit a result")
+                "the exact closed-object process did not emit a result"), runtime
         try:
             raw = Path(output_path).read_bytes()
-            return CI.loads_exact_json(raw.decode("utf-8"))
+            return CI.loads_exact_json(raw.decode("utf-8")), runtime
         except (OSError, UnicodeError, ValueError):
             return implementation_failure(
                 categorical_profile,
-                "the exact closed-object result was not exact JSON")
+                "the exact closed-object result was not exact JSON"), runtime
 
 
 def _validate_stage(stage, label):
@@ -998,20 +999,15 @@ def execute_closed_presentation(
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
-        runtime = RUNTIME.observe(
-            scientific_environment,
-            observation_context=(
-                "single_closed_presentation_primary_process"),
-            repo=_REPO, python_exact=python_input is not None)
+        kernel, runtime = _run_kernel(
+            subject_raw, categorical_profile,
+            implementation_snapshot=implementation_snapshot,
+            environment=scientific_environment, scalar_only=scalar_only,
+            **({"python_input": python_input} if python_input is not None else {}),
+            **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
     except (OSError, ValueError) as exc:
         raise ClosedObjectUnavailable(
             "the pinned exact closed-object runtime could not be attested") from exc
-    kernel = _run_kernel(
-        subject_raw, categorical_profile, runtime,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment, scalar_only=scalar_only,
-        **({"python_input": python_input} if python_input is not None else {}),
-        **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
     validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
     return ClosedObjectExecution.from_validated_kernel(
         (subject_reference, subject_raw), kernel, runtime=_runtime_reference(runtime),

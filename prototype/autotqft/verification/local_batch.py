@@ -571,22 +571,6 @@ class LocalVerificationCampaignSession:
                 environment, registry_raw=self._sources["prototype/theory_boundary_registry.json"])
             self._runtime_references = {}
             self._runtime_raws = {}
-            started = time.perf_counter_ns()
-            observed = RUNTIME.observe(
-                self._environment, observation_context=PRIMARY_CONTEXT,
-                operational_timeout_seconds=None, repo=_REPO)
-            self._telemetry["runtime_observation_count"] = 1
-            self._telemetry["runtime_attestation_process_launch_count"] = 1
-            for runtime_mode, context in (
-                    ("primary", PRIMARY_CONTEXT),
-                    ("braided_child", CHILD_CONTEXT)):
-                runtime = RUNTIME.bind_observation(observed["body"], context)
-                RUNTIME.validate_live(runtime, repo=_REPO, expected_context=context)
-                reference, raw = _runtime_reference(runtime)
-                self._runtime_references[runtime_mode] = reference
-                self._runtime_raws[runtime_mode] = raw
-            self._telemetry["runtime_observation_elapsed_ns"] = (
-                time.perf_counter_ns() - started)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-local-verification-campaign-")
             self._root = os.path.realpath(self._temporary.name)
@@ -600,18 +584,6 @@ class LocalVerificationCampaignSession:
             self._telemetry["snapshot_byte_count"] = sum(
                 len(self._sources[relative])
                 for relative in _JULIA_SNAPSHOT_FILES)
-            runtime_paths = {}
-            for runtime_mode in ("primary", "braided_child"):
-                runtime_path = os.path.join(
-                    self._root,
-                    "runtime-attestation-" + runtime_mode + ".json")
-                with open(runtime_path, "xb") as handle:
-                    handle.write(self._runtime_raws[runtime_mode])
-                runtime_paths[runtime_mode] = runtime_path
-                self._telemetry[
-                    "runtime_attestation_file_write_count"] += 1
-                self._telemetry["runtime_attestation_byte_count"] += len(
-                    self._runtime_raws[runtime_mode])
             driver = os.path.join(
                 snapshot_root,
                 _DRIVER_RELATIVE.removeprefix("prototype/jl/"))
@@ -620,13 +592,23 @@ class LocalVerificationCampaignSession:
             self._telemetry["worker_process_launch_attempt_count"] = 1
             started = time.perf_counter_ns()
             self._process = _launch_worker(
-                resolved.command(driver, "campaign", runtime_paths["primary"],
-                                 runtime_paths["braided_child"], self._root),
+                resolved.command(driver, "campaign", self._root),
                 environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_CAMPAIGN_READY canonical")
             self._telemetry["worker_startup_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
+            started = time.perf_counter_ns()
+            observed = RUNTIME.observe(self._environment, observation_context=PRIMARY_CONTEXT,
+                repo=_REPO, native_observation=CI.loads_exact_json(
+                    (Path(self._root) / "runtime-observation.json").read_text(encoding="utf-8")))
+            self._telemetry["runtime_observation_count"] = 1
+            for runtime_mode, context in (("primary", PRIMARY_CONTEXT), ("braided_child", CHILD_CONTEXT)):
+                runtime = RUNTIME.bind_observation(observed["body"], context)
+                reference, raw = _runtime_reference(runtime)
+                self._runtime_references[runtime_mode] = reference
+                self._runtime_raws[runtime_mode] = raw
+            self._telemetry["runtime_observation_elapsed_ns"] = time.perf_counter_ns() - started
         except LocalVerificationCampaignUnavailable:
             self._abort()
             raise

@@ -97,6 +97,30 @@ class ExecutionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'before dispatch'):
             self.pool.submit(job, memory_bytes=512*MIB)
 
+    def test_retained_file_input_is_streamed_and_frozen(self):
+        archive = self.root/'state.bin'
+        archive.write_bytes(b'original retained state')
+        (self.source/'read.py').write_text("from pathlib import Path\nPath('answer').write_bytes(Path('../input/state.bin').read_bytes())\n")
+        original_read = Path.read_bytes
+        with patch.object(Path, 'read_bytes', autospec=True) as read:
+            # Inspect calls without intercepting ordinary source reads.
+            def read_small(path):
+                if path == archive:
+                    raise AssertionError('Archive loaded into a byte string')
+                return original_read(path)
+            read.side_effect = read_small
+            identity = self.pool.prepare(source_root=self.source, source_paths=['read.py'], inputs={'state.bin': archive},
+                stages=[{'id': 'read', 'argv': ['python', '../source/read.py'], 'required_outputs': ['answer']}],
+                threads=2, memory_bytes=128*MIB)
+        self.jobs.append(identity['job'])
+        frozen = self.pool.prepared(identity['job'], load_inputs=False)['inputs']['state.bin']
+        self.assertIsInstance(frozen, Path)
+        archive.write_bytes(b'changed original source')
+        self.pool.submit(identity['job'])
+        terminal = self.done(identity['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.work(identity['job']).joinpath('answer').read_bytes(), b'original retained state')
+
     def intervene(self, job, action, identity=None):
         view = self.pool.inspect(job, log_bytes=0)
         return self.pool.control(job, control_id=identity or uuid.uuid4().hex, action=action,

@@ -306,6 +306,7 @@ def progress_event(event):
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
+              'measurement_start', 'measurement_return', 'measurement_failure',
               'mps_variance_start', 'mps_variance_return', 'mps_variance_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
               'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
@@ -568,7 +569,7 @@ def validate_history(history, document):
                     r"plans/p[0-9]+/(?:model|request)\.json|"
                     r"runs/p[0-9]+/(?:record|spectrum|prefixes|first-round)\.json|"
                     r"runs/p[0-9]+/low-energy/(?:physical|summary|manifest)\.json|"
-                    r"measurements/m[0-9]+\.json|size-analyses/f[0-9]+\.json|sector-analyses/s[0-9]+\.json|jobs/p[0-9]+\.json|"
+                    r"measurements/m[0-9]+\.json|size-analyses/f[0-9]+\.json|sector-analyses/s[0-9]+\.json|jobs/(?:p[0-9]+|nexec-[0-9a-f]{32})\.json|"
                     r"analysis\.json|first-round\.json|computation\.json|source-computation\.json)", name)):
                 raise ValueError("Numerical history contains a resource outside the numerical catalogue.")
         used = set()
@@ -678,7 +679,7 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
     for name, raw in files.items():
         (root / name).write_bytes(raw)
     if previous is not None:
-        from autotqft.realization.study_handoff import read_file
+        from autotqft.realization.resource_read import read_file
         source = Path(history_run) / "numerical"
         for ordinal, study in enumerate(history['studies'], 1):
             for ref in study['raw_arrays']:
@@ -749,7 +750,7 @@ def task_inputs(task_root):
         history = json.loads(files["history.json"])
         validate_history(history, document)
         if 'frames' in present:
-            from autotqft.realization.study_handoff import read_file
+            from autotqft.realization.resource_read import read_file
             if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():
                 raise ValueError('Historical frames must be a private directory.')
             expected = {'s%04d/' % ordinal + ref['resource']: ref
@@ -777,6 +778,7 @@ class Session:
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
         self.root = Path(run_root) / "numerical"
         self.mps_inputs = {}  # Frozen compute inputs, never model-supplied paths.
+        self.retained_roots = {}  # Compute-side frozen archives; no new physical identifiers.
         restored = None
         if context is not None:
             from autotqft.realization.study_handoff import read_file, reopen_numerical
@@ -883,7 +885,7 @@ class Session:
         Runtime failures remain charged. Reconnection and collection reuse the
         same slot without adding a mutable counter or rewriting old records.
         """
-        selected = set(self.runs) | set(self.jobs)
+        selected = set(self.runs) | (set(self.jobs) & set(self.plans))
         committed = sum(self.plans[key][1]['availability'] == 'ready' for key in selected)
         return {'max_runs': self.policy['max_runs'], 'committed_runs': committed,
                 'remaining_runs': max(0, self.policy['max_runs'] - committed),
@@ -940,11 +942,18 @@ def guide(params, session):
             "experiment_budget": session.experiment_budget(),
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
-            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "analyze_correlations", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
+            "operations": [] if session.frozen else ["plan", "run", "submit", "estimate_measurement", "measure", "analyze_correlations", "compare_measurements", "compare_sizes", "compare_sectors", "analyze"],
             "scope": "The numerical agent selects experiments and observations; a nonresult does not end independent research."}
 
 
-def execution_job(session, plan=None):
+def execution_job(session, plan=None, job=None):
+    if job is not None:
+        if plan is not None:
+            raise ValueError('Select a submitted plan or a job, not both.')
+        found = next((item for item in session.jobs.values() if item.job == job), None)
+        if found is None:
+            raise ValueError('Select a job submitted by this numerical study.')
+        return found
     if plan is None and len(session.jobs) == 1:
         return next(iter(session.jobs.values()))
     if plan in session.jobs:
@@ -952,29 +961,35 @@ def execution_job(session, plan=None):
     raise ValueError("Select one submitted plan for this operation.")
 
 
-@verb({"plan": TEXT, "threads": POSITIVE_INT, "memory_bytes": MEMORY_ESTIMATE,
+@verb({"plan": TEXT, "job": TEXT, "threads": POSITIVE_INT, "memory_bytes": MEMORY_ESTIMATE,
        "wall_seconds": {"type": "number", "exclusiveMinimum": 0},
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}})
 def submit(params, session):
-    """Submit a selected experiment or reconcile the same previously prepared job."""
+    """Submit a solve plan or retained measurement; reuse a job identity for retries."""
     session.mutable()
-    from autotqft.realization.numerical_jobs import submit_plan
-    if "plan" not in params:
-        raise ValueError("Select the numerical plan to submit.")
+    from autotqft.realization.numerical_jobs import submit_plan, submit_measurement
+    if len({'plan', 'job', 'measurement'} & set(params)) != 1:
+        raise ValueError('Select one plan, measurement request, or previously submitted job.')
+    if 'job' in params:
+        if set(params)-{'job', 'memory_bytes'}:
+            raise ValueError('A submitted job only accepts a revised memory requirement before dispatch.')
+        return execution_job(session, job=params['job']).submit(memory_bytes=params.get('memory_bytes'))
+    if 'measurement' in params:
+        return submit_measurement(session, params['measurement'], {k: v for k, v in params.items() if k != 'measurement'})
     return submit_plan(session, params["plan"], {k: v for k, v in params.items() if k != "plan"})
 
 
-@verb({"plan": TEXT})
+@verb({"plan": TEXT, "job": TEXT})
 def inspect(params, session):
     """Read job progress and control outcomes; observation failure does not stop computation."""
-    if session.executor is not None and "plan" not in params:
+    if session.executor is not None and not params:
         from autotqft.realization.numerical_execution import LocalExecution
         return {"jobs": {key: job.inspect() for key, job in session.jobs.items()},
                 "resources": LocalExecution(session.executor["config"]["pool"]).resources()}
-    return execution_job(session, params.get("plan")).inspect()
+    return execution_job(session, params.get("plan"), params.get('job')).inspect()
 
 
-@verb({"plan": TEXT, "stage": {"type": "integer", "minimum": 0},
+@verb({"plan": TEXT, "job": TEXT, "stage": {"type": "integer", "minimum": 0},
        "offset": {"type": "integer", "minimum": 0}})
 def progress(params, session):
     """Read numerical log events with byte pagination; resume at next_offset.
@@ -984,10 +999,10 @@ def progress(params, session):
     convergence or coverage checks. An unparsed line is explicitly counted;
     raw operator logs remain retained, without exposing host paths to this role.
     """
-    return execution_job(session, params.get("plan")).progress(stage=params.get("stage", 0), offset=params.get("offset", 0))
+    return execution_job(session, params.get("plan"), params.get('job')).progress(stage=params.get("stage", 0), offset=params.get("offset", 0))
 
 
-@verb({"plan": TEXT, "action": {"type": "string", "enum": ["stop", "cancel", "review"]},
+@verb({"plan": TEXT, "job": TEXT, "action": {"type": "string", "enum": ["stop", "cancel", "review"]},
        "observed_at": {"type": "number"},
        "review_notes": TEXT,
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}}, ("action", "observed_at"))
@@ -1003,14 +1018,14 @@ def control(params, session):
     actual numerical progress and configuration; elapsed time is not convergence.
     No control claims convergence or solver checkpoint support.
     """
-    return execution_job(session, params.get("plan")).control(params["action"], params["observed_at"],
+    return execution_job(session, params.get("plan"), params.get('job')).control(params["action"], params["observed_at"],
                                           params.get("review_after_seconds"), params.get("review_notes"))
 
 
-@verb({"plan": TEXT})
+@verb({"plan": TEXT, "job": TEXT})
 def collect(params, session):
     """Reopen the complete original computation for separate numerical analysis; no recomputation."""
-    return execution_job(session, params.get("plan")).collect(session)
+    return execution_job(session, params.get("plan"), params.get('job')).collect(session)
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
@@ -1313,7 +1328,8 @@ def experiment(session, key):
         document, request = session.plans[key]
         root = (session.root / 'executions' / key / 'numerical' if
                 session.ledger.get('jobs', {}).get(key, {}).get('collection') else session.root)
-        return SimpleNamespace(document=document, request=request, record=session.runs.get(key), root=root)
+        return SimpleNamespace(document=document, request=request, record=session.runs.get(key),
+                               root=session.retained_roots.get(key, root))
     matched = re.fullmatch(r'history/s([0-9]{4})/(p[0-9]+)', key)
     if matched and session.history and 1 <= int(matched[1]) <= len(session.history['studies']):
         study = session.history['studies'][int(matched[1])-1]
@@ -1324,7 +1340,7 @@ def experiment(session, key):
             ref = next((r for r in study['runs'] if r['resource'] == 'runs/'+matched[2]+'/record.json'), None)
             record = {**json.loads(study['files'][ref['resource']]), **ref} if ref else None
             return SimpleNamespace(document=document, request=request, record=record,
-                                   root=session.root / key.rsplit('/', 1)[0])
+                                   root=session.retained_roots.get(key, session.root / key.rsplit('/', 1)[0]))
     raise ValueError('Select a current plan or a declared history/sNNNN/pNNNN plan.')
 
 
@@ -1373,7 +1389,7 @@ def mps_input_path(session, request, name, reference):
 def mps_source(session, plan):
     """Read the scoped metadata and load estimate of a declared MPS artifact."""
     from autotqft.realization import mps
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     selected = experiment(session, plan)
     record = selected.record
     if selected.request['method'] != 'finite_mps' or record is None or record['status'] != 'computed':
@@ -1385,14 +1401,16 @@ def mps_source(session, plan):
     return selected, summary, 3*retained
 
 
-def resident_overhead(session, runtime_bytes):
+def resident_overhead(session, runtime_bytes, *, observe_process=True):
     """Count the live worker once, not the sum of previous solver estimates."""
     catalogue = sum(len(raw) for raw in session.resources.values())
-    try:
-        import psutil
-        resident = int(psutil.Process().memory_info().rss)
-    except Exception:
-        resident = None
+    resident = None
+    if observe_process:
+        try:
+            import psutil
+            resident = int(psutil.Process().memory_info().rss)
+        except Exception:
+            pass
     return {'resident_catalogue_bytes': catalogue, 'observed_worker_rss_bytes': resident,
             'resident_overhead_bytes': max(catalogue, (resident or 0)-runtime_bytes)}
 
@@ -1418,7 +1436,7 @@ def calculation_estimate(session, estimate, plans):
 def retained_mps(session, plan, memory_bytes):
     """Load a bound variational result; a prior estimate is not a load limit."""
     from autotqft.realization import mps
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     selected, _, _ = mps_source(session, plan)
     record = selected.record
     read_file(selected.root, record['arrays']['resource'], record['arrays'], check_only=True)
@@ -1442,7 +1460,7 @@ def _retained_frame_bytes(session, plan):
 
 def retained_frame(session, plan, memory_bytes):
     """Load bound qualified states; explicit physical revalidation is separate."""
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     from autotqft.realization.numerical_precision import require_double_dtype
     selected = experiment(session, plan)
     if selected.request['method'] == 'finite_mps':
@@ -1503,7 +1521,7 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": COUNTS,
+MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": COUNTS,
        "other_plan": TEXT,
        "candidate_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
@@ -1544,8 +1562,10 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
        "periods": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'oneOf': [
            {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
        "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
-       "memory_bytes": MEMORY_ESTIMATE, "reason": TEXT},
-      ("kind", "reason"))
+       "memory_bytes": MEMORY_ESTIMATE, "reason": TEXT}
+
+
+@verb(MEASUREMENT_PROPERTIES, ("kind", "reason"))
 def measure(params, session):
     """Measure retained states with exactly one source selector.
 
@@ -1554,8 +1574,65 @@ def measure(params, session):
     MES references already bind their source count; omit qs for that route.
     Physical supports/actions remain explicit and uncertainty is retained.
     """
+    return _measure(params, session)
+
+
+@verb(MEASUREMENT_PROPERTIES, ("kind", "reason"))
+def estimate_measurement(params, session):
+    """Estimate ED frames or MPS entanglement/TEE/MES/actions before loading states.
+
+    Requirements arrange concurrent work; they neither change the requested
+    science nor impose an admission/termination limit. The original measure
+    parameters can be passed unchanged to submit(measurement=...). Small
+    retained-matrix postprocessing stays direct.
+    """
+    return _measure(params, session, estimate_only=True)
+
+
+submit.parameters['properties']['measurement'] = estimate_measurement.parameters
+
+
+def prepare_measurement(session, params):
+    """Bind an existing measurement and its original inputs for C execution.
+
+    Only selected binary archives are staged. The text catalogue carries
+    original references, including sector comparisons and MES bases; it does
+    not create a new state namespace or require freezing the research analysis.
+    """
+    from autotqft.realization.resource_read import read_file
+    preview = _measure(params, session, estimate_only=True)
+    inputs, sources = {}, {}
+    for i, key in enumerate(preview['source_plans']):
+        selected = experiment(session, key)
+        prefix = f'frames/{i}/'
+        files = {}
+        for field in ('arrays', 'summary', 'prefixes', 'low_energy_archive'):
+            ref = selected.record.get(field)
+            if ref is not None:
+                files[ref['resource']] = {k: ref[k] for k in ('sha256', 'byte_count')}
+        archive = selected.record.get('low_energy_archive')
+        if archive is not None:
+            manifest = json.loads(read_file(selected.root, archive['resource'], archive))
+            directory = archive['resource'].removesuffix('manifest.json')
+            files.update({directory+name: ref for name, ref in manifest['files'].items()})
+        for name, ref in files.items():
+            read_file(selected.root, name, ref, check_only=True)
+            inputs[prefix+name] = selected.root/name
+        sources[key] = {'document': selected.document, 'request': selected.request,
+                        'record': selected.record, 'directory': prefix.rstrip('/'), 'files': files}
+    payload = {'request': preview['request'], 'sources': sources,
+        'plans': session.plans, 'runs': session.runs,
+        'ledger': {k: deepcopy(session.ledger[k]) for k in ('input_bindings', 'plans', 'runs', 'measurements', 'sector_analyses')
+                   if k in session.ledger},
+        'resources': {name: raw.decode('utf-8') for name, raw in session.resources.items()
+                      if not name.startswith(('inputs/', 'history/'))}}
+    inputs['measurement.json'] = encoded(payload)
+    return preview, inputs
+
+
+def _measure(params, session, *, estimate_only=False):
     from autotqft.realization import observables as obs
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     session.mutable()
     if 'correlation_operators' in params:
         if params['kind'] != 'products' or 'products' in params:
@@ -1571,11 +1648,15 @@ def measure(params, session):
     if selected.record is None or selected.record['status'] != 'computed':
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     if params['kind'] == 'modular_s':
+        if estimate_only:
+            raise ValueError('Retained MES matrix overlap is lightweight; use measure directly.')
         if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
                 'mes_bases', 'kind', 'memory_bytes', 'reason', 'tolerance'}:
             raise ValueError('MES overlap needs two or three retained bases and no repeated state source.')
         return _mes_overlap(params, request, session, mes)
     if selected.request['method'] == 'finite_mps':
+        if estimate_only:
+            return _mps_measurement_estimate(params, session, request)
         return _measure_mps(params, session, request, mes)
     if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
         raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
@@ -1654,8 +1735,13 @@ def measure(params, session):
     if 'generator_product' in params:
         # Every possible vacuum retains several q-by-q arrays and JSON values.
         estimate['estimated_peak_bytes'] += 2048*qs[0]**3
-    estimate.update(resident_overhead(session, estimate.get("runtime_allowance_bytes", 128*2**20)))
+    estimate.update(resident_overhead(session, estimate.get("runtime_allowance_bytes", 128*2**20),
+                                     observe_process=not estimate_only))
     estimate["estimated_peak_bytes"] += estimate["resident_overhead_bytes"]
+    if estimate_only:
+        keys = (sector_source['loaded_plans'] if sector_source is not None else
+                [s['plan'] for s in path_sources] if path_sources else [key])
+        return {'request': request, 'source_plans': keys, 'resource_estimate': estimate}
     source = experiment_reference(key, {k: record[k] for k in ("resource", "sha256", "byte_count")})
     output = {"request": request, "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
@@ -1732,6 +1818,46 @@ def _mps_measurement_request(params):
         raise ValueError('The product tolerance qualifies an explicitly selected MPS candidate span.')
     if params.get('other_plan') == params['plan']:
         raise ValueError('Compare two distinct finite trials.')
+
+
+def _mps_measurement_estimate(params, session, request):
+    """Pre-load requirements for the selected exact region/span/action route."""
+    from autotqft.realization import mps, mps_observables as native, observables as obs, topological_observables as topo
+    _mps_measurement_request(params)
+    kind = params['kind']
+    if kind not in {'entanglement', 'tee', 'mes', 'mapping_class'}:
+        raise ValueError('Persistent native measurement currently supports entanglement, TEE, MES and physical mapping actions.')
+    keys = params.get('candidate_plans', [params['plan']])
+    metadata = [mps_source(session, key) for key in keys]
+    selected = metadata[0][0]
+    if any(row[0].document != selected.document or row[0].request.get('sector') != selected.request.get('sector') for row in metadata):
+        raise ValueError('MPS candidate measurements require identical physical model, geometry and native sector.')
+    model = interpret(selected.document)
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    bonds = [row[1]['diagnostics']['mps_bonds'] for row in metadata]
+    retained = sum(row[2]//3 for row in metadata)
+    if kind == 'mapping_class':
+        operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
+                      for step in params['action']]
+        cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'))
+    else:
+        regions = params.get('regions', [list(range(i)) for i in range(1, len(dimensions))])
+        if kind == 'tee':
+            regions = [region for region, sign in topo.subtraction_regions(model, regions, params['construction'])]
+        obs.selected_regions(model, regions)
+        orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
+        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes')
+    # A new C process does not inherit the research worker's allocator/cache
+    # history. Its serialized context expansion is counted by execution_estimate.
+    overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES, observe_process=False)['resident_overhead_bytes']
+    cost['estimated_peak_bytes'] = max(cost['estimated_peak_bytes'], mps.RUNTIME_ALLOWANCE_BYTES+3*retained)+overhead
+    cost.update(retained_load_bytes=3*retained, resident_overhead_bytes=overhead,
+                initial_estimate_bytes=params.get('memory_bytes'))
+    if kind == 'mes':
+        cost['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*len(keys))
+    if 'generator_product' in params:
+        cost['estimated_peak_bytes'] += 2048*len(keys)**3
+    return {'request': request, 'source_plans': keys, 'resource_estimate': cost}
 
 
 def _measure_mps(params, session, request, mes):
@@ -1886,7 +2012,7 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
 def _mps_ed_overlap(params, session):
     """Compare retained MPS/ED states within the declared full-vector scope."""
     from autotqft.realization import mps
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     memory_hint = params.get('memory_bytes')
     selected, _, load_bytes = mps_source(session, params['plan'])
     reference = experiment(session, params['other_plan'])
@@ -2004,7 +2130,7 @@ def _transport_sources(params, session, model):
 
 def _parameter_sources(plans, q, session, model, tolerance):
     """One retained physical basis and spectral evidence for a path or grid."""
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     selected = {p: experiment(session, p) for p in plans}
     if any(s.record is None or s.record['status'] != 'computed' for s in selected.values()):
         raise ValueError('Every parameter point requires a computed retained frame.')
@@ -2941,11 +3067,16 @@ def _sector_inputs(params, known, read):
 
 
 def _read_evidence(session, ref):
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.realization.resource_read import read_file
     if ref['resource'].startswith('history/'):
         raw = session.resources[ref['resource']]
         if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
             raise ValueError('Historical evidence changed its original binding.')
+        return json.loads(raw)
+    raw = session.resources.get(ref['resource'])
+    if raw is not None:
+        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('Retained evidence changed its original binding.')
         return json.loads(raw)
     root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
     return json.loads(read_file(root, ref['resource'], ref))
@@ -3409,9 +3540,49 @@ def execute():
     worker.checkpoint()
 
 
+def execute_measurement():
+    """Run one frozen retained-state measurement using the ordinary implementation."""
+    parser = argparse.ArgumentParser(description=execute_measurement.__doc__)
+    parser.add_argument('--task', required=True)
+    parser.add_argument('--measurement', required=True)
+    parser.add_argument('--output', required=True)
+    args = parser.parse_args(sys.argv[2:])
+    root, source = Path(args.output).resolve(), Path(args.measurement).resolve()
+    if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
+        raise ValueError('Use a fresh measurement output outside the source checkout.')
+    root.mkdir()
+    session = Session(root, args.task)
+    payload = json.loads(source.read_bytes())
+    if payload['ledger']['input_bindings'] != session.ledger['input_bindings']:
+        raise ValueError('The measurement changed its original research inputs.')
+    session.resources.update({name: text.encode('utf-8') for name, text in payload['resources'].items()})
+    session.ledger.update(payload['ledger'])
+    session.plans.update(payload['plans'])
+    session.runs.update(payload['runs'])
+    for key, selected in payload['sources'].items():
+        session.plans[key] = selected['document'], selected['request']
+        session.runs[key] = selected['record']
+        session.retained_roots[key] = source.parent/selected['directory']
+    key = next(iter(payload['sources']))
+    started = time.monotonic()
+    from autotqft.realization.numerical_execution import observe_worker_memory
+    numerical_progress(key, {'phase': 'measurement_start'})
+    try:
+        with observe_worker_memory():
+            result = _measure(payload['request'], session)
+    except Exception:
+        numerical_progress(key, {'phase': 'measurement_failure', 'elapsed_seconds': time.monotonic()-started})
+        raise
+    shutil.rmtree(session.root/'inputs')
+    (root/'result.json').write_bytes(encoded(result))
+    numerical_progress(key, {'phase': 'measurement_return', 'elapsed_seconds': time.monotonic()-started})
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "execute":
         return execute()
+    if len(sys.argv) > 1 and sys.argv[1] == 'execute-measurement':
+        return execute_measurement()
     parser = argparse.ArgumentParser(description="Prepare explicit model, budget and optional research inputs for a numerical session.")
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", required=True)

@@ -120,6 +120,16 @@
    }
   },
   {
+   "name": "estimate_measurement",
+   "role": "plan",
+   "firewall_class": "prepared_context",
+   "module": "autotqft.realization.numerical_program",
+   "function": "estimate_measurement",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "measure",
    "role": "execute",
    "firewall_class": "prepared_context",

@@ -124,6 +124,195 @@ class JobsTest(unittest.TestCase):
                                  for p in original.run_root.rglob("*") if p.is_file()})
         self.assertEqual([p.name for p in (self.pool.root / "jobs").iterdir()], [job])
 
+    def test_retained_ed_measurement_waits_reconnects_and_reopens(self):
+        task, receipt, solve = self.prepare(memory=512*MIB)
+        worker = self.worker('measurement-selection', task, receipt)
+        worker.dispatch('numerical-study.submit', {'plan': 'p0001'})
+        self.done(solve)
+        worker.dispatch('numerical-study.collect', {'plan': 'p0001'})
+        request = {'plan': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+                   'reason': 'Retained physical-region contraction.'}
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Preflight must not load states')):
+            estimate = worker.dispatch('numerical-study.estimate_measurement', request)
+        with patch('psutil.Process') as process:
+            process.return_value.memory_info.return_value.rss = 2**40
+            repeated = worker.dispatch('numerical-study.estimate_measurement', request)
+        self.assertEqual(estimate['resource_estimate'], repeated['resource_estimate'])
+        self.assertGreater(estimate['resource_estimate']['estimated_peak_bytes'], 0)
+        original = worker.dispatch('numerical-study.measure', request)
+        # Hold the existing thread pool with another independent calculation.
+        source = self.root/'blocker.py'
+        source.write_text("import time\nfrom pathlib import Path\nwhile not Path('release').exists(): time.sleep(.05)\nPath('done').write_text('ok')\n")
+        held = self.pool.prepare(source_root=self.root, source_paths=['blocker.py'], inputs={},
+            stages=[{'id': 'hold', 'argv': ['python', '../source/blocker.py'], 'required_outputs': ['done']}],
+            threads=2, memory_bytes=128*MIB)
+        self.job_ids.append(held['job'])
+        self.pool.submit(held['job'])
+        pending = worker.dispatch('numerical-study.submit', {'measurement': request})
+        self.job_ids.append(pending['job'])
+        self.assertEqual(pending['last_observation']['reason'], 'waiting_for_resources')
+        self.assertEqual(worker.numerical_session.experiment_budget()['committed_runs'], 1)
+        worker.checkpoint()
+        continued = Worker(self.root/'measurement-continuation', 'numerical-study', numerical_task=task,
+            numerical_execution=receipt, numerical_context=worker.run_root)
+        (self.pool.root/'jobs'/held['job']/'work/release').touch()
+        self.done(held['job'])
+        continued.dispatch('numerical-study.submit', {'job': pending['job']})
+        terminal = self.done(pending['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        events = continued.dispatch('numerical-study.progress', {'job': pending['job']})['events']
+        self.assertEqual([e['phase'] for e in events if e['phase'].startswith('measurement_')],
+                         ['measurement_start', 'measurement_return'])
+        imported = continued.dispatch('numerical-study.collect', {'job': pending['job']})
+        self.assertEqual(imported['status'], 'computed')
+        a = json.loads(continued.numerical_session.resources[original['resource']])
+        b = json.loads(continued.numerical_session.resources[imported['measurement']['resource']])
+        self.assertEqual(a['result'], b['result'])
+        self.assertEqual(a['source_run'], b['source_run'])
+        reopened = self.finish(continued)
+        self.assertEqual(len(reopened['measurements']), 2)
+        self.assertEqual(len(reopened['runs']), 1)
+        again = continued.dispatch('numerical-study.collect', {'job': pending['job']})
+        self.assertTrue(again['computation_collected'])
+        self.assertEqual(len(continued.numerical_session.ledger['measurements']), 2)
+        history = blind_history(reopened, continued.numerical_session.document)
+        numerical.validate_history(history, continued.numerical_session.document)
+        later_task, later_receipt = self.root/'later-task', self.root/'later-execution.json'
+        numerical.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
+            history=history, history_run=continued.run_root)
+        jobs.prepare(later_task, self.pool.root, later_receipt, threads=2, memory_bytes=512*MIB)
+        later = self.worker('history-measurement', later_task, later_receipt)
+        launched = later.dispatch('numerical-study.submit', {'measurement': {**request, 'plan': 'history/s0001/p0001'}})
+        self.job_ids.append(launched['job'])
+        terminal = self.done(launched['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        value = later.dispatch('numerical-study.collect', {'job': launched['job']})
+        self.assertEqual(json.loads(later.numerical_session.resources[value['measurement']['resource']])['result'], a['result'])
+        self.assertEqual(later.numerical_session.experiment_budget()['committed_runs'], 0)
+        self.assertEqual(len(self.finish(later)['measurements']), 1)
+
+    def test_native_tee_job_uses_retained_layout_without_resolving(self):
+        from autotqft.realization import mps
+        from autotqft.realization.mps_test import document, OPTIONS
+        self.source.write_bytes(numerical.encoded(document('spin_half')))
+        task, receipt = self.root/'mps-task', self.root/'mps-execution.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('mps-selection', task, receipt)
+        selected = worker.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS})
+        solved = worker.dispatch('numerical-study.run', {'plan': selected['plan']})
+        self.assertEqual(solved['status'], 'computed')
+        before = numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource'])
+        request = {'plan': selected['plan'], 'kind': 'tee', 'regions': [[0], [2], [3]],
+                   'construction': 'kitaev_preskill', 'reason': 'Exact rearrangement of the retained variational state.'}
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No preflight state loading')):
+            estimate = worker.dispatch('numerical-study.estimate_measurement', request)
+            launched = worker.dispatch('numerical-study.submit', {'measurement': request})
+        self.job_ids.append(launched['job'])
+        prepared = self.pool.prepared(launched['job'], load_inputs=False)
+        self.assertEqual(prepared['specification']['threads'], 2)
+        self.assertGreaterEqual(prepared['specification']['memory_bytes'], estimate['resource_estimate']['estimated_peak_bytes'])
+        terminal = self.done(launched['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        imported = worker.dispatch('numerical-study.collect', {'job': launched['job']})
+        direct = worker.dispatch('numerical-study.measure', request)
+        a = json.loads(worker.numerical_session.resources[imported['measurement']['resource']])
+        b = json.loads(worker.numerical_session.resources[direct['resource']])
+        self.assertEqual(a['result'], b['result'])
+        self.assertGreaterEqual(estimate['resource_estimate']['estimated_peak_bytes'], a['result']['resource_estimate']['estimated_peak_bytes'])
+        events = worker.dispatch('numerical-study.progress', {'job': launched['job']})['events']
+        self.assertIn('mps_region_return', [event['phase'] for event in events])
+        self.assertEqual(numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource']), before)
+        self.assertEqual(len(self.finish(worker)['runs']), 1)
+
+    def test_native_candidate_mes_and_saved_basis_action_jobs(self):
+        from autotqft.realization.mps_test import document, OPTIONS, add
+        doc = document('spin_half', shape=[2, 2])
+        doc['terms'], doc['domains'] = [], {}
+        for i in range(4):
+            add(doc, -1, [('z', i), ('z', (i+1) % 4)])
+        self.source.write_bytes(numerical.encoded(doc))
+        task, receipt = self.root/'candidate-task', self.root/'candidate-execution.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('candidate-selection', task, receipt)
+        candidates = []
+        for seed in (0, 2):
+            plan = worker.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS, 'seed': seed})['plan']
+            self.assertEqual(worker.dispatch('numerical-study.run', {'plan': plan})['status'], 'computed')
+            candidates.append(plan)
+        request = {'kind': 'mes', 'candidate_plans': candidates, 'regions': [[0, 2]],
+                   'boundary_cycle': [1, 0], 'mes_options': {'starts': 8, 'seed': 3},
+                   'reason': 'Finite candidate MES and original saved metric; no intrinsic-order inference.'}
+        direct = worker.dispatch('numerical-study.measure', request)
+
+        def measured(params):
+            launched = worker.dispatch('numerical-study.submit', {'measurement': params})
+            self.job_ids.append(launched['job'])
+            terminal = self.done(launched['job'])
+            self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+            imported = worker.dispatch('numerical-study.collect', {'job': launched['job']})
+            self.assertEqual(imported['status'], 'computed')
+            return imported['measurement']
+
+        mes = measured(request)
+        a = json.loads(worker.numerical_session.resources[direct['resource']])['result']
+        b = json.loads(worker.numerical_session.resources[mes['resource']])['result']
+        # Per-search timing belongs to observed cost, not numerical equality.
+        for value in (a, b):
+            value.pop('elapsed_seconds', None)
+        self.assertEqual(a, b)
+        action = {'kind': 'mapping_class', 'mes_bases': [{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0, 1]}],
+                  'action': [{'factor_permutation': [0, 1, 2, 3]}], 'mapping_class': 'identity',
+                  'cycle_action': [[1, 0], [0, 1]], 'framing': 'Identity without phase', 'reason': 'Reuse saved physical candidate coordinates.'}
+        moved = measured(action)
+        original = worker.dispatch('numerical-study.measure', action)
+        self.assertEqual(json.loads(worker.numerical_session.resources[moved['resource']])['result'],
+                         json.loads(worker.numerical_session.resources[original['resource']])['result'])
+        self.assertEqual(len(self.finish(worker)['runs']), 2)
+
+    def test_sector_union_measurement_preserves_columns_and_cancelled_nonresult(self):
+        task, receipt = self.root/'union-task', self.root/'union-execution.json'
+        numerical.prepare_task(self.source, task, POLICY)
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('union-selection', task, receipt)
+        plans = []
+        for momentum in (0, 1):
+            request = {'shape': [2, 1], 'sector': {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}],
+                'label': [1], 'translation': {'axes': [0], 'momenta': [momentum]}}}
+            plan = worker.dispatch('numerical-study.plan', request)['plan']
+            self.assertEqual(worker.dispatch('numerical-study.run', {'plan': plan})['status'], 'computed')
+            plans.append(plan)
+        union = worker.dispatch('numerical-study.compare_sectors', {'plans': plans, 'charge_label': [1], 'qs': [4],
+            'reason': 'Retain the complete joint-sector union.'})
+        request = {'sector_analysis': union['resource'], 'kind': 'entanglement', 'qs': [4], 'regions': [[0]],
+                   'reason': 'State identity belongs to original union columns.'}
+        direct = worker.dispatch('numerical-study.measure', request)
+        launched = worker.dispatch('numerical-study.submit', {'measurement': request})
+        self.job_ids.append(launched['job'])
+        terminal = self.done(launched['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        imported = worker.dispatch('numerical-study.collect', {'job': launched['job']})
+        a = json.loads(worker.numerical_session.resources[direct['resource']])
+        b = json.loads(worker.numerical_session.resources[imported['measurement']['resource']])
+        self.assertEqual(b['status'], 'computed', terminal['log_tail'])
+        for name in ('request', 'result', 'source_sectors', 'sector_levels'):
+            self.assertEqual(a[name], b[name])
+        self.assertNotIn('source_run', b)
+        with patch.object(execution.LocalExecution, 'submit', return_value=None):
+            pending = worker.dispatch('numerical-study.submit', {'measurement': {**request, 'regions': [[1]]}})
+        self.job_ids.append(pending['job'])
+        worker.dispatch('numerical-study.control', {'job': pending['job'], 'action': 'stop',
+            'observed_at': pending['last_observation']['observed_at']})
+        worker.dispatch('numerical-study.submit', {'job': pending['job']})
+        self.done(pending['job'])
+        cancelled = worker.dispatch('numerical-study.collect', {'job': pending['job']})
+        self.assertEqual(cancelled['status'], 'unavailable')
+        self.assertNotIn('measurement', cancelled)
+        study = self.finish(worker)
+        self.assertEqual(len(study['measurements']), 2)
+        self.assertEqual(len(study['runs']), 2)
+
     def test_reconnect_collect_and_analyze_preserve_the_original_computation(self):
         task, receipt, job = self.prepare()
         initial = self.worker("initial", task, receipt)

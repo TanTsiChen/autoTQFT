@@ -333,7 +333,16 @@ Use the job's recorded thread allocation. C sets each compute process's thread
 environment before numerical libraries load; changing the agent's environment
 does not resize a prepared job. See the
 [parallelism boundary](../../../docs/design/numerical-input.md#parallelism-and-lifecycle).
-Use `inspect`, `progress`, `control` and `collect` with the plan identifier;
+For a retained-state measurement with substantial workspace, use
+`estimate_measurement` with the ordinary `measure` parameters, then pass that
+same request as `submit.measurement`. ED measurements and native MPS
+entanglement, TEE, MES and mapping actions use their existing implementations.
+Preflight reads saved dimensions/bonds and archive metadata without loading
+the states. Collection adds the producer's unchanged measurement; it does not
+solve again or consume a solve slot. Small postprocessing, including overlaps
+of saved MES matrices and correlation analysis, stays direct.
+
+Use `inspect`, `progress`, `control` and `collect` with a submitted `job` or solve `plan` identifier;
 `inspect` without one lists this context's jobs and numeric resource view.
 No tool accepts paths, supplied code, arbitrary stages or another task's jobs.
 
@@ -352,7 +361,7 @@ raw whole-resource reads remain available for a deeper audit.
 The C connection
 alone restores submitted job identities, not the complete research context.
 An unfinished C job also requires the same trusted connection. Inspect
-or repeat `submit` for that same plan to reconcile; never create a replacement
+or repeat `submit` for that same job to reconcile; never create a replacement
 because the acknowledgement was lost. A deferred `PREPARED` request is not
 queued. The existing harness retries it when resources were temporarily
 unavailable; a restored session can also repeat `submit`. Do not spin on

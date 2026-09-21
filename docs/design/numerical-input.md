@@ -257,6 +257,19 @@ components and lifetimes; full-chain owns their agent consumers. Keep the
 existing job interface and improve accounting when real work exposes an omitted
 component. Do not add a resource manager for each measurement or analysis.
 
+Selected expensive retained-state measurements use the same C lifecycle as
+solves. `estimate_measurement` accepts ordinary measurement parameters and
+reads archive metadata before loading states; `submit(measurement=...)`
+freezes that request and its original source bindings. C reserves threads and
+estimated workspace, exposes progress, and preserves the request while waiting.
+The compute producer calls the ordinary measurement implementation. `collect`
+imports its unchanged scientific record and execution evidence, without a new
+solve or a new physical-state identity. Use the returned job identifier for
+inspection, review, retries and collection. Reconnection also needs the original
+research checkpoint that owns those states. Native MPS dispatch currently
+covers entanglement, TEE, MES and explicit mapping actions; small saved-matrix
+and correlation postprocessing stays direct.
+
 At the 2026-09-08 source review, these mechanisms are available in separate
 places, but the adaptive loop above is not connected to the current worker:
 

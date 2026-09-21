@@ -478,14 +478,22 @@ class LocalExecution:
             files["source/" + name] = source.read_bytes()
         for name, raw in inputs.items():
             _relative(name)
-            if not isinstance(raw, bytes):
-                raise ValueError("Freeze exact input bytes before preparing execution.")
+            if not isinstance(raw, (bytes, Path)):
+                raise ValueError("Freeze exact input bytes or a retained private file before preparing execution.")
+            if isinstance(raw, Path) and (raw.is_symlink() or not raw.is_file() or raw.stat().st_nlink != 1):
+                raise ValueError("Retained inputs must be private regular files.")
             files["input/" + name] = raw
         for name, raw in files.items():
             path = job / name
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as stream:
-                stream.write(raw)
+                if isinstance(raw, Path):
+                    # Native state archives may be much larger than the
+                    # research worker. Freeze them with bounded I/O storage.
+                    with raw.open('rb') as source:
+                        shutil.copyfileobj(source, stream, length=2**20)
+                else:
+                    stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
             path.chmod(0o444)
@@ -513,7 +521,7 @@ class LocalExecution:
             raise ValueError("Frozen numerical source or inputs changed.")
         return request
 
-    def prepared(self, job_id):
+    def prepared(self, job_id, *, load_inputs=True):
         """Trusted consumer view of bound input bytes and the fixed stage request.
 
         This does not admit work or require the old installed runtime when
@@ -523,7 +531,7 @@ class LocalExecution:
         specification = self._frozen(job, environment=False)
         return {"job": job_id, "request": _binding(job / "request.json"),
                 "specification": specification,
-                "inputs": {name: (job / "input" / name).read_bytes()
+                "inputs": {name: ((job / "input" / name).read_bytes() if load_inputs else job / "input" / name)
                            for name in _inventory(job / "input")}}
 
     def _release_finished(self):

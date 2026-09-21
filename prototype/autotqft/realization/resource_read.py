@@ -1,11 +1,13 @@
 """Exact selected-value pages over bytes already authorized by a role.
 
-No filesystem access, category dependency, summary or scientific judgment.
+The trusted owner may also read one explicitly bound regular file. Model paging
+never follows paths. No category dependency, summary or scientific judgment.
 """
 
 import hashlib
 import json
 from functools import lru_cache
+from pathlib import Path, PurePosixPath
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -105,3 +107,29 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
             return {**ref, "selections": selections}
         return selected(params["json_path"])
     return page(text, {})
+
+
+def read_file(root, name, expected=None, *, check_only=False):
+    """Read an explicit regular artifact; never follow a supplied outside path."""
+    relative = PurePosixPath(name)
+    if relative.is_absolute() or str(relative) != name or any(p in {".", ".."} for p in relative.parts):
+        raise ValueError("Invalid artifact reference.")
+    root = Path(root)
+    path = root / name
+    if root.is_symlink() or any((root / Path(*relative.parts[:i])).is_symlink()
+                                for i in range(1, len(relative.parts) + 1)):
+        raise ValueError("Linked research artifacts are not accepted.")
+    if not path.is_file():
+        raise ValueError("Missing research artifact: " + name)
+    if check_only:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for part in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(part)
+        actual, raw = {"sha256": digest.hexdigest(), "byte_count": path.stat().st_size}, None
+    else:
+        raw = path.read_bytes()
+        actual = {'sha256': hashlib.sha256(raw).hexdigest(), 'byte_count': len(raw)}
+    if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
+        raise ValueError("Changed research artifact: " + name)
+    return raw

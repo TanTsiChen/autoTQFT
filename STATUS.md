@@ -18,13 +18,27 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+Published main `909131bb` includes PR #54 and PR #57. The latter receives the
+numerical partial-study test migration; those ten stale expectations are no
+longer a pending main-branch repair.
+
+The numerical retained-measurement P1 delivery (`c3a9ce7f`, `0011bf3d`,
+`afe2d5dc`) is being integrated on that published baseline. Selected expensive
+ED/MPS measurements use existing C jobs while retaining their original state
+identity. The [delivery](docs/reports/numerical-retained-measurement-execution-2026-09-20.md)
+and [scientific qualification](docs/reports/numerical-p1-judgment-closeout-2026-09-20.md)
+retain their original scopes: finite geometry/coverage judgments, separate
+TEE/MES/action applicability and the corrected measurement-job finalizer.
+Current-main consumer qualification and publication remain in progress.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original
 category/E2E reads pass on that clean head. Further route and retired-interface
 review identifies no additional reproducible regression in its checked scope.
 See the [review-fix receiving](docs/reports/theory-progress-receiving-2026-09-20.md#review-fix-receiving-at-65f0455f).
-The old numerical tests and uncommitted theory development remain separate.
+The numerical test migration is now included through PR #57; later theory
+development remains separate.
 
 PR #54 receives qualified theory through `c08646a1` at merge `9980fae2`,
 preserving its published `c369fde5` history. All code, scripts and DSH match
@@ -34,8 +48,8 @@ original categories and the original nine-role real-model E2E reopen without
 changing evidence or repeating scientific computation. The
 [receiving report](docs/reports/theory-progress-receiving-2026-09-20.md#incremental-receiving-through-c08646a1)
 records scope and costs; native G0/G1 and remote identity are recorded with
-publication in PR #54. The ten inherited numerical test expectations remain
-a separate numerical follow-up. This PR adds no numerical implementation.
+publication in PR #54. The ten inherited numerical test expectations were separately corrected by
+PR #57. PR #54 adds no numerical implementation.
 
 Local merge `f17bfcf7` receives published main `4dd16688` (PR #53) over
 theory `8ff2e1d6`, preserving both histories. On that frozen combined source,

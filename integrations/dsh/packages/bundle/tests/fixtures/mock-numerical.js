@@ -26,7 +26,27 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_REMEASURE === '1') {
+    if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
+      const request = JSON.parse(process.env.AUTOTQFT_MOCK_MEASUREMENT_REQUEST ??
+        '{"plan":"history/s0001/p0001","kind":"entanglement","qs":[1],"regions":[[0]],"reason":"Saved-state execution/manifest control; no new eigensolve or phase inference."}')
+      if (this.step === 0) call('describe', {})
+      else if (this.step === 1) call('estimate_measurement', request)
+      else if (this.step === 2) call('submit', { measurement: request })
+      else if (values.some(v => v.computation_collected && v.measurement)) {
+        call('analyze', { observations: 'A saved-state measurement completed through the existing C lifecycle.',
+          limitations: 'Scripted execution and manifest qualification, not an autonomous scientific interpretation.',
+          next_questions: 'Retain the original scientific study and assess further research separately.' })
+      } else {
+        const selected = values.findLast(v => v.job && v.last_observation)
+        if (!selected) throw new Error('The original measurement job was not returned')
+        if (selected.last_observation.state === 'SUCCEEDED') call('collect', { job: selected.job })
+        else {
+          await new Promise(resolve => setTimeout(resolve, 100))
+          call('inspect', { job: selected.job })
+        }
+      }
+      this.step++
+    } else if (process.env.AUTOTQFT_MOCK_REMEASURE === '1') {
       switch (this.step++) {
         case 0: call('describe', {}); break
         case 1:

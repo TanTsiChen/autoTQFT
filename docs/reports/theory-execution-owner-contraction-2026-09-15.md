@@ -10802,6 +10802,12 @@ inputs were removed. `WORK/theory-primary-owner.4lMDO0` retains the small
 qualification sources and `matrix-polynomials-{before,before-cost,after,native,gate}.log`.
 The gate compute and passive observer are closed after the terminal success;
 no new scientific background calculation was launched by this unit.
+After local commit `93eb7771`, every changed mathematical/gate source in the
+frozen copy matched the committed files; its report was a strict prefix of
+the committed report. No worker still consumed it. The approximately 112 MiB
+expanded worktree and disposable Python caches were removed through Git;
+the 6.6 MiB log/script directory remains. Source is recoverable from Git,
+and the reusable environment/depot and completed data were untouched.
 
 Net change: **332 fewer executable lines, no executable-file reduction**;
 the retired schema removes a further **743 non-executable lines**. The

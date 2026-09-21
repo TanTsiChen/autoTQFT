@@ -38,7 +38,7 @@ class ComparisonMock extends LlmAdapter {
       if (numericalAnalysis) call('read', { resource: numericalAnalysis, ...(comparison ? { json_path: ['observations'] } : {}) })
       if (comparison) {
         if (!values.some(v => Array.isArray(v.registered_analysis_resources))) throw new Error('Missing original analysis catalogue')
-        calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_lattice_proposal_write', { name: 'model.json', text: '{}' }], ['bash', { command: 'true' }])
+        calls.push(['autotqft_numerical_study_run', { experiment_id: 'p0001' }], ['autotqft_lattice_proposal_write', { name: 'model.json', text: '{}' }], ['bash', { command: 'true' }])
         call('read', { resource: '../numerical/analysis.json' })
         const bad = structuredClone(assessment); bad.comparisons[0].evidence_resources = ['inputs/interpretation.json']
         call('assess', bad)

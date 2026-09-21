@@ -908,12 +908,12 @@ Path('read-capabilities.json').write_text(json.dumps(sorted(numerical_program.re
         numerical.prepare_task(source, task, {"max_dimension": 16, "max_cells": 2,
             "max_runs": 2, "quality_tolerance": 1e-9})
         worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
-        worker.dispatch("numerical-study.plan", {"reason": "Explicit finite execution control."})
-        physical, request = worker.numerical_session.plans["p0001"]
+        worker.dispatch("numerical-study.create_experiment", {"reason": "Explicit finite execution control."})
+        physical, request = worker.numerical_session.experiments["p0001"]
         inputs = {"task/" + p.name: p.read_bytes() for p in task.iterdir()}
         inputs["experiment.json"] = numerical.encoded({"document": physical, "request": request})
         job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
-            inputs=inputs, stages=numerical_jobs.PLAN_STAGES, threads=2,
+            inputs=inputs, stages=numerical_jobs.EXPERIMENT_STAGES, threads=2,
             memory_bytes=512*MIB, wall_seconds=30)["job"]
         self.jobs.append(job)
         self.pool.submit(job)
@@ -967,12 +967,12 @@ Path('measurement.json').write_text(json.dumps([preserved, leaking]))
         numerical.prepare_task(source, task, {"max_dimension": 1, "max_cells": 2,
             "max_runs": 2, "quality_tolerance": 1e-9})
         worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
-        worker.dispatch("numerical-study.plan", {"reason": "Explicit finite execution control."})
-        physical, request = worker.numerical_session.plans["p0001"]
+        worker.dispatch("numerical-study.create_experiment", {"reason": "Explicit finite execution control."})
+        physical, request = worker.numerical_session.experiments["p0001"]
         inputs = {"task/" + p.name: p.read_bytes() for p in task.iterdir()}
         inputs["experiment.json"] = numerical.encoded({"document": physical, "request": request})
         job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
-            inputs=inputs, stages=numerical_jobs.PLAN_STAGES, threads=2,
+            inputs=inputs, stages=numerical_jobs.EXPERIMENT_STAGES, threads=2,
             memory_bytes=512*MIB, wall_seconds=30)["job"]
         self.jobs.append(job)
         self.pool.submit(job)

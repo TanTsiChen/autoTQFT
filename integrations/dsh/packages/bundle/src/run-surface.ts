@@ -224,7 +224,7 @@ export async function reviewNumericalJobs(
     for (const [key, job] of Object.entries(view.jobs)) {
       if (!job.computation_collected && job.last_observation.state === 'PREPARED'
         && ['waiting_for_resources', 'host_observation_unavailable'].includes(job.last_observation.reason ?? '')) {
-        view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { plan: key }) as typeof job
+        view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
       }
     }
     const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected)
@@ -241,7 +241,7 @@ export async function reviewNumericalJobs(
       } else delay = Math.min(delay, at - now())
     }
     if (due.length > 0) {
-      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same job (or solve plan) with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
+      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same job (or solve experiment) with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
       if (!completed) return
     } else await sleep(delay)
   }

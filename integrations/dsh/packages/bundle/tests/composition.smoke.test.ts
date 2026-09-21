@@ -79,8 +79,8 @@ policy=dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9)
 prepare_task(r/'model.json',r/'original-input',policy)
 w=Worker(r/'original','numerical-study',numerical_task=r/'original-input')
 for shape in ([1,1],[1,2]):
-    p=w.dispatch('numerical-study.plan',dict(shape=shape,reason='Small original interface control.'))
-    w.dispatch('numerical-study.run',dict(plan=p['plan']))
+    p=w.dispatch('numerical-study.create_experiment',dict(shape=shape,reason='Small original interface control.'))
+    w.dispatch('numerical-study.run',dict(experiment_id=p['experiment_id']))
 w.dispatch('numerical-study.analyze',dict(observations='Original finite spectra.',limitations='No phase.',next_questions='Further physical observations.')); w.checkpoint()
 physical=w.numerical_session.document
 prepare_task(r/'model.json',r/'task',{**policy,'max_runs':0},
@@ -266,7 +266,7 @@ assert reopen(root/'validations/0001')['result_id']
       if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { [key]: { collection } } } }
       if (method === 'numerical-study.inspect') return { jobs: { [key]: waiting } }
       expect(method).toBe('numerical-study.submit')
-      expect(params).toEqual(job ? { job } : { plan: 'p0001' })
+      expect(params).toEqual(job ? { job } : { experiment_id: 'p0001' })
       return { ...waiting, last_observation: { state: 'SUCCEEDED' },
         review: { next_review_at: null, interval_seconds: 300, kind: null } }
     }, async message => {

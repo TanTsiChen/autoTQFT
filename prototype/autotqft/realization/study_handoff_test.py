@@ -47,11 +47,11 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     prepare_task(root / "proposal/lattice/revisions/r0001/model.json", root / "numerical-input",
                  {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9})
     numerical = Worker(root / "numerical", "numerical-study", numerical_task=root / "numerical-input")
-    numerical.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Complete tiny reference spectrum."})
-    numerical.dispatch("numerical-study.run", {"plan": "p0001"})
-    numerical.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "A separately recorded unavailable-attempt control."})
+    numerical.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "Complete tiny reference spectrum."})
+    numerical.dispatch("numerical-study.run", {"experiment_id": "p0001"})
+    numerical.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "A separately recorded unavailable-attempt control."})
     with patch("autotqft.realization.numerical_program.dense_reference.solve", side_effect=ReferenceUnavailable("Synthetic unavailable capability.")):
-        numerical.dispatch("numerical-study.run", {"plan": "p0002"})
+        numerical.dispatch("numerical-study.run", {"experiment_id": "p0002"})
     numerical.dispatch("numerical-study.analyze", {"observations": "One full finite spectrum and one operational nonresult.",
                        "limitations": "No scaling or phase discrimination.", "next_questions": "Further qualified evidence."})
     numerical.checkpoint()
@@ -122,9 +122,9 @@ class StudyHandoffTest(unittest.TestCase):
         prepare_task(self.root / "proposal/lattice/revisions/r0001/model.json", self.root / "tee-input",
             {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9})
         numerical = Worker(self.root / "tee-run", "numerical-study", numerical_task=self.root / "tee-input")
-        numerical.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Four-factor product-state entropy control."})
-        numerical.dispatch("numerical-study.run", {"plan": "p0001"})
-        measured = numerical.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "tee", "qs": [1],
+        numerical.dispatch("numerical-study.create_experiment", {"shape": [2, 1], "reason": "Four-factor product-state entropy control."})
+        numerical.dispatch("numerical-study.run", {"experiment_id": "p0001"})
+        measured = numerical.dispatch("numerical-study.measure", {"experiment_id": "p0001", "kind": "tee", "qs": [1],
             "regions": [[0], [1], [2]], "construction": "kitaev_preskill", "memory_bytes": 256*1024**2,
             "reason": "Finite product-state entropy subtraction with separate geometry obligations."})
         self.assertEqual(measured["status"], "computed")
@@ -155,9 +155,9 @@ class StudyHandoffTest(unittest.TestCase):
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
         prepare_task(model, self.root/'mps-input', policy)
         original = Worker(self.root/'mps', 'numerical-study', numerical_task=self.root/'mps-input')
-        plan = original.dispatch('numerical-study.plan', {'shape': [2, 1], 'method': 'dmrg',
+        experiment_id = original.dispatch('numerical-study.create_experiment', {'shape': [2, 1], 'method': 'dmrg',
             'mps_options': OPTIONS, 'reason': 'Finite MPS interface control; no topological claim.'})
-        self.assertEqual(original.dispatch('numerical-study.run', {'plan': plan['plan']})['status'], 'computed')
+        self.assertEqual(original.dispatch('numerical-study.run', {'experiment_id': experiment_id['experiment_id']})['status'], 'computed')
         analysis = {'observations': 'A retained finite variational state.',
                     'limitations': 'No state error bound, ground-space or scaling evidence.',
                     'next_questions': 'Finite observable receiving only.'}
@@ -170,7 +170,7 @@ class StudyHandoffTest(unittest.TestCase):
                 history_run=original.run_root)
             numerical = Worker(self.root/'mps-remeasure', 'numerical-study',
                                numerical_task=self.root/'mps-remeasure-input')
-            measured = numerical.dispatch('numerical-study.measure', {'plan': 'history/s0001/'+plan['plan'],
+            measured = numerical.dispatch('numerical-study.measure', {'experiment_id': 'history/s0001/'+experiment_id['experiment_id'],
                 'kind': 'tee', 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill',
                 'memory_bytes': policy['memory_bytes'], 'reason': 'Finite contraction, without a thermodynamic geometry claim.'})
             self.assertEqual(measured['status'], 'computed')
@@ -209,8 +209,8 @@ class StudyHandoffTest(unittest.TestCase):
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
         prepare_task(model, self.root/'retained-input', policy)
         original = Worker(self.root/'retained', 'numerical-study', numerical_task=self.root/'retained-input')
-        original.dispatch('numerical-study.plan', {'shape': [2, 1], 'reason': 'Original four-factor reference.'})
-        original.dispatch('numerical-study.run', {'plan': 'p0001'})
+        original.dispatch('numerical-study.create_experiment', {'shape': [2, 1], 'reason': 'Original four-factor reference.'})
+        original.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
         analysis = {'observations': 'Original finite spectrum.', 'limitations': 'No phase claim.', 'next_questions': 'Independent subsequent observables.'}
         original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
         physical = original.numerical_session.document
@@ -222,11 +222,11 @@ class StudyHandoffTest(unittest.TestCase):
                 history=handoff.blind_history(handoff.reopen_numerical(original.run_root, physical), physical),
                 history_run=original.run_root)
             numerical = Worker(self.root/'reanalysis', 'numerical-study', numerical_task=self.root/'reanalysis-input')
-            measured = numerical.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+            measured = numerical.dispatch('numerical-study.measure', {'experiment_id': 'history/s0001/p0001',
                 'kind': 'tee', 'qs': [1], 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill',
                 'memory_bytes': 256*2**20, 'reason': 'Finite subtraction on original states; no scaling interpretation.'})
-            numerical.dispatch('numerical-study.plan', {'shape': [1, 1], 'reason': 'Keep an uncomputed different size explicit.'})
-            sizes = numerical.dispatch('numerical-study.compare_sizes', {'plans': ['history/s0001/p0001', 'p0001'],
+            numerical.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'reason': 'Keep an uncomputed different size explicit.'})
+            sizes = numerical.dispatch('numerical-study.compare_sizes', {'experiment_ids': ['history/s0001/p0001', 'p0001'],
                 'qs': [1], 'reason': 'Preserve original and uncomputed size evidence.'})
             numerical.dispatch('numerical-study.analyze', analysis); numerical.checkpoint()
             worker = self.quantity_worker(numerical_run=numerical.run_root)
@@ -290,10 +290,10 @@ class StudyHandoffTest(unittest.TestCase):
     def test_historical_size_analysis_remains_eligible_for_registered_assessment(self):
         original = Worker(self.root/'size-original', 'numerical-study', numerical_task=self.root/'numerical-input')
         for shape in ([1, 1], [2, 1]):
-            plan = original.dispatch('numerical-study.plan', {'shape': shape, 'reason': 'Original finite-size control.'})
-            original.dispatch('numerical-study.run', {'plan': plan['plan']})
+            experiment_id = original.dispatch('numerical-study.create_experiment', {'shape': shape, 'reason': 'Original finite-size control.'})
+            original.dispatch('numerical-study.run', {'experiment_id': experiment_id['experiment_id']})
         sizes = original.dispatch('numerical-study.compare_sizes', {
-            'plans': ['p0001', 'p0002'], 'qs': [1], 'reason': 'Frozen original size analysis.'})
+            'experiment_ids': ['p0001', 'p0002'], 'qs': [1], 'reason': 'Frozen original size analysis.'})
         analysis = {'observations': 'Retained finite evidence.', 'limitations': 'No bulk conclusion.',
                     'next_questions': 'Compare hypotheses on these original observations.'}
         original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
@@ -304,7 +304,7 @@ class StudyHandoffTest(unittest.TestCase):
             history=handoff.study_history(handoff.reopen_numerical(original.run_root, physical), physical),
             history_run=original.run_root)
         fresh = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
-        fresh.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+        fresh.dispatch('numerical-study.measure', {'experiment_id': 'history/s0001/p0001',
             'kind': 'local_regions', 'qs': [1], 'regions': [[0]], 'memory_bytes': 256*2**20,
             'reason': 'One original-state observation; no new solve or size analysis.'})
         fresh.dispatch('numerical-study.analyze', analysis); fresh.checkpoint()
@@ -677,9 +677,9 @@ class StudyHandoffTest(unittest.TestCase):
     def test_entropy_comparison_reaches_shared_reader_without_becoming_a_spectrum(self):
         numerical = Worker(self.root/'entropy-run', 'numerical-study', numerical_task=self.root/'numerical-input')
         call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
-        p = call('plan', shape=[2, 1], reason='Small shared-consumer entropy control.')['plan']
-        call('run', plan=p)
-        m = call('measure', plan=p, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
+        p = call('create_experiment', shape=[2, 1], reason='Small shared-consumer entropy control.')['experiment_id']
+        call('run', experiment_id=p)
+        m = call('measure', experiment_id=p, kind='entanglement', qs=[1], regions=[[0], [0, 1]],
                  memory_bytes=2**28, reason='Two finite cuts.')
         ref = call('compare_measurements', quantity='entropy_nats', comparison='region',
                    samples=[{'measurement': m['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
@@ -689,7 +689,7 @@ class StudyHandoffTest(unittest.TestCase):
         space = model.spaces[model.assignment[0]]
         name = next(k for k in space.definitions if space.matrix(k) == space.matrix(k).H)
         operators = [{'factor_index': 0, 'operator': name}]
-        moments = call('measure', plan=p, kind='products', qs=[1], correlation_operators=operators,
+        moments = call('measure', experiment_id=p, kind='products', qs=[1], correlation_operators=operators,
                        memory_bytes=2**28, reason='Finite onsite moments for shared-reader correlation scope.')
         correlation = call('analyze_correlations', measurement=moments['resource'], operators=operators,
             state={'state_index': 1}, momenta=[[0., 0.]], memory_bytes=2**28,
@@ -728,10 +728,10 @@ class StudyHandoffTest(unittest.TestCase):
         with patch.object(numerical_program.spectral_window, "screen",
                           side_effect=lambda summary, *a, **k: spectral_prefixes(summary)):
             for shape in ([1, 1], [2, 1]):
-                plan = numerical.dispatch("numerical-study.plan", {"shape": shape, "reason": "Legacy dense reader control."})
-                numerical.dispatch("numerical-study.run", {"plan": plan["plan"]})
+                experiment_id = numerical.dispatch("numerical-study.create_experiment", {"shape": shape, "reason": "Legacy dense reader control."})
+                numerical.dispatch("numerical-study.run", {"experiment_id": experiment_id["experiment_id"]})
         sizes = numerical.dispatch("numerical-study.compare_sizes", {
-            "plans": ["p0001", "p0002"], "qs": [1], "reason": "Keep original legacy evidence."})
+            "experiment_ids": ["p0001", "p0002"], "qs": [1], "reason": "Keep original legacy evidence."})
         numerical.dispatch("numerical-study.analyze", {"observations": "Two complete tiny spectra.",
             "limitations": "No state precision or phase claim.", "next_questions": "Read their finite intervals."})
         numerical.checkpoint()
@@ -771,13 +771,13 @@ class StudyHandoffTest(unittest.TestCase):
             selections = ([{'charges': charges, 'label': [cells],
                             'translation': {'axes': [0], 'momenta': [k]}} for k in range(cells)]
                           if fixed_charge else [{'charges': charges, 'label': [n]} for n in range(2*cells+1)])
-            plans = []
+            experiment_ids = []
             for sector in selections:
-                plan = call('plan', shape=[cells, 1], sector=sector,
-                            reason='Small disjoint physical partition for a retained comparison.')['plan']
-                self.assertEqual(call('run', plan=plan)['status'], 'computed')
-                plans.append(plan)
-            union = call('compare_sectors', plans=plans, qs=[1, 4], memory_bytes=2**30,
+                experiment_id = call('create_experiment', shape=[cells, 1], sector=sector,
+                            reason='Small disjoint physical partition for a retained comparison.')['experiment_id']
+                self.assertEqual(call('run', experiment_id=experiment_id)['status'], 'computed')
+                experiment_ids.append(experiment_id)
+            union = call('compare_sectors', experiment_ids=experiment_ids, qs=[1, 4], memory_bytes=2**30,
                          reason='Retain both prefix questions with their original coverage.',
                          **({'charge_label': [cells]} if fixed_charge else {}))
             if not fixed_charge:
@@ -787,23 +787,23 @@ class StudyHandoffTest(unittest.TestCase):
                 self.assertEqual(record['total_returned_count'], len(reference))
                 self.assertEqual([row['energy'] for row in record['levels']],
                                  reference[:len(record['levels'])])
-            anchors.append(plans[-1]); unions[plans[-1]] = union['resource']; plans_by_size.append(plans)
+            anchors.append(experiment_ids[-1]); unions[experiment_ids[-1]] = union['resource']; plans_by_size.append(experiment_ids)
         sizes = [call('compare_sizes', sector_analyses=list(unions.values()), qs=[1],
                       reason='The size view selects q=1; the original unions also retain q=4.')]
         if not fixed_charge:
-            partial = call('compare_sectors', plans=plans_by_size[-1][1:], qs=[1, 4], memory_bytes=2**30,
+            partial = call('compare_sectors', experiment_ids=plans_by_size[-1][1:], qs=[1, 4], memory_bytes=2**30,
                            reason='Omit the vacuum sector without assuming its energy ordering.')
             sizes.append(call('compare_sizes',
                 sector_analyses=list({**unions, anchors[-1]: partial['resource']}.values()), qs=[1, 4],
                 reason='Preserve incomplete coverage at the second size.'))
-            narrow = {anchor: call('compare_sectors', plans=plans, qs=[1], memory_bytes=2**30,
+            narrow = {anchor: call('compare_sectors', experiment_ids=experiment_ids, qs=[1], memory_bytes=2**30,
                                    reason='Retain only q=1 in this separate union.')['resource']
-                      for anchor, plans in zip(anchors, plans_by_size)}
+                      for anchor, experiment_ids in zip(anchors, plans_by_size)}
             sizes.append(call('compare_sizes', sector_analyses=list(narrow.values()), qs=[1],
                               reason='An unretained q=4 must remain unavailable.'))
-            unreturned = {anchor: call('compare_sectors', plans=plans[-1:], qs=[1, 4], memory_bytes=2**30,
+            unreturned = {anchor: call('compare_sectors', experiment_ids=experiment_ids[-1:], qs=[1, 4], memory_bytes=2**30,
                                        reason='Request q=4 while only one state was returned.')['resource']
-                          for anchor, plans in zip(anchors, plans_by_size)}
+                          for anchor, experiment_ids in zip(anchors, plans_by_size)}
             sizes.append(call('compare_sizes', sector_analyses=list(unreturned.values()), qs=[1, 4],
                               reason='Preserve insufficient returned states as a numerical nonresult.'))
             with self.assertRaises(WorkerRefused):
@@ -830,7 +830,7 @@ class StudyHandoffTest(unittest.TestCase):
             continued = Worker(self.root / 'union-history', 'numerical-study', numerical_task=self.root / 'union-history-input')
             prefix = 'history/s0001/'
             # A current identifier collides with an original plan, but is not its spectrum.
-            continued.dispatch('numerical-study.plan', {'shape': [3, 1], 'reason': 'Uncomputed current plan control.'})
+            continued.dispatch('numerical-study.create_experiment', {'shape': [3, 1], 'reason': 'Uncomputed current plan control.'})
             joined = continued.dispatch('numerical-study.compare_sizes', {
                 'sector_analyses': [prefix+r for r in unions.values()],
                 'qs': [1], 'reason': 'Reuse original complete unions without a new solve.'})
@@ -940,11 +940,11 @@ class StudyHandoffTest(unittest.TestCase):
     def test_target_size_view_recovers_unselected_prefix_and_preserves_unavailable_instance(self):
         numerical = Worker(self.root / "size-run", "numerical-study", numerical_task=self.root / "numerical-input")
         for shape in ([1, 1], [2, 1], [9, 9]):
-            plan = numerical.dispatch("numerical-study.plan", {"shape": shape, "reason": "Small size-view control."})
+            experiment_id = numerical.dispatch("numerical-study.create_experiment", {"shape": shape, "reason": "Small size-view control."})
             if shape != [9, 9]:
-                numerical.dispatch("numerical-study.run", {"plan": plan["plan"]})
+                numerical.dispatch("numerical-study.run", {"experiment_id": experiment_id["experiment_id"]})
         compared = numerical.dispatch("numerical-study.compare_sizes", {
-            "plans": ["p0001", "p0002", "p0003"], "qs": [1], "reason": "Frozen q=1 comparison only."})
+            "experiment_ids": ["p0001", "p0002", "p0003"], "qs": [1], "reason": "Frozen q=1 comparison only."})
         numerical.dispatch("numerical-study.analyze", {"observations": "Two tiny spectra and one unavailable size.",
             "limitations": "No phase or scaling inference.", "next_questions": "Preserve unselected prefixes."})
         numerical.checkpoint()
@@ -1033,7 +1033,7 @@ class StudyHandoffTest(unittest.TestCase):
     def test_comparison_cannot_execute_or_edit_and_only_freezes_once(self):
         self.prepare()
         worker = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")
-        for method in ("numerical-study.plan", "numerical-study.run", "lattice-proposal.write", "finite-symmetry.propose"):
+        for method in ("numerical-study.create_experiment", "numerical-study.run", "lattice-proposal.write", "finite-symmetry.propose"):
             with self.assertRaises(WorkerRefused): worker.dispatch(method, {})
         for name in ("../worker/ledger.json", "inputs/blind-analysis.json#/observations", "file:///unregistered"):
             with self.assertRaises(WorkerRefused): worker.dispatch("target-comparison.read", {"resource": name})
@@ -1214,18 +1214,18 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def execute(self, task="next-input", run="next", unavailable=False, derived=False):
         worker = Worker(self.root / run, "numerical-study", numerical_task=self.root / task)
-        worker.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "A distinct tiny physical instance."})
+        worker.dispatch("numerical-study.create_experiment", {"shape": [2, 1], "reason": "A distinct tiny physical instance."})
         if unavailable:
             with patch.object(numerical_program.dense_reference, "solve", side_effect=ReferenceUnavailable("Injected nonresult.")):
-                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
         else:
-            worker.dispatch("numerical-study.run", {"plan": "p0001"})
+            worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
         if derived:
-            worker.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "local", "qs": [1, 2],
+            worker.dispatch("numerical-study.measure", {"experiment_id": "p0001", "kind": "local", "qs": [1, 2],
                 "factor_indices": [0], "pairs": [], "memory_bytes": 256*1024**2, "reason": "Selected retained-state control."})
-            worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "A separate small comparison size."})
-            worker.dispatch("numerical-study.run", {"plan": "p0002"})
-            worker.dispatch("numerical-study.compare_sizes", {"plans": ["p0001", "p0002"], "qs": [1, 2],
+            worker.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "A separate small comparison size."})
+            worker.dispatch("numerical-study.run", {"experiment_id": "p0002"})
+            worker.dispatch("numerical-study.compare_sizes", {"experiment_ids": ["p0001", "p0002"], "qs": [1, 2],
                 "reason": "Preserve two finite-size observations, without a scaling claim."})
         worker.dispatch("numerical-study.analyze", {"observations": "The current attempt is retained with its actual status.",
                         "limitations": "No phase or size-scaling claim.", "next_questions": "Further independent diagnostics."})
@@ -1269,8 +1269,8 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(route["history_studies"], 1)
         worker = self.execute()
         history = worker.dispatch("numerical-study.describe", {})["history"]
-        self.assertEqual(history[0]["attempts"], [{"plan": "p0001", "status": "computed"},
-                                                 {"plan": "p0002", "status": "unavailable"}])
+        self.assertEqual(history[0]["attempts"], [{"experiment_id": "p0001", "status": "computed"},
+                                                 {"experiment_id": "p0002", "status": "unavailable"}])
         self.assertEqual(worker.numerical_session.resources[history[0]["analysis_resource"]],
                          self.numerical.numerical_session.resources["analysis.json"])
         exposed = b"\n".join(worker.numerical_session.resources.values())
@@ -1428,8 +1428,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                 else:
                     self.assertNotIn("inputs/research.json", worker.numerical_session.resources)
                 self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
-                worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny driver connection control."})
-                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "Tiny driver connection control."})
+                worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
                 worker.dispatch("numerical-study.analyze", {"observations": "A finite spectrum.",
                     "limitations": "No thermodynamic inference.", "next_questions": "Independent future measurements."})
             elif program == "target-comparison":
@@ -1485,8 +1485,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertNotIn(b"TARGET_AWARE_SOURCE_CANARY", exposed)
                 self.assertNotIn(b"conditional target data", exposed)
                 self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
-                worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
-                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
+                worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
                 worker.dispatch("numerical-study.analyze", {"observations": "A complete finite spectrum.",
                     "limitations": "No physical phase inference.", "next_questions": "Further blind measurements."})
             elif program == "target-comparison":

@@ -194,7 +194,7 @@ caches, live Krylov/returned vectors and subsequent state/observable storage.
 The [numerical research contract](first-round-numerical-protocol.md#memory-and-low-energy-state-coverage)
 owns the explicit-H and low-energy-window requirements.
 
-Connected plans distinguish the method's `resource_estimate` from the
+Connected experiments distinguish the method's `resource_estimate` from the
 `execution_resource_estimate` for one complete C job. The latter includes the
 separate driver and supplied text-context allowance, and is the estimate to
 compare with C's process-group observations and configured capacity. Native binary state inputs stay
@@ -217,14 +217,14 @@ job, and an omitted thread ceiling is not an explicit restriction.
 
 C retains the scientific request while an estimate above its configured study
 capacity is reviewed (`PREPARED`, `memory_requirements_need_review`). Before
-dispatch, `submit(plan, memory_bytes=...)` can correct that estimate using the
+dispatch, `submit(experiment, memory_bytes=...)` can correct that estimate using the
 same job; revisions are recorded separately from the original request bytes.
 After dispatch its reservation stays fixed. Temporary contention leaves the
 same request pending and the existing harness retries it. These are reservation
 and concurrency controls, not OS-enforced RSS limits or a new scheduler.
 
 These explicit planning margins do not create runtime termination thresholds;
-historical plans keep their original cost scope. The
+historical experiments keep their original cost scope. The
 [native/job cost qualification](../reports/numerical-native-job-cost-2026-09-17.md)
 records the observed underestimate, correction and representative real jobs.
 
@@ -295,7 +295,7 @@ and measured resource observations. The optional D policy adds solver-specific
 estimates and window growth within a granted allocation. The resource preview now combines explicit local ceilings with C's numeric
 headroom/reservation view, then preflights the supplied instance through the
 existing numerical owners. The numerical agent chooses and preflights later
-instances with individual plans, retaining every requested size and refusal.
+instances with individual experiments, retaining every requested size and refusal.
 Selected experiments can then be submitted through C. See the
 [resource preflight](first-round-numerical-protocol.md#resource-informed-size-preflight).
 Whole-path cost calibration, autonomous scientific shape selection and
@@ -316,7 +316,7 @@ not new partial-solver resume or reboot survival. This
 does not grant either target-aware session authority to perform a candidate's
 blind planning or initial analysis with its development context.
 
-The numerical agent plans and revises scientific work from physical inputs,
+The numerical agent experiments and revises scientific work from physical inputs,
 explicit hypotheses and original numerical evidence. C is a small job tool:
 it records a concrete request, estimated requirements and execution resources,
 admits and launches that job, exposes execution/logs and collects its outputs.
@@ -337,7 +337,7 @@ numerical stages from progressing. This requirement belongs to numerical
 execution; it adds nothing to the physical lattice contract.
 
 The execution unit is a bounded numerical study or independently runnable part
-of one, not a long-lived tool call. The agent prepares a plan and uses short
+of one, not a long-lived tool call. The agent prepares an experiment and uses short
 submission, inspection, collection and job-control requests.
 A persistent compute-side backend owns the job;
 an ordinary numerical driver runs its declared stages within that allocation.
@@ -356,20 +356,20 @@ execution. Slurm transfers the script, not all its referenced files. See the
 [PBS user guide, section 6.10](https://2021.help.altair.com/2021.1/PBSProfessional/PBSUserGuide2021.1.pdf)
 and [Slurm batch documentation](https://slurm.schedmd.com/sbatch.html).
 Before admission, stage and check the complete frozen numerical code, physical
-inputs, numerical plan and required environment/data on compute-side storage. Runtime
+inputs, numerical experiment and required environment/data on compute-side storage. Runtime
 must not need an LLM, provider credentials, package downloads, agent heartbeats,
 an agent-mounted filesystem or a live stdout consumer. Monitoring/notification
 failure or backpressure must not block the computation. Keep logs, supported
 checkpoints and results on compute-side storage for later collection. Export
 only the required execution environment, not the agent's ambient credentials.
 
-Within the accepted plan, deterministic pilot analysis, eigenpair/size growth,
+Within the accepted experiment, deterministic pilot analysis, eigenpair/size growth,
 later DMRG sweep schedules and eligible dependent work run on the compute side.
 Their choices remain within granted resources and declared stopping rules.
 For the first backend, prefer one bounded allocation with an ordinary driver;
 split independent sizes into batch jobs when resource or throughput evidence
 justifies it. Fixed dependencies can use scheduler facilities. A new scientific
-decision or allocation outside the plan may await an agent or operator, while
+decision or allocation outside the experiment may await an agent or operator, while
 already admitted work finishes and retains its results. LLM interpretation can
 wait; it is not a prerequisite for finishing deterministic numerical stages.
 
@@ -383,9 +383,9 @@ No batch adapter can promise immunity to every infrastructure interruption.
 Numerical execution must expose progress inspection and supported job controls
 to the numerical agent. It can assess running work and request an
 intervention. Supervision is optional for continued execution, not an omitted
-capability. With no connection or response, the accepted plan continues
+capability. With no connection or response, the accepted experiment continues
 under its existing authorization and stopping rules; it never waits for the agent
-to renew permission. Receiving a valid intervention changes the plan explicitly.
+to renew permission. Receiving a valid intervention changes the experiment explicitly.
 
 Expose bounded logs and consistent progress/diagnostic snapshots with the job,
 attempt, active settings, observation time and iteration/stage identified.
@@ -398,7 +398,7 @@ use a separate path and remain within the numerical role's authorized scope.
 
 | Agent decision | Execution behavior |
 | --- | --- |
-| Continue | Leave the existing plan running. No periodic approval or heartbeat is needed. |
+| Continue | Leave the existing experiment running. No periodic approval or heartbeat is needed. |
 | Stop after sufficient computation, defer or abandon the attempt | Request a supported safe stopping point and preserve the available state/diagnostics. Record the actual stopping reason separately from convergence and physical interpretation. An explicit scheduler cancellation may stop a job without a valid checkpoint; do not claim otherwise. |
 | Change solver parameters | Apply a versioned change at a safe boundary only if the backend supports it. Otherwise prepare a distinct attempt, with a qualified saved state as initialization when compatible. Preserve the original settings, costs and outcomes; changing settings does not silently resume the identical experiment. |
 
@@ -564,7 +564,7 @@ duration expired. The current shared tools expose ED and finite TeNPy DMRG
 planning, execution, retained-state refinement and measurements, with scoped
 qualification recorded in [status](../../STATUS.md). Connecting a research
 task validates its resources without selecting or preflighting an experiment;
-the agent's explicit plan determines the method and actual compute estimate.
+the agent's explicit experiment determines the method and actual compute estimate.
 
 The independent C driver continues periodic process/resource sampling. A
 submission immediately requests a startup review: confirm driver and stage
@@ -618,7 +618,7 @@ spinning. The harness performs no scientific operation on the agent's behalf.
 This is an active-session timer, not a service that restarts exited agents.
 Provider failure ends the reviewing turn and retains the unfinished context;
 accepted calculations continue independently. A trusted relaunch with the same
-task, `--numerical-context` and original connection restores plans, results and
+task, `--numerical-context` and original connection restores experiments, results and
 observations into a fresh root. Completed analyses remain immutable history,
 not mutable continuations. Scripted dense/partial C tests exercise startup,
 periodic and terminal log review plus provider interruption; autonomous
@@ -635,7 +635,7 @@ The minimum execution obligations are:
 
 - Bind each job to a frozen physical instance, implementation/environment,
   numerical settings, seed when used, prerequisite artifacts, resource request
-  and distinct attempt/output location. Reuse the existing plan/run identities
+  and distinct attempt/output location. Reuse the existing experiment/run identities
   and canonical artifact writers. Record why a job is ready or deferred; retain
   queued states when observed from a backend that owns an actual queue.
 - Persist a submission request identity before dispatch and bind the scheduler
@@ -697,17 +697,17 @@ work to separately owned jobs.
 The local connection uses `numerical_execution.LocalExecution` and
 `numerical_jobs`. Trusted preparation binds the physical model, research budget
 and optional research inputs/history to a local pool. It selects no experiment in the
-ordinary route. The numerical role chooses a `plan` after startup and submits
+ordinary route. The numerical role uses `create_experiment` after startup and submits
 it with an allocation. Only that experiment's inputs, solver choices and source
-freeze at submission. Subsequent plans can respond to the results. The trusted
+freeze at submission. Subsequent experiments can respond to the results. The trusted
 connection records original C job identities, outside the numerical input catalogue;
 it is not a scheduler or scientific manager. Historical batch collections
 remain readable; the retired recipe is not an executable continuation path.
 
 A fresh context with the same task and connection restores original submitted
-plans and jobs. Collection checks and retains every producer's complete output,
+experiments and jobs. Collection checks and retains every producer's complete output,
 ledger, arrays and original request. `study_handoff` binds each collection to
-its exact plan, physical input and terminal state, including failures. Requests
+its exact experiment, physical input and terminal state, including failures. Requests
 and runtime/source paths stay private; bound numerical evidence, measurements
 and size analyses can enter study history with their original exposure. Historical batch collections retain
 their producing assurance and original bytes. Reopening performs no ED and
@@ -728,12 +728,12 @@ Each selected experiment, or explicitly prepared batch, is one stage;
 `stop` therefore waits for that whole stage, while `cancel` terminates its
 owned process group. Solver resume, changing live parameters, reboot recovery,
 PBS/Slurm adapters and scientific size/window decisions are not implemented by
-C. A new experiment has its own frozen numerical plan and allocation; an uncertain status never creates one automatically. See the
+C. A new experiment has its own frozen numerical experiment and allocation; an uncertain status never creates one automatically. See the
 [integration report](../reports/numerical-execution-integration-2026-09-09.md)
 and the [local parallelism qualification](../reports/local-numerical-parallelism-2026-09-10.md).
 
 Each additional backend must qualify its persistent execution through a
-thin numerical adapter, reusing the existing plan/run and artifact boundaries.
+thin numerical adapter, reusing the existing experiment/run and artifact boundaries.
 Use a site scheduler when available; do not require a cluster installation for
 local framework tests or introduce a general distributed workflow service.
 Durable compute-side ownership is required from the first long-job backend,
@@ -790,18 +790,18 @@ upstream material. Informed history remains informed even with no new packet.
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space
 (the selected sector when one is explicitly supplied), and `max_runs` bounds
-the number of committed executable experiments. A ready plan commits one slot
+the number of committed executable experiments. A ready experiment commits one slot
 when `run` or `submit` is called; a submitted task waiting for resources retains
 that slot so concurrent submissions cannot overcommit the study. Repeated
 submission, reconnection and collection of the same task use no additional
-slot. A plan whose frozen preflight is unavailable can be recorded as a
+slot. An experiment whose frozen preflight is unavailable can be recorded as a
 nonresult without using a solve slot, including when no solve slots remain.
 An attempt admitted as ready still counts if its execution later fails or
 returns unavailable. `describe.experiment_budget` and `guide.experiment_budget`
-derive these counts from the original plans, runs and jobs; historical records
+derive these counts from the original experiments, runs and jobs; historical records
 are not rewritten. These limits are not memory estimates. C separately
 reserves memory and CPU from its execution allocation; the numerical consumer
-estimates the complete planned adaptive path. A plan may choose new initial
+estimates the complete planned adaptive path. An experiment may choose new initial
 and maximum state counts without changing the Hamiltonian or freezing the
 remaining study. A requested experiment outside these limits remains recorded
 as unavailable or pending, never as evidence against the physical model.
@@ -809,7 +809,7 @@ as unavailable or pending, never as evidence against the physical model.
 An unchanged-model continuation may additionally contain `history.json`.
 The trusted `study_handoff` preparer reopens every original numerical artifact
 before constructing this closed catalogue. It preserves each frozen initial
-analysis, all plans and attempts including failures, numerical text results,
+analysis, all experiments and attempts including failures, numerical text results,
 raw-array references and their bindings. Earlier history forms a checked prefix;
 it is not nested repeatedly or replaced by a new summary. The numerical loader
 checks model correspondence, allowed resource names, bindings and complete
@@ -830,11 +830,11 @@ it does not repeat Hamiltonian assembly, an eigensolve or producer qualification
 `describe.history` lists computed frames and whether their states were supplied.
 The existing `measure`, `compare_sizes` and `compare_sectors` tools accept
 `history/s0001/p0001` alongside current `p0001` identifiers. A historical ID
-denotes the original plan, basis, sector, precision and coverage. Measurements
+denotes the original experiment, basis, sector, precision and coverage. Measurements
 bind the original run and spectral evidence, and a new analysis remains separate
 from every frozen predecessor. A text-only archive still supports spectral
 comparisons; a missing state array is an unavailable capability, never a request
-to recompute it. History sources cannot be submitted or executed as new plans.
+to recompute it. History sources cannot be submitted or executed as new experiments.
 An explicit `max_runs: 0` allocation permits analysis and measurements of retained
 data with no new ED runs. A complete bound history also permits a new frozen
 interpretation with no new measurement or fit. The original analyses remain
@@ -860,32 +860,49 @@ and a fixed generic task. The scientific bundle disables automatic discovery
 of user/project skills and ancestor AGENTS/CLAUDE instructions. Only the
 selected skill copied into that fresh home is available. Its verbs are:
 
+The live interface calls a concrete numerical calculation an **experiment**:
+`create_experiment` returns `experiment_id`; `run`, `submit`, measurements and
+comparisons select it through `experiment_id` or `experiment_ids`. A scan returns
+`experiments` and `experiment_count`. MPS references and ordered transport/grid
+inputs use `initial_experiment_id`, `orthogonal_experiment_ids`,
+`candidate_experiment_ids`, `other_experiment_id`, `path_experiment_ids` and
+`grid_experiment_ids`. These identify the existing calculation, not a new state
+or research-strategy object. Selecting an ED state also requires its retained
+column/subspace. The C `job` identifies execution separately.
+
+The retained evidence format keeps its original `plan`/`plans` fields, `plans/`
+paths and opaque `pNNNN` IDs. The numerical tool boundary exposes the current
+names; `read` returns original artifact bytes. No archive is rewritten, no new
+ID namespace is introduced, and the old tool/argument names are not live aliases.
+Physical parameter and operator names are never renamed. This preserves current
+history and C-result consumers without a second archive format or migration.
+
 | Verb | Responsibility |
 | --- | --- |
 | `describe` | List the physical inputs, operational policy and actual consumer capability |
 | `read` | Read only a text catalogue entry, with pagination; never follow file paths, URIs or references |
 | `guide` | List the retained attempts and available research operations |
-| `plan` | Freeze one instance, method, solver allocation and rationale |
-| `run` | Execute one bounded dense or partial plan; retain original arrays, quality, costs and prefix evidence |
-| `submit` | Prepare/submit one selected plan to C, or reconcile its existing identity |
+| `create_experiment` | Freeze one instance, method, solver allocation and rationale |
+| `run` | Execute one bounded dense or partial experiment; retain original arrays, quality, costs and prefix evidence |
+| `submit` | Prepare/submit one selected experiment to C, or reconcile its existing identity |
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
 | `measure` | Reuse retained frames for selected states, local/region distinguishability, ordered products, EE/ES, finite TEE, MES, two/three-cut overlaps and conditional modular candidates, explicit physical actions or discrete subspace transport; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
 | `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
-Measurements declare one source: `plan` for one ED/MPS run,
-`sector_analysis` for a compared ED union, `candidate_plans` for an ordered
+Measurements declare one source: `experiment_id` for one ED/MPS run,
+`sector_analysis` for a compared ED union, `candidate_experiment_ids` for an ordered
 MPS span, or `mes_bases` for retained MES reuse. Union and MPS-span requests
-do not repeat an anchor plan. MES references supply the original frame,
+do not repeat an anchor create_experiment. MES references supply the original frame,
 candidate order, source count and cycles; the caller selects the basis and
-column order without repeating a plan, union, candidates or `qs`. Physical
+column order without repeating an experiment, union, candidates or `qs`. Physical
 actions, cycle actions and framing still require their explicit declaration.
 Original records with redundant selectors remain readable as historical
 evidence; the current producer does not create that ambiguity.
 
 Plans cannot change local operators or interaction definitions. New microscopic
-proposals return to the proposal side. Further numerical plans or execution
+proposals return to the proposal side. Further numerical experiments or execution
 after analysis freezes require a fresh session. A completed host turn without
 a computed result or frozen analysis does not complete a numerical study.
 Text reads return at most 8,000 characters per page, even for a larger request,
@@ -897,7 +914,7 @@ following the offsets preserves access to the complete resource.
 this live role. Its mathematical scope is unchanged: complete unreduced finite
 tensor products, exact finite-H Hermiticity, real/complex double conversion, NumPy `eigh`
 and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
-reported without selecting a target rank. New dense plans freeze the effective
+reported without selecting a target rank. New dense experiments freeze the effective
 subspace tolerance. Their prefix catalogue reuses retained residuals,
 conversion, orthogonality and covered gaps to estimate state leakage; a complete
 full-rank frame spans the whole finite space without needing an exterior gap.
@@ -950,7 +967,7 @@ original prefix file instead of repeating the entire spectrum/prefix view.
 The source run also binds the original summary and array archive. Every
 competing prefix, failure and uncertainty remains available in the same
 catalogue; no target-conditioned subset or replacement assessment is created.
-Reopening checks the measurement's plan and exact spectral reference.
+Reopening checks the measurement's experiment and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
 bytes under its own read identifiers; study history retains original bytes.
@@ -958,7 +975,7 @@ Size comparisons also retain compact historical prefix catalogues: original
 diagnostic margins and exterior coverage survive, while unrecorded heuristic
 selection and prefix-basis metadata remain unknown. Coverage may come from
 the bound original summary. Reading older data does not create a current
-subspace-precision assessment, re-screen its spectrum or promote a smoke plan
+subspace-precision assessment, re-screen its spectrum or promote a smoke experiment
 into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a

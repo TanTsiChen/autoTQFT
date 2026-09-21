@@ -18,7 +18,7 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 ## Inputs and ownership
 
 The numerical task contains the normalized physical model and numeric research
-limits. Individual `plan` calls select shapes, boundary conditions, declared
+limits. Individual `create_experiment` calls select shapes, boundary conditions, declared
 parameters and dense or qualified iterative options. Definitions and local
 operators remain the supplied physical model. Optional `research.json` carries
 a selected question and resources with their declared target exposure. A relevant
@@ -178,12 +178,12 @@ reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
 Finite-bond comparisons require the identical Hamiltonian, geometry and sector;
 different sizes belong to a separate physical analysis.
 
-Finite DMRG can also request `plan.orthogonal_plans`: explicit completed MPS
+Finite DMRG can also request `create_experiment.orthogonal_experiment_ids`: explicit completed MPS
 references from the current study or supplied history, with the identical
 Hamiltonian, geometry and native sector. TeNPy's ordinary two-site engine
 projects against these states; it does not repeatedly subtract a measured
 eigenvalue or introduce a project-owned eigensolver. The references, source
-records and binary tensors are bound alongside any distinct `initial_plan` in
+records and binary tensors are bound alongside any distinct `initial_experiment_id` in
 the original C job. Costs include the simultaneous reference copies, overlap
 environments and local projection work, including references with larger bonds
 than the new trial. Originals remain unchanged.
@@ -688,7 +688,7 @@ underestimate available capacity; it does not claim exact accounting of which
 reserved pages are already resident. No raw environment, process arguments,
 host identity or target information enters the preview.
 
-Each explicit plan retains its requested shape, proposed method, planning
+Each explicit experiment retains its requested shape, proposed method, planning
 estimate and refusal reason. A cell-budget refusal precedes expansion and has
 no computed Hilbert-space dimension or claim of validity on that shape. Dense preflight includes exact-column assembly,
 full eigenvectors and validation workspace. A dense estimate alone does not
@@ -705,7 +705,7 @@ as the maximum of its stage and known source-solve peaks. This does not sum
 sequential work or invent an estimate for unselected future measurements.
 
 Requested sizes are not replaced with smaller geometry. Unavailable and
-uncomputed plans remain eligible for explicit `compare_sizes` accounting.
+uncomputed experiments remain eligible for explicit `compare_sizes` accounting.
 The agent can freeze incomplete evidence or choose an independent follow-up.
 Walltime is an optional cost estimate and review cue, never a termination
 threshold. A significant memory underestimate requires diagnosis of estimates,
@@ -715,7 +715,7 @@ job's frozen parameters.
 
 ### Explicit conserved-sector representations
 
-An explicit `plan.sector` can select conserved diagonal integer sums or parity
+An explicit `create_experiment.sector` can select conserved diagonal integer sums or parity
 products. Its `charges` declare `kind` and `local_values` in the expanded
 geometry-owned factor/basis order, and its `label` supplies one integer per
 charge. The compiler proves conservation before generating selected product
@@ -724,12 +724,12 @@ the full charge decomposition without constructing full-space vectors.
 This is a Hamiltonian representation choice: complete small blocks use standard
 Hermitian LAPACK, and larger blocks use the same adaptive numerical solver.
 The selected dimension, full physical dimension, charge proof and original
-indices remain in the plan and low-energy archive. Reopening checks the
+indices remain in the experiment and low-energy archive. Reopening checks the
 selection against the request; explicit pair revalidation reconstructs the
 same invariant block. Global coverage remains unresolved until other sectors
 are accounted for scientifically.
 
-`compare_sectors` reads selected original plans and spectra of one identical
+`compare_sectors` reads selected original experiments and spectra of one identical
 Hamiltonian and one common charge definition. It reuses exact suffix counts
 to enumerate every nonempty label and dimension, refuses overlapping labels,
 and distinguishes empty, omitted, failed and insufficient sectors. A checked
@@ -745,7 +745,7 @@ Existing independent-start, expansion and complementary-probe evidence can
 also support an empirical partial union, explicitly separate from independently
 checked indices. The result reports the covered counts and each requested
 prefix's evidence. Limiting sectors receive concrete follow-up descriptions;
-the numerical agent decides subsequent experiments through ordinary plans.
+the numerical agent decides subsequent experiments through ordinary experiments.
 The operation does not launch solves or require larger windows in every sector.
 The historical `unresolved_dimension` counts dimensions of sectors lacking
 complete spectra, not missing low-energy states. A requested q larger than the
@@ -791,7 +791,7 @@ resource estimates and analysis. It acts within the declared numerical policy
 without requiring a lattice proposer to choose sizes or eigenpair counts.
 An upstream request for further evidence follows the
 [role and continuation boundary](realization-protocol.md#agent-roles-and-information-boundaries);
-it does not supply a numerical plan. Explicit hypothesis inputs remain separate
+it does not supply a numerical create_experiment. Explicit hypothesis inputs remain separate
 from the physical Hamiltonian under the shared
 [numerical input boundary](numerical-input.md).
 
@@ -832,7 +832,7 @@ the allocation; they do not fix the thermodynamic ground-manifold dimension.
 No universal fixed state count or padding is adopted here. Its explicit
 expansion rule and resource limits must be qualified with the low-energy solver.
 
-The optional `low_energy` policy supplies defaults to individual plans,
+The optional `low_energy` policy supplies defaults to individual experiments,
 retained studies and C execution. It requires an explicit dense-pilot dimension,
 initial and maximum state counts, and solver memory allocation. Full summaries
 with identical physical definitions apart from shape, and matching shape
@@ -1309,15 +1309,15 @@ correlation-length separation, controlled extrapolation and a bulk-gap result
 remain unperformed. In particular, fixed-width growth cannot alone supply an
 all-direction thermodynamic limit.
 
-The numerical agent selects which plans answer a size question and passes
+The numerical agent selects which experiments answer a size question and passes
 all of them to `compare_sizes`, including unavailable or uncomputed sizes.
 A small implementation control does not automatically enter a scientific size
 series. The selected list, original attempts and missing points remain bound.
 A requested size or completed spectrum does not establish scaling adequacy.
 
-An ordinary scan uses one `plan` call with an `instances` list and shared
+An ordinary scan uses one `create_experiment` call with an `instances` list and shared
 parameters, method and low-energy configuration. This expands to existing
-independent plans; it adds no execution recipe, batch state or research manager.
+independent experiments; it adds no execution recipe, batch state or research manager.
 The solver policy applies across sizes, while its request counts and workspace
 can adapt to each instance. A shared reason is optional. Subsequent experiments
 remain available after any result. Physical metrics include the shortest
@@ -1506,8 +1506,8 @@ read never adapts or refits them in place.
 
 The numerical agent selects this method with the optional `finite_size`
 argument of `compare_sizes`. Coordinates must name the explicitly selected
-plans, including missing sizes. Assumptions are checked before an assessment
-is saved; selecting plans without assumptions does not trigger fitting. Each model
+experiments, including missing sizes. Assumptions are checked before an assessment
+is saved; selecting experiments without assumptions does not trigger fitting. Each model
 declares `id`, `powers`, `remainder_amplitude` and `remainder_power`; optional
 `drop_smallest`, `minimum_points` and `max_vertices` use the method's documented
 defaults. Exact rational scalars use `{"rational": [numerator, denominator]}`.
@@ -1624,7 +1624,7 @@ declared arithmetic-resolution allocation is a separate control, not a silent
 tolerance change or repair of the original run.
 
 One failing case does not erase the remaining denominator. Each campaign
-retains its plan, all case outcomes, costs and a final complete report; failures
+retains its experiment, all case outcomes, costs and a final complete report; failures
 also retain the full matrix and oracle states. Solver or assessor exceptions
 retain their input and accuracy requirements. A failed campaign exits with a
 nonzero status, preventing dependent validation stages from claiming completion.
@@ -1888,7 +1888,7 @@ energy/subspace accuracy checks. Matrix-free actions retain their exact local
 definition checks and double conversion diagnostics without forcing assembly.
 General observable words receive no Hermitian projection.
 
-Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
+Public `create_experiment.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
 After the declared complete-pilot decision, `auto` prefers CSR only when its
 COO assembly upper estimate and complete adaptive workspace through the requested ceiling
 fit the allocation. It separately accounts for a retained original H and the
@@ -1906,7 +1906,7 @@ nonzero stored transitions. This requires no global matrix or sampled sparsity.
 The same ceiling estimate now applies to explicit matrix-free and conserved
 sector requests. It includes earlier native allocation shapes, the current
 recovery allowance, retained frames and the separate complementary-probe phase.
-Reference storage uses the existing exact reference plan without building its
+Reference storage uses the existing exact reference experiment without building its
 eigenbases during planning; count setup retains its bounded label/object proxy.
 Sequential workspace peaks are maximized while persistent/allocator storage
 is retained. The history follows the configured doubling ladder when the
@@ -1924,7 +1924,7 @@ records their evidence and remaining slack. This includes the configured ceiling
 fits by itself. It does not reserve an unspecified, unlimited future window.
 An agent may choose a feasible follow-up allocation when further states are
 needed; a retained partial result does not acquire the larger scope implicitly.
-These estimates plan representations and requests; they do not terminate a
+These estimates experiment representations and requests; they do not terminate a
 running job from measured walltime or RSS. The source-bound request and archive
 retain the selected representation and assembly/solve costs. Historical
 `matrix_free_low_energy` request records remain readable; new requests use
@@ -1963,7 +1963,7 @@ retained prefix assessment, including its original tolerance, precision evidence
 coverage and nonresults; it does not rescreen the summary with new defaults.
 It records `size_coverage`
 as `not_requested`, `incomplete` or `declared_sizes_completed`. The agent selects
-the scientific series; unrelated smoke plans remain in the research ledger.
+the scientific series; unrelated smoke experiments remain in the research ledger.
 Even a completed set of tiny, explicitly labelled spectrum
 sizes supplies no scaling certificate. `bulk_gap` and `topological_GSD` remain null. Fitting
 windows, correction models, geometry classes, sector completeness and stability
@@ -2125,7 +2125,7 @@ charges. It cannot establish ordering against other charges. `measure` can
 select a retained `sector_analysis`: selected columns are restored and aligned
 in their physical coordinates without another solve. `compare_sizes` accepts
 an ordered `sector_analyses` list of the original comparisons, without an
-additional member-plan selection. Ordinary single-run series use `plans`.
+additional member-experiment selection. Ordinary single-run series use `experiment_ids`.
 The same finite-size owner consumes the original union intervals and coverage;
 an anchor's individual momentum spectrum is not substituted for the union.
 Nonconsecutive q selections remain explicit missing assessments, not invented
@@ -2253,9 +2253,9 @@ global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
 
-`measure(kind="chern")` consumes rectangular `grid_plans`, two ordered
+`measure(kind="chern")` consumes rectangular `grid_experiment_ids`, two ordered
 `grid_parameters` and their positive exact-expression `periods`. Grid
-coordinates increase within one period; the first grid point is `plan`.
+coordinates increase within one period; the first grid point is `experiment_id`.
 All inputs belong to one physical family varying only those parameters, with
 the same factor coordinates and selected sector. The last point is not a
 duplicated endpoint. Before overlaps, exact local-product identities check
@@ -2275,9 +2275,9 @@ analytic band-degree controls, arbitrary multiplet gauges, opposite chirality,
 coarse-grid counterexamples and public physical-frame/history consumers.
 See the [periodic ED report](../reports/numerical-periodic-ed-qualification-2026-09-14.md).
 
-`measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
+`measure(kind="transport")` consumes ordered `path_experiment_ids` beginning at `experiment_id`,
 with one common prefix count. Every point must have a computed original frame
-in the same geometry, product-factor basis and selected sector. Ordinary plans
+in the same geometry, product-factor basis and selected sector. Ordinary experiments
 may change declared physical parameters. Identity endpoint closure requires
 identical physical endpoint documents; otherwise the caller supplies the
 physical unitary action mapping the final frame into initial coordinates.
@@ -2310,16 +2310,16 @@ mapping class. Freeze/reopen validates every path source in its original order.
 
 ## Execution, review and evidence
 
-`plan`, `run`/`submit`, `measure` and `compare_sizes` bind separate scientific
+`create_experiment`, `run`/`submit`, `measure` and `compare_sizes` bind separate scientific
 operations. `guide` describes capabilities and attempts without selecting or
 enforcing research order. C receives one frozen experiment; its existing
 numeric observations, startup/periodic review reminders and logs support agent
 review. Estimates do not stop a running computation. The numerical agent
 interprets convergence, coverage, output and physical significance.
 
-Each plan retains its physical instance and numerical settings. Every attempted
+Each experiment retains its physical instance and numerical settings. Every attempted
 run retains its original outcome and any arrays, spectrum and quality evidence.
-Measurements bind the retained source run; size analyses bind selected plans
+Measurements bind the retained source run; size analyses bind selected experiments
 and outcomes, including missing coverage. `analyze` freezes all attempted runs
 and separately requested observations/analyses. Post-freeze mutation is refused;
 a subsequent context can consume the original blind history.

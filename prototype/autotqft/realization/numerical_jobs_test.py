@@ -68,10 +68,10 @@ class JobsTest(unittest.TestCase):
         numerical.prepare_task(self.source, task, policy or POLICY, history=history, research=research)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=memory, wall_seconds=20)
         worker = self.worker(name + "-selection", task, receipt)
-        worker.dispatch("numerical-study.plan", {"shape": shape or [1, 1], "reason": "Selected execution control."})
+        worker.dispatch("numerical-study.create_experiment", {"shape": shape or [1, 1], "reason": "Selected execution control."})
         # Exercise preparation recovery separately from an actual launch.
         with patch.object(execution.LocalExecution, "submit", return_value=None):
-            response = worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+            response = worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         worker.checkpoint()
         self.job_ids.append(response["job"])
         return task, receipt, response["job"]
@@ -95,9 +95,9 @@ class JobsTest(unittest.TestCase):
         import hashlib
         task, receipt, job = self.prepare()
         original = self.worker("original", task, receipt)
-        second = original.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Independent finite control."})
-        original.dispatch("numerical-study.run", {"plan": second["plan"]})
-        original.dispatch("numerical-study.submit", {"plan": "p0001"})
+        second = original.dispatch("numerical-study.create_experiment", {"shape": [2, 1], "reason": "Independent finite control."})
+        original.dispatch("numerical-study.run", {"experiment_id": second["experiment_id"]})
+        original.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         original.checkpoint()
         before = {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in original.run_root.rglob("*") if p.is_file()}
@@ -108,15 +108,15 @@ class JobsTest(unittest.TestCase):
         # identity. No replacement computation is created after interruption.
         continued = Worker(self.root / "continued", "numerical-study", numerical_task=task,
                            numerical_execution=receipt, numerical_context=original.run_root)
-        self.assertEqual(set(continued.numerical_session.plans), {"p0001", "p0002"})
+        self.assertEqual(set(continued.numerical_session.experiments), {"p0001", "p0002"})
         self.done(job)
-        continued.dispatch("numerical-study.collect", {"plan": "p0001"})
+        continued.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         continued.checkpoint()
         # Once collected, a later research turn consumes the bound producer
         # archive without requiring access to the original local C pool.
         offline = Worker(self.root / "offline", "numerical-study", numerical_task=task,
                          numerical_context=continued.run_root)
-        observation = offline.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "local", "qs": [1],
+        observation = offline.dispatch("numerical-study.measure", {"experiment_id": "p0001", "kind": "local", "qs": [1],
             "factor_indices": [0], "pairs": [], "memory_bytes": 256*MIB, "reason": "Original collected states."})
         self.assertEqual(observation["status"], "computed")
         self.assertEqual(len(self.finish(offline)["runs"]), 2)
@@ -127,10 +127,10 @@ class JobsTest(unittest.TestCase):
     def test_retained_ed_measurement_waits_reconnects_and_reopens(self):
         task, receipt, solve = self.prepare(memory=512*MIB)
         worker = self.worker('measurement-selection', task, receipt)
-        worker.dispatch('numerical-study.submit', {'plan': 'p0001'})
+        worker.dispatch('numerical-study.submit', {'experiment_id': 'p0001'})
         self.done(solve)
-        worker.dispatch('numerical-study.collect', {'plan': 'p0001'})
-        request = {'plan': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+        worker.dispatch('numerical-study.collect', {'experiment_id': 'p0001'})
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
                    'reason': 'Retained physical-region contraction.'}
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Preflight must not load states')):
             estimate = worker.dispatch('numerical-study.estimate_measurement', request)
@@ -182,7 +182,7 @@ class JobsTest(unittest.TestCase):
             history=history, history_run=continued.run_root)
         jobs.prepare(later_task, self.pool.root, later_receipt, threads=2, memory_bytes=512*MIB)
         later = self.worker('history-measurement', later_task, later_receipt)
-        launched = later.dispatch('numerical-study.submit', {'measurement': {**request, 'plan': 'history/s0001/p0001'}})
+        launched = later.dispatch('numerical-study.submit', {'measurement': {**request, 'experiment_id': 'history/s0001/p0001'}})
         self.job_ids.append(launched['job'])
         terminal = self.done(launched['job'])
         self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
@@ -190,6 +190,56 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(json.loads(later.numerical_session.resources[value['measurement']['resource']])['result'], a['result'])
         self.assertEqual(later.numerical_session.experiment_budget()['committed_runs'], 0)
         self.assertEqual(len(self.finish(later)['measurements']), 1)
+
+    def test_repeated_transport_source_stages_once_and_reconnects(self):
+        task, receipt, solve = self.prepare()
+        worker = self.worker('closed-path', task, receipt)
+        worker.dispatch('numerical-study.submit', {'experiment_id': 'p0001'})
+        self.done(solve)
+        worker.dispatch('numerical-study.collect', {'experiment_id': 'p0001'})
+        request = {'experiment_id': 'p0001', 'kind': 'transport', 'qs': [1],
+                   'path_experiment_ids': ['p0001', 'p0001'], 'reason': 'Closed retained-state path.'}
+        direct = worker.dispatch('numerical-study.measure', request)
+        launched = worker.dispatch('numerical-study.submit', {'measurement': request})
+        self.job_ids.append(launched['job'])
+        prepared = self.pool.prepared(launched['job'], load_inputs=False)
+        payload = json.loads(prepared['inputs']['measurement.json'].read_bytes())
+        self.assertEqual(payload['request']['path_plans'], request['path_experiment_ids'])
+        self.assertEqual(list(payload['sources']), ['p0001'])
+        self.assertEqual({p.split('/')[1] for p in prepared['inputs'] if p.startswith('frames/')}, {'0'})
+        worker.checkpoint()
+        continued = Worker(self.root/'closed-path-continuation', 'numerical-study', numerical_task=task,
+                           numerical_execution=receipt, numerical_context=worker.run_root)
+        terminal = self.done(launched['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        collected = continued.dispatch('numerical-study.collect', {'job': launched['job']})
+        a = json.loads(continued.numerical_session.resources[direct['resource']])
+        b = json.loads(continued.numerical_session.resources[collected['measurement']['resource']])
+        self.assertEqual(a['result'], b['result'])
+        self.assertEqual(len(b['result']['sampled_evidence']), 2)
+        self.assertEqual(len(self.finish(continued)['measurements']), 2)
+        self.worker('reconnected-after-collection', task, receipt)
+
+    def test_invalid_frozen_inputs_do_not_poison_connection(self):
+        task, receipt, solve = self.prepare()
+        worker = self.worker('bad-source', task, receipt)
+        worker.dispatch('numerical-study.submit', {'experiment_id': 'p0001'})
+        self.done(solve)
+        worker.dispatch('numerical-study.collect', {'experiment_id': 'p0001'})
+        original = receipt.read_bytes()
+        prepare = numerical.prepare_measurement
+        def unmatched(*args):
+            preview, inputs = prepare(*args)
+            inputs['frames/unbound.json'] = b'{}'
+            return preview, inputs
+        with patch.object(numerical, 'prepare_measurement', side_effect=unmatched):
+            with self.assertRaisesRegex(ValueError, 'differs from this physical task'):
+                jobs.submit_measurement(worker.numerical_session,
+                    {'plan': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+                     'reason': 'Reject an invalid frozen archive before accepting it.'}, {})
+        self.assertEqual(receipt.read_bytes(), original)
+        reconnected = self.worker('valid-after-rejection', task, receipt)
+        self.assertEqual(set(reconnected.numerical_session.jobs), {'p0001'})
 
     def test_native_tee_job_uses_retained_layout_without_resolving(self):
         from autotqft.realization import mps
@@ -199,11 +249,11 @@ class JobsTest(unittest.TestCase):
         numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('mps-selection', task, receipt)
-        selected = worker.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS})
-        solved = worker.dispatch('numerical-study.run', {'plan': selected['plan']})
+        selected = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS})
+        solved = worker.dispatch('numerical-study.run', {'experiment_id': selected['experiment_id']})
         self.assertEqual(solved['status'], 'computed')
         before = numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource'])
-        request = {'plan': selected['plan'], 'kind': 'tee', 'regions': [[0], [2], [3]],
+        request = {'experiment_id': selected['experiment_id'], 'kind': 'tee', 'regions': [[0], [2], [3]],
                    'construction': 'kitaev_preskill', 'reason': 'Exact rearrangement of the retained variational state.'}
         with patch.object(mps, 'load_result', side_effect=AssertionError('No preflight state loading')):
             estimate = worker.dispatch('numerical-study.estimate_measurement', request)
@@ -238,10 +288,10 @@ class JobsTest(unittest.TestCase):
         worker = self.worker('candidate-selection', task, receipt)
         candidates = []
         for seed in (0, 2):
-            plan = worker.dispatch('numerical-study.plan', {'method': 'dmrg', 'mps_options': OPTIONS, 'seed': seed})['plan']
-            self.assertEqual(worker.dispatch('numerical-study.run', {'plan': plan})['status'], 'computed')
-            candidates.append(plan)
-        request = {'kind': 'mes', 'candidate_plans': candidates, 'regions': [[0, 2]],
+            experiment_id = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS, 'seed': seed})['experiment_id']
+            self.assertEqual(worker.dispatch('numerical-study.run', {'experiment_id': experiment_id})['status'], 'computed')
+            candidates.append(experiment_id)
+        request = {'kind': 'mes', 'candidate_experiment_ids': candidates, 'regions': [[0, 2]],
                    'boundary_cycle': [1, 0], 'mes_options': {'starts': 8, 'seed': 3},
                    'reason': 'Finite candidate MES and original saved metric; no intrinsic-order inference.'}
         direct = worker.dispatch('numerical-study.measure', request)
@@ -276,14 +326,14 @@ class JobsTest(unittest.TestCase):
         numerical.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('union-selection', task, receipt)
-        plans = []
+        experiment_ids = []
         for momentum in (0, 1):
             request = {'shape': [2, 1], 'sector': {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}],
                 'label': [1], 'translation': {'axes': [0], 'momenta': [momentum]}}}
-            plan = worker.dispatch('numerical-study.plan', request)['plan']
-            self.assertEqual(worker.dispatch('numerical-study.run', {'plan': plan})['status'], 'computed')
-            plans.append(plan)
-        union = worker.dispatch('numerical-study.compare_sectors', {'plans': plans, 'charge_label': [1], 'qs': [4],
+            experiment_id = worker.dispatch('numerical-study.create_experiment', request)['experiment_id']
+            self.assertEqual(worker.dispatch('numerical-study.run', {'experiment_id': experiment_id})['status'], 'computed')
+            experiment_ids.append(experiment_id)
+        union = worker.dispatch('numerical-study.compare_sectors', {'experiment_ids': experiment_ids, 'charge_label': [1], 'qs': [4],
             'reason': 'Retain the complete joint-sector union.'})
         request = {'sector_analysis': union['resource'], 'kind': 'entanglement', 'qs': [4], 'regions': [[0]],
                    'reason': 'State identity belongs to original union columns.'}
@@ -317,7 +367,7 @@ class JobsTest(unittest.TestCase):
         task, receipt, job = self.prepare()
         initial = self.worker("initial", task, receipt)
         self.assertIsNone(initial.dispatch("numerical-study.guide", {})["next"])
-        initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+        initial.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         initial.checkpoint()
         self.done(job)
         progress = initial.dispatch('numerical-study.progress', {'stage':0, 'offset':0})
@@ -334,9 +384,9 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             reopen_numerical(source_run, initial.numerical_session.document)
         worker = self.worker("reconnected", task, receipt)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         first_collect = deepcopy(worker.numerical_session.ledger)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         self.assertEqual(worker.numerical_session.ledger, first_collect)
         view = self.finish(worker)
         self.assertEqual(view["runs"], computation["runs"])
@@ -349,7 +399,7 @@ class JobsTest(unittest.TestCase):
         followup = Worker(self.root/'remeasure', 'numerical-study', numerical_task=self.root/'remeasure-input')
         with patch.object(execution.LocalExecution, 'submit', side_effect=AssertionError('No job during remeasurement')), \
              patch.object(numerical.dense_reference, 'solve', side_effect=AssertionError('No ED during remeasurement')):
-            measured = followup.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+            measured = followup.dispatch('numerical-study.measure', {'experiment_id': 'history/s0001/p0001',
                 'kind': 'entanglement', 'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*MIB,
                 'reason': 'New blind observation on the original collected C states.'})
             self.assertEqual(measured['status'], 'computed')
@@ -369,14 +419,14 @@ class JobsTest(unittest.TestCase):
         task, receipt, job = self.prepare('informed', research=research)
         expected = (task/'research.json').read_bytes()
         submitted = self.worker('informed-submission', task, receipt)
-        submitted.dispatch('numerical-study.submit', {'plan': 'p0001'}); submitted.checkpoint()
+        submitted.dispatch('numerical-study.submit', {'experiment_id': 'p0001'}); submitted.checkpoint()
         self.done(job)
         collected = self.pool.collect(job)
         producer = collected['output_root']/'study'
         computation = reopen_numerical(producer, submitted.numerical_session.document, stage='computation')
         self.assertEqual(computation['files']['inputs/research.json'], expected)
         reopened = self.worker('informed-reconnected', task, receipt)
-        reopened.dispatch('numerical-study.collect', {'plan': 'p0001'})
+        reopened.dispatch('numerical-study.collect', {'experiment_id': 'p0001'})
         result = self.finish(reopened)
         self.assertEqual(result['files']['inputs/research.json'], expected)
         self.assertEqual(result['runs'], computation['runs'])
@@ -416,11 +466,11 @@ class JobsTest(unittest.TestCase):
             request = jobs.prepare(planned, self.pool.root, receipt, **report["allocation"])
         self.assertEqual(request["status"], "research_execution_connected")
         worker = self.worker("planned-run", planned, receipt)
-        worker.dispatch("numerical-study.plan", {"reason": "Use the granted research allocation."})
-        request = worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.create_experiment", {"reason": "Use the granted research allocation."})
+        request = worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.job_ids.append(request["job"])
         self.done(request["job"])
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         result = self.finish(worker)
         self.assertEqual(len(result["attempts"]), 1)
         self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
@@ -465,8 +515,8 @@ class JobsTest(unittest.TestCase):
         task, receipt, job = self.prepare()
         original = numerical.task_inputs(task)
         worker = self.worker('review-run', task, receipt)
-        worker.dispatch('numerical-study.submit', {"plan": "p0001"})
-        view = worker.dispatch('numerical-study.inspect', {"plan": "p0001"})
+        worker.dispatch('numerical-study.submit', {"experiment_id": "p0001"})
+        view = worker.dispatch('numerical-study.inspect', {"experiment_id": "p0001"})
         params = {'action': 'review', 'observed_at': view['last_observation']['observed_at'],
                   'review_after_seconds': 60.,
                   'review_notes': 'Inspected startup observation; no failure reported. Keep the finite control running.'}
@@ -474,7 +524,7 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(answer['result']['outcome'], 'applied')
         self.assertEqual(worker.dispatch('numerical-study.control', params), answer)
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-        worker.dispatch('numerical-study.collect', {"plan": "p0001"})
+        worker.dispatch('numerical-study.collect', {"experiment_id": "p0001"})
         self.finish(worker)
         self.assertEqual(numerical.task_inputs(task), original)
 
@@ -483,12 +533,12 @@ class JobsTest(unittest.TestCase):
         worker = self.worker('log-review', task, receipt)
         root = self.pool.root/'jobs'/job
         log = root/'logs/0000.log'
-        events = [{'plan': 'p0001', 'phase': 'native_solver_progress', 'kernel': 'primme',
+        events = [{'experiment_id': 'p0001', 'phase': 'native_solver_progress', 'kernel': 'primme',
                    'matvecs': i, 'candidate_energy': -2., 'candidate_residual_norm': 1./(i+1),
                    'absolute_residual_target': 1e-9} for i in range(1000)]
         raw = b''.join(('numerical-progress '+json.dumps(event)+'\n').encode() for event in events)
         raw += b'numerical p0001: implementation_failure\nRESTRICTED_NATIVE_PATH_CANARY\n'
-        partial = b'numerical-progress {"plan":"p0001","phase":"eigensolve_return","returned_count":8,"status":"passed_returned_pair_checks"}'
+        partial = b'numerical-progress {"experiment_id":"p0001","phase":"eigensolve_return","returned_count":8,"status":"passed_returned_pair_checks"}'
         log.write_bytes(raw+partial)
         actual, messages, offset, ignored = [], [], 0, 0
         while True:
@@ -531,7 +581,7 @@ class JobsTest(unittest.TestCase):
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 128 * MIB, "observed_at": 2.0}):
             for _ in range(3):
-                waiting = initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+                waiting = initial.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
                 self.assertEqual(waiting['job'], job)
                 self.assertEqual(waiting['last_observation']['reason'], 'waiting_for_resources')
         original_request = (job_root / "request.json").read_bytes()
@@ -541,7 +591,7 @@ class JobsTest(unittest.TestCase):
         self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
         self.assertIsNone(initial.dispatch('numerical-study.guide', {})['next'])
         with self.assertRaises(WorkerRefused):
-            initial.dispatch('numerical-study.collect', {"plan": "p0001"})
+            initial.dispatch('numerical-study.collect', {"experiment_id": "p0001"})
         initial.checkpoint()
         fresh = Worker(self.root / 'fresh', 'numerical-study', numerical_task=planned,
                        numerical_execution=receipt, numerical_context=initial.run_root)
@@ -552,14 +602,14 @@ class JobsTest(unittest.TestCase):
         # Restored headroom permits an explicit submission of the same request.
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 512 * MIB, "observed_at": 3.0}):
-            fresh.dispatch("numerical-study.submit", {"plan": "p0001"})
+            fresh.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-        view = fresh.dispatch('numerical-study.inspect', {"plan": "p0001"})
+        view = fresh.dispatch('numerical-study.inspect', {"experiment_id": "p0001"})
         review = fresh.dispatch('numerical-study.control', {'action':'review',
             'observed_at':view['last_observation']['observed_at'],
             'review_notes':'Inspected completed producer stages and resource use; collect original results for scientific analysis.'})
         self.assertEqual(review['result']['outcome'], 'applied')
-        collected = fresh.dispatch("numerical-study.collect", {"plan": "p0001"})
+        collected = fresh.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         self.assertTrue(collected["computation_collected"])
         self.finish(fresh)
         self.assertEqual((job_root / "request.json").read_bytes(), original_request)
@@ -570,18 +620,18 @@ class JobsTest(unittest.TestCase):
     def test_history_survives_computation_and_a_subsequent_history_transfer(self):
         task, receipt, job = self.prepare()
         worker = self.worker("first", task, receipt)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         first = self.finish(worker)
         physical = worker.numerical_session.document
         history = blind_history(first, physical)
         numerical.validate_history(history, physical)
         task2, receipt2, job2 = self.prepare("next", history=history)
         next_worker = self.worker("next-run", task2, receipt2)
-        next_worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        next_worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job2)
-        next_worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        next_worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         self.assertEqual(next_worker.numerical_session.resources["history/s0001/analysis.json"], first["files"]["analysis.json"])
         second = self.finish(next_worker)
         numerical.validate_history(blind_history(second, physical), physical)
@@ -600,7 +650,7 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.worker("wrong-receipt", task, bad)
         self.assertEqual(self.pool.inspect(job)["last_observation"]["state"], "PREPARED")
-        with patch.object(jobs, "PLAN_STAGES", [{"id": "different"}]):
+        with patch.object(jobs, "EXPERIMENT_STAGES", [{"id": "different"}]):
             with self.assertRaises(ValueError):
                 self.worker("wrong-stage", task, receipt)
 
@@ -610,20 +660,20 @@ class JobsTest(unittest.TestCase):
         receipt = self.root / "budget-connection.json"
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
         worker = self.worker("budget-run", task, receipt)
-        plan = worker.dispatch("numerical-study.plan", {"reason": "Preflight with the connected job allocation."})
-        estimate = plan["resource_estimate"]["estimated_peak_bytes"]
-        whole = plan['execution_resource_estimate']['estimated_peak_bytes']
+        experiment_id = worker.dispatch("numerical-study.create_experiment", {"reason": "Preflight with the connected job allocation."})
+        estimate = experiment_id["resource_estimate"]["estimated_peak_bytes"]
+        whole = experiment_id['execution_resource_estimate']['estimated_peak_bytes']
         self.assertGreater(estimate, 1)
         self.assertGreater(whole, estimate)
         self.assertLess(whole, 256*MIB)
-        launched = worker.dispatch("numerical-study.submit", {"plan": plan["plan"]})
+        launched = worker.dispatch("numerical-study.submit", {"experiment_id": experiment_id["experiment_id"]})
         self.assertEqual(launched['allocation']['memory_bytes'], whole)
         self.job_ids.append(launched["job"])
         self.done(launched["job"])
-        observed = worker.dispatch("numerical-study.inspect", {"plan": plan["plan"]})
+        observed = worker.dispatch("numerical-study.inspect", {"experiment_id": experiment_id["experiment_id"]})
         self.assertFalse(observed["last_observation"]["estimate_exceeded"]["memory_bytes"])
-        worker.dispatch("numerical-study.collect", {"plan": plan["plan"]})
-        self.assertEqual(self.finish(worker)["attempts"], [{"plan": plan["plan"], "status": "computed"}])
+        worker.dispatch("numerical-study.collect", {"experiment_id": experiment_id["experiment_id"]})
+        self.assertEqual(self.finish(worker)["attempts"], [{"plan": experiment_id["experiment_id"], "status": "computed"}])
 
     def test_default_connection_keeps_capacity_separate_from_prior_and_resolves_threads(self):
         task, receipt = self.root/'default-task', self.root/'default-connection.json'
@@ -631,17 +681,17 @@ class JobsTest(unittest.TestCase):
         jobs.prepare(task, self.pool.root, receipt)
         self.assertEqual(json.loads(receipt.read_bytes())['allocation']['memory_bytes'], 512*MIB)
         worker = self.worker('default-run', task, receipt)
-        plan = worker.dispatch('numerical-study.plan', {'reason': 'Execute the fixed small model with default resource selection.'})
-        self.assertEqual(plan['availability'], 'ready')
-        submitted = worker.dispatch('numerical-study.submit', {'plan': plan['plan']})
+        experiment_id = worker.dispatch('numerical-study.create_experiment', {'reason': 'Execute the fixed small model with default resource selection.'})
+        self.assertEqual(experiment_id['availability'], 'ready')
+        submitted = worker.dispatch('numerical-study.submit', {'experiment_id': experiment_id['experiment_id']})
         self.job_ids.append(submitted['job'])
         self.assertGreater(submitted['allocation']['threads'], 0)
         self.assertLessEqual(submitted['allocation']['threads'], 2)
         self.assertGreater(submitted['allocation']['memory_bytes'], 1)
         self.assertEqual(worker.numerical_session.policy['memory_bytes'], 1)
         self.done(submitted['job'])
-        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': plan['plan']})['status'], 'computed')
-        self.assertEqual(self.finish(worker)['attempts'], [{'plan': plan['plan'], 'status': 'computed'}])
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'experiment_id': experiment_id['experiment_id']})['status'], 'computed')
+        self.assertEqual(self.finish(worker)['attempts'], [{'plan': experiment_id['experiment_id'], 'status': 'computed'}])
 
     def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
         from contextlib import redirect_stdout
@@ -677,9 +727,9 @@ class JobsTest(unittest.TestCase):
     def test_preflight_refusal_can_be_frozen_as_a_nonresult(self):
         task, receipt, job = self.prepare(policy={**POLICY, "max_dimension": 1})
         worker = self.worker("run", task, receipt)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         result = self.finish(worker)
         self.assertEqual(result["attempts"], [{"plan": "p0001", "status": "unavailable"}])
         self.assertFalse(result["raw_arrays"])
@@ -689,30 +739,30 @@ class JobsTest(unittest.TestCase):
         numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
         worker = self.worker('refused-run', task, receipt)
-        p = worker.dispatch('numerical-study.plan', {'shape': [100, 100], 'reason': 'Retain an out-of-scope geometry without expansion.'})
+        p = worker.dispatch('numerical-study.create_experiment', {'shape': [100, 100], 'reason': 'Retain an out-of-scope geometry without expansion.'})
         self.assertEqual(p['availability'], 'cell_budget_exceeded_before_expansion')
-        submitted = worker.dispatch('numerical-study.submit', {'plan': p['plan']})
+        submitted = worker.dispatch('numerical-study.submit', {'experiment_id': p['experiment_id']})
         self.job_ids.append(submitted['job'])
         self.done(submitted['job'])
-        self.assertEqual(worker.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'unavailable')
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'experiment_id': p['experiment_id']})['status'], 'unavailable')
         worker.checkpoint()
         continued = Worker(self.root / 'continued-run', 'numerical-study', numerical_task=task,
                            numerical_execution=receipt, numerical_context=worker.run_root)
         budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
         self.assertEqual((budget['committed_runs'], budget['remaining_runs'], budget['preflight_nonresults']), (0, 1, 1))
-        p = continued.dispatch('numerical-study.plan', {'reason': 'The same model within its authorized allocation.'})
+        p = continued.dispatch('numerical-study.create_experiment', {'reason': 'The same model within its authorized allocation.'})
         self.assertEqual(p['availability'], 'ready')
-        submitted = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        submitted = continued.dispatch('numerical-study.submit', {'experiment_id': p['experiment_id']})
         self.job_ids.append(submitted['job'])
         self.done(submitted['job'])
-        repeated = continued.dispatch('numerical-study.submit', {'plan': p['plan']})
+        repeated = continued.dispatch('numerical-study.submit', {'experiment_id': p['experiment_id']})
         self.assertEqual(repeated['job'], submitted['job'])
-        self.assertEqual(continued.dispatch('numerical-study.collect', {'plan': p['plan']})['status'], 'computed')
+        self.assertEqual(continued.dispatch('numerical-study.collect', {'experiment_id': p['experiment_id']})['status'], 'computed')
         budget = continued.dispatch('numerical-study.describe', {})['experiment_budget']
         self.assertEqual((budget['committed_runs'], budget['remaining_runs']), (1, 0))
-        another = continued.dispatch('numerical-study.plan', {'reason': 'Do not exceed the authorized solve count.'})
+        another = continued.dispatch('numerical-study.create_experiment', {'reason': 'Do not exceed the authorized solve count.'})
         with self.assertRaisesRegex(WorkerRefused, 'count'):
-            continued.dispatch('numerical-study.submit', {'plan': another['plan']})
+            continued.dispatch('numerical-study.submit', {'experiment_id': another['experiment_id']})
         retained = self.finish(continued)
         self.assertEqual([r['status'] for r in retained['attempts']], ['unavailable', 'computed'])
         self.assertEqual(len(list((self.pool.root / 'jobs').iterdir())), 2)
@@ -720,9 +770,9 @@ class JobsTest(unittest.TestCase):
     def test_collected_producer_corruption_is_rejected(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         self.finish(worker)
         copied = worker.numerical_session.root / "executions/p0001"
         extra = copied / "unaccounted.txt"
@@ -737,9 +787,9 @@ class JobsTest(unittest.TestCase):
     def test_execution_ledger_must_match_the_original_collection(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         self.finish(worker)
         path = worker.run_root / "worker/ledger.json"
         raw = path.read_bytes()
@@ -765,10 +815,10 @@ class JobsTest(unittest.TestCase):
     def test_collection_retains_the_private_request_and_rejects_loss_or_changes(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
         original = self.pool.collect(job)
-        worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+        worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         view = self.finish(worker)
         request_path = worker.numerical_session.root / "executions/p0001/execution-request.json"
         raw = request_path.read_bytes()
@@ -804,33 +854,33 @@ class JobsTest(unittest.TestCase):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
         with self.assertRaises(WorkerRefused):
-            worker.dispatch("numerical-study.run", {"plan": "p0001"})
-        second = worker.dispatch("numerical-study.plan", {"reason": "Independent experiment after submission."})
-        self.assertEqual(second["plan"], "p0002")
+            worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
+        second = worker.dispatch("numerical-study.create_experiment", {"reason": "Independent experiment after submission."})
+        self.assertEqual(second["experiment_id"], "p0002")
         unconnected = self.worker("unconnected", task)
         with self.assertRaises(WorkerRefused):
-            unconnected.dispatch("numerical-study.submit", {"plan": "p0001"})
+            unconnected.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
 
     def test_repeated_control_reuses_the_original_observation_identity(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
-        view = worker.dispatch("numerical-study.inspect", {"plan": "p0001"})
+        view = worker.dispatch("numerical-study.inspect", {"experiment_id": "p0001"})
         args = {"action": "stop", "observed_at": view["last_observation"]["observed_at"]}
         first = worker.dispatch("numerical-study.control", args)
         self.assertEqual(worker.dispatch("numerical-study.control", args), first)
-        worker.dispatch("numerical-study.submit", {"plan": "p0001"})
+        worker.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.assertEqual(self.done(job)["last_observation"]["state"], "STOPPED")
-        self.assertTrue(worker.dispatch("numerical-study.collect", {"plan": "p0001"})["computation_collected"])
-        self.assertEqual(len(worker.dispatch("numerical-study.inspect", {"plan": "p0001"})["controls"]), 1)
+        self.assertTrue(worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})["computation_collected"])
+        self.assertEqual(len(worker.dispatch("numerical-study.inspect", {"experiment_id": "p0001"})["controls"]), 1)
 
     def test_completed_collection_is_independent_of_the_installed_runtime(self):
         task, receipt, job = self.prepare()
         initial = self.worker("first", task, receipt)
-        initial.dispatch("numerical-study.submit", {"plan": "p0001"})
+        initial.dispatch("numerical-study.submit", {"experiment_id": "p0001"})
         self.done(job)
         with patch.object(execution, "_runtime", side_effect=AssertionError("No current runtime lock for completed data")):
             worker = self.worker("later", task, receipt)
-            worker.dispatch("numerical-study.collect", {"plan": "p0001"})
+            worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
             self.finish(worker)
 
 
@@ -845,16 +895,16 @@ class DirectJobsTest(unittest.TestCase):
             'quality_tolerance': 1e-9, 'memory_bytes': 512*MIB})
         jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
         self.worker = self.new_worker('joint-first')
-        plan = self.call('plan', method='dense', sector={'charges': charges, 'label': [3],
+        experiment_id = self.call('create_experiment', method='dense', sector={'charges': charges, 'label': [3],
             'translation': {'axes': [0], 'momenta': [1]}})
-        submitted = self.call('submit', plan=plan['plan'], memory_bytes=512*MIB)
+        submitted = self.call('submit', experiment_id=experiment_id['experiment_id'], memory_bytes=512*MIB)
         self.worker = self.new_worker('joint-reconnected')
-        self.assertEqual(self.complete(plan['plan'])['status'], 'computed')
-        frame = numerical.retained_frame(self.worker.numerical_session, plan['plan'], 512*MIB)
+        self.assertEqual(self.complete(experiment_id['experiment_id'])['status'], 'computed')
+        frame = numerical.retained_frame(self.worker.numerical_session, experiment_id['experiment_id'], 512*MIB)
         self.assertEqual(frame.states.shape, (20, 3))
         self.assertEqual(frame.summary()['dimension'], 3)
-        self.assertEqual(self.call('inspect', plan=plan['plan'])['job'], submitted['job'])
-        phases = {e['phase'] for e in self.call('progress', plan=plan['plan'])['events']}
+        self.assertEqual(self.call('inspect', experiment_id=experiment_id['experiment_id'])['job'], submitted['job'])
+        phases = {e['phase'] for e in self.call('progress', experiment_id=experiment_id['experiment_id'])['events']}
         self.assertIn('translation_basis_return', phases)
         self.assertIn('translation_matrix_return', phases)
 
@@ -891,55 +941,55 @@ class DirectJobsTest(unittest.TestCase):
         self.worker.checkpoint()
         return result
 
-    def complete(self, plan):
+    def complete(self, experiment_id):
         def done():
-            view = self.call("inspect", plan=plan)
+            view = self.call("inspect", experiment_id=experiment_id)
             return view if view["last_observation"]["state"] in execution.TERMINAL and not view["reservation_held"] else None
         wait_for(done)
-        return self.call("collect", plan=plan)
+        return self.call("collect", experiment_id=experiment_id)
 
     def test_sector_plan_can_reduce_memory_and_reconnect_the_same_c_job(self):
         sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*2}], 'label': [1]}
-        original = self.call('plan', method='dense', sector=sector)
+        original = self.call('create_experiment', method='dense', sector=sector)
         self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
-        self.assertEqual(self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)['availability'], 'ready')
-        selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
+        self.assertEqual(self.call('create_experiment', method='dense', sector=sector, memory_bytes=513*MIB)['availability'], 'ready')
+        selected = self.call('create_experiment', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
         self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
         self.assertEqual(selected['solver_options']['tolerance'], 1e-10)
         self.assertEqual(self.worker.numerical_session.policy['memory_bytes'], 512*MIB)
-        submitted = self.call('submit', plan=selected['plan'], memory_bytes=256*MIB)
+        submitted = self.call('submit', experiment_id=selected['experiment_id'], memory_bytes=256*MIB)
         self.assertEqual(submitted['allocation']['memory_bytes'], 256*MIB)
         self.worker = self.new_worker('smaller-memory-reconnected')
-        self.assertEqual(self.worker.numerical_session.plans[selected['plan']][1]['solver_options']['memory_bytes'], 256*MIB)
-        collected = self.complete(selected['plan'])
+        self.assertEqual(self.worker.numerical_session.experiments[selected['experiment_id']][1]['solver_options']['memory_bytes'], 256*MIB)
+        collected = self.complete(selected['experiment_id'])
         self.assertEqual(collected['status'], 'computed')
         session = self.worker.numerical_session
-        record = session.runs[selected['plan']]
-        summary = json.loads((numerical.retained_path(session, selected['plan']) / record['summary']['resource']).read_bytes())
+        record = session.runs[selected['experiment_id']]
+        summary = json.loads((numerical.retained_path(session, selected['experiment_id']) / record['summary']['resource']).read_bytes())
         self.assertEqual(summary['quality']['tolerance'], 1e-10)
         self.assertEqual(session.policy['quality_tolerance'], POLICY['quality_tolerance'])
-        self.assertEqual(self.call('inspect', plan=selected['plan'])['job'], submitted['job'])
-        events = self.call('progress', plan=selected['plan'])['events']
+        self.assertEqual(self.call('inspect', experiment_id=selected['experiment_id'])['job'], submitted['job'])
+        events = self.call('progress', experiment_id=selected['experiment_id'])['events']
         self.assertEqual({event.get('kernel') for event in events if event['phase'].startswith('eigensolve_')}, {'scipy_eigh'})
 
     def test_two_selected_jobs_reconnect_reuse_states_and_keep_original_bindings(self):
         identities = {}
         for shape in ([1, 2], [1, 1]):
-            plan = self.call("plan", shape=shape, reason="Independent physical instance.")
-            view = self.call("submit", plan=plan["plan"], memory_bytes=256*MIB)
-            identities[plan["plan"]] = (view["job"], view["request"])
+            experiment_id = self.call("create_experiment", shape=shape, reason="Independent physical instance.")
+            view = self.call("submit", experiment_id=experiment_id["experiment_id"], memory_bytes=256*MIB)
+            identities[experiment_id["experiment_id"]] = (view["job"], view["request"])
             self.assertEqual(view["allocation"]["threads"], 2)
         self.worker = self.new_worker("reconnected")
-        for plan, identity in identities.items():
-            view = self.call("submit", plan=plan)
+        for experiment_id, identity in identities.items():
+            view = self.call("submit", experiment_id=experiment_id)
             self.assertEqual((view["job"], view["request"]), identity)
-            self.assertEqual(self.complete(plan)["status"], "computed")
+            self.assertEqual(self.complete(experiment_id)["status"], "computed")
         from autotqft.realization import dense_reference
         with patch.object(dense_reference, "solve", side_effect=AssertionError("No replacement solve")):
-            measured = self.call("measure", plan="p0001", kind="local", qs=[1, 2], factor_indices=[0], pairs=[],
+            measured = self.call("measure", experiment_id="p0001", kind="local", qs=[1, 2], factor_indices=[0], pairs=[],
                                  memory_bytes=512*MIB, reason="Reuse a collected frame on selected support.")
         self.assertEqual(measured["status"], "computed")
-        self.call("compare_sizes", plans=list(identities), qs=[1, 2], reason="Declared finite family.")
+        self.call("compare_sizes", experiment_ids=list(identities), qs=[1, 2], reason="Declared finite family.")
         self.call("analyze", observations="Actual collected experiments.", limitations="No bulk inference.", next_questions="Further sizes.")
         session = self.worker.numerical_session
         reopened = reopen_numerical(self.worker.run_root, session.document)
@@ -956,14 +1006,14 @@ class DirectJobsTest(unittest.TestCase):
             self.pool.collect(job)
 
     def test_cancelled_prepared_experiment_is_retained_and_does_not_end_research(self):
-        plan = self.call("plan", reason="Exercise an explicit operational nonresult.")
+        experiment_id = self.call("create_experiment", reason="Exercise an explicit operational nonresult.")
         with patch.object(execution.LocalExecution, "submit", return_value={}):
-            view = self.call("submit", plan=plan["plan"])
-        self.call("control", plan=plan["plan"], action="cancel", observed_at=view["last_observation"]["observed_at"])
-        self.assertEqual(self.complete(plan["plan"])["status"], "unavailable")
-        next_plan = self.call("plan", shape=[1, 2], reason="A subsequent independent experiment.")
-        self.call("submit", plan=next_plan["plan"])
-        self.assertEqual(self.complete(next_plan["plan"])["status"], "computed")
+            view = self.call("submit", experiment_id=experiment_id["experiment_id"])
+        self.call("control", experiment_id=experiment_id["experiment_id"], action="cancel", observed_at=view["last_observation"]["observed_at"])
+        self.assertEqual(self.complete(experiment_id["experiment_id"])["status"], "unavailable")
+        next_plan = self.call("create_experiment", shape=[1, 2], reason="A subsequent independent experiment.")
+        self.call("submit", experiment_id=next_plan["experiment_id"])
+        self.assertEqual(self.complete(next_plan["experiment_id"])["status"], "computed")
         self.call("analyze", observations="An explicit cancellation and a computed follow-up.", limitations="Cancellation is not physics.", next_questions="Continue numerical research.")
         reopened = reopen_numerical(self.worker.run_root, self.worker.numerical_session.document)
         self.assertEqual([r["status"] for r in reopened["attempts"]], ["unavailable", "computed"])
@@ -973,32 +1023,32 @@ class DirectJobsTest(unittest.TestCase):
 
     def test_lost_preparation_acknowledgement_recovers_one_original_job(self):
         reason = "One exact experiment with a lost preparation acknowledgement."
-        self.call("plan", reason=reason)
+        self.call("create_experiment", reason=reason)
         with patch.object(execution.LocalExecution, "submit", return_value={}):
-            original = self.call("submit", plan="p0001")
+            original = self.call("submit", experiment_id="p0001")
         # Fault after C preparation but before the connection records its reply.
         config = json.loads(self.receipt.read_bytes())
         config["jobs"] = {}
         self.receipt.write_bytes(numerical.encoded(config))
         self.worker = self.new_worker("lost-ack")
-        self.call("plan", reason=reason)
-        recovered = self.call("submit", plan="p0001")
+        self.call("create_experiment", reason=reason)
+        recovered = self.call("submit", experiment_id="p0001")
         self.assertEqual((recovered["job"], recovered["request"]), (original["job"], original["request"]))
         self.assertEqual(self.complete("p0001")["status"], "computed")
         self.assertEqual([p.name for p in (self.pool.root / "jobs").iterdir()], [original["job"]])
 
     def test_pending_jobs_and_direct_runs_share_the_experiment_budget(self):
         for _ in range(3):
-            plan = self.call("plan", reason="A prepared independent control.")
+            experiment_id = self.call("create_experiment", reason="A prepared independent control.")
             with patch.object(execution.LocalExecution, "submit", return_value={}):
-                self.call("submit", plan=plan["plan"])
-        self.call("plan", reason="The fourth, bounded control.")
-        self.assertEqual(self.call("run", plan="p0004")["status"], "computed")
-        self.call("plan", reason="A request beyond the allocated experiment count.")
+                self.call("submit", experiment_id=experiment_id["experiment_id"])
+        self.call("create_experiment", reason="The fourth, bounded control.")
+        self.assertEqual(self.call("run", experiment_id="p0004")["status"], "computed")
+        self.call("create_experiment", reason="A request beyond the allocated experiment count.")
         with self.assertRaises(WorkerRefused):
-            self.call("run", plan="p0005")
+            self.call("run", experiment_id="p0005")
         with self.assertRaises(WorkerRefused):
-            self.call("submit", plan="p0005")
+            self.call("submit", experiment_id="p0005")
 
 
 if __name__ == "__main__":

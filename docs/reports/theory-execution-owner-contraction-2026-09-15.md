@@ -10936,4 +10936,8 @@ applicability is under explicit user review.
 cost, isolated backend trial and actual-source qualification. Compute and
 passive observers are closed; no original category/DB, other-owner worktree,
 model credential or remote state was changed. The sole source copy is kept
-only until this unit is committed and its recovery/consumer check completes.
+only for the qualification. After commit `079dc724`, all four changed source
+files matched the committed files, no untracked/ignored file or open consumer
+remained, and the base was still reachable. The 108 MiB expanded worktree was
+removed through Git; 148 KiB of logs and experiment scripts remain. Source
+is recoverable from Git; shared environments and completed data are untouched.

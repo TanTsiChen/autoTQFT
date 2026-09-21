@@ -857,38 +857,31 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
 
-    def test_free_exploration_serves_constructor_backed_programs_and_quarantine(self):
+    def test_free_exploration_uses_the_executable_method_loop(self):
         with tempfile.TemporaryDirectory() as root:
-            manifest = json.loads((Path(WORKER.__file__).parent / "search" / "programs" / "rings" / "program.json").read_text())
             replies = _serve(root, "free-exploration", [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
                 {"jsonrpc": "2.0", "id": 2, "method": "free-exploration.describe", "params": {}},
                 {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.propose", "params": {"slots": 1}},
-                {"jsonrpc": "2.0", "id": 4, "method": "free-exploration.propose_program",
-                 "params": {"name": "near-group-z3", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "def propose(): pass\n", "rationale": "why"}},
-                {"jsonrpc": "2.0", "id": 5, "method": "free-exploration.propose_program",
-                 "params": {"name": "rings", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
-                {"jsonrpc": "2.0", "id": 6, "method": "free-exploration.propose_program",
-                 "params": {"name": "Bad Name", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
+                {"jsonrpc": "2.0", "id": 4, "method": "method-development.describe", "params": {}},
+                {"jsonrpc": "2.0", "id": 5, "method": "free-exploration.propose_program", "params": {}},
                 {"jsonrpc": "2.0", "id": 7, "method": "rings.propose", "params": {"slots": 1}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
             self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "method-development", "free-exploration"})
             self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
-            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"], ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
+            self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
+            method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
+            self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
+                             "qualify_method", "apply_method", "compare_matrix"} <= method_verbs)
+            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
+                             ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
-            quarantine = replies[4]["result"]
-            self.assertEqual(quarantine["path"], "program-proposals/near-group-z3")
-            self.assertTrue(quarantine["quarantined"] and not quarantine["loaded"])
-            written = json.loads((Path(root) / "program-proposals" / "near-group-z3" / "program.json").read_text())
-            self.assertEqual(written["constructor_state"], "proposal_only")
-            self.assertEqual(written["lifecycle"], "claim-scoped")
-            self.assertEqual(written["name"], "near-group-z3")
-            self.assertTrue((Path(root) / "program-proposals" / "near-group-z3" / "verbs.py.txt").is_file())
+            self.assertIn("result", replies[4])
             self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
-            self.assertEqual(replies[6]["error"]["data"]["class"], "invalid_request")
             self.assertEqual(replies[7]["error"]["data"]["class"], "invalid_request")
+            self.assertFalse((Path(root) / "program-proposals").exists())
 
     def test_no_unverified_preview_is_advertised_or_executed(self):
         with tempfile.TemporaryDirectory() as root:

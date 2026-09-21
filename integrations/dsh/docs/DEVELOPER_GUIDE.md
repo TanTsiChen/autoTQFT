@@ -260,7 +260,8 @@ argument is never inferred, and `stop` still requires its `stop_kind`.
 
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
-the `free-exploration` manifest itself (`describe`, `propose_program`).
+the `free-exploration` manifest itself (`describe`). Its registry-owned view
+adds no second code-proposal store: generated research uses method-development.
 `method-development` (`programs/method_development/`) is constructor-backed
 through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,

@@ -260,6 +260,11 @@
         "operator"
        ]
       }
+     },
+     "name": {
+      "not": {
+       "const": "free-exploration"
+      }
      }
     }
    },

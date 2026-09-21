@@ -193,7 +193,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The latest qualified physical gap is still 183 files /101,301 lines: preserving unique
+The latest qualified physical gap is still 181 files /101,182 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -221,6 +221,13 @@ material whole-responsibility contraction. Neither these bounded mathematical
 controls nor another small metadata cut can stand in for whole-repository
 closeout. Newer matrix/generated-method interfaces still need the receiving
 owner's explicit acceptance; the baseline merge does not supply it.
+
+The inert free-exploration program quarantine is retired. Generated research
+uses the existing confined method-development loop; no second draft store or
+tool-installation path remains. Actual Python/DSH consumers, original proof
+reads and G0/G1 are qualified. Preserve that closed boundary: its two-file /
+119-line cut is not a material whole-repository closeout strategy. The pending
+shared-rule retirement decision and newer downstream receiving remain open.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

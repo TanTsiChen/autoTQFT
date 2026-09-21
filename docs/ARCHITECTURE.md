@@ -1371,7 +1371,7 @@ The public program bindings share mathematical owners:
 | `extension` | Pointed quadratic Z/2 × Z/4 |
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
 | `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar/matrix N/F or N/F/R output crosses ordinary validation |
-| `free-exploration` | Union of supported constructors; new program suggestions remain quarantined |
+| `free-exploration` | Registry-owned view of supported constructors and method-development under one budget; no separate program-draft store |
 | `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
 
 The optional web `operator` is a separate human operations role, not part of

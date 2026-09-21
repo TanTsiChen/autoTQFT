@@ -68,8 +68,7 @@ class Worker:
             self.registry = {program: entry}
         else:
             self.registry = PROGRAMS.registry()
-        self.ledger = {"program": program, "candidates": [], "validations": [],
-                       "program_proposals": [], "errors": []}
+        self.ledger = {"program": program, "candidates": [], "validations": [], "errors": []}
         if self.run_root is not None:
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":

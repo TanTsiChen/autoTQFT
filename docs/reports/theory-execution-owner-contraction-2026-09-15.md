@@ -9433,3 +9433,39 @@ receiving), yielding **483 files /221,301 lines**. This is not physical P1-R
 contraction, discovery or whole P1-A completion. Return to a material
 whole-responsibility replacement; formal receiving of newer matrix/generated-
 method/scoped-native interfaces and all retained prerelease tasks remain open.
+
+## Retire inert program quarantine — 2026-09-20
+
+Baseline `e9a217ad` plus the retained source patch retires the nonexecuting
+`free-exploration.propose_program` producer, its exclusive Python package,
+fresh-ledger field and browser-E2E draft expectation. The registry owns the
+union description. Actual generated research already uses method-development's
+confined execution, complete NF/NFR validation, feedback, revision and scoped
+reuse. Its active `propose_program` role type remains; removing that type first
+correctly failed manifest validation and was corrected before qualification.
+No mathematical kernel, original result or historical draft is deleted.
+
+| Affected consumer | Result | Elapsed seconds | Peak RSS bytes |
+| --- | --- | ---: | ---: |
+| Worker, lattice-program and category-input tests | 104 pass | 12.72 | 161,316,864 |
+| Original 2-receipt/70-artifact proof cohort, no subprocess/current-source lookup | Pass; 2,450,284 B unchanged | 0.24 | 98,975,744 |
+| Actual keyless DSH composition and TypeScript build | 71 pass, one skip | 64.28 | 1,180,286,976 |
+| G0/G1, including 18 complete method-loop controls | Pass; zero swaps | 901.37 | 2,869,133,312 |
+
+All current executable source bytes match the qualified reused snapshot.
+Structural inventories and the proposal-role/schema boundary pass. The
+optional skill-authoring validator could not start because its environment
+lacks PyYAML; the narrow skill edit was reviewed directly and the actual DSH
+consumers were tested. No provider/model/browser invocation is claimed.
+
+`WORK/theory-method-surface.vGCBfKrl` retains the small plan, exact source
+patch and qualification log using the existing source/environment. Test
+staging self-cleans; the completed compute and its sole passive observer are
+closed. No checkout, environment or completed DB is duplicated. Removed source
+is recoverable from Git.
+
+Self-review: **two files /119 executable lines removed**, yielding
+**481 /221,182** including tests. This is one obsolete protocol removed, not
+new mathematics or whole P1-A/P1-R completion. Both physical ceilings remain
+far unmet, all 33 open tasks remain, and formal newer matrix/research receiving
+and the shared gate-metadata rule decision are still separate dependencies.

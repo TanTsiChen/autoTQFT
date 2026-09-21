@@ -478,7 +478,7 @@ class LatticeProgramTest(unittest.TestCase):
         advertised = self.worker.hello({})["programs"]
         self.assertEqual([(p["name"], p["coordinate"]) for p in advertised], [("lattice-proposal", "lattice")])
         self.assertEqual([p["name"] for p in self.worker.list_programs({})["programs"]], ["lattice-proposal"])
-        for method in ("finite-symmetry.describe", "finite-symmetry.validate", "free-exploration.propose_program", "numerical.solve"):
+        for method in ("finite-symmetry.describe", "finite-symmetry.validate", "method-development.propose_method", "numerical.solve"):
             with self.subTest(method=method), self.assertRaises(WorkerRefused):
                 self.worker.dispatch(method, {})
         for name in ("../brief.md", "/tmp/other.json", "inputs/category.json", "a.py", "a..json"):

@@ -959,9 +959,11 @@ completed work at their recorded scopes. New correctness defects take P0
 precedence when reproduced; there is no new mandatory solver or all-size
 benchmark campaign after this merge.
 
-The post-PR53 numerical P1 sequence is **locally complete**, with exact scopes
-and original evidence in the
-[capability receiving report](reports/numerical-p1-judgment-closeout-2026-09-20.md):
+The post-PR53 numerical P1 sequence is **locally complete and qualified on
+main `909131bb`** through `ab5478de`, `cbb8d088` and `ac210df7`. Its original
+[capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
+[current-main receiving](reports/numerical-p1-main-receiving-2026-09-20.md)
+retain distinct producing-source scopes:
 
 1. **P1-1 complete: retained-state measurement execution.** The existing C
    owner now handles selected expensive ED/native-MPS entanglement, TEE, MES
@@ -988,8 +990,11 @@ and original evidence in the
    `0011bf3d` repairs the existing boundary, and a fresh scripted actual harness
    completes from original history with zero new solves. The original failed
    manifest remains immutable. Corrected-source focused tests and G0/G1 pass;
-   lifecycle and scientific-focus review are recorded. Full-chain owner
-   acceptance and remote publication remain distinct from this local closure.
+   lifecycle and scientific-focus review are recorded. Current-main consumer
+   qualification also passes, including two actual scientific roles. A real
+   role detected a parity-forbidden local witness; the focused correction
+   passes direct physical-coordinate receiving. Full-chain owner acceptance
+   and remote publication remain distinct from this local closure.
 5. **P2: extend methods or experience use only for a demonstrated missing
    consumer.** Candidates include controlled MPS measurement compression,
    justified physical/adiabatic transport, compressed-frame gate/sector joins,
@@ -1001,9 +1006,11 @@ and original evidence in the
    this immediate sequence.
 
 Further P2 work is demand-driven developer work, not a compulsory measurement
-sequence for the scientific role. The selected decision-cost/experience pilot is already
-complete; broader causal benefit and lower feedback latency remain unproven.
-Further matched experiments require a new question. Model research,
+sequence for the scientific role. The selected decision-cost pilot and the
+matched cross-statistics experience question are complete: both roles reach
+scoped correct judgments, and supplied experience is used conditionally.
+Broader causal benefit, autonomous curation and lower feedback latency remain
+unproven. Further matched experiments require a new question. Model research,
 thermodynamic limits and universal ground-space coverage are not unfinished
 implementation tasks in this supported release.
 

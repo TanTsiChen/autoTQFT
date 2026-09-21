@@ -22,14 +22,19 @@ Published main `909131bb` includes PR #54 and PR #57. The latter receives the
 numerical partial-study test migration; those ten stale expectations are no
 longer a pending main-branch repair.
 
-The numerical retained-measurement P1 delivery (`c3a9ce7f`, `0011bf3d`,
-`afe2d5dc`) is being integrated on that published baseline. Selected expensive
-ED/MPS measurements use existing C jobs while retaining their original state
-identity. The [delivery](docs/reports/numerical-retained-measurement-execution-2026-09-20.md)
-and [scientific qualification](docs/reports/numerical-p1-judgment-closeout-2026-09-20.md)
-retain their original scopes: finite geometry/coverage judgments, separate
-TEE/MES/action applicability and the corrected measurement-job finalizer.
-Current-main consumer qualification and publication remain in progress.
+The numerical retained-measurement P1 delivery is received at `ab5478de` on
+that published baseline; `cbb8d088` clarifies its public request/read interface.
+Selected expensive ED/MPS measurements use existing C jobs while preserving
+original state identity. All 382 integration controls and 20 DSH composition
+controls pass. Two actual Hu fermion roles correctly separate state precision,
+finite spectral coverage and TEE/MES/modular applicability. Supplied experience
+is used conditionally; this one pair proves no general learning advantage.
+One role exposed an invalid parity component in a local witness; `ac210df7`
+fixes its normalization, with 135 affected controls and original-state replay
+passing. The [current-main receiving report](docs/reports/numerical-p1-main-receiving-2026-09-20.md)
+records original failures, costs and limits. Numerical P1 is locally complete
+at its supported scope; publication and full-chain-owner acceptance are
+recorded separately.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

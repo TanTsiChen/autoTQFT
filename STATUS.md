@@ -89,13 +89,15 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current test-inclusive census is **471 executable files /219,368 lines**.
-The selected graded-double unit shares full-multiplicity construction and
-retires the presented-data proof-only handoff in favor of the existing complete
-result reader. Production adds 59 lines and tests add 122: this is capability
-and ownership work, **not physical P1-R contraction**. Both physical ceilings
-remain unmet by 171 files /99,368 lines. G0/G1 and the final affected-consumer
-controls pass at the scopes reported below.
+The current test-inclusive census is **471 executable files /218,940 lines**.
+Both physical ceilings remain unmet by 171 files /98,940 lines. The latest
+matrix C7 replay unit removes 428 executable lines, including tests, and no
+files. Its complete public/native/finite-partition consumers and G0/G1 pass;
+the latter takes **1,006.25 s**, maximum RSS 2,735,734,784 bytes, zero swaps.
+The original rank-11/multiplicity-nine braided pair reopens with 19 adverse
+controls and all 64 files /2,787,776 bytes unchanged, without new algebra or
+a current-source lock. This is one qualified responsibility contraction,
+not whole P1-R, new category discovery or formal downstream acceptance.
 The subsequent matrix-gauge factorization trial is not adopted: complete exact
 comparisons pass, but a roughly ten-percent gain on one rank-11/multiplicity-9
 witness accompanies a roughly fifty-percent regression on D(A4). Production
@@ -130,11 +132,14 @@ origin is distinct from model selection. Complete scalar predecessors and
 original retained data are unchanged. Actual local worker outputs include
 rank-8/multiplicity-2 profiles. Formal receiving and novelty remain separate.
 
-Two duplicate execution protocols are retired: single/batch verification uses
+Three duplicate execution protocols are retired: single/batch verification uses
 the [actual worker's runtime observation](docs/reports/theory-execution-owner-contraction-2026-09-15.md#actual-worker-runtime-observation--2026-09-21),
-and C8 keeps [candidate admission at the Python boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-c8-candidate-admission-boundary--2026-09-21).
+C8 keeps [candidate admission at the Python boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-c8-candidate-admission-boundary--2026-09-21),
+and C7 uses [one checked replay/receipt boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-matrix-replay-boundary-complete-native-certificates--2026-09-21).
 Null/malformed observations cannot substitute a preflight. Complete native
-witness/coverage mathematics and original evidence readers remain. Full
+witness/coverage mathematics, independent C7 maps/certificates and original
+evidence readers remain. The native C7 kernel is conditional on checked complete
+parents; it no longer produces a second retained receipt. Full
 affected consumers and adverse controls pass, without an established speedup
 or broader scientific authority.
 

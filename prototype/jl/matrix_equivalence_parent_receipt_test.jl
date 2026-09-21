@@ -208,7 +208,7 @@ end
                     delete!(result["evidence"], key)
                 end
                 write_json(r,result)
-                replay = MatrixEquivalencePersistedReplay.replay_persisted_proved_parent_pair_result(a,b,profile,r,p)
+                replay = MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,result)
                 @test replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
                 replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID" || error(replay["detail"])
                 @test replay["proof_replay"]["supplied_witness_only"] === true
@@ -216,7 +216,7 @@ end
                 changed = deepcopy(result)
                 changed["evidence"]["based_ring_isomorphism_count"] = 1
                 write_json(r,changed)
-                @test MatrixEquivalencePersistedReplay.replay_persisted_proved_parent_pair_result(a,b,profile,r,p)["replay_state"] == "REPLAY_REJECTED"
+                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed)["replay_state"] == "REPLAY_REJECTED"
             end
             for defect in (:oversized, :missing, :singular, :unit, :wrong_map, :wrong_gauge)
                 wrong = deepcopy(witnesses[1])

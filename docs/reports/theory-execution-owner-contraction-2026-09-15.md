@@ -10535,3 +10535,79 @@ files /219,368 lines. The physical goal, all open obligations and actual
 full-chain receiving of `f2d684f9` remain open. Remote main `909131bb` is already
 contained; no merge or publication is performed. Do not continue this into an
 open-ended local gauge-tuning queue or count it as a new discovery experiment.
+
+## One matrix replay boundary, complete native certificates — 2026-09-21
+
+Baseline `25d79599`. The selected responsibility is production of the retained
+proved-parent C7 replay receipt. Python already resolved exact pair/result
+bytes and parent receipts; Julia repeated their envelope/binding protocol and
+produced a second portable receipt. The native module also retained an old
+standalone persisted-replay producer that repeated parent C1--C5 proofs.
+
+`identity.presentation_pair` now owns checked inputs, private staging and the
+existing retained receipt. The native replay accepts a parsed checked result,
+reconstructs both complete exact presentations and returns only conditional
+certificate facts. Python rejects malformed/overclaiming native returns,
+changed staged inputs and incomplete processes. Native facts cannot provide
+parent-validity or release authority. The public executor still resolves each
+complete original primary/dependent proof; positive receipt labels alone are
+not sufficient. No new schema, source-version lock, cache or receipt format
+is added. Original completed records are not rewritten.
+
+The 445-line native mathematical region, from `_nv` through
+`_replay_terminal_loaded`, is byte-for-byte unchanged. This retains every
+dual-label/basis F/R gauge check, independent complete based-ring-map search,
+route/accounting condition and all required unit-ideal certificate replays.
+Supplied positive witnesses bypass map search, not any F/R equation. Searched
+negative claims retain their full finite denominator. The standalone complete
+pair **decision** remains available as a differential oracle. Only the old
+native persisted-receipt producer is retired; its protocol is recoverable at
+the baseline revision. The shared parent loader/compiler do not become
+algorithmically independent merely because the replay runs in a fresh process.
+
+| Complete qualification scope | Result | Wall time, s | Maximum RSS, bytes |
+| --- | --- | ---: | ---: |
+| Original native persisted suite | 170 passed | 364.07 | 2,143,174,656 |
+| Original public pair consumer | passed | 169.22 | 2,021,785,600 |
+| New public pair consumer, including real dependent-R parents | passed | 153.45 | 2,050,097,152 |
+| New native certificate suite | 89 passed | 241.97 | 2,095,333,376 |
+| Complete parent-receipt/witness differential | 151 passed | 72.86 | 2,050,244,608 |
+| Actual finite selected partition | 3 parents, 2 classes, 2 terminal pairs; 30 semantic negatives | 88.36 | 1,910,358,016 |
+| Whole G0/G1 | passed, including 38 worker and all 18 method-loop controls | 1,006.25 | 2,735,734,784 |
+
+All reported processes have zero swaps. Native test counts differ because
+portable input/authority assertions moved to Python and the retired standalone
+receipt mode no longer re-proves parents. This is not evidence of a faster C7
+algorithm. The public before/after times are single observations, not a
+statistical speedup estimate. The native full mathematical cases still include
+nontrivial multiplicity-two A4 gauges, fusion/braided distinctions, independent
+ring exclusion, two-map unit-ideal exclusion and altered/missing certificates.
+Python adds 12 rejected-input cases and 9 native-return/process adverses,
+including nested duplicate keys, rebound subjects, false assurance, incomplete
+native output and changed private staging. Temporary directories are cleaned
+on success and failure. Synthetic transport fixtures do not prove categories.
+
+The original complete rank-11/multiplicity-nine generated/reference braided
+pair reopens as `EQUIVALENT`, with all 19 saved-evidence adverse controls. No
+subprocess or current-source snapshot is allowed during this read. All 64
+original files /2,787,776 bytes remain unchanged; read/control wall time is
+0.698 s. This qualifies the old saved format, not a new proof or formal
+downstream acceptance. Full G0/G1 passes, including the ordinary actual C7
+consumer, the complete-data worker and all 18 method-loop controls. The entire
+after-run exits zero; the separate selected-partition test is also qualified.
+
+The native replay module shrinks from 903 to 538 lines. Across implementation
+and tests, the current unit removes 428 executable lines and no files. The
+test-inclusive census is 471 /218,940. Lifecycle and all 69 scientific-reference
+checks pass; every one of the 471 frozen executable files agrees with main.
+This retires one duplicated responsibility but does not close
+the whole-repository physical gap. The existing source/environment are reused
+with a fresh output root, one actual tmux computation and one passive observer;
+no new source, environment or category copy is created. Compact controls and
+logs live in `WORK/theory-matrix-replay.W1KF3tWp`. Source remained unchanged
+through the final gate. The ended computation and its passive observer are
+closed; reused source/environment remain available. Actual full-chain acceptance
+of `f2d684f9` and the whole P1-A/P1-R goal remain open. The next mathematical
+review concerns a sufficient full splitting-basis proof of pentagon coherence,
+not another exposed model trial or an adopted shortcut. Its premises, complete
+coordinate coverage and whole cost must be qualified before trusted use.

@@ -223,7 +223,7 @@ Galois action permutes embeddings without changing consistency).
   the v1 driver.
 
 These terminal semantics are identical on the standalone and proved-parent
-entry points. A frozen parent receipt never substitutes for any C7 evidence:
+decision entry points. A frozen parent receipt never substitutes for any C7 evidence:
 an exhaustive enumeration with no completed based-ring map gives an exact
 necessary-invariant exclusion; otherwise `EQUIVALENT` requires a replayed
 exact witness, while `DISTINCT` requires a replayed unit-ideal certificate for
@@ -291,33 +291,30 @@ argument for each verdict, is
   `7d122cf1`; complete original data is not rewritten. Fresh-process execution
   and content binding are not implementation-independent assurance.
 - `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
-  `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
-  one serialized terminal result against exact candidate, reference, and
-  result bytes. It re-proves both requested parent profiles once for the whole
-  replay, retains those exact loaded sides while replaying every declared
-  certificate, replays the positive dual-label witness, and for searched
-  results uses a separately written exhaustive unit-fixing ring-map enumerator.
-  Supplied witnesses skip that exhaustive enumeration only. A negative requires either an
-  empty map set or one engine-free unit-ideal identity for every exhausted map
-  on a negative. Reusing the already proved sides removes repeated complete
-  endpoint verification; certificate-local exact hashes plus the whole-call
-  pre/post byte bindings remain mandatory. The CLI forwards verdict-inert
-  stderr progress for endpoint equations, ring-map enumeration, positive
-  witness replay, and per-certificate negative replay. The unit-ideal generator
-  reconstruction and parent loader still come from the producer's audited
-  implementation, so this is persisted exact replay but not an
-  implementation-independent negative compiler. Process separation is
-  established when the CLI is launched in a new process; the receipt does not
-  attest launch history, producer/search provenance, or caller isolation.
+  `prototype/jl/matrix_equivalence_replay_driver.jl` — conditional exact C7
+  mathematics for the checked Python boundary, not a standalone category or
+  saved-evidence reader. Both exact presentations are reconstructed once;
+  the complete positive dual-label witness, independent searched ring-map
+  enumeration and every required engine-free unit-ideal identity remain.
+  Supplied witnesses alone skip map enumeration. The kernel returns only its
+  replay state, diagnostic and complete C7 proof facts. It neither re-proves
+  C1--C5 nor constructs a retained receipt. Verdict-inert stderr progress covers
+  coordinate loading, map enumeration, gauge checks and each negative
+  certificate. The polynomial compiler and parent loader remain shared, so
+  the negative compiler is not implementation-independent.
 - `replay_proved_pair` in the existing matrix executor — takes exact pair,
   subject, result and positive-parent bytes, checks their common proposition,
-  launches the unchanged persisted checker in a private input directory, and
-  validates its full returned certificate contract. The same owner retains
-  original pair evidence and checks the full selected partition. There is no separate
-  Python adapter, mutable caller-file observation or serialized-verdict-to-
-  terminal path. Recorded receipt readers remain with this executor; standalone
-  native replay retains its complete-parent checks and differential controls.
-  No mathematical independence or new schema follows from the Python ownership.
+  launches that complete certificate kernel in a private input directory,
+  checks the staged bytes are unchanged, and assembles the existing
+  proved-parent replay receipt from the checked dependencies and returned
+  C7 facts. Native code cannot provide parent-validity or unrelated authority
+  fields. The existing complete receipt validator and exact pair/result join
+  check the result before retention. Original recorded readers, formats and
+  scientific assurance are unchanged; no current-code lock or new schema is
+  introduced. The second native receipt-production protocol, including its
+  standalone full-parent replay mode, is retired. Historical invocations can
+  use producing revision `25d79599`; completed data is not rewritten. The
+  standalone **decision** oracle and full C1--C5 qualification remain.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
@@ -328,9 +325,12 @@ argument for each verdict, is
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
 - `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — fresh-process
-  battery for all terminal proof kinds, exact envelope/route
-  binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
-  and complete multi-map unit-ideal coverage.
+  battery for all native terminal proof kinds, exact route accounting,
+  cross-profile rejection, equal-rank nonisomorphic ring exhaustion and
+  complete multi-map unit-ideal coverage. Envelope, duplicate-key, byte-binding,
+  parent/authority and staged-cleanup controls are at the actual Python
+  receiving boundary in `presentation_pair_test.py`, alongside original-record
+  and real complete-parent consumers.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
   (candidate, reference, profile, output).
   `autotqft.identity.presentation_pair` owns matrix pair execution and evidence

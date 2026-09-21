@@ -1005,6 +1005,12 @@ and per-call implementation/source-copy protocol are retired; qualified
 `7d122cf1` can read that historical protocol. Matrix and independent scalar
 mathematics remain separate. Complete parent proof closures are still
 required; a positive parent label alone is insufficient.
+The same Python owner handles saved C7 input bindings and receipt assembly.
+`MatrixEquivalencePersistedReplay` retains only exact coordinate reconstruction,
+complete witness checking, independent map enumeration and full negative
+certificate replay. Its conditional kernel does not prove parents or produce a
+retained receipt. The existing recorded receipt format and readers remain;
+the retired second native receipt protocol uses producing revision `25d79599`.
 The method-development `compare_matrix` verb in `search.programs.validate`
 connects this owner to two complete presented matrix N/F or N/F/R candidates
 in the same run, with the requested profile explicit. It replaces the former

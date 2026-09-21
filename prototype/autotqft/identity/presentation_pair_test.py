@@ -597,6 +597,88 @@ def braided_parent_controls():
 
 
 
+def replay_boundary_controls():
+    """Synthetic receipt/transport controls; actual native mathematics is separate."""
+    subjects = (b'{"schema":"spec@v3","object":"a"}', b'{"schema":"spec@v3","object":"b"}')
+    _, family, parents = _family(*subjects, "fusion-category-validity@v1", schema="spec@v3")
+    pair = EXECUTOR.build_exact_presentation_pair(family, *family.member_ids, "fusion_category")
+    pair_raw = CI.canonical_bytes(pair)
+    parent_raws = tuple(CI.canonical_bytes(parent) for parent in parents)
+    result = dict(schema=EXECUTOR.MATRIX_KERNEL_SCHEMA, ruleset=EXECUTOR.MATRIX_KERNEL_RULESET,
+        claim_scope=EXECUTOR.MATRIX_KERNEL_SCOPE, categorical_profile="fusion_category",
+        outcome="EQUIVALENT", proof_kind="EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH", detail="control",
+        evidence=dict(witness_search_route="DIRECT_EXACT_WITNESS_REPLAY", based_ring_isomorphism_count=1,
+                      target_to_source_labels={"x":"y"}),
+        subjects=dict(schema="matrix-equivalence-subject-pair@proposal-v1", **{
+            role: EXECUTOR._replay_binding(member["subject"], role)
+            for role, member in zip(("candidate", "reference"), pair["body"]["members"])}))
+    result_raw = CI.canonical_bytes(result)
+    native = dict(replay_state="EXACT_TERMINAL_REPLAY_VALID", detail="", proof_replay=dict(
+        proof_replay_kind="DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
+        unit_fixing_based_ring_isomorphism_count_recomputed=1, implementation_independent=False,
+        witness_checker_ruleset="equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"))
+    call = lambda raw=result_raw, values=subjects: EXECUTOR.replay_proved_pair(
+        pair_raw, values, raw, parent_raws, julia_bin="unused", julia_project="unused")
+    bad_inputs = []
+    for field, value in (("schema", "wrong"), ("ruleset", "wrong"), ("claim_scope", "wrong"),
+                         ("categorical_profile", "braided_fusion_category")):
+        bad_inputs.append(CI.canonical_bytes({**result, field:value}))
+    for outcome in ("INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID"):
+        bad_inputs.append(CI.canonical_bytes({**result, "outcome":outcome, "proof_kind":"NO_PROOF"}))
+    changed = copy.deepcopy(result)
+    changed["subjects"]["candidate"]["sha256"] = "0"*64
+    bad_inputs.append(CI.canonical_bytes(changed))
+    # Each shadow precedes the original valid member: a last-wins JSON parser
+    # would erase it, including at the nested subject and gauge-map boundaries.
+    for needle, replacement in (
+            (b'"outcome":', b'"outcome":"SHADOW","outcome":'),
+            (b'"sha256":', b'"sha256":"SHADOW","sha256":'),
+            (b'"target_to_source_labels":{', b'"target_to_source_labels":{"x":"SHADOW",')):
+        assert needle in result_raw
+        bad_inputs.append(result_raw.replace(needle, replacement, 1))
+    with mock.patch.object(subprocess, "run", side_effect=AssertionError("bad input reached native replay")):
+        for raw in bad_inputs:
+            rejects(lambda: call(raw), "rebound, nonterminal or duplicate-key replay input")
+        rejects(lambda: call(values=(subjects[0], subjects[1]+b" ")), "replaced exact subject")
+
+    staged = []
+    def returned_kernel(value, *, changed_input=False, returncode=0):
+        def run(command, **_kwargs):
+            output = Path(command[-1])
+            staged.append(output.parent)
+            assert {path.name for path in output.parent.iterdir()} == {"candidate.json", "reference.json", "result.json"}
+            output.write_bytes(CI.canonical_bytes(value))
+            if changed_input:
+                path = output.parent/"candidate.json"
+                path.write_bytes(path.read_bytes()+b" ")
+            return subprocess.CompletedProcess(command, returncode, "")
+        return run
+    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native)):
+        actual = call()
+    receipt = actual["receipt"]
+    assert receipt["replayed_pair_outcome"] == result["outcome"]
+    assert receipt["replayed_pair_proof_kind"] == result["proof_kind"]
+    assert all(value is False for value in receipt["authority"].values())
+    assert receipt["bindings"]["proved_parent_pair"]["sha256"] == hashlib.sha256(pair_raw).hexdigest()
+    assert receipt["bindings"]["serialized_result"]["sha256"] == hashlib.sha256(result_raw).hexdigest()
+    for role, raw in zip(("candidate", "reference"), subjects):
+        assert receipt["bindings"][role]["sha256"] == hashlib.sha256(raw).hexdigest()
+    assert EXECUTOR.loads_proved_parent_replay_receipt_artifact(actual["replay_receipt_assignment"][1]) == receipt
+    bad_kernels = [None, {**native, "replay_state":"REPLAY_REJECTED"}, {**native, "authority":True}]
+    for field, value in (("implementation_independent", True),
+                         ("unit_fixing_based_ring_isomorphism_count_recomputed", True),
+                         ("proved_parent_receipt_mode", True), ("proof_replay_kind", "UNPROVED")):
+        bad_kernels.append({**native, "proof_replay":{**native["proof_replay"], field:value}})
+    for kernel in bad_kernels:
+        with mock.patch.object(subprocess, "run", side_effect=returned_kernel(kernel)):
+            rejects(call, "unproved or overclaiming native return")
+    for options in (dict(changed_input=True), dict(returncode=1)):
+        with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native, **options)):
+            rejects(call, "changed staged input or failed native process")
+    assert all(not path.exists() for path in staged)
+    print("MATRIX_REPLAY_BOUNDARY_PASS inputs=12 native_returns=9 staged_cleanup=all", flush=True)
+
+
 def _actual_pair(parents, indexes):
     members = [dict(subject_reference=p.receipt["body"]["subject"],
         subject_bytes=p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
@@ -815,6 +897,7 @@ def selected_partition_controls():
 def main():
     supplied_parent_controls()
     pair_contract_controls()
+    replay_boundary_controls()
     braided_parent_controls()
     matrix_controls()
 

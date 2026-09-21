@@ -1632,6 +1632,39 @@ def estimate_measurement(params, session):
 submit.parameters['properties']['measurement'] = estimate_measurement.parameters
 
 
+def measurement_source(session, key, read):
+    """Reopen one original experiment and its complete measurement input files.
+
+    Preparation and collection share this inventory. The operation's reader
+    checks each selected artifact once, streaming binary states without loading
+    them; historical text retains its original container-backed ownership.
+    """
+    selected = experiment(session, key)
+    if selected.record is None:
+        raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
+    qualify = lambda ref: experiment_reference(key, ref)
+    known = evidence_sources(session.ledger, session.history)
+    request_ref = qualify({'resource': 'plans/' + key.rsplit('/', 1)[-1] + '/request.json'})
+    request = read(known[request_ref['resource']])
+    document = read(qualify(request['model']))
+    record_ref = {k: selected.record[k] for k in ('resource', 'sha256', 'byte_count')}
+    record = {**read(qualify(record_ref)), **record_ref}
+    original = {'document': document, 'request': request, 'record': record}
+    if any(value != getattr(selected, field) for field, value in original.items()):
+        raise ValueError('The selected experiment differs from its original retained evidence.')
+    files = {ref['resource']: {k: ref[k] for k in ('sha256', 'byte_count')}
+             for field in ('arrays', 'summary', 'prefixes', 'low_energy_archive')
+             if (ref := record.get(field)) is not None}
+    archive = record.get('low_energy_archive')
+    if archive is not None:
+        manifest = read(qualify(archive))
+        directory = archive['resource'].removesuffix('manifest.json')
+        files.update({directory + name: ref for name, ref in manifest['files'].items()})
+    for name, ref in files.items():
+        read(qualify({'resource': name, **ref}))
+    return {**original, 'files': files}
+
+
 def prepare_measurement(session, params):
     """Bind an existing measurement and its original inputs for C execution.
 
@@ -1639,29 +1672,17 @@ def prepare_measurement(session, params):
     original references, including sector comparisons and MES bases; it does
     not create a new state namespace or require freezing the research analysis.
     """
-    from autotqft.realization.resource_read import read_file
-    preview = _measure(params, session, estimate_only=True)
+    read = evidence_reader(session)
+    preview = _measure(params, session, estimate_only=True, read=read)
     inputs, sources = {}, {}
     # A physical path may revisit a state. Stage its archive only once;
     # the original ordered measurement request retains every occurrence.
     for i, key in enumerate(dict.fromkeys(preview['source_plans'])):
-        selected = experiment(session, key)
+        source = measurement_source(session, key, read)
         prefix = f'frames/{i}/'
-        files = {}
-        for field in ('arrays', 'summary', 'prefixes', 'low_energy_archive'):
-            ref = selected.record.get(field)
-            if ref is not None:
-                files[ref['resource']] = {k: ref[k] for k in ('sha256', 'byte_count')}
-        archive = selected.record.get('low_energy_archive')
-        if archive is not None:
-            manifest = json.loads(read_file(selected.root, archive['resource'], archive))
-            directory = archive['resource'].removesuffix('manifest.json')
-            files.update({directory+name: ref for name, ref in manifest['files'].items()})
-        for name, ref in files.items():
-            read_file(selected.root, name, ref, check_only=True)
-            inputs[prefix+name] = selected.root/name
-        sources[key] = {'document': selected.document, 'request': selected.request,
-                        'record': selected.record, 'directory': prefix.rstrip('/'), 'files': files}
+        root = experiment(session, key).root
+        inputs.update({prefix + name: root / name for name in source['files']})
+        sources[key] = {**source, 'directory': prefix.rstrip('/')}
     payload = {'request': preview['request'], 'sources': sources,
         'plans': session.experiments, 'runs': session.runs,
         'ledger': {k: deepcopy(session.ledger[k]) for k in ('input_bindings', 'plans', 'runs', 'measurements', 'sector_analyses')
@@ -3138,6 +3159,7 @@ def evidence_reader(session, *, frozen_inputs=None):
     Current files must still match their bindings at first consumption. Virtual
     history is backed by its bound input container. Only the detached compute
     entrypoint supplies already frozen text inputs instead of current files.
+    Binary archives are streamed for their bindings, never deserialized.
     Keep this reader within the operation that owns it.
     """
     from functools import cache
@@ -3150,20 +3172,26 @@ def evidence_reader(session, *, frozen_inputs=None):
     @cache
     def contents(name, sha256, byte_count):
         expected = {'sha256': sha256, 'byte_count': byte_count}
+        binary = name.endswith(('.npz', '.h5'))
         if name.startswith('history/'):
             check_history()
+            if binary:
+                history, study, relative = name.split('/', 2)
+                key = history + '/' + study + '/' + relative.split('/')[1]
+                return read_file(retained_path(session, key), relative, expected, check_only=True)
             raw = session.resources[name]
         elif frozen_inputs is not None and name in frozen_inputs:
             raw = frozen_inputs[name].encode('utf-8')
         else:
             root = retained_path(session, name.split('/')[1]) if name.startswith('runs/') else session.root
-            return read_file(root, name, expected)
+            return read_file(root, name, expected, check_only=binary)
         if binding(raw) != expected:
             raise ValueError('Retained evidence changed its original binding.')
         return raw
 
     def read(ref):
-        return json.loads(contents(ref['resource'], ref['sha256'], ref['byte_count']))
+        raw = contents(ref['resource'], ref['sha256'], ref['byte_count'])
+        return json.loads(raw) if raw is not None else None
     return read
 
 

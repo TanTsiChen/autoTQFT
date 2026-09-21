@@ -271,16 +271,20 @@ covers entanglement, TEE, MES and explicit mapping actions; small saved-matrix
 and correlation postprocessing stays direct.
 
 Measurement reuse binds the selected MES/sector evidence and its original
-sources, not just their resource names or solver archives. Collection checks
-those bindings against the receiving context before returning scientific
-output. Each public reuse or collection operation checks the selected current
-files, including repeated collection; a session's cached bytes do not establish
-their continued presence or integrity. Checked bytes may be shared within that
-operation. Detached computation reads its explicitly frozen inputs, while
-text-only history remains backed by its bound retained history container.
-Missing or changed dependencies prevent new output or collection; an initial
-collection remains pending until its original evidence is restored. Retry uses
-the same job. An older checkpoint without that evidence cannot collect the result;
+sources, not just their resource names or solver archives. Preparation and
+collection share the source inventory: original experiment/model/run records,
+spectra, prefixes, binary states and all partial-spectrum manifest members.
+Collection checks those source files and selected MES/sector bindings against
+the receiving context before initial acceptance or the already-collected
+response. A session's cached objects do not establish continued file presence
+or integrity. Each selected file is checked once by the collection's reader;
+binary archives are streamed without loading states. Detached computation reads
+its explicitly frozen inputs, while historical text remains backed by its bound
+retained history container and historical state files keep their original owner.
+Missing or changed dependencies prevent successful collection. Initial
+collection remains pending; a failed repeat preserves the previously accepted
+record without reporting current evidence as intact. Restoring the original
+evidence permits retry with the same job. An older checkpoint without that evidence cannot collect the result;
 continue from its original owning checkpoint. Unrelated new observations do
 not invalidate recovery of the same prepared calculation. Sector comparisons
 retain the source snapshot recorded when they were made, including pending

@@ -283,6 +283,135 @@ class JobsTest(unittest.TestCase):
     def test_native_mps_mes_files_are_reopened_before_reuse_and_collection(self):
         self.check_mes_files_reopened(native=True)
 
+    def check_source_files_reopened(self, *, native=False, partial=False, historical=False):
+        from collections import Counter
+        import numpy as np
+        from autotqft.realization import resource_read, mps, low_energy_run
+        if native:
+            task, receipt, base, request, _ = self.mes_checkpoint(native=True)
+        elif partial:
+            from autotqft.realization.partial_study_test import noncommuting_model
+            self.source.write_bytes(numerical.encoded(noncommuting_model()))
+            task, receipt = self.root/'partial-task', self.root/'partial-execution.json'
+            policy = {**POLICY, 'max_dimension': 256, 'max_cells': 4, 'low_energy': {
+                'dense_pilot_max_dimension': 1, 'initial_count': 2, 'max_count': 4, 'memory_bytes': 512*MIB,
+                'count_max_sectors': 0, 'preconditioner': 'none', 'allow_empirical_observables': True}}
+            numerical.prepare_task(self.source, task, policy)
+            jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+            base = self.worker('partial-base', task, receipt)
+            self.checkpoint_call(base, 'create_experiment', shape=[2, 1], method='matrix_free',
+                                 reason='Partial archive collection control.')
+            self.assertEqual(self.checkpoint_call(base, 'run', experiment_id='p0001')['status'], 'computed')
+            self.assertIn('low_energy_archive', base.numerical_session.runs['p0001'])
+        else:
+            task, receipt, base = self.solved_checkpoint()
+        if not native:
+            request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+                       'reason': 'Retain the original source evidence through collection.'}
+        if historical:
+            original = self.finish(base)
+            task, receipt = self.root/'history-task', self.root/'history-execution.json'
+            numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+                history=blind_history(original, base.numerical_session.document), history_run=base.run_root)
+            jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+            base = self.worker('history-base', task, receipt)
+            if native:
+                request['candidate_experiment_ids'] = ['history/s0001/' + key for key in request['candidate_experiment_ids']]
+            else:
+                request['experiment_id'] = 'history/s0001/p0001'
+        launched = self.launch_measurement(base, request)
+        original_job = next(j for j in base.numerical_session.jobs.values() if j.job == launched['job'])
+        # For MPS, remove the second candidate's evidence, not merely the anchor.
+        key = list(original_job.measurement['sources'])[-1]
+        result_path = self.pool.root/'jobs'/launched['job']/'result.json'
+        result_binding = numerical.file_binding(result_path)
+        fields = ['arrays', 'history'] if historical else [
+            'arrays', 'summary', 'record', 'request', 'model', *([] if native else ['prefixes']),
+            *(['low_energy_archive', 'physical'] if partial else [])]
+        for boundary in ('first', 'repeated'):
+            for field in fields:
+                for mode in ('deleted', 'changed'):
+                    with self.subTest(native=native, partial=partial, historical=historical,
+                                      boundary=boundary, field=field, mode=mode):
+                        name = '-'.join((boundary, field, mode))
+                        worker = self.branch(name, task, receipt, base)
+                        if boundary == 'repeated':
+                            self.checkpoint_call(worker, 'collect', job=launched['job'])
+                        session = worker.numerical_session
+                        selected = numerical.experiment(session, key)
+                        if field == 'history':
+                            path = session.root/'inputs/history.json'
+                        elif field in ('request', 'model'):
+                            path = session.root/'plans'/key/(field+'.json')
+                        elif field == 'record':
+                            path = selected.root/selected.record['resource']
+                        elif field == 'physical':
+                            path = selected.root/selected.record['low_energy_archive']['resource']
+                            path = path.with_name('physical.json')
+                        else:
+                            path = selected.root/selected.record[field]['resource']
+                        raw = path.read_bytes()
+                        before = deepcopy(session.ledger)
+                        try:
+                            if mode == 'deleted':
+                                path.unlink()
+                            else:
+                                path.write_bytes(raw+b' ')
+                            with self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact'):
+                                self.checkpoint_call(worker, 'collect', job=launched['job'])
+                            self.assertEqual(session.ledger, before)
+                            job = next(j for j in session.jobs.values() if j.job == launched['job'])
+                            self.assertEqual(job.collected, boundary == 'repeated')
+                        finally:
+                            path.write_bytes(raw)
+                        continued = self.branch('retry-'+name, task, receipt, worker)
+                        with patch.object(resource_read, 'read_file', wraps=resource_read.read_file) as reads, \
+                             patch.object(np, 'load', side_effect=AssertionError('Collection must not load arrays')), \
+                             patch.object(mps, 'load_result', side_effect=AssertionError('Collection must not load MPS')), \
+                             patch.object(low_energy_run, 'load_frame', side_effect=AssertionError('Collection must not load a frame')):
+                            kept = self.checkpoint_call(continued, 'collect', job=launched['job'])
+                        self.assertTrue(kept['computation_collected'])
+                        if boundary == 'first':
+                            self.assertEqual(kept['status'], 'computed')
+                        counts = Counter((str(c.args[0]), c.args[1]) for c in reads.call_args_list)
+                        self.assertTrue(counts)
+                        self.assertEqual(max(counts.values()), 1)
+                        binary_reads = [c for c in reads.call_args_list if c.args[1].endswith(('.npz', '.h5'))]
+                        self.assertTrue(binary_reads)
+                        self.assertTrue(all(c.kwargs.get('check_only') for c in binary_reads))
+                        self.assert_reopen(continued)
+                        self.assertEqual(numerical.file_binding(result_path), result_binding)
+
+    def test_ed_source_files_reopened_before_first_and_repeated_collection(self):
+        self.check_source_files_reopened()
+
+    def test_native_mps_source_files_reopened_before_first_and_repeated_collection(self):
+        self.check_source_files_reopened(native=True)
+
+    def test_partial_archive_members_reopened_before_collection(self):
+        self.check_source_files_reopened(partial=True)
+
+    def test_historical_ed_sources_reopened_before_collection(self):
+        self.check_source_files_reopened(historical=True)
+
+    def test_historical_native_mps_sources_reopened_before_collection(self):
+        self.check_source_files_reopened(native=True, historical=True)
+
+    def test_measurement_waits_for_original_experiment_collection(self):
+        task, receipt, base = self.solved_checkpoint()
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+                   'reason': 'Collect the original source before its measurement.'}
+        launched = self.launch_measurement(base, request)
+        worker = self.worker('without-source-collection', task, receipt)
+        before = deepcopy(worker.numerical_session.ledger)
+        with self.assertRaisesRegex(WorkerRefused, 'Retain or reconnect the original source experiments'):
+            self.checkpoint_call(worker, 'collect', job=launched['job'])
+        self.assertEqual(worker.numerical_session.ledger, before)
+        self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+        kept = self.checkpoint_call(worker, 'collect', job=launched['job'])
+        self.assertEqual(kept['status'], 'computed')
+        self.assert_reopen(worker)
+
     def test_text_only_mes_reuse_reopens_its_history_container(self):
         task, receipt, base, mes_request, _ = self.mes_checkpoint()
         references = []

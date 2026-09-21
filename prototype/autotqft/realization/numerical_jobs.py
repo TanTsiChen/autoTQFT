@@ -465,16 +465,17 @@ class StudyJob:
 
     def collect(self, session):
         """Retain the complete producer and then publish its one planned outcome."""
-        from autotqft.realization.numerical_program import (encoded, binding, experiment,
+        from autotqft.realization.numerical_program import (encoded, binding, measurement_source,
             measurement_dependencies, evidence_reader)
         from autotqft.realization.study_handoff import reopen_numerical
         if self.measurement is not None:
+            read = evidence_reader(session)
             for key, source in self.measurement['sources'].items():
-                original = experiment(session, key)
-                if any(getattr(original, field) != source[field] for field in ('document', 'request', 'record')):
+                original = measurement_source(session, key, read)
+                if any(value != source[field] for field, value in original.items()):
                     raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
             current = measurement_dependencies(self.measurement['request'], session.ledger,
-                                               evidence_reader(session), history=session.history)
+                                               read, history=session.history)
             frozen = json.loads(measurement_identity(self.measurement, session.executor['inputs'])).get('dependencies', [])
             if current != frozen:
                 raise ValueError('Retain the original MES and sector evidence before collecting this measurement.')

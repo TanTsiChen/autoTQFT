@@ -49,14 +49,21 @@ unrelated observations do not invalidate an unchanged prepared calculation.
 The 404-control affected scope has passing complete-run/focused-rerun evidence,
 with 41 adaptive/precision controls and 20 actual DSH controls passing. The
 existing agent review loop now sees failed collection as pending, and two
-original Hu studies/197 files reopen unchanged. The subsequent
+original Hu studies/197 files reopen unchanged. The
 [physical-evidence correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#physical-evidence-reopening)
-unifies operation-scoped reads for reuse and collection, refusing missing or
-changed current artifacts while preserving frozen C inputs and text-only
-history. Its final 236 affected Python controls and 20 actual DSH controls pass;
-both original Hu studies still reopen unchanged. No new numerical algorithm or
-LLM research experiment is part of these corrections. Full-chain receiving of
-the corrected PR head remains separate from numerical qualification.
+qualifies operation-scoped reads of selected derived artifacts. A further
+[source-file collection review and correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#original-source-files-at-collection)
+closes the omitted ordinary ED/MPS sources: preparation and collection now share
+original experiment metadata and complete archive checks, including first and
+repeated collection. The final 242 affected Python controls and 20 actual DSH
+controls pass. Five new integration tests cover 92 source failure/restoration
+cases, including partial archives and ED/MPS history; the collection reader
+streams states without loading them or repeating a file check within the call.
+A sixth test restores collection from a context whose source experiment has
+not yet been collected, retaining the same solve and measurement jobs.
+Both original Hu studies still reopen with 197 files unchanged. No new numerical
+algorithm or LLM research experiment is part of these corrections. Full-chain
+receiving of the corrected PR head remains separate from numerical qualification.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

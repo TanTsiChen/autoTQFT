@@ -425,3 +425,71 @@ studies, task staging, C outputs and contraction data are removed after use;
 protected original Hu evidence remains unchanged. Publication uses the native
 G0/G1 gate on the committed head, recorded with the remote PR update. Full-chain
 receiving remains separate from this numerical qualification.
+
+## Original source files at collection
+
+The [next independent review](https://github.com/TanTsiChen/autoTQFT/pull/58#discussion_r4064430694)
+identified an omitted path at `3d803424`: ordinary `experiment_id` and native
+MPS candidate selectors have no additional MES/sector dependencies. Collection
+compared their cached experiment objects but did not reopen the source files.
+The preceding correction therefore qualified selected derived artifacts, not
+all original measurement sources.
+
+An independent actual ED/C and native-MPS/C probe reproduced all 20 selected
+failure cases: deleting or changing spectra, prefixes or state files before
+first or repeated collection still returned `computation_collected=true`, while
+research reopening failed. The native probe changed the second MPS candidate,
+not only the anchor. Restoring original files repaired every context and
+allowed same-job collection and reconnection; the original C results remained
+unchanged. This establishes a false completion signal and recovery/handoff
+failure, not an incorrect eigensolver or observable formula.
+
+The correction makes preparation and collection share `measurement_source`.
+It reopens the original experiment request, physical model and run record, then
+checks the same spectrum/prefix/state inventory and partial-spectrum manifest
+members that preparation freezes. Collection compares these checked inputs
+with the job's original bindings before either accepting the first result or
+returning the already-collected response. Existing selected MES/sector checks
+share that operation's reader. The reader streams binary archives for their
+bindings and shares checked bytes only within the call. Historical text keeps
+its original bound container; retained historical binaries keep their source
+ownership. No numerical state is deserialized during collection.
+
+Five new integration tests cover **92 adverse cases** across dense ED, native
+MPS candidate lists, actual matrix-free partial spectra, historical ED and
+historical native MPS. Besides spectra/prefixes/states, the controls delete or
+change experiment/model/run records, manifests, archived physical inputs and
+the historical text container. Both first and repeated collection must refuse
+the invalid source. Failed initial collection leaves the ledger unchanged and
+pending; a failed repeat preserves the previous accepted record. Each case
+restores the original bytes, reconnects, collects the same job and reopens the
+research. Collection is also tested with state loaders disabled and a counter
+that requires each selected physical file to be checked only once per call.
+A sixth control reconnects without the source experiment's collection: the
+measurement refuses with an explicit source-retention error and leaves its
+ledger unchanged. Collecting the original source then permits collection of
+the same measurement; neither calculation is repeated.
+
+| Qualification | Result |
+| --- | --- |
+| `numerical_jobs_test`, `numerical_program_test`, `study_handoff_test`, `partial_study_test` | 242/242 pass; 120.75 s driver elapsed; maximum child RSS 385,843,200 bytes. |
+| Actual DSH composition with scripted replies and real workers/C | 20/20 pass; 65.87 s driver elapsed; maximum child RSS 812,908,544 bytes. |
+| Original Hu research reopening with solvers and state loaders disabled | Both studies reopen; all 197 original files remain unchanged. |
+
+The initial focused run passed eight of nine tests; its new partial-spectrum
+fixture omitted the required memory estimate and used zero for the pilot
+dimension threshold. The corrected fixture uses the existing public policy
+contract, and its focused rerun and complete 242-test run pass. The original
+setup failure remains in its log; it is not a production defect or a reason to
+change the resource-estimation policy.
+
+Scientific-focus review: repair the complete selected-source responsibility in
+the existing owners. The frozen payload and file bindings remain unchanged;
+there is no new dependency schema or scientific policy. The source-file review
+is retained at `WORK/numerical-pr58-source-review-30k1evl5`; correction logs,
+baseline-relative patches, source bindings and publication records are at
+`WORK/numerical-pr58-source-fix-8g1qbv4f`. Source and the qualified environment
+are reused. Disposable fixtures and their C outputs are cleaned after workers
+finish; original scientific evidence is preserved. Native G0/G1 validation of
+the committed publication head is recorded with the PR update. Independent
+full-chain receiving remains a separate step.

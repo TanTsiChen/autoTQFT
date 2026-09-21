@@ -7,7 +7,10 @@ theory `93f09330` on combined source `aa874b4d`. That source joins published
 main `36026ddf` (PR #59) and the original theory history. All executable code,
 tests, contracts, scripts and runtime skills equal the theory cutoff; the
 receiving changes reconcile shared documentation and coordination records.
-No implementation repair was needed in the reviewed consumer scope.
+No implementation repair was needed in the reviewed consumer scope. Current
+DSH documentation incorrectly described matrix method consumers as unfinished
+and stacking as scalar-only; receiving corrects those descriptions against the
+implemented public operations, preserving the scalar-braided default selection.
 
 This acceptance concerns the complete category/method output and its actual
 consumers. It does not independently requalify every mathematical algorithm
@@ -64,6 +67,10 @@ tests are in the already executed construction, check-feedback and handoff
 modules. Correcting the external selection allowed the unrun method/DSH stages
 to proceed without rerunning the passed tests or modifying product code.
 The completed method/DSH driver reports peak child RSS 1,820,180,480 bytes.
+An initial publication gate on `5e6eb43e` was deliberately interrupted to make
+that documentation correction before publication. Its partial log is retained;
+it is neither a scientific failure nor a passing complete gate. The final
+publication uses the native gate on its own clean commit.
 
 The two original D(A4) worker results each contain complete rank-14,
 maximum-multiplicity-2 data: 497 N, 62,317 F and 539 R records. They take

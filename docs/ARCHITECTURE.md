@@ -1477,6 +1477,14 @@ multiplicity control. Affine inputs use additive-charge coordinates over
 Q(zeta_(p-1)); they intentionally have a new fusion gauge. Other retained
 generator gauges and complete outputs are unchanged. No new public family
 window, historical-data rewrite or second affine constructor is introduced.
+For its projection route, the same owner proves a cyclic covector from exact
+generator actions and evaluates each complete tree on that row. Full tensor
+decomposition and intertwining premises remain checked; other construction
+routes retain full tree matrices. Nonsingularity uses exact sparse rank rather
+than an unused determinant value. Python owns this qualified exact
+construction arithmetic; the independent native category verifier is unchanged.
+The [local injectivity argument](design/symmetry-native-proposal-lane.md#finite-group-route)
+does not omit category equations or change a fusion basis.
 
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;

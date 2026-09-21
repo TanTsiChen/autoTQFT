@@ -14,6 +14,7 @@ import copy
 import os
 import subprocess
 import json
+from unittest.mock import patch
 
 import sympy as S
 from autotqft.evidence import category_contract as db_schema
@@ -194,6 +195,62 @@ def legacy_exact(value):
     return ALGEBRAIC.serialize(selected[0])
 
 
+def cyclic_evaluation_controls():
+    # Cyclicity is checked, not inferred from a family name or irreducibility.
+    # These Jordan modules are reducible but have a cyclic first covector.
+    for field in (S.QQ, S.QQ.algebraic_field(S.I)):
+        def matrix(rows):
+            return REP.DM.from_Matrix(S.Matrix(rows)).convert_to(field).to_sparse()
+        scalar = 1 if field == S.QQ else S.I
+        action = matrix([[1, scalar], [0, 1]])
+        REP._assert_cyclic_covector([action])
+        target = S.diag(action.to_Matrix(), action.to_Matrix())
+        equation = S.kronecker_product(S.eye(4), action.to_Matrix()) - S.kronecker_product(target.T, S.eye(2))
+        basis = REP.DM.from_Matrix(equation).convert_to(field).nullspace().to_list()
+        maps = [REP._dm([[row[i+2*j] for j in range(4)] for i in range(2)], field) for row in basis]
+        assert len(maps) == 4
+        assert all(action*t == t*REP.DM.from_Matrix(target).convert_to(field).to_sparse() for t in maps)
+        # Every full intertwiner remains distinguishable after row evaluation.
+        assert REP.DM.vstack(*(t.extract([0], list(range(4))) for t in maps)).rank() == len(maps)
+        for noncyclic in (matrix([[1, 0], [0, 1]]), action.transpose()):
+            try:
+                REP._assert_cyclic_covector([noncyclic])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("noncyclic row was admitted")
+        lost = matrix([[0, 0], [1, 0]])
+        assert not lost.extract([0], [0, 1]).to_dok() and action*lost != lost*action
+
+    complete, rank = REP._complete, REP.DM.rank
+    rank_checks = []
+    def checked_rank(matrix):
+        value = rank(matrix)
+        if matrix.shape[0] == matrix.shape[1]:
+            assert (value == matrix.shape[0]) == (matrix.det() != matrix.domain.zero)
+            rank_checks.append(matrix.shape[0])
+        return value
+    def full_matrix(*args, **kwargs):
+        kwargs["cyclic_projection"] = False
+        return complete(*args, **kwargs)
+    for kind, parameter in (("dihedral", 3), ("dihedral", 4), ("dicyclic", 2),
+                            ("dicyclic", 3), ("a4", None), ("affine", 3),
+                            ("affine", 5), ("affine", 7)):
+        observed = []
+        full_observed = []
+        with patch.object(REP.DM, "rank", checked_rank):
+            reduced = REP.group_representation(kind, parameter, stage_observer=lambda *row: observed.append(row))
+            with patch.object(REP, "_complete", full_matrix):
+                expected = REP.group_representation(kind, parameter, stage_observer=lambda *row: full_observed.append(row))
+        assert reduced == expected and observed == full_observed
+    for field in (S.QQ, S.QQ.algebraic_field(S.I)):
+        for rows in ([[0, 0], [0, 0]], [[1, 2], [2, 4]], [[0, 1], [-1, 0]]):
+            checked_rank(REP._dm([[field(value) for value in row] for row in rows], field))
+    assert rank_checks
+    print("CYCLIC_EVALUATION_CONTROLS_PASS complete coefficients, cyclic/intertwining premises and",
+          len(rank_checks), "exact rank/determinant comparisons", flush=True)
+
+
 def group_controls():
     # Independent full linear systems qualify the monomial-orbit reduction.
     # vec(G*T-T*H)=(I tensor G-H^T tensor I)vec(T); no orbit/phase solver
@@ -303,6 +360,7 @@ def group_controls():
 
 def main(*, julia=False):
     _check_cocycle()
+    cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()
     committed = json.loads(raw, parse_float=Decimal)

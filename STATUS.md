@@ -75,13 +75,14 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest qualified census is **483 executable files /220,939 lines**.
+The latest qualified census is **483 executable files /221,030 lines**.
 The two pruned enumeration strategies now share recursion, leaf checks and
 progress, while the independent reference remains. All 466 rank-1--5 subtree
 outputs match; complete campaign/recovery/replay controls, unchanged reads of
 all 115 original rings and G0/G1 pass. The net cut is one file /183 lines,
-not whole P1-R. The new cyclic-covector/sparse-rank construction study is still
-undergoing qualification and is excluded from this completed-unit census.
+not whole P1-R. The subsequent qualified cyclic-covector/sparse-rank construction
+unit adds 91 executable lines, including its independent/adverse controls;
+this mathematical improvement is not a physical P1-R cut.
 [Shared search qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-pruned-ring-search--2026-09-20).
 
 The current matrix research path supports complete supplied/generated N/F
@@ -122,9 +123,14 @@ this new delivery.
 The shared monomial Hom/charge reduction is qualified, including complete
 basis/gauge comparisons and original result reads. Its selected rank-11
 complete path improved from 160.42 to 20.04 s; this is not a general complexity
-bound. The proposed cyclic-covector reduction concerns further construction
-cost, not permission to skip category verification.
+bound. Exact sparse rank and a checked cyclic-covector reduction further lower
+the same rank-11 construction from 4.649 to 0.820 s; complete proof and public
+read take 22.184 s before and 17.182 s after in single cold observations.
+All 623,998 original presentation bytes and complete N/F/R are unchanged.
+Full native consumers and G0/G1 pass; this is neither a general speedup bound
+nor permission to skip category verification.
 [Mathematical qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#exact-charge-and-monomial-hom-reduction--2026-09-20).
+[Cyclic evaluation and cost breakdown](docs/reports/theory-execution-owner-contraction-2026-09-15.md#cyclic-evaluation-and-exact-sparse-rank--2026-09-20).
 
 Recent whole-responsibility retirements include proposal-v1 DRUP production
 and replay (current independent LRAT remains), duplicate primary proof storage,

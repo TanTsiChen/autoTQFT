@@ -9303,3 +9303,72 @@ remains here and in Git. The next unit is actual representation-construction
 mathematics and complete-path measurement, not a higher-rank enumeration,
 another exposed model pilot or a metadata-polishing queue. Formal newer
 consumer receiving and all retained prerelease obligations remain open.
+
+## Cyclic evaluation and exact sparse rank — 2026-09-20
+
+Over `823c60b9`, the existing generator-derived projection constructor proves
+that its first covector generates the full dual under the exact generators.
+For an intertwiner `A T = T B`, `l T = 0` then implies
+`l word(A) T = 0`; a spanning covector orbit forces `T = 0`. This directly
+checked premise makes row evaluation injective on the complete Hom space,
+without assuming irreducibility or an algebraically closed field. All
+generator intertwining equations, full tensor decomposition/inverse and every
+F/R coefficient remain. The generic injection/Reynolds/twisted trees stay full;
+the independent native category verifier is unchanged. The local proof is in
+the [current design](../design/symmetry-native-proposal-lane.md#finite-group-route).
+
+The initial row-only change was scientifically correct but supplied no useful
+measured gain: rank-11 construction took 4.482 s against the 4.649 s baseline.
+A bounded profile instead found dense determinant calculations dominating
+construction (12.884 cumulative seconds in a 15.161-second instrumented run,
+not ordinary benchmark times). Only nonsingularity was needed. Exact sparse
+rank replaces those unused determinant values in the shared F/R basis changes
+and generator tensor decomposition. No new inverse algorithm, numerical rank,
+sampled equation, proof cache or second constructor is introduced.
+
+Eight complete generator cases, covering every supported generator type,
+match the full-matrix construction, including progress events. Independent
+Kronecker Hom controls over QQ and QQ(i), reducible cyclic modules, noncyclic
+and nonintertwiner negatives, singular matrices and 2,498 rank/determinant
+comparisons pass in **1.07 s**, peak RSS **91,602,944 B**. The independent full
+native representation consumer passes in **24.31 s**, peak RSS
+**1,963,769,856 B**. G0/G1 passes in **801.77 s**, peak RSS **2,732,883,968 B**,
+zero swaps, including all 18 method-loop tests in 506.314 s and the native
+scientific kernel. Logged expected adverse failures remain failures in their
+controls, not positive scientific evidence.
+
+The fixed rank-11/maximum-multiplicity-9 comparison preserves all **623,998
+original bytes**, with N=131, F=12,520 and R=190 serialized coordinates.
+Complete exact verification is PROVED in both observations. The actual public
+reader runs with subprocesses disabled, original files remain unchanged and
+temporary proof stores self-clean. The measured decomposition is:
+
+| Cost (seconds) | Before | After |
+| --- | ---: | ---: |
+| Complete construction | 4.648687 | 0.819736 |
+| Complete independent verification | 17.480160 | 16.301250 |
+| Persistence and public read | 0.055408 | 0.061406 |
+| Total | 22.184255 | 17.182392 |
+
+These are single cold observations, not a general speedup bound or an estimate
+of model advantage. Peak process RSS is 1,806,106,624 B before and 1,781,448,704 B
+after. An alternating construction-only ablation with sparse rank retained
+gives full-row 0.915/0.653/0.654 s and cyclic-row 0.583/0.593/0.581 s, all with
+identical complete output. Sparse rank supplies most of the gain; row
+evaluation supplies a smaller structural reduction. Native-verifier timing
+variation cannot be attributed entirely to the constructor.
+
+`WORK/theory-cyclic-evaluation.BRBP8VTz` retains about **612 KiB** of necessary
+plan, exact source patch, full comparison summaries and logs, reusing the
+existing frozen source/environment and original input instead of copying them.
+The source patch records actual executed bytes; the frozen checkout's older
+Git HEAD alone does not identify this run. Compute and its sole observer are
+closed. No model call, DB rewrite, new checkout or original-data copy occurred.
+
+Source delta is **zero files /plus 91 lines**, including independent controls;
+qualified census **483 /221,030**. This is mathematical P1-A progress, not
+physical P1-R contraction. Self-review returns to actual matrix receiving and
+material whole-owner contraction. The known rank-11 study is closed, unique
+refinement/source mathematics remains necessary, newer receiving remains open,
+and all 33 retained prerelease tasks remain visible. Neither this unit nor its
+passed gates close the whole-repository goal.

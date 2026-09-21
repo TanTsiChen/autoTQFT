@@ -115,10 +115,11 @@ def _basis_change(right, left):
 
 
 def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe,
-              *, projections=False, associator=None):
+              *, projections=False, associator=None, cyclic_projection=False):
     # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
     # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
     assert associator is None or projections
+    assert not cyclic_projection or (projections and associator is None)
     assert all(len(maps.get(key, [])) == n for key, n in fusion.items())
     matrix = any(n > 1 for n in fusion.values())
     unit = labels[0]
@@ -128,6 +129,11 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     channels = {(a,b): [(c,maps[a,b,c]) for c in labels if maps.get((a,b,c))]
                 for a,b in product(labels,repeat=2)}
     identities = {n: _eye(n,field) for n in set(dimensions.values())}
+    # A checked cyclic covector determines every intertwiner into that module.
+    # Restrict the LAST projection before composing; all first maps and all
+    # multiplicity coefficients remain. The caller proves the cyclic premise.
+    def final_projection(t):
+        return t.extract([0], list(range(t.shape[1]))) if cyclic_projection else t
     F, R, encoded = {}, {}, {}
     def encode(value):
         if value not in encoded:
@@ -142,14 +148,14 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
                 pair = _kron(te,identities[dimensions[c]])
                 for d, second in channels[e,c]:
                     left_blocks.setdefault(d,[]).extend(
-                        ((e,alpha,beta), td*pair if projections else pair*td)
+                        ((e,alpha,beta), final_projection(td)*pair if projections else pair*td)
                         for beta,td in enumerate(second,1))
         for f, first in channels[b,c]:
             for gamma, tf in enumerate(first,1):
                 pair = _kron(identities[dimensions[a]],tf)
                 for d, second in channels[a,f]:
                     for delta,td in enumerate(second,1):
-                        tree = td*pair if projections else pair*td
+                        tree = final_projection(td)*pair if projections else pair*td
                         if transformation is not None:
                             tree = tree*transformation
                         right_blocks.setdefault(d,[]).append(((f,gamma,delta),tree))
@@ -161,7 +167,7 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
             lm = DM.hstack(*[_column(m) for _,m in left])
             rm = DM.hstack(*[_column(m) for _,m in right])
             change = _basis_change(rm, lm)
-            assert change.det() != field.zero
+            assert change.rank() == change.shape[0]
             coefficients = change.to_list()
             for i, (lk, _) in enumerate(left):
                 for j, (rk, _) in enumerate(right):
@@ -177,11 +183,11 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
         operator = braid(a, b)
         for c in labels:
             if fusion[a,b,c]:
-                left = maps[a,b,c] if projections else [operator*t for t in maps[a,b,c]]
-                right = [t*operator for t in maps[b,a,c]] if projections else maps[b,a,c]
+                left = [final_projection(t) for t in maps[a,b,c]] if projections else [operator*t for t in maps[a,b,c]]
+                right = [final_projection(t)*operator for t in maps[b,a,c]] if projections else maps[b,a,c]
                 change = _basis_change(DM.hstack(*map(_column, right)), DM.hstack(*map(_column, left)))
                 assert change.shape == (fusion[b,a,c], fusion[a,b,c])
-                assert change.det() != field.zero
+                assert change.rank() == change.shape[0]
                 coefficients = change.to_list()
                 for i in range(fusion[a,b,c]):
                     for j in range(fusion[b,a,c]):
@@ -1083,9 +1089,33 @@ def _generator_intertwiners(labels, dimensions, images, field, observe,
                 assert all(gab*t==t*gc for t in basis for gab,gc in zip(tensor,images[c]))
                 maps[a,b,c]=basis
         whole=DM.hstack(*(t for c in labels for t in maps.get((a,b,c),[])))
-        assert whole.shape==(m,m) and whole.det()!=field.zero
+        # Only nonsingularity is needed, not the determinant value. Exact
+        # sparse elimination retains the zero/nonzero decision without dense
+        # determinant work on the mostly disjoint intertwiner supports.
+        assert whole.shape==(m,m) and whole.rank()==m
         if b==labels[-1]:observe('INTERTWINERS',ordinal,len(labels)**2)
     return maps,fusion
+
+
+def _assert_cyclic_covector(actions):
+    """Prove that the first coordinate generates the entire dual module.
+
+    Local proof: for an intertwiner T with A T = T B, l T = 0 implies
+    l word(A) T = l T word(B) = 0. If these rows span the dual, T = 0.
+    Thus row evaluation is injective on Hom; no irreducibility or scalar
+    endomorphism assumption, numerical rank, or sampled equation is needed.
+    """
+    size = actions[0].shape[0]
+    columns = list(range(size))
+    basis = [_eye(size, actions[0].domain).extract([0], columns)]
+    for row in basis:
+        for action in actions:
+            image = row*action
+            if DM.vstack(*basis, image).rank() > len(basis):
+                basis.append(image)
+        if len(basis) == size:
+            return
+    raise ValueError("the first covector does not generate the full dual module")
 
 
 def group_representation(kind, parameter=None, *, name=None, stage_observer=None):
@@ -1114,6 +1144,8 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
     maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,weights,rotation if weights is not None else None)
     matrix=any(n>1 for n in fusion.values())
     if matrix:
+        for a in labels:
+            _assert_cyclic_covector(images[a])
         projections={}
         for a,b in product(labels,repeat=2):
             whole=DM.hstack(*(t for c in labels for t in maps.get((a,b,c),[])))
@@ -1135,7 +1167,8 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
         return _dm(rows,field)
     spec=_complete(labels,dimensions,maps,fusion,field,braid,name+'-fusion-ring',
         name+('-charge-orbit-CG-gauge' if kind == 'affine' else
-              '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,projections=matrix)
+              '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,
+        projections=matrix,cyclic_projection=matrix)
     spec['N'].sort()
     return spec
 

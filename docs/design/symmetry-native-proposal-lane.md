@@ -177,6 +177,22 @@ that field on output data. All tensor summands, coherence predicates and
 gauge-transport equations remain complete. This supplies known representation
 categories, not new-category discovery or arbitrary near-group classification.
 
+The generator-derived projection route also checks a cyclic-covector premise
+before reducing tree evaluation. Starting with the first coordinate row, exact
+generator actions are closed until their span is the entire dual module; a
+deficient span is refused. The local proof is direct: if `A T = T B` and
+`l T = 0`, then `l word(A) T = l T word(B) = 0`. A spanning covector orbit
+therefore forces `T = 0`. Row evaluation is injective on this Hom space, even
+without an irreducibility or algebraically closed field assumption.
+
+The complete intertwining equations and tensor decompositions justify applying
+that argument to the two tree bases and the ordinary tensor-factor flip.
+Every F/R coefficient is still determined and checked, including zeroes and
+all multiplicity indices. Generic injection/Reynolds/twisted constructions do
+not acquire this row restriction. Exact sparse rank checks decide the required
+nonsingularity without computing unused determinant values. This changes
+construction cost, not the complete independent category-verifier predicates.
+
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,
@@ -231,8 +247,9 @@ and justified proof certificates. Measure complete construction and verification
 cost, including transformations and reconstruction. Follow the approximately
 32-GB time-first policy, not naive recomputation to minimize memory. Reuse a
 working structural method across cases; a case study is triggered by a real
-scientific or cost obstacle, not imposed on every proposal. Current supplied-
-source matrix capabilities do not yet imply general generated matrix research.
+scientific or cost obstacle, not imposed on every proposal. Qualified generated
+matrix examples do not imply arbitrary-rank construction, model superiority or
+new-category discovery.
 
 Long members run in frozen safe copies and visible `tmux` sessions. Only an
 explicitly implemented, qualified local resume boundary may skip a whole
